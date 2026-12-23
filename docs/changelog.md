@@ -357,6 +357,26 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
 
+<a id="three-pots-raise-2026-12-23"></a>
+## Three Pots: Raise, and a new look for everything round the cards (2026-12-23)
+
+The user: "build raise first", then "afterwards, make visuals look better"
+
+- **Play it**: tools/threepots.html
+- **Raise**: once a game you can drag your x2 chip onto a pot where you both have a card. Your opponent folds it and you get the chips as they are, or stays in and the chips double. After that, nobody can fold that pot
+- **Not on a full pot**: once both sides are full, it is too late to raise it. (The user: "what about like we have 3 cards both sides on it and i use 2x?", then "Yes, stop them")
+- It is not a turn, so you still play a card after it. They can raise you too: FOLD or STAY IN (keys F and S)
+- At the Gatekeeper's table nobody can fold, so a raise doubles the chips at once. There is no Raise in your first game with the Dealer or in the tricks
+- **A place behind every screen**, made from the card art, far out of focus, with lights drifting in it. Each person in town has their own
+- **A real table**: wood, brass corners, cloth with a sewn ring for each pot, and a different cloth at each person's table. The Dealer's is still green
+- **Panels and buttons** have light on them and clean edges, and the rows in the menus show card art
+- **Bigger pots have bigger piles of chips**
+- **Fixed**: the Charm-maker's rule said "Leafs". It says "Leaves" now
+- **The Smith and the Scholar** play on instinct a little more often. With Raise they had become harder to beat, and now they are about as hard as before
+- **Tested**: a raise by hand at 1280x720, 390x844 and 844x390, at the Gatekeeper's, on a sealed pot, in the cup and the long night. Random games, random drags and random clicks. 6,000 games by the rules check. Every screen draws faster than before
+- Verdict pending
+
+
 <a id="three-pots-decks-2026-12-23"></a>
 ## Three Pots: confirm a built deck, Remove All, and empty decks (2026-12-23)
 

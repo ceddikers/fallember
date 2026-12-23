@@ -59,7 +59,7 @@ function deep(S, pl, o = NOTE) {
 // one game between two hands of seven (you hold 7 of your 12 and draw no more, so the hand is all that counts). Returns side 0's chips less side 1's
 // (house: the rule of the table it is played at, or none)
 function game(h0, h1, first, b0 = quick, b1 = quick, house = null, log = null) {
-  const hr = P.houseGame(house), S = { pots: C.potsFor(hr), house: hr, hands: [h0, h1].map(h => h.map(id => C.instIn({ house: hr }, id))), won: [0, 0], stood: [false, false], turn: first, first, firstStand: null, over: false, hits: [], last: 0 };
+  const hr = P.houseGame(house), S = { pots: C.potsFor(hr), house: hr, hands: [h0, h1].map(h => h.map(id => C.instIn({ house: hr }, id))), won: [0, 0], stood: [false, false], turn: first, first, firstStand: null, raise: [TP.RULES.raise, TP.RULES.raise], ask: null, next: null, over: false, hits: [], last: 0 };
   let n = 0; while (!S.over && n++ < 200) { const w = S.turn; for (const x of [0, 1]) B.watch(S, x); const a = w ? b1(S, 1) : b0(S, 0); if (log) log(S, w, a); C.apply(S, w, a); C.advance(S); } if (!S.over) throw new Error('a game did not end: ' + h0 + ' | ' + h1); return S.won[0] - S.won[1];
 }
 // n different things from a list, each with a weight

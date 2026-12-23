@@ -11,11 +11,11 @@
 //    FOES in threepots.js.
 // It works a little at a time (start, then step(ms) until it says true), so the table keeps moving while they think. The lab uses the same code.
 const TPBrain = (() => {
-  const { DEFS } = TP, { clone, apply, advance, legal, instIn } = TP.core, { judge, choose, is, suitsOf } = TP.parts;
+  const { DEFS } = TP, { clone, apply, advance, legal, instIn } = TP.core, { judge, choose, is, suitsOf, costOf, HELD } = TP.parts;
   const IDS = Object.keys(DEFS).filter(i => !DEFS[i].from), SUITS = ['blade', 'cup', 'leaf', 'stone'];
   // a move's name: by the card and not by its place in the hand, since the hand is another one each time
-  const nameOf = (S, w, a) => (a.t === 'play' ? 'p' + a.p + S.hands[w][a.i].id : a.t === 'move' ? 'm' + a.p + a.to + S.pots[a.p].sides[w][a.i].id : a.t === 'fold' ? 'f' + a.p : 's');
-  const taste = a => (a.t === 'fold' ? 0.3 : a.t === 'move' ? 0.25 : 0);          // (a fold or a move has to earn its turn, as in choose)
+  const nameOf = (S, w, a) => (a.t === 'play' ? 'p' + a.p + S.hands[w][a.i].id : a.t === 'move' ? 'm' + a.p + a.to + S.pots[a.p].sides[w][a.i].id : a.t === 'fold' ? 'f' + a.p : a.t === 'raise' ? 'r' + a.p : a.t === 'stay' ? 'y' + a.p : 's');
+  const taste = a => (a.t === 'fold' ? 0.3 : a.t === 'move' ? 0.25 : a.t === 'raise' ? HELD : 0);          // (a fold or a move has to earn its turn, as in choose)
   // the moves worth telling apart: empty pots with as many chips are one choice, not three. who.fold === false: never folds
   function moves(S, w, noFold) {
     const L = legal(S, w), P = S.pots, same = [0, 1, 2].map(p => { for (let q = 0; q < p; q++) if ([p, q].every(k => P[k].open && !P[k].sealed && !P[k].sides[0].length && !P[k].sides[1].length && !P[k].beacon[w]) && P[p].chips === P[q].chips) return true; return false; });
@@ -31,7 +31,9 @@ const TPBrain = (() => {
     // (a card of theirs can be in your deck too, so only the cards of yours they have seen are ruled out. blind: takes no notice of anything, for the tests)
     const shown = [...M.ids], N = shown.length, suit = Object.fromEntries(SUITS.map(s => [s, (shown.filter(i => is(i, s)).length + 1) / (N + 4) * 4])), sp = (shown.filter(i => DEFS[i].sig).length + 0.7) / (N + 2);
     const pool = IDS.filter(i => !M.ids.has(i)), wt = pool.map(i => (DEFS[i].sig ? sp / 35 : (1 - sp) / 24) * Math.max(...suitsOf(i).map(s => suit[s])) * (met[i] ? 4 : 1)), sum = wt.reduce((a, b) => a + b, 0);
-    const deal = () => { const got = []; let guard = 0; while (got.length < n && guard++ < 400) { let r = Math.random() * sum, i = 0; while (i < pool.length - 1 && (r -= wt[i]) >= 0) i++; if (!got.includes(pool[i])) got.push(pool[i]); } return got; };
+    const deal1 = () => { const got = []; let guard = 0; while (got.length < n && guard++ < 400) { let r = Math.random() * sum, i = 0; while (i < pool.length - 1 && (r -= wt[i]) >= 0) i++; if (!got.includes(pool[i])) got.push(pool[i]); } return got; };
+    // (someone who raises a pot has something to raise it with, more often than not: of two guesses, the better hand)
+    const good = L => L.reduce((s, i) => s + costOf(i), 0), deal = S.ask && S.ask.by !== me && !who.blind ? () => { const a = deal1(), b = deal1(); return good(a) >= good(b) ? a : b; } : deal1;
     // puts a guess where your hidden cards are, on a copy of the table. (up: a card that went back in the fire is worth more, and they saw it go)
     // (a card is laid face down because of its number, so of two guesses the bigger one is the likelier to be lying there)
     return T => { const got = deal(); if (down.length) T.pots[sp0].sides[1 - me] = down.map(c => { if (seen(c)) return Object.assign({}, c); const a = Math.random() * got.length | 0, b = Math.random() * got.length | 0, k = DEFS[got[a]].val >= DEFS[got[b]].val ? a : b; return instIn(S, got.splice(k, 1)[0]); });
@@ -56,9 +58,11 @@ const TPBrain = (() => {
   // A place in the tree is a line of moves. kids: for each move from there, how often it was tried (n), could have been (av), and how it went for whoever made it (w)
   const node = () => ({ n: 0, kids: new Map() });
   function start(S, me, who = {}) {
+    // (bluff: how often they feel like raising a pot whatever they hold. scare: how much they like to fold when they are raised)
+    const cheek = Math.random() < (who.bluff || 0) ? 0.16 : 0, ask = !!S.ask;
     const root = node(), deal = guess(S, me, who), max = who.think || 600, C = who.c || 0.7, wide = who.wide || 1.1, noFold = who.fold === false; let n = 0, over = false;
     // (rash: how often they don't think at all and play what looks best this moment)
-    const hasty = Math.random() < (who.rash || 0), only = hasty ? [choose(S.pots.some(P => P.sealed) ? deal(clone(S)) : S, me, { fold: noFold ? -99 : 0, noise: who.noise || 0.6 })] : moves(S, me, noFold); if (only.length === 1) over = true;
+    const hasty = Math.random() < (who.rash || 0), only = hasty ? [choose(S.pots.some(P => P.sealed) ? deal(clone(S)) : S, me, { fold: noFold ? -99 : 0, scare: who.scare, noise: who.noise || 0.6 })] : moves(S, me, noFold); if (only.length === 1) over = true;
     function once() {
       const T = deal(clone(S)); let at = root; const path = []; let guard = 0;
       while (!T.over && guard++ < 60) {
@@ -89,8 +93,8 @@ const TPBrain = (() => {
       // what they do. slip: how far below the best a move may look and still be played now and then
       pick() {
         if (only.length === 1) return only[0];
-        const L = only.map(a => [a, root.kids.get(nameOf(S, me, a))]).filter(x => x[1] && x[1].n), feel = (a, k) => k.w / k.n + (a.t === 'fold' ? who.fold || 0 : a.t === 'move' ? who.roam || 0 : 0), top = Math.max(...L.map(x => x[1].n));
-        if (!who.slip && !who.fold && !who.roam) return L.reduce((x, y) => (y[1].n > x[1].n ? y : x))[0];
+        const L = only.map(a => [a, root.kids.get(nameOf(S, me, a))]).filter(x => x[1] && x[1].n), feel = (a, k) => k.w / k.n + (a.t === 'fold' ? (ask ? who.scare : who.fold) || 0 : a.t === 'move' ? who.roam || 0 : a.t === 'raise' ? cheek : 0), top = Math.max(...L.map(x => x[1].n));
+        if (!who.slip && !who.fold && !who.roam && !(ask && who.scare) && !cheek) return L.reduce((x, y) => (y[1].n > x[1].n ? y : x))[0];
         let best = null, bs = -1e9; for (const [a, k] of L) { if (k.n < top * 0.08) continue; const e = feel(a, k) - 0.35 / Math.sqrt(k.n) - (who.slip || 0) * Math.log(-Math.log(Math.random() || 1e-9) || 1e-9); if (e > bs) { bs = e; best = a; } }
         return best;
       },

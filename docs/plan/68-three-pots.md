@@ -102,7 +102,7 @@ Between games you may swap up to 2 cards between your deck and your collection. 
 
 Ideas I considered and left out so the game stays as simple as the user asked. Do not build these without asking.
 
-- **Raising:** putting chips you have already won back into a pot. Reads well in poker, adds a second resource to track here.
+- **Raising with chips you have won:** putting them back into a pot. Reads well in poker, adds a second resource to track here. (A simpler Raise, one x2 chip a game, was built on 2026-12-23: see the end of this file.)
 - **A fourth pot,** or pots of different sizes. Three is what fits the screen and the head.
 - **Drawing cards** during a game. The fixed hand of 7 is why standing matters.
 - **Point-limit upgrades** in the shop. They make every later deck strictly better than every earlier one. (2026-12-22: the user asked for a limit that goes up. It is won, not bought: see "Added 2026-12-22: building a deck".)
@@ -1109,3 +1109,47 @@ It is live at https://ceddikers.github.io/three-pots/ (repo ceddikers/three-pots
 - **Its songs are recordings** in `tools/threepots-app/music`. After a change to `js/songs/cards.js`, make them again with
   `tools/threepots-app/render-music.js` (about 7 minutes a song), one part at a time.
 - **Not tried yet on a real iPhone.** It was tested in Chrome set up as a phone.
+
+## Added 2026-12-23: Raise, and a new look
+
+What the user asked for is quoted in the changelog (#three-pots-raise-2026-12-23). Verdict pending.
+
+**The rule** (`canRaise`, `legal`, `advance` in `tools/threepots.js`). Once a game each, in your turn, on an open pot where both sides have a card. It is not a turn and neither is the answer. `S.ask` is a raise waiting for its answer: until then the only moves are `fold` and `stay`. Each pot can be raised once, not once both sides of it are full (`brim`), and nobody can be raised after they have stood. At a NO FOLDING table there is nothing to answer, so the chips double at once. No Raise in the first game with the Dealer or in the tricks.
+
+**After STAY IN, nobody can fold that pot** (`RULES.stuck`). Three versions were played by the strong player, one side with a raise and the other without, about 690 games each, good to about 2 either way:
+
+| | the side with the raise wins | games in 100 where it was used | a pot stayed in goes to the raiser |
+|---|---|---|---|
+| The pot can still be folded later | 48.9 | 38 | 44 in 100 |
+| **Nobody can fold it after that** | 51.4 | 48 | 52 in 100 |
+| Folding also costs you the cards | 52.2 | 40 | 60 in 100 |
+
+The gaps are close to the margin of the test, so they lean this way and prove nothing. The second was taken because it is the easiest to say and a raise means something in it. Having a Raise wins few extra games, if any. It is there for the choice, not for the edge.
+
+**Why not on a full pot.** In 748 games, on full pots where nobody had a Leaf left to move, the other side folded 36 of 49, so the raise gained nothing. At the Gatekeeper's, where nobody can fold, the raiser took 40 of 41, about 8 chips for nothing. Marvel Snap has no such case: a snap raises the whole game and not one place, and the other player can still leave before it counts.
+
+**How the others use it**: `HELD` (0.8) is how much a raise must gain before they use it, `scare` makes a person fold sooner when raised, `bluff` makes them raise with less. The Charm-maker bluffs most, the Smith folds soonest.
+
+**Is everyone as hard as before?** A thoughtful player's wins in 100 (`node tools/threepots-lab.js town --who thoughtful`), 100 games each, good to about 5:
+
+| | Dealer, first game | Dealer | Gatekeeper | Smith | Scholar | Sparring Master | Charm-maker | Magistrate | Dealer again |
+|---|---|---|---|---|---|---|---|---|---|
+| Before Raise | 94 | 78 | 73 | 62 | 59 | 30 | 30 | 27 | 23 |
+| With Raise | 89 | 72 | 69 | 48 | 42 | 40 | 28 | 27 | 24 |
+
+The Smith and the Scholar had become harder, so their `rash` went up: 0.5 to 0.58 and 0.45 to 0.65. **Testing one person alone (`--at smith`) deals other practice decks than testing everyone, so its numbers only compare with another `--at` run.** The version before Raise against the final one, 200 to 300 games each, good to about 3:
+
+| | Gatekeeper | Smith | Scholar |
+|---|---|---|---|
+| Before Raise | 61 | 57 | 58 |
+| Final | 53 | 59 | 61 |
+
+The Gatekeeper was left alone. In 536 games with the same hands each time, a player won 80 in 100 with Raise at his table and 77 with nobody raising, so it is not Raise that makes him harder. The test takes about a quarter of an hour for everyone.
+
+**The look** (`tools/threepots-look.js`). It replaces three of the kit's pieces (`slab`, `blade`, `backdrop`) on this page only.
+- **`PLACE`** has a line for each person and screen: whose picture the place is made from, the colour of its lights, the cloth and the thread. A new person needs a line here.
+- **`scene`** blurs the picture by itself, because the canvas blur is missing in some phone browsers.
+- **`craft`** makes a table, in small steps. **`ready`** runs those steps while you are still choosing whom to play, so sitting down has no hitch.
+- **`strip`** is the picture in a row of a list, **`glass`** and **`wash`** are for panels with little on them.
+
+**Speed**, in a slow test browser at phone size, half of all frames under: title 39 ms (was 47), town 41 (57), deck 39 (56), rules 34 (53), table 34 (48). Not tried on a real phone.

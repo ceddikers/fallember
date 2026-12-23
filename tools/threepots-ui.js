@@ -26,8 +26,8 @@ const TPUI = (() => {
     if (k < 1 || (u < 1.9 && k / most < (Stage.touch && r >= 2 ? 0.95 : 0.88))) { u = most / r; k = Math.max(2, Math.ceil(most)); whole = false; }
     k = Math.min(k, 8); W = Math.ceil(cw / u - 0.01); H = Math.ceil(ch / u - 0.01); Object.assign(Stage, { k, u, wide, whole });
     c.width = W * k; c.height = H * k; c.style.width = W * u + 'px'; c.style.height = H * u + 'px'; c.style.marginLeft = el + 'px'; c.style.marginTop = et + 'px'; UI.c = c; UI.g = c.getContext('2d');
-    const was = CardFace.DD; CardFace.dots(k); if (CardFace.DD !== was || !fit.warmed) { fit.warmed = 1; CardFace.warm([() => tableArt(layout())]); }
-    tables.clear(); once.clear();
+    const was = CardFace.DD; CardFace.dots(k); if (CardFace.DD !== was || !fit.warmed) { fit.warmed = 1; CardFace.warm(); }
+    once.clear();
   }
   // (2026-12-23) A browser that meets a new kind of drawing stops while it makes a program for it, up to a fifth of a second each, and keeps it for next time. The
   // first duel had several at once: the screen froze as you sat down, and again as their first card flew in. So the stage gets a dab of each before its first
@@ -135,12 +135,12 @@ const TPUI = (() => {
     const g = UI.g, k = back(Proto.age, 0.3), x = -10 - (1 - k) * 260; blade(g, Math.round(x), 6, T.tw + 54, 11 * n + 6, 14, 12, steel); drawT(g, T, x + 24, 5); return 11 * n + 16; }
   // the line along the foot: words on the left, the buttons on the right (on a tall screen, the buttons across the whole width). Returns its top
   function foot(say, B, o = {}) {
-    const g = UI.g, dk = o.deny && Proto.t - o.deny < 0.4 ? uiDeny(Proto.t - o.deny) : 0, h = Stage.wide && !Stage.touch ? 26 : 32, dn = Stage.wide ? h - 26 >> 1 : 0, y = H - h; g.fillStyle = COAL[0]; g.fillRect(0, y, W, h); g.fillStyle = HOT[3]; g.fillRect(0, y - 1, W, 1); g.fillStyle = HOT[4]; g.fillRect(0, y, W, 1);
+    const g = UI.g, dk = o.deny && Proto.t - o.deny < 0.4 ? uiDeny(Proto.t - o.deny) : 0, h = Stage.wide && !Stage.touch ? 26 : 32, dn = Stage.wide ? h - 26 >> 1 : 0, y = H - h; { const G = g.createLinearGradient(0, y, 0, H); G.addColorStop(0, 'rgba(32,20,22,0.94)'); G.addColorStop(1, 'rgba(10,6,9,0.97)'); g.fillStyle = G; g.fillRect(0, y, W, h); } g.fillStyle = HOT[3]; g.fillRect(0, y - 1, W, 1); g.fillStyle = 'rgba(255,214,160,0.16)'; g.fillRect(0, y, W, 0.6);
     if (Stage.wide) { let x = W - 6; for (const b of B.slice().reverse()) { const w = Math.max(64, uiTextW(b.k) * 1.5 + 26); x -= w; btn(x, y + 4, w - 6, h - 8, b.k, b); } if (say) { const L = uiWrapLines(say, x - 24, {}); L.slice(0, 2).forEach((s, i) => uiText(s, 14 + dk, y + dn + (L.length > 1 ? 11 : 16) + i * 10, { color: CREAM })); } }
     else { const w = (W - 8) / B.length; B.forEach((b, i) => btn(4 + i * w, y + 4, w - 3, h - 8, b.k, b)); if (say) { const L = uiWrapLines(say, W - 16, {}), yy = y - 6 - L.length * 10; g.fillStyle = 'rgba(11,8,9,0.9)'; g.fillRect(0, yy, W, L.length * 10 + 5); L.forEach((s, i) => uiText(s, W / 2 + dk, yy + 9 + i * 10, { color: CREAM, align: 'center' })); return yy; } }
     return y;
   }
-  // a list of choices. R: [{ k, say, tag, dim, card }]; S: the screen, with sel and selT; go(i): what choosing one does
+  // a list of choices. R: [{ k, say, tag, dim, card, art }] (art: a card's picture, coming out of the dark at the end of the row); S: the screen, with sel and selT; go(i): what choosing one does
   // (S.picks: a click only marks the row, and pointing only lights it up, for a screen with a button that confirms it)
   function menu(R, x, y, w, h, S, go) {
     const g = UI.g, t = Proto.t, card0 = R.some(r => r.card) && !Stage.wide, most = Math.max(...R.map(r => bigText(r.k, 2, CREAM).tw + (r.tag ? uiTextW(r.tag) + 12 : 0) + (r.rule && Stage.wide ? uiTextW(r.rule) + 16 : 0))), sub = !Stage.wide && R.some(r => r.rule) ? 10 : 0, tw = w - 40 - (card0 ? 52 : 0), words = 8 + sub + Math.max(...R.map(r => (r.say ? lines(r.say, tw) * 10 + 2 : 0))), n = most <= w - 44 - (card0 ? 50 : 0) && h / R.length >= 24 + words ? 2 : 1;
@@ -150,10 +150,11 @@ const TPUI = (() => {
       const inK = back(Proto.age - 0.06 - i * 0.03, 0.3), on = i === S.sel && !r.dim, a = on ? ease(t - S.selT, 0.12) : 0, xx = Math.round(x + (Stage.wide ? i * 3 : 0) - (1 - inK) * 240 + a * 6), yy = Math.round(y + i * rh - L.y), bh = rh - 5, ww = w - (Stage.wide ? R.length * 3 : 0);
       if (yy > y + h || yy + rh < y - 4) return;
       tap(xx, yy, ww, bh, 'row' + i, () => { if (S.sel !== i) { S.sel = i; S.selT = Proto.t; if (S.picks) snd('uiMove'); } if (!S.picks) go(i); }, { pad: 0, to: () => { if (S.sel !== i && !S.picks) { S.sel = i; S.selT = Proto.t; snd('uiMove'); } } });
-      const lit = S.picks && !on && over(xx, yy, ww, bh); slab(g, xx + 4, yy + 4, ww, bh, 8, SHADE); if (on) blade(g, xx, yy, ww, bh, 8, 0, steel); else { slab(g, xx, yy, ww, bh, 8, lit ? '#2c2022' : SLAB); g.fillStyle = r.dim ? '#3a2a26' : HOT[3]; g.fillRect(xx + 8, yy + 5, 2, bh - 10); }
+      const lit = S.picks && !on && over(xx, yy, ww, bh); slab(g, xx + 4, yy + 4, ww, bh, 8, SHADE); if (on) blade(g, xx, yy, ww, bh, 8, 0, steel); else { slab(g, xx, yy, ww, bh, 8, lit ? '#2c2022' : SLAB); g.fillStyle = r.dim ? '#3a2a26' : HOT[3]; g.fillRect(xx + 8, yy + 5, 2, bh - 10); } if (r.art && !card0) TPLook.strip(r.art, xx, yy, ww, bh - (on ? 3 : 0), { a: r.dim ? 0.16 : on || lit ? 0.95 : 0.6 });
       const used = n * 10 + (r.rule ? sub : 0) + (r.say ? 3 + air + lines(r.say, tw) * 10 : 0), ty = yy + Math.max(3, Math.round((bh - used) / 2)); const RT = bigText(r.k, n, r.dim ? '#7a6a62' : on ? HOT[0] : STILL, { outline: on ? HOT[4] : COAL[0] }), low = r.rule ? sub : 0; drawT(g, RT, xx + 18, ty);
       if (r.rule) { if (sub) uiText(r.rule, xx + 18, ty + n * 10 + 10, { color: r.dim ? '#7a6a62' : HOT[1] }); else { uiText(r.rule, xx + 28 + RT.tw, ty + n * 5 + 3, { color: r.dim ? '#7a6a62' : HOT[1] }); } }          // (the rule at that table)
       if (r.say) uiWrap(r.say, xx + 18, ty + n * 10 + 11 + air + low, tw, { color: r.dim ? '#7a6a62' : on || lit ? CREAM : HY.dim }, 10);
+      if (r.tag && r.art && !card0) { const tgw = uiTextW(r.tag) + 11; slab(g, xx + ww - tgw, ty - 2, tgw, 12, 3, 'rgba(10,6,8,0.72)'); }
       if (r.tag) uiText(r.tag, xx + ww - 6 - (card0 ? 52 : 0), ty + 7, { color: r.dim ? '#7a6a62' : r.hot ? HOT[1] : HOT[2], align: 'right' });
       if (r.card && card0) card(g, { id: r.card }, xx + ww - 48, yy + Math.round((bh - CH) / 2), { dim: r.dim });
     });
@@ -265,29 +266,12 @@ const TPUI = (() => {
   }
 
   // ================================================================ the table
-  // Made once for each size: a wooden rail with brass studs, felt lit from over each pot, a ring for the chips, and a place for each card.
-  const tables = new Map();
-  function tableArt(L) {
-    const key = [L.tw, L.th, L.pw, L.z, L.step, L.n].join(); if (tables.has(key)) return tables.get(key);
-    const k = Stage.k, [c, g] = mk(L.tw * k, L.th * k), w = L.tw, h = L.th, R = L.rail, rr = (x, y, a, b, r) => { g.beginPath(); g.roundRect(x, y, a, b, r); }, grad = (x0, y0, x1, y1, S) => { const G = g.createLinearGradient(x0, y0, x1, y1); S.forEach(([a, q]) => G.addColorStop(a, q)); return G; }; g.scale(k, k);
-    rr(0, 0, w, h, 6); g.fillStyle = INK; g.fill(); rr(0.7, 0.7, w - 1.4, h - 1.4, 5.5); g.fillStyle = grad(0, 0, 0, h, [[0, '#8a6846'], [0.03, '#6a4c32'], [0.5, '#4a3222'], [0.97, '#2a1a10'], [1, '#1c120c']]); g.fill(); g.save(); g.clip();
-    for (let i = 0; i < 60; i++) { const top = i % 2, y = top ? hash2(i, 1, 5) * R : h - hash2(i, 1, 5) * R, x = hash2(i, 2, 5) * w; g.strokeStyle = hash2(i, 3, 5) < 0.5 ? 'rgba(28,18,12,0.35)' : 'rgba(180,140,100,0.16)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 20 + hash2(i, 4, 5) * 50, y + (hash2(i, 5, 5) - 0.5)); g.stroke(); } g.restore();
-    rr(R - 1, R - 1, w - R * 2 + 2, h - R * 2 + 2, 3); g.fillStyle = '#0b0705'; g.fill(); rr(R, R, w - R * 2, h - R * 2, 2.5); g.fillStyle = '#0d2c1c'; g.fill(); g.save(); g.clip();
-    for (let p = 0; p < 3; p++) { const cx = L.px(p) - L.tx + L.pw / 2, cy = h / 2, r = Math.max(L.pw, h) * 0.62; g.save(); g.translate(cx, cy); g.scale(Math.min(1, L.pw / h * 1.35), 1); const G = g.createRadialGradient(0, 0, 4, 0, 0, r); G.addColorStop(0, 'rgba(56,140,90,0.85)'); G.addColorStop(0.5, 'rgba(34,96,60,0.6)'); G.addColorStop(1, 'rgba(13,44,28,0)'); g.fillStyle = G; g.fillRect(-w, -h, w * 2, h * 2); g.restore(); }
-    for (let i = 0; i < w * h / 14; i++) { g.fillStyle = i % 2 ? 'rgba(160,220,180,0.05)' : 'rgba(4,16,10,0.12)'; g.fillRect(hash2(i, 1, 6) * w, hash2(i, 2, 6) * h, 0.8, 0.5); }          // (the nap of the cloth)
-    g.fillStyle = grad(0, R, 0, R + 12, [[0, 'rgba(4,10,7,0.7)'], [1, 'rgba(4,10,7,0)']]); g.fillRect(0, R, w, 12); g.fillStyle = grad(R, 0, R + 8, 0, [[0, 'rgba(4,10,7,0.5)'], [1, 'rgba(4,10,7,0)']]); g.fillRect(R, 0, 8, h); g.restore();
-    for (let p = 0; p < 3; p++) { const x = L.px(p) - L.tx, cx = x + L.pw / 2, cy = L.mid - L.ty;
-      if (p) { g.strokeStyle = 'rgba(190,160,80,0.55)'; g.lineWidth = 0.8; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x - L.gap / 2, R + 6); g.lineTo(x - L.gap / 2, h - R - 6); g.stroke(); g.setLineDash([]); }
-      g.strokeStyle = 'rgba(108,192,140,0.28)'; g.lineWidth = 0.8; g.beginPath(); g.ellipse(cx, cy, L.pw * 0.45, Math.min(38, L.gapMid * 0.62), 0, 0, 7); g.stroke();
-      for (const pl of [1, 0]) for (let i = 0; i < L.n; i++) { const [sx, sy] = L.slot(p, pl, i), a = sx - L.tx, b = sy - L.ty, cw = CW * L.z, chh = CH * L.z, e = 5; if (L.step >= cw || !i) { rr(a + 1, b + 1, (L.step >= cw ? cw : cw + L.step * (L.n - 1)) - 2, chh - 2, 2); g.fillStyle = 'rgba(4,18,11,0.34)'; g.fill(); g.strokeStyle = 'rgba(108,192,140,0.3)'; g.lineWidth = 0.7; g.stroke(); } } }
-    for (const [x, y] of [[R / 2, R / 2], [w - R / 2, R / 2], [R / 2, h - R / 2], [w - R / 2, h - R / 2]].concat([...Array(Math.floor(w / 60)).keys()].slice(1).flatMap(i => [[i * 60, R / 2], [i * 60, h - R / 2]]))) { const G = g.createRadialGradient(x - 0.5, y - 0.6, 0.1, x, y, 1.9); G.addColorStop(0, '#fff2cc'); G.addColorStop(0.4, '#e0a040'); G.addColorStop(1, '#5a3a10'); g.fillStyle = 'rgba(11,8,9,0.6)'; g.beginPath(); g.arc(x, y + 0.5, 2.3, 0, 7); g.fill(); g.fillStyle = G; g.beginPath(); g.arc(x, y, 1.8, 0, 7); g.fill(); }
-    tables.set(key, c); return c;
-  }
+  // (how it looks is threepots-look.js. This is where everything on it lies)
   // where everything is, for the window as it is now (n: how many cards a side fit in a pot. past: the line of what has happened, down the left: threepots-history.js)
   function layout(n = SLOTS) {
     const wide = Stage.wide, L = { n, wide, rail: wide ? 7 : 4, gap: wide ? 5 : 4 }, PW = 34, room = (th, pw) => { const ph = th - L.rail * 2, z = zsnap(Math.min((pw - 8) / (CW * 3 + 6), (ph - 70) / (CH * 2 + 4), 1.6)); return z; };
     if (wide) { const w = Math.min(W, 820), ox = (W - w) >> 1, sw = clamp(Math.round(w * 0.24), 146, 180); L.side = { x: ox + w - sw - 4, y: 4, w: sw }; L.tx = ox + 6 + PW; L.tw = w - sw - 18 - PW; const low = H < 330; L.top = low ? 22 : 26; L.say = { h: low ? 15 : 17 }; const all = H - L.top - L.say.h - (low ? 9 : 11), hand = CH + (low ? 2 : 6); L.th = clamp(all - hand, 194, 244); const rest = all - L.th; L.hz = zsnap(Math.min(1.7, (rest - 6) / CH)); L.th += Math.max(0, Math.min(70, rest - CH * L.hz - 8)); L.ty = L.top + 2; L.say.y = L.ty + L.th + 3; L.say.x = L.tx; L.say.w = L.tw; L.past = { x: ox + 6, y: L.ty, h: L.th + 3 + L.say.h }; L.hy = L.say.y + L.say.h + (low ? 6 : 8); L.hx = L.tx; L.hw = L.tw; }
-    else { L.side = null; L.tx = 3; L.tw = W - 6; L.top = 46; L.btnY = H - 32; L.say = { h: 25 }; const all = L.btnY - L.top - L.say.h - 14; L.hz = zsnap(all > 420 ? 1.5 : all > 370 ? 1.25 : 1); const hand = CH * L.hz + 10; L.rh = clamp(all - hand - 206, 50, 104); L.th = Math.min(330, all - hand - L.rh); L.ty = L.top; const sp = Math.max(0, all - hand - L.rh - L.th); L.ry = L.ty + L.th + 4 + sp / 3; L.say.y = L.ry + L.rh + 4 + sp / 3; L.say.x = L.tx + PW; L.say.w = L.tw - PW; L.past = { x: 6, y: L.ry, h: L.say.y + L.say.h - L.ry }; L.rx = 4 + PW; L.rw = W - 10 - PW; L.hy = L.say.y + L.say.h + 9; L.hx = 4; L.hw = W - 8; }
+    else { L.side = null; L.tx = 3; L.tw = W - 6; L.top = 46; L.btnY = H - 32; L.say = { h: 25 }; const all = L.btnY - L.top - L.say.h - 14; L.hz = zsnap(all > 420 ? 1.5 : all > 370 ? 1.25 : 1); const hand = CH * L.hz + 10; L.rh = clamp(all - hand - 206, 50, 104); L.th = Math.min(330, all - hand - L.rh); L.ty = L.top; const sp = Math.max(0, all - hand - L.rh - L.th); L.ry = L.ty + L.th + 4 + sp / 3; L.say.y = L.ry + L.rh + 4 + sp / 3; L.say.x = L.tx + PW; L.say.w = L.tw - PW; L.past = { x: 6, y: L.ry, h: L.say.y + L.say.h - L.ry - 31 }; L.rx = 4 + PW; L.rw = W - 10 - PW; L.hy = L.say.y + L.say.h + 9; L.hx = 4; L.hw = W - 8; }
     L.pw = Math.floor((L.tw - L.rail * 2 - L.gap * 2) / 3); L.z = room(L.th, L.pw); L.step = Math.min(CW * L.z + 3, (L.pw - 4 - CW * L.z) / (n - 1)); L.py = L.ty + L.rail; L.ph = L.th - L.rail * 2;
     L.px = p => L.tx + L.rail + p * (L.pw + L.gap); L.rowW = CW * L.z + L.step * (n - 1); const edge = Math.max(3, Math.min(8, (L.ph - CH * L.z * 2 - 62) / 4));
     // (n: how many cards lie there. Where four only fit by lying over each other, up to three still lie as wide as three do, and a full four are a little smaller, so that every number shows)
@@ -303,6 +287,6 @@ const TPUI = (() => {
   }
   // half way down the table: who is on which side of it
   const midY = () => { const M = TP.match; return M && M.L ? M.L.mid : H / 2; };
-  return { Stage, midY, live, fit, prime, Pointer, tap, over, list, lists, btn, panel, head, foot, menu, upDown, card, costTag, bigCard, unread, proper, barText, note, noteH, reading, stacked, readout, peek, dealer, tableArt, layout, num, mark, lines, nameOf, verb, snap, zsnap, GOOD, BAD, SHADE, SLAB, STILL, SUITCOL, CW, CH, BW, BH,
+  return { Stage, midY, live, fit, prime, Pointer, tap, over, list, lists, btn, panel, head, foot, menu, upDown, card, costTag, bigCard, unread, proper, barText, note, noteH, reading, stacked, readout, peek, dealer, layout, num, mark, lines, nameOf, verb, snap, zsnap, GOOD, BAD, SHADE, SLAB, STILL, SUITCOL, CW, CH, BW, BH,
     get TIP() { return TIP; }, set TIP(v) { TIP = v; }, get HOVER() { return HOVER; }, set HOVER(v) { HOVER = v; }, get Peek() { return Peek; }, set Peek(v) { Peek = v; }, get Press() { return Press; }, get Drag() { return Drag; } };
 })();

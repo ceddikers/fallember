@@ -8,7 +8,7 @@
 //   enPages  Read It to Me: pages
 {
   const OIL = ['#58e8b4', '#f080c8', '#6a8cf8'], oil = i => OIL[((Math.floor(i) % 3) + 3) % 3];
-  Object.assign(EN_LIFE, { enKick: 0.52, enEye: 0.74, enDoor: 0.78, enPages: 0.8 });
+  Object.assign(EN_LIFE, { enKick: 0.52, enEye: 0.95, enDoor: 0.78, enPages: 0.8 });
   Object.assign(FX_KINDS, {
     enKick(q, e, u, dt) {
       const T = e.T, g = easeOut(clamp(dt / 0.075, 0, 1)), fade = bxFade(u, 0.42), a = (e.a || 0), dx = Math.cos(a) * e.dir, dy = Math.sin(a), f = e.flip ? -1 : 1, nx = -dy * f, ny = dx * f, L = e.R * 1.35, bend = e.R * (e.bend == null ? 0.55 : e.bend), W = e.R * 0.3, go = Math.max(0, dt - 0.12), out = e.R * 0.5 * (1 - Math.exp(-go * 5)), n = Math.ceil(L * 2.4);

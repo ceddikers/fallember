@@ -357,6 +357,20 @@ The user: "do a check to make sure all animations look and do what theyre suppos
 - **Fields:** the Tide Court's floor and Sunfall's sky no longer burn to white.
 - **Small ones:** the Sweeper's heap could crash the picture with more than 5 HP; twelve moves had a broken number in a pose.
 
+<a id="three-pots-decks-2026-12-23"></a>
+## Three Pots: confirm a built deck, Remove All, and empty decks (2026-12-23)
+
+The user: "when doing 'build for me' it should be, click and see, and then press bottom right confirm button instead of clicking and automatically choosing", "decks should have a 'remove all' button too so players can start fresh, deck 2 and 3 should be empty to boot"
+
+- **Play it**: tools/threepots.html, YOUR DECK
+- **Build for me**: a click shows a plan's deck, CONFIRM at the bottom right takes it. Pointing at a row only lights it up, so the pick can't change on the way to the button. Up, down and Enter work the same way
+- **Remove All** takes every card out of the deck you are looking at. The button then says UNDO until you put a card in. A full deck can also be had back later from BUILD FOR ME, as MY LAST DECK
+- **Decks 2 and 3 start empty.** In an old save, one that was still an exact copy of another deck is emptied once. A deck you changed is left alone
+- **You can leave with a deck half made** (before, DONE refused, and an empty deck 2 would have kept you there). It is kept, and you play with a finished one. With none finished, picking someone to play sends you back to the deck
+- **Tested**: real clicks at 1280x720, 390x844 and 844x390, seven kinds of old save, random clicks and whole games
+- Verdict pending
+
+
 <a id="three-pots-words-and-drag-2026-12-23"></a>
 ## Three Pots: every card reworded, and cards are only dragged (2026-12-23)
 

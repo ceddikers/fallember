@@ -141,6 +141,7 @@ const TPUI = (() => {
     return y;
   }
   // a list of choices. R: [{ k, say, tag, dim, card }]; S: the screen, with sel and selT; go(i): what choosing one does
+  // (S.picks: a click only marks the row, and pointing only lights it up, for a screen with a button that confirms it)
   function menu(R, x, y, w, h, S, go) {
     const g = UI.g, t = Proto.t, card0 = R.some(r => r.card) && !Stage.wide, most = Math.max(...R.map(r => bigText(r.k, 2, CREAM).tw + (r.tag ? uiTextW(r.tag) + 12 : 0) + (r.rule && Stage.wide ? uiTextW(r.rule) + 16 : 0))), sub = !Stage.wide && R.some(r => r.rule) ? 10 : 0, tw = w - 40 - (card0 ? 52 : 0), words = 8 + sub + Math.max(...R.map(r => (r.say ? lines(r.say, tw) * 10 + 2 : 0))), n = most <= w - 44 - (card0 ? 50 : 0) && h / R.length >= 24 + words ? 2 : 1;
     const air = n > 1 ? clamp(Math.floor(h / R.length) - n * 11 - words - 2, 0, 3) : 0, need = n * 11 + words + air + (n > 1 ? 2 : 4),          // (room under the words for the hot edge of the chosen one: on a phone on its side it ran through them)
@@ -148,11 +149,11 @@ const TPUI = (() => {
     R.forEach((r, i) => {
       const inK = back(Proto.age - 0.06 - i * 0.03, 0.3), on = i === S.sel && !r.dim, a = on ? ease(t - S.selT, 0.12) : 0, xx = Math.round(x + (Stage.wide ? i * 3 : 0) - (1 - inK) * 240 + a * 6), yy = Math.round(y + i * rh - L.y), bh = rh - 5, ww = w - (Stage.wide ? R.length * 3 : 0);
       if (yy > y + h || yy + rh < y - 4) return;
-      tap(xx, yy, ww, bh, 'row' + i, () => { if (S.sel !== i) { S.sel = i; S.selT = t; } go(i); }, { pad: 0, to: () => { if (S.sel !== i) { S.sel = i; S.selT = Proto.t; snd('uiMove'); } } });
-      slab(g, xx + 4, yy + 4, ww, bh, 8, SHADE); if (on) blade(g, xx, yy, ww, bh, 8, 0, steel); else { slab(g, xx, yy, ww, bh, 8, SLAB); g.fillStyle = r.dim ? '#3a2a26' : HOT[3]; g.fillRect(xx + 8, yy + 5, 2, bh - 10); }
+      tap(xx, yy, ww, bh, 'row' + i, () => { if (S.sel !== i) { S.sel = i; S.selT = Proto.t; if (S.picks) snd('uiMove'); } if (!S.picks) go(i); }, { pad: 0, to: () => { if (S.sel !== i && !S.picks) { S.sel = i; S.selT = Proto.t; snd('uiMove'); } } });
+      const lit = S.picks && !on && over(xx, yy, ww, bh); slab(g, xx + 4, yy + 4, ww, bh, 8, SHADE); if (on) blade(g, xx, yy, ww, bh, 8, 0, steel); else { slab(g, xx, yy, ww, bh, 8, lit ? '#2c2022' : SLAB); g.fillStyle = r.dim ? '#3a2a26' : HOT[3]; g.fillRect(xx + 8, yy + 5, 2, bh - 10); }
       const used = n * 10 + (r.rule ? sub : 0) + (r.say ? 3 + air + lines(r.say, tw) * 10 : 0), ty = yy + Math.max(3, Math.round((bh - used) / 2)); const RT = bigText(r.k, n, r.dim ? '#7a6a62' : on ? HOT[0] : STILL, { outline: on ? HOT[4] : COAL[0] }), low = r.rule ? sub : 0; drawT(g, RT, xx + 18, ty);
       if (r.rule) { if (sub) uiText(r.rule, xx + 18, ty + n * 10 + 10, { color: r.dim ? '#7a6a62' : HOT[1] }); else { uiText(r.rule, xx + 28 + RT.tw, ty + n * 5 + 3, { color: r.dim ? '#7a6a62' : HOT[1] }); } }          // (the rule at that table)
-      if (r.say) uiWrap(r.say, xx + 18, ty + n * 10 + 11 + air + low, tw, { color: r.dim ? '#7a6a62' : on ? CREAM : HY.dim }, 10);
+      if (r.say) uiWrap(r.say, xx + 18, ty + n * 10 + 11 + air + low, tw, { color: r.dim ? '#7a6a62' : on || lit ? CREAM : HY.dim }, 10);
       if (r.tag) uiText(r.tag, xx + ww - 6 - (card0 ? 52 : 0), ty + 7, { color: r.dim ? '#7a6a62' : r.hot ? HOT[1] : HOT[2], align: 'right' });
       if (r.card && card0) card(g, { id: r.card }, xx + ww - 48, yy + Math.round((bh - CH) / 2), { dim: r.dim });
     });

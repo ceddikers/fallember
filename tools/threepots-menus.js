@@ -16,7 +16,7 @@
       { id: 'tpTricks', k: 'TABLE TRICKS', say: 'Short puzzles that teach the game.', tag: `${TRICKS.filter(z => SAVE.tricks[z.name]).length}/${TRICKS.length}` },
       { id: 'tpDeck', k: 'YOUR DECK', say: `Choose ${DECK_N} cards, or let the game build a deck.`, tag: newN() ? `${newN()} NEW` : `${SAVE.coll.length}/${FULL.length}`, hot: newN() > 0 },
       { id: 'tpRules', k: 'HOW TO PLAY', say: 'The rules on one page.' }]; },
-    enter() { this.selT = Proto.t; if (!this.fan) { const own = SAVE.coll.filter(id => DEFS[id].sig); this.fan = shuffle(own.length > 2 ? own : ['b1', 's4', 'l4', 'c3', 'b2', 'c4']).slice(0, 3); } CardFace.fetch(this.fan); CardFace.fetch(SAVE.deck); },
+    enter() { this.selT = Proto.t; playable(); if (!this.fan) { const own = SAVE.coll.filter(id => DEFS[id].sig); this.fan = shuffle(own.length > 2 ? own : ['b1', 's4', 'l4', 'c3', 'b2', 'c4']).slice(0, 3); } CardFace.fetch(this.fan); CardFace.fetch(SAVE.deck); },
     go(i) { const r = this.ROWS()[i]; if (r.dim) { this.deny = Proto.t; snd('deny'); return; } if (r.id === 'tpRules') Proto.screens.tpRules.from = 'tpTitle'; snd('ok'); Proto.go(r.id, r.id === 'tpDeck' ? { from: 'tpTitle' } : null, 'cut'); },
     key(code) { if (code === 'KeyM') TP.flipMusic(); else if (code === 'KeyO') options('tpTitle'); else if (!upDown(this, 6, code) && (code === 'Enter' || code === 'Space')) this.go(this.sel); },
     draw() {
@@ -36,7 +36,7 @@
     // (the Dealer's second game is not on the list until it is open)
     all() { return bossOpen() ? FOES.concat(BOSS) : FOES; },
     enter() { this.selT = Proto.t; const L = this.all(), i = L.findIndex(f => !SAVE.won[f.id] && !(f.need && !SAVE.won[f.need])); if (i >= 0) this.sel = i; this.sel = Math.min(this.sel, L.length - 1); CardFace.fetch(L.map(f => f.prize)); },
-    go(i) { const F = foeAt(i); if (F.need && !SAVE.won[F.need]) { snd('deny'); return; } if (!deckOk()) { Proto.go('tpDeck', { from: 'tpTown' }, 'cut'); return; } Proto.go('tpMatch', { foe: i }, 'flash'); },
+    go(i) { const F = foeAt(i); if (F.need && !SAVE.won[F.need]) { snd('deny'); return; } if (!playable()) { Proto.go('tpDeck', { from: 'tpTown', need: 1 }, 'cut'); return; } Proto.go('tpMatch', { foe: i }, 'flash'); },
     key(code) { if (code === 'KeyB' && !bossOpen() && !window.TP_APP) { for (const f of FOES) SAVE.won[f.id] = SAVE.won[f.id] || 1; keep(); snd('ok'); this.enter(); return; }          // (for trying the Dealer's second game: everyone in town beaten at once)
       if (code === 'Escape') Proto.go('tpTitle', null, 'wipe'); else if (!upDown(this, this.all().length, code) && (code === 'Enter' || code === 'Space')) this.go(this.sel); },
     draw() {
@@ -123,7 +123,7 @@
       const y = H - 12; if (s > LAND) uiText(on ? 'HIS NAME IS STEVEN.' : 'YOU WON THE CUP, AND THIS CARD WITH IT.', cx, y - 11, { color: on ? HOT[0] : HY.dim, align: 'center' }); if (s > SAY + 0.9) uiText(`${verb()} anywhere to go on.`, cx, y, { color: HY.dim, align: 'center' }); tap(0, 0, W, H, 'steven', () => this.known(), { pad: 0 }); },
     // (a click before his name is out brings it out; the next one goes on)
     known() { const s = Proto.t - this.nameT - 0.5; if (s < 2.5) { this.nameT = Proto.t - 3; return; } if (s < 3) return; this.nameT = null; TP.parts.hush(false); this.gotT = Proto.t; snd('ok'); },
-    next() { if (SAVE.cup.done) { this.fresh(); this.got = []; snd('ok'); return; } if (!deckOk()) { Proto.go('tpDeck', { from: 'tpCup' }, 'cut'); return; } Proto.go('tpMatch', { foe: FOES.findIndex(f => f.id === this.mine()), cup: true }, 'flash'); },
+    next() { if (SAVE.cup.done) { this.fresh(); this.got = []; snd('ok'); return; } if (!playable()) { Proto.go('tpDeck', { from: 'tpCup', need: 1 }, 'cut'); return; } Proto.go('tpMatch', { foe: FOES.findIndex(f => f.id === this.mine()), cup: true }, 'flash'); },
     key(code) { if (this.nameT != null) { this.known(); return; } if (code === 'Escape') Proto.go('tpTitle', null, 'wipe'); else if (code === 'Enter' || code === 'Space') this.next(); },
     seat(id, r, x, y, w, h) { const g = G0(), C = SAVE.cup, you = id === 'you', nx = C.rounds[r + 1], lost = id && nx && !nx.includes(id), foe = id && !C.done && r === C.rounds.length - 1 && id === this.mine(); slab(g, x + 3, y + 3, w, h, 5, SHADE); slab(g, x, y, w, h, 5, !id ? SLAB : you ? (lost ? '#3a1c10' : HOT[3]) : lost ? SLAB : foe ? '#5a2014' : '#2c2022'); if (foe) uiText('NEXT', x + w - 5, y + h / 2 + 3, { color: HOT[1], align: 'right' }); if (id) uiText(this.name(id), x + 11, y + h / 2 + 3, { color: lost ? '#7a6a62' : you ? HOT[0] : CREAM }); return !lost && !!nx; },
     // the cup itself, over the place where the winner's name goes: grey until someone has won it, burning if it was you
@@ -150,20 +150,31 @@
   // (2026-12-23, the user: "make it more easy to understand/sort") You can put the cards in order; beside them stands how many you have at each cost; what you have just won is marked NEW until
   // you have read it; there are three decks to switch between; and if your deck is full, the card you want asks which one comes out for it, so a swap is two clicks and no counting
   const SORT = [['suit', 'SUIT'], ['cost', 'COST'], ['num', 'NUMBER'], ['sig', 'SPECIAL'], ['new', 'NEW']], SUITS = ['blade', 'cup', 'leaf', 'stone'], TIERS = ['two', 'legend', 'rare'], DECKS = 3, isNew = id => !!(SAVE.fresh && SAVE.fresh[id]), gained = id => { (SAVE.fresh = SAVE.fresh || {})[id] = 1; }, newN = () => SAVE.coll.filter(isNew).length;
+  // deckAt: the cards of one of your three decks. deckTo: that one is in front of you from now on. playable: is there a deck to play with? If yours is not finished, the first that is comes out
+  const deckAt = k => (k === (SAVE.slot || 0) ? SAVE.deck : (SAVE.decks || [])[k]) || [], other = () => [0, 1, 2].find(k => deckAt(k).length === DECK_N && deckPts(deckAt(k)) <= deckMax());
+  const deckTo = k => { const L = SAVE.decks = SAVE.decks || []; L[SAVE.slot || 0] = SAVE.deck.slice(); SAVE.slot = k; SAVE.deck = (L[k] || []).slice(); keep(); }, playable = () => { if (deckOk()) return true; const k = other(); if (k == null) return false; deckTo(k); return true; };
+  const short = () => (SAVE.deck.length < DECK_N ? `You need ${DECK_N} cards to play. Put in ${DECK_N - SAVE.deck.length} more, or let the game build a deck.` : `Your cards cost ${deckPts(SAVE.deck)}. The most they can cost is ${deckMax()}. Swap some, or let the game build a deck.`);
   const Deck = {
     deny: -9, flip: {}, suit: null, at: null, atT: -9, swap: null, swapT: -9, from: 'tpTitle',
     // (a: { put: a card you have just won, from: the screen to go back to })
-    enter(a) { CardFace.fetch(SAVE.coll.slice(0, 24)); if (a) this.from = a.from || 'tpTitle'; this.swap = null; if (a && a.put) { this.suit = null; if (!SAVE.deck.includes(a.put)) this.toggle(a.put); } },
+    enter(a) { CardFace.fetch(SAVE.coll.slice(0, 24)); if (a) this.from = a.from || 'tpTitle'; this.swap = null; this.undo = null; if (a && a.need) { this.deny = Proto.t; this.why = short(); } if (a && a.put) { this.suit = null; if (!SAVE.deck.includes(a.put)) this.toggle(a.put); } },
     mine() {
       const by = SAVE.sort || 'suit', suit = id => SUITS.indexOf(DEFS[id].suit), tier = id => (DEFS[id].sig ? TIERS.indexOf(DEFS[id].tier) : 9), got = id => SAVE.coll.indexOf(id), plain = (a, b) => suit(a) - suit(b) || costOf(a) - costOf(b) || (DEFS[a].sig ? 1 : 0) - (DEFS[b].sig ? 1 : 0);
       const F = { suit: plain, cost: (a, b) => costOf(a) - costOf(b) || plain(a, b), num: (a, b) => baseOf(a) - baseOf(b) || plain(a, b), sig: (a, b) => tier(a) - tier(b) || plain(a, b), new: (a, b) => isNew(b) - isNew(a) || got(b) - got(a) }[by]; return SAVE.coll.filter(id => !this.suit || suitsOf(id).includes(this.suit)).slice().sort(F);
     },
     sortBy(k) { SAVE.sort = k; keep(); if (list.deck) list.deck.y = 0; this.sortT = Proto.t; snd('uiMove'); },
-    // three decks. The one you are looking at is the one you play with (a new one starts as a copy of it, so it can be played at once)
-    use(k) { const was = SAVE.slot || 0; if (k === was) return; const L = SAVE.decks = SAVE.decks || [], had = L[k]; L[was] = SAVE.deck.slice(); SAVE.slot = k; if (had) SAVE.deck = had.slice(); else L[k] = SAVE.deck.slice(); this.swap = null; this.at = null; this.made = had ? `This is deck ${k + 1}. You play with this one now.` : `Deck ${k + 1} starts as a copy of deck ${was + 1}. Change any card you like.`; this.madeT = Proto.t; SAVE.deck.forEach((id, i) => { this.flip[id] = Proto.t + i * 0.02; }); snd('dlLay'); keep(); },
+    // three decks, and the last two start empty. The one you are looking at is the one you play with, once it is finished
+    use(k) { if (k === (SAVE.slot || 0)) return; deckTo(k); const n = SAVE.deck.length; this.swap = null; this.at = null; this.made = deckOk() ? `This is deck ${k + 1}. You play with this one now.` : ''; this.madeT = n ? Proto.t : -9; this.deny = -9; SAVE.deck.forEach((id, i) => { this.flip[id] = Proto.t + i * 0.02; }); snd('dlLay'); },
+    // every card out at once, to start again. The same button puts them back, until you put another card in
+    canUndo() { const u = this.undo; return !SAVE.deck.length && !!u && u.slot === (SAVE.slot || 0); },
+    clear() {
+      const D = SAVE.deck, n = D.length; if (n) { this.undo = { slot: SAVE.slot || 0, deck: D.slice() }; if (n === DECK_N) SAVE.last = D.slice(); SAVE.deck = []; this.made = `${n === 1 ? 'Your card is' : `All ${n} cards are`} out. Press UNDO to put ${n === 1 ? 'it' : 'them'} back.`; snd('dlSquare'); }
+      else if (this.canUndo()) { SAVE.deck = this.undo.deck; this.undo = null; this.made = 'Your cards are back.'; SAVE.deck.forEach((id, i) => { this.flip[id] = Proto.t + i * 0.02; }); snd('dlLay'); } else { snd('deny'); return; }
+      this.at = null; this.deny = -9; this.madeT = Proto.t; keep();
+    },
     toggle(id) {
       const D = SAVE.deck, i = D.indexOf(id); if (this.swap) { if (id === this.swap) this.cancel(); else if (i >= 0) this.trade(id); else this.ask(id); return; }
-      if (i >= 0) D.splice(i, 1); else if (D.length >= DECK_N) { this.ask(id); return; } else D.push(id); this.flip[id] = Proto.t; this.at = id; snd('dlSquare'); keep();
+      if (i >= 0) D.splice(i, 1); else if (D.length >= DECK_N) { this.ask(id); return; } else D.push(id); this.undo = null; this.flip[id] = Proto.t; this.at = id; snd('dlSquare'); keep();
     },
     // your deck is full: which card comes out for this one?
     ask(id) { this.swap = this.at = id; this.swapT = this.atT = Proto.t; this.madeT = this.deny = -9; snd('uiMove'); }, cancel() { this.swap = null; snd('uiBack'); },
@@ -175,7 +186,8 @@
     // (a finger reads first and puts it in on the second tap, or with the button; a mouse has already read it by pointing)
     press(id) { if (Stage.touch && this.at !== id) { this.at = id; snd('uiMove'); return; } this.toggle(id); },
     plans() { snd('ok'); Proto.go('tpPlans', null, 'cut'); },
-    done() { if (this.swap) { this.cancel(); return; } if (!deckOk()) { this.deny = Proto.t; this.why = SAVE.deck.length < DECK_N ? `You need ${DECK_N} cards. Put in ${DECK_N - SAVE.deck.length} more.` : `Your cards cost ${deckPts(SAVE.deck)}. The most they can cost is ${deckMax()}.${deckMax() < DECK_PTS + PTS_STEP * FOES.length ? ' Beat someone new to raise it.' : ''}`; snd('deny'); return; } keep(); Proto.go(this.from, null, 'wipe'); },
+    // (you can leave with a deck half made: it is kept, and you play with one that is finished. With none, the town and the cup send you back here)
+    done() { if (this.swap) { this.cancel(); return; } playable(); keep(); Proto.go(this.from, null, 'wipe'); },
     key(code) { if (code === 'KeyA') { for (const id of FULL) if (!SAVE.coll.includes(id)) SAVE.coll.push(id); keep(); snd('ok'); return; }          // (for trying cards: every card at once)
       if (code === 'KeyB') { this.plans(); return; } if (/^Digit[123]$/.test(code)) { this.use(+code.slice(5) - 1); return; }
       if (code === 'Escape') { this.done(); return; } const L = this.swap ? SAVE.deck.slice().sort((a, b) => costOf(a) - costOf(b)) : this.mine(), i = L.indexOf(this.at), n = this.swap ? 1 : this.cols || 8; if (/^Arrow/.test(code)) { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[code]; this.at = L[clamp(i < 0 ? 0 : i + d, 0, L.length - 1)]; this.atT = Proto.t; snd('uiMove'); } else if ((code === 'Enter' || code === 'Space') && this.at) this.toggle(this.at); },
@@ -190,8 +202,9 @@
     },
     draw() {
       start(); const g = G0(), D = SAVE.deck, pts = deckPts(D), wide = Stage.wide, t = Proto.t, V = verb(); backdrop(1, 'DECK', Proto.age, 260, { wordN: 8 }); let y0 = head('YOUR DECK', { n: 2 }); const bad = t - this.deny < 3, okN = D.length === DECK_N, max = deckMax(), okP = pts <= max, side = wide ? BW + 22 : 0, gw = W - side - 10, Q = this.swap;
-      const say = bad ? this.why : Q ? (this.someFit() ? `${V} the card to take out for ${nameOf(Q)}.` : `${V} the card to take out for ${nameOf(Q)}. Your deck will cost too much, so swap another one after.`) : t - (this.madeT || -9) < 6 ? this.made : this.with ? `A star means it works well with ${nameOf(this.with)}.` : okN && !okP ? `Your cards cost ${pts}. The most they can cost is ${max}. Swap some, or let the game build a deck.` : !okN ? `You need ${DECK_N} cards. Their cost can add up to ${max}.` : Stage.touch ? 'Tap a card to read it. Tap it again to put it in your deck or take it out.' : 'Click a card to put it in your deck or take it out.';
-      const y1 = foot(say, Q ? [{ k: 'CANCEL', id: 'done', click: () => this.cancel() }] : [{ k: 'BUILD FOR ME', id: 'plans', click: () => this.plans() }, { k: 'DONE', id: 'done', hot: deckOk(), click: () => this.done() }], { deny: this.deny }), rx = gw + 2;
+      const alt = okN && okP ? null : other(), till = alt == null ? '' : ` Until then you play with deck ${alt + 1}.`;
+      const say = bad ? this.why : Q ? (this.someFit() ? `${V} the card to take out for ${nameOf(Q)}.` : `${V} the card to take out for ${nameOf(Q)}. Your deck will cost too much, so swap another one after.`) : t - (this.madeT || -9) < 6 ? this.made : this.with ? `A star means it works well with ${nameOf(this.with)}.` : okN && !okP ? short() + till : !D.length ? `Deck ${(SAVE.slot || 0) + 1} is empty. Put in ${DECK_N} cards, or let the game build a deck.${till}` : !okN ? `You need ${DECK_N} cards. Their cost can add up to ${max}.${till}` : Stage.touch ? 'Tap a card to read it. Tap it again to put it in your deck or take it out.' : 'Click a card to put it in your deck or take it out.';
+      const y1 = foot(say, Q ? [{ k: 'CANCEL', id: 'done', click: () => this.cancel() }] : [{ k: this.canUndo() ? 'UNDO' : 'REMOVE ALL', id: 'clear', off: !D.length && !this.canUndo(), click: () => this.clear() }, { k: 'BUILD FOR ME', id: 'plans', click: () => this.plans() }, { k: 'DONE', id: 'done', hot: deckOk(), click: () => this.done() }], { deny: this.deny }), rx = gw + 2;
       const stat = (a, b, ok, x, word) => { const s = `${a}/${b}`; if (word === 'COST') { const w = uiTextW(word) + 13; slab(g, x - w + 3, 4, w, 11, 3, INK); slab(g, x - w + 2, 3, w, 11, 3, HOT[4]); slab(g, x - w + 2, 3, w, 1, 0, HOT[2]); uiText(word, x - w / 2 + 2.5, 11, { color: '#fff2cc', align: 'center' }); } else uiText(word, x, 12, { color: HY.dim, align: 'right' }); num(g, s, x, 15, 1, ok ? HOT[0] : BAD, { align: 'right' }); }; stat(pts, max, okP, rx - 2, 'COST'); stat(D.length, DECK_N, okN, rx - 50, 'CARDS');
       // the three decks: beside the name of the screen, or under it on a tall one
       { const w = wide ? Math.min(52, (gw - 270) / 3) : (W - 8) / DECKS, x0 = wide ? 168 : 5, y = wide ? 12 : y0; for (let k = 0; k < DECKS; k++) this.tab(w < 44 ? String(k + 1) : `DECK ${k + 1}`, x0 + k * w, y, w, (SAVE.slot || 0) === k, 'slot' + k, () => this.use(k)); if (!wide) y0 += 16; }
@@ -230,14 +243,15 @@
   const STAR = ['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'], star = (x, y) => { const g = G0(), up = Math.max(0, Math.sin(Proto.t * 5)) * 1; x = Math.round(x); y = Math.round(y - up); g.fillStyle = INK; g.beginPath(); g.arc(x + 3.5, y + 3.7, 6.2, 0, 7); g.fill(); STAR.forEach((r, j) => [...r].forEach((q, i) => { if (q === '#') { g.fillStyle = j < 3 ? HOT[0] : HOT[1]; g.fillRect(x + i, y + j, 1, 1); } })); };
 
   // ---------------------------------------------------------------- a deck made for you: five plans, and the one you had before
+  // (2026-12-23, the user: "it should be, click and see, and then press bottom right confirm button instead of clicking and automatically choosing")
   const Plans = {
-    sel: 0, selT: -9,
+    sel: 0, selT: -9, picks: true,
     ROWS() { return PLANS.map(P => ({ id: P.id, k: P.name, say: P.say, card: P.card, ids: this.D[P.id] })).concat(SAVE.last ? [{ id: 'last', k: 'MY LAST DECK', say: 'Put back the deck you had before.', card: SAVE.last.slice().sort((a, b) => costOf(b) - costOf(a))[0], ids: SAVE.last }] : []); },
     enter() { this.selT = Proto.t; this.D = {}; for (const P of PLANS) this.D[P.id] = build(P.id); this.sel = Math.min(this.sel, PLANS.length - 1); for (const r of this.ROWS()) CardFace.fetch(r.ids || []); },
-    go(i) { const r = this.ROWS()[i]; if (!r || !r.ids) { snd('deny'); return; } const was = SAVE.deck.slice(), same = was.length === r.ids.length && was.every(id => r.ids.includes(id)); if (!same) { SAVE.last = was.length === DECK_N ? was : SAVE.last; SAVE.deck = r.ids.slice(); keep(); } const Q = Proto.screens.tpDeck; Q.made = r.id === 'last' ? 'You have your last deck back.' : 'Your new deck is ready. Change any card you like.'; Q.madeT = Proto.t + 0.3; Q.at = null; snd('dlLay'); Proto.go('tpDeck', null, 'cut'); },
+    go(i) { const r = this.ROWS()[i]; if (!r || !r.ids) { snd('deny'); return; } const was = SAVE.deck.slice(), same = was.length === r.ids.length && was.every(id => r.ids.includes(id)); if (!same) { SAVE.last = was.length === DECK_N ? was : SAVE.last; SAVE.deck = r.ids.slice(); keep(); } const Q = Proto.screens.tpDeck; Q.undo = null; Q.made = r.id === 'last' ? 'You have your last deck back.' : 'Your new deck is ready. Change any card you like.'; Q.madeT = Proto.t + 0.3; Q.at = null; snd('dlLay'); Proto.go('tpDeck', null, 'cut'); },
     key(code) { if (code === 'Escape') Proto.go('tpDeck', null, 'cut'); else if (!upDown(this, this.ROWS().length, code) && (code === 'Enter' || code === 'Space')) this.go(this.sel); },
     draw() {
-      start(); const g = G0(), wide = Stage.wide, t = Proto.t; backdrop(1, 'PLANS', Proto.age, 280, { wordN: 8 }); const y0 = head('BUILD FOR ME', { n: 2 }), R = this.ROWS(), r = R[Math.min(this.sel, R.length - 1)], ids = (r.ids || []).slice().sort((a, b) => costOf(a) - costOf(b)), y1 = foot(wide ? 'Pick a plan. It uses the best cards you have. You can change the deck after.' : 'Pick a plan. You can change the deck after.', [{ k: 'BACK', click: KEY('Escape') }]);
+      start(); const g = G0(), wide = Stage.wide, t = Proto.t; backdrop(1, 'PLANS', Proto.age, 280, { wordN: 8 }); const y0 = head('BUILD FOR ME', { n: 2 }), R = this.ROWS(), r = R[Math.min(this.sel, R.length - 1)], ids = (r.ids || []).slice().sort((a, b) => costOf(a) - costOf(b)), y1 = foot(`${verb()} a plan to see its deck. ${SAVE.deck.length ? 'Confirm to replace the cards in' : 'Confirm to put it in'} deck ${(SAVE.slot || 0) + 1}.`, [{ k: 'BACK', click: KEY('Escape') }, { k: 'CONFIRM', id: 'confirm', hot: true, off: !r.ids, click: () => this.go(this.sel) }]);
       const sh = CH + 18, sy = y1 - sh - 2, st = Math.min(CW + 3, (W - 16 - CW) / (DECK_N - 1)), x0 = (W - st * (DECK_N - 1) - CW) / 2; menu(R, 8, y0 + (wide ? 8 : 4), W - 14 - (wide ? BW + 34 : 0), sy - y0 - (wide ? 14 : 8), this, i => this.go(i)); if (wide && r.card) { reading({ id: r.card }, W - BW - 16, 16, sy - 6, true); slab(g, W - BW / 2 - 60, 3, 88, 13, 4, INK); uiText('ITS KEY CARD', W - BW / 2 - 16, 12, { color: HOT[1], align: 'center' }); }
       g.fillStyle = 'rgba(11,8,9,0.85)'; g.fillRect(0, sy - 3, W, sh + 4); uiText('THIS DECK', x0, sy + 7, { color: HOT[1] }); uiText(`COST ${deckPts(ids)}/${deckMax()}`, x0 + st * (DECK_N - 1) + CW, sy + 7, { color: HY.dim, align: 'right' });
       ids.forEach((id, i) => { const w = i === ids.length - 1 ? CW : st, x = x0 + i * st, y = sy + 13 + (1 - ease(t - this.selT - i * 0.015, 0.18)) * 12; card(g, { id }, x, y, { cost: 1 }); tap(x, sy + 13, w, CH, 'pl' + i, () => { U.Peek = { c: { id }, t: Proto.t, stay: true }; }, { pad: 0, hold: { id } }); });

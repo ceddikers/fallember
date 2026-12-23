@@ -183,11 +183,13 @@ const TP = (() => {
   const ME_AI = { fold: 0, noise: 0.6 };          // (only for TP.sim)
 
   // ---------------------------------------------------------------- what is kept
-  const KEY = 'threepots-beta-2', fresh = () => ({ coll: START.slice(), deck: START_DECK.slice(), won: {}, lost: {}, cup: null, cups: 0, tricks: {}, night: null, nights: 0, best: 0, seen: {}, games: 0 });
+  const KEY = 'threepots-beta-2', fresh = () => ({ coll: START.slice(), deck: START_DECK.slice(), won: {}, lost: {}, cup: null, cups: 0, tricks: {}, night: null, nights: 0, best: 0, seen: {}, games: 0, own3: 1 });
   const SAVE = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })() || fresh();
   if (!SAVE.tricks) Object.assign(SAVE, { tricks: {}, night: null, nights: 0, best: 0 });          // (a save from before the tricks and the night)
   if (!SAVE.seen) Object.assign(SAVE, { seen: {}, games: Object.values(SAVE.won).concat(Object.values(SAVE.lost)).reduce((a, b) => a + b, 0) });          // (seen: which first-game notes have been read. games: how many you have finished)
   for (const id of START) if (!SAVE.coll.includes(id)) SAVE.coll.push(id);          // (a save from before the last eight plain cards)
+  // (2026-12-23, the user: "deck 2 and 3 should be empty to boot". They used to start as copies: once, in an old save, one that is still the same as another of your decks is emptied)
+  if (!SAVE.own3) { const L = SAVE.decks || [], key = D => (D || []).slice().sort().join(), at = SAVE.slot || 0; SAVE.own3 = 1; if (at && L[0] && key(L[0]) === key(SAVE.deck)) { SAVE.slot = 0; L[at] = []; } const now = SAVE.slot || 0, of = k => key(k === now ? SAVE.deck : L[k]); for (const k of [2, 1]) if (k !== now && of(k) && [0, 1, 2].some(j => j !== k && of(j) === of(k))) L[k] = []; }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
 
   // ---------------------------------------------------------------- the rules

@@ -54,6 +54,7 @@ function nobGoes(a, T) {
 // up in the air for D seconds, from h0 to h1, at gravity G: how high after s
 const nobArc = (s, D, h0, h1, G) => h0 + (h1 - h0) * s / D + 0.5 * G * s * (D - s);
 // whoever he is kicking: x (px from where they stand), up, roll, pose
+let nobAnyToss = null;
 function nobTossOf(a, T, u) {
   if (!a || a.id !== 'nobStroll' || a.target !== u) return null; const d = View.dirOf(a.actor), B = {}; for (const b of a.blows) B[b.def.k] = b; const on = k => B[k] && B[k].nobT != null && T >= B[k].nobT;
   const free = T => {
@@ -124,6 +125,7 @@ function nobRock(q, x, y, n, sz) { const A = NOB_ROCK[sz ? 1 : 0], h = A.length,
     return o && (o.pose !== 'kneel' || typeof N3 !== 'undefined' && N3.is(a)) ? { x: c.x + o.x, y: c.y - o.up + (o.y == null ? 0 : o.y - a.target.y) } : c; };
   // (form 3's go by the clock the metal goes by, so whoever is on the end of it stays there)
   const nobAny = (a, t, u, L = 0) => (typeof N3 !== 'undefined' && N3.is(a) && a.blows.length ? NOB_TOSS[a.id](a, Math.max(L, View.dispTime(a, t)), u) : NOB_TOSS[a.id] ? ((a.st || a.leg || a.hf || a.fk || a.bt || a.dr || a.nb) && a.blows.length ? NOB_TOSS[a.id](a, t, u) : null) : nobTossOf(a, t, u));
+  nobAnyToss = nobAny;          // (where a fighter he is juggling is, whichever move it is: js/foes/nobody-hits.js asks)
   // (both are moved on from wherever the view has them already)
   const mine = (v, t) => { const a = act(); if (!a) return null; if (v.u === a.actor) { const W = nobWhere(a, View.dispTime(a, t)); if (W) return { x: Math.round(W.x + v.x - a.actor.x), y: Math.round(W.y), up: Math.round(W.up), flip: W.flip }; const g = nobGoes(a, View.dispTime(a, t)); return g ? { x: v.x + Math.round(View.dirOf(a.actor) * g), y: v.y, up: 0 } : null; } const o = nobAny(a, t, v.u); const q = o && (o.x || o.up || o.flip != null) ? { x: v.x + Math.round(o.x), y: o.y == null ? v.y : Math.round(o.y), up: Math.round(o.up), flip: o.flip } : null; return KITS[a.actor.kind].four ? soft(v, t, q) : q; };
   // (form 4: wherever a hit sends you, you are seen on the way there. Anything further than this in one picture is spread over two or three)

@@ -203,7 +203,7 @@ const TPDeed = (() => {
         if (W.burn && r.chips[r.p] < 0) [burnT] = act(me.uid, 'burn', W.burn, W.of.burn.src(X));
         if (W.eat && eaten) { const [s] = act(me.uid, 'eat', W.eat, [{ uid: eaten.uid, n: 2, was: spot(eaten) }]); add(eaten.uid, { t: s }); selfT = s + 0.2; }
         if (W.grab && sent) { const [s] = act(me.uid, 'grab', W.grab, [{ uid: sent.uid, n: 2, was: spot(sent) }]); add(sent.uid, { t: s }); }
-        if (W.give && cup) { const T = list.filter(q => q.uid !== me.uid && (q.w === pl || id === 'xHost') && q.up > 0 && !q.gone && (id === 'xSaint' || id === 'xDancer' || q.p === r.p)).map(q => ({ uid: q.uid, n: q.up - (fills(q) ? 2 : 0) })).filter(q => q.n > 0); if (T.length) act(me.uid, 'give', W.give, T).forEach((s, i) => add(T[i].uid, { t: s, up: T[i].n })); }
+        if (W.give && cup) { const T = list.filter(q => q.uid !== me.uid && (q.w === pl || id === 'xHost') && q.up > 0 && !q.gone && (id === 'xSaint' || id === 'xDancer' || id === 'xLamp' || q.p === r.p)).map(q => ({ uid: q.uid, n: q.up - (fills(q) ? 2 : 0) })).filter(q => q.n > 0); if (T.length) act(me.uid, 'give', W.give, T).forEach((s, i) => add(T[i].uid, { t: s, up: T[i].n })); }
         if (W.pin && froze) { const [s] = act(me.uid, 'pin', W.pin, [{ uid: froze.uid, n: 1 }]); add(froze.uid, { t: s }); }
         if (W.self && self && (selfUp > 0 || self.id !== self.was)) [selfT] = act(me.uid, 'self', W.self, [{ uid: me.uid }]);
         if (W.pull && self && selfUp > 0) {

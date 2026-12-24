@@ -20,7 +20,7 @@
       { id: 'tpCup', k: 'THE EMBER CUP', say: open ? `Win ${F.length < 7 ? 'two' : 'three'} games in a row. No house rules.` : L, dim: !open, art: 'c3', tag: SAVE.cups ? 'WON ' + SAVE.cups : '' },
       { id: 'tpNight', k: 'THE LONG NIGHT', say: open ? 'Build a new deck, then play at every table.' : L, dim: !open, art: 'cLamp', tag: SAVE.night && !SAVE.night.done ? 'GOING' : SAVE.best ? 'BEST ' + SAVE.best : '' },
       { id: 'tpTricks', k: 'TABLE TRICKS', say: 'Short puzzles that teach the game.', art: 'c1', tag: `${TRICKS.filter(z => SAVE.tricks[z.name]).length}/${TRICKS.length}` },
-      D, R]; },
+      D].concat(HOST ? (open && HOST.shop ? [{ id: 'tpShop', k: "THE DEALER'S SHOP", say: 'Cards, cloths and chips, for embers.', art: 'xLamp', tag: `${HOST.embers} EMBERS`, hot: !SAVE.seen.shop }] : []) : [], R, HOST ? [] : { id: 'tpShop', k: 'CLOTHS AND CHIPS', say: 'Choose how your table looks.', art: 'l2' }); },
     enter() { this.selT = Proto.t; playable(); if (!this.fan) { const own = SAVE.coll.filter(id => DEFS[id].sig); this.fan = shuffle(own.length > 2 ? own : ['b1', 's4', 'l4', 'c3', 'b2', 'c4']).slice(0, 3); } CardFace.fetch(this.fan.concat(this.ROWS().map(r => r.art))); CardFace.fetch(SAVE.deck); },
     go(i) { const r = this.ROWS()[i]; if (r.dim) { this.deny = Proto.t; snd('deny'); return; } if (r.id === 'tpRules') Proto.screens.tpRules.from = 'tpTitle'; snd('ok'); if (HOST && /^(sit|one|three)$/.test(r.id)) { if (!playable()) Proto.go('tpDeck', { from: 'tpTitle', need: 1 }, 'cut'); else Proto.go('tpMatch', { foe: 0, fire: { one: 1, three: 3 }[r.id] || 0 }, 'flash'); return; } Proto.go(r.id, r.id === 'tpDeck' ? { from: 'tpTitle' } : null, 'cut'); },
     key(code) { if (code === 'Escape' && HOST) TPMatch.out(); else if (code === 'KeyM') TP.flipMusic(); else if (code === 'KeyO') options('tpTitle'); else if (!upDown(this, this.ROWS().length, code) && (code === 'Enter' || code === 'Space')) this.go(this.sel); },
@@ -322,6 +322,13 @@
 
   // ---------------------------------------------------------------- inside the game: a card from a fight you won, given to you
   // One comes down the way the rival's does after the cup. A lot of them (you beat half the road before you ever sat down with the Dealer) are dealt out in rows, and any can be read there.
+  // (one card, coming down. S.landed: whether it has yet. why: what it is for. say: how to go on)
+  const landing = (S, id, s, why, say) => {
+    const g = G0(), cx = W / 2, calm = TPFeel.calm, LAND = 0.36, z = Math.min(1.5, Math.floor((H - 80) / BH * 4) / 4, (W - 20) / BW), cy = (H - 34) / 2 + 8, k = calm ? 1 : clamp(s / LAND, 0, 1), jolt = calm ? 0 : s > LAND ? Math.max(0, 1 - (s - LAND) / 0.3) : 0, fx = L => { if (calm || s < LAND) return; g.save(); g.translate(cx, cy); g.scale(2.6, 2.6); g.translate(-cx, -cy); TPLegend.scene(id, cx, cy, s - LAND, L); g.restore(); };
+    if (s >= LAND && !S.landed) { S.landed = 1; snd('dlTable'); TPLegend.show(id); TPFeel.buzz(40); } fx(0);
+    if (s > 0) { g.save(); g.globalAlpha = Math.min(1, k * 2); const e = k * k, zz = z * (1 + (1 - e) * 1.1 + jolt * 0.06); g.translate(cx + Math.sin(s * 70) * jolt * 4, cy - (1 - e) * 150); g.rotate((1 - e) * -0.35); g.scale(zz, zz); bigCard({ id }, -BW / 2, -BH / 2, { still: true }); g.restore(); } fx(1);
+    if (s > LAND + 0.1) { const what = { rare: 'A RARE CARD', legend: 'A LEGENDARY CARD', two: 'A TWO-SUIT CARD' }[DEFS[id].tier] || 'A NEW CARD'; uiText(why ? `${what}, ${why}` : what, cx, H - 23, { color: HOT[0], align: 'center' }); } if (s > 0.9) uiText(say, cx, H - 11, { color: HY.dim, align: 'center' });
+  };
   const Found = {
     L: [], one: false, landed: 0, then: 'out',
     enter(a) { this.L = HOST.owed.splice(0).filter(([id]) => DEFS[id] && !SAVE.coll.includes(id)); for (const [id] of this.L) { SAVE.coll.push(id); gained(id); } this.one = this.L.length === 1; this.landed = 0; this.then = (a && a.then) || 'out'; CardFace.fetch(this.L.map(q => q[0])); if (this.L.length) keep(); else this.on(); },
@@ -333,10 +340,7 @@
       start(); const g = G0(), s = Proto.age - 0.15, cx = W / 2, calm = TPFeel.calm; g.fillStyle = '#0b0708'; g.fillRect(0, 0, W, H); const gl = g.createRadialGradient(cx, H * 0.46, 10, cx, H * 0.46, Math.max(W, H) * 0.6); gl.addColorStop(0, '#5a2410'); gl.addColorStop(1, 'rgba(11,7,8,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H); if (!this.L.length) return;
       const say = `${verb()} anywhere to go on.`; tap(0, 0, W, H, 'found', KEY('Enter'), { pad: 0 });
       if (this.one) {
-        const [id, who] = this.L[0], LAND = 0.36, z = Math.min(1.5, Math.floor((H - 80) / BH * 4) / 4, (W - 20) / BW), cy = (H - 34) / 2 + 8, k = calm ? 1 : clamp(s / LAND, 0, 1), jolt = calm ? 0 : s > LAND ? Math.max(0, 1 - (s - LAND) / 0.3) : 0, fx = L => { if (calm || s < LAND) return; g.save(); g.translate(cx, cy); g.scale(2.6, 2.6); g.translate(-cx, -cy); TPLegend.scene(id, cx, cy, s - LAND, L); g.restore(); };
-        if (s >= LAND && !this.landed) { this.landed = 1; snd('dlTable'); TPLegend.show(id); TPFeel.buzz(40); } fx(0);
-        if (s > 0) { g.save(); g.globalAlpha = Math.min(1, k * 2); const e = k * k, zz = z * (1 + (1 - e) * 1.1 + jolt * 0.06); g.translate(cx + Math.sin(s * 70) * jolt * 4, cy - (1 - e) * 150); g.rotate((1 - e) * -0.35); g.scale(zz, zz); bigCard({ id }, -BW / 2, -BH / 2, { still: true }); g.restore(); } fx(1);
-        if (s > LAND + 0.1) { const what = { rare: 'A RARE CARD', legend: 'A LEGENDARY CARD', two: 'A TWO-SUIT CARD' }[DEFS[id].tier] || 'A NEW CARD'; uiText(`${what}, FOR BEATING ${who.toUpperCase()}`, cx, H - 23, { color: HOT[0], align: 'center' }); } if (s > 0.9) uiText(say, cx, H - 11, { color: HY.dim, align: 'center' }); return;
+        const [id, who] = this.L[0]; landing(this, id, s, `FOR BEATING ${who.toUpperCase()}`, say); return;
       }
       const T = bigText('CARDS YOU HAVE EARNED', Stage.wide ? 2 : 1, CREAM, { outline: INK, ow: 2, shear: -0.06 }), ty = Math.round(8 + T.th + T.tw * 0.06 + 12), room = H - ty - 32, n = this.L.length, per = Math.min(n, Math.max(4, Math.min(10, Math.floor((W - 24) / (CW + 12))))), rows = Math.ceil(n / per), z = Math.min(1.5, room / (rows * (CH + 10)), (W - 24) / (per * (CW + 12))), sx = (CW + 12) * z, sy = (CH + 10) * z, y0 = Math.round(ty + 10 + (room - rows * sy) / 2); drawT(g, T, Math.round(cx - T.tw / 2), 8); uiText('One for each big fight you have already won.', cx, ty, { color: HOT[1], align: 'center' });
       this.L.forEach(([id], i) => { const t0 = 0.2 + i * this.gap(), u = calm ? 1 : back(s - t0, 0.26), r = Math.floor(i / per), m = r === rows - 1 ? n - r * per : per; if (s < t0) return; if (i >= this.landed) { this.landed = i + 1; snd('dlLay'); } const x = cx - m * sx / 2 + (i - r * per) * sx + 6 * z, y = y0 + r * sy + (1 - u) * 60; card(g, { id }, x, y, { z }); if (over(x, y, CW * z, CH * z)) U.HOVER = { id }; });
@@ -344,7 +348,7 @@
     },
   };
 
-  Object.entries({ tpTitle: Title, tpFound: Found, tpTown: Town, tpTricks: Tricks, tpNight: Night, tpCup: Cup, tpDeck: Deck, tpPlans: Plans, tpRules: Rules, tpOptions: Options, tpMatch: TPMatch }).forEach(([k, s]) => Proto.add(k, s)); Object.assign(TP, { match: TPMatch, cup: Cup, ui: U });
+  Object.entries({ tpTitle: Title, tpFound: Found, tpTown: Town, tpTricks: Tricks, tpNight: Night, tpCup: Cup, tpDeck: Deck, tpPlans: Plans, tpRules: Rules, tpOptions: Options, tpMatch: TPMatch }).forEach(([k, s]) => Proto.add(k, s)); Object.assign(TP, { match: TPMatch, cup: Cup, ui: U, landing, gained });
 
   // ================================================================ start
   if (typeof Store !== 'undefined') Store.canWrite = false;

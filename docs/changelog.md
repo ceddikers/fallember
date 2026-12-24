@@ -4,6 +4,20 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="three-pots-shop-2026-12-24"></a>
+## Three Pots: the Dealer's shop (2026-12-24)
+
+The user: "Build the shop", then "i guess card backs dont really make sense since you'll never see them?", so he sells chips in their place.
+
+- **In town, at his table**, once you have beaten him at cards. He takes embers: four new cards at 100, three cloths at 60, three sets of chips at 40.
+- **Four new cards**: Quarry Ox, Sawyers, Sackhead (he comes back to your hand the first time) and Lamplighter. Each lands and works in its own way.
+- **Its own page and the phone**: the cards are ordinary prizes, and CLOTHS AND CHIPS on the menu lets you use every look for free.
+- **Three sounds that were silent** on the card page now play: choosing a row, cards laid out on the table, and the Magistrate's lock.
+- Checked: buying in the real town, a reload, a waiting run, too few embers, forged sales, mouse, touch, controller, three screen sizes, and the older card tests.
+  Not checked: a real phone or a real controller.
+- What to look at: docs/open-verdicts.md. How it is built: docs/plan/68-three-pots.md, last section.
+
+
 <a id="area-4-built"></a>
 ## Area 4 built, areas 5 and 6 planned (night of 2026-12-24)
 

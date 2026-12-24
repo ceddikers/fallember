@@ -24,11 +24,44 @@ const TPLook = (() => {
     night: { art: 'cLamp', glow: '170,214,255' },
     title: { art: 'cFire', at: [0.7, 0.35, 1], glow: '255,150,64' }, deck: { art: 'bCold', at: [0.5, 0.95, 1], glow: '255,136,88' }, tricks: { art: 'xHoard', glow: '255,206,110', cloth: [58, 142, 92], thread: '224,188,96' }, rules: { dim: 0.56, art: 'b4', at: [0.9, 0.55, 1.1], glow: '255,180,110' }, options: { art: 'l2', at: [0.5, 0.6, 1], glow: '180,200,240' },
   };
+  // (2026-12-24, the Dealer's shop: cloths of your own. The one you use lies on every table you sit down at, and a pattern is sewn into it. Each goes with one of the backs in cardface.js.
+  // sew(g, T, over): T is { w, h, cx (the middles of the three pots), cy, rx, ry (the ring round the chips), X (the lines between the pots), th (its thread, by strength) }. over: a second time, on top of the lines)
+  const { petalAt, star4, crescent } = CardFace, TAU = Math.PI * 2;
+  // (a flower in outline: thread, not paint)
+  const flower = (g, x, y, r, a, fill, line) => { g.save(); g.translate(x, y); g.rotate(a); for (let i = 0; i < 5; i++) { g.save(); g.rotate(i * TAU / 5); g.beginPath(); g.moveTo(0, -r * 0.16); g.bezierCurveTo(-0.5 * r, -0.42 * r, -0.56 * r, -0.94 * r, -0.17 * r, -r); g.lineTo(0, -0.84 * r); g.lineTo(0.17 * r, -r); g.bezierCurveTo(0.56 * r, -0.94 * r, 0.5 * r, -0.42 * r, 0, -r * 0.16); g.fillStyle = fill; g.fill(); if (r > 12) { g.strokeStyle = line; g.lineWidth = Math.max(0.6, r * 0.03); g.stroke(); g.beginPath(); for (const q of [-0.2, 0, 0.2]) { g.moveTo(q * r * 0.3, -r * 0.3); g.lineTo(q * r, -r * 0.6); } g.stroke(); } g.restore(); } g.fillStyle = line; g.beginPath(); g.arc(0, 0, r * (r > 12 ? 0.1 : 0.2), 0, 7); g.fill(); g.restore(); };
+  // a cloud in outline: three humps on a flat foot
+  const cloud = (g, x, y, r) => { g.beginPath(); g.moveTo(x - r * 1.7, y); g.quadraticCurveTo(x - r * 1.7, y - r * 0.6, x - r, y - r * 0.55); g.quadraticCurveTo(x - r * 0.7, y - r * 1.25, x, y - r * 1.05); g.quadraticCurveTo(x + r * 0.7, y - r * 1.2, x + r * 0.95, y - r * 0.5); g.quadraticCurveTo(x + r * 1.8, y - r * 0.5, x + r * 1.8, y); g.closePath(); };
+  const CLOTH = {
+    blossom: { cloth: [170, 82, 112], thread: '255,212,222', *sew(g, T, over) {
+      const { w, h, cx, cy, rx, ry, X, th } = T, r0 = Math.min(rx, ry); if (over) { for (const x of X) flower(g, x, cy, Math.min(9, r0 * 0.3), 0.3, th(0.95), 'rgba(150,40,84,0.8)'); return; }
+      cx.forEach((x, i) => flower(g, x, cy, r0 * 0.9, i * 0.25, th(0.13), th(0.34))); yield;
+      for (let i = 0; i < 70; i++) { const x = hash2(i, 1, 71) * w, y = hash2(i, 2, 71) * h; petalAt(g, x, y, 1.6 + hash2(i, 3, 71) * 2.2, hash2(i, 4, 71) * 6.3, th(0.16 + hash2(i, 5, 71) * 0.26)); }
+      for (const x of X) for (const m of [-1, 1]) flower(g, x + m * 1.5, cy + m * (cy - 22) * 0.62, Math.min(6, r0 * 0.2), m, th(0.5), th(0.8)); } },
+    moon: { cloth: [52, 66, 142], thread: '206,220,255', *sew(g, T, over) {
+      const { w, h, cx, cy, rx, ry, X, th } = T, r0 = Math.min(rx, ry); if (over) { for (const x of X) { star4(g, x, cy, Math.min(10, r0 * 0.34), 'rgba(14,18,50,0.7)'); star4(g, x, cy, Math.min(8.6, r0 * 0.3), th(0.95)); } return; }
+      // (the middle pot is the full moon; it waxes on the left of it and wanes on the right)
+      const m = r0 * 0.78; g.fillStyle = th(0.2); g.beginPath(); g.arc(cx[1], cy, m, 0, 7); g.fill(); g.strokeStyle = th(0.4); g.lineWidth = 0.6; g.stroke(); g.fillStyle = 'rgba(30,40,100,0.16)'; for (const [a, b, r] of [[-0.35, -0.3, 0.22], [0.3, 0.1, 0.3], [-0.2, 0.42, 0.16], [0.2, -0.5, 0.12]]) { g.beginPath(); g.arc(cx[1] + a * m, cy + b * m, r * m, 0, 7); g.fill(); }
+      crescent(g, cx[0], cy, m, Math.PI - 0.35, th(0.26)); crescent(g, cx[2], cy, m, -0.35, th(0.26)); yield;
+      for (let i = 0; i < 90; i++) { const x = hash2(i, 1, 72) * w, y = hash2(i, 2, 72) * h, b = hash2(i, 3, 72); if (b > 0.8) star4(g, x, y, 2.2 + b * 1.6, th(0.55)); else { g.fillStyle = th(0.25 + b * 0.4); g.beginPath(); g.arc(x, y, 0.35 + b * 0.45, 0, 7); g.fill(); } } yield;
+      // (four small groups of stars, joined by a thread)
+      for (let k = 0; k < 4; k++) { const x0 = w * [0.17, 0.42, 0.62, 0.86][k], y0 = k % 2 ? h - 26 : 26, P = Array.from({ length: 5 }, (_, i) => [x0 + (i - 2) * w * 0.034 + (hash2(k, i, 73) - 0.5) * 6, y0 + (hash2(k, i, 74) - 0.5) * 22]); g.strokeStyle = th(0.4); g.lineWidth = 0.6; g.setLineDash([2, 1.4]); g.beginPath(); P.forEach(([a, b]) => g.lineTo(a, b)); g.stroke(); g.setLineDash([]); for (const [a, b] of P) star4(g, a, b, 2.6, th(0.8)); } } },
+    dawn: { cloth: [188, 100, 66], thread: '255,222,146', *sew(g, T, over) {
+      const { w, h, cx, cy, rx, ry, X, th } = T, r0 = Math.min(rx, ry), m = r0 * 0.8, half = (x, y, r, on, line) => { g.fillStyle = on; g.beginPath(); g.arc(x, y, r, Math.PI, TAU); g.fill(); g.strokeStyle = line; g.lineWidth = Math.max(0.7, r * 0.035); g.lineCap = 'round'; for (let i = 0; i < 7; i++) { const a = Math.PI + (i + 0.5) * Math.PI / 7; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 1.22, y + Math.sin(a) * r * 1.22); g.lineTo(x + Math.cos(a) * r * (i % 2 ? 1.62 : 1.42), y + Math.sin(a) * r * (i % 2 ? 1.62 : 1.42)); g.stroke(); } for (const [d, q] of [[0, 1.5], [0.28, 1.05], [0.54, 0.6]]) { g.beginPath(); g.moveTo(x - r * q, y + r * d + r * 0.1); g.lineTo(x + r * q, y + r * d + r * 0.1); g.stroke(); } g.lineCap = 'butt'; };
+      if (over) { for (const x of X) { const r = Math.min(6.4, r0 * 0.24); g.fillStyle = 'rgba(74,24,28,0.75)'; g.beginPath(); g.arc(x, cy, r * 1.9, 0, 7); g.fill(); half(x, cy + r * 0.3, r, th(1), th(1)); } return; }
+      // (the sky before the sun is up: plum overhead, gold low down)
+      const G = g.createLinearGradient(0, 0, 0, h); G.addColorStop(0, 'rgba(84,24,74,0.62)'); G.addColorStop(0.45, 'rgba(150,50,70,0.2)'); G.addColorStop(0.7, 'rgba(255,170,80,0.08)'); G.addColorStop(1, 'rgba(255,176,84,0.34)'); g.fillStyle = G; g.fillRect(0, 0, w, h); yield;
+      // (hills along the foot, one behind the other, and clouds over them)
+      for (let k = 0; k < 3; k++) { const y0 = h - 46 + k * 15; g.beginPath(); g.moveTo(-2, h + 2); for (let x = -2; x <= w + 4; x += 4) g.lineTo(x, y0 - 9 * Math.sin(x / w * (7 + k * 2) + k * 2.1) - 4 * Math.sin(x / w * 17 + k)); g.lineTo(w + 4, h + 2); g.closePath(); g.fillStyle = `rgba(74,20,48,${0.2 + k * 0.06})`; g.fill(); g.strokeStyle = th(0.42); g.lineWidth = 0.7; g.stroke(); } yield;
+      for (let i = 0; i < 9; i++) { const x = (i + 0.2 + hash2(i, 1, 75) * 0.6) / 9 * w, y = 24 + hash2(i, 2, 75) * (cy - 30), r = 5 + hash2(i, 3, 75) * 5; cloud(g, x, y, r); g.fillStyle = th(0.1); g.fill(); g.strokeStyle = th(0.34); g.lineWidth = 0.6; g.stroke(); }
+      half(cx[1], cy + m * 0.3, m * 0.62, th(0.3), th(0.42)); star4(g, cx[0], cy, m * 0.75, th(0.28)); star4(g, cx[0] + m * 0.62, cy - m * 0.5, m * 0.22, th(0.4));
+      // (and on the other side, two birds on their way out)
+      g.strokeStyle = th(0.45); g.lineCap = 'round'; for (const [a, b, q] of [[-0.1, 0.12, 0.5], [0.42, -0.36, 0.3]]) { const x = cx[2] + a * m, y = cy + b * m; g.lineWidth = Math.max(0.9, q * m * 0.12); g.beginPath(); g.moveTo(x - q * m, y - q * m * 0.5); g.quadraticCurveTo(x - q * m * 0.35, y - q * m * 0.62, x, y); g.quadraticCurveTo(x + q * m * 0.35, y - q * m * 0.62, x + q * m, y - q * m * 0.5); g.stroke(); } g.lineCap = 'butt'; } },
+  };
   // which one a screen lies in: the table's, the one of whoever is chosen on the list, or the screen's own
   function where() {
     const n = Proto.name, M = window.TPMatch || (typeof TPMatch !== 'undefined' && TPMatch), S = Proto.screens; if (n === 'tpMatch' || (n === 'tpRules' && S.tpRules.from === 'tpMatch')) return M.trick ? 'tricks' : M.mode === 'cup' ? 'cup' : M.foe && PLACE[M.foe.id] ? M.foe.id : 'dealer';
     if (n === 'tpTown') { const f = S.tpTown.all()[S.tpTown.sel]; return f && PLACE[f.id] ? f.id : 'dealer'; }
-    return { tpTitle: 'title', tpCup: 'cup', tpNight: 'night', tpDeck: 'deck', tpPlans: 'deck', tpTricks: 'tricks', tpRules: 'rules', tpOptions: 'options' }[n] || 'title';
+    return { tpTitle: 'title', tpCup: 'cup', tpNight: 'night', tpDeck: 'deck', tpPlans: 'deck', tpTricks: 'tricks', tpRules: 'rules', tpOptions: 'options', tpShop: 'dealer' }[n] || 'title';
   }
   // three soft passes over a few thousand dots: the same as a wide lens, on any browser (canvas has a blur of its own, but not in every phone)
   function soften(g, w, h, r) {
@@ -101,9 +134,10 @@ const TPLook = (() => {
   // ---------------------------------------------------------------- the table
   // (It takes a third of a second to make one, which you would feel as you sit down. So it is made in small steps while you are still choosing whose table to sit at: ready())
   const tables = store(), M0 = 7, ro = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-  const job = (L, id) => tables([id, L.tw, L.th, L.pw, L.z, L.step, L.n].join(), () => ({ go: craft(L, PLACE[id].cloth ? PLACE[id] : PLACE.dealer), T: null }));
-  function table(L, id = where()) { const J = job(L, id); while (!J.T) { const s = J.go.next(); if (s.done) J.T = s.value; } return J.T; }
-  function ready(L, id) { const J = job(L, id), t0 = performance.now(); while (!J.T && performance.now() - t0 < 4) { const s = J.go.next(); if (s.done) J.T = s.value; } }
+  // (mine: the cloth you use, or the one the shop is showing. '' is each table's own)
+  const job = (L, id, mine = TP.save.cloth) => { const C = CLOTH[mine]; return tables([C ? 'cloth ' + mine : id, L.tw, L.th, L.pw, L.z, L.step, L.n].join(), () => ({ go: craft(L, C || (PLACE[id].cloth ? PLACE[id] : PLACE.dealer)), T: null })); };
+  function table(L, id = where(), mine) { const J = job(L, id, mine); while (!J.T) { const s = J.go.next(); if (s.done) J.T = s.value; } return J.T; }
+  function ready(L, id, mine, ms = 4) { const J = job(L, id, mine), t0 = performance.now(); while (!J.T && performance.now() - t0 < ms) { const s = J.go.next(); if (s.done) J.T = s.value; } return J.T; }
   function* craft(L, P) {
       const k = Stage.k, w = L.tw, h = L.th, R = L.rail, wide = L.wide, m = M0, [c, g] = make((w + m * 2) * k, (h + m * 2) * k), rgb = (f, a = 1) => `rgba(${P.cloth.map(v => Math.round(clamp(v * f, 0, 255))).join()},${a})`, th = a => `rgba(${P.thread},${a})`, lin = (x0, y0, x1, y1, S) => { const G = g.createLinearGradient(x0, y0, x1, y1); S.forEach(([a, q]) => G.addColorStop(a, q)); return G; }; g.scale(k, k); g.translate(m, m);
       const e = wide ? 3 : 1.5, X = -e, Y = -e, A = w + e * 2, B = h + e * 2, D = R + e;          // (the frame goes a little past where the table used to end)
@@ -125,11 +159,14 @@ const TPLook = (() => {
       g.fillStyle = lin(0, R, 0, R + 16, [[0, 'rgba(3,2,5,0.78)'], [1, 'rgba(3,2,5,0)']]); g.fillRect(0, R, w, 16); g.fillStyle = lin(R, 0, R + 10, 0, [[0, 'rgba(3,2,5,0.5)'], [1, 'rgba(3,2,5,0)']]); g.fillRect(R, 0, 10, h); g.fillStyle = lin(w - R - 10, 0, w - R, 0, [[0, 'rgba(3,2,5,0)'], [1, 'rgba(3,2,5,0.35)']]); g.fillRect(w - R - 10, 0, 10, h); g.restore();
       // what is sewn on it: a lozenge, a stitched line between the pots, and a ring for the chips
       const loz = (x, y, r, a) => { g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.moveTo(x, y - r + 0.6); g.lineTo(x + r, y + 0.6); g.lineTo(x, y + r + 0.6); g.lineTo(x - r, y + 0.6); g.fill(); g.fillStyle = th(a); g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.fill(); };
+      const own = P.sew && { w, h, cx: [0, 1, 2].map(p => L.px(p) - L.tx + L.pw / 2), cy: L.mid - L.ty, rx: L.pw * 0.45, ry: Math.min(wide ? 40 : L.pw * 0.45, L.gapMid * 0.62), X: [1, 2].map(p => L.px(p) - L.tx - L.gap / 2), th }, sewn = function* (over) { if (!own) return; g.save(); g.beginPath(); g.rect(R, R, w - R * 2, h - R * 2); g.clip(); yield* P.sew(g, own, over); g.restore(); };
+      yield; yield* sewn(false);
       for (let p = 0; p < 3; p++) { yield; const x = L.px(p) - L.tx, cx = x + L.pw / 2, cy = L.mid - L.ty, rx = L.pw * 0.45, ry = Math.min(wide ? 40 : L.pw * 0.45, L.gapMid * 0.62);
         if (p) { const X1 = x - L.gap / 2; g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 1.3; g.setLineDash([3.4, 2.4]); g.beginPath(); g.moveTo(X1 + 0.5, R + 9.5); g.lineTo(X1 + 0.5, h - R - 9); g.stroke(); g.strokeStyle = th(0.6); g.lineWidth = 0.9; g.beginPath(); g.moveTo(X1, R + 9); g.lineTo(X1, h - R - 9); g.stroke(); g.setLineDash([]); loz(X1, R + 5, 2.2, 0.75); loz(X1, h - R - 5, 2.2, 0.75); }
         g.strokeStyle = 'rgba(0,0,0,0.26)'; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, cy + 0.7, rx, ry, 0, 0, 7); g.stroke(); g.strokeStyle = th(0.5); g.lineWidth = 0.9; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.stroke(); g.strokeStyle = th(0.26); g.lineWidth = 0.55; g.beginPath(); g.ellipse(cx, cy, rx - 3, ry - 3, 0, 0, 7); g.stroke(); for (const s of [-1, 1]) loz(cx + s * rx, cy, 2.4, 0.7);
         // the places for the cards: pressed into the cloth
         for (const pl of [1, 0]) for (let i = 0; i < L.n; i++) { const [sx, sy] = L.slot(p, pl, i), a = sx - L.tx, b = sy - L.ty, cw = CW * L.z, chh = CH * L.z; if (!(L.step >= cw || !i)) continue; const bw = (L.step >= cw ? cw : cw + L.step * (L.n - 1)) - 2; ro(g, a + 1, b + 1, bw, chh - 2, 2.5); g.fillStyle = lin(0, b, 0, b + chh, [[0, 'rgba(2,3,6,0.42)'], [0.25, 'rgba(2,3,6,0.26)'], [1, 'rgba(2,3,6,0.16)']]); g.fill(); g.strokeStyle = lin(0, b, 0, b + chh, [[0, 'rgba(0,0,0,0.5)'], [0.5, th(0.22)], [1, th(0.42)]]); g.lineWidth = 0.7; g.stroke(); } }
+      yield* sewn(true);
       // brass on the corners, each held by a nail, and nails along the wood
       const brass = (x, y, r) => { g.fillStyle = 'rgba(8,4,4,0.6)'; g.beginPath(); g.arc(x, y + 0.5, r + 0.5, 0, 7); g.fill(); const G = g.createRadialGradient(x - r * 0.35, y - r * 0.4, 0.1, x, y, r); G.addColorStop(0, '#fff6d8'); G.addColorStop(0.4, '#e0a850'); G.addColorStop(1, '#5a3810'); g.fillStyle = G; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
       const n = wide ? 17 : 11; for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { g.save(); g.translate(i ? X + A : X, j ? Y + B : Y); g.scale(i ? -1 : 1, j ? -1 : 1); const q = D * 0.86, path = d => { g.beginPath(); g.moveTo(-d, 4); g.quadraticCurveTo(-d, -d, 4, -d); g.lineTo(n, -d); g.lineTo(n + 2.5, q / 2); g.lineTo(n, q + d); g.lineTo(q + 2, q + d); g.lineTo(q + d, q + 2); g.lineTo(q + d, n); g.lineTo(q / 2, n + 2.5); g.lineTo(-d, n); g.closePath(); }; path(0.8); g.fillStyle = 'rgba(8,3,3,0.75)'; g.fill(); path(0); g.fillStyle = lin(0, 0, n, n, j ? [[0, '#a87432'], [0.5, '#7a4e1c'], [1, '#4a2c0e']] : [[0, '#ffe2a0'], [0.4, '#cf9846'], [1, '#7a4e1c']]); g.fill(); g.strokeStyle = 'rgba(255,240,200,0.4)'; g.lineWidth = 0.5; g.stroke(); g.restore(); brass((i ? X + A - D * 0.45 : X + D * 0.45), (j ? Y + B - D * 0.45 : Y + D * 0.45), wide ? 1.9 : 1.3); }
@@ -145,5 +182,5 @@ const TPLook = (() => {
     const C = g.createRadialGradient(x + w / 2, y + h / 2, 4, x + w / 2, y + h / 2, h * 0.6); C.addColorStop(0, '#3a8e5c'); C.addColorStop(0.5, '#256640'); C.addColorStop(1, '#123622'); g.fillStyle = C; g.fillRect(x + 4, y + 4, w - 8, h - 8); g.fillStyle = 'rgba(3,2,5,0.45)'; g.fillRect(x + 4, y + 4, w - 8, 1.5); }
   // the light behind the cards on the title
   function glow(x, y, r) { const g = UI.g, k = 0.85 + (calm() ? 0 : 0.15 * Math.sin(Proto.t * 0.9)), G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, `rgba(255,176,96,${0.34 * k})`); G.addColorStop(0.45, `rgba(255,120,50,${0.14 * k})`); G.addColorStop(1, 'rgba(255,100,40,0)'); g.fillStyle = G; g.fillRect(x - r, y - r, r * 2, r * 2); }
-  return { PLACE, where, scene, strip, table, ready, drawTable, glass, wash, board, glow };
+  return { PLACE, CLOTH, where, scene, strip, table, ready, drawTable, glass, wash, board, glow };
 })();

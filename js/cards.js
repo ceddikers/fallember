@@ -13,6 +13,8 @@
 // Kept in the save slot with the rest of the town: Bank.story.cards is the card game's own save, as it is on its own page.
 
 const CARD_PAY = { one: 10, three: 30 };          // (gold at a campfire: a quick game; a best of 3. An ordinary fight pays 10 to 16)
+// what he sells in town once he has been beaten at cards, for embers (gold is only there during a run). Nothing here is stronger than a card won in a fight: tools/threepots-shop.js
+const CARD_SHOP = { xOx: 100, xSawyers: 100, xSack: 100, xLamp: 100 }; for (const k of ['blossom', 'moon', 'dawn']) { CARD_SHOP['cloth-' + k] = 60; CARD_SHOP['chips-' + k] = 40; }
 const CARD_FOES = {          // whose card is whose: the kinds as the game keeps them (Bank.seen). Three are not won from a foe: his own, All In and the rival's (the card game gives those)
   xMason: 'shellbeast', xGrinder: 'smith', xBearer: 'bearer', xSun: 'blackSun', xHunter: 'hunter', xStranger: 'stranger', xInk: 'inkmaster', xSable: 'sable', xSix: 'sixshot', xShroud: 'shroud',
   xCollector: 'collector', xSaint: 'saint', xNobody: 'nobody', xAsOne: 'asone', xAshMother: 'ashmother', xPainter: 'ashpainter', xDancer: 'stormdancer', xDiver: 'diver', xEel: 'cloudeel', xGlutton: 'glutton',
@@ -61,7 +63,7 @@ const Cards = {
   },
   load(K) {
     const S = this.save(), job = {
-      at: K.at, save: S, here: this.here(), met: this.met(), owed: this.owed(), pay: CARD_PAY, sat: this.sat(), calm: !uiMotion(),
+      at: K.at, save: S, here: this.here(), met: this.met(), owed: this.owed(), pay: CARD_PAY, sat: this.sat(), calm: !uiMotion(), shop: K.at === 'town' ? CARD_SHOP : null, embers: Bank.embers,
       opt: { sound: Settings.sound ? Settings.sfxVol : 0, music: Settings.musicVol, on: !!Settings.music && Settings.musicVol > 0 },
     };
     K.opt = job.opt; this.deal(K);
@@ -81,14 +83,20 @@ const Cards = {
     const w = d.threepots;
     if (w === 'ready' && !K.ready) { K.ready = true; clearTimeout(K.late); K.frame.style.opacity = '1'; if (K.wait) K.wait.style.transition = 'none', K.wait.style.opacity = '0'; K.frame.focus(); K.frame.contentWindow.focus(); }
     else if (w === 'save' && d.save) this.keep(K, d.save);
+    else if (w === 'buy' && d.save) this.sell(K, d.id, d.save);
     else if (w === 'sat' && Run.s) Run.s.cardsAt = this.fire();
     else if (w === 'pay' && Run.s && K.at === 'fire') { const n = clamp(Math.round(d.n) || 0, 0, CARD_PAY.three); Run.s.gold += n; K.gold += n; }
     else if (w === 'leave') this.close({ res: d.res || null });
   },
-  keep(K, S) {
+  // sold: the embers go, and what was bought is in the save that comes with it, so the two are written together. The price is looked up here, and nothing is sold twice
+  sell(K, id, S) {
+    const n = CARD_SHOP[id], O = this.save() || {}, had = (O.coll || []).includes(id) || (O.bought || []).includes(id); if (K.at !== 'town' || !n || had || Bank.embers < n || !this.beat()) return;
+    Bank.embers -= n; this.keep(K, S, n);
+  },
+  keep(K, S, paid) {
     Bank.story.cards = S; Bank.save();
     // (a run opened again puts the town's save back as it was when the run was last saved: js/runsave.js. What you did at the table is not part of the run, so it is written there too)
-    if (Store.canWrite) try { const d = RunSave.read(); if (d) { d.bank.story.cards = S; localStorage.setItem(RunSave.key(), JSON.stringify(d)); } } catch (e) { /* no storage */ }
+    if (Store.canWrite) try { const d = RunSave.read(); if (d) { d.bank.story.cards = S; d.bank.embers = Math.max(0, (d.bank.embers || 0) - (paid || 0)); localStorage.setItem(RunSave.key(), JSON.stringify(d)); } } catch (e) { /* no storage */ }
     // turned up or down at the table, it is turned up or down in the game
     const O = S.opt, P = K.opt; if (!O) return; let ch = false;
     if (O.sound !== P.sound) { Settings.sfxVol = O.sound || Settings.sfxVol; Settings.sound = O.sound > 0; ch = true; }

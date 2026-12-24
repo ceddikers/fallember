@@ -244,6 +244,8 @@ Losing costs nothing but the sitting. Set the gold against what a fight pays at 
 
 ## 6. The Dealer's shop
 
+(Built 2026-12-24, with changes: the last section says how.)
+
 Sold for gold. Nothing here makes a deck stronger than one built from won cards.
 
 - **Card backs and felts.** Looks only. Three of each to start. The beta's green is the default.
@@ -1179,8 +1181,7 @@ The user: "can we connect this to the main game now". The card page is opened ov
 
 **What is saved**: the card game's own save sits in the save slot, `Bank.story.cards`. A run that is opened again puts the town back as it was when the run last saved (`js/runsave.js`); cards you won are kept through that, and the gold from the same sitting is not, because the stop starts over.
 
-**Not built**
-- The Dealer's shop (section 6)
+**Not built** (the shop came later the same day: see the last section)
 - Changing cards between the games of a best of 3 (section 2.5)
 - Playing a card with a controller. Its menus work with one, but cards are only dragged, as the user asked
 
@@ -1213,3 +1214,42 @@ Thirteen new cards, one for each elite and boss of area 4 and one for the Tailor
 **Pictures**: these are stand-ins, made from the game's own figures. The two sheets to draw from are in `docs/look/cards/PROMPTS.md`: sheet 8 (the nine elites) and sheet 9 (the three bosses and the Tailor), with `ref-8.jpg` and `ref-9.jpg`. Until they're drawn, the cards look softer than the rest.
 
 **Seen on the real table**: the Heron's cut at the count, and the Captain moved in later. **Not looked at yet**: the Harbour Master's tied-up pot and "NO ROOM".
+
+## Added 2026-12-24 (later): the Dealer's shop
+
+The user: "Build the shop". A row on his table's menu in town, once you have beaten him at cards.
+
+**What changed from section 6**
+- **Embers, not gold.** Gold is only there during a run, and the shop is in town
+- **Chip sets, not card backs.** The user: "i guess card backs dont really make sense since you'll never see them?" True: your own back shows only for a moment while your hand is dealt, and in the Magistrate's face-down pot
+- **Decks 2 and 3** were already free, so they are not sold
+
+| On sale | Embers | What it is |
+|---|---|---|
+| **Quarry Ox** | 100 | Stone 2, cost 1. When played: add 2 chips here instead of 1. |
+| **Sawyers** | 100 | Leaf 3, cost 2. When this moves: send your highest card there to the old pot. |
+| **Sackhead** | 100 | Blade 2, cost 3. When played: cut by 1 instead. The first time, this comes back to your hand. |
+| **Lamplighter** | 100 | Cup 3, cost 4. When played: give your cards in the other pots +1 instead. |
+| **Cloths**: Blossom, Moonlight, First Light | 60 each | Covers every table you play at |
+| **Chips**: Blossom, Moonlight, First Light | 40 each | In every pot you play for |
+
+Everything together is 700. An act pays about 150 embers.
+
+**Costs** came from the lab like the rest (`tools/threepots-costs.js`). `node tools/threepots-lab.js check` still plays the same games.
+
+**On its own page and on the phone** there are no embers. The four cards are ordinary prizes there, and the row is called CLOTHS AND CHIPS, where everything is free to use.
+
+| File | What it does |
+|---|---|
+| `tools/threepots-shop.js` | the screen: three shelves, a close look, the Dealer beside it |
+| `tools/threepots-shopcards.js` | how the four cards land and work |
+| `tools/threepots-look.js`, `tools/threepots-feel.js` | the cloths; the chips |
+| `js/cards.js` | the prices (`CARD_SHOP`) and the sale. The game takes the embers, never the card page, and only in town. The embers and what you bought are saved together, in a waiting run too |
+
+**The card that comes back** (Sackhead): in the rules he is in the hand again at once. On the table he stays where he was played until his stone has come back (`this.guest`, `tools/threepots-match.js`).
+
+**Saved**: `cloth`, `chips` ('' is the house's own) and `bought` in the card save.
+
+**Pictures**: the four cards wear stand-ins made from the game's figures. Sheet 10 in `docs/look/cards/PROMPTS.md`, with `ref-10.jpg`, is ready to draw from.
+
+**Left over**: three card backs were painted before the change (kinds 3 to 5, `tools/cardface.js`) and nothing uses them. They could go to opponents, whose backs you do see. "First win: you get his card and back" has the same fault as backs in the shop.

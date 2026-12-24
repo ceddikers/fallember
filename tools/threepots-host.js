@@ -5,6 +5,7 @@
 //   save    your cards, kept in the game's own save slot. Nothing is read from or written to this browser's own copy of the card game
 //   here    who is in town by now · met: the special cards of foes you have met, the only ones a cup can pay
 //   owed    cards from fights you have won and not been given yet: [card, who it was]
+//   shop    in town, once he has been beaten: what he sells and for how many embers · embers: how many you have
 //   opt     how loud the game is set · calm: less movement · pay: what a win at the fire is worth · sat: you have already played at this fire
 // On its own (tools/threepots.html, and the phone page) there is no such name, TPHost is null, and nothing here does anything.
 const TPHost = (() => {
@@ -19,6 +20,8 @@ const TPHost = (() => {
     // the first card is down at the fire: that was your one sitting here
     sit() { if (!this.sat) { this.sat = true; tell('sat'); } },
     paid(n) { tell('pay', { n }); },
+    // bought: the game takes the embers and keeps the save, both at once
+    buy(id, save) { this.embers -= this.shop[id]; tell('buy', { id, save: JSON.parse(JSON.stringify(save)) }); },
     // up from the table. The song goes down with it (threepots-menus.js)
     leave() { if (this.gone) return; this.gone = performance.now(); tell('leave', { res: this.res }); },
   });

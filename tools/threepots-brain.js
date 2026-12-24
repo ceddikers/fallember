@@ -6,12 +6,13 @@
 //    What goes well is tried more often, so it looks furthest down the lines that matter. (The usual name is Monte Carlo tree search.)
 // 2. IT NEVER LOOKS AT YOUR HAND. Each time, it deals you a hand you might be holding: the cards it has watched you pick back up after a fold, and for the rest a guess.
 //    Your face-down cards (the house rule SEALED POT) are guessed the same way. HINT thinks for you with this code, and does not look at theirs.
+//    Decks (2026-12-24): what is in your deck is part of the same guess. They know what is in their own, but not its order, so each time it is shuffled again.
 // 3. IT REACTS. The guess follows what you show: play Stones and it expects more Stones. Someone who has played you before remembers the cards you brought (who.met).
 // 4. EVERYONE IS SOMEONE. How far each looks (`think`), how often they settle for a move that is only nearly the best (`slip`), and how they feel about folding (`fold`) are in
 //    FOES in threepots.js.
 // It works a little at a time (start, then step(ms) until it says true), so the table keeps moving while they think. The lab uses the same code.
 const TPBrain = (() => {
-  const { DEFS } = TP, { clone, apply, advance, legal, instIn } = TP.core, { judge, choose, is, suitsOf, worthOf, HELD } = TP.parts;
+  const { DEFS } = TP, { clone, apply, advance, legal, instIn } = TP.core, { judge, choose, is, suitsOf, worthOf, HELD, shuffle } = TP.parts;
   const IDS = Object.keys(DEFS).filter(i => !DEFS[i].from), SUITS = ['blade', 'cup', 'leaf', 'stone'];
   // a move's name: by the card and not by its place in the hand, since the hand is another one each time
   const nameOf = (S, w, a) => (a.t === 'play' ? 'p' + a.p + S.hands[w][a.i].id : a.t === 'move' ? 'm' + a.p + a.to + S.pots[a.p].sides[w][a.i].id : a.t === 'fold' ? 'f' + a.p : a.t === 'raise' ? 'r' + a.p : a.t === 'stay' ? 'y' + a.p : 's');
@@ -27,7 +28,9 @@ const TPBrain = (() => {
   const SEEN = new WeakMap();
   function watch(S, me) { let W = SEEN.get(S); if (!W) SEEN.set(S, W = {}); const M = W[me] || (W[me] = { uids: new Set(), ids: new Set() }); for (const P of S.pots) if (!P.sealed || (S.over && P.folded == null)) for (const c of P.sides[1 - me]) { M.uids.add(c.uid); M.ids.add(DEFS[c.id].from || c.id); } return M; }
   function guess(S, me, who) {
-    const M = who.blind ? { uids: new Set(), ids: new Set() } : watch(S, me), seen = c => M.uids.has(c.uid), sp0 = S.pots.findIndex(P => P.sealed && P.open), down = sp0 < 0 ? [] : S.pots[sp0].sides[1 - me], foe = S.hands[1 - me], known = foe.filter(seen), n = foe.length + down.length - known.length - down.filter(seen).length, met = who.met || {};
+    const M = who.blind ? { uids: new Set(), ids: new Set() } : watch(S, me), seen = c => M.uids.has(c.uid) && !c.mix, sp0 = S.pots.findIndex(P => P.sealed && P.open), down = sp0 < 0 ? [] : S.pots[sp0].sides[1 - me], foe = S.hands[1 - me], known = foe.filter(seen), met = who.met || {};
+    // (rest: the places nobody but you can see, in your hand and then in your deck. back: cards of yours they know are in one of the two, since they saw them shuffled in, but not in which)
+    const deck = (S.decks && S.decks[1 - me]) || [], rest = foe.filter(c => !seen(c)).concat(deck), back = who.blind ? [] : rest.filter(c => c.mix && (M.uids.has(c.uid) || M.ids.has(c.id))).map(c => c.id), n = rest.length + down.length - down.filter(seen).length - back.length;
     // (a card of theirs can be in your deck too, so only the cards of yours they have seen are ruled out. blind: takes no notice of anything, for the tests)
     const shown = [...M.ids], N = shown.length, suit = Object.fromEntries(SUITS.map(s => [s, (shown.filter(i => is(i, s)).length + 1) / (N + 4) * 4])), sp = (shown.filter(i => DEFS[i].sig).length + 0.7) / (N + 2);
     const pool = IDS.filter(i => !M.ids.has(i)), wt = pool.map(i => (DEFS[i].sig ? sp / 35 : (1 - sp) / 24) * Math.max(...suitsOf(i).map(s => suit[s])) * (met[i] ? 4 : 1)), sum = wt.reduce((a, b) => a + b, 0);
@@ -37,7 +40,9 @@ const TPBrain = (() => {
     // puts a guess where your hidden cards are, on a copy of the table. (up: a card that went back in the fire is worth more, and they saw it go)
     // (a card is laid face down because of its number, so of two guesses the bigger one is the likelier to be lying there)
     return T => { const got = deal(); if (down.length) T.pots[sp0].sides[1 - me] = down.map(c => { if (seen(c)) return Object.assign({}, c); const a = Math.random() * got.length | 0, b = Math.random() * got.length | 0, k = DEFS[got[a]].val >= DEFS[got[b]].val ? a : b; return instIn(S, got.splice(k, 1)[0]); });
-      T.hands[1 - me] = known.map(c => instIn(S, c.id, c.up)).concat(got.map(id => instIn(S, id))); return T; };
+      // (up: that every card in your deck went up by 1, or came back from a fold with more, is something they saw)
+      const all = back.concat(got); if (S.decks) { for (let i = all.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0, x = all[i]; all[i] = all[j]; all[j] = x; } T.decks[me] = shuffle(S.decks[me]); }
+      const L = rest.map((c, i) => { const x = instIn(S, all[i], c.up); x.got = c.got; return x; }), h = foe.length - known.length; T.hands[1 - me] = known.map(c => { const x = instIn(S, c.id, c.up); x.got = c.got; return x; }).concat(L.slice(0, h)); if (S.decks) T.decks[1 - me] = L.slice(h); return T; };
   }
   // the table as one side sees it, with a guess in place of all it can't see
   const seenBy = (S, me, who = {}) => guess(S, me, who)(clone(S));

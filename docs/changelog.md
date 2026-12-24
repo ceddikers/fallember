@@ -4,6 +4,22 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="three-pots-draw-2026-12-25"></a>
+## Three Pots: drawing cards, and thirteen cards that use your deck (2026-12-25)
+
+The user: "please add drawing, start with 5 and draw? and maybe we can make some have effects like draw cards/reshuffle cards into your deck on new cards or old cards without effects? variations are good too!"
+
+- **You start with 5 cards and draw 1 at the start of each of your turns**, the first included. Your deck is still 12, so you see 9 of them in a game. With an empty deck you just don't draw.
+- **Your deck lies on the table**, at the right of your hand, with how many cards are left. Point at it (hold it on a phone) to see which ones. Your opponent has a small pile too, and only its number is shown.
+- **Four new plain cards, yours from the start:** Mine Crawler, Hush Owl, The Swarm, Shellback. **Mire Stalker**, which did nothing before, draws a card.
+- **Seven new cards in the Dealer's shop** (60 embers each, once you have met them on the road): Quickscale, Bead Counter, Chain Gang, Ticket Man, Porter, Gull, Laundress. **Lord Haru's card** is won by beating him. Every line is in docs/card-wording.md.
+- **Each has its own move on the table, with sounds:** the crawler comes down from the ceiling, the gull steals a card off your opponent's pile, the Laundress hangs your hand out on a line, and so on.
+- **While you drag a card it says DRAW 1 or INTO DECK**, and a ? where the number depends on what you draw.
+- **All prices were worked out again** from 512,000 quick test games and 32,000 careful ones. The Juggler (+1 for each card in your hand) went from 2 mana to 7, because hands stay full now. Whoever starts wins 51 in 100. No card is a must: the strongest one loses you 1 or 2 games in 100 if you don't have it.
+- **Opponents use the new cards**, and still get harder down the list. A thoughtful test player wins 46 in 100 against the Dealer, then 47, 39, 19, 19, 15, and 9 against the Magistrate; 7 in the Dealer's second game.
+- **The pictures of the twelve new cards are temporary.** Sheet 14 in docs/look/cards/PROMPTS.md asks for the real ones.
+
+
 <a id="three-pots-both-mana-2026-12-24"></a>
 ## Three Pots: both sides' mana, a new bar on the left, and no cards before their time (2026-12-24)
 

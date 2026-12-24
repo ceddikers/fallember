@@ -17,6 +17,7 @@ The user, 2026-12-23: "i want is for the game to like say instead of "their" i w
 9. **Digits**, "twice", "can't", "for each".
 10. **Three lines at most** on the big card (120 wide), so that the picture stays open.
 11. **Mana** has no plural. A card *costs* 3 mana, you *have* 5 mana, a card gives "+2 mana this turn". What a card costs is never written on it: the violet gem says it.
+12. **Your deck** is the pile on the table, and the 12 cards you chose. You *draw* a card (from the top, into your hand), or a card is *shuffled into* a deck. "Draw a card" alone is from your own deck. "All cards in your deck" is the pile as it is then, not your hand.
 
 | Words | They mean |
 |---|---|
@@ -48,7 +49,27 @@ Counted in the full card lists: 7,476 Hearthstone cards ([hearthstonejson.com](h
 
 - **Where we differ on purpose**: both games say "enemy" for a card on the board. We say "your opponent's" there too, because the user asked for it and because it is one term fewer to learn.
 - **Same effect, same words.** Hearthstone's team calls this templating: cards that do alike things are worded alike, so you know a new card at a glance ([Hearthstone design notes](https://hearthstone.fandom.com/wiki/Design_and_development_of_Hearthstone)). Marvel Snap went over all its cards for the same reason in [November 2026](https://marvelsnap.com/balance-update-november-12-2026/).
-- **Ours now**: 11 words in the middle, 15 or fewer on 9 in 10, 17 at most.
+- **Ours now**: 11 words in the middle, 15 or fewer on 9 in 10, 21 at most (2026-12-25).
+
+## The cards that draw (2026-12-25)
+
+| Card | Its line |
+|---|---|
+| Mire Stalker | When played: draw a card. |
+| Mine Crawler | When played: if you drew this card this turn, cut by 4 instead. |
+| Hush Owl | When played: also give all cards in your deck +1. |
+| The Swarm | When played: shuffle a copy of this with +3 into your deck. |
+| Shellback | Each time you draw a card: +1. |
+| Quickscale | When this moves: shuffle this into your deck, then draw 2 cards with +1 each. |
+| Bead Counter | When played: +1 for each card in your deck. |
+| Chain Gang | When played: draw a Stone. |
+| Ticket Man | When played: shuffle your opponent's highest card here into their deck instead. |
+| Porter | When played: draw the highest card in your deck. |
+| Gull | When this moves: draw the highest card in your opponent's deck. |
+| Laundress | When played: shuffle your hand into your deck, then draw that many cards with +1 each. |
+| Lord Haru | When played: draw a card, then cut by its number instead. |
+
+Both games say it the same way: Hearthstone "Draw a card." and "Shuffle ... into your deck.", Marvel Snap "Draw a card." and "Shuffle ... into your deck."
 
 ## Every line, before and after
 

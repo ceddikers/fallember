@@ -16,7 +16,7 @@ for (let n = 0; n <= 9; n++) blank('n' + n, n, 3, BLANKS);
 // which rules these are: a short name made from the mana, every card's suit, number and code (not its price: each game says what its cards cost), and the code that plays them (not the words on the cards, nor the notes). When it
 // changes, games already played say nothing sure about the cards as they are now, so the lab keeps each set of rules' games apart
 const part = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('threepots.js has changed, and the lab looks for: ' + a); return src.slice(i, j); };
-const RULESET = require('crypto').createHash('md5').update(JSON.stringify([CARDS.map(i => [i, DEFS[i].suit2 ? DEFS[i].suit + DEFS[i].suit2 : DEFS[i].suit, DEFS[i].val, (TP.FX[i] || {}).k, (TP.FX[i] || {}).into]), TP.RULES, P.MANA]) + part('function newGame', '// ---------------------------------------------------------------- how they think').replace(/\/\/.*$/gm, '').replace(/\s+/g, '')).digest('hex').slice(0, 8);
+const RULESET = require('crypto').createHash('md5').update(JSON.stringify([CARDS.map(i => [i, DEFS[i].suit2 ? DEFS[i].suit + DEFS[i].suit2 : DEFS[i].suit, DEFS[i].val, (TP.FX[i] || {}).k, (TP.FX[i] || {}).into]), TP.RULES, P.MANA, P.DRAW]) + part('function newGame', '// ---------------------------------------------------------------- how they think').replace(/\/\/.*$/gm, '').replace(/\s+/g, '')).digest('hex').slice(0, 8);
 const ALL = CARDS.concat(BLANKS), IX = Object.fromEntries(ALL.map((id, i) => [id, i]));
 
 // a seeded Math.random, so a run can be done again exactly
@@ -46,21 +46,21 @@ function deep(S, pl, o = NOTE) {
     const T = C.clone(S); C.apply(T, pl, a); M.push({ a, q: P.judge(T, pl) - (a.t === 'fold' ? 0.3 : a.t === 'move' ? 0.25 : 0), s: 0, n: 0 });
   }
   M.sort((x, y) => y.q - x.q); let K = M.slice(0, o.k); const st = M.find(m => m.a.t === 'end'); if (st && !K.includes(st)) K.push(st);          // (answering a raise, there is no standing)
-  const foe = 1 - pl, out = new Set([...S.hands[pl], ...S.pots.flatMap(Q => Q.sides[0].concat(Q.sides[1]))].map(c => c.id)), pool = CARDS.filter(i => !out.has(i)), n = S.hands[foe].length;
+  const foe = 1 - pl, out = new Set([...S.hands[pl], ...S.decks[pl], ...S.pots.flatMap(Q => Q.sides[0].concat(Q.sides[1]))].map(c => c.id)), pool = CARDS.filter(i => !out.has(i)), n = S.hands[foe].length, nd = S.decks[foe].length;          // (nor at either deck's order)
   for (let r = 0; r < o.runs.length && K.length > 1; r++) {
     for (let k = 0; k < o.runs[r]; k++) {
-      const hand = []; while (hand.length < n) { const id = pool[Math.random() * pool.length | 0]; if (!hand.includes(id)) hand.push(id); }
-      for (const m of K) { const T = C.clone(S); T.hands[foe] = hand.map(C.inst); C.apply(T, pl, m.a); C.advance(T); const d = playOut(T, o.m) * (pl ? -1 : 1); m.s += (d > 0 ? 1 : d < 0 ? 0 : 0.5) + 0.01 * d; m.n++; }
+      const hand = []; while (hand.length < n + nd) { const id = pool[Math.random() * pool.length | 0]; if (!hand.includes(id)) hand.push(id); }
+      for (const m of K) { const T = C.clone(S); T.hands[foe] = hand.slice(0, n).map(C.inst); T.decks[foe] = hand.slice(n).map(C.inst); T.decks[pl] = P.shuffle(S.decks[pl]); C.apply(T, pl, m.a); C.advance(T); const d = playOut(T, o.m) * (pl ? -1 : 1); m.s += (d > 0 ? 1 : d < 0 ? 0 : 0.5) + 0.01 * d; m.n++; }
     }
     K.sort((x, y) => y.s / y.n - x.s / x.n); K = K.slice(0, o.keep[r + 1] || 1);
   }
   return K[0].a;
 }
-// one game between two hands of seven (you hold 7 of your 12 and draw no more, so the hand is all that counts). Returns side 0's chips less side 1's
+// one game between two decks of twelve. Returns side 0's chips less side 1's
 // (house: the rule of the table it is played at, or none)
-function game(h0, h1, first, b0 = quick, b1 = quick, house = null, log = null) {
-  const hr = P.houseGame(house), S = C.manaOn({ pots: C.potsFor(hr), house: hr, hands: [h0, h1].map(h => h.map(id => C.instIn({ house: hr }, id))), won: [0, 0], stood: [false, false], turn: first, first, raise: [TP.RULES.raise, TP.RULES.raise], ask: null, next: null, over: false, hits: [], last: 0 });
-  let n = 0; while (!S.over && n++ < 200) { const w = S.turn; for (const x of [0, 1]) B.watch(S, x); const a = w ? b1(S, 1) : b0(S, 0); if (log) log(S, w, a); C.apply(S, w, a); C.advance(S); } if (!S.over) throw new Error('a game did not end: ' + h0 + ' | ' + h1); return S.won[0] - S.won[1];
+function game(d0, d1, first, b0 = quick, b1 = quick, house = null, log = null) {
+  const S = C.newGame(d0, d1, first, P.houseGame(house)); S.quiet = true;
+  let n = 0; while (!S.over && n++ < 200) { const w = S.turn; for (const x of [0, 1]) B.watch(S, x); const a = w ? b1(S, 1) : b0(S, 0); if (log) log(S, w, a); C.apply(S, w, a); C.advance(S); } if (!S.over) throw new Error('a game did not end: ' + d0 + ' | ' + d1); return S.won[0] - S.won[1];
 }
 // n different things from a list, each with a weight
 function draw(L, n, w) { const W = L.map(w), out = []; let sum = W.reduce((a, b) => a + b, 0); while (out.length < n) { let r = Math.random() * sum, i = 0; while (i < L.length - 1 && (r -= W[i]) >= 0) i++; if (!W[i]) continue; out.push(L[i]); sum -= W[i]; W[i] = 0; } return out; }

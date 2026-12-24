@@ -46,7 +46,7 @@ Assumed by me and never contradicted. Check each with the user at step 0:
 A match is one player against one. Each brings a deck of 12 cards.
 
 - **The table** has three pots. Each pot starts with 2 chips and has three places for your cards and three for theirs.
-- **Your hand** is 7 cards dealt from your 12. You never draw more. The other 5 sit the game out.
+- **Your hand** is 7 cards dealt from your 12. You never draw more. The other 5 sit the game out. (Since 2026-12-25: 5 cards, and you draw 1 at the start of each of your turns. See 80-three-pots-mana.md.)
 - **On your turn** you do one thing: play a card into a pot, move a Leaf, fold a pot, or stand.
 - **Every card that enters a pot adds 1 chip to it.** A pot both sides fight over grows.
 - **Fold** a pot: your cards there come back to your hand at their printed numbers, they take its chips now, and the pot shuts.
@@ -104,7 +104,7 @@ Ideas I considered and left out so the game stays as simple as the user asked. D
 
 - **Raising with chips you have won:** putting them back into a pot. Reads well in poker, adds a second resource to track here. (A simpler Raise, one x2 chip a game, was built on 2026-12-23: see the end of this file.)
 - **A fourth pot,** or pots of different sizes. Three is what fits the screen and the head.
-- **Drawing cards** during a game. The fixed hand of 7 is why standing matters.
+- **Drawing cards** during a game. The fixed hand of 7 is why standing matters. (The user asked for it on 2026-12-25, and it was built.)
 - **Point-limit upgrades** in the shop. They make every later deck strictly better than every earlier one. (2026-12-22: the user asked for a limit that goes up. It is won, not bought: see "Added 2026-12-22: building a deck".)
 
 ---

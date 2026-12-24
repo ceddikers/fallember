@@ -107,7 +107,7 @@ Made again on 2026-12-24 after the user's "make the visuals for mana look better
 
 The user: "id prefer if each side had their own mana shown". Two trays now, always on: yours over your hand, your opponent's small one beside their name. `TPGems.turn(side, mana, fresh, dealer, next)`: `next` is what the other side gets on its next turn, and its stones lie dim until then. `TPGems.row(side, ...)` draws one.
 
-## Drawing cards: tried, not built (2026-12-24)
+## Drawing cards: first tried in test games (2026-12-24)
 
 The user: "what about drawing cards?" 2,816 games of seven ways to do it, both sides the same player, prices stretched to fit. The score is made the same way as the one above, out of 100.
 
@@ -122,6 +122,20 @@ The user: "what about drawing cards?" 2,816 games of seven ways to do it, both s
 | 3 | 1 | 169 | 67 (4) | 47 |
 
 Only "deal 3, draw 2" scored higher than now, and the lead is small enough that luck could explain it. It would take away what the game is built on: you see your seven cards and plan where they go over four turns. It would also mean new prices, a fuller hand on a phone and another wait at the start of each turn. It is worth a try only if the user wants the surprise of a draw.
+
+## Drawing cards: built (2026-12-25)
+
+The user, the next day: "please add drawing, start with 5 and draw? and maybe we can make some have effects like draw cards/reshuffle cards into your deck on new cards or old cards without effects? variations are good too!" So it is 5 and 1, the second row of the table above.
+
+- **The rule** is `DRAW = { hand: 5, turn: 1 }` in tools/threepots.js. You draw at the start of every one of your turns, the first included. The first draw is part of the deal, so both sides begin with the same number of cards.
+- **`S.decks`** holds both decks; the last card is the top. A deck array is never changed in place, because the brain copies the table thousands of times. Table tricks have no decks: there, everything that draws does nothing.
+- **`drawCard(S, w, o)`** is the only way to draw and **`sink(S, w, c)`** the only way back in. Both leave a line for the screen (`S.drew`, `S.sunk`).
+- **`c.got`** is the turn a card was drawn on (Mine Crawler), **`c.mix`** says that it was shuffled in, so nobody may know if it is in the deck or in the hand.
+- **The brain** never looks at the order of a deck, not even its own, nor at which cards you hold: it guesses (`seenBy` in tools/threepots-brain.js).
+- **Quickscale** goes into the deck only after it has landed, so that you see it move: `goHome`.
+- **The screen:** tools/threepots-deck.js has the pile, every card that flies to or from it, and the panel of what is left. tools/threepots-drawcards.js has the moves, sounds and lights of the eight special cards; the plain ones are in tools/threepots-small.js.
+- **Prices** come from the lab as before: `play` and `price`, three times. In the last round 15 prices still moved, 14 of them by 1. Four of the new cards came out too weak and were made stronger, then priced again with `add` and `price --only`: The Swarm (+3, was +2), Quickscale (its two cards get +1 each), Ticket Man and Gull (the highest card; it was the lowest, and any card).
+- **What the lab found:** whoever begins wins 51 in 100 with good players on both sides. The Juggler went from 2 mana to 7, because hands stay full. Cards are off by 0.7 points on average, the same as before drawing. The five strongest (Hoard Keeper, The Eight, Two Admirals, Two As One, Anchor Man) are still worth more than the 7 mana they cost, as they were before: nothing can cost more than 7.
 
 ## To run the tests again
 

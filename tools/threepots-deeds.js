@@ -196,21 +196,24 @@ const TPDeed = (() => {
       // (a Lantern Moth's light was waiting here: it goes into the card as it lands)
       const lit = !plain && a.t === 'play' && o.light && o.light[pl] && self && on1[me.uid] && !on1[me.uid].sealed; if (lit) { const s = max(0.02, o.t0 - 0.05); add(me.uid, { t: s, up: 2 }); SM.take(L, r.p, pl, G.pots[r.p].sides[pl].findIndex(c => c === me), s); }
       const selfUp = self ? self.up - (lit ? 2 : 0) : 0, X = W && W.of ? { G, L, r, pl, a, me, lost, P: G.pots[r.p], ally: G.pots[r.p].sides[pl].filter(c => c !== me), foe: G.pots[r.p].sides[1 - pl], cx: o.cx, get t() { return t; } } : null;
+      // (it reaches for a deck: its own, or the Gull theirs. How long that takes is lead())
+      if (W && W.deck && o.touches) { const keep = t; t = o.reach; act(me.uid, 'deck', W.deck, [{ at: TPDeck.at(W.theirs ? 1 - pl : pl) }]); t = max(keep, t); }
       for (const g of mine) cut(g);
       if (W && W.tow && r.fx.some(q => q.came)) { const q = r.fx.find(q => q.came), P = { uid: me.uid, id, W: Object.assign({ still: true, life: 0.7 }, W.tow), kind: 'flex', part: 'tow', small: true, hits: [0.02], box: {}, T: [{ uid: q.uid }] }; F.later(max(0, o.t0 - 0.1), () => begin(P)); end = max(end, o.t0 + 0.4); }
       if (o.mute && !plain) { const z = on1[me.uid], q = z && G.pots[z.p].sides.flat().find(c => c !== me && WORK[c.id] && WORK[c.id].hush); if (q) { const P = { uid: q.uid, id: q.id, W: Object.assign({ still: true, life: 0.7 }, WORK[q.id].hush), kind: 'flex', part: 'hush', small: true, hits: [0.02], box: {}, T: [{ uid: me.uid }] }; F.later(o.t0, () => { const b = F.of(q.uid); if (b) { b.stir = Proto.t + 0.8; b.wokeT = Proto.t; } begin(P); }); end = max(end, o.t0 + 0.5); } }
       if (W) {
-        const eaten = list.find(q => q.gone === 'eaten'), sent = a.t === 'move' && list.find(q => q.gone === 'hand' && q.w !== pl), froze = list.find(q => q.froze), cup = a.t === 'play' ? suitsOf(id).includes('cup') || id === 'xDancer' || id === 'xTailor' || id === 'xAdmirals' : !!W.leaps;
+        const eaten = list.find(q => q.gone === 'eaten'), sent = a.t === 'move' && list.find(q => q.gone === 'hand' && q.w !== pl), froze = list.find(q => q.froze), sent2 = list.find(q => q.gone === 'deck'), cup = a.t === 'play' ? suitsOf(id).includes('cup') || id === 'xDancer' || id === 'xTailor' || id === 'xAdmirals' : !!W.leaps;
         if (W.sign) { const T = W.of.sign.src(X); if (T.length) act(me.uid, 'sign', W.sign, T); }
         if (W.burn && r.chips[r.p] < 0) [burnT] = act(me.uid, 'burn', W.burn, W.of.burn.src(X));
         if (W.eat && eaten) { const [s] = act(me.uid, 'eat', W.eat, [{ uid: eaten.uid, n: 2, was: spot(eaten) }]); add(eaten.uid, { t: s }); selfT = s + 0.2; }
         if (W.grab && sent) { const [s] = act(me.uid, 'grab', W.grab, [{ uid: sent.uid, n: 2, was: spot(sent) }]); add(sent.uid, { t: s }); }
+        if (W.send && sent2) { const [s] = act(me.uid, 'grab', W.send, [{ uid: sent2.uid, n: 2, was: spot(sent2) }]); add(sent2.uid, { t: s }); }          // (into their deck with it: the Ticket Man)
         if (W.give && cup) { const T = list.filter(q => q.uid !== me.uid && (q.w === pl || id === 'xHost') && q.up > 0 && !q.gone && (q.hand || id === 'xSaint' || id === 'xDancer' || id === 'xLamp' || id === 'xAdmirals' || q.p === r.p)).map(q => ({ uid: q.uid, n: q.up - (fills(q) ? 2 : 0) })).filter(q => q.n > 0); if (T.length) act(me.uid, 'give', W.give, T).forEach((s, i) => add(T[i].uid, { t: s, up: T[i].n })); }
         if (W.pin && froze) { const [s] = act(me.uid, 'pin', W.pin, [{ uid: froze.uid, n: 1 }]); add(froze.uid, { t: s }); }
         if (W.self && self && (selfUp > 0 || self.id !== self.was)) [selfT] = act(me.uid, 'self', W.self, [{ uid: me.uid }]);
         if (W.pull && self && selfUp > 0) {
           const P = G.pots[r.p], foe = P.sides[1 - pl], ally = P.sides[pl].filter(c => c !== me), mid = { x: L.px(r.p) + L.pw / 2 - 18, y: L.mid, s: 1 }, u = c => ({ uid: c.uid }); let T;
-          if (X) T = W.of.pull.src(X); else if (W.from === 'chips') T = Array.from({ length: min(6, selfUp) }, () => ({ at: mid })); else if (W.from === 'empty') { T = []; const N = L.n || 3; for (let i = foe.length; i < N; i++) { const z = L.zOf(N), q = L.slot(r.p, 1 - pl, i, N); T.push({ at: { x: q[0] + CW * z / 2, y: q[1] + CH * z / 2, s: z } }); } }
+          if (X) T = W.of.pull.src(X); else if (W.from === 'chips') T = Array.from({ length: min(6, selfUp) }, () => ({ at: mid })); else if (W.from === 'deck') T = Array.from({ length: selfUp }, () => ({ at: TPDeck.at(pl) })); else if (W.from === 'empty') { T = []; const N = L.n || 3; for (let i = foe.length; i < N; i++) { const z = L.zOf(N), q = L.slot(r.p, 1 - pl, i, N); T.push({ at: { x: q[0] + CW * z / 2, y: q[1] + CH * z / 2, s: z } }); } }
           else if (id === 'xFell') T = foe.length ? [u(foe.reduce((x, y) => (y.v > x.v ? y : x)))] : []; else if (id === 'xCollector') { const seen = new Set(suitsOf(id)); T = []; for (const c of ally) for (const s of suitsOf(c.id)) if (!seen.has(s)) { seen.add(s); T.push(u(c)); } } else if (id === 'xBand') T = G.pots.map(Q => Q.open && Q.sides[pl].find(c => c !== me)).filter(Boolean).map(u); else if (W.ask) T = W.ask(G, pl, me).map(u); else T = ally.concat(foe).map(u);          // (the House Band: one from each pot)
          
           if (T.length) { const H = act(me.uid, 'pull', W.pull, T); if (H.length === selfUp) H.forEach(s => add(me.uid, { t: s, up: 1 })); else selfT = H[H.length - 1]; } }
@@ -221,7 +224,7 @@ const TPDeed = (() => {
       const late = [], answer = (q, S, s, up) => { const keep = t; t = s; const [h] = act(q.uid, 'self', S.self, [{ uid: q.uid }]); t = max(keep, t); add(q.uid, { t: h, up }); };
       for (const q of list) { if (q.uid === me.uid || !(q.up > 0)) continue; const S = work(q.uid);
         // (plain ones that answer: the Thunder Ram as another Leaf runs, the Hollow Mail as it fills. The Sparring Golem waits until the cutting is done)
-        if (S && S.of) { if (S.answers && q.w !== pl) late.push([q, S]); else if (S.answers && (q.id !== 'sMail' || fills(q))) answer(q, S, ev[q.uid] ? ev[q.uid][ev[q.uid].length - 1].t + 0.08 : o.t0, fills(q) ? 2 : q.up); continue; }
+        if (S && S.of) { if (S.answers && q.w !== pl) late.push([q, S]); else if (S.answers && (q.id !== 'sMail' || fills(q))) answer(q, S, q.id === 'sShell' && o.drawn ? o.drawn : ev[q.uid] ? ev[q.uid][ev[q.uid].length - 1].t + 0.08 : o.t0, fills(q) ? 2 : q.up); continue; }
         if (ev[q.uid]) continue; if (!S && !(DEFS[q.id].sig && !plain)) continue; const s = next(); if (S && S.plates && suitsOf(id).includes('stone') && q.p === r.p && q.w === pl) { const keep = t; t = s; const [h] = act(q.uid, 'plates', S.plates, [{ uid: me.uid }]); t = max(keep, t); add(q.uid, { t: h, up: q.up }); } else { F.later(s, () => { const b = F.of(q.uid); if (b) { b.stir = Proto.t + 0.9; b.wokeT = Proto.t; } F.say('tpSoft', (LG.SCENES[q.id] || {}).k); }); add(q.uid, { t: s + 0.12, up: q.up }); } }
       for (const g of rest) cut(g);
       // (what the cut itself sets off, seen as it lands: the Rod Bearer takes the blow in, the Stilt Walker loses his stilts, and the Sword Planter's sword falls beside the blow of a friend)
@@ -256,6 +259,8 @@ const TPDeed = (() => {
   };
   if (typeof SOUNDS !== 'undefined') for (const k in MINE) if (!SOUNDS[k]) SOUNDS[k] = MINE[k];
 
-  return { WORK, KIND, plan, finale, draw, clear, _: { get on() { return on; }, streak, smear, pace, sparks } };
+  // how long a card takes to reach the deck it draws from, or puts something into
+  const lead = id => { const W = (DEFS[id].sig ? WORK : TPSmall.WORK)[id]; return W && W.deck && !F.calm ? KIND[W.deck].hits(1, { W: W.of ? W.of.deck : W, T: [] })[0] : 0; };
+  return { WORK, KIND, plan, lead, finale, draw, clear, _: { get on() { return on; }, streak, smear, pace, sparks } };
 })();
 window.TPDeed = TPDeed;

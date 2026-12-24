@@ -15,13 +15,14 @@
 const CARD_PAY = { one: 10, three: 30 };          // (gold at a campfire: a quick game; a best of 3. An ordinary fight pays 10 to 16)
 // what he sells in town once he has been beaten at cards, for embers (gold is only there during a run). Nothing here is stronger than a card won in a fight: tools/threepots-shop.js
 // Four cards are on sale from the start. The rest come in once you have met whoever is on them, on the road: which kind that is (Bank.seen)
-const CARD_ROAD = { xKeg: 'kegrunner', xNetter: 'netter', xRoof: 'roof', xRod: 'rodbearer', xStilt: 'stiltwalker', xPlanter: 'swordplanter', xRing: 'ringwalker', xAnchor: 'anchorman', xQuiet: 'quiet', xBarber: 'barber', xCook: 'cook', xBell: 'bellboy' };
+const CARD_ROAD = { xKeg: 'kegrunner', xNetter: 'netter', xRoof: 'roof', xRod: 'rodbearer', xStilt: 'stiltwalker', xPlanter: 'swordplanter', xRing: 'ringwalker', xAnchor: 'anchorman', xQuiet: 'quiet', xBarber: 'barber', xCook: 'cook', xBell: 'bellboy',
+  xQuick: 'quickscale', xBead: 'beadcounter', xChain: 'chaingang', xTicket: 'ticketman', xPorter: 'porter', xGull: 'gull', xWash: 'laundress' };          // (these are the ones that draw cards, or put them back)
 const CARD_SHOP = {}; for (const id of ['xOx', 'xSawyers', 'xSack', 'xLamp'].concat(Object.keys(CARD_ROAD))) CARD_SHOP[id] = 60; for (const k of ['blossom', 'moon', 'dawn']) { CARD_SHOP['cloth-' + k] = 60; CARD_SHOP['chips-' + k] = 40; }
 const CARD_FOES = {          // whose card is whose: the kinds as the game keeps them (Bank.seen). Three are not won from a foe: his own, All In and the rival's (the card game gives those)
   xMason: 'shellbeast', xGrinder: 'smith', xBearer: 'bearer', xSun: 'blackSun', xHunter: 'hunter', xStranger: 'stranger', xInk: 'inkmaster', xSable: 'sable', xSix: 'sixshot', xShroud: 'shroud',
   xCollector: 'collector', xSaint: 'saint', xNobody: 'nobody', xAsOne: 'asone', xAshMother: 'ashmother', xPainter: 'ashpainter', xDancer: 'stormdancer', xDiver: 'diver', xEel: 'cloudeel', xGlutton: 'glutton',
   xHoard: 'hoard', xLancer: 'lancer', xFell: 'onefell', xPilgrim: 'pilgrim', xRoped: 'ropedman', xSkiff: 'skiffman', xSleeper: 'sleeper', xSurveyor: 'surveyor', xSweeper: 'sweeper', xDrake: 'drake', xTamer: 'tamer',
-  xKnight: 'thknight', xTwo: 'twostayed', xReaper: 'reaper', xDrummer: 'drummer', xOutrider: 'outrider', xMagistrate: 'magistrate', xClimber: 'climber', xJuggler: 'juggler', xHands: 'handR',
+  xKnight: 'thknight', xTwo: 'twostayed', xReaper: 'reaper', xHaru: 'haru', xDrummer: 'drummer', xOutrider: 'outrider', xMagistrate: 'magistrate', xClimber: 'climber', xJuggler: 'juggler', xHands: 'handR',
   xFigure: 'figurehead', xCaptain: 'captain', xHeron: 'heron', xClerk: 'nightclerk', xBath: 'bathhand', xBand: 'bandfiddle', xSignal: 'signalman', xSteve: 'stevedore', xSwim: 'swimmer', xPilot: 'pilot', xHost: 'host', xHarbour: 'harbourmaster', xTailor: 'tailor',
   xOcto: 'octopus', xRocket: 'rocketeer', xEight: 'theeight', xChief: 'firechief', xWright: 'shipwright', xKite: 'kitefighter', xPost: 'postman', xShadow: 'shadowplayer', xGlass: 'glassblower', xWhaler: 'whaler', xAdmirals: 'admiralred', xKeeper: 'keeper', xWeather: 'fair', xModel: 'modeller', xLodger: 'lodger',
 };

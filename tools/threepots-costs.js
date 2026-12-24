@@ -1,46 +1,36 @@
 'use strict';
-// What every card costs, and why. Written by the lab (node tools/threepots-lab.js price) from 42080 games between good players: don't change it by hand.
+// What every card costs, and why. Written by the lab (node tools/threepots-lab.js price) from 32540 games between good players: don't change it by hand.
 // Change a card's rule, then run the lab again. How it works is at the top of tools/threepots-lab.js.
 const TPCosts = (() => {
   // card=mana,worth: what it costs, and what it is worth by itself at that price, in points (one point is one more on a blank card's number;
   // 0 is a blank that does nothing for you)
   const COST = `
-    b1=1,-0.1 b2=1,1.1 c1=1,0.5 l2=1,2.1 cLamp=1,1.4 sCairn=1,0.6 xPainter=1,0.9 xFigure=1,0.9 xPilot=1,1.1 xRocket=1,1.0
-    xPost=1,1.5 xLodger=1,1.1 xSawyers=1,0.9 xNetter=1,0.9 xBarber=1,1.3 xBell=1,1.2 c2=2,1.0 l3=2,1.7 s3=2,1.7 bCold=2,1.8
-    lToad=2,1.5 xDealer=2,2.0 xGrinder=2,2.1 xHunter=2,2.3 xInk=2,2.1 xDancer=2,2.0 xSweeper=2,1.9 xTamer=2,1.7 xDrummer=2,2.2 xOutrider=2,1.6
-    xJuggler=2,1.8 xBath=2,1.7 xSignal=2,1.7 xOcto=2,1.8 xModel=2,1.6 xOx=2,2.3 xKeg=2,1.7 xPlanter=2,1.9 xRing=2,1.7 xQuiet=2,1.6
-    xCook=2,1.9 xAllIn=2,2.0 cFire=3,2.2 xRoped=3,2.1 xClimber=3,2.3 xShadow=3,2.3 xWhaler=3,2.4 xSack=3,2.2 xPilgrim=3,2.5 xSwim=3,2.5
-    b3=3,2.9 c3=3,2.5 lRam=3,2.3 l4=3,2.1 bPick=3,2.5 xCollector=3,2.7 xCaptain=3,2.9 xDiver=3,2.8 xShroud=3,2.9 xSteve=3,2.9
-    xKeeper=3,2.9 xStilt=3,2.9 xSun=3,2.9 xHarbour=3,3.0 xWeather=3,3.0 xKite=3,3.1 xChief=4,2.9 xRival=4,3.0 sMail=4,2.8 xHeron=4,2.9
-    xLamp=4,3.0 xHands=4,3.1 b4=4,2.9 xMason=4,2.9 xSkiff=4,3.0 s4=4,3.1 xFell=4,3.2 xAshMother=4,3.3 xEel=4,3.1 xSleeper=4,3.3
-    xReaper=4,3.2 xBand=4,3.4 c4=5,2.9 xWright=5,3.0 l5=5,2.2 xSurveyor=5,3.0 xMagistrate=5,3.2 xSable=5,3.2 xRoof=5,3.3 xNobody=5,3.5
-    xTailor=5,3.5 xGlass=5,3.4 xDrake=5,3.6 xSix=6,3.0 xRod=6,3.1 xLancer=6,3.0 s5=6,3.1 xBearer=6,3.3 xSaint=6,2.9 xStranger=6,3.5
-    xKnight=6,3.5 xClerk=6,4.0 s6=7,3.0 xAsOne=7,4.6 xGlutton=7,3.4 xHoard=7,4.5 xTwo=7,3.7 xHost=7,3.8 xEight=7,5.3 xAdmirals=7,5.1
-    xAnchor=7,4.7`;
+    b1=1,-0.7 c1=1,0.0 l2=1,0.6 l3=1,-0.4 cLamp=1,-0.1 lToad=1,0.0 sCairn=1,-0.6 lSwarm=1,0.3 xFigure=1,0.1 xPilot=1,-0.2
+    xRocket=1,-0.1 xPost=1,0.1 xLodger=1,0.1 xSawyers=1,-0.2 xNetter=1,-0.0 xBarber=1,0.0 b2=2,0.4 c2=2,-0.2 s3=2,0.8 bCold=2,0.9
+    xGrinder=2,1.5 xInk=2,1.0 xPainter=2,1.1 xDancer=2,1.0 xRoped=2,1.3 xTamer=2,1.2 xDrummer=2,1.3 xOutrider=2,0.8 xClimber=2,1.4 xBath=2,1.2
+    xSignal=2,1.1 xHarbour=2,0.8 xOcto=2,0.8 xShadow=2,0.9 xModel=2,0.7 xOx=2,1.5 xSack=2,1.1 xKeg=2,1.2 xPlanter=2,1.4 xRing=2,0.7
+    xQuiet=2,1.1 xCook=2,0.8 xBell=2,1.1 xQuick=2,1.5 xAllIn=2,1.2 l4=3,1.2 lRam=3,1.3 cOwl=3,1.4 xSweeper=3,1.5 xSwim=3,1.6
+    xSteve=3,1.7 xHunter=3,1.6 xWhaler=3,1.7 sShell=3,1.7 xFell=3,1.7 xWeather=3,1.9 xPorter=3,1.9 xStilt=3,1.9 xSun=3,1.9 c3=3,2.0
+    xWright=3,2.0 xSurveyor=3,1.9 b3=3,2.2 xCollector=3,2.0 xHands=3,2.0 cFire=3,1.9 xSkiff=3,2.1 xKeeper=3,2.1 bCrawl=3,2.0 xDealer=3,2.0
+    xHeron=3,2.2 xAshMother=4,2.3 bPick=4,1.8 l5=4,1.3 xRoof=4,2.3 xGull=4,2.0 xMason=4,1.9 xKite=4,2.2 s4=4,2.2 xPilgrim=4,2.3
+    sMail=4,2.1 xSable=4,2.3 xDiver=4,2.3 xShroud=4,2.3 xTicket=4,2.2 xBand=4,2.4 xSleeper=4,2.4 xRival=4,2.5 xChain=4,2.5 xLamp=4,2.2
+    xChief=4,2.3 xEel=5,2.5 xMagistrate=5,2.7 xCaptain=5,2.2 xGlass=5,2.3 xReaper=5,2.5 xNobody=5,2.5 b4=5,2.6 c4=5,2.6 xTailor=5,2.6
+    xDrake=5,2.6 xLancer=5,2.6 xBead=5,2.2 xWash=6,2.9 s5=6,2.3 xRod=6,2.3 xSaint=6,2.0 xClerk=6,2.4 xBearer=6,2.5 xStranger=6,2.5
+    xHost=6,2.6 xHaru=6,2.8 xTwo=6,2.2 s6=7,1.8 xSix=7,2.9 xAsOne=7,3.4 xGlutton=7,1.9 xHoard=7,4.0 xKnight=7,2.2 xJuggler=7,2.8
+    xEight=7,3.9 xAdmirals=7,4.0 xAnchor=7,3.4`;
   // card+card=points: what two cards are worth together, beyond what each is worth by itself. Less than nothing: they get in each other's way
   const PAIR = `
-    xSaint+xRoped=1.2 xGlutton+xRoped=1.1 l2+lRam=0.7 lRam+xDancer=0.7 xDealer+xSaint=0.5 xDancer+xEel=0.5 l5+xDancer=0.5 sCairn+xMason=0.5 lToad+lRam=0.4 bCold+xInk=0.4
-    xDealer+xGlutton=0.4 sCairn+xHoard=0.3 l3+lRam=0.3 l5+lRam=0.3 xDancer+xAllIn=0.3 xSurveyor+xTamer=0.3 l4+xDancer=0.3 l4+xTamer=0.3 bCold+xShroud=0.3 c4+xSurveyor=0.3
-    b2+bCold=0.3 lToad+xDancer=0.3 l4+lRam=0.3 s6+sCairn=0.3 s4+sCairn=0.3 c3+xSurveyor=0.3 xMason+xTwo=0.3 xSun+xHands=0.3 cLamp+xSaint=0.3 xHunter+xDancer=0.3
-    s6+xSleeper=0.3 l5+xTamer=0.3 bCold+bPick=0.3 b1+bCold=0.3 lRam+xFell=0.3 l2+xSix=0.3 sCairn+xBearer=0.3 xFell+xTamer=0.3 s5+sCairn=0.3 sCairn+xHands=0.3
-    cLamp+xDealer=0.3 xStranger+xGlutton=0.3 xSix+xSleeper=0.3 c3+l4=0.3 sCairn+xStranger=0.3 l5+xPilgrim=0.3 c1+l2=0.3 cFire+xSaint=0.3 sCairn+sMail=0.3 xPainter+xFell=0.2
-    cFire+xSurveyor=0.2 l5+xSaint=0.2 b2+xPainter=0.2 sCairn+xRoped=0.2 xSun+xGlutton=0.2 c2+s5=0.2 xDealer+xLancer=0.2 xGrinder+xSable=0.2 cLamp+xSkiff=0.2 xPainter+xRoped=0.2
-    c4+s3=0.2 c4+xSweeper=0.2 c2+cLamp=0.2 xEel+xFell=0.2 lRam+xHunter=0.2 s4+xAshMother=0.2 sMail+xSix=0.2 l3+xDancer=0.2 sCairn+xSleeper=0.2 sCairn+xDiver=0.2
-    cFire+xHunter=0.2 bCold+xSweeper=0.2 bCold+xGrinder=0.2 xDancer+xSurveyor=0.2 b4+xGrinder=0.2 sCairn+xKnight=0.2 lToad+xHands=0.2 xHunter+xTamer=0.2 lRam+xEel=0.2 b3+xSurveyor=0.2
-    b3+c2=0.2 sCairn+xAsOne=0.2 xCollector+xLancer=0.2 lToad+xInk=0.2 lToad+xAshMother=0.2 l2+xSun=0.2 xGlutton+xAllIn=0.2 xMason+xDiver=0.2 sMail+xMason=0.2 c3+cLamp=0.2
-    bPick+xShroud=0.2 b3+xGlutton=0.2 s3+xSix=0.2 b4+xAshMother=0.2 b2+xSun=0.2 c1+xEel=0.2 s5+xSleeper=0.2 c2+xSaint=0.2 c1+xHunter=0.2 s4+xMason=0.2
-    cLamp+cFire=0.2 b4+xKnight=-0.2 l5+xHands=-0.2 s5+xDancer=-0.2 xDancer+xSweeper=-0.2 s6+xPainter=-0.2 xDancer+xSleeper=-0.2 xSix+xSaint=-0.2 sCairn+xEel=-0.2 cFire+xDealer=-0.2
-    xSun+xDancer=-0.2 xBath+xTailor=-0.2 xFell+xRoped=-0.2 l5+xSurveyor=-0.2 xEel+xRoped=-0.2 c4+xGrinder=-0.2 xStranger+xEel=-0.2 l4+xSleeper=-0.2 b3+xSix=-0.2 xCollector+xTamer=-0.2
-    lRam+sCairn=-0.2 xStranger+xShroud=-0.2 xPilgrim+xTamer=-0.2 c2+sMail=-0.2 c2+xPilgrim=-0.2 b4+xSun=-0.2 xBearer+xDancer=-0.2 l5+s4=-0.2 s4+xDancer=-0.2 lRam+xAshMother=-0.2
-    xBearer+xRoped=-0.2 cFire+xHoard=-0.2 cFire+xRoped=-0.2 b1+c3=-0.2 lRam+xRoped=-0.2 xBearer+xEel=-0.2 b4+xSix=-0.2 xHands+xCollector=-0.2 bCold+lRam=-0.2 l5+xInk=-0.2
-    c2+l3=-0.2 b3+b4=-0.2 xHunter+xDrummer=-0.2 cLamp+xRoped=-0.2 cFire+sCairn=-0.2 b4+xDrake=-0.2 c3+lToad=-0.2 b2+xAshMother=-0.2 bPick+xFell=-0.2 sCairn+xSurveyor=-0.2
-    cFire+xAshMother=-0.2 cLamp+lToad=-0.2 c1+bCold=-0.2 l4+xFell=-0.2 s3+cLamp=-0.2 sCairn+xFell=-0.2 s6+xSaint=-0.2 xSix+xAsOne=-0.2 l5+xBearer=-0.3 lRam+xGlutton=-0.3
-    c2+lRam=-0.3 c3+xTamer=-0.3 l2+xSaint=-0.3 xHands+xRoped=-0.3 cLamp+sCairn=-0.3 b1+xSun=-0.3 l2+l4=-0.3 s4+lRam=-0.3 xShroud+xRoped=-0.3 cLamp+lRam=-0.3
-    xCollector+xRoped=-0.3 l5+xStranger=-0.3 lRam+xSaint=-0.3 cLamp+xMason=-0.3 xSable+xSix=-0.3 sMail+xGlutton=-0.3 s5+xRoped=-0.3 lRam+xMason=-0.3 xRoped+xSurveyor=-0.3 b3+s6=-0.3
-    xSaint+xGlutton=-0.4`;
+    xSaint+xRoped=0.60 xGlutton+xRoped=0.55 l2+lRam=0.35 lRam+xDancer=0.35 sCairn+xMason=0.25 l5+xDancer=0.25 xDealer+xSaint=0.25 xDancer+xEel=0.25 lToad+lRam=0.20 bCold+xInk=0.20
+    xDealer+xGlutton=0.20 sCairn+xHoard=0.15 sCairn+sMail=0.15 xHunter+xDancer=0.15 s4+sCairn=0.15 xDancer+xAllIn=0.15 xFell+xTamer=0.15 l4+xTamer=0.15 cFire+xSaint=0.15 xMason+xTwo=0.15
+    bCold+xShroud=0.15 sCairn+xHands=0.15 s6+sCairn=0.15 lToad+xDancer=0.15 l4+lRam=0.15 xStranger+xGlutton=0.15 xSun+xHands=0.15 s5+sCairn=0.15 c1+l2=0.15 l5+xTamer=0.15
+    sCairn+xBearer=0.15 b2+bCold=0.15 xSix+xSleeper=0.15 c4+xSurveyor=0.15 l5+xPilgrim=0.15 lRam+xFell=0.15 l5+lRam=0.15 b1+bCold=0.15 c3+xSurveyor=0.15 c3+l4=0.15
+    s6+xSleeper=0.15 sCairn+xStranger=0.15 l2+xSix=0.15 l4+xDancer=0.15 l3+lRam=0.15 xSurveyor+xTamer=0.15 cLamp+xSaint=0.15 bCold+bPick=0.15 cLamp+xDealer=0.15 c2+lRam=-0.15
+    xRoped+xSurveyor=-0.15 xHands+xRoped=-0.15 l2+l4=-0.15 cLamp+sCairn=-0.15 b1+xSun=-0.15 l5+xBearer=-0.15 xSable+xSix=-0.15 cLamp+xMason=-0.15 l2+xSaint=-0.15 sMail+xGlutton=-0.15
+    b3+s6=-0.15 lRam+xGlutton=-0.15 lRam+xMason=-0.15 s4+lRam=-0.15 l5+xStranger=-0.15 cLamp+lRam=-0.15 lRam+xSaint=-0.15 xCollector+xRoped=-0.15 xShroud+xRoped=-0.15 s5+xRoped=-0.15
+    c3+xTamer=-0.15 xSaint+xGlutton=-0.20`;
   const cost = {}, worth = {}, pair = {};
-  // what a deck loses when seven of its cards cost more or less than `all` mana on average: points for each mana off, squared
-  const curve = { all: 22, off: 0.0112 };
+  // what a deck loses when its twelve cards cost more or less than `all` mana in all: points for each mana off, squared
+  const curve = { all: 38, off: 0.0055 };
   for (const m of COST.matchAll(/(\w+)=(\d+),(-?[\d.]+)/g)) { cost[m[1]] = +m[2]; worth[m[1]] = +m[3]; }
   for (const m of PAIR.matchAll(/(\w+)\+(\w+)=(-?[\d.]+)/g)) { (pair[m[1]] = pair[m[1]] || {})[m[2]] = +m[3]; (pair[m[2]] = pair[m[2]] || {})[m[1]] = +m[3]; }
   return { cost, worth, pair, curve };

@@ -1,11 +1,11 @@
 // Three Pots, the lab: from what cards are worth to what they should cost. See threepots-lab.js.
 //   v[i]     what card i is worth by itself, in points. A point is what one more on the number of a blank card is worth
-//   q[i][j]  what i and j are worth together, beyond that, when both are in your hand
-// You hold 7 of your 12, so two cards of a deck are in your hand together 6 times in 11 that the first one is: a deck is worth the sum of v, plus 6/11 of the sum of q.
+//   q[i][j]  what i and j are worth together, beyond that, when both are in your deck
+// A deck is worth the sum of v, plus the sum of q. (Until 2026-12-24 you held 7 of your 12 and drew no more. The lab measured hands then, and only 6/11 of q counted in a deck: KAPPA)
 // The rule: a cost is right when the best deck you can build with the card is as good as the best you can build without it. If the deck with it is better the card
 // is too cheap, and everyone must play it; if worse it is too dear, and nobody should. So: find both decks for every card, move every cost a little, and go round
 // again until nothing moves. (What two cards are worth together ends up shared between them, so a card is a bargain in a deck made for it and a poor buy in any other.)
-const KAPPA = 6 / 11, N = 12, { ALLIN } = require('./threepots-lab-fit.js');
+const KAPPA = 1, N = 12, { ALLIN } = require('./threepots-lab-fit.js');
 // (Since 2026-12-24 a cost is mana, and is paid in the game. What balance() finds is then how many points too good or too bad a card is at the price it has now, and
 // prices(), at the end, turns that into the price that would make it fair)
 // points: the straight line through the ten blanks turns a worth into a number of points
@@ -15,8 +15,8 @@ function points(R, L, now) {
   const off = p => (R.price[0] * (p - 3) + R.price[1] * (p - 3) ** 2) / k, gross = L.CARDS.map(i => mx + (R.main[L.IX[i]] - my) / k);
   return { k, off, now, curve: Math.max(0, -R.curve / 10 / k), gross, blanks: b.map(v => mx + (v - my) / k), v: gross.map((g, i) => g + off(now[i])), se: L.CARDS.map(i => R.se[L.IX[i]] / k), q: L.CARDS.map(i => Float64Array.from(L.CARDS, j => R.pair[L.IX[i] * n + L.IX[j]] / k)) };
 }
-// (bent: what a deck loses by what its cards cost in all. Seven of the twelve are in your hand)
-const bent = (V, P) => -V.curve * (P * 7 / 12 - ALLIN) ** 2, priceSum = (V, D) => D.reduce((s, i) => s + V.now[i], 0);
+// (bent: what a deck loses by what its cards cost in all)
+const bent = (V, P) => -V.curve * (P - ALLIN) ** 2, priceSum = (V, D) => D.reduce((s, i) => s + V.now[i], 0);
 const worth = (V, D) => { let s = bent(V, priceSum(V, D)); for (let a = 0; a < D.length; a++) { s += V.v[D[a]]; for (let b = a + 1; b < D.length; b++) s += KAPPA * V.q[D[a]][D[b]]; } return s; };
 // the best twelve from the cards in own (places in V.v) that cost no more than max. inn: must hold this card. out: must not
 // o.pay: count what a deck costs against it, a point for a point (then max is not needed): the deck that gives the most for its cost

@@ -10,7 +10,7 @@
 const TPPlans = (() => {
   const { DEFS, save: SAVE } = TP, { worthOf, priceOf, DECK_N, is } = TP.parts, { pair, curve } = TPCosts, both = (a, b) => (pair[a] && pair[a][b]) || 0;
   // two cards go together if having both is worth this much more than having each: STAR points, a point being one more on a card's number
-  const STAR = 0.25, goes = (a, b) => a !== b && both(a, b) >= STAR;
+  const STAR = 0.14, goes = (a, b) => a !== b && both(a, b) >= STAR;
 
   const PLANS = [
     { id: 'blade', name: 'CUT THEM DOWN', say: "Lots of Blades. Cut your opponent's best cards down to nothing.", card: 'bCold' },
@@ -19,10 +19,10 @@ const TPPlans = (() => {
     { id: 'stone', name: 'STAND FIRM', say: "Lots of Stones. They can't be cut, and they help each other.", card: 'sCairn' },
     { id: 'mix', name: 'A BIT OF EVERYTHING', say: 'Good cards from every suit.', card: 'c4' },
   ];
-  // what a deck is worth: its cards, and every two of them that you will hold together (you hold 7 of 12, so the second is there 6 times in 11 that the first is)
+  // what a deck is worth: its cards, and every two of them
   // (and what it loses if its cards cost too much, or too little, in all: threepots-costs.js, curve)
-  const bent = D => (curve ? curve.off * (D.reduce((s, a) => s + priceOf(a), 0) * 7 / DECK_N - curve.all) ** 2 : 0);
-  const value = D => -bent(D) + D.reduce((s, a, i) => s + worthOf(a) + D.slice(i + 1).reduce((t, b) => t + both(a, b), 0) * 6 / 11, 0);
+  const bent = D => (curve ? curve.off * (D.reduce((s, a) => s + priceOf(a), 0) - curve.all) ** 2 : 0);
+  const value = D => -bent(D) + D.reduce((s, a, i) => s + worthOf(a) + D.slice(i + 1).reduce((t, b) => t + both(a, b), 0), 0);
   // a deck of twelve for a plan, from these cards: at least six of its own suit. It starts from any twelve and swaps one card at a time, taking a worse deck now and then early on so as not to stop at the first good one.
   // (The same cards always give the same deck: the dice here are its own.)
   function build(id, own = SAVE.coll) {

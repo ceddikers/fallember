@@ -4,7 +4,7 @@
 //
 // The rules: three pots, and mana. Each turn you have a little more of it. Play as many cards as you can pay for (three of yours fit in each pot), move Leaves, fold a pot, then end your turn.
 // Every card that enters a pot adds a chip to it. A fold gives them the pot now and your cards there come back to your hand.
-// When both have stood, the higher total takes each pot. Most chips wins. You hold 7 cards of your 12 and draw no more.
+// When both have stood, the higher total takes each pot. Most chips wins. You begin with 5 cards of your 12 and draw 1 more as each of your turns begins.
 // To measure the opponents: TP.sim(400, 'dealer') in the console plays the same brain in your seat.
 const TP = (() => {
   // ---------------------------------------------------------------- the cards
@@ -29,6 +29,9 @@ const TP = (() => {
   // worth more the more of that suit you play, and one that ties the suit to something the other three do.)
   def('bCold', 'blade', 2, 'Cold Blades'); def('bPick', 'blade', 3, 'Cinder Picker'); def('cLamp', 'cup', 2, 'Lamp-tail'); def('cFire', 'cup', 3, 'Brazier Bearer');
   def('lToad', 'leaf', 2, 'Coal Toad'); def('lRam', 'leaf', 3, 'Thunder Ram'); def('sCairn', 'stone', 2, 'Cairn'); def('sMail', 'stone', 3, 'Hollow Mail');
+  // (2026-12-24, with the deck you draw from. The user: "maybe we can make some have effects like draw cards/reshuffle cards into your deck on new cards or old cards without effects? variations are good
+  // too!" One more plain card to a suit, all four from the first road. Mire Stalker was the only old card with nothing written on it, and draws now. Eight special ones are further down)
+  def('bCrawl', 'blade', 3, 'Mine Crawler'); def('cOwl', 'cup', 2, 'Hush Owl'); def('lSwarm', 'leaf', 2, 'The Swarm'); def('sShell', 'stone', 2, 'Shellback');
   // the cards you win. Each keeps its suit's rule and adds one thing (FX below).
   // from: whose card it is, by the name the game gives them. (The rule of each was written from the name and the plan's drafts, not from
   // every fight's own file: the builder should read the foe's file and say where a rule misses what the fight is about.)
@@ -68,7 +71,11 @@ const TP = (() => {
   // kind js/ knows them as: in the game he has it once you have met that enemy. Each does something no card did before, taken from what its fight is about)
   for (const [foe, ...a] of [['kegrunner', 'xKeg', 'leaf', 3, 'Keg Runner'], ['netter', 'xNetter', 'leaf', 3, 'Eel-Netter'], ['roof', 'xRoof', 'stone', 2, 'Thing on the Roof'], ['rodbearer', 'xRod', 'cup', 4, 'Rod Bearer'],
     ['stiltwalker', 'xStilt', 'leaf', 6, 'Stilt Walker'], ['swordplanter', 'xPlanter', 'blade', 3, 'Sword Planter'], ['ringwalker', 'xRing', 'blade', 3, 'Ring Walker'], ['anchorman', 'xAnchor', 'stone', 7, 'Anchor Man'],
-    ['quiet', 'xQuiet', 'stone', 3, 'The Quiet'], ['barber', 'xBarber', 'blade', 3, 'Barber'], ['cook', 'xCook', 'cup', 2, 'Cook'], ['bellboy', 'xBell', 'cup', 3, 'Bell Boy']]) { RARE(...a, 'The Dealer'); Object.assign(DEFS[a[0]], { shop: true, foe }); }
+    ['quiet', 'xQuiet', 'stone', 3, 'The Quiet'], ['barber', 'xBarber', 'blade', 3, 'Barber'], ['cook', 'xCook', 'cup', 2, 'Cook'], ['bellboy', 'xBell', 'cup', 3, 'Bell Boy'],
+    // (and seven that work with your deck, or with theirs. The eighth is Lord Haru's, below)
+    ['quickscale', 'xQuick', 'leaf', 3, 'Quickscale'], ['beadcounter', 'xBead', 'stone', 1, 'Bead Counter'], ['chaingang', 'xChain', 'stone', 4, 'Chain Gang'], ['ticketman', 'xTicket', 'blade', 3, 'Ticket Man'],
+    ['porter', 'xPorter', 'cup', 3, 'Porter'], ['gull', 'xGull', 'leaf', 3, 'Gull'], ['laundress', 'xWash', 'cup', 3, 'Laundress']]) { RARE(...a, 'The Dealer'); Object.assign(DEFS[a[0]], { shop: true, foe }); }
+  SP('xHaru', 'blade', 4, 'Lord Haru', 'Lord Haru');          // (the last secret boss without a card. He draws his sword, and you draw a card)
   // (only: won in one place and nowhere else, so no draft or lucky prize gives it. This one is the Dealer's, in his second game)
   SP('xAllIn', 'leaf', 4, 'All In', 'The Dealer'); DEFS.xAllIn.only = true;
   // The Rival, won with the first Ember Cup. (The user, 2026-12-23: "if the rival doesnt have a name, id love to have his name reveal be on his card, which is Steven lol", and then "but the
@@ -79,11 +86,14 @@ const TP = (() => {
   // (a form a card grows into: never in a deck, it only ever appears on the table)
   def('l5x', 'leaf', 6, 'Ember Drake', { from: 'l5' });
   const NICK = { b3: 'Ash Walker' };          // (names too long for one line of a card)
-  const START = ['b1', 'b2', 'b3', 'b4', 'c1', 'c2', 'c3', 'c4', 'l2', 'l3', 'l4', 'l5', 's3', 's4', 's5', 's6', 'bCold', 'bPick', 'cLamp', 'cFire', 'lToad', 'lRam', 'sCairn', 'sMail'];
+  const START = ['b1', 'b2', 'b3', 'b4', 'c1', 'c2', 'c3', 'c4', 'l2', 'l3', 'l4', 'l5', 's3', 's4', 's5', 's6', 'bCold', 'bPick', 'cLamp', 'cFire', 'lToad', 'lRam', 'sCairn', 'sMail', 'bCrawl', 'cOwl', 'lSwarm', 'sShell'];
   const START_DECK = ['b2', 'b3', 'b4', 'c1', 'c2', 'c3', 'l2', 'l3', 'l4', 's3', 's5', 's6'];
   // (is this card a Leaf? A card of two suits is a yes to both)
   const is = (id, suit) => DEFS[id].suit === suit || DEFS[id].suit2 === suit, suitsOf = id => (DEFS[id].suit2 ? [DEFS[id].suit, DEFS[id].suit2] : [DEFS[id].suit]);
-  const DECK_N = 12, HAND_N = 7, SLOTS = 3, ANTE = 2;
+  const DECK_N = 12, SLOTS = 3, ANTE = 2;
+  // DRAWING (2026-12-24, the user: "please add drawing, start with 5 and draw?"). hand: what you are dealt. turn: how many you draw as each of your turns begins, the first one too. So you see 9 of
+  // your 12 in a game, and the last 3 are there for the cards that draw. An empty deck gives nothing, and nothing bad happens. How it was chosen, out of seven ways and 2,816 games: plan 80, "Drawing cards"
+  const DRAW = { hand: 5, turn: 1 };
   // (Any twelve of your cards make a deck. From 2026-12-22 to 2026-12-24 every card had a cost and a deck a limit. The user: "slowly replacing your cards with better ones you get is nice too, no?
   // even if the whole deck is different. maybe i dont want the costs at all anymore!" So a card you win has to be better than one you have: the special cards that measured weak got a bigger number that day)
 
@@ -123,19 +133,19 @@ const TP = (() => {
   // player on the list, not something anyone says: a line any of them speaks is dialogue and is written under DIALOGUE.md.)
   const FOES = [
     { id: 'dealer', lvl: 1, name: 'THE DEALER', trait: 'Plays a bit of everything. A good first game.', fold: 0, noise: 1.6, prize: 'xDealer', easy: { rash: 1, noise: 1.6 }, house: 'rich', mind: { think: 100, slip: 0.05, rash: 0.5, scare: 0.02 },
-      deck: ['xDealer', 'l2', 'xSweeper', 'c3', 'lRam', 'xDancer', 'xCollector', 's4', 'b4', 'l5', 'c4', 's6'] },
+      deck: ['xDealer', 'lSwarm', 'xSweeper', 'c3', 'lRam', 'xDancer', 'xCollector', 's4', 'b4', 'l5', 'c4', 's6'] },
     { id: 'gate', lvl: 2, name: 'THE GATEKEEPER', trait: 'Plays lots of Stones, and you can\'t cut those. Never folds.', open: false, fold: -99, noise: 0.8, prize: 'xRoped', need: 'dealer', house: 'nofold', mind: { think: 150, slip: 0.04, rash: 0.5, fold: false },
-      deck: ['xRoped', 'xMason', 's5', 'xHands', 'xHoard', 's4', 'xSleeper', 'xCollector', 's3', 'xAshMother', 's6', 'cFire'] },
+      deck: ['xRoped', 'xMason', 's5', 'xHands', 'xHoard', 's4', 'xSleeper', 'xChain', 's3', 'xAshMother', 's6', 'sShell'] },
     { id: 'smith', lvl: 2, name: 'THE SMITH', trait: 'Plays lots of Blades. Folds early, then plays the same cards again.', open: false, fold: 0.8, noise: 0.6, prize: 'xGrinder', need: 'dealer', house: 'forge', mind: { think: 200, slip: 0.03, rash: 0.4, fold: 0.05, scare: 0.08 },
-      deck: ['xGrinder', 'xInk', 'b3', 'xHeron', 'xShroud', 'b4', 'xSable', 'xReaper', 'xDrake', 'xKnight', 'xCaptain', 'xAsOne'] },
+      deck: ['xGrinder', 'xInk', 'bCrawl', 'xHeron', 'xShroud', 'b4', 'xSable', 'xReaper', 'xDrake', 'xKnight', 'xTicket', 'xAsOne'] },
     { id: 'scholar', lvl: 3, name: 'THE SCHOLAR', trait: 'Plays small Cups that make each other bigger.', open: false, fold: 0.2, noise: 0.5, prize: 'xPilgrim', need: 'gate', house: 'four', mind: { think: 250, slip: 0.03, rash: 0.25 },
-      deck: ['xPilgrim', 'xJuggler', 'xGlutton', 'xTwo', 'xSkiff', 'xSaint', 'c4', 'c3', 'cFire', 'xClimber', 'xHost', 'sMail'] },
+      deck: ['xPilgrim', 'xJuggler', 'xGlutton', 'xTwo', 'xSkiff', 'xSaint', 'c4', 'c3', 'xPorter', 'xClimber', 'xHost', 'cOwl'] },
     { id: 'spar', lvl: 3, name: 'THE SPARRING MASTER', trait: 'Plays Leaves that keep moving. Watch where they can go next.', open: false, fold: 0.3, noise: 0.5, prize: 'xFell', need: 'smith', house: 'feet', hard: 1, mind: { think: 500, slip: 0.01, rash: 0.05, roam: 0.03, scare: -0.04, bluff: 0.05 },
-      deck: ['xFell', 'xEel', 'xSurveyor', 'xNobody', 'xDrake', 'xSkiff', 'xDancer', 'lRam', 'xSwim', 'l5', 'xAsOne', 'l3'] },
+      deck: ['xFell', 'xEel', 'xSurveyor', 'xNobody', 'xDrake', 'xGull', 'xDancer', 'lRam', 'xSwim', 'l5', 'xAsOne', 'xQuick'] },
     { id: 'charm', lvl: 4, name: 'THE CHARM-MAKER', trait: 'Plays strange cards with strange rules. Read each one. Likes to bluff.', open: false, fold: 0.2, noise: 0.5, prize: 'xTamer', need: 'scholar', house: 'lucky', hard: 1, mind: { think: 600, slip: 0.01, rash: 0.04, bluff: 0.12 },
-      deck: ['xTamer', 'xEel', 'xNobody', 'xTwo', 'xGlutton', 'xSkiff', 'xSleeper', 'xBand', 'xHarbour', 'xHeron', 'xSix', 'xStranger'] },
+      deck: ['xTamer', 'xEel', 'xNobody', 'xTwo', 'xGlutton', 'xSkiff', 'xGull', 'xBead', 'xWash', 'xHeron', 'xSix', 'xStranger'] },
     { id: 'judge', lvl: 4, name: 'THE MAGISTRATE', trait: 'Plays cards from the big boss fights, and thinks far ahead. The hardest table in town.', open: false, fold: 0.1, noise: 0.7, prize: 'xSun', need: 'charm', house: 'sealed', hard: 2, mind: { think: 900, rash: 0.04 },
-      deck: ['xSun', 'xMagistrate', 'xStranger', 'xBearer', 'xMason', 'xHands', 'xSix', 'xShroud', 'xHarbour', 'xHunter', 'xHost', 'xHoard'] },
+      deck: ['xSun', 'xMagistrate', 'xStranger', 'xBearer', 'xMason', 'xHands', 'xSix', 'xShroud', 'xHarbour', 'xHaru', 'xHost', 'xHoard'] },
   ];
   // The Dealer's second game (2026-12-22, the user: "then the dealer's second game". Plan 68, 2.3): the last table, and the card game's own secret boss. It opens once you have beaten all
   // seven. He stops going easy: his deck has five of the cards the town lost to you, All In and the six that go best with them (all seven until mana came: two of them held it back), he thinks further ahead than the
@@ -151,10 +161,10 @@ const TP = (() => {
   //   on its own page    there is no road, so it goes by who you have beaten (lvl beside each name): the first table plays cards of the first area, the later ones cards of the later areas
   // The same goes for the prizes, the Long Night's offers and the tricks. A prize you may not see yet lies face down until it is won.
   const AREA = {}; [
-    'xDealer xAllIn xRival xMason xBearer xHunter xStranger xInk xSable xOx xSawyers xSack xLamp xKeg xNetter xRoof',
+    'xDealer xAllIn xRival xMason xBearer xHunter xStranger xInk xSable xOx xSawyers xSack xLamp xKeg xNetter xRoof xQuick',
     'xGrinder xSun xSix xShroud xCollector xSaint xNobody xAsOne xAshMother xPainter xDancer xEel xHoard xLancer xPilgrim xDrake xTamer xKnight xReaper xDrummer xOutrider xRod xStilt',
-    'xHands xDiver xGlutton xFell xRoped xSkiff xSleeper xSurveyor xSweeper xTwo xMagistrate xPlanter xRing xAnchor xQuiet',
-    'xClimber xJuggler xFigure xCaptain xHeron xClerk xBath xBand xSignal xSteve xSwim xPilot xHost xHarbour xTailor xBarber xCook xBell',
+    'xHands xDiver xGlutton xFell xRoped xSkiff xSleeper xSurveyor xSweeper xTwo xMagistrate xPlanter xRing xAnchor xQuiet xBead xChain',
+    'xClimber xJuggler xFigure xCaptain xHeron xClerk xBath xBand xSignal xSteve xSwim xPilot xHost xHarbour xTailor xBarber xCook xBell xTicket xPorter xGull xWash xHaru',
     'xOcto xRocket xEight xChief xWright xKite xPost xShadow xGlass xWhaler xAdmirals xKeeper xWeather xModel xLodger',
   ].forEach((s, i) => s.split(' ').forEach(id => { AREA[id] = i + 1; }));
   const stage = () => (HOST ? 5 : bossOpen() ? 5 : Math.max(1, ...FOES.filter(f => SAVE.won[f.id]).map(f => f.lvl))), lvlOf = F => Math.max(F.lvl || 5, stage());
@@ -301,6 +311,7 @@ const TP = (() => {
     b1: { k: 'swoop', text: "When played: if your opponent has only 1 card here, cut it by 3 instead." },
     b2: { k: 'pack', text: "When played: +1 for each other Blade you have here." },
     b3: { k: 'burn', text: "When played: remove 1 chip here instead of adding 1." },
+    b4: { k: 'draw', text: "When played: draw a card." },          // (a heron: one stab, and something is in its beak)
     c1: { k: 'beacon', text: "When played: give the next card you play here +2." },
     c2: { k: 'glean', text: "If you win this pot, you get 1 extra chip." },
     c3: { k: 'mend', text: "When played: undo all cuts on your other cards here." },
@@ -321,6 +332,11 @@ const TP = (() => {
     lRam: { k: 'herd', text: "Each time you move another Leaf: +2." },
     sCairn: { k: 'stack', text: "When played: +1 for each other Stone you have on the table." },
     sMail: { k: 'fill', text: "The first time you have 3 cards here: +2." },          // (an empty suit of armour, filled)
+    // (with the deck you draw from)
+    bCrawl: { k: 'drop', text: "When played: if you drew this card this turn, cut by 4 instead." },          // (it comes down off the ceiling before you knew it was there)
+    cOwl: { k: 'roost', text: "When played: also give all cards in your deck +1." },          // (it keeps an eye on the ones you can't see)
+    lSwarm: { k: 'flock', text: "When played: shuffle a copy of this with +3 into your deck." },          // (there are always more of them)
+    sShell: { k: 'molt', text: "Each time you draw a card: +1." },          // (its plates grow back)
     // the Dealer and the two the beta began with
     xDealer: { k: 'chips', text: "When played: add 3 chips here instead of 1." },
     xMason: { k: 'plates', text: "Each time you play another Stone here: +1." },          // (its plates lap like roof tiles)
@@ -361,6 +377,15 @@ const TP = (() => {
     xBarber: { k: 'trim', text: "When played: cut your opponent's highest card here to match their lowest instead." },
     xCook: { k: 'feed', text: "When played: also give the lowest card in your hand +2." },          // (he feeds his own side)
     xBell: { k: 'again', text: "When played: +2 mana this turn." },          // (he rings, and somebody goes straight away)
+    // (the ones that work with a deck)
+    xQuick: { k: 'bolt', text: "When this moves: shuffle this into your deck, then draw 2 cards with +1 each." },          // (you never get to keep it, only what it drops)
+    xBead: { k: 'beads', text: "When played: +1 for each card in your deck." },          // (she has counted them)
+    xChain: { k: 'link', text: "When played: draw a Stone." },          // (pull one, and the next one comes too)
+    xTicket: { k: 'ticket', text: "When played: shuffle your opponent's highest card here into their deck instead." },          // (no ticket, no seat)
+    xPorter: { k: 'fetch', text: "When played: draw the highest card in your deck." },          // (he goes and gets the big one)
+    xGull: { k: 'steal', text: "When this moves: draw the highest card in your opponent's deck." },          // (it was looking at your chips the whole time)
+    xWash: { k: 'wash', text: "When played: shuffle your hand into your deck, then draw that many cards with +1 each." },
+    xHaru: { k: 'iai', text: "When played: draw a card, then cut by its number instead." },          // (the sword and the card come out together)
     xClimber: { k: 'climb', text: "If you fold this pot, this comes back to your hand with +3." },
     xJuggler: { k: 'juggle', text: "+1 for each card in your hand." },
     xRival: { k: 'duel', text: "If you and your opponent each have only 1 card here, you win this pot." },
@@ -434,17 +459,33 @@ const TP = (() => {
   const total = (P, pl) => { let s = 0; for (const c of P.sides[pl]) s += c.v; return s; };
   // A copy of the table, to try a move on. (By hand and not with JSON: the people in town play whole games in their heads, and this is four times as fast. A new field on a
   // card or a pot must be added here; tools/threepots-lab.js check plays the same games both ways. quiet: nobody reads what happens on a copy, so it is not put in words)
-  const cc = c => ({ id: c.id, v: c.v, uid: c.uid, cut: c.cut, moved: c.moved, pin: c.pin, woke: c.woke, ash: c.ash, full: c.full, up: c.up, jug: c.jug, thrown: c.thrown, hook: c.hook, fuse: c.fuse, foul: c.foul, beam: c.beam, age: c.age, glass: c.glass, ki: c.ki, kk: c.kk });
-  const clone = S => ({ pots: S.pots.map(P => ({ chips: P.chips, open: P.open, winner: P.winner, folded: P.folded, took: P.took, kept: P.kept, sealed: P.sealed, raised: P.raised, locked: [P.locked[0], P.locked[1]], sides: [P.sides[0].map(cc), P.sides[1].map(cc)], beacon: [P.beacon[0], P.beacon[1]] })), hands: [S.hands[0].map(cc), S.hands[1].map(cc)], won: [S.won[0], S.won[1]], stood: [S.stood[0], S.stood[1]], turn: S.turn, first: S.first, raise: [S.raise[0], S.raise[1]], ask: S.ask && { p: S.ask.p, by: S.ask.by }, next: S.next, house: S.house, over: S.over, hits: [], did: [], last: S.last, lastV: S.lastV && [S.lastV[0], S.lastV[1]], note: '', quiet: true, mana: S.mana && [S.mana[0], S.mana[1]], tn: S.tn && [S.tn[0], S.tn[1]], pass: S.pass });
+  const cc = c => ({ id: c.id, v: c.v, uid: c.uid, cut: c.cut, moved: c.moved, pin: c.pin, woke: c.woke, ash: c.ash, full: c.full, up: c.up, jug: c.jug, thrown: c.thrown, hook: c.hook, fuse: c.fuse, foul: c.foul, beam: c.beam, age: c.age, glass: c.glass, got: c.got, mix: c.mix, ki: c.ki, kk: c.kk });
+  const clone = S => ({ pots: S.pots.map(P => ({ chips: P.chips, open: P.open, winner: P.winner, folded: P.folded, took: P.took, kept: P.kept, sealed: P.sealed, raised: P.raised, locked: [P.locked[0], P.locked[1]], sides: [P.sides[0].map(cc), P.sides[1].map(cc)], beacon: [P.beacon[0], P.beacon[1]] })), hands: [S.hands[0].map(cc), S.hands[1].map(cc)], won: [S.won[0], S.won[1]], stood: [S.stood[0], S.stood[1]], turn: S.turn, first: S.first, raise: [S.raise[0], S.raise[1]], ask: S.ask && { p: S.ask.p, by: S.ask.by }, next: S.next, house: S.house, over: S.over, hits: [], did: [], last: S.last, lastV: S.lastV && [S.lastV[0], S.lastV[1]], note: '', quiet: true, mana: S.mana && [S.mana[0], S.mana[1]], tn: S.tn && [S.tn[0], S.tn[1]], pass: S.pass, decks: S.decks && [S.decks[0], S.decks[1]] });          // (decks: a deck is never changed in place, only put in another's stead, so a copy can hold the same one)
   // (whoever plays first held one card more: with even hands the first player won 34 games in 100, with the extra card 53. The rules have
   // changed since, and on 2026-12-22 the extra card had the first player winning 59 in 100 and even hands 46, so hands are even again.)
   // the empty table: three pots, by this house's rule
   const potsFor = house => [0, 1, 2].map(p => { const P = { chips: house && house.id === 'rich' && p === 1 ? RICH : ANTE, open: true, winner: null, folded: null, raised: false, sides: [[], []], beacon: [0, 0], locked: [0, 0] }; if (house && house.id === 'sealed' && p === 1) P.sealed = true; return P; });
   function newGame(deck0, deck1, first, house = null) {
-    const n = pl => HAND_N + (pl === first ? RULES.firstExtra : 0);
-    return manaOn({ pots: potsFor(house), house,
-      hands: [deck0, deck1].map((D, w) => shuffle(D).slice(0, n(w)).map(id => instIn({ house }, id))), won: [0, 0], stood: [false, false], turn: first, first, raise: [RULES.raise, RULES.raise], ask: null, next: null, over: false, hits: [], last: 0 });
+    const n = pl => DRAW.hand + (pl === first ? RULES.firstExtra : 0), D = [deck0, deck1].map(L => shuffle(L).map(id => instIn({ house }, id)));
+    const S = manaOn({ pots: potsFor(house), house, decks: D.map((L, w) => L.slice(n(w))),
+      hands: D.map((L, w) => L.slice(0, n(w))), won: [0, 0], stood: [false, false], turn: first, first, raise: [RULES.raise, RULES.raise], ask: null, next: null, over: false, hits: [], last: 0 });
+    dawn(S, first); return S;
   }
+  // ---------------------------------------------------------------- your deck, and drawing from it
+  // Nobody knows the order of a deck, not even whose it is, so which end is the top does not matter: it is the last one. A deck is never changed in place (see clone).
+  // S.drew, S.sunk: what was drawn and what was shuffled in, for the screen. drew: { w, uid, from (whose deck), turn (it was a turn beginning, not a card) }. sunk: { w (into whose deck), uid, id, p, side, hand (it lay in a hand, not on the table), copy (it is a new card) }
+  // o: from (whose deck), suit (only a card of that suit), best (the highest one), turn. Gives back the card, or null if there was none
+  function drawCard(S, w, o = {}) {
+    const f = o.from == null ? w : o.from, D = S.decks && S.decks[f]; if (!D || !D.length) return null; let i = D.length - 1;
+    if (o.suit) while (i >= 0 && !is(D[i].id, o.suit)) i--; if (o.best) for (let j = i - 1; j >= 0; j--) if (D[j].v > D[i].v) i = j; if (i < 0) return null;
+    const c = cc(D[i]); S.decks[f] = D.slice(0, i).concat(D.slice(i + 1)); c.got = S.tn ? S.tn[w] : 0; S.hands[w].push(c); if (!S.quiet) (S.drew = S.drew || []).push({ w, uid: c.uid, from: f, turn: !!o.turn });
+    for (const P of S.pots) if (P.open && !P.sealed) for (const x of P.sides[w]) if (has(x, 'molt')) lift(x, 1); return c;
+  }
+  // a card goes into a deck, anywhere in it, and is as it was dealt again. (mix: from now on nobody knows if it is in the deck or in the hand)
+  function sink(S, w, c, was = {}) { if (!S.quiet) (S.sunk = S.sunk || []).push(Object.assign({ w, uid: c.uid, id: c.id, v: c.v }, was)); wipe(c); c.got = 0; c.mix = true; const D = S.decks[w], i = Math.floor(Math.random() * (D.length + 1)); S.decks[w] = D.slice(0, i).concat(c, D.slice(i)); }
+  // a turn begins: that many cards
+  const dawn = (S, w) => { for (let k = 0; k < DRAW.turn; k++) drawCard(S, w, { turn: true }); juggle(S); };
+  const fresh1 = (S, pl, c) => !!S.tn && !!c.got && c.got === S.tn[pl];          // (was it drawn this turn?)
   const isLeaf = c => is(c.id, 'leaf'), isStone = c => is(c.id, 'stone');
   const led = (c, S) => { for (const P of S.pots) if (P.open && !P.sealed) for (const side of P.sides) if (side.includes(c)) return side.some(x => x !== c && has(x, 'guide')); return false; };          // (does it lie beside the Pilot?)
   const movesLeft = (c, S) => (c.pin || !(isLeaf(c) || (S && (houseIs(S, 'feet') || led(c, S)))) ? 0 : (has(c, 'string') ? 5 : has(c, 'gust') || has(c, 'pawn') ? 2 : has(c, 'race') ? 3 : 1) - (c.moved || 0));
@@ -517,9 +558,11 @@ const TP = (() => {
     if (does(c, 'pick') && foe.some(x => x.cut > 0)) c.v += 2;          // (before its own cut, or it would always be true)
     S.cutter = c;
     if (!mute && is(c.id, 'blade') && !does(c, 'seal') && !does(c, 'shut') && !does(c, 'wait') && !does(c, 'fuse')) {
-      const can = cuttable(P, o);
+      const can = cuttable(P, o), out = does(c, 'iai') ? drawCard(S, pl) : null;          // (out: the card Lord Haru drew with his sword. With an empty deck he cuts like anyone else)
+      if (out && !S.quiet && !pl) S.note += ` You draw ${DEFS[out.id].name}, a ${out.v}.`;
       // (the Ring Walker reaches past the table, to the hand)
       if (does(c, 'bench')) { const L = S.hands[o].filter(x => !isStone(x) && x.v > 0); if (L.length) { const x = strongest(L), n = Math.min(x.v, 2 + mine.filter(g => has(g, 'plant')).length), was = x.v; if (has(x, 'rod')) lift(x, 1); else { x.v = has(x, 'stilts') ? 1 : x.v - n; if (x.v < was) x.cut = (x.cut || 0) + was - x.v; } S.bench = { uid: x.uid, n: was - x.v }; if (was > x.v) { S.hits.push(x.uid); (S.did = S.did || []).push([x.id, x.uid, was - x.v, c.uid]); } S.note += ` Reaches into ${pl ? 'your' : "your opponent's"} hand.`; } }
+      else if (does(c, 'ticket')) { if (foe.length && S.decks) { const x = strongest(foe); S.note += ` ${DEFS[x.id].name} is shuffled into ${pl ? 'your' : "your opponent's"} deck.`; const i = foe.indexOf(x); foe.splice(i, 1); sink(S, o, x, { p: S.pots.indexOf(P), side: o, i }); } }
       else if (does(c, 'trim')) { if (can.length) { const x = strongest(can), n = x.v - weakest(foe).v; if (n > 0) cutCard(S, P, o, x, n); } }
       else if (does(c, 'rift')) { let at = null; for (const Q of S.pots) if (Q.open) { const cq = cuttable(Q, o); if (cq.length) { const x = strongest(cq); if (!at || x.v > at[1].v) at = [Q, x]; } } if (at) cutCard(S, at[0], o, at[1], 2); }
       else if (does(c, 'eclipse')) { for (const x of can) cutCard(S, P, o, x, 1); for (const x of cuttable(P, pl)) if (x !== c) cutCard(S, P, pl, x, 1, pl); }
@@ -527,7 +570,7 @@ const TP = (() => {
       else if (does(c, 'sweep')) for (const x of can) cutCard(S, P, o, x, 1);
       else if (does(c, 'six')) { for (let k = 0; k < 6; k++) { const now = cuttable(P, o); if (!now.length) break; cutCard(S, P, o, strongest(now), 1); } }
       else if (can.length) { hit = strongest(can); const heat = does(c, 'heat') ? onTable(S, pl, 'blade', c) : 0, was = hit.v;
-        cutCard(S, P, o, hit, does(c, 'cold') && hit.cut > 0 ? 4 : ((does(c, 'swoop') && foe.length === 1) || (does(c, 'giant') && hit.v >= 5) ? 3 : does(c, 'yoyo') || does(c, 'hook') ? 1 : 2) + heat); if (does(c, 'hook')) c.hook = hit.uid;
+        cutCard(S, P, o, hit, does(c, 'cold') && hit.cut > 0 ? 4 : does(c, 'drop') && fresh1(S, pl, c) ? 4 : out ? out.v : ((does(c, 'swoop') && foe.length === 1) || (does(c, 'giant') && hit.v >= 5) ? 3 : does(c, 'yoyo') || does(c, 'hook') ? 1 : 2) + heat); if (does(c, 'hook')) c.hook = hit.uid;
         if (does(c, 'sew') && mine.length && was > hit.v) lift(weakest(mine), was - hit.v);          // (what comes off one goes onto the other)
         if (does(c, 'twice')) { const again = cuttable(P, o); if (again.length) cutCard(S, P, o, strongest(again), 2); }
         if (does(c, 'skewer')) { const rest = cuttable(P, o).filter(x => x !== hit); if (rest.length) cutCard(S, P, o, strongest(rest), 1); } }
@@ -571,6 +614,14 @@ const TP = (() => {
     if (does(c, 'douse')) for (const x of foe) { const n = x.v - baseOf(x.id); if (n > 0 && !x.glass) { x.v -= n; S.hits.push(x.uid); (S.did = S.did || []).push([x.id, x.uid, n, c.uid]); } }
     if (does(c, 'post')) { const p0 = S.pots.indexOf(P), L = foe.filter(x => !x.pin); let to = -1; S.pots.forEach((Q, q) => { if (q !== p0 && Q.open && !Q.sealed && roomFor(S, o, q) && (to < 0 || Q.chips < S.pots[to].chips)) to = q; });
       if (L.length && to >= 0) { const x = weakest(L), Q = S.pots[to]; P.sides[o].splice(P.sides[o].indexOf(x), 1); Q.sides[o].push(x); if (!has(x, 'miser')) Q.chips++; S.note += ` ${DEFS[x.id].name} is sent to the ${POTNAME[to]} pot.`; filled(S, o); } }
+    // (the ones that work with a deck. What they find is only said to whoever drew it)
+    if (S.decks) {
+      if (does(c, 'beads')) c.v += S.decks[pl].length;
+      if (does(c, 'roost')) S.decks[pl] = S.decks[pl].map(x => { const y = cc(x); y.up = (y.up || 0) + 1; y.v++; return y; });
+      if (does(c, 'flock')) { const y = inst(c.id); y.up = (c.up || 0) + 3; y.v += y.up; sink(S, pl, y, { copy: true, p: S.pots.indexOf(P), side: pl, of: c.uid }); }
+      if (does(c, 'wash')) { const H = S.hands[pl], n = H.length; for (const x of H.splice(0, n)) sink(S, pl, x, { hand: true }); for (let k = 0; k < n; k++) { const x = drawCard(S, pl); if (x) { x.up = (x.up || 0) + 1; x.v++; } } }
+      const d = does(c, 'draw') ? drawCard(S, pl) : does(c, 'link') ? drawCard(S, pl, { suit: 'stone' }) : does(c, 'fetch') ? drawCard(S, pl, { best: true }) : null; if (d && !S.quiet) S.note += pl ? ' It draws a card.' : ` You draw ${DEFS[d.id].name}.`;
+    }
     if (does(c, 'bottle')) for (const L of P.sides) for (const x of L) { x.pin = true; x.glass = true; }
     if (is(c.id, 'blade')) for (const Q of S.pots) if (Q.open && !Q.sealed) for (const x of Q.sides[pl]) if (x !== c && has(x, 'fallin')) { const can = cuttable(Q, o); if (can.length) { S.cutter = x; cutCard(S, Q, o, strongest(can), 2); } }
     filled(S, pl);
@@ -583,8 +634,9 @@ const TP = (() => {
     if (S.quiet) return ''; const T = {}; for (const [id, uid, n] of S.did || []) if (!S.bench || uid !== S.bench.uid) (T[uid] = T[uid] || { name: DEFS[id].name, n: 0 }).n += n; const L = Object.values(T);
     return !L.length ? '' : L.length > 2 ? ` ${L.length} cards are cut.` : ' Cuts ' + L.map(q => `${q.name} by ${q.n}`).join(' and ') + '.';
   }
+  // (the Quickscale goes the same way, but into the deck, and leaves two cards behind: S.off)
   // (the Sackhead: thrown, and pulled back. He lies there until everything his coming did is done, and then he goes home. hold: the screen holds him on the table until it has been seen. Returns who went, and from where)
-  function goHome(S) { const u = S.home; if (u == null) return null; S.home = null; for (let p = 0; p < 3; p++) for (const w of [0, 1]) { const L = S.pots[p].sides[w], i = L.findIndex(c => c.uid === u); if (i >= 0) { const c = L.splice(i, 1)[0], as = Object.assign({}, c); wipe(c); S.hands[w].push(c); return { p, w, i, uid: u, as }; } } return null; }
+  function goHome(S) { const u = S.home; if (u == null) return null; S.home = null; for (let p = 0; p < 3; p++) for (const w of [0, 1]) { const L = S.pots[p].sides[w], i = L.findIndex(c => c.uid === u); if (i >= 0) { const c = L.splice(i, 1)[0], as = Object.assign({}, c), off = S.off; S.off = false; if (off) { sink(S, w, c, { p, side: w, i }); for (let k = 0; k < 2; k++) { const x = drawCard(S, w); if (x) { x.up = (x.up || 0) + 1; x.v++; } } } else { wipe(c); S.hands[w].push(c); } return { p, w, i, uid: u, as, off }; } } return null; }
   // make a move; returns what happened, in words
   function apply(S, pl, a) { if (S.mana) S.mana[pl] -= a.t === 'play' ? priceOf(S.hands[pl][a.i].id) : a.t === 'move' ? MANA.move : 0; const said = make(S, pl, a) + after(S, pl, a); if (!S.hold) goHome(S); juggle(S); return said; }
   // what waits for its owner to play or move: the Whaler's rope, the Rocketeer's fuse, the weather, the Keeper's light, and the oak in the Shipwright's hand. (Not for a fold, and not for standing: the weather
@@ -600,10 +652,10 @@ const TP = (() => {
     return out;
   }
   function make(S, pl, a) {
-    const o = 1 - pl; S.hits = []; S.did = []; S.note = ''; S.bench = null; S.fed = [];          // (fed: a cut that only made its card stronger. bench: a card cut in a hand. Both are for the screen)
+    const o = 1 - pl; S.hits = []; S.did = []; S.drew = []; S.sunk = []; S.note = ''; S.bench = null; S.fed = [];          // (fed: a cut that only made its card stronger. bench: a card cut in a hand. Both are for the screen)
     if (a.t === 'raise') { const P = S.pots[a.p]; S.raise[pl]--; if (houseIs(S, 'nofold') || moored(S, o, a.p)) { P.chips *= 2; P.raised = true; S.next = pl; return `Raises the ${POTNAME[a.p]} pot. ${houseIs(S, 'nofold') ? 'Nobody' : pl ? 'You' : 'Your opponent'} can${houseIs(S, 'nofold') ? '' : "'t"} fold here, so it has ${P.chips} chips now.`; } S.ask = { p: a.p, by: pl }; return `Raises the ${POTNAME[a.p]} pot from ${P.chips} chips to ${P.chips * 2}.`; }
     if (S.ask) { S.next = S.ask.by; S.ask = null; } if (a.t === 'stay') { const P = S.pots[a.p]; P.chips *= 2; P.raised = true; return `Stays in the ${POTNAME[a.p]} pot. It has ${P.chips} chips now.`; }
-    if (a.t === 'play') { const c = S.hands[pl].splice(a.i, 1)[0], P = S.pots[a.p]; P.sides[pl].push(c);
+    if (a.t === 'play') { const c = S.hands[pl].splice(a.i, 1)[0], P = S.pots[a.p]; c.mix = false; P.sides[pl].push(c);
       if (P.sealed) { P.chips++; ashes(S, pl, P); S.last = c.uid; return `${pl ? 'A card' : DEFS[c.id].name} goes face down into the ${POTNAME[a.p]} pot.`; }
       const mute = hushed(P, c); if (has(c, 'burn') && !mute) P.chips = Math.max(0, P.chips - 1); else if (!has(c, 'miser')) P.chips++;
       const v0 = c.v; enter(S, pl, P, c); (S.lastV = S.lastV || [null, null])[pl] = c.v; if (has(c, 'yoyo') && !c.thrown && !mute) { c.thrown = true; S.home = c.uid; } S.last = c.uid; return `${DEFS[c.id].name} (${SUIT[DEFS[c.id].suit].name} ${v0}) goes into the ${POTNAME[a.p]} pot.${c.v > v0 ? ` It is now ${c.v}.` : ''}${S.note}${cutsSaid(S)}${S.home === c.uid ? ` It goes back to ${pl ? 'their' : 'your'} hand.` : ''}`; }
@@ -632,6 +684,7 @@ const TP = (() => {
       if (has(c, 'breath')) for (const x of cuttable(P, o)) cutCard(S, P, o, x, 1);
       if (has(c, 'boom')) { for (const x of cuttable(P, o)) cutCard(S, P, o, x, 2); for (const x of cuttable(P, pl)) if (x !== c) cutCard(S, P, pl, x, 2, pl); }
       if (has(c, 'hatch')) { const into = FX[c.id].into; c.v += DEFS[into].val - baseOf(c.id); c.id = into; }          // (the same card, grown: what was done to it stays done)
+      if (S.decks) { if (has(c, 'steal')) { const d = drawCard(S, pl, { from: o, best: true }); if (d && !S.quiet) S.note += pl ? ' It takes a card from your deck.' : ` You take ${DEFS[d.id].name}.`; } if (has(c, 'bolt')) { S.home = c.uid; S.off = true; if (!S.quiet) S.note += ` It runs back into ${pl ? 'their' : 'your'} deck, and draws 2 cards.`; } }
       return `${was} moves from the ${POTNAME[a.p]} pot to the ${POTNAME[a.to]} pot${DEFS[c.id].from ? ' and grows into ' + DEFS[c.id].name : ''}.${houseIs(S, 'nofold') ? ` It is now ${c.v}.` : ''}${S.note}${cutsSaid(S)}`; }
     if (a.t === 'fold') { const P = S.pots[a.p], n = P.sides[pl].length, take = P.chips + gleans(P, o); for (const c of P.sides[pl]) { if (houseIs(S, 'forge')) c.up = (c.up || 0) + 1; if (!P.sealed && has(c, 'climb')) c.up = (c.up || 0) + 3; wipe(c); S.hands[pl].push(c); } P.sides[pl] = []; S.won[o] += take; P.open = false; P.winner = o; P.folded = pl; P.took = take; return `Folds the ${POTNAME[a.p]} pot: ${n} card${n > 1 ? 's go' : ' goes'} back to ${pl ? 'their' : 'your'} hand, and ${pl ? 'you get' : 'your opponent gets'} ${take} chip${take === 1 ? '' : 's'}.`; }
     S.pass = true; return 'Ends the turn.';
@@ -665,7 +718,7 @@ const TP = (() => {
       const w = S.turn, nx = 1 - w; if (!S.pass) { if (legal(S, w).length > 1 || (S.seen && S.hands[w].length)) return notes; notes.push(w); }
       S.pass = false; for (const P of S.pots) if (P.locked[w]) P.locked[w]--;
       if (!S.mana || S.tn[w] >= MANA.turns) S.stood[w] = true; if (S.stood[nx]) continue;
-      S.turn = nx; S.tn[nx]++; S.mana[nx] = manaAt(S.tn[nx], nx === S.first);
+      S.turn = nx; S.tn[nx]++; S.mana[nx] = manaAt(S.tn[nx], nx === S.first); dawn(S, nx);
     }
   }
 
@@ -684,6 +737,8 @@ const TP = (() => {
     const part = (w, cost) => (S.mana ? Math.min(1, manaLeft(S, w) / Math.max(1, cost)) : 1); if (!S.stood[pl]) s += S.hands[pl].reduce((t, c) => t + cardWorth(c), 0) * part(pl, S.hands[pl].reduce((t, c) => t + priceOf(c.id), 0));
     // (their hand is face down: the brain knows how many cards they hold, not which, so each counts as an average card. 2026-12-22)
     if (!S.stood[o]) s -= S.hands[o].length * cardWorth({ v: 3.4 }) * part(o, S.hands[o].length * 3.1);
+    // (what is still to come out of a deck: only how much stronger its cards have become, since both sides draw as many)
+    if (S.decks) for (const w of [pl, o]) if (!S.stood[w] && S.decks[w].length) { let u = 0; for (const x of S.decks[w]) u += x.up || 0; if (u) s += (w === pl ? 1 : -1) * 0.2 * u / S.decks[w].length * Math.min(S.decks[w].length, MANA.turns - S.tn[w]); }
     return s;
   }
   function choose(S, pl, who) {
@@ -774,6 +829,6 @@ const TP = (() => {
   // how loud, and how fast they play (the options, threepots-menus.js). sound, music: 0 to 10, 8 is how loud it was made. speed: 0 slow, 1 as it was, 2 fast
   const opt = () => SAVE.opt || (SAVE.opt = { sound: 8, music: 8, on: true, speed: 1 }), loud = n => (HOST ? n / 10 : Math.pow(n / 8, 1.6)), flipMusic = () => { const O = opt(); O.on = !O.on; if (O.on && !O.music) O.music = 8; keep(); };
   if (HOST) Object.assign(opt(), HOST.opt);          // (as loud as the game is set. Changed here, it changes there)
-  return { host: HOST, sim, RULES, KNACK, FX, TRICKS, FOES, BOSS, DEFS, save: SAVE, reset, opt, loud, flipMusic, get music() { return opt().on && opt().music > 0; }, song: 'cards', HOUSE, core: { manaOn, newGame, trickGame, potsFor, apply, advance, inst, instIn, total, leader, cuttable, movesLeft, legal, canRaise, brim, settle, clone },
-    parts: { capOf, hushed, home: S => { S.hold = false; const r = goHome(S); juggle(S); return r; }, moored, roomFor, SUIT, NICK, START, START_DECK, DECK_N, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, foeAt, bossOpen, AREA, stage, known, foeDeck, stakeSeen, faceOf, tricksNow, houseIs, slotsOf, houseGame, houseName, houseText, nightOffer, sayMove, HELD, choose, is, suitsOf, prizeFrom, blocked, gleans, textOf, knackOf, worthOf, MANA, manaAt, priceOf, baseOf, duels, hush: v => { hush = !!v; }, judge, shuffle, keep, deckOk, duel, unowned, seated } };
+  return { host: HOST, sim, RULES, KNACK, FX, TRICKS, FOES, BOSS, DEFS, save: SAVE, reset, opt, loud, flipMusic, get music() { return opt().on && opt().music > 0; }, song: 'cards', HOUSE, core: { manaOn, newGame, trickGame, potsFor, apply, advance, inst, instIn, total, leader, cuttable, movesLeft, legal, canRaise, brim, settle, clone, drawCard, sink, dawn },
+    parts: { capOf, hushed, home: S => { S.hold = false; const r = goHome(S); juggle(S); return r; }, moored, roomFor, SUIT, NICK, START, START_DECK, DECK_N, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, foeAt, bossOpen, AREA, stage, known, foeDeck, stakeSeen, faceOf, tricksNow, houseIs, slotsOf, houseGame, houseName, houseText, nightOffer, sayMove, HELD, choose, is, suitsOf, prizeFrom, blocked, gleans, textOf, knackOf, worthOf, MANA, DRAW, fresh1, manaAt, priceOf, baseOf, duels, hush: v => { hush = !!v; }, judge, shuffle, keep, deckOk, duel, unowned, seated } };
 })();

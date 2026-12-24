@@ -117,14 +117,17 @@ const CardFace = (() => {
   const bigEdge = suit => forging(W, H, outline(suit, W, H, 6), METAL[suit], [1, 2, 1], null), smallEdge = (suit, sig) => { const M = METAL[suit]; return forging(CW, CH, outline(suit, CW, CH, 3), sig ? [M[2], M[3], M[4], M[4], M[4]] : M, [1, 1.5, 0.5], null); };
   // (a special card's picture is not in c: it is art, and whoever draws the card lays it under c, so that it can move)
   // two: its second suit. The left half is made of the first suit's metal and the right half of the second's
+  // a picture of something h0 units tall, made shorter by taking n units out of the middle, where the sides run straight (top: what lies over the card's own top edge)
+  const shorter = (c, n, top = 0) => { if (!n) return c; const y = Math.round((top + 72) * DD), m = Math.round(n * DD), [o, g] = make(c.width, c.height - m); g.drawImage(c, 0, 0, c.width, y, 0, 0, c.width, y); g.drawImage(c, 0, y + m, c.width, c.height - m - y, 0, y, c.width, c.height - m - y); return o; };
   const joined = (a, b, at = 0.5) => { const w = a.width, h = a.height, m = Math.round(w * at), [c, g] = make(w, h); g.drawImage(a, 0, 0, m, h, 0, 0, m, h); g.drawImage(b, m, 0, w - m, h, m, 0, w - m, h); return c; };
-  function big(id, suit, seam, sig) {
-    const key = id + ':' + seam; if (bigs[key]) return bigs[key];
-    const [c, g] = sheet(W, H), M = METAL[suit], P = pic(id), soft = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; }; soft(g);
-    const loose = !!(sig && P.art); if (!loose) { g.fillStyle = css(COAL[1]); g.fillRect(0, 0, W, H); } if (loose); else if (P.art) g.drawImage(P.art, 4, 4, AW, AH); else { const G = g.createRadialGradient(68, 70, 6, 68, 80, 110); G.addColorStop(0, css(M[1])); G.addColorStop(1, css(INK)); g.fillStyle = G; g.fillRect(4, 4, AW, AH); mark(g, suit, 44, 46, 6, css(M[2])); }          // (not here yet: its suit, for the moment it takes)
+  // h: how tall it is. Where there is less room it ends sooner, and its picture with it. up: how far the picture is moved up in it, so that the face is in the part that is left
+  function big(id, suit, seam, sig, h = H, up = 0) {
+    const key = id + ':' + seam + ':' + h + ':' + up; if (bigs[key]) return bigs[key];
+    const [c, g] = sheet(W, h), M = METAL[suit], P = pic(id), soft = q => { q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; }; soft(g);
+    const loose = !!(sig && P.art); if (!loose) { g.fillStyle = css(COAL[1]); g.fillRect(0, 0, W, h); } if (loose); else if (P.art) g.drawImage(P.art, 4, 4 - up, AW, AH); else { const G = g.createRadialGradient(68, 70, 6, 68, 80, 110); G.addColorStop(0, css(M[1])); G.addColorStop(1, css(INK)); g.fillStyle = G; g.fillRect(4, 4, AW, AH); mark(g, suit, 44, 46, 6, css(M[2])); }          // (not here yet: its suit, for the moment it takes)
     // the panel's top edge leans like the game's own slabs
-    if (seam != null) { const y0 = seam + 8, y1 = y0 - (W - 8) * 0.045, slope = (dy, y2, q) => { g.fillStyle = q; g.beginPath(); g.moveTo(4, y0 + dy); g.lineTo(W - 4, y1 + dy); g.lineTo(W - 4, y2 == null ? y1 + dy + 1 : y2); g.lineTo(4, y2 == null ? y0 + dy + 1 : y2); g.fill(); }, G = g.createLinearGradient(0, y1, 0, H - 4); G.addColorStop(0, 'rgba(15,11,12,0.56)'); G.addColorStop(1, 'rgba(15,11,12,0.74)'); slope(0, H - 4, G); slope(0, null, css(M[1])); }
-    if (!sig) { const F = now(edges, 'b' + suit, () => bigEdge(suit)); cut(g, F); put(g, F.c, 0, 0); }
+    if (seam != null) { const y0 = seam + 8, y1 = y0 - (W - 8) * 0.045, slope = (dy, y2, q) => { g.fillStyle = q; g.beginPath(); g.moveTo(4, y0 + dy); g.lineTo(W - 4, y1 + dy); g.lineTo(W - 4, y2 == null ? y1 + dy + 1 : y2); g.lineTo(4, y2 == null ? y0 + dy + 1 : y2); g.fill(); }, G = g.createLinearGradient(0, y1, 0, h - 4); G.addColorStop(0, 'rgba(15,11,12,0.56)'); G.addColorStop(1, 'rgba(15,11,12,0.74)'); slope(0, h - 4, G); slope(0, null, css(M[1])); }
+    if (!sig) { const E = now(edges, 'b' + suit, () => bigEdge(suit)), F = h === H ? E : { c: shorter(E.c, H - h), hold: shorter(E.hold, H - h), w: W, h }; cut(g, F); put(g, F.c, 0, 0); }
     return (bigs[key] = { c, over: P.over, art: loose ? P.art : null });
   }
   // the bar the name sits on: leaning, its suit's metal, longer than the card is wide
@@ -268,5 +271,5 @@ q.translate(11, CH - 11); q.fillStyle = 'rgba(11,8,9,0.8)'; q.beginPath(); q.arc
       if (DD !== n) return; if (!job) { if (!L.length) { if (jobs === L) jobs = null; return; } const r = L.shift()(); job = r && r.next ? r : null; }
       for (const t = performance.now(); job && performance.now() - t < SLICE;) if (job.next().done) job = null; setTimeout(one, SLICE); };
     setTimeout(one, 300); }
-  return { get DD() { return DD; }, dots, put, mark, crown, frost, smooth, smoothing, finish, W, H, MG, METAL, big, plate, socket, face, back, bloom, petalAt, star4, crescent, warm, soon, fetch, pic, lit, FILES };
+  return { get DD() { return DD; }, dots, put, mark, crown, frost, smooth, smoothing, finish, W, H, MG, METAL, big, plate, socket, face, back, bloom, petalAt, star4, crescent, shorter, warm, soon, fetch, pic, lit, FILES };
 })();

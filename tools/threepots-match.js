@@ -426,7 +426,7 @@ const TPMatch = (() => {
       if (tall) { const n1 = big ? 2 : 1, ty = y + (big ? 15 : 13), ny = y + (big ? 3 : 4); panel(x, y, w, h, { hot: false }); uiText('YOU', x + 12, ty, { color: HOT[1] }); num(g, a, x + 34, ny - p0, n1, p0 ? '#ffffff' : a > b ? HOT[0] : STILL); const wd = bigText(String(b), n1, CREAM).tw; uiText('OPPONENT', x + w - 11 - wd, ty, { color: THEM, align: 'right' }); num(g, b, x + w - 5, ny - p1, n1, p1 ? '#ffffff' : b > a ? HOT[0] : STILL, { align: 'right' }); }
       else { uiText('YOU', x + 4, y + 9, { color: HOT[1] }); num(g, a, x + 25, y - p0, 1, p0 ? '#ffffff' : a > b ? HOT[0] : STILL); uiText('OPPONENT', x + w - 22, y + 9, { color: THEM, align: 'right' }); num(g, b, x + w - 3, y - p1, 1, p1 ? '#ffffff' : b > a ? HOT[0] : STILL, { align: 'right' }); }
       const ow = uiTextW('OPPONENT') - uiTextW('THEM'), bx = x + (tall ? 9 : 48), by = y + (tall ? h - 16 : 3), bl = tall ? w - 16 : w - 100 - ow, wa = U.snap(bl * this.bar); g.fillStyle = SHADE; g.fillRect(bx - 1, by - 1, bl + 2, 6); g.fillStyle = THEM; g.fillRect(bx, by, bl, 4); g.fillStyle = YOU; g.fillRect(bx, by, wa, 4); g.fillStyle = 'rgba(255,242,204,0.5)'; g.fillRect(bx, by, bl, 1); g.fillStyle = CREAM; g.fillRect(bx + bl / 2 - 0.5, by - 2, 1, 8);
-      uiText(over1 ? 'final chips' : this.sealed ? 'without the sealed pot' : 'chips, if it ended now', x + w / 2 - (tall ? 0 : ow / 2), by + 13, { color: HY.dim, align: 'center' }); if (over(x, y, w, h)) U.TIP = over1 ? 'The chips you and your opponent won.' : `If the ${this.sealed ? 'open ' : ''}pots were counted now, you would have ${a} chip${s1(a)} and your opponent ${b}.`;
+      if (!(tall && this.crest)) uiText(over1 ? 'final chips' : this.sealed ? 'without the sealed pot' : 'chips, if it ended now', x + w / 2 - (tall ? 0 : ow / 2), by + 13, { color: HY.dim, align: 'center' }); if (over(x, y, w, h)) U.TIP = over1 ? 'The chips you and your opponent won.' : `If the ${this.sealed ? 'open ' : ''}pots were counted now, you would have ${a} chip${s1(a)} and your opponent ${b}.`;
     },
     // whose turn it is and what to do, in one place
     drawSay() {
@@ -492,7 +492,8 @@ const TPMatch = (() => {
       const at = TPHist.line(this), past = ended || U.Peek || U.Drag || this.introT != null ? null : at; if (past) { if (past.c && !past.dark) U.HOVER = { id: past.c.id, v: past.c.v1, uid: past.c.uid }; if (!SAVE.seen.past && t - this.histAt > 0.4) { SAVE.seen.past = 1; keep(); } }
       // the card being read: the one you point at, or the one you are dragging. Never any other
       const c = ended || U.Peek ? null : U.HOVER || (U.Drag && U.Drag.c);
-      if (L.wide) { const s = L.side, y0 = s.y + (H > 400 ? 47 : 36), y1 = H - (Stage.touch ? 58 : 50); if (c) U.reading(c, s.x + (s.w - BW) / 2 + 3, y0, y1); else { U.unread(); this.drawIdle(s.x + 2, y0 + 2, s.w - 4, y1 - y0 - 2); } }
+      if (L.wide) { const s = L.side, y0 = s.y + (H > 400 ? 47 : 36), y1 = H - (Stage.touch ? 58 : 50); // (a legendary card's dragon reaches up over the line under the chips, which makes way for it)
+        this.crest = !!(c && DEFS[c.id].sig && DEFS[c.id].tier !== 'rare'); if (c) U.reading(c, s.x + (s.w - BW) / 2 + 3, y0 - (this.crest ? 10 : 0), y1); else { U.unread(); this.drawIdle(s.x + 2, y0 + 2, s.w - 4, y1 - y0 - 2); } }
       else if (c) U.readout(c, L.rx, L.ry, L.rw, L.rh); else this.drawIdle(L.rx, L.ry, L.rw, L.rh);
       this.drawSay();
       this.drawHint(); for (const f of this.late) f(); Feel.drawGhosts(); Deed.draw(2); Feel.drawChips(); TPGems.draw();

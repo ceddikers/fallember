@@ -4,6 +4,20 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="three-pots-sharp-2026-12-24"></a>
+## Three Pots: sharp words, and one look for the card you point at (2026-12-24)
+
+The user: "why some look like this vs that", "i prefer right one", "a lot seems.. blurry? like the text", "its like the card is good but the menu is blurry".
+
+- **The words were soft.** The moving background (added 2026-12-23) turned picture smoothing on and left it on, so every word, number and slab drawn after it was smeared at its edges. The large card turned it off for itself, which is why only the card looked right. It is off again as soon as the background is done (tools/threepots-look.js). At 1920x937, 623 different words and numbers were soft before and none are now. The big number in the mana tray is lined up with the screen's dots too.
+- **Every card has the full look beside the table.** It used to be drawn small, with its words under it, wherever the full one didn't fit. On an ordinary 1080p window that was nearly every card. Now the picture ends sooner where there is less room, and the words are as large as ever. The dragon on a legendary card reaches up over the line under the chips, which makes way for it.
+- **A card that is cut shorter shows its face.** The user, of the first try: "that sable card looks strange in the preview or is that a hoax". The name bar lay on her chin. `FACE` in tools/threepots-ui.js says how far down each picture the face is, so where a card must be cut shorter, that part is the part you see.
+- **The rule of its suit comes out beside the card.** The user: "we can make the standard 4 types tooltip just appear on the left of it after a second of hovering maybe?" It lay under the card, which was cut shorter to make room for it. Now the card has nearly its full height, and after a second of pointing at a card the rule comes out on the card's left, level with its name, over the table but clear of your mana (`aside` in tools/threepots-ui.js). It goes when you point at something else or pick the card up. A card of two suits shows both rules, and what Ember Whelp grows into comes after its rule, further out. It works on every screen that shows the large card. On a touch screen, holding a card shows both, as before.
+- **A mouse that moves is a mouse.** On a computer with a touch screen the game could take you for a finger until your first click.
+- How: `bigCard` takes `h`, `CardFace.shorter` takes a strip out of the middle of a frame, and `CardCrest.fits` picks a length that leaves no break in the scales down its sides.
+- Checked: all 111 cards looked at one by one at 1920x937, and measured at seven wide sizes from 844x390 to 2560x1305, every screen's words at those and on a tall phone, and drag games at 1920x937 and 390x844. The rule beside the card at 1920x937 and 1280x720: not there at 0.9 seconds, there at 1.25, gone while a card is dragged. No errors.
+
+
 <a id="three-pots-mana-2026-12-24"></a>
 ## Three Pots: mana (2026-12-24)
 

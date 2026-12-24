@@ -97,6 +97,7 @@ const TPLook = (() => {
     // the lights
     const D = disc(col); for (let i = 0; i < 15; i++) { const s = 9 + hash2(i, 1, 21) * 26, v = 1.6 + hash2(i, 2, 21) * 3.4, y = H + s - ((calm() ? 0 : t * v) + hash2(i, 3, 21) * (H + s * 2)) % (H + s * 2), x = hash2(i, 4, 21) * W + (calm() ? 0 : Math.sin(t * 0.2 + i * 1.7) * 9), a = (0.1 + 0.16 * hash2(i, 5, 21)) * (0.7 + 0.3 * Math.sin(t * (0.5 + hash2(i, 6, 21)) + i)); g.globalAlpha = a0 * a; g.drawImage(D, x - s, y - s, s * 2, s * 2); } g.globalAlpha = a0;
     if (!calm()) embers(g, t, 26);
+    g.imageSmoothingEnabled = false;          // (the soft picture is done. Left on, it softened every word and slab drawn after it: "a lot seems.. blurry?", 2026-12-24)
     if (Proto.name !== 'tpMatch' && t - since > 0.25) { const f = next(id); if (f) ready(U.layout(f[1]), f[0]); }
   }
   // the table you are likely to sit down at next, from this screen, and how many cards a side it holds

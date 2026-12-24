@@ -101,16 +101,18 @@ const CardCrest = (() => {
     g = null; return (made[key] = { c, shine, D });
   }
   function* ready(suit, kind = 'legend') { build(kind, suit); yield; }
-  // x, y: the card's own corner
-  function over(g2, x, y, t, suit, kind, suit2) {
-    const B = build(kind, suit, suit2), s = g2.imageSmoothingEnabled; g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = 'high'; g2.drawImage(B.c, x - OX, y - OY, FW, FH);
+  // For a card that is shorter than 192. The scales down its sides come every 3.2 units, so only some lengths can be taken out without a break in them (within half a unit, which nobody sees): fits() is the nearest of those that is enough
+  const CUTS = [0, 3, 6, 10, 13, 16, 19, 22, 26, 29, 32, 35, 38, 42, 45, 48, 51, 54, 58, 61, 64, 67, 70, 74, 77, 80], fits = n => CUTS.find(c => c >= n), cutTo = (B, n) => { if (!n) return B; const L = B.short = B.short || {}; return L[n] || (L[n] = { c: CardFace.shorter(B.c, n, OY), shine: CardFace.shorter(B.shine, n, OY) }); };
+  // x, y: the card's own corner. H1: how tall the card is
+  function over(g2, x, y, t, suit, kind, suit2, H1 = H) {
+    const FH = H1 + OY + 16, B = cutTo(build(kind, suit, suit2), H - H1), s = g2.imageSmoothingEnabled; g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = 'high'; g2.drawImage(B.c, x - OX, y - OY, FW, FH);
     // one band of light across the metal
-    const every = kind === 'gem' ? 9 : 6.5, q = (t % every) / 1.5; if (q < 1) { const u = -40 + q * (W + H + 110), f = (d, w, al) => { g2.save(); g2.beginPath(); g2.moveTo(x + u + d, y - OY); g2.lineTo(x + u + d + w, y - OY); g2.lineTo(x + u + d + w - FH * 0.62, y - OY + FH); g2.lineTo(x + u + d - FH * 0.62, y - OY + FH); g2.clip(); g2.globalAlpha *= al; g2.drawImage(B.shine, x - OX, y - OY, FW, FH); g2.restore(); }; f(0, 5, 0.42); f(8, 2, 0.26); f(-3, 11, 0.14); }
+    const every = kind === 'gem' ? 9 : 6.5, q = (t % every) / 1.5; if (q < 1) { const u = -40 + q * (W + H1 + 110), f = (d, w, al) => { g2.save(); g2.beginPath(); g2.moveTo(x + u + d, y - OY); g2.lineTo(x + u + d + w, y - OY); g2.lineTo(x + u + d + w - FH * 0.62, y - OY + FH); g2.lineTo(x + u + d - FH * 0.62, y - OY + FH); g2.clip(); g2.globalAlpha *= al; g2.drawImage(B.shine, x - OX, y - OY, FW, FH); g2.restore(); }; f(0, 5, 0.42); f(8, 2, 0.26); f(-3, 11, 0.14); }
     // the eyes, or the stone, breathing
     // (the transparency is put back as it was, never divided back: some browsers round it, a hair over 1 is refused, and the rest of the card stayed faded)
     const k = 0.5 + 0.5 * Math.sin(t * 1.7), was = g2.globalAlpha, glow = (cx, cy, r, c, a) => { const G = g2.createRadialGradient(cx, cy, 0, cx, cy, r); G.addColorStop(0, c); G.addColorStop(1, 'rgba(0,0,0,0)'); g2.globalAlpha = was * a; g2.globalCompositeOperation = 'lighter'; g2.fillStyle = G; g2.fillRect(cx - r, cy - r, r * 2, r * 2); g2.globalCompositeOperation = 'source-over'; g2.globalAlpha = was; };
-    if (kind === 'gem') glow(x + CX, y - 4.4, 11, J[suit][1], 0.22 + 0.3 * k); else for (const z of [-1, 1]) glow(x + CX + 7 * z, y - 11.2, 6.5, EYE[z > 0 && suit2 ? suit2 : suit][0], 0.3 + 0.42 * k); glow(x + CX, y + H + 1.4, 6, J[suit][1], 0.15 + 0.25 * k);
+    if (kind === 'gem') glow(x + CX, y - 4.4, 11, J[suit][1], 0.22 + 0.3 * k); else for (const z of [-1, 1]) glow(x + CX + 7 * z, y - 11.2, 6.5, EYE[z > 0 && suit2 ? suit2 : suit][0], 0.3 + 0.42 * k); glow(x + CX, y + H1 + 1.4, 6, J[suit][1], 0.15 + 0.25 * k);
     g2.imageSmoothingEnabled = s;
   }
-  return { over, ready, build, FW, FH, OX, OY };
+  return { over, ready, build, fits, FW, FH, OX, OY };
 })();

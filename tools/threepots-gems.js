@@ -43,7 +43,7 @@ const TPGems = (() => {
   // A gleam passes over the prices you can pay for as your turn begins, and over the one you point at
   let gleamT = -9; const facet = u => 'tag' + (u > 0 && u < 1 ? Math.floor(u * TPStones.hots) : 0);
   function price(g, n, x, y, w, z, o = {}) { const h = w * A.tag0[5] / A.tag0[4], name = o.poor ? 'dead' : facet(o.u || 0); if (o.hot > 0.01) glow(g, x + w / 2, y + h - w / 2, w * 1.1, 0.75 * o.hot); gem(g, name, x, y, w, h); 
-    const X = x + w / 2 + 0.3 * z, Y = y + h - w / 2 - 5.9 * z, col = o.col || (o.poor ? '#ff9a8c' : '#ffffff'); if (z === 1 || z === 2) num(g, n, X, Y, z, col, { align: 'center' }); else { g.save(); g.translate(X, Y); g.scale(z / 3, z / 3); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; num(g, n, 0, 0, 3, col, { align: 'center' }); g.restore(); } }
+    const X = x + w / 2 + 0.3 * z, Y = y + h - w / 2 - 5.9 * z, col = o.col || (o.poor ? '#ff9a8c' : '#ffffff'); if (z === 1 || z === 2) num(g, n, X, Y, z, col, { align: 'center' }); else { g.save(); g.translate(TPUI.snap(X), TPUI.snap(Y)); g.scale(z / 3, z / 3); g.imageSmoothingEnabled = (z / 3 * Stage.k) % 1 > 0.01; g.imageSmoothingQuality = 'high'; num(g, n, 0, 0, 3, col, { align: 'center' }); g.restore(); } }
   // on a small card, whose own corner is 0, 0 (poor: you have not got that much. hot, 0 to 1: pointed at or held)
   const PX = -6.5, PY = CH - 16, PW = 17, small = (g, n, poor, hot = 0, uid = 0) => { const t = Proto.t; price(g, n, PX, PY, PW, 1, { poor, hot: poor ? 0 : hot, u: poor || calm ? 0 : hot > 0.5 ? (t * 1.3) % 1.6 : (t - gleamT - (uid % 7) * 0.05) / 0.55 }); };
   // on a large one

@@ -357,7 +357,7 @@
     const P = U.Pointer; c.addEventListener('pointerdown', e => P.down(e)); c.addEventListener('pointermove', e => P.move(e)); c.addEventListener('pointerup', e => P.up(e)); c.addEventListener('pointercancel', () => P.off()); c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !U.Press) P.off(); });
     c.addEventListener('wheel', e => { P.wheel(e); e.preventDefault(); }, { passive: false }); c.addEventListener('contextmenu', e => { e.preventDefault(); if (e.pointerType === 'touch' || Stage.touch || U.Drag || Proto.trans) return; if (U.HOVER && !U.Peek) { U.Peek = { c: Object.assign({}, U.HOVER), t: Proto.t, stay: true, bare: true }; snd('uiMove'); } else Proto.key('Escape'); });          // (on a card: its picture alone. Anywhere else: back)
     // the card held up, over any screen
-    const draw = Proto.draw; const present0 = uiEnd; uiEnd = () => { present0(); if (U.Peek) U.peek(); };
+    const draw = Proto.draw; const present0 = uiEnd; uiEnd = () => { present0(); U.aside(); if (U.Peek) U.peek(); };
     // inside the game: straight to the table for your first game on the road, to the cards you just won, or to the first screen
     if (HOST && HOST.at === 'cards') Proto.swap('tpFound'); else if (HOST && HOST.at === 'road' && !SAVE.games && deckOk()) Proto.swap('tpMatch', { foe: 0 }); else if (HOST && SAVE.won.dealer && HOST.owed.length) Proto.swap('tpFound', { then: 'tpTitle' }); else Proto.swap('tpTitle');
     // (keys pressed on a gamepad reach the game's page, which passes them on)

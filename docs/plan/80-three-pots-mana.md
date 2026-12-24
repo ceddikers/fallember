@@ -1,7 +1,7 @@
 # Plan 80: mana for Three Pots
 
 Written 2026-12-24. The user: "should we have a mana system? can we balance it around that? first create a plan and see if its viable", and "like start at 3, go up each turn". Then: "build the mana system add it stylishly to the ui too, and try different starting amounts/ending amounts and see which games were the most fun across thousands of simulations".
-**Built 2026-12-24 (not published yet).** What it looks like and what changed is in the changelog, #three-pots-mana-2026-12-24.
+**Built 2026-12-24, published the same day (c525902) without area 5's 15 cards.** What it looks like and what changed is in the changelog, #three-pots-mana-2026-12-24.
 
 ## The rules
 

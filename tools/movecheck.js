@@ -9,6 +9,7 @@
 // --says: only the enemies' lines (js/foetells.js): any move without one, and any that always hits everyone whose line doesn't say so (10 s: --chunk=300 --jobs=4).
 // Enemies meet three of the party and nobody blocks (--block: everyone does). --life: every enemy's way in, idle, hurt, broken and beaten instead of its moves. --big: pictures twice the size; --full: the whole screen (the others leave out the top quarter and the edges);
 // --at: pictures at these seconds into the move instead. --after: at these seconds round its last hit (--hit=0: its first). --q=boost=old: anything to add to the page's address. Read it with tools/movecheck-report.js.
+const tidy = require('./tidy');          // (a temp folder of its own, gone when it ends)
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os'), url = require('url');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ROOT = path.resolve(__dirname, '..');
 
@@ -110,6 +111,12 @@ function install(ids, block, pics, lifeOf) {
           if (n % STEP2 === 0) (S[key] = S[key] || []).push([+t.toFixed(3), v.x, v.y, v.lift || 0, p, act.blows.some(b => Math.abs(t - b.L) < 0.09) ? 1 : 0, v.alpha == null ? 1 : +v.alpha.toFixed(2), v.flip ? 1 : 0, v.react && t >= v.react.t0 ? 1 : 0]);
         }
         const av = View.of(u), c = View.camNow;
+        // (plan 79) what gives it life: sudden jumps by the party, the longest stretch before its last hit with the attacker standing still, how far the camera goes, how hard it shakes
+        if (end === null || f.t < end + 0.5) { const M = o.m = o.m || { snap: [], still: 0, stillAt: 0, zoom: 0, pan: 0, shake: 0, q: 0, P: {}, C: null, prev: null };
+          for (const v of View.vis) if (v && v.u.side === 'hero' && !PARTY.includes(move.who)) { const h = M.P[v.u.id] = M.P[v.u.id] || [], y = v.y + (v.lift || 0); h.push([v.x, y]); if (h.length > 3) h.shift(); if (h.length === 3) { const [z, a, b] = h, d = Math.hypot(b[0] - 2 * a[0] + z[0], b[1] - 2 * a[1] + z[1]), g = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d > 9 && g > 9) { const L = M.snap[M.snap.length - 1]; if (L && L[0] === v.u.kind && t - act.t0 - L[1] < 0.1) L[2] = Math.max(L[2], Math.round(g)); else M.snap.push([v.u.kind, +(t - act.t0).toFixed(2), Math.round(g), (v.react && t >= v.react.t0 && t < v.react.t0 + 0.6 ? v.react.kind : '')]); } } }
+          const lastB = act.blows.length ? act.blows[act.blows.length - 1] : null; if (av && av.p) { const p = num(av.p), q = M.prev; let mv = 0; if (q) { mv = Math.abs(av.x - q.x) + Math.abs(av.y + (av.lift || 0) - q.y); for (const k in p) if (k !== 'beat' && k !== 'sway') mv += Math.abs(p[k] - (q.p[k] || 0)) * 0.5; } M.prev = { x: av.x, y: av.y + (av.lift || 0), p }; if (q && lastB && !(isFinite(lastB.L) && t > lastB.L)) { if (mv < 0.4) { M.q += 1 / 60; if (M.q > M.still) { M.still = +M.q.toFixed(2); M.stillAt = +(t - act.t0).toFixed(2); } } else M.q = 0; } }
+          if (c) { const C = M.C = M.C || [c.z, c.z, c.x, c.x, c.y, c.y]; C[0] = Math.min(C[0], c.z); C[1] = Math.max(C[1], c.z); C[2] = Math.min(C[2], c.x); C[3] = Math.max(C[3], c.x); C[4] = Math.min(C[4], c.y); C[5] = Math.max(C[5], c.y); M.zoom = +(C[1] - C[0]).toFixed(3); M.pan = Math.round(Math.max(C[3] - C[2], C[5] - C[4])); }
+          const sk = View.shake; if (sk && t >= sk.t0 && t - sk.t0 < 0.25) M.shake = Math.max(M.shake, +(sk.amp || 0).toFixed(1)); }
         // the one being hit, off the picture as the blow lands
         if (c && !(act.move.pair && act.move.scene)) act.blows.forEach((b, i) => { const w = b.struckU || b.tgt || act.target; if (!w || !isFinite(b.L) || t < b.L || t - b.L > 1.6 / 60 || (b.def && b.def.dud)) return; const wv = View.of(w); if (!wv) return;
           const off = Math.max(Math.abs(wv.x - c.x) - AW / 2 / c.z, Math.abs(wv.y + (wv.lift || 0) - 20 - c.y) - AH / 2 / c.z); if (off > -8 && !(o.lost || []).some(q => q[0] === i)) (o.lost = o.lost || []).push([i, +(b.L - act.t0).toFixed(2), w.kind, Math.round(off)]); });
@@ -121,6 +128,7 @@ function install(ids, block, pics, lifeOf) {
     } catch (e) { o.fail = (e.stack || String(e)).split('\n').slice(0, 3).join(' ').slice(0, 300); }
     far = true; View.on = on0;
     if (shots) return row;
+    if (o.m) { delete o.m.P; delete o.m.C; delete o.m.prev; delete o.m.q; }
     if (act) {
       const t0 = act.t0; o.t0 = t0; o.len = end ? +(end - t0).toFixed(2) : null; if (end === null) o.stuck = 1;
       o.L = act.blows.filter(b => isFinite(b.L)).map(b => [+(b.L - t0).toFixed(3), main(b) ? 1 : 0, b.grade || '', (b.struckU || b.tgt || act.target || {}).kind || '']);
@@ -248,7 +256,7 @@ function run(at, n) { return new Promise((ok, no) => {
       const out = document.createElement('pre'); out.id = 'mc'; out.textContent = JSON.stringify({ total: all.length, recs }); document.body.appendChild(out); return;
       for (const T of times) {`);
   fs.writeFileSync(page, src);
-  let so = ''; const ch = spawn(CHROME, ['--headless=new', '--allow-file-access-from-files', '--window-size=1280,807', '--mute-audio', '--user-data-dir=' + path.join(dir, 'p'), '--virtual-time-budget=20000', '--dump-dom', url.pathToFileURL(page).href + '?' + (arg.find(a => a.startsWith('--q=')) || '').slice(4)], { stdio: ['ignore', 'pipe', 'ignore'], timeout: arg.some(a => a.startsWith('--only')) ? 45000 : 400000 });          // (now and then a headless Chrome sits there doing nothing: stopped, and tried once more)
+  let so = ''; const ch = spawn(CHROME, ['--headless=new', ...tidy.flags, '--allow-file-access-from-files', '--window-size=1280,807', '--mute-audio', '--user-data-dir=' + path.join(dir, 'p'), '--virtual-time-budget=20000', '--dump-dom', url.pathToFileURL(page).href + '?' + (arg.find(a => a.startsWith('--q=')) || '').slice(4)], { stdio: ['ignore', 'pipe', 'ignore'], timeout: arg.some(a => a.startsWith('--only')) ? 45000 : 400000 });          // (now and then a headless Chrome sits there doing nothing: stopped, and tried once more)
   ch.stdout.setEncoding('utf8'); ch.stdout.on('data', d => so += d); ch.on('close', () => {
     try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) {}
     const m = /<pre id="mc">(.*?)<\/pre>/s.exec(so); if (!m) return no(Error('no result: ' + (so.match(/<title>[^<]*/) || [''])[0]));
@@ -258,7 +266,7 @@ function run(at, n) { return new Promise((ok, no) => {
   const save = () => fs.writeFileSync(path.join(OUT, 'moves.json'), JSON.stringify(parts.flat().filter(Boolean)));
   await Promise.all(Array.from({ length: jobs }, async () => { while (next < total) { const at = next; next += chunk; for (let k = 0; ; k++) try {
     const r = await run(at, chunk); total = Math.min(total, r.total); for (const o of r.recs) if (o.pic) { fs.writeFileSync(path.join(OUT, 'pics', o.id + '.jpg'), Buffer.from(o.pic.split(',')[1], 'base64')); o.pic = 1; }
-    parts[at / chunk] = r.recs; save(); console.log(Math.min(at + chunk, total) + '/' + total, Math.round((Date.now() - t0) / 1000) + ' s'); break; } catch (e) { if (k) { bad++; console.log('chunk', at, String(e)); break; } } } }));
+    parts[at / chunk] = r.recs; save(); console.log(Math.min(at + chunk, total) + '/' + total, Math.round((Date.now() - t0) / 1000) + ' s'); break; } catch (e) { if (k) { bad++; console.log('chunk', at, String(e)); if (total === Infinity && bad >= Math.max(jobs, 3)) { total = 0; process.exitCode = 1; console.log('STOPPED: nothing has worked yet'); } break; } } } }));
   save(); const broke = parts.flat().filter(o => o && (o.fail || o.stuck)); for (const o of broke) console.log('BROKE:', o.id, o.fail || 'never finished');          // (an error inside a move, which ends it there)
   if (arg.includes('--says')) {
     const L = parts.flat().filter(Boolean), W = /every(one|body)|all of (you|your)|all over you|you all|each of you/i, say = (t, l) => console.log(t + ': ' + (l.length ? l.map(o => '\n  ' + o.who + ' ' + o.id + ': ' + o.says).join('') : 'none'));

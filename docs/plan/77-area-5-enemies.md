@@ -1,7 +1,11 @@
 # 77 · Area 5's enemies and bosses, move by move (2026-12-24)
 
 Goes with plan 76 (the area). Fifteen common enemies, nine elites with finishers, three act bosses, three secret bosses and duel 4.
-Names are stand-ins. **No fight is built.** The three act bosses and the three secret bosses are drawn, standing and in one move each, and the nine
+**Where it stands (2026-12-24): all of it is built and in the game, verdict pending.** Fifteen commons, nine elites, three bosses, three secret bosses and duel 4, balanced with the gear a player has by then
+(js/area5.js; measure with `ACT=14 ROAD=1 node tools/seabal.js 30 "Model Maker"`, and don't use tools/solo.js or play.js for a party fight: they leave out what a full party adds to an enemy).
+Play any of them from `tools/area5.html`. The weak spots are listed in docs/open-verdicts.md.
+
+Names are stand-ins. The three act bosses and the three secret bosses are drawn, standing and in one move each, and the nine
 elites and fifteen common enemies are drawn standing (tools/area5looks.html, docs/look/foes/area5/).
 Every number is a first guess for the bots to correct.
 
@@ -114,9 +118,9 @@ ribbon. The rest of the fight is up here (`whaleback`).
 - New: **Old Ones** (he pulls a harpoon out of the whale's back as he passes it, throws it, runs to the next: 3 **hooks,** wild: 0.8, 1.55, 2.0), **Slide** (sits down and comes down the whole flank feet first: 1).
 
 **Ultimate at 15%: THE BIG ONE.** The whale dives. The boat drops back in the sea and it's flat calm, stars and nothing else. His line is running out across the deck, coil after coil, smoking, and it takes **legs** with it: 2 hits, wild. He looks at
-the last coil. He ties it to his own ankle and steps off backwards. Quiet. A ring of green light comes up round the whole boat, getting tighter. And then it comes, straight up out of the ring, all of it, over the top of the boat from one side of
-the screen to the other. It takes three full seconds to go over. He's running down its spine from tail to nose, taking old harpoons out as he goes and throwing them underarm without looking: 4 hits, wild, in its shadow. Water comes down in ropes. The head goes in: 1. And
-last of all he comes down out of the stars, on the door, on the front of the wave it makes: **everyone, together, 1.** 8 hits, 9 seconds.
+the last coil. He ties it to his own ankle and steps off backwards. Quiet. A ring of green light comes up round the whole boat, getting tighter. And then it comes, up out of the sea on the right, and it goes past the whole length of the boat behind the rail, eye and all.
+He's running down its spine from tail to nose, taking old harpoons out as he goes and throwing them underarm without looking: 4 hits, wild. It dives on the left, and its tail comes up over the rail, hangs there, and lands flat across the deck: **everyone, 1.** And
+last of all he comes down out of the stars, on the door, on the front of the wave it makes: **everyone, together, 1.** 8 hits. (Changed 2026-12-24: it used to go over the top of the boat, and the user found where it was awkward.)
 
 **Falls:** he sits down on the door. The whale puts its nose over the rail and lays the harpoon across his knees. He looks at it for a while. "Same time tomorrow, then," he says.
 
@@ -310,9 +314,10 @@ Every pane catches, one after another, all the way round, and it's morning in th
 - What's left goes with you: `Bank.story.a5Light` (plan 76 §3.4).
 - New: **Lighting Up** (he leans on the lens and swings the beam through the row by hand, crank running along the floor behind it: 1 each, wild, 1.2, 1.7, 2.3), **Storm Door** (opens the gallery. It all comes in. He walks through it, bent double, straight at somebody: 1 big: 1.9 / 2.4).
 
-**Ultimate at 15%: LIGHTING-UP TIME.** He looks at the clock. He puts his cap straight. He takes hold of the chain and steps off the edge, and he's gone, and the weight comes **up** where he went down. You see the whole tower from outside, in the storm, a black finger. A window lights at the bottom. Then the next one up. And the next. He's running. All
-four hundred and thirteen steps, faster than he's ever done it, and you can hear him. He comes out onto the stair round the room at a dead run and he doesn't stop for you, he goes round and round the wall and up, and every time round the crank comes off the rail and through somebody: 6 hits, wild, the gaps shorter each time. He goes out
-through the roof. He's hanging on to the weathercock with the storm behind him, sleeves gone, one slipper. He drops. He hits the top of the lens with the crank and **the whole thing turns to look at you:** 1. And the bar comes round once with him walking in front of it, black against it, ten feet tall, dragging the crank: everyone, 1. 8 hits, 10 seconds.
+**Ultimate at 15%: LIGHTING-UP TIME.** He looks at the clock. He puts his cap straight. He pulls the chain, and the room goes dark. You see the whole tower from outside, in the storm, a black finger. A window lights at the bottom, then the next one up, and the next: he's running up all four hundred and
+thirteen steps with the light. He comes in at a dead run and doesn't stop for you: 6 hits, wild, the gaps shorter each time, and every hit fills the lamp behind him a bit higher with gold. When it's full he takes hold of the crank and turns it, and the beam comes down out of the lamp and over the row: everyone, 1. Then he jumps,
+black against the lit glass, and brings the crank down on the whole row: everyone, 1. 8 hits.
+(Rebuilt 2026-12-24. The first one had him step off the edge and go out through the roof to the weathercock, and the user "didn't really get it". Now there's one idea: he lights the lamp by hitting you, and then the lamp hits you.)
 Then the crank slips off the shaft. He's never let that happen before.
 
 **Falls:** he sits down on the top step. He's out of breath. He looks surprised about it. He goes to polish his glasses and they're broken. (Then scene 17.)
@@ -383,7 +388,7 @@ She builds ships in bottles. The ships aren't models. She found them out there w
 | **Sandpaper** | Four strokes, very fine, along the grain | 4: 0.6, 0.8, 1.3, 1.5 / 0.6, 1.1, 1.3, 1.8 |
 | **Glue** | One line of it along the floor with a brush. She waits for it to go tacky | whoever's on it can't swap or be moved. Then 1 |
 | **Up With the Masts** | She pulls one thread. Three small ships spring up out of the floor, masts first, under your feet | 3, wild: 0.9, 1.5, 2.0 |
-| **Waterline** | She takes a breath, holds it, and paints one perfect line across everybody | the one sweep |
+| **Waterline** | She takes a breath, holds it, and paints one perfect line down the row, from the one at the back to the one at the front, right through each of them | the one sweep |
 | **Fleet** | She winds up a dozen and lets them go. They have cannons. The cannons work | 6, wild, 1 damage each, extremely annoying: miss any and you're late |
 | **A Closer Look** | She holds the big lens over somebody. Her eye fills it. The lamp comes through it to a point | 1 and Burn: 1.4 / 2.2 |
 
@@ -445,8 +450,9 @@ Plan 52 had this on area 3's bridge. It's better here, on rooftops, on a festiva
 
 - **Ash alone.** He has plain steel, an ordinary sword he sharpens himself. No lightning, no ember. He calls his moves out again, for fun, and they're all true.
 - **Where:** from deck to deck, over awnings, along a yard-arm, across washing lines, and it never stops moving. The Raft goes past underneath with people looking up.
-- **Rule, keep up.** He's always one roof ahead. Block clean and you catch up: you're on the same roof, and that's when he can be hit. Miss, and he's a roof further. Three roofs ahead and he waits for you, sitting down, eating somebody's apple.
-- Moves: **"MIND THE GAP."** (jumps it, cuts at the top, 1), **"WASHING DAY."** (through the sheets. You see his shadow, 3), **"DOWN THE SAIL."** (both of you, both swords in the canvas, trading, 4), **"SAME AS LAST TIME."** (Lightning Cross, without the lightning. You know this one), **"YOUR LEFT FOOT."** (he kicks it. He's told you about it since area 1), **"PIE."** (he throws one, 1).
+- **Rule, keep up.** He starts one roof ahead. Block clean and you catch up: you're on the same roof, and that's when he can be hit. Miss, and he's a roof further. Three roofs ahead and he waits for you, sitting down, eating somebody's apple.
+- **Changed 2026-12-24** (the user: "the rival fight feels a little weird skipping around so much"). The two of them now stay on a roof and fight there. The picture only moves on when Ash catches him up ("Mind the Gap", and only while there is a gap between them), and in "Down the Sail", the one move that crosses the town: a single long slide over four roofs, at most every third turn of his. "Washing Day" and "Pie" happen where they stand; in Washing Day he cuts the line and the sheets drop. The camera keeps one distance instead of going in and out for each move. In 40 test fights at 60% skill, roof changes went from 9.7 a fight to 2.3.
+- Moves: **"MIND THE GAP."** (jumps it, cuts at the top, 1), **"WASHING DAY."** (he cuts the line and the sheets drop. You see his shadow, 3), **"DOWN THE SAIL."** (both of you, both swords in the canvas, trading, 4), **"SAME AS LAST TIME."** (Lightning Cross, without the lightning. You know this one), **"YOUR LEFT FOOT."** (he kicks it. He's told you about it since area 1), **"PIE."** (he throws one, 1).
 - **At a quarter:** they've run out of roofs. They're on the top of the tallest mast in the town, the pair of them, on one foot each. **"ONE CUT."** The same one as duel 3, but this time nobody's angry. One press.
 - Win or lose there's a hand to help you up. If you win he says it was slippery. If he wins he says it was slippery and he's sorry.
 - **Gives:** the whetstone. Bond. And after it, in any later area, once a run he takes a blow for Ash that would have knocked him out. He's just there. He says he was passing.

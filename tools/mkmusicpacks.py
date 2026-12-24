@@ -27,6 +27,8 @@ packs = {}
 for inst, info in index.items():
     for n in info['notes']:
         packs.setdefault(n['f'].split('/')[0], {'notes': {}})['notes'][n['f']] = n
+# Finished mixes use the same lazy, file://-safe transport as individual notes.
+packs['first-light'] = {'notes': {'hybrid': {'f': 'first-light/hybrid.mp3'}}}
 for inst, info in ((k, {'notes': list(v['notes'].values())}) for k, v in packs.items()):
     files = {}
     for n in info['notes']:

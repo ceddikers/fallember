@@ -3,6 +3,7 @@
     python tools/mkstair.py OUT_DIR [gm lt ...]        python tools/mkstair.py OUT.png "sheet=1&kinds=gmA,gmAs&z=4&cw=170&ch=110"
 """
 import base64, pathlib, re, shutil, subprocess, sys, tempfile
+import tidy          # (a temp folder of its own, gone when it ends)
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 FIELD = "bridge" if set(sys.argv[2:]) & set("cp gm cw bc lt sw rm gl".split()) else "tornsky"
@@ -12,7 +13,7 @@ root = pathlib.Path(__file__).resolve().parent.parent.as_uri()
 def shot(out, q):
     prof = tempfile.mkdtemp(prefix="mkstair-")
     try:
-        dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--allow-file-access-from-files",
+        dom = subprocess.run([CHROME, "--headless=new", *tidy.FLAGS, "--disk-cache-size=1", f"--user-data-dir={prof}", "--allow-file-access-from-files",
                               "--virtual-time-budget=60000", "--dump-dom", f"{root}/tools/stair.html?{q}"],
                              capture_output=True, text=True, encoding="utf-8", timeout=300).stdout or ""
     finally:

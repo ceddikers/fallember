@@ -58,7 +58,7 @@ FIELDS.towerstair = {
 };
 if (typeof FIELD_DETAIL !== 'undefined') FIELD_DETAIL.towerstair = null;
 // the light that comes back down from the top: a quarter of a minute to go round, and it only finds the floor for part of it
-const tsBeam = t => { const T = ((t % 12) + 12) % 12, u = (T - 2) / 6; return u < 0 || u > 1 ? null : { x: lerp(150, 500, 0.5 - 0.5 * Math.cos(Math.PI * u)), a: Math.min(1, u * 5, (1 - u) * 5) }; };
+const tsBeam = t => { if (typeof View !== 'undefined' && View.F && View.F.bm && View.F.bm.on) return null; const T = ((t % 12) + 12) % 12, u = (T - 2) / 6; return u < 0 || u > 1 ? null : { x: lerp(150, 500, 0.5 - 0.5 * Math.cos(Math.PI * u)), a: Math.min(1, u * 5, (1 - u) * 5) }; };
 if (typeof FIELD_ANIM !== 'undefined') FIELD_ANIM.towerstair = {
   back(q, t) {
     const F = FIELDS.towerstair; if (!F.weight) return; const fl = Math.max(0, Math.sin(t * 0.9 + 2)) > 0.985 ? 1 : 0;

@@ -536,8 +536,8 @@ function drawHud(t) {
     let text = null, k = 0, sub = null, hot = false;
     const bt = F.t - (F.intro ? F.intro.end - 0.2 : 0);          // (v0.34.0) after the opening
     if (boss && bt >= 0 && bt < 2.6) { const act = typeof ACTS !== 'undefined' && typeof Run !== 'undefined' && Run.s && ACTS[Run.s.act]; text = (KITS[boss.kind].title || boss.name).toUpperCase(); k = bt / 2.6; sub = act && act.name ? 'AREA ' + (act.area || 1) + ' · ' + act.name.toUpperCase() : null; }
-    else if (a && a.move.banner && F.t - a.t0 < 2.4 && F.t - a.t0 > 0.5) {
-      text = a.move.name.toUpperCase(); k = (F.t - a.t0 - 0.5) / 1.9; hot = true;
+    else if (a && a.move.banner && F.t - (a.up0 ?? a.t0) < 2.4 && F.t - (a.up0 ?? a.t0) > 0.5) {
+      text = a.move.name.toUpperCase(); k = (F.t - (a.up0 ?? a.t0) - 0.5) / 1.9; hot = true;
       if (a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function') sub = foeTell(a);          // (2026-12-10) its line of words
     }
     if (text && !F.over) {
@@ -552,7 +552,7 @@ function drawHud(t) {
   // (plan 42) the three great foes' ultimates open with the user's strip across their eyes, cut open like the party's
   {
     const a = F.act, pic = a && a.actor.side === 'enemy' && FOE_ULT_STRIP[a.move.name];
-    if (pic && PicArt.has(pic) && !F.over) uiFoeStrip(pic, F.t - a.t0 - 0.1, 2.2);
+    if (pic && PicArt.has(pic) && !F.over) uiFoeStrip(pic, F.t - (a.up0 ?? a.t0) - 0.1, 2.2);
   }
   // (v0.33.0) the enemy's move, named as it winds up (FF's "enemy uses X"), so the player knows what is coming and
   // can learn each one. A small plate under the turn strip, held for the wind-up, then gone. Great moves keep
@@ -560,7 +560,7 @@ function drawHud(t) {
   // (2026-12-10, js/foetells.js) under the name, a line of plain words for what it's doing and what to watch for
   // (Clair Obscur's "Attacks slowly"): held a little longer, long enough to read.
   {
-    const a = F.act, q = a ? F.t - a.t0 : 9;
+    const a = F.act, q = a ? F.t - (a.up0 ?? a.t0) : 9;
     // (2026-12-10) a fighter who shouts his moves (the rival: move.call) already says the name, so the plate keeps only the
     // line; when he lies (duel 2: a.rv2call.lie), the line is the move he called, so the plate lies with him
     // (2026-12-23) in the master's lessons his card is where the plate goes, and it hid the first enemy move a player ever sees: beside the card there
@@ -714,7 +714,7 @@ function drawHud(t) {
   const ks = View.kinSay;
   // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
   if (typeof inkBenchDraw === 'function') inkBenchDraw(View, t);          // (plan 44) the Seal's blow to the bench
-  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const uy = s.plain && s.u.side === 'hero' ? View.of(s.u).y : s.u.y /* (2026-12-23: a fighter out at an enemy had the note across them: it was written where they stand at home) */, p = View.toUI(View.of(s.u).x, uy - (ART[artOf(s.u.kind)].sayTall || ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172) || (s.plain && p.y <= 100 && p.x < 170 && View.of(s.u).y - s.u.y > -20) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, uy + 12).y) : 174) : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, foot = View.toUI(View.of(s.u).x, uy + 12).y, side = s.plain && s.u.side === 'hero' && foot > AH - 46; if (side) { p.x += p.x - hw * 2 - 22 > (Menu.mode && !F.over ? 196 : 0) ? -hw - 22 : hw + 22; } /* (2026-12-23: the front fighter's feet are at the foot of the picture, and over their head it ran across the one behind: beside them) */ const up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(Menu.mode && !F.over && sy > 140 ? 196 + hw : hw, Math.min(AW - hw, p.x)), Math.min(AH - 40, (side ? foot - 14 : sy) - up * 11 + (typeof BoonPop !== 'undefined' ? BoonPop.clear(p.x, sy - up * 11, hw, t) : 0)), { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
+  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const uy = s.plain && s.u.side === 'hero' ? View.of(s.u).y : s.u.y /* (2026-12-23: a fighter out at an enemy had the note across them: it was written where they stand at home) */, p = View.toUI(View.of(s.u).x, uy - (ART[artOf(s.u.kind)].sayTall || ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172 && !s.free /* (area 5: a scene's own camera, with no name of a move in the middle of it) */) || (s.plain && p.y <= 100 && p.x < 170 && View.of(s.u).y - s.u.y > -20) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, uy + 12).y) : 174) : p.y < (hide > 0.5 ? 12 : 46) ? (hide > 0.5 ? 20 : 60) /* (area 5: a close camera puts the top of a tall one over the edge, and the line with it) */ : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, foot = View.toUI(View.of(s.u).x, uy + 12).y, side = s.plain && s.u.side === 'hero' && foot > AH - 46; if (side) { p.x += p.x - hw * 2 - 22 > (Menu.mode && !F.over ? 196 : 0) ? -hw - 22 : hw + 22; } /* (2026-12-23: the front fighter's feet are at the foot of the picture, and over their head it ran across the one behind: beside them) */ const up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(Menu.mode && !F.over && sy > 140 ? 196 + hw : hw, Math.min(AW - hw, p.x)), offCard(Math.min(AW - hw, p.x), hw, Math.min(AH - 40, (side ? foot - 14 : sy) - up * 11 + (typeof BoonPop !== 'undefined' ? BoonPop.clear(p.x, sy - up * 11, hw, t) : 0))), { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   lowHpEdge(t);
   if (Menu.mode && !F.over) Menu.draw(t);
@@ -767,6 +767,7 @@ function drawHud(t) {
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
     : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} ${typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind] === 'They' ? 'go' : 'goes'} for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : (a.target.kind === 'hero' ? KITS.hero.name : a.target.name) + (a.blows.some((b, i) => i > a.bi && (b.def.crash || b.tgt && b.tgt !== a.target)) ? ' next' : '')}  ·  Space: block  ·  Shift: dodge`
     : enemyTurn && a.move.hint ? a.move.hint          // (plan 46) a move whose perfect block does something else
+    : enemyTurn && a.move.noCounter ? 'Space: block  ·  Shift: dodge'          // (2026-12-24) it promised a counter on moves that can't be countered
     : enemyTurn ? 'Space: block  ·  block every hit clean to counter  ·  Shift: dodge' : '';
   // (v0.30.2: centred in the room right of the party's panel, so a long hint no longer runs over its gauges)
   // (a long move hint wraps, its last line on the usual row and the rest above it)
@@ -1209,7 +1210,7 @@ const marksTitle = u => `Marks ${u.marks}` + (u.gold ? ` (${u.gold} golden)` : '
 // A Focus pip: one small ember, lit or cold.
 // how much of an enemy's name and gauges shows (2026-12-23): faint from when its attack starts until its last blow has landed, then back, in time for a counter's damage
 function tagAct(F, u, v, t) {
-  const a = F.act, on = !!a && a.actor === u && u.side === 'enemy' && a.blows.length && t > a.t0 + 0.12 && (t < a.blows[a.blows.length - 1].L + 0.12 || Math.abs(v.x - u.x) > 30 && !(v.flashT > a.blows[0].L)), S = v.tagK || (v.tagK = { k: 1, t });
+  const a = F.act, on = !!a && a.actor === u && u.side === 'enemy' && a.blows.length && t > (a.up0 ?? a.t0) + 0.12 && (t < a.blows[a.blows.length - 1].L + 0.12 || Math.abs(v.x - u.x) > 30 && !(v.flashT > a.blows[0].L)), S = v.tagK || (v.tagK = { k: 1, t });
   const dt = clamp(t - S.t, 0, 0.1); S.t = t; S.k += ((on ? 0.12 : 1) - S.k) * Math.min(1, dt * (on ? 9 : 12)); if (Math.abs(S.k - (on ? 0.12 : 1)) < 0.02) S.k = on ? 0.12 : 1; return S.k;
 }
 // (v0.85.1) a fighter under a quarter of their health: the bar's edge pulses red (a heartbeat: two beats, a rest)

@@ -4,11 +4,12 @@
 //   node tools/threepots-app/render-music.js <page address> <out folder> [part ...]        parts: cards cards-duel cards-allin turns
 // Every file starts with LEAD seconds: a short click at CLICK, then silence, then the music. Phones cut different amounts off the front of a sound file, so
 // the player finds the click and counts from there. A song goes on WRAP seconds into its loop, so the loop point is in the middle of ringing notes.
+const tidy = require('../tidy');          // (a temp folder of its own, gone when it ends)
 const { spawn, execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const [, , page, out, ...parts] = process.argv, LEAD = 0.5, CLICK = 0.1, WRAP = 5, TAIL = 3.5, RATE = 44100, port = 9850 + Math.max(0, ['cards', 'cards-duel', 'cards-allin', 'turns'].indexOf(parts[0])), sleep = ms => new Promise(r => setTimeout(r, ms));
 const JOBS = { cards: ['cards'], 'cards-duel': ['cards-duel'], 'cards-allin': ['cards-allin'], turns: ['cards>cards-duel', 'cards>cards-allin', 'cards-duel>cards', 'cards-allin>cards'] };
 (async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-music-')), ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-music-')), ch = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', ...tidy.flags, `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
   let L; for (let i = 0; i < 60; i++) { try { L = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (L.some(q => q.type === 'page')) break; } catch (e) {} await sleep(150); }
   const ws = new WebSocket(L.find(q => q.type === 'page').webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; }); let n = 0; const wait = {}; ws.onmessage = m => { const d = JSON.parse(m.data); if (wait[d.id]) { wait[d.id](d); delete wait[d.id]; } };
   const send = (method, params = {}) => new Promise(r => { wait[++n] = r; ws.send(JSON.stringify({ id: n, method, params })); }), ev = async s => { const r = await send('Runtime.evaluate', { expression: s, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails.exception)); return r.result.result.value; };

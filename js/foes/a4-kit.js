@@ -28,12 +28,25 @@ function a4Mirror(q, st, x, y, t, a = 0.22, len = 0.5) {
 // rings on wet sand or water, one inside the other. T light to dark
 FX_KINDS.a4Ripple = (q, e, u) => { const T = e.T || ['#f4fff8', '#a8ecd0', '#4c9c8c']; for (const d of [0, 0.34, 0.6]) { const k = u * 1.25 - d * 0.5; if (k <= 0 || k > 1) continue; const r = (e.r || 26) * easeOut(k); for (let a = 0; a < 360; a += 60 / Math.max(5, r)) { if (hash2(Math.floor(a / 9), Math.round(d * 10), e.seed || 3) < k * 0.75) continue; q.globalAlpha = (1 - k) * 0.95; q.fillStyle = T[k < 0.25 ? 0 : k < 0.6 ? 1 : 2]; q.fillRect(Math.round(e.x + Math.cos(a * D2R) * r), Math.round(e.y + Math.sin(a * D2R) * r * 0.3), 2, 1); } } q.globalAlpha = 1; };
 // wet sand or water thrown up in a crown: ropes of it that thin out, with drops off their ends. e.dir leans it, e.h how high, e.w how wide, e.T light to dark
+// (2026-12-24, the user: "overall, improve visuals". It was a fan of loose squares.) Now a real crown: a thin sheet of it hangs between the ropes and tears open as they
+// pull apart, each rope is one piece with a light side and a dark one, heavy at the end, and it comes apart into drops that are long the way they're going
 FX_KINDS.a4Splash = (q, e, u, dt) => {
-  const T = e.T || ['#eafff4', '#a4d8c4', '#5c8c84', '#2c4c50'], n = e.n || 11, S = e.seed || 5;
-  for (let i = 0; i < n; i++) {
-    const H = j => hash2(i, j, S), a = (i / (n - 1) - 0.5) * 2, vx = a * (e.w || 34) * 2.6 * (0.7 + 0.5 * H(1)) + (e.dir || 0) * 46, vy = (e.h || 40) * 4.4 * (0.55 + 0.6 * H(2)) * (1 - 0.35 * Math.abs(a));
-    for (let k = 0; k < 9; k++) { const s = dt - k * 0.016; if (s < 0) break; const x = e.x + a * 7 + vx * s, y = e.y - vy * s + 330 * s * s; if (y > e.y + 2) continue; const w = Math.max(1, (4 - k * 0.4) * (1 - u) * (0.7 + 0.6 * H(3))); q.fillStyle = T[k < 1 ? 0 : k < 4 ? 1 : k < 7 ? 2 : 3]; q.fillRect(Math.round(x - w / 2), Math.round(y - w / 2), Math.ceil(w), Math.ceil(w)); }
-  }
+  const T = e.T || ['#eafff4', '#a4d8c4', '#5c8c84', '#2c4c50'], n = e.n || 11, S = e.seed || 5, W0 = e.w || 34, big = clamp((e.h || 40) / 60, 0.7, 2.1), tail = 0.1 + 0.05 * big, R = [], G = 330;
+  for (let i = 0; i < n; i++) { const H = j => hash2(i, j, S), a = n > 1 ? (i / (n - 1) - 0.5) * 2 : 0; R.push({ a, vx: a * W0 * 2.6 * (0.7 + 0.5 * H(1)) + (e.dir || 0) * 46, vy: (e.h || 40) * 4.4 * (0.55 + 0.6 * H(2)) * (1 - 0.35 * Math.abs(a)), w: (0.8 + 0.8 * H(3)) * big, h: H(4) }); }
+  const D = 1.9 * (big - 0.7), X = (r, s) => e.x + r.a * 7 + r.vx * s + Math.sin(s * 15 / big + r.h * 9) * 3.2 * big * Math.min(1, s * 5), Y = (r, s) => e.y - (D > 0.05 ? r.vy * (1 - Math.exp(-D * s)) / D : r.vy * s) + G * s * s;
+  // the sheet between them
+  const tear = clamp((dt - 0.1) / 0.3, 0, 1), up = 60 * Math.max(0, dt - 0.16) * big; if (tear < 1) for (let i = 0; i + 1 < n; i++) {
+    const A = R[i], B = R[i + 1], xa = X(A, dt), xb = X(B, dt), ha = Math.max(0, e.y - Y(A, dt)) * 0.66, hb = Math.max(0, e.y - Y(B, dt)) * 0.66, L = Math.min(xa, xb), N = Math.ceil(Math.abs(xb - xa)); for (let c = 0; c < N; c++) {
+      const f = (c + 0.5) / N, x = Math.round(L + c), v = hash2(x, 7, S), h = (xa < xb ? lerp(ha, hb, f) : lerp(hb, ha, f)) * (1 - 0.9 * f * (1 - f)) * (0.9 + 0.2 * v) * (1 - 0.8 * Math.pow(Math.abs(lerp(A.a, B.a, f)), 3)); if (h < 2 || hash2(x >> 1, 3, S) < tear * 1.15) continue; const y1 = e.y - up * (0.4 + v), y0 = e.y - h - up * 0.2; if (y1 - y0 < 2) continue;
+      const l = Math.round(y1 - y0), a0 = q.globalAlpha; q.globalAlpha = a0 * (0.6 - 0.4 * tear); q.fillStyle = v > 0.72 ? T[1] : v < 0.3 ? T[3] : T[2]; q.fillRect(x, Math.round(y0), 1, l); if (v > 0.5) { q.fillStyle = T[1]; q.fillRect(x, Math.round(y0 + l * 0.3 * v), 1, Math.round(l * 0.28)); } q.globalAlpha = a0; q.fillStyle = T[0]; q.fillRect(x, Math.round(y0) - 1, 1, 1 + (v > 0.6 ? 1 : 0)); } }
+  // the ropes, and what they come apart into
+  const br = clamp((u - 0.2) / 0.55, 0, 1); for (let i = 0; i < n; i++) { const r = R[i], K = Math.max(6, Math.ceil(tail * (r.vy + Math.abs(r.vx)) * 0.62)), fat = r.w * (1 - 0.55 * u); let px = null;
+    for (let k = K; k >= 0; k--) { const s = dt - tail * k / K; if (s < 0) continue; const x = X(r, s), y = Y(r, s), f = 1 - k / K; if (y > e.y + 2) { px = null; continue; } if (f < 0.94 && hash2(k >> 1, i, S + 2) < br * 1.5 - 0.5 * f) { px = [x, y]; continue; }
+      const w = Math.max(0.5, fat * (f > 0.8 ? 1.55 * Math.sqrt(Math.max(0.06, 1 - Math.pow((f - 0.86) / 0.14, 2))) : 0.3 + 0.75 * f)), ww = Math.max(1, Math.round(w * 2)), xx = Math.round(x - w), dy = px ? Math.min(4, Math.max(1, Math.ceil(Math.abs(px[1] - y)))) : 1, yy = Math.round(y); q.fillStyle = f < 0.42 ? T[3] : f < 0.8 ? T[2] : T[1]; q.fillRect(xx, yy, ww, dy); if (ww > 2) { q.fillStyle = T[3]; q.fillRect(xx + ww - 1, yy, 1, dy); } if (f > 0.5) { q.fillStyle = T[f > 0.84 ? 0 : 1]; q.fillRect(xx, yy, Math.max(1, Math.round(ww * (f > 0.86 ? 0.55 : 0.34))), dy); } px = [x, y]; }
+    // drops off the end of it
+    for (let d = 0; d < 3; d++) { const H = j => hash2(i * 5 + d, j, S + 8), s = dt - 0.05 - 0.05 * d; if (s < 0) continue; const vx = r.vx * (1.1 + 0.6 * H(1)) + 26 * (H(2) - 0.5) * big, vy = r.vy * (0.7 + 0.5 * H(3)), x = e.x + r.a * 7 + vx * s, y = e.y - vy * s + G * s * s; if (y > e.y + 3 || u > 0.75 + 0.25 * H(4)) continue; const V = vy - 2 * G * s, l = clamp(Math.abs(V) / 70, 1, 3.4) | 0, sx = clamp(Math.round(vx / Math.max(40, Math.abs(V))), -1, 1); for (let z = 0; z < l; z++) { q.fillStyle = T[z === 0 ? 0 : 1]; q.fillRect(Math.round(x) - sx * z, Math.round(y) + (V > 0 ? z : -z), H(5) > 0.7 && big > 1 ? 2 : 1, 1); } } }
+  // and the foam it leaves where it came out of
+  const fw = W0 * (0.22 + 0.4 * clamp(dt / 0.25, 0, 1)); if (big < 1.2) for (let x = -fw; x < fw; x++) { const v = hash2(Math.round(e.x + x) >> 1, 5, S); if (v < 0.35 + 1.1 * u + 0.3 * Math.abs(x / fw)) continue; q.fillStyle = T[v > 0.85 ? 0 : 1]; q.fillRect(Math.round(e.x + x), Math.round(e.y + 1 + 5 * (hash2(Math.round(e.x + x) >> 2, 9, S) - 0.4)), 1, 1); }
 };
 Object.assign(SOUNDS, {
   a4Wet(S, t, o = {}) { const k = o.k || 1, g = o.g || 1; S.noise(t, 0.16, { filter: 'bandpass', f0: 700 * k, f1: 260 * k, q: 0.9, gain: 0.2 * g, attack: 0.004 }); S.thump(t, { f0: 120 * k, f1: 48, dur: 0.12, gain: 0.24 * g }); },
@@ -119,9 +132,11 @@ FX_KINDS.a4Pop = (q, e, u, dt) => {
   if (u < 0.85) for (let i = -6; i <= 6; i += 0.7) for (let j = -3.4; j <= 3.4; j += 0.7) fxPx(q, Math.round(cx + cc * i - z2 * j), Math.round(cy + z2 * i + cc * j), Math.abs(j) > 2.5 || Math.abs(i) > 5.3 ? '#3c2414' : i > 3 ? '#d8b078' : '#a87440');
 };
 
-// ---------------------------------------------------------------- a swing's trail, for acts 1 and 2
-// clbStreak goes straight from frame to frame, so a fast swing came out with corners in it. These draw it as the round it was: the near end, the reach and the angle each go smoothly through every frame
-const A4_ARC = new Set(['captain', 'figurehead', 'porter', 'barber', 'laundress', 'cook', 'bellboy', 'nightclerk', 'bathhand', 'bandfiddle', 'bandcello', 'banddrum']);
+// ---------------------------------------------------------------- a swing's trail
+// clbStreak went straight from frame to frame, so a fast swing came out with corners in it. This draws it as the round it was: the near end, the reach and the angle each go smoothly through every frame.
+// First for area 4's acts 1 and 2; since 2026-12-24 for everybody who swings anything (?boost=old in the address: as it was). And it's painted now: a bright edge where the weapon's end went, and inside it
+// strands that run the way it moved, each as long as it likes, with gaps between them. It used to thin out into a checkerboard
+const a4Strand = Array.from({ length: 64 }, (_, i) => [hash2(i, 1, 23), hash2(i, 2, 23), hash2(i, 3, 23)]);
 function a4Arc(q, e, t) {
   const L = e.v.clbTr; if (!L || L.length < 2) return; const life = e.hold || 0.13, N = e.T.length - 1, P = [];
   for (const s of L) { let g = Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x); const l = P[P.length - 1]; if (l) { while (g - l.v[2] > Math.PI) g -= TAU; while (g - l.v[2] < -Math.PI) g += TAU; } P.push({ t: s.t, f: s.f, v: [s.a.x, s.a.y, g, Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y)] }); }
@@ -129,16 +144,15 @@ function a4Arc(q, e, t) {
     const a = P[i - 1], b = P[i], A0 = L[i - 1], B0 = L[i], age1 = (t - b.t) / life, age0 = Math.min(1, (t - a.t) / life), far = Math.hypot(B0.b.x - A0.b.x, B0.b.y - A0.b.y); if (age1 > 1 || age1 < 0 || b.t < e.t0 || a.f !== b.f || far < 2.2) continue;
     const pr = i > 1 && P[i - 2].f === a.f ? P[i - 2] : null, nx = i + 1 < P.length && P[i + 1].f === b.f ? P[i + 1] : null, at = k => a.v.map((p, c) => { const d = b.v[c] - p; let m0 = pr ? (b.v[c] - pr.v[c]) / 2 : null, m1 = nx ? (nx.v[c] - p) / 2 : null; if (m0 == null) m0 = m1 == null ? d : 2 * d - m1; if (m1 == null) m1 = 2 * d - m0; const k2 = k * k, k3 = k2 * k; return p + (k3 - 2 * k2 + k) * m0 + (3 * k2 - 2 * k3) * d + (k3 - k2) * m1; });
     const n = Math.ceil(far * 1.35); for (let j = 0; j < n; j++) {
-      const k = j / n, [ax, ay, g, len] = at(k), c = Math.cos(g), s = Math.sin(g), age = lerp(age0, age1, k), wd = len * (e.wide || 0.6) * Math.pow(1 - age, 0.8) * Math.min(1, 0.4 + age * 3), bx = ax + c * len, by = ay + s * len; if (len < 1) continue;
+      const k = j / n, [ax, ay, g, len] = at(k), c = Math.cos(g), s = Math.sin(g), age = lerp(age0, age1, k), W0 = len * (e.wide || 0.6), wd = W0 * Math.min(1, 0.4 + age * 3), bx = ax + c * len, by = ay + s * len; if (len < 1) continue;
       for (let d = 0; d <= wd; d++) {
-        const z = d / Math.max(1, wd), x = Math.round(bx - c * d), y = Math.round(by - s * d), streak = hash2(d, e.T.length, 5);
-        if (z > 0.35 && bayer(x, y) < (z - 0.35) * 0.95 + (streak < 0.35 ? 0.3 : 0)) continue; if (age > 0.55 && bayer(x, y) < (age - 0.55) * 1.9) continue;
-        const h = z * 0.75 + age * 0.55 + (streak - 0.5) * 0.18; fxPx(q, x, y, e.T[d < 1.5 && age < 0.7 ? 0 : clamp(Math.round(h * N), 0, N)]);
+        const z = d / Math.max(1, W0), R = a4Strand[((d >> 1) + e.T.length * 7) & 63], end = d < 2 ? 1 : (1 - 0.72 * Math.pow(z, 0.7)) * (0.62 + 0.5 * R[0]); if (age > end || z > 0.24 && R[1] < 0.12 + 0.34 * z) continue;
+        const h = z * 0.62 + (age / end) * 0.5 + (R[2] - 0.5) * 0.2; fxPx(q, Math.round(bx - c * d), Math.round(by - s * d), e.T[d < 2 && age < 0.62 ? 0 : clamp(Math.round(h * N), 0, N)]);
       }
     }
   }
 }
-{ const s0 = FX_KINDS.clbStreak; FX_KINDS.clbStreak = (q, e, u, dt, t) => (e.v && e.v.u && A4_ARC.has(e.v.u.kind) ? a4Arc(q, e, t) : s0(q, e, u, dt, t)); }
+{ const s0 = FX_KINDS.clbStreak; FX_KINDS.clbStreak = (q, e, u, dt, t) => (BOOST ? a4Arc(q, e, t) : s0(q, e, u, dt, t)); }
 
 // ---------------------------------------------------------------- acts 1 and 2: their own hits, one shape each (named in shore-hooks.js and town-hooks.js; e.T dark to light)
 // a picture painted pixel by pixel, quicker: it takes fillStyle ('#rrggbb') and fillRect as a canvas does, keeps the pixels itself, and puts them down all at once at done()

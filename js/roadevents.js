@@ -35,7 +35,7 @@ const RE = {
   // a share of max HP, on or off everyone
   all(s, f) { for (const p of runParty(s)) p.set(clamp(p.hp + Math.round(p.hpMax * f), 1, p.hpMax)); },
   gold(s, n) { s.gold = Math.max(0, s.gold + n); },
-  bottle(id, n = 1) { if (typeof Bank !== 'undefined' && Bank.pouch) Bank.pouch[id] = Math.min(POUCH_MAX, (Bank.pouch[id] || 0) + n); },
+  bottle(id, n = 1) { if (typeof Bank !== 'undefined' && Bank.pouch) Bank.pouch[id] = Math.min(pouchMax(), (Bank.pouch[id] || 0) + n); },
   // parts for the Forge, into the pack
   parts(s, n) {
     const dr = makeRng((s.seed * 389 + s.n * 53) >>> 0), got = {};

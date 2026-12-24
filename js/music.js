@@ -4,9 +4,14 @@
 // Music has its own switch (Settings.music, Options and the N key), apart from the sound effects. Nothing sounds
 // before the first key or click, as with every sound (Sfx.start).
 SCORE.level = 0.32;  // under the sound effects, which carry the timing
-const PACKS = '685b542a';          // (2026-12-14) changes whenever tools/mkmusicpacks.py finds new recordings: a browser that kept the old list played the new piano as silence
+// First Light F: BBC Symphony Orchestra with the original violin parts from 0:40.
+// The score still supplies the loop points and can play if the recording is unavailable.
+SCORE.recordings = { title: 'first-light/hybrid.mp3' };
+const PACKS = 'a4b4c370';          // (2026-12-14) changes whenever tools/mkmusicpacks.py finds new recordings: a browser that kept the old list played the new piano as silence
 SCORE.bust = '?v=' + VERSION + '-' + PACKS;   // (v0.24.0) retuned samples reach players who have the old packs cached
 
+// (plan 76) who has which song in area 5; the third is what a fighter carries once its second half has begun ('' : one song for the whole fight)
+const A5_BOSS_SONGS = [[['whaler', 'whale'], 'boss-whaler', 'whlHalf'], [['admiralred', 'admiralblue'], 'boss-admirals', 'admHalf'], [['keeper'], 'boss-keeper', 'kprHalf'], [['fair', 'foul'], 'boss-fairfoul', ''], [['modeller'], 'boss-modeller', 'mdlHalf'], [['lodger'], 'boss-lodger', 'ldgHalf'], [['rival4'], 'boss-rival4', '']];
 const Music = {
   out: null, ac: null, preloading: false,
 
@@ -107,6 +112,9 @@ const Music = {
     if (hu) return hu.down || hu.hp <= hu.hpMax / 2 ? 'boss-duskwing-2' : 'boss-duskwing';
     // (plan 75) area 4's bosses and the Tailor: a second song from the moment each one's second half starts (js/songs/area4.js)
     for (const [k, half] of [['pilot', 'pltHalf'], ['host', 'hstHalf'], ['harbourmaster', 'hbmHalf'], ['tailor', '']]) { const u = has(k); if (u) return (half ? u[half] : u.hp <= u.hpMax / 2) || u.down ? 'boss-' + k + '-2' : 'boss-' + k; }
+    // (plan 76) area 5's bosses, the three nobody told you about, and the rival's fourth duel (js/songs/area5.js)
+    for (const [ks, id, half] of A5_BOSS_SONGS) { const us = F.units.filter(u => ks.includes(u.kind)); if (us.length) return id + (half && (us.some(u => half && u[half]) || us.reduce((a, u) => a + Math.max(0, u.hp), 0) <= us.reduce((a, u) => a + u.hpMax, 0) / 2) ? '-2' : ''); }
+    for (const k of ['octopus', 'rocketeer', 'theeight', 'firechief', 'shipwright', 'kitefighter', 'postman', 'shadowplayer', 'glassblower']) if (has(k)) return 'elite-' + k;
     if (F.units.some(u => /^band(fiddle|cello|drum)$/.test(u.kind))) return 'elite-band';          // (plan 75) and its elites
     for (const k of ['figurehead', 'captain', 'heron', 'nightclerk', 'bathhand', 'signalman', 'stevedore', 'swimmer']) if (has(k)) return 'elite-' + k;
     // (v0.64.1) each elite has its own theme (js/songs/elites.js); before the Abbey's bells, so the Wardens play theirs
@@ -127,13 +135,14 @@ const Music = {
     if (typeof Run !== 'undefined' && Run.s && Run.s.act === 8 && (App.runKind || App.yardKind) !== 'boss') return 'fight-edge';          // (plan 54) the torn edge, "Hold On to Something"
     if (typeof Run !== 'undefined' && Run.s && Run.s.act === 9 && (App.runKind || App.yardKind) !== 'boss') return 'fight-wound';          // (plan 54) inside the wound, "Nobody's Talking"
     if (typeof Run !== 'undefined' && Run.s && Run.s.act >= 10 && Run.s.act <= 12 && (App.runKind || App.yardKind) !== 'boss') return ['fight-shore', 'fight-town4', 'fight-pier'][Run.s.act - 10];          // (plan 75) "Low Tide", "Make Yourself at Home", "All Together, Pull"
+    if (typeof Run !== 'undefined' && Run.s && Run.s.act >= 13 && Run.s.act <= 15 && (App.runKind || App.yardKind) !== 'boss') return ['fight-sea', 'fight-raft', 'fight-tower'][Run.s.act - 13];          // (plan 76) "Downhill", "Swaps Only", "Mind the Step"
     if (field === 'mine') return 'fight-deep';
     if (field === 'mistpine' || field === 'mere') return 'fight-mist';
     return 'fight';
   },
   // (v0.53.x) a cutscene's song: the opening keeps "First Light"; a scene that comes off an event keeps the event's
   // music under it; the stranger has his own theme, the ember its own; the rest play the story theme
-  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember', strangerAbbey: 'lantern', strangerThanks: 'lantern', strangerSwords: 'lantern', area3Truth: 'truth', a4Edge: 'ember', a4Sea: 'title' },
+  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember', strangerAbbey: 'lantern', strangerThanks: 'lantern', strangerSwords: 'lantern', area3Truth: 'truth', a4Edge: 'ember', a4Sea: 'title', a5Star: 'camp', a5Hum: 'camp', a5Turn: 'one-turn', a5Push: 'title', a5Dance: 'both-dance' },
   scene() { const id = typeof Cutscene !== 'undefined' && Cutscene.id; return (id && this.SCENES[id]) || 'story'; },
   // (v0.24.0) the run's map plays the road; each stop on it has its own song, and an opened chest its jingle
   stop() {
@@ -145,7 +154,7 @@ const Music = {
     if (m === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene') return RoadEv.scene().song();          // (v0.65.0) quiet once she looks up
     if (m === 'shop' || m === 'rest' || m === 'event') return m;
     if (m === 'reward' && RunUI.reward && RunUI.reward.title === 'TREASURE') return 'treasure';
-    return 'road';
+    return typeof Run !== 'undefined' && Run.s && Run.s.act >= 13 && Run.s.act <= 15 ? ['road-sea', 'road-raft', 'road-tower'][Run.s.act - 13] : 'road';          // (plan 76) area 5's maps have their own
   },
   // A boss fight has turned (FFXIV's phase change) once an enemy has fallen or the enemies are down to half
   turned(F) {
@@ -168,6 +177,12 @@ const Music = {
     'boss-magistrate': ['boss-magistrate-2', 'won', 'fallen', 'road'], 'boss-magistrate-2': ['won', 'fallen', 'road'],          // (plan 56)
     'boss-dealer': ['boss-dealer-2', 'won', 'fallen', 'road'], 'boss-dealer-2': ['won', 'fallen', 'road'],          // (plan 56)
     'boss-juggler': ['boss-juggler-2', 'won', 'fallen', 'road'], 'boss-juggler-2': ['boss-juggler-3', 'won', 'fallen', 'road'], 'boss-juggler-3': ['won', 'fallen', 'road'], 'boss-climber': ['boss-climber-2', 'won', 'fallen', 'road'], 'boss-climber-2': ['won', 'fallen', 'road'],          // (plan 72)
+    // (plan 76) area 5, an act at a time (js/songs/area5.js)
+    'road-sea': ['fight-sea', 'won', 'fallen', 'event', 'rest', 'shop', 'treasure', 'elite-octopus', 'elite-rocketeer', 'elite-theeight', 'boss-whaler', 'boss-fairfoul', 'camp', 'story'],
+    'road-raft': ['fight-raft', 'won', 'fallen', 'event', 'rest', 'shop', 'treasure', 'elite-firechief', 'elite-shipwright', 'elite-kitefighter', 'boss-admirals', 'boss-rival4', 'boss-modeller', 'both-dance', 'camp', 'story'],
+    'road-tower': ['fight-tower', 'won', 'fallen', 'event', 'rest', 'shop', 'treasure', 'elite-postman', 'elite-shadowplayer', 'elite-glassblower', 'boss-keeper', 'boss-lodger', 'camp', 'story', 'one-turn'],
+    'boss-whaler': ['boss-whaler-2', 'won', 'fallen', 'road-sea'], 'boss-admirals': ['boss-admirals-2', 'won', 'fallen', 'road-raft'], 'boss-keeper': ['boss-keeper-2', 'won', 'fallen', 'one-turn'],
+    'boss-modeller': ['boss-modeller-2', 'won', 'fallen', 'road-raft'], 'boss-lodger': ['boss-lodger-2', 'won', 'fallen', 'road-tower'], 'boss-fairfoul': ['won', 'fallen', 'road-sea'], 'boss-rival4': ['won', 'fallen', 'road-raft'],
     road4: ['fight-shore', 'fight-town4', 'fight-pier', 'elite-figurehead', 'elite-captain', 'elite-heron', 'elite-nightclerk', 'elite-bathhand', 'elite-band', 'elite-signalman', 'elite-stevedore', 'elite-swimmer', 'won', 'fallen', 'shop', 'rest', 'event', 'treasure', 'boss-pilot', 'boss-host', 'boss-harbourmaster', 'boss-tailor', 'camp', 'story', 'ember', 'boss-climber', 'boss-juggler'],
     'fight-shore': ['won', 'fallen', 'road'], 'fight-town4': ['won', 'fallen', 'road'], 'fight-pier': ['won', 'fallen', 'road'], 'elite-figurehead': ['won', 'fallen'], 'elite-captain': ['won', 'fallen'], 'elite-heron': ['won', 'fallen'], 'elite-nightclerk': ['won', 'fallen'], 'elite-bathhand': ['won', 'fallen'], 'elite-band': ['won', 'fallen'], 'elite-signalman': ['won', 'fallen'], 'elite-stevedore': ['won', 'fallen'], 'elite-swimmer': ['won', 'fallen'],
     'boss-pilot': ['boss-pilot-2', 'won', 'fallen', 'road'], 'boss-pilot-2': ['won', 'fallen', 'road'], 'boss-host': ['boss-host-2', 'won', 'fallen', 'road'], 'boss-host-2': ['won', 'fallen', 'road'], 'boss-harbourmaster': ['boss-harbourmaster-2', 'won', 'fallen', 'road'], 'boss-harbourmaster-2': ['won', 'fallen', 'road'], 'boss-tailor': ['boss-tailor-2', 'won', 'fallen', 'road'], 'boss-tailor-2': ['won', 'fallen', 'road'],          // (plan 75)

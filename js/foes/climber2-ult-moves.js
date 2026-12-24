@@ -9,17 +9,18 @@
 //     2 the storm ridge   straight up over one of you, and the wind puts them down on somebody else
 //     3 the last stair    up the chain rail and off the end of it, boots first
 //     4 the hanging hills nothing weighs anything. Then it does
-//     5 here              flat out, one cut, at whoever has blocked the most CLEAN
+//     5 here              flat out, and every place they've been comes up behind them with them still running in it. They all catch up, and it's one cut,
+//                         at whoever has blocked the most CLEAN
 //   All six CLEAN and they go over their own feet. They're on their back until their next turn, and everything hurts them half as much again
 //
 // THE RING (u.clU, of CU_MAX): fills as they're hurt and with every hit of theirs that isn't blocked CLEAN or dodged. Full, it's on show for a turn of
 // the party's at least, and then it comes. Once with the pack on, once without. Breaking them takes a good part of it away again.
 
 const CU_MAX = 100, CU_G = { hurt: 200, off: 420, hit: 6, broke: 40 }, CU_OPEN = 1.5;
-const CU = { stamp: 1.62, drop: 1.98, fall: 0.96, up: 0.46, float: 1.12, slam: 0.17, last: 0.66, rock: 0.24, gust: 0.5, chain: 0.52, dash: 0.42, V: 430, V2: 500, D: 520 };
+const CU = { stamp: 1.62, drop: 1.98, fall: 0.96, up: 0.46, float: 1.12, slam: 0.17, last: 0.66, rock: 0.24, gust: 0.5, chain: 0.52, dash: 1.46, V: 430, V2: 500, D: 520 };
 // (how much longer than it could they take at each stop: three rhythms. quick: how much sooner each is without the pack)
-const CU_R = [[0, 0.3, 0.1, 0.25, 0, 0.35], [0.28, 0, 0.42, 0, 0.32, 0.8], [0.12, 0.45, 0, 0.35, 0.16, 0]], CU_QUICK = 0.16;
-const CU_AT = [1.06, 0.74, 0.62, 0.92, 0, 1.3], CU_STAY = [0, 0.36, 0.36, 0.42, 0.44, 0.52];          // (from landing in a place to its hit; from the last hit to being thrown up to it)
+const CU_R = [[0, 0.3, 0.1, 0.25, 0, 0.22], [0.28, 0, 0.42, 0, 0.32, 0.45], [0.12, 0.45, 0, 0.35, 0.16, 0]], CU_QUICK = 0.16;
+const CU_AT = [1.06, 0.74, 0.62, 0.92, 0, 2.1], CU_STAY = [0, 0.36, 0.36, 0.42, 0.44, 0.52];          // (from landing in a place to its hit; from the last hit to being thrown up to it)
 const CU_HIT = [{ cl: 'uRock', wt: 5, str: 0.5 }, { cl: 'uShin', wt: 5, str: 0.55 }, { cl: 'uBlown', wt: 8, str: 0.8 }, { cl: 'uBoots', wt: 8, str: 0.8 }, { cl: 'uChop', wt: 9, str: 0.95, big: true }, { cl: 'uCut', wt: 13, str: 1.9, big: true }];
 const cuIs = a => !!a && a.id === 'clUlt' && !!a.cu;
 

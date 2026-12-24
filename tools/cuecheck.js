@@ -5,12 +5,13 @@
 //   ring    the plain blow's corners close to their smallest at the landing and are gone 0.6 s before it and after it
 //   flash   a cue flashes cream exactly while the clock is inside the clean window round the landing
 // Prints one line a move and the total; exits 1 on any fault.
+const tidy = require('./tidy');          // (a temp folder of its own, gone when it ends)
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const [port = '9371'] = process.argv.slice(2);
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const FILM = 'file:///' + path.resolve(__dirname, 'film.html').replace(/\\/g, '/').replace(/ /g, '%20');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cue-'));
-const ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio', '--window-size=1280,720', 'about:blank'], { stdio: 'ignore' });
+const ch = spawn(CHROME, ['--headless=new', ...tidy.flags, '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio', '--window-size=1280,720', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const bye = c => { try { ch.kill(); } catch (e) {} setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) {} process.exit(c); }, 1500); };
 const STEP = 1 / 60;

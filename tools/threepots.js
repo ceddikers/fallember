@@ -55,6 +55,12 @@ const TP = (() => {
   RARE('xClerk', 'stone', 3, 'Night Clerk', 'The Night Clerk'); RARE('xBath', 'blade', 3, 'Bath Attendant', 'The Bath Attendant'); RARE('xBand', 'cup', 3, 'House Band', 'The House Band');
   RARE('xSignal', 'cup', 3, 'Signalman', 'The Signalman'); RARE('xSteve', 'stone', 4, 'Stevedore', 'The Stevedore'); RARE('xSwim', 'leaf', 4, 'Swimmer', 'The Swimmer');
   SP('xPilot', 'leaf', 3, 'Pilot', 'The Pilot'); SP('xHost', 'cup', 4, 'Host', 'The Host'); SP('xHarbour', 'stone', 4, 'Harbour Master', 'The Harbour Master'); SP('xTailor', 'blade', 3, 'Tailor', 'The Tailor');
+  // (2026-12-24, area 5: nine elites, three bosses and the three secret bosses. Each rule is the thing you remember about the fight: docs/plan/76-area-5.md, 9.7)
+  RARE('xOcto', 'stone', 1, 'Octopus', 'The Octopus'); RARE('xRocket', 'blade', 2, 'Rocketeer', 'The Rocketeer'); RARE('xEight', 'cup', 2, 'The Eight', 'The Eight');
+  RARE('xChief', 'blade', 3, 'Fire Chief', 'The Fire Chief'); RARE('xWright', 'stone', 2, 'Shipwright', 'The Shipwright'); RARE('xKite', 'leaf', 5, 'Kite Fighter', 'The Kite Fighter');
+  RARE('xPost', 'leaf', 3, 'Night Postman', 'The Night Postman'); RARE('xShadow', 'leaf', 2, 'Shadow Player', 'The Shadow Player'); RARE('xGlass', 'cup', 5, 'Glassblower', 'The Glassblower');
+  SP('xWhaler', 'blade', 3, 'Whaler', 'The Whaler'); SP('xAdmirals', 'stone', 5, 'Two Admirals', 'The Two Admirals'); SP('xKeeper', 'cup', 4, 'Keeper', 'The Keeper');
+  SP('xWeather', 'leaf', 6, 'Fair and Foul', 'Fair and Foul'); SP('xModel', 'stone', 3, 'Model Maker', 'The Model Maker'); SP('xLodger', 'leaf', 1, 'Lodger', 'The Lodger');
   // (2026-12-24, the Dealer's shop: four that nobody carries, one to a suit. shop: in the game they are only ever bought from him. On the card game's own page, where there is no money, they are
   // won like the rest. All four are people of the first area, so nothing further on is given away. Docs: plan 68, "The Dealer's shop")
   for (const a of [['xOx', 'stone', 4, 'Quarry Ox'], ['xSawyers', 'leaf', 3, 'Sawyers'], ['xSack', 'blade', 3, 'Sackhead'], ['xLamp', 'cup', 3, 'Lamplighter']]) { RARE(...a, 'The Dealer'); DEFS[a[0]].shop = true; }
@@ -116,27 +122,51 @@ const TP = (() => {
   // with a deck built round the cards of the fights that suit them. Each stakes one card; the cup pays the rest. `trait` is a note for the
   // player on the list, not something anyone says: a line any of them speaks is dialogue and is written under DIALOGUE.md.)
   const FOES = [
-    { id: 'dealer', name: 'THE DEALER', trait: 'Plays a bit of everything. A good first game.', fold: 0, noise: 1.6, prize: 'xDealer', easy: { rash: 1, noise: 1.6 }, house: 'rich', mind: { think: 100, slip: 0.05, rash: 0.5, scare: 0.02 },
+    { id: 'dealer', lvl: 1, name: 'THE DEALER', trait: 'Plays a bit of everything. A good first game.', fold: 0, noise: 1.6, prize: 'xDealer', easy: { rash: 1, noise: 1.6 }, house: 'rich', mind: { think: 100, slip: 0.05, rash: 0.5, scare: 0.02 },
       deck: ['xDealer', 'l2', 'xSweeper', 'c3', 'lRam', 'xDancer', 'xCollector', 's4', 'b4', 'l5', 'c4', 's6'] },
-    { id: 'gate', name: 'THE GATEKEEPER', trait: 'Plays lots of Stones, and you can\'t cut those. Never folds.', open: false, fold: -99, noise: 0.8, prize: 'xRoped', need: 'dealer', house: 'nofold', mind: { think: 150, slip: 0.04, rash: 0.5, fold: false },
+    { id: 'gate', lvl: 2, name: 'THE GATEKEEPER', trait: 'Plays lots of Stones, and you can\'t cut those. Never folds.', open: false, fold: -99, noise: 0.8, prize: 'xRoped', need: 'dealer', house: 'nofold', mind: { think: 150, slip: 0.04, rash: 0.5, fold: false },
       deck: ['xRoped', 'xMason', 's5', 'xHands', 'xHoard', 's4', 'xSleeper', 'xCollector', 's3', 'xAshMother', 's6', 'cFire'] },
-    { id: 'smith', name: 'THE SMITH', trait: 'Plays lots of Blades. Folds early, then plays the same cards again.', open: false, fold: 0.8, noise: 0.6, prize: 'xGrinder', need: 'dealer', house: 'forge', mind: { think: 200, slip: 0.03, rash: 0.4, fold: 0.05, scare: 0.08 },
+    { id: 'smith', lvl: 2, name: 'THE SMITH', trait: 'Plays lots of Blades. Folds early, then plays the same cards again.', open: false, fold: 0.8, noise: 0.6, prize: 'xGrinder', need: 'dealer', house: 'forge', mind: { think: 200, slip: 0.03, rash: 0.4, fold: 0.05, scare: 0.08 },
       deck: ['xGrinder', 'xInk', 'b3', 'xHeron', 'xShroud', 'b4', 'xSable', 'xReaper', 'xDrake', 'xKnight', 'xCaptain', 'xAsOne'] },
-    { id: 'scholar', name: 'THE SCHOLAR', trait: 'Plays small Cups that make each other bigger.', open: false, fold: 0.2, noise: 0.5, prize: 'xPilgrim', need: 'gate', house: 'four', mind: { think: 250, slip: 0.03, rash: 0.25 },
+    { id: 'scholar', lvl: 3, name: 'THE SCHOLAR', trait: 'Plays small Cups that make each other bigger.', open: false, fold: 0.2, noise: 0.5, prize: 'xPilgrim', need: 'gate', house: 'four', mind: { think: 250, slip: 0.03, rash: 0.25 },
       deck: ['xPilgrim', 'xJuggler', 'xGlutton', 'xTwo', 'xSkiff', 'xSaint', 'c4', 'c3', 'cFire', 'xClimber', 'xHost', 'sMail'] },
-    { id: 'spar', name: 'THE SPARRING MASTER', trait: 'Plays Leaves that keep moving. Watch where they can go next.', open: false, fold: 0.3, noise: 0.5, prize: 'xFell', need: 'smith', house: 'feet', hard: 1, mind: { think: 500, slip: 0.01, rash: 0.05, roam: 0.03, scare: -0.04, bluff: 0.05 },
+    { id: 'spar', lvl: 3, name: 'THE SPARRING MASTER', trait: 'Plays Leaves that keep moving. Watch where they can go next.', open: false, fold: 0.3, noise: 0.5, prize: 'xFell', need: 'smith', house: 'feet', hard: 1, mind: { think: 500, slip: 0.01, rash: 0.05, roam: 0.03, scare: -0.04, bluff: 0.05 },
       deck: ['xFell', 'xEel', 'xSurveyor', 'xNobody', 'xDrake', 'xSkiff', 'xDancer', 'lRam', 'xSwim', 'l5', 'xAsOne', 'l3'] },
-    { id: 'charm', name: 'THE CHARM-MAKER', trait: 'Plays strange cards with strange rules. Read each one. Likes to bluff.', open: false, fold: 0.2, noise: 0.5, prize: 'xTamer', need: 'scholar', house: 'lucky', hard: 1, mind: { think: 600, slip: 0.01, rash: 0.04, bluff: 0.12 },
+    { id: 'charm', lvl: 4, name: 'THE CHARM-MAKER', trait: 'Plays strange cards with strange rules. Read each one. Likes to bluff.', open: false, fold: 0.2, noise: 0.5, prize: 'xTamer', need: 'scholar', house: 'lucky', hard: 1, mind: { think: 600, slip: 0.01, rash: 0.04, bluff: 0.12 },
       deck: ['xTamer', 'xEel', 'xNobody', 'xTwo', 'xGlutton', 'xSkiff', 'xSleeper', 'xBand', 'xHarbour', 'xHeron', 'xSix', 'xStranger'] },
-    { id: 'judge', name: 'THE MAGISTRATE', trait: 'Plays cards from the big boss fights, and thinks far ahead. The hardest table in town.', open: false, fold: 0.1, noise: 0.7, prize: 'xSun', need: 'charm', house: 'sealed', hard: 2, mind: { think: 900, rash: 0.04 },
+    { id: 'judge', lvl: 4, name: 'THE MAGISTRATE', trait: 'Plays cards from the big boss fights, and thinks far ahead. The hardest table in town.', open: false, fold: 0.1, noise: 0.7, prize: 'xSun', need: 'charm', house: 'sealed', hard: 2, mind: { think: 900, rash: 0.04 },
       deck: ['xSun', 'xMagistrate', 'xStranger', 'xBearer', 'xMason', 'xHands', 'xSix', 'xShroud', 'xHarbour', 'xHunter', 'xHost', 'xHoard'] },
   ];
   // The Dealer's second game (2026-12-22, the user: "then the dealer's second game". Plan 68, 2.3): the last table, and the card game's own secret boss. It opens once you have beaten all
   // seven. He stops going easy: his deck has five of the cards the town lost to you, All In and the six that go best with them (all seven until mana came: two of them held it back), he thinks further ahead than the
   // Magistrate and never plays without thinking, and he picks the rule. It is won for All In and the back of his cards. He is not in FOES: the cup and the long night are about the town's seven.
-  const BOSS = { id: 'boss', name: 'THE DEALER', row: 'THE DEALER, FOR REAL', trait: 'No more going easy. His deck has the best cards you won in town.', house: 'choice', prize: 'xAllIn', fold: 0.1, noise: 0.5, hard: 2, mind: { think: 1400, bluff: 0.03 },
+  const BOSS = { id: 'boss', lvl: 5, name: 'THE DEALER', row: 'THE DEALER, FOR REAL', trait: 'No more going easy. His deck has the best cards you won in town.', house: 'choice', prize: 'xAllIn', fold: 0.1, noise: 0.5, hard: 2, mind: { think: 1400, bluff: 0.03 },
     deck: ['xDealer', 'xRoped', 'xPilgrim', 'xFell', 'xSun', 'xAllIn', 'xTwo', 'xAsOne', 'xSleeper', 'xHoard', 'xNobody', 'xMagistrate'] };
   const foeAt = i => FOES[i] || BOSS, bossOpen = () => FOES.every(f => SAVE.won[f.id]);
+
+  // ---------------------------------------------------------------- no card before its time
+  // (2026-12-24, the user: "as a way to not spoil future cards you haven't gotten, can we have different levels of decks the enemies can use based on the progression of the player".)
+  // The decks above are what everyone plays in the end. A card you should not have seen yet is left out of them, and one of its suit that is about as good is played in its place.
+  //   in the game        you may see a card once you have met whoever is on it, or once it is yours. So their decks fill up as you get further along the road
+  //   on its own page    there is no road, so it goes by who you have beaten (lvl beside each name): the first table plays cards of the first area, the later ones cards of the later areas
+  // The same goes for the prizes, the Long Night's offers and the tricks. A prize you may not see yet lies face down until it is won.
+  const AREA = {}; [
+    'xDealer xAllIn xRival xMason xBearer xHunter xStranger xInk xSable xOx xSawyers xSack xLamp xKeg xNetter xRoof',
+    'xGrinder xSun xSix xShroud xCollector xSaint xNobody xAsOne xAshMother xPainter xDancer xEel xHoard xLancer xPilgrim xDrake xTamer xKnight xReaper xDrummer xOutrider xRod xStilt',
+    'xHands xDiver xGlutton xFell xRoped xSkiff xSleeper xSurveyor xSweeper xTwo xMagistrate xPlanter xRing xAnchor xQuiet',
+    'xClimber xJuggler xFigure xCaptain xHeron xClerk xBath xBand xSignal xSteve xSwim xPilot xHost xHarbour xTailor xBarber xCook xBell',
+    'xOcto xRocket xEight xChief xWright xKite xPost xShadow xGlass xWhaler xAdmirals xKeeper xWeather xModel xLodger',
+  ].forEach((s, i) => s.split(' ').forEach(id => { AREA[id] = i + 1; }));
+  const stage = () => (HOST ? 5 : bossOpen() ? 5 : Math.max(1, ...FOES.filter(f => SAVE.won[f.id]).map(f => f.lvl))), lvlOf = F => Math.max(F.lvl || 5, stage());
+  const known = (id, lvl = stage()) => { const D = DEFS[id]; return !D.sig || SAVE.coll.includes(id) || id === 'xDealer' || id === 'xAllIn' || (HOST ? (D.shop && !D.foe) || HOST.met.includes(id) : (AREA[id] || 1) <= lvl); };
+  // the deck they sit down with today. away: in the cup or the long night, where you meet people from further on
+  function foeDeck(F, away) {
+    const lvl = away ? stage() : lvlOf(F), out = F.deck.map(id => (known(id, lvl) ? id : null)), free = Object.keys(DEFS).filter(id => !DEFS[id].from && !DEFS[id].only && known(id, lvl) && !out.includes(id));
+    F.deck.forEach((id, i) => { if (out[i]) return; const like = free.filter(q => suitsOf(q).some(s => is(id, s))), off = q => Math.abs(worthOf(q) - worthOf(id)), q = (like.length ? like : free).reduce((a, b) => (off(b) < off(a) ? b : a)); free.splice(free.indexOf(q), 1); out[i] = q; }); return out;
+  }
+  // may you see what they play for? And a picture for their row in the list: their prize, or the first of their cards of that suit. (Somebody you can't sit down with yet shows neither, unless you know the card)
+  const shut = F => !!(F.need && !SAVE.won[F.need]), stakeSeen = F => known(F.prize, shut(F) ? stage() : lvlOf(F)), faceOf = F => (stakeSeen(F) ? F.prize : shut(F) ? null : foeDeck(F).find(id => suitsOf(F.prize).some(s => is(id, s))) || F.deck[0]);
+  const tricksNow = () => TRICKS.filter(z => z.hand.concat(...z.pots.map(q => q.you.concat(q.them))).every(s => known(s.split(':')[0])));
   // ---------------------------------------------------------------- table talk
   // (2026-12-22, the user, on Gwent's banter and Hearthstone's emotes: "yeah write the table talk for the town players".) Each town
   // player says a line as you sit down, at most two in the game, and one at the end. A line in the game always answers what has
@@ -339,6 +369,23 @@ const TP = (() => {
     xHost: { k: 'bill', text: "When played: give all other cards here +1. At the end: cut your opponent's by 3." },          // (it was never free)
     xHarbour: { k: 'moor', text: "Your opponent can't fold this pot." },          // (nobody leaves without her say)
     xTailor: { k: 'sew', text: "When played: give what this cuts to your lowest other card here." },
+    // area 5's bosses, and its three secret ones
+    xWhaler: { k: 'hook', text: "Cut by 1 instead. Each time you play or move another card: cut the same card by 1 again." },          // (the harpoon is on a rope, and he has nowhere to be)
+    xAdmirals: { k: 'agree', text: "When played: your lowest other card on the table gets the same number as this." },          // (two sisters, one rank)
+    xKeeper: { k: 'beam', text: "Each time you play or move another card: add 1 chip to the left pot, then the middle, then the right." },          // (the light goes round)
+    xWeather: { k: 'weather', text: "Each time you play or move another card: -4. The next time: +4." },          // (rain, then sun)
+    xModel: { k: 'bottle', text: "When played: all cards here now can't be cut, moved or raised again." },          // (it's in the bottle)
+    xLodger: { k: 'pawn', text: "Can move 2 times. The second time: +7." },          // (a pawn that gets to the other side)
+    // area 5's elites
+    xOcto: { k: 'arms', text: "When played: +1 for each other card you have on the table." },
+    xRocket: { k: 'fuse', text: "No cut when played. After you play or move 2 more cards: cut all your opponent's cards here by 3." },
+    xEight: { k: 'crew', text: "The first time you have 3 cards here: give all 3 cards here +2." },
+    xChief: { k: 'douse', text: "When played: undo every + on your opponent's cards here." },          // (he puts it out)
+    xWright: { k: 'season', text: "Each time you play or move a card with this in your hand: +1, up to +4." },          // (good oak wants time)
+    xKite: { k: 'string', text: "Can move up to 5 times. Each time: -1." },
+    xPost: { k: 'post', text: "When played: send your opponent's lowest card here to the pot with the fewest chips." },          // (it wasn't for you)
+    xShadow: { k: 'shade', text: "When played: get the same number as the last card your opponent played." },
+    xGlass: { k: 'shard', text: "If this is cut: it goes to 0 and cuts all your opponent's cards here by 2." },          // (it's only glass)
     // elites
     xFigure: { k: 'ram', text: "When this moves: send your opponent's lowest card there to the old pot." },          // (she can't stop, and they are in front of her)
     xCaptain: { k: 'broad', text: "The first time you have 3 cards here: cut all your opponent's cards here by 1." },          // (the brass spoke is at the top)
@@ -653,7 +700,7 @@ const TP = (() => {
   }
   function sim(n = 200, foe = 'dealer', deck = START_DECK) {
     const F = FOES.concat(BOSS).find(f => f.id === foe), r = { win: 0, lose: 0, draw: 0, folds: [0, 0], turns: 0, chips: [0, 0] };
-    for (let k = 0; k < n; k++) { const S = newGame(deck, F.deck, k % 2); let guard = 0;
+    const theirs = foeDeck(F); for (let k = 0; k < n; k++) { const S = newGame(deck, theirs, k % 2); let guard = 0;
       while (!S.over && guard++ < 200) { const pl = S.turn, a = choose(S, pl, pl ? F : ME_AI); if (a.t === 'fold') r.folds[pl]++; apply(S, pl, a); advance(S); r.turns++; }
       if (!S.over) throw new Error('a game did not end');
       r[S.won[0] > S.won[1] ? 'win' : S.won[0] < S.won[1] ? 'lose' : 'draw']++; r.chips[0] += S.won[0]; r.chips[1] += S.won[1]; }
@@ -704,10 +751,10 @@ const TP = (() => {
   // from the weakest third of the cards, the middle and the best. (Only cards you have not picked: a deck holds one of each)
   const NIGHT_MIX = [0.3, 0.45, 0.25];
   function nightOffer(picks = []) {
-    const free = Object.keys(DEFS).filter(id => !DEFS[id].from && !((DEFS[id].only || (HOST && DEFS[id].shop)) && !SAVE.coll.includes(id)) && !picks.includes(id)).sort((a, b) => worthOf(a) - worthOf(b)), n = free.length;
+    const free = Object.keys(DEFS).filter(id => !DEFS[id].from && !((DEFS[id].only || (HOST && DEFS[id].shop)) && !SAVE.coll.includes(id)) && known(id) && !picks.includes(id)).sort((a, b) => worthOf(a) - worthOf(b)), n = free.length;
     let r = Math.random(), k = 0; while (k < 2 && (r -= NIGHT_MIX[k]) >= 0) k++;
     // (fourteen neighbours in the order of how good they are, and three of those: at three prices, if there are that many)
-    const at = Math.min(n - 14, Math.max(0, Math.floor((k + Math.random()) / 3 * n) - 7)), L = shuffle(free.slice(at, at + 14)), O = []; for (const id of L) if (O.length < 3 && !O.some(o => priceOf(o) === priceOf(id))) O.push(id); for (const id of L) if (O.length < 3 && !O.includes(id)) O.push(id); return O;
+    const at = Math.max(0, Math.min(n - 14, Math.floor((k + Math.random()) / 3 * n) - 7)), L = shuffle(free.slice(at, at + 14)), O = []; for (const id of L) if (O.length < 3 && !O.some(o => priceOf(o) === priceOf(id))) O.push(id); for (const id of L) if (O.length < 3 && !O.includes(id)) O.push(id); return O;
   }
   // a move, said plainly (for the hint)
   function sayMove(S, a) {
@@ -721,12 +768,12 @@ const TP = (() => {
   const duel = (A, B) => { const S = newGame(A.deck, B.deck, Math.random() < 0.5 ? 0 : 1); let n = 0; while (!S.over && n++ < 300) { const pl = S.turn; apply(S, pl, choose(S, pl, pl ? B : A)); advance(S); } return S.won[0] === S.won[1] ? (Math.random() < 0.5 ? 0 : 1) : S.won[0] > S.won[1] ? 0 : 1; };
   // which of them you win: a rare one is likelier than a legendary one, and a card of two suits is the rarest
   const prizeFrom = L => { const w = L.map(id => ({ rare: 3, legend: 2, two: 1 })[DEFS[id].tier] || 3); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) if ((r -= w[i]) < 0) return L[i]; return L[L.length - 1]; };
-  const unowned = () => Object.keys(DEFS).filter(id => DEFS[id].sig && !DEFS[id].only && !(HOST && DEFS[id].shop) && !SAVE.coll.includes(id) && (!HOST || HOST.met.includes(id)));          // (in the game a card is won from its own foe first, so a cup only pays those you have met)
+  const unowned = () => Object.keys(DEFS).filter(id => DEFS[id].sig && !DEFS[id].only && !(HOST && DEFS[id].shop) && !SAVE.coll.includes(id) && (HOST ? HOST.met.includes(id) : known(id)));          // (in the game a card is won from its own foe first, so a cup only pays those you have met)
   // (2026-12-22: the screens moved to tools/threepots-ui.js when they were made again. This file is the rules, the cards, who you play and how they think.)
   const reset = () => { for (const k in SAVE) delete SAVE[k]; Object.assign(SAVE, fresh()); keep(); };
   // how loud, and how fast they play (the options, threepots-menus.js). sound, music: 0 to 10, 8 is how loud it was made. speed: 0 slow, 1 as it was, 2 fast
   const opt = () => SAVE.opt || (SAVE.opt = { sound: 8, music: 8, on: true, speed: 1 }), loud = n => (HOST ? n / 10 : Math.pow(n / 8, 1.6)), flipMusic = () => { const O = opt(); O.on = !O.on; if (O.on && !O.music) O.music = 8; keep(); };
   if (HOST) Object.assign(opt(), HOST.opt);          // (as loud as the game is set. Changed here, it changes there)
   return { host: HOST, sim, RULES, KNACK, FX, TRICKS, FOES, BOSS, DEFS, save: SAVE, reset, opt, loud, flipMusic, get music() { return opt().on && opt().music > 0; }, song: 'cards', HOUSE, core: { manaOn, newGame, trickGame, potsFor, apply, advance, inst, instIn, total, leader, cuttable, movesLeft, legal, canRaise, brim, settle, clone },
-    parts: { capOf, hushed, home: S => { S.hold = false; const r = goHome(S); juggle(S); return r; }, moored, roomFor, SUIT, NICK, START, START_DECK, DECK_N, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, foeAt, bossOpen, houseIs, slotsOf, houseGame, houseName, houseText, nightOffer, sayMove, HELD, choose, is, suitsOf, prizeFrom, blocked, gleans, textOf, knackOf, worthOf, MANA, manaAt, priceOf, baseOf, duels, hush: v => { hush = !!v; }, judge, shuffle, keep, deckOk, duel, unowned, seated } };
+    parts: { capOf, hushed, home: S => { S.hold = false; const r = goHome(S); juggle(S); return r; }, moored, roomFor, SUIT, NICK, START, START_DECK, DECK_N, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, foeAt, bossOpen, AREA, stage, known, foeDeck, stakeSeen, faceOf, tricksNow, houseIs, slotsOf, houseGame, houseName, houseText, nightOffer, sayMove, HELD, choose, is, suitsOf, prizeFrom, blocked, gleans, textOf, knackOf, worthOf, MANA, manaAt, priceOf, baseOf, duels, hush: v => { hush = !!v; }, judge, shuffle, keep, deckOk, duel, unowned, seated } };
 })();

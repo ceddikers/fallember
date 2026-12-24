@@ -81,7 +81,7 @@ function itemArt(id, tile, n = 1) {
   } else {
     const O = IT_OWN[id] || []; art = O[0] || (MAT_SHAPE.find(q => q[0].test(I.name)) || [0, 'stone'])[1]; P = O[1] ? O.slice(1) : IT_FROM[I.from] || ['#6a5a50', '#b8a08a', '#46382f'];
   }
-  const C = { w: '#ffffff', l: '#d4dcea', s: '#8e9ab4', d: '#4e5870', y: '#ffe08c', o: '#d89a30', b: '#9a6238', B: '#5a3420', u: '#7cc0ee', U: '#2f78b0', C: P[0], c: P[1], D: P[2] };
+  const C = { w: '#ffffff', l: '#d4dcea', s: '#8e9ab4', d: '#4e5870', y: '#ffe08c', o: '#d89a30', b: '#9a6238', B: '#5a3420', u: '#7cc0ee', U: '#2f78b0', r: '#e8584c', g: '#7af0a0', C: P[0], c: P[1], D: P[2] };
   const R = IT_ART[art].split('/'), h = R.length, w = Math.max(...R.map(r => r.length)), S = 15, [c, g] = mk(S * n, S * n), px = (x, y, k) => { g.fillStyle = k; g.fillRect(x * n, y * n, n, n); };
   if (tile) {
     const bg = print ? '#1c3c78' : relic ? '#6a4c14' : who ? IT_WHO[who][3] : '#2a2430', rim = print ? '#8ab8ff' : RARITY[rar].col;

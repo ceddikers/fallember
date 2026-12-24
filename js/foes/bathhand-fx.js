@@ -270,3 +270,17 @@ Object.assign(SOUNDS, {
   bthSqueak(S, t, o = {}) { const k = o.k || 1; for (let i = 0; i < 3; i++) S.swish(t + i * 0.08, { dur: 0.075, f0: 1500 * k, fp: (2300 + 200 * i) * k, f1: 1700 * k, q: 14, gain: 0.22, peak: 0.6 }); },
   bthIce(S, t) { for (let i = 0; i < 9; i++) S.ring(t + i * 0.022, { f: 2400 + 520 * ((i * 4) % 7), dur: 0.5, gain: 0.035, parts: [1, 2.3] }); S.burst(t, { dur: 0.03, f: 4200, q: 1, gain: 0.2 }); },
 });
+
+// (2026-12-24) THE BIG BATH gathers: steam up out of the gratings, one more of them for every stamp, and all of them higher every time
+const BTH_VENT = [[348, 246, 1], [122, 264, 1.1], [560, 302, 1.2], [272, 340, 0.34], [30, 318, 1.1], [612, 258, 1.2]];
+// a jet of it, h high: it comes out narrow and bright and fast, and leans, and rolls over at the top
+function bthJet(q, x, y, h, w, t, seed, o) {
+  if (h < 6 || o <= 0) return; const n = Math.max(6, Math.min(20, Math.round(h / 5))), a0 = q.globalAlpha; for (let i = 0; i < n; i++) { const z0 = t * (1.5 + 0.3 * hash2(i, 1, seed)) + i / n, z = z0 % 1, c = Math.floor(z0), H = j => hash2(i * 13 + c, j, seed), e = Math.pow(z, 0.8), X = x + (H(2) - 0.5) * w * 1.5 * z + 5 * Math.sin(t * 2.3 + z * 4 + seed) * z, Y = y - h * e; bthPuff(q, X, Y, w * (0.4 + 0.75 * z) * (0.8 + 0.5 * H(3)), z * z * 0.9, z < 0.4 ? BTH_ST : BTH_SW, i + c, o * Math.min(1, (1 - z) * 4) * 0.8); }
+  q.globalAlpha = a0; for (let i = 0; i < 7; i++) { const z0 = t * 2.7 + i / 7, z = z0 % 1, H = j => hash2(i * 5 + Math.floor(z0), j, seed + 4), L = 5 + 9 * (1 - z), X = Math.round(x + (H(1) - 0.5) * w * (0.4 + 0.7 * z)); q.fillStyle = z < 0.4 ? '#ffffff' : BTH_ST[0]; q.globalAlpha = a0 * o * (1 - z) * 0.9; q.fillRect(X, Math.round(y - h * 0.8 * z - L), z < 0.5 ? 2 : 1, Math.round(L)); } q.globalAlpha = a0;
+}
+GATHER_FX.bthBig = (X, V, a) => {
+  const { av, u, T0, play, shake, light, at } = X, F = V.F, R = BTH_STAMP, off = T0 + 0.86, kick = s => R.reduce((m, r) => Math.max(m, s > r ? Math.exp(-(s - r) * 6) : 0), 0);
+  R.forEach((s, i) => at('st' + i, T0 + s, T => { play('nckFlat', T, { k: 1.25 - 0.07 * i }); play('bthClog', T, { k: 0.8 }); play('bthGroan', T + 0.06, { k: 1.5 - 0.12 * i }); play('bthHiss', T + 0.05, { g: 0.7 + 0.12 * i, k: 1.1 - 0.05 * i }); shake(T, 2.4 + 0.9 * i, 0.22); const fx = av.x + (i % 2 ? 20 : -20); for (const d of [-1, 1]) Fx.dust({ x: fx, y: u.y + 1, dir: d, n: 5 + i, t0: T });
+    const [vx, vy, big] = BTH_VENT[i]; light(vx, vy - 30, 70 + 8 * i, T + 0.05, 0.34, 0.3, [230, 226, 255]); bthDrops(vx, vy, T + 0.05, 14, BTH_CW, { sp: 130, up: 90, uh: 150, fy: vy + 4, life: 0.9, seed: i + 3 });
+    V.props.push({ F, t0: T + 0.05, t1: off + 0.5, y: () => vy, draw(q, t) { const e = t - T0, up = easeOut(clamp((t - T - 0.05) / 0.16, 0, 1)), n = R.filter(r => e > r).length, h = up * (22 + 13 * n) * big * (1 + 0.45 * kick(e)) * (1 + 0.5 * smooth(clamp(e / 0.7, 0, 1))), o = 1 - clamp((t - off) / 0.45, 0, 1); bthJet(q, vx, vy, h, 9 + 1.6 * n, t, i * 7 + 3, o); } }); }));
+};

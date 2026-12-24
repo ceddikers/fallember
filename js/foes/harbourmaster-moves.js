@@ -118,7 +118,7 @@ function hbmAi(F, u) {
   if (m.hbmW == null) m.hbmW = 0; if (m.hbmW <= 0) { m.hbmW = HBM_ROUND; const L = ['hbmWHand', 'hbmWLift', 'hbmWHaul'].filter(k => k !== m.hbmO); return (m.hbmO = m.hbmO ? L[Math.floor(F.rng() * L.length)] : 'hbmWHand'); } m.hbmW--;
   const row = F.living('hero').length > 1; return twnPick(F, u, [['hbmCatch', row ? 1.1 : 0.7], ['hbmLoad', row ? 1.1 : 0.6], ['hbmChart', row ? 1.1 : 0.5], ['hbmLate', 1], ['hbmRope', row ? 0.8 : 0.3], ['hbmMine', 1.1]].concat(typeof hbm2List === 'function' ? hbm2List(F, u) : []));
 }
-KITS.harbourmaster = { name: 'The Harbour Master', art: 'harbourmaster', boss: true, hp: 36000, stats: { str: 102, mag: 66, def: 30, res: 28, spd: 38 }, stagger: 92, weak: ['thunder'], resist: ['water'], immune: ['sleep', 'frozen', 'confused', 'doom'], hvAfter: hbmAfter,
+KITS.harbourmaster = { name: 'The Harbour Master', art: 'harbourmaster', boss: true, hp: 36000, stats: { str: 102, mag: 66, def: 30, res: 28, spd: 38 }, stagger: 92, weak: ['storm'], resist: ['water'], immune: ['sleep', 'frozen', 'confused', 'doom'], hvAfter: hbmAfter,
   moves: ['hbmWHaul', 'hbmWLift', 'hbmWHand', 'hbmLift', 'hbmHand', 'hbmCatch', 'hbmLoad', 'hbmChart', 'hbmLate', 'hbmRope', 'hbmMine'], ai: hbmAi };
 // (to try her: tools/film.html?fight=hbmAct. hbmHalf, hbmFace, hbmLow: her second half)
 {

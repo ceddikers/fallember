@@ -185,7 +185,7 @@ function mjBookAt(c, bo, pg, R) {
 }
 
 ART.magistrate = {
-  rest: 'idle', mirror: true, wonPose: 'won', poses: MJ_POSES,
+  rest: 'idle', hz: 60, mirror: true, wonPose: 'won', poses: MJ_POSES,
   face: { x: 2, y: -46 }, hitY: 32, hitX: 7, tall: 62, mass: 1.6, stepSfx: 'mjStep',
   shoulder: p => mjRig(p).sR,
   draw(p, st, o = {}) {

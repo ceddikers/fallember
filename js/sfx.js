@@ -24,6 +24,7 @@ const Sfx = {
     const comp = ac.createDynamicsCompressor();
     this.out = ac.createGain(); this.out.gain.value = 0.55;
     this.out.connect(comp); comp.connect(dest || ac.destination);
+    if (typeof AbilityAudio !== 'undefined') AbilityAudio.prepare(ac);
     // two seconds of noise from a fixed sequence, shared by every noisy sound (each play starts it somewhere new)
     this.buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = this.buf.getChannelData(0), r = makeRng(1234);

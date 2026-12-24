@@ -11,6 +11,7 @@ and has ffmpeg join them: OUT.mp4 at full size, OUT.gif at 480 wide and 12 frame
 the PATH. Run one at a time.
 """
 import base64, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+import tidy          # (a temp folder of its own, gone when it ends)
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 PIECE = 4.0
@@ -22,7 +23,7 @@ def frames_of(page, a, b, fps, tries=4):
     url = f"{root}/tools/{page}.html?dump=1&jpg=1&{extra + '&' if extra else ''}from={a:.4f}&to={b - 0.5 / fps:.4f}&every={1 / fps:.6f}&v={int(time.time())}"
     for n in range(tries):
         prof = tempfile.mkdtemp(prefix="mkscene-")
-        dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--virtual-time-budget=90000", "--dump-dom", url],
+        dom = subprocess.run([CHROME, "--headless=new", *tidy.FLAGS, "--disk-cache-size=1", f"--user-data-dir={prof}", "--virtual-time-budget=90000", "--dump-dom", url],
                              capture_output=True, text=True, timeout=600).stdout
         shutil.rmtree(prof, ignore_errors=True)
         m = re.search(r'<pre id="frames">(.*?)</pre>', dom or "", re.S)

@@ -13,6 +13,7 @@
 // --shots=id.0,id.3: a strip of pictures of each of those blows (frames -6 -3 -1 0 1 3 7 from the landing), in OUT_shots/ (--wide: more of the stage).
 // Per blow: s[] the gap to the attacker's body and weapon, f[] to its effects, os[] of[] how many pixels overlap, frame -18..+8
 // about the landing; dmg, seconds from the landing to the damage. Read it with tools/hitsync-report.js.
+const tidy = require('./tidy');          // (a temp folder of its own, gone when it ends)
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os'), url = require('url');
 const { auditContacts } = require('./contactfilm.js');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ROOT = path.resolve(__dirname, '..');
@@ -121,7 +122,7 @@ function run(query, group, only, nopress, shots) { return new Promise((ok, no) =
       const out = document.createElement('pre'); out.id = 'hitsync'; out.textContent = JSON.stringify({ skipped: report.skipped, index: report.index, recs: HitSync.recs, strips: Object.entries(HitSync.strips).map(([k, c]) => [k, c.canvas.toDataURL('image/png')]) }); document.body.appendChild(out); return;
       for (const T of times) {`);
   fs.writeFileSync(page, src);
-  let so = ''; const ch = spawn(CHROME, ['--headless=new', '--disable-gpu', '--disable-accelerated-2d-canvas', '--allow-file-access-from-files', '--window-size=1280,807', '--mute-audio', '--user-data-dir=' + path.join(dir, 'p'), '--virtual-time-budget=20000', '--dump-dom', url.pathToFileURL(page).href], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 580000 });
+  let so = ''; const ch = spawn(CHROME, ['--headless=new', ...tidy.flags, '--disable-gpu', '--disable-accelerated-2d-canvas', '--allow-file-access-from-files', '--window-size=1280,807', '--mute-audio', '--user-data-dir=' + path.join(dir, 'p'), '--virtual-time-budget=20000', '--dump-dom', url.pathToFileURL(page).href], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 580000 });
   ch.stdout.setEncoding('utf8'); ch.stdout.on('data', d => so += d); ch.on('close', () => {
   try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) {}
   const m = /<pre id="hitsync">(.*?)<\/pre>/s.exec(so);
@@ -136,7 +137,7 @@ const group = arg.includes('--group'), shots = opt('shots') ? { list: opt('shots
   const work = async () => { while (next < total) {
     const at = next; next += chunk;
     for (let k = 0; ; k++) try { const r = await run('fight=golem&atlas=' + at + '&limit=' + chunk, group, only, arg.includes('--nopress'), shots); total = Math.min(total, r.index); parts[at / chunk] = r; if (shots) { const d = out.replace(/\.json$/, '') + '_shots'; fs.mkdirSync(d, { recursive: true }); for (const [k, u] of r.strips) fs.writeFileSync(path.join(d, k + '.png'), Buffer.from(u.split(',')[1], 'base64')); } console.log(at + chunk + '/' + total, Math.round((Date.now() - t0) / 1000) + ' s'); save(); break; }
-      catch (e) { if (k === 1) { bad++; console.log('chunk', at, String(e)); break; } }
+      catch (e) { if (k === 1) { bad++; console.log('chunk', at, String(e)); if (total === Infinity && bad >= Math.max(jobs, 3)) { total = 0; process.exitCode = 1; console.log('STOPPED: nothing has worked yet'); } break; } }
   } };
   const save = () => fs.writeFileSync(out, JSON.stringify({ recs: parts.flatMap(p => p ? p.recs : []), skipped: parts.flatMap(p => p ? p.skipped : []) }));
   await Promise.all(Array.from({ length: jobs }, work));

@@ -360,6 +360,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     },
     start(s, E, then) { this.stepN = null; if (this.before) this.before(s); Rv2Base.start.call(this, s, E, i => { if (this.after) this.after(s); then(i); }); },
   });
+  A4S.Base = A4Base;          // (area 5's scenes are on the same base: js/area5-story.js)
   const scene = (id, o) => { A4_SCENES[id] = ANIM_SCENES[id] = Object.assign(Object.create(A4Base), { ID: id }, o); if (typeof CUTSCENES !== 'undefined' && !CUTSCENES[id]) CUTSCENES[id] = [{ pic: 'area4', desc: '', lines: a4Lines(id, null).map(L => ({ who: L.who, voice: L.voice, mood: L.mood, text: L.text })) }]; return ANIM_SCENES[id]; };
   // little things drawn by hand
   const px = (q, x, y, w, h, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
@@ -602,6 +603,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     glows() { return []; },
     cuesOf() { const T = this.times2(); return [['up', T.up, 'hbmRumble'], ['up2', T.up + 0.9, 'hvCreak'], ['over', T.over, 'hbmRumble'], ['boom', T.boom, 'edgHeavy'], ['boom2', T.boom + 0.05, 'hbmRumble'], ['on', T.on, 'edgHeavy'], ['on2', T.on + 0.04, 'hvHold'], ['shut', T.shut, 'hvCreak'], ['shut2', T.shut + 0.4, 'hbmRumble'], ['stop', T.stop, 'hvHold'], ['cold', this.sAt('swords', -0.5), 'hvHold'], ['sea', T.sea - 0.6, 'hbmRumble'], ['sea2', T.sea + 0.2, 'pltIn'], ['sea3', T.sea + 1.4, 'pltIn'], ['horn', T.sea + 4.2, 'hbmHorn'], ['bell', T.pull + 1.4, 'pltBell']]; },
   });
+  Object.assign(A4S, { px, hop, lamp, water: a4Water, finger: a4Finger });          // (area 5's scenes draw with these too)
   function lamp2(q, x, y, r, a) { const s0 = q.globalAlpha; for (let i = 3; i > 0; i--) { q.globalAlpha = s0 * a * 0.2 * i; q.fillStyle = '#cfeaff'; q.beginPath(); q.arc(x, y, r * (1.3 - i * 0.28), 0, TAU); q.fill(); } q.globalAlpha = s0; }
 }
 

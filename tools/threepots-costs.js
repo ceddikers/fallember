@@ -5,17 +5,17 @@ const TPCosts = (() => {
   // card=mana,worth: what it costs, and what it is worth by itself at that price, in points (one point is one more on a blank card's number;
   // 0 is a blank that does nothing for you)
   const COST = `
-    b1=1,-0.1 b2=1,1.1 c1=1,0.5 l2=1,2.1 cLamp=1,1.4 sCairn=1,0.6 xPainter=1,0.9 xFigure=1,0.9 xPilot=1,1.1
-    xSawyers=1,0.9 xNetter=1,0.9 xBarber=1,1.3 xBell=1,1.2 c2=2,1.0 l3=2,1.7 s3=2,1.7 bCold=2,1.8
+    b1=1,-0.1 b2=1,1.1 c1=1,0.5 l2=1,2.1 cLamp=1,1.4 sCairn=1,0.6 xPainter=1,0.9 xFigure=1,0.9 xPilot=1,1.1 xRocket=1,1.0
+    xPost=1,1.5 xLodger=1,1.1 xSawyers=1,0.9 xNetter=1,0.9 xBarber=1,1.3 xBell=1,1.2 c2=2,1.0 l3=2,1.7 s3=2,1.7 bCold=2,1.8
     lToad=2,1.5 xDealer=2,2.0 xGrinder=2,2.1 xHunter=2,2.3 xInk=2,2.1 xDancer=2,2.0 xSweeper=2,1.9 xTamer=2,1.7 xDrummer=2,2.2 xOutrider=2,1.6
-    xJuggler=2,1.8 xBath=2,1.7 xSignal=2,1.7 xOx=2,2.3 xKeg=2,1.7 xPlanter=2,1.9 xRing=2,1.7 xQuiet=2,1.6
-    xCook=2,1.9 xAllIn=2,2.0 cFire=3,2.2 xRoped=3,2.1 xClimber=3,2.3 xSack=3,2.2 xPilgrim=3,2.5 xSwim=3,2.5
+    xJuggler=2,1.8 xBath=2,1.7 xSignal=2,1.7 xOcto=2,1.8 xModel=2,1.6 xOx=2,2.3 xKeg=2,1.7 xPlanter=2,1.9 xRing=2,1.7 xQuiet=2,1.6
+    xCook=2,1.9 xAllIn=2,2.0 cFire=3,2.2 xRoped=3,2.1 xClimber=3,2.3 xShadow=3,2.3 xWhaler=3,2.4 xSack=3,2.2 xPilgrim=3,2.5 xSwim=3,2.5
     b3=3,2.9 c3=3,2.5 lRam=3,2.3 l4=3,2.1 bPick=3,2.5 xCollector=3,2.7 xCaptain=3,2.9 xDiver=3,2.8 xShroud=3,2.9 xSteve=3,2.9
-    xStilt=3,2.9 xSun=3,2.9 xHarbour=3,3.0 xRival=4,3.0 sMail=4,2.8 xHeron=4,2.9
+    xKeeper=3,2.9 xStilt=3,2.9 xSun=3,2.9 xHarbour=3,3.0 xWeather=3,3.0 xKite=3,3.1 xChief=4,2.9 xRival=4,3.0 sMail=4,2.8 xHeron=4,2.9
     xLamp=4,3.0 xHands=4,3.1 b4=4,2.9 xMason=4,2.9 xSkiff=4,3.0 s4=4,3.1 xFell=4,3.2 xAshMother=4,3.3 xEel=4,3.1 xSleeper=4,3.3
-    xReaper=4,3.2 xBand=4,3.4 c4=5,2.9 l5=5,2.2 xSurveyor=5,3.0 xMagistrate=5,3.2 xSable=5,3.2 xRoof=5,3.3 xNobody=5,3.5
-    xTailor=5,3.5 xDrake=5,3.6 xSix=6,3.0 xRod=6,3.1 xLancer=6,3.0 s5=6,3.1 xBearer=6,3.3 xSaint=6,2.9 xStranger=6,3.5
-    xKnight=6,3.5 xClerk=6,4.0 s6=7,3.0 xAsOne=7,4.6 xGlutton=7,3.4 xHoard=7,4.5 xTwo=7,3.7 xHost=7,3.8
+    xReaper=4,3.2 xBand=4,3.4 c4=5,2.9 xWright=5,3.0 l5=5,2.2 xSurveyor=5,3.0 xMagistrate=5,3.2 xSable=5,3.2 xRoof=5,3.3 xNobody=5,3.5
+    xTailor=5,3.5 xGlass=5,3.4 xDrake=5,3.6 xSix=6,3.0 xRod=6,3.1 xLancer=6,3.0 s5=6,3.1 xBearer=6,3.3 xSaint=6,2.9 xStranger=6,3.5
+    xKnight=6,3.5 xClerk=6,4.0 s6=7,3.0 xAsOne=7,4.6 xGlutton=7,3.4 xHoard=7,4.5 xTwo=7,3.7 xHost=7,3.8 xEight=7,5.3 xAdmirals=7,5.1
     xAnchor=7,4.7`;
   // card+card=points: what two cards are worth together, beyond what each is worth by itself. Less than nothing: they get in each other's way
   const PAIR = `

@@ -430,11 +430,14 @@ function sprDraw(g, st, x, y, o = {}) {
   const rL = o.flip ? o.rimR : o.rimL, rR = o.flip ? o.rimL : o.rimR;
   g.imageSmoothingEnabled = false;
   g.globalAlpha = a;
-  g.drawImage(st.c, 0, 0, w, h, X, Y, w * kp, h * kp);
-  if (o.shade > 0.01) { g.globalAlpha = a * o.shade; g.drawImage(st.c, w, 0, w, h, X, Y, w * kp, h * kp); }
+  // (plan 79) breath: above the waist (o.cut art pixels over the feet) it sinks this many art pixels, over the rows just below (js/breath.js)
+  const n = o.breath ? Math.max(1, Math.round(o.breath / (st.sc || 1))) : 0, c = n ? Math.round((-st.oy - o.cut) / (st.sc || 1)) : 0, two = n && c > 2 && c + n < h - 2;
+  const put = sx => { if (!two) g.drawImage(st.c, sx, 0, w, h, X, Y, w * kp, h * kp); else { g.drawImage(st.c, sx, c + n, w, h - c - n, X, Y + (c + n) * kp, w * kp, (h - c - n) * kp); g.drawImage(st.c, sx, 0, w, c, X, Y + n * kp, w * kp, c * kp); } };
+  put(0);
+  if (o.shade > 0.01) { g.globalAlpha = a * o.shade; put(w); }
   g.globalCompositeOperation = 'lighter';
-  if (rL > 0.02) { g.globalAlpha = a * rL; g.drawImage(st.c, w * 2, 0, w, h, X, Y, w * kp, h * kp); }
-  if (rR > 0.02) { g.globalAlpha = a * rR; g.drawImage(st.c, w * 3, 0, w, h, X, Y, w * kp, h * kp); }
+  if (rL > 0.02) { g.globalAlpha = a * rL; put(w * 2); }
+  if (rR > 0.02) { g.globalAlpha = a * rR; put(w * 3); }
   g.restore();
 }
 

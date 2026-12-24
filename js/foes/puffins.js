@@ -1,0 +1,74 @@
+'use strict';
+// THE PUFFINS (area 5 act 3, plan 77 number 17), drawn. Their moves: puffins-moves.js. The look is tools/area5looks/commons3.js's.
+// The body is their bank with whoever's at home on it. A bird that's gone off somewhere is drawn on the stage (puffins-fx.js) with the same pictures.
+const PUF = { black: a5R(['#04060e', '#10162a', '#222c48', '#3c4c6c', '#7088a4']), white: a5R(['#6c7c98', '#a8b8c8', '#dce8ec', '#ffffff', '#ffffff']), feet: a5R(['#84240c', '#d0501c', '#ff8834', '#ffbc6c']), beak: a5R(['#8c1c10', '#d83c1c', '#ff7030', '#ffb060']), turf: a5R(['#0c2418', '#1c4824', '#387830', '#6cac40', '#b4dc68']), earth: a5R(['#1c100c', '#3c2418', '#644028', '#90643c', '#c09460']), fish: a5R(['#345070', '#7098b0', '#c0dce0', '#ffffff']), stone: a5R(['#2c3444', '#54606c', '#8c989c', '#c8d0c8']), dark: a5R(['#060408', '#100a0c', '#1c1210']) };
+// o.fish: a beakful, all hanging the way o.fa says (degrees, 90 straight down). o.shut: its eye
+function pufHead(f, o = {}) {
+  const R = PUF, h = (x, y) => f(x, y); a5Mass([['c', h(-0.6, 0), h(0.4, 0.4), 5, 4.8]], R.black, { grain: 0.06, amb: 0.14 }); a5Mass([['c', h(2, 0.6), h(2.2, 1), 3.5, 3.4]], R.white, { grain: 0, amb: 0.3 });
+  if (o.fish) { const D = castAt({ x: 0, y: 0 }, o.fa == null ? 90 : o.fa), n = o.fish === 1 ? 5 : o.fish; for (let i = 0; i < n; i++) { const c = h(5 + i * 1.8, 0.4 + i * 0.4), L = 9 - (i & 1) * 1.4, e = clbOff(c, D(L).x + (i - 2) * 0.6, D(L).y + (i - 2) * 0.3); a5Mass([['c', clbMix(c, e, 0.1), e, 1.3, 0.8]], R.fish, { grain: 0, soft: 0, amb: 0.5 }); a5Mass([['c', e, clbOff(e, D(2).x, D(2).y), 0.5, 1.6]], R.fish, { grain: 0, soft: 0, amb: 0.4 }); } }
+  a5Mass([['p', [h(4.4, -3), h(8.4, -2.6), h(11.4, 1.8), h(8, 3), h(4.6, 3.6)], 1.6, 0.6]], R.beak, { grain: 0, soft: 0, amb: 0.24 }); a5Ln([h(5, -2.6), h(5.4, 0.4), h(5.2, 3)], PK('#2c4878'), false); a5Ln([h(6.4, -2.6), h(6.8, 0.4), h(6.6, 3)], PK('#fff0a8'), false);
+  { const e = h(1.6, -0.6), K = R.black.t[0]; prPart(); prNoRim(); if (o.shut) { prLine(clbOff(e, -1, 0), clbOff(e, 0, 1), K); prLine(clbOff(e, 0, 1), clbOff(e, 2, 0), K); } else { prLine(clbOff(e, -3, 1), clbOff(e, -1, -0.6), PK('#7088a4')); for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1], [0, -1], [1, -1]]) prDot(clbOff(e, x, y), K); prDot(clbOff(e, 1, -1), PK('#ffffff')); prDot(clbOff(e, 0, 2), PK('#e87848')); } }
+}
+// a whole bird: f its feet, o.head [x, y, angle], o.wing [far, near: angles] when they're out
+function pufOne(f, o = {}) {
+  const R = PUF, legs = o.legs || [[-2, -5, -2, 0], [2.4, -5, 2.6, 0]]; for (const [x, y, X, Y] of legs) { a5Mass([['c', f(x, y), f(X, Y - 0.6), 1, 0.9], ['c', f(X, Y - 0.6), f(X + 3.4, Y), 0.9, 1.3]], R.feet, { grain: 0, soft: 0, amb: 0.2 }); }
+  const wing = (a, l, m) => { const u = castAt(f(-2.4, -13), a); a5Mass(a5Lock([u(0), u(l * 0.5, -1.6), u(l, 0.6)], 3, 0.7), R.black, { dir: a * D2R, len: 5, grain: 0.2, amb: m }); }; if (o.wing) wing(o.wing[0], 15, 0.06);
+  a5Mass([...a5Lock([f(-4, -6), f(-9, -4), f(-10.6, -3)], 2, 0.7)], R.black, { grain: 0 }); a5Mass([['c', f(-0.4, -7.6), f(0, -14), 6, 5]], R.black, { dir: 1.4, len: 5, wid: 1.2, grain: 0.16, amb: 0.14 }); a5Mass([['c', f(2.2, -7.4), f(2.6, -13), 4.4, 3.4]], R.white, { dir: 1.4, len: 4, wid: 1, grain: 0.1, amb: 0.24 });
+  const [hx, hy, ha] = o.head || [1.6, -20, 0]; a5Mass([['c', f(0.4, -14), f(hx - 0.6, hy + 2), 4, 3.8]], R.black, { grain: 0, amb: 0.1 }); pufHead(clbFrame(f(hx, hy), ha + (o.ha || 0)), o); wing(o.wing ? o.wing[1] : 106, o.wing ? 16 : 10, 0.16);
+}
+// every picture of a bird there is, about its feet. a: turned (degrees), oy: moved up or down after that
+const PUF_RUN = [[-2, -5, -8, -2.4], [2.4, -5, 8.4, -0.4]], PUF_TUCK = [[-3, -4, -9, 2], [2, -4, -5, 3]], PUF_BIRD = {
+  st: {}, st2: { head: [2.6, -18.6, 16] }, lk: { head: [2, -21, -12] }, bk: { head: [2, -20, -18] }, bow: { a: 6, head: [5, -16, 34] },
+  fs: { head: [1.6, -20, 6], fish: 1 }, fs2: { head: [2, -20.6, -8], fish: 1, fa: 100 },
+  r0: { a: 14, legs: PUF_RUN, wing: [-118, -70], head: [3, -19, -10] }, r1: { a: 14, oy: -2, legs: [[-2, -5, -2, -3], [2.4, -5, 2.6, -1]], wing: [178, -14], head: [3, -19, -10] }, r2: { a: 14, legs: [[-2, -5, 7, -0.4], [2.4, -5, -6, -2.4]], wing: [100, 74], head: [3, -19, -10] }, r3: { a: 14, oy: -2, legs: [[-2, -5, 1, -1], [2.4, -5, 0, -3]], wing: [178, -14], head: [3, -19, -10] },
+  f0: { a: 30, legs: PUF_TUCK, wing: [-122, -58], head: [3, -19, -26] }, f1: { a: 30, oy: -1, legs: PUF_TUCK, wing: [176, 4], head: [3, -19, -26] }, f2: { a: 30, oy: -2, legs: PUF_TUCK, wing: [112, 66], head: [3, -19, -26] },
+  g0: { a: 20, legs: PUF_TUCK, wing: [-122, -58], head: [3, -19, -12], fish: 1, fa: 104 }, g1: { a: 20, oy: -1, legs: PUF_TUCK, wing: [176, 4], head: [3, -19, -8], fish: 1, fa: 98 }, g2: { a: 20, oy: -2, legs: PUF_TUCK, wing: [112, 66], head: [3, -19, -4], fish: 1, fa: 92 },
+  gl: { a: -10, legs: [[-2, -5, 4, -1], [2.4, -5, 8, -2]], wing: [-150, -100], head: [2, -20, 14], fish: 1, fa: 70 }, gb: { a: 4, legs: [[-2, -5, -4, 0], [2.4, -5, 5, 0]], head: [3.4, -17, 26], fish: 1, fa: 92 }, gs: { a: -4, legs: [[-2, -5, -4, 0], [2.4, -5, 5, 0]], head: [0.6, -20.6, -18], fish: 1, fa: 124 },
+  sA: { a: -16, legs: [[-2, -5, -5, 0], [2.4, -5, 7, -3]], wing: [-160, -140], head: [-3, -20, -52], fish: 6, fa: 206 }, sA2: { a: -20, legs: [[-2, -5, -5, 0], [2.4, -5, 8, -4]], wing: [-164, -146], head: [-4, -19.6, -58], fish: 6, fa: 214 }, sB: { a: 30, legs: [[-2, -5, -10, -1], [2.4, -5, 7, 0]], wing: [-140, 170], head: [6, -18, 14], fish: 6, fa: 6 }, sC: { a: 22, legs: [[-2, -5, -8, 0], [2.4, -5, 6, 0]], wing: [160, 140], head: [5, -16, 36], fish: 3, fa: 78 },
+  u0: { a: 6, oy: -2, legs: [[-2, -5, -5, 4], [2, -5, 0, 6]], wing: [112, 88], head: [1.4, -22, -84] }, dv: { a: 118, oy: -12, legs: [[-2, -4, -5, 5], [2, -4, 0, 6]], wing: [-20, -40], head: [1.4, -20, -20] },
+  pA: { a: -10, legs: [[-2, -5, -4, 0], [2.4, -5, 4, 0]], wing: [-150, -130], head: [-1, -21, -24] }, pB: { a: 34, legs: [[-2, -5, -8, 0], [2.4, -5, 5, 0]], wing: [-150, 170], head: [5, -18, 4] },
+  li: { a: -92, oy: -5, legs: [[-1, -5, 7, -2], [2, -8, 9, -9]], wing: [30, 120], head: [0, -20, 4], shut: 1 }, li2: { a: -92, oy: -5, legs: [[-1, -5, 8, -5], [2, -8, 7, -10]], wing: [40, 112], head: [0, -20, -6], shut: 1 }, sl: { a: 84, oy: -5, legs: [[-2, -4, -8, 3], [2, -4, -4, 5]], wing: [-30, 160], head: [1, -20, -84], shut: 1 },
+  t0: { a: 45, oy: -4 }, t1: { a: 90, oy: -8 }, t2: { a: 135, oy: -14 }, t3: { a: 180, oy: -20 }, t4: { a: 225, oy: -14 }, t5: { a: 270, oy: -8 }, t6: { a: 315, oy: -4 },
+};
+for (const n of ['t0', 't1', 't2', 't3', 't4', 't5', 't6']) Object.assign(PUF_BIRD[n], { legs: PUF_TUCK, wing: [-150, 30], shut: 1 });
+const PUF_KEY = Object.keys(PUF_BIRD).concat(['hh', 'hh2', 'd0', 'd1']), PUF_K = {}; PUF_KEY.forEach((k, i) => (PUF_K[k] = i));
+function pufBird(k) {
+  const R = PUF; if (k === 'hh' || k === 'hh2') { a5Mass([['c', [0, 4], [1, -1], 5.6, 4.8]], R.black, { grain: 0.1, amb: 0.14 }); a5Mass([['c', [3, 3], [3.4, 1], 4, 3.2]], R.white, { grain: 0, amb: 0.2 }); pufHead(clbFrame({ x: 2.6, y: -5 }, k === 'hh' ? 6 : -14)); return; }
+  if (k === 'd0' || k === 'd1') { const e = k === 'd1' ? 1 : 0; a5Mass([['c', [0, 4], [0, 0.4], 5.6, 5]], R.white, { grain: 0.1, amb: 0.2 }); a5Mass(a5Lock([[-5, 4], [-10, -1], [-12, -6 + 3 * e]], 2.4, 0.6), R.black, { grain: 0 }); a5Mass(a5Lock([[5, 4], [11, 0], [14, -4 - 3 * e]], 2.4, 0.6), R.black, { grain: 0 }); for (const [x, X, s, y] of [[-3, -6 + 2 * e, -1, -9 + 3 * e], [3, 7 - 3 * e, 1, -9 - 2 * e]]) { a5Mass([['c', [x, -1], [X, y], 1, 0.9]], R.feet, { grain: 0, amb: 0.2 }); for (const d of [-34, 0, 34]) { const u = castAt({ x: X, y }, -90 + d + s * 14); a5Mass([['c', u(0), u(5), 1, 0.7]], R.feet, { grain: 0, soft: 0, amb: 0.3 }); } } return; }
+  const o = PUF_BIRD[k], a = o.a || 0, c = Math.abs(a) > 60 ? 10 : 0; void c; const f = clbFrame({ x: 0, y: o.oy || 0 }, a); pufOne(f, o);
+}
+const PUF_BOX = [-32, -36, 32, 24], pufPic = k => rftPic('puf|' + k, PUF_BOX, () => pufBird(k));
+// one on the stage. D: 1 looking right, -1 looking left (at the party). cut: nothing of it shows below that line (it's coming up out of the ground)
+function pufPut(q, k, x, y, D = -1, cut = null, sc = null) { const st = pufPic(k); q.save(); if (cut != null) { q.beginPath(); q.rect(Math.round(x) - 60, Math.round(cut) - 120, 120, 120); q.clip(); } q.translate(Math.round(x), Math.round(y)); if (D < 0) q.scale(-1, 1); if (sc) q.scale(sc[0], sc[1]); q.drawImage(st.c, 0, 0, st.w, st.h, Math.round(st.ox), Math.round(st.oy), st.w, st.h); q.restore(); }
+
+// ---------------------------------------------------------------- the bank
+const PUF_H = [[-38, -12], [-3, -9], [33, -10]], PUF_AT = [[-48, -17], [-24, -33], [4, -34], [36, -42]], PUF_LIE = [[16, 6], [-24, 7], [48, 5]];
+function pufBank() {
+  const R = PUF; a5Mass([['p', a5Sp([[-60, 2], [-61, -12], [-56, -24], [-42, -32], [-22, -35], [6, -35], [26, -32], [44, -25], [56, -13], [59, 2]], 7), 9, 0.7]], R.earth, { dir: (x, y) => 0.2 + hash2(x >> 4, y >> 3, 2), len: 5, wid: 2, grain: 0.34, amb: 0.08 }); for (const [x, y, r] of [[-44, -4, 4], [-30, -23, 3], [20, -24, 3.4], [44, -8, 4.4], [-2, -26, 2.6], [2, -3, 3]]) a5Mass([['c', [x, y], [x + 3, y], r, r * 0.8]], R.stone, { grain: 0.14, amb: 0.14 });
+  { const T = [], top = a5Sp([[-61, -14], [-55, -25], [-42, -32], [-22, -35.4], [6, -35.4], [26, -32.4], [44, -25.4], [57, -12]], 7, true); for (let i = 0; i < top.length; i++) { const q = top[i], h = hash2(i, 1, 5); T.push(...a5Lock([[q.x - 2, q.y - 1.6], [q.x + (h - 0.5) * 4, q.y + 3], [q.x + (h - 0.5) * 7, q.y + 6 + 5 * h]], 2.8, 0.6)); } a5Mass(T, R.turf, { dir: 1.4, len: 5, wid: 1, grain: 0.36, amb: 0.2 }); for (let i = 0; i < 26; i++) { const q = top[Math.floor(hash2(i, 4, 5) * (top.length - 1))], h = hash2(i, 5, 5); a5cLine([q.x, q.y], [q.x + (h - 0.5) * 5, q.y - 2 - 3 * h], R.turf.t[2 + (i % 3)]); } }
+  for (const [x, y] of PUF_H) a5Mass([['p', a5Sp([[x - 11, y + 6], [x - 10, y - 3], [x, y - 9], [x + 10, y - 3], [x + 11, y + 6]], 6), 2, 0.4]], R.dark, { grain: 0, amb: -0.2 });
+}
+const pufLip = i => { const [x, y] = PUF_H[i]; a5Mass([0, 1, 2, 3, 4, 5, 6].map(j => ['c', [x - 12 + j * 4, y + 5 + (j % 2)], [x - 11 + j * 4, y + 6], 2.6 + hash2(j, x, 2), 3]), PUF.earth, { grain: 0.4, len: 2, amb: 0.2 }); };
+// up: how far out of the ground the bank is (0 to 1), dn: how far down they've ducked, jy: how high they've jumped, wf: flapping, hd: 0 busy, 1 looking at you, 3 seeing stars. k0.. y0..: which picture each place has and how much it's moved (worked out in state)
+const PUF_B = Object.assign({}, EDG_STAND, { up: 1, dn: 0, jy: 0, wf: 0, hd: 0, rx: 0, vr: 0, ko: 0, lean: 0, drop: 0, nt: 1 }), PUF_POSES = {}; for (let i = 0; i < 6; i++) { PUF_B['k' + i] = -1; PUF_B['x' + i] = 0; PUF_B['y' + i] = 0; } PUF_B.sd = 0;
+{ const P = PUF_POSES, W = (n, o) => { P[n] = Object.assign({}, PUF_B, o); }; W('idle', {}); W('at', { hd: 1 }); W('lk', { hd: 1 }); W('guard', { hd: 1, dn: 0.5 }); W('hurt', { hd: 1, jy: 14, wf: 1, rx: -4 }); W('daze', { hd: 3, dn: 0.1 }); W('dnA', { hd: 1, jy: 7 }); W('dn', { hd: 1, dn: 1 }); W('rb', { hd: 1, dn: 1, rx: 1 }); W('hop', { hd: 1, jy: 10, wf: 1 }); W('und', { up: 0, dn: 1 }); }
+function pufDraw(p, st) {
+  if (!p.sd) { p = Object.assign({}, p); pufSeat({ u: {} }, p, 0, []); p.k1 = PUF_K.fs2; p.y1 = 0; }          // (nobody has placed them: their picture in the turn order and in the Archive)
+  prBegin(-76, -84, 76, 16); void st; const Y = Math.round(50 * (1 - clamp(p.up, 0, 1))), X = Math.round(p.rx), bird = (i, x, y) => { const k = PUF_KEY[Math.round(p['k' + i])]; if (k) rfeKeep('pufb|' + k, PUF_BOX, () => pufBird(k), X + x + Math.round(p['x' + i]), Y + y + Math.round(p['y' + i])); }, v = ((Math.round(p.vr) % 3) + 3) % 3;
+  for (let i = 0; i < 4; i++) bird(i, PUF_AT[i][0], PUF_AT[i][1]); rfeKeep('pufbank', [-70, -46, 70, 12], pufBank, X, Y); bird(4, PUF_H[v][0], PUF_H[v][1]); bird(5, PUF_H[(v + 1) % 3][0], PUF_H[(v + 1) % 3][1]); for (let i = 0; i < 3; i++) rfeKeep('puflip' + i, [-60, -30, 60, 12], () => pufLip(i), X, Y);
+  for (let j = 0; j < Math.round(p.ko); j++) { const k = Math.floor(p.kt || 0) + j & 1 ? 'li' : 'li2'; rfeKeep('pufb|' + k, PUF_BOX, () => pufBird(k), PUF_LIE[j][0], PUF_LIE[j][1]); }
+  if (Y) { const SW = PR.SW, r0 = 4 - PR.oy; for (let j = r0; j < PR.h; j++) for (let i = 0; i < PR.w; i++) { PR.col[j * SW + i] = 0; PR.id[j * SW + i] = 0; } }
+}
+a5Art('puffins', PUF_POSES, pufDraw, { rim: '#d8ecff', piv: 26, hitY: 24, stride: 30, smooth: { hold: {} },
+  state(v, p, t, a) { v.shK = 1.1; if (typeof pufBody === 'function') pufBody(v, p, t, a); },
+  art: { tall: 62, wide: 120, front: 58, mass: 1.6, face: { x: -21, y: -47 }, hitX: 0, hurt: (h, p) => ({ jy: p.jy + 12, wf: 1, rx: p.rx - 3, hd: 1 }) } });
+// who's where on the bank just now, and what they're doing (from js/foes/puffins-fx.js's pufBody). hide: places that are empty. d: how long since the last picture
+function pufSeat(v, p, t, hide) {
+  const u = v.u, K = PUF_K, hd = Math.round(p.hd), jump = i => -p.jy * Math.abs(Math.sin(Math.PI * clamp(0.5 + 0.18 * Math.sin(t * 9 + i * 1.7), 0, 1))) * (0.7 + 0.3 * hash2(i, 2, 4)), c = (i, n) => (t + i * 1.37) % n, set = (i, k, x, y) => { p['k' + i] = hide.includes(i) ? -1 : K[k]; p['x' + i] = x || 0; p['y' + i] = y || 0; }, dn = clamp(p.dn, 0, 1), flap = Math.floor(t * 11);
+  const busy = [() => { const z = c(0, 6); return [z > 4.4 ? 'bk' : 'lk', z < 1 ? 14 * Math.sin(Math.PI * z) : 0]; }, () => [c(1, 3.2) > 2.2 ? 'fs2' : 'fs', c(1, 5) < 0.3 ? -3 : 0], () => { const z = c(2, 7.4); return z < 2.4 ? ['bk', 0] : z < 3.4 ? ['bow', 0] : z < 3.8 ? ['bow', 1] : z < 5 ? ['st', 0] : z < 5.3 ? ['lk', -4] : ['lk', 0]; }];
+  for (let i = 0; i < 3; i++) { let [k, y] = busy[i](); if (hd === 1) k = i === 1 ? 'fs2' : 'lk'; if (hd === 1) y = 0; if (hd === 3) { k = i === 1 ? 'fs' : 'bow'; y = 1.4 * Math.sin(t * 5 + i); } if (p.wf > 0.5 && p.jy > 3 && i !== 1) k = ['f0', 'f1', 'f2', 'f1'][(flap + i) & 3]; set(i, k, 0, y + jump(i) * (p.jy > 1) + dn * 30); }
+  // the one that's nearly got the hang of it. Every so often it hasn't
+  { const z = c(3, 6.6), sag = z > 5 ? Math.sin(Math.PI * clamp((z - 5) / 1.2, 0, 1)) : 0; let k = ['f0', 'f1', 'f2', 'f1'][Math.floor(t * (sag > 0.3 ? 19 : 10)) & 3], y = 3 * Math.sin(t * 2.3) + 10 * sag + jump(3); if (hd === 3) { k = 'bow'; y = 14; } set(3, dn > 0.1 ? 'lk' : k, 4 * Math.sin(t * 1.3) * (1 - dn), y + (dn > 0.1 ? 12 : 0) + dn * 24); }
+  { const z = c(4, 4.6); set(4, z > 2.6 ? 'hh2' : 'hh', 0, (hd === 1 ? 0 : z > 3.9 ? 9 * Math.sin(Math.PI * (z - 3.9) / 0.7) : 0) - 0.3 * p.jy + dn * 9); set(5, hd === 1 && !u.broken ? (t * 2 & 1 ? 'hh2' : 'hh') : Math.floor(t * 9) & 1 ? 'd0' : 'd1', 0, -0.3 * p.jy + dn * 9); if (dn > 0.56) p.k4 = p.k5 = -1; if (dn > 0.92) for (let i = 0; i < 6; i++) p['k' + i] = -1; }
+  p.vr = u.pufV || 0; p.kt = Math.floor(t * 2.4); p.sd = 1;
+}

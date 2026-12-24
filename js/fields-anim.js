@@ -86,9 +86,10 @@ function faEmber(q, x, y, vx, vy, heat, a = 1, big = false) {
 function faAsh(q, t, o) {
   const s = o.seed || 1, x0 = o.x0 != null ? o.x0 : -20, W = (o.x1 != null ? o.x1 : AW + 20) - x0, y0 = o.y0 || 0, H = (o.y1 || AH) - y0;
   const wind = o.wind || 0, fall = o.fall || 0, sway = o.sway || 4, pal = FA_ASH[o.pal || 'warm'] || o.pal;
+  const wx = typeof Stir !== 'undefined' ? Stir.wx(t) : 0;          // (plan 79: pushed along by the last blows, js/stir.js)
   for (let i = 0; i < (o.n || 0); i++) {
     const v = 0.6 + 0.8 * hash2(i, 1, s), near = i < (o.big || 0) ? 2 : hash2(i, 2, s) < (o.near != null ? o.near : 0.3);
-    const x = x0 + (((hash2(i, 3, s) * W + t * wind * v + Math.sin(t * 0.9 + i) * sway) % W) + W) % W;
+    const x = x0 + (((hash2(i, 3, s) * W + t * wind * v + wx * v + Math.sin(t * 0.9 + i) * sway) % W) + W) % W;
     const y = y0 + (((hash2(i, 4, s) * H + t * fall * v + Math.sin(t * 1.7 + i * 2) * 1.5) % H) + H) % H;
     faFlake(q, x, y, t, i + s, near, hash2(i, 9, s) < (o.dark || 0) ? FA_ASH.dark : pal);          // (o.dark: the share of charred flakes, which read on a bright ground)
   }
@@ -96,7 +97,7 @@ function faAsh(q, t, o) {
     const P = (o.life || 4) * (0.7 + 0.6 * hash2(i, 5, s)), z = t / P + hash2(i, 6, s), cyc = Math.floor(z), ph = z - cyc;
     const sx = x0 + hash2(i, cyc, s + 1) * W, sy = y0 + hash2(i, cyc, s + 2) * H, wob = Math.sin(t * 2.3 + i * 1.7);
     const vx = wind * 1.3 + wob * 6, vy = (o.rise || 0) + Math.cos(t * 1.9 + i) * 3;
-    const x = sx + wind * 1.3 * ph * P + Math.sin(ph * 5 + i) * 4, y = sy + (o.rise || 0) * ph * P;
+    const x = sx + wx * 0.8 + wind * 1.3 * ph * P + Math.sin(ph * 5 + i) * 4, y = sy + (o.rise || 0) * ph * P;
     const a = ph < 0.08 ? ph / 0.08 : 1;
     if (ph < 0.8) faEmber(q, x, y, vx, vy, 1 - ph * 1.1, a, i < (o.bigE || 0));
     else faFlake(q, x, y, t, i + s + 50, false, pal, (1 - ph) / 0.2);          // cooled to ash

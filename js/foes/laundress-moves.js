@@ -20,7 +20,7 @@ function lndDown(F, why, u) { if (!lndUp(F)) return; F.lnd.up = false; F.lnd.off
 function lndFree(F, h) { if (!h.lndPeg) return; h.lndPeg = 0; fightEmit(F, 'lndUnpeg', { unit: h }); }
 
 function lndHangPlan(F, a) {
-  const u = a.actor, g = twnOnly(a), T = jgBeat(F, a, LND_BT.lndHang), y = twnGy(a, g, 3), X = g.x + 74, K = [[0.12, 'wkSh', 0.12], [0.8, 'wkSh', 0], [1.0, 'shOut', 0.18], [T - 0.13, 'shLow', Math.max(0.12, T - 1.14)], [T, 'shUp', 0.1, 'in'], [T + 0.14, 'shUpF', 0.13, 'out']], pulls = []; for (let i = 0; i < 4; i++) { const t = T + 0.52 + i * 0.27; K.push([t, 'puA', 0.16], [t + 0.11, 'puB', 0.1, 'in']); pulls.push(t + 0.05); }
+  const u = a.actor, g = twnOnly(a), T = jgBeat(F, a, LND_BT.lndHang), y = twnGy(a, g, 3), X = g.x + 74, K = [[0.12, 'wkSh', 0.12], [0.8, 'wkSh', 0], [1.0, 'shOut', 0.18], [T - 0.08, 'shLow', Math.max(0.12, T - 1.09)], [T + 0.05, 'shUp', 0.1, 'in'], [T + 0.19, 'shUpF', 0.13, 'out']], pulls = []; for (let i = 0; i < 4; i++) { const t = T + 0.52 + i * 0.27; K.push([t, 'puA', 0.16], [t + 0.11, 'puB', 0.1, 'in']); pulls.push(t + 0.05); }
   a.ldP = { T, g, pulls }; twnSet(F, a, { P: [[0.12, u.x, 0], [0.8, X + 4, y, 'walk'], [T - 0.13, X + 10, y], [T, X - 6, y, 'in'], [T + 0.4, X, y, 'out']], home: { at: 1.68, dur: 0.72, face: 0 } }, K, [twnB(a, T, g, Object.assign({ ld: 'sheet', far: true }, LND_MD, { str: 0.6 }))]);
 }
 function lndWringPlan(F, a) {

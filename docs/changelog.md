@@ -4,6 +4,66 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="three-pots-both-mana-2026-12-24"></a>
+## Three Pots: both sides' mana, a new bar on the left, and no cards before their time (2026-12-24)
+
+The user: "id prefer if each side had their own mana shown, the left bar could have improved visuals it looks out of place. what about drawing cards?" and "as a way to not spoil future cards you haven't gotten, can we have different levels of decks the enemies can use based on the progression of the player and/or lock future fights based on progression so no big spoilers?"
+
+- **Each side has a mana tray of its own, always there.** Yours is over your hand, your opponent's is at the top beside their name. The side whose turn it is not has dim stones, and they show how much it gets next turn.
+- **The bar on the left is part of the table.** It is made of the same wood, brass corners and cloth, hinged to the table's side. What was played lies on it as small framed cards with the owner's colour along one edge, a stitched line between turns, and a brass arrow when there is more to scroll to.
+- **Nobody plays a card you shouldn't have seen yet.** In the game you see a card once you have met whoever is on it, or once it is yours. On the card game's own page, and on the phone, it goes by who you have beaten: area 1's cards at the first table, later areas' further on. A card held back is replaced by one of its suit that is about as good, so every opponent plays the way they always did, and their deck gets fuller as you go.
+- **A prize you shouldn't have seen yet lies face down** in the list of opponents ("You will see it when you win it."). Winning turns it over. People you can't play yet show no card at all.
+- The same rule holds for the Ember Cup, the Long Night's offers, table tricks (The Great Fights waits until you know its cards) and the cards you can win there.
+- **Drawing cards was tried in 2,816 test games and left out for now**: see docs/plan/80-three-pots-mana.md.
+
+To check: is it clear at a glance whose mana is whose? Does the bar fit the table now? Is a face-down prize a nice thing to play for, or annoying? Do the early opponents still feel like themselves?
+
+Checked: whole games at 1920x937, 390x844, 360x640; the lists, cup, Long Night and tricks; in the real game from town (area 1, three bosses met: no unmet card in any deck) and at a campfire; drag games on a wide screen and a phone; every screen's words for blur.
+
+
+<a id="hits-that-land-2026-12-24"></a>
+## Area 5 corrections: the Keeper's ultimate, the whale, and hits that really land (2026-12-24)
+
+The user: "i dont raelly ge tthe keeper's ult / the whale looks awkward where it is in terms of placement / grand action final hits dont really look like they hit / etc. keep looking at the moves and make sure theyre ok".
+To see it: **tools/area5.html**. Nothing is approved yet.
+
+- **Lighting-Up Time (the Keeper) is one idea now.** He pulls the chain and it goes dark. From outside you see the windows light one by one as he runs up. Each of his six hits fills the big lamp a bit more. Then he turns the crank and the beam comes down on everyone, and he jumps, black against the light, and brings the crank down on the whole row. The trip out through the roof is gone.
+- **The whale stays in the sea.** It comes up on the right, goes past behind the rail with him riding it, and dives on the left. Then its tail comes over the rail and lands flat on everyone (it used to hit one).
+- **The Grand Action (the Two Admirals):** they land either side of the row, facing it, with the sword and the wheel right through the middle, and the two cuts make a cross.
+- **Other last hits that missed:** the Octopus's mast, the Fire Chief's jump, the Shipwright's ship and Fair and Foul's falling rainbow now go through the middle of the row.
+- **Mind the Boom (the Whaler):** the boom was too short to reach whoever stood in front. It's longer and swings lower.
+- **The Model Maker:** Tweezers closed over your head and now closes on you. Waterline was painted above everyone, and now it runs through each fighter in turn, back to front. In his ultimate the first three little ships never showed up (a naming mistake), and now they do.
+- **Fresh Sheets (the Laundress, area 4):** the sheet had already lifted off when it hit. Now it's on you.
+
+To check: is the Keeper's ultimate clear? Does the whale sit right? Does any move still look like it misses?
+
+Checked: the first and last hit of every area 5 attack looked at in pictures, and all 681 hits of area 4 measured, with the ones that stood out looked at too. Every changed enemy's moves run through (113 moves, none broke). Fights at 60% skill, 30 each: the party beat the Whaler 97% of the time, the Admirals 77%, the Keeper 83%. The changed ultimates with less motion turned on.
+
+
+<a id="buildups-2026-12-24"></a>
+## Area 5 corrections: build-ups, the rival, and better looking moves (2026-12-24)
+
+The user: "things feel cool but a lot of the ultimates feel like they're insta hits without any sort of build up? do you know what i mean? and the rival fight feels a little weird skipping around so much". Then: "overall, improve visuals".
+To see it: **tools/area5.html**. Nothing is approved yet.
+
+- **Eighteen ultimates and finishers have a build-up of their own.** Every one in area 5 that began too fast, and five in area 4. The first hit used to come about 2 to 4 seconds in; now it's 4.5 to 6.5. Each opening belongs to that enemy:
+  - Area 5's bosses: the whale comes up under the sea and blows before its tail does; the Two Admirals; the Model Maker; the Lodger.
+  - Area 5's elites: the Octopus, the Rocketeer, the Eight, the Kite Fighter, the Fire Chief, the Shipwright, the Postman (letters pour down the stairs into a heap that becomes the flood), the Shadow Player (a bird and a rabbit run from
+    the wall, and then the wolf's head comes up), the Glassblower (the glass swells breath by breath, fed by the flames in the room).
+  - Area 4: the Night Clerk (every ring of the bell bangs a door up), the Bath Hand, the Band, the Harbour Master (whistles the ships out of the fog), the Pilot (lanterns light all the way to the horizon).
+- **The rival's fourth duel stays on a roof.** The picture moves on only when Ash catches him up, and in "Down the Sail", the one long slide across the town. Washing Day now happens where they stand: he cuts the line and the sheets drop.
+  The camera keeps one distance. In test fights the roof changed 9.7 times a fight before, and 2.3 now. How hard it is came out about the same (40 fights each: 15%, 88% and 100% won at 40, 60 and 80% skill; before, 25, 90 and 100%).
+- **Every enemy's swing trail, in every area,** is a smooth painted curve. It used to be straight pieces with a checkered edge.
+- **Thrown and dashing things leave a painted streak:** coconuts, plates and pots, the cat, the puffins, the tuba's notes, the moths' dives, the swordfish, the goose, the Keeper running along the wall, the little ships, and the rival's dashes.
+- **The trails of the Shipwright, the Fire Chief, the Postman, the Castaway, the Shadow Player and the Horn Blower's horn** (their own kind, `rfeSwung`) are painted in strands now too. The saw's was a flat white triangle.
+- **Better hits for the elites:** the Rocketeer's smoke and flames, the Eight's oar sweeps, torn paper off the kites, the hose's water, wood shavings, the Shipwright's blue measuring line, the dog's jaws and the ink stamp, cracks that run
+  through the floor to each piece of glass. Some of the finishers' effects (the leaks in the hose, the oar strokes) had never shown at all because of a slip; they do now.
+- **Splashes, landings and torn edges redrawn** where area 4 and 5 share them, and new hit marks for the Postman, the Shadow Player and the Glassblower.
+- How it's built: docs/plan/77-build-notes.md, "A build-up before every ultimate and finisher" and "Ribbons and swing trails". `?boost=old` shows the old trails.
+- Checked: every move of the enemies touched played through without an error, all the rules checks, every sound rendered once, and three whole runs by the test player (area 5 twice, area 4 once), all cleared, no errors.
+  The Whaler, the Admirals and the Lodger are as hard as they were. Nobody has listened to the new sounds, and the build-ups haven't been played by hand.
+
+
 <a id="three-pots-sharp-2026-12-24"></a>
 ## Three Pots: sharp words, and one look for the card you point at (2026-12-24)
 
@@ -17,6 +77,65 @@ The user: "why some look like this vs that", "i prefer right one", "a lot seems.
 - How: `bigCard` takes `h`, `CardFace.shorter` takes a strip out of the middle of a frame, and `CardCrest.fits` picks a length that leaves no break in the scales down its sides.
 - Checked: all 111 cards looked at one by one at 1920x937, and measured at seven wide sizes from 844x390 to 2560x1305, every screen's words at those and on a tall phone, and drag games at 1920x937 and 390x844. The rule beside the card at 1920x937 and 1280x720: not there at 0.9 seconds, there at 1.25, gone while a card is dragged. No errors.
 
+
+<a id="area-5-built"></a>
+## Area 5, the crossing, built (2026-12-24)
+
+The user: "Start on area 5 and go through with it all without asking me, i'll make corrections later".
+Every choice in it is Claude's. To see it all: **tools/area5.html** (play an act, any one fight or a secret boss's meeting; watch the ultimates, the finishers and the scenes).
+The plans are docs/plan/76-area-5.md and 77-area-5-enemies.md, and how the enemies are built is 77-build-notes.md.
+
+- **Three acts after area 4:** the open sea on your own boat, the Raft (a town of boats tied together), and the lighthouse. The map is a sea chart that gets drawn as you go.
+- **Your boat.** You name it, the name is on its stern in every fight and scene, and three times you pick one of two parts for it (nine parts). It sinks at the start of act 3 and you keep one part.
+- **A rule for each act:** the deck leans (hitting downhill hurts more), Trade (two fighters swap one thing, once a round), and the great light going round.
+- **Both of Us:** Ash and his sister's ultimate. They learn it dancing on the Raft. The rival is with you the whole way, and once a run he takes a hit that would have knocked Ash out.
+- **Enemies:** fifteen common ones, nine elites with a finisher each, and three bosses with an ultimate each (the Whaler, the Two Admirals, the Keeper).
+- **Three secret bosses** (Fair and Foul, the Model Maker, the Lodger) and the rival's fourth duel, over the rooftops.
+- **Story:** 18 scenes, 21 events on the road, talks at the fires in each of the three places.
+- **Things to get:** 12 materials; 5 weapons, 3 armors and 3 charms to make; 5 gifts from the bosses, 2 Mythics, 5 things from the secret bosses and the rival; 20 boons; 15 Three Pots cards.
+- **29 songs** (js/songs/area5.js).
+
+How hard it is, from whole runs by the test player: at 80% skill it cleared the area on the first try, at 70% on the first, at 60% on the first and on the third (two runs), at 40% on the second and
+after seven losses (two runs). No errors in any of them. The secret bosses are won between 1 time in 7 (the Lodger) and 1 in 3 (Fair and Foul) at 40% skill, and about 9 in 10 at 60%.
+
+Fixed on the way, and felt outside area 5:
+- **What a boss says stays on the screen**, and no longer runs across the card that tells you their move.
+- **The hint at the bottom of the screen** no longer promises a counter on moves that can't be countered (it did when Ash was alone).
+- **An enemy move with no hits in it ends when its movement does.** The Magistrate's new law was cut off (1.75 s, now 3.05 s).
+- **Two weaknesses never worked:** the Harbour Master's to lightning and the Host's to ice were spelled with names the game doesn't use. Both are a little easier now.
+- **Less black before a fight.** The sister's sunrise and Fair and Foul's daylight were painted all at once as the fight opened. The black before Fair and Foul went from about 3.5 s to 1.5 s.
+- **For testing:** tools/seabal.js measures a fight with the gear a player really has by then. tools/undefined-names.js finds names used in the code that nothing defines (it found a crash in the
+  Glassblower's fight that the film page hid). The checks for broken text and undrawn enemies skipped areas 4 and 5 and don't now. tools/check.js no longer reports lines as missing that are there.
+
+Not checked: nobody has listened to the songs or the new sounds. Weak spots known: docs/open-verdicts.md.
+
+<a id="visual-pass"></a>
+## The visual pass, before area 5 (2026-12-24)
+
+The user: "can we make it and the others more dramatic and just even more interesting and fun?", "like they arent smoothly moving back to the stage and are instead
+like teleporting and getting hit", and "before we build area 5 i want a full visual improvement for all the moves even something slight that'd give it more life".
+The plan, the rules and what was measured: docs/plan/79-visual-pass.md.
+
+- **Everything at Once** (the Juggler): she catches each of you out of the ring by the wrist, swings you round and lets go, and you fly home and land, in one unbroken
+  motion. The tent's lamps swing with it and the camera follows.
+- **The Short Way Up** (the Climber): a new ending. Every place they ran through slides in behind them, one after another, with them still running in it; they
+  close in and all land one cut. The camera runs along, things pass close to you in each place, and being thrown from place to place is smoother.
+- **I'll Walk You In** (the Pilot): lanterns are lit in rows all the way to the horizon, and at the end they join up into a ship made of light, sailing in with her at the front.
+- **Dinner Is Served** (the Host): the empty chairs fill with guests made of candlelight, his gong sends a wave through the whole room, and it ends quietly, with him folding his napkin.
+- **Bring Them In** (the Harbour Master): each haul on the ropes tips the pier further, the boats come from every side, and then the giant stands up with the harbour in its hand.
+  The hand is the armored one from area 3 (Tess gives it its finger back afterwards). When it's over, it sets one little boat upright with a fingertip.
+- **The Sky, Again** (the Tailor): every cut splits the world, the pieces drift apart with somebody on each, and every stitch pulls one shut. Block the last cut cleanly and her
+  shears jam on Ash's sword and shatter. Then the sky comes down and is her skirt again.
+- **For every move in the game**: nobody in the party snaps to a new place (229 enemy moves did that), and the ground, the grass and the air answer every blow, dash and landing.
+- **The others feel it too**: when a blow lands near somebody, its wind blows back their hair and cape and they duck behind it.
+- **Enemies holding a pose breathe.** In 171 moves they stood like a cut-out while everything round them moved.
+- **Moves that landed with nothing to see have something now**: in the Stranger's second fight a doorway of light (In, and Out), the notes of a wrong song going through you
+  (Her Song, Wrong, both times) and your fire cupped and put out (Sleep). So do about a dozen moves of the
+  Tusker, the Duskwing, the Black Sun, the Shell Beast and the Cantor. Every enemy move was looked at as it lands: the rest already had something of their own.
+- **Twelve enemies** that were drawn 30 times a second are drawn 60.
+- **Less stopping and starting**: The Short Way Up gets its places ready while you pick a move, so the run no longer starts with a hitch.
+- **tools/bestmoves.html** has all six, ten older moves that changed, and a box to see the older moves without what was added today.
+- **A bug made and fixed the same day**, never pushed: the new hop broke about 58 enemy moves (it used a name those moves already used for something else).
 
 <a id="three-pots-mana-2026-12-24"></a>
 ## Three Pots: mana (2026-12-24)
@@ -46,7 +165,6 @@ The user: "build the mana system add it stylishly to the ui too, and try differe
 - Area 5's 15 cards are counted in the numbers here, but they aren't in the published game yet.
 - What to look at: docs/open-verdicts.md.
 
-
 <a id="three-pots-no-costs-2026-12-24"></a>
 ## Three Pots: no more deck costs, and harder opponents (2026-12-24)
 
@@ -61,7 +179,6 @@ The user: "slowly replacing your cards with better ones you get is nice too, no?
 - Checked: about 11,000 new test games for the numbers, about 270 games a round against the opponents in three rounds, every changed screen on a computer and a phone, the game playing itself
   by dragging at both sizes. Not checked: a real phone or a real controller.
 - What to look at: docs/open-verdicts.md. The numbers and why: docs/plan/68-three-pots.md, last section.
-
 
 <a id="three-pots-road-cards-2026-12-24"></a>
 ## Three Pots: twelve monsters in the Dealer's shop (2026-12-24)
@@ -78,7 +195,6 @@ The user: "lets add some cards to the shop! like shop only cards, can be some no
   five screen sizes, every new sound. Not checked: a real phone or a real controller.
 - What to look at: docs/open-verdicts.md. The cards and why: docs/plan/68-three-pots.md, last section.
 
-
 <a id="three-pots-shop-2026-12-24"></a>
 ## Three Pots: the Dealer's shop (2026-12-24)
 
@@ -91,6 +207,19 @@ The user: "Build the shop", then "i guess card backs dont really make sense sinc
 - Checked: buying in the real town, a reload, a waiting run, too few embers, forged sales, mouse, touch, controller, three screen sizes, and the older card tests.
   Not checked: a real phone or a real controller.
 - What to look at: docs/open-verdicts.md. How it is built: docs/plan/68-three-pots.md, last section.
+
+<a id="best-moves-page"></a>
+## A page that plays area 4's best moves, and three broken sounds (2026-12-24)
+
+The user: "anywhere i can see the best moves?"
+
+- **tools/bestmoves.html**: the 6 ultimates and 9 finishers, played live by the real fight, with sound, one after another or picked from a list.
+  Each one checked: the right move, to its end, no errors.
+- **Three sounds threw an error every time**, so they were never heard and that picture of the game was cut short: the Pilot's fog (`pl2Fog`), taking at
+  a Shrine (`shrineTake`), the training reel's tick (`reelTick`). Fixed. All 3,258 sounds were then played once each, no errors. The autopilot plays
+  without sound, which is why it never met them.
+- **tools/film.html?show=1** follows real time now: a page nobody is looking at stops and carries on at normal speed, where it used to race to catch up.
+  `&sound=1` plays the sounds.
 
 
 <a id="area-4-built"></a>

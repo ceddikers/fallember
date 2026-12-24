@@ -1,6 +1,7 @@
 """The look sheets for plan 72's three secret bosses: python tools/mkfar.py [climber juggler tailor]
 Big and plain on top (standing, then in the middle of a move), then all three beside Ash on a real stage. Output: docs/look/foes/area4/."""
 import base64, io, os, pathlib, re, shutil, subprocess, sys, tempfile
+import tidy          # (a temp folder of its own, gone when it ends)
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -26,7 +27,7 @@ B = {
 OUTS = {'blossom': HERE.parent / 'docs/look/foes/blossom'}
 def shot(q):
     prof = tempfile.mkdtemp(prefix='mkfar-'); url = (HERE / 'roadboss.html').as_uri() + '?' + q
-    dom = subprocess.run([CHROME, '--headless=new', '--disk-cache-size=1', f'--user-data-dir={prof}', '--virtual-time-budget=60000', '--dump-dom', url], capture_output=True, timeout=120).stdout.decode('utf8', 'replace')
+    dom = subprocess.run([CHROME, '--headless=new', *tidy.FLAGS, '--disk-cache-size=1', f'--user-data-dir={prof}', '--virtual-time-budget=60000', '--dump-dom', url], capture_output=True, timeout=120).stdout.decode('utf8', 'replace')
     shutil.rmtree(prof, ignore_errors=True); err = re.search(r'id="err">(.*?)</pre>', dom, re.S); m = re.search(r'id="frames">data:image/png;base64,([^<]+)', dom)
     if err or not m: sys.exit(f'{q}: {err.group(1) if err else "no picture"}')
     return Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert('RGB')

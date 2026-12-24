@@ -79,6 +79,34 @@ const CluRoad = (function () {
     for (let y = 0; y < p.h; y += 2) g.drawImage(p.floor, mod(Math.round(p.base + X * sp(FT + y)), p.w2), y, W0, 2, -M, FT + y + oy, W0, 2);
     if (W.fall && k) hole(g, p, 1, oy, t, 0); g.drawImage(p.slab, mod(Math.round(X * sp(p.lip)), 840), 0, W0, 124, -M, p.lip + oy, W0, 124);
   }
+  // a slanted piece of one place, from a to b (where its edges are on the row the fighters stand on), for the last of the run: all of them at once, side by side
+  const LEAN = 0.3; function strip(g, k, X, a, b) {
+    if (b - a < 1 || a > AW + 100) return; const p = make(k), at = y => (y - 290) * LEAN, x0 = Math.max(-M, Math.floor(a + at(-M)) - 2), x1 = Math.min(AW + M, Math.ceil(b + at(AH + M)) + 2), w = x1 - x0; if (w < 1) return; g.save(); g.imageSmoothingEnabled = false; g.beginPath(); g.moveTo(a + at(-M), -M); g.lineTo(b + at(-M), -M); g.lineTo(b + at(AH + M), AH + M); g.lineTo(a + at(AH + M), AH + M); g.closePath(); g.clip();
+    g.drawImage(p.far, clamp(Math.round(W0 / 2 + X * FAR), 0, W0) + x0 + M, SKY, w, FT + M, x0, -M, w, FT + M); for (let y = 0; y < p.lip - FT; y += 2) g.drawImage(p.floor, mod(Math.round(p.base + X * sp(FT + y)), p.w2) + x0 + M, y, w, 2, x0, FT + y, w, 2); for (let y = p.lip; y < AH + M; y += 2) g.drawImage(p.floor, mod(Math.round(p.base + X * sp(y)), p.w2) + x0 + M, Math.max(0, 2 * (p.lip - FT) - (y - FT) - 4), w, 2, x0, y, w, 2); g.restore();
+  }
+
+  // ---------------------------------------------------------------- what goes by between you and them: dark, close and quick. One tall thing as they come down in each place, and low ones all the way
+  const NEAR = []; function nearOf(k) {
+    if (NEAR[k]) return NEAR[k]; const R = ROCK[k], H = (a, b, c) => hash2(a, b, 90 + k * 7 + c), tall = cv(150, AH + 20), g = tall.getContext('2d'), px = (q, x, y, w, h, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); }, B = AH + 20;
+    if (k === 0) {          // (a lamp on a post, and the rope that ran between them)
+      for (let y = 92; y < B; y++) { const w = 9 + (y > 300 ? (y - 300) * 0.14 : 0); px(g, 70 - w / 2, y, w, 1, R[0]); px(g, 70 - w / 2, y, 2, 1, R[y % 37 < 30 ? 2 : 1]); } px(g, 52, 100, 38, 5, R[0]); px(g, 52, 100, 38, 1, R[3]); for (let i = 0; i < 14; i++) { const w = 11 - Math.abs(i - 6) * 0.7; px(g, 56 - w / 2, 108 + i, w, 1, i < 2 || i > 11 ? R[0] : i < 5 ? '#ffe8a8' : '#f0a848'); } px(g, 55, 105, 2, 4, R[1]);
+      for (let x = 74; x < 150; x++) { const u = (x - 74) / 76; px(g, x, 214 + 34 * u - 12 * u * u, 1, 3, R[x % 5 < 2 ? 2 : 0]); }
+    } else if (k === 1) {          // (long grass, right up against you)
+      for (let i = 0; i < 26; i++) { const L = 130 + 130 * H(i, 1, 1), x0 = 24 + 96 * H(i, 2, 1), le = -26 - 34 * H(i, 3, 1); for (let j = 0; j < L; j++) { const u = j / L, w = 5 * (1 - u * 0.8); px(g, x0 + le * u * u - w / 2, B - j, w, 1, u > 0.72 ? '#7a381f' : i % 3 ? '#1c0a08' : '#2c100a'); if (i % 3 === 0 && u > 0.4) px(g, x0 + le * u * u - w / 2, B - j, 1, 1, '#a65a2c'); } for (let j = 0; j < 22; j++) px(g, x0 + le * 0.98 - 2 + (j % 3), B - L - 10 + j, 4, 1, j % 4 ? '#5a2315' : '#dc9c50'); }
+    } else if (k === 2) {          // (a tooth of rock)
+      for (let y = 104; y < B; y++) { const u = (y - 104) / (B - 104), a = 78 - 14 * u - 46 * Math.pow(u, 1.3) + 5 * (H(y >> 4, 1, 1) - 0.5), b = 80 + 52 * Math.pow(u, 1.15) + 7 * (H(y >> 3, 2, 1) - 0.5), m = lerp(a, b, 0.42) + 8 * (H(y >> 5, 3, 1) - 0.5); px(g, a, y, b - a, 1, R[0]); px(g, a, y, m - a, 1, H(y >> 3, 5, 1) < 0.5 ? R[1] : '#121a28'); px(g, a, y, 2, 1, R[3]); if (H(y >> 2, 6, 1) < 0.2) px(g, m, y, 8, 1, R[1]); }
+    } else if (k === 3) {          // (one of the columns)
+      for (let y = 0; y < B; y++) { const r = y % 58, rim = r < 7, w = rim ? 52 : 44; for (let x = -w / 2; x < w / 2; x++) { const u = x / (w / 2), f = Math.floor((u + 1) * 5), v = rim ? (r < 2 ? 3 : 1) : u < -0.72 ? 3 : u < -0.3 ? (f % 2 ? 2 : 1) : f % 2 ? 1 : 0; px(g, 75 + x, y, 1, 1, H(Math.round(x / 4), Math.floor(y / 5), 1) < 0.07 ? R[0] : R[v]); } }
+    }
+    const low = [0, 1, 2].map(i => { const w = [110, 74, 146][i], h = [30, 22, 26][i], c = cv(w, h + 10), q = c.getContext('2d'); for (let x = 0; x < w; x++) { const u = x / w, y = h * Math.pow(Math.sin(Math.PI * u), 0.6) * (0.55 + 0.45 * H(x >> 3, i, 2)) + (k === 1 || k === 4 ? 6 * H(x, i, 3) : 0); px(q, x, h + 10 - y, 1, y, R[0]); px(q, x, h + 10 - y, 1, 2, H(x >> 1, i, 4) < 0.7 ? k === 1 ? '#7a381f' : k === 4 ? '#4a6038' : R[2] : R[1]); } return c; });
+    return (NEAR[k] = { tall: k < 4 ? tall : null, low });
+  }
+  function nearDraw(g, W, X, at) {          // (at: when the tall one in each place goes across the middle of the picture, as far along the road as that is)
+    g.imageSmoothingEnabled = false; for (let k = 0; k < N; k++) {
+      const oy = oyOf(k, W); if (Math.abs(oy) > AH) continue; const Q = nearOf(k), x0 = X - at[k]; if (Q.tall) { const x = Math.round(AW / 2 - x0 * 2.35 - 75); if (x > -170 && x < AW + 20) g.drawImage(Q.tall, x, oy); }
+      const gap = 330, v = X * 1.95, i0 = Math.floor((v - 200) / gap); for (let i = i0; i < i0 + 5; i++) { const c = Q.low[mod(i * 7 + k, 3)], x = Math.round(i * gap + 120 * hash2(i, k, 77) - v); if (x > -160 && x < AW + 20) g.drawImage(c, x, AH + 9 - c.height + oy); }
+    }
+  }
   let held = null; const back = () => { if (!held) return; Stage.lanterns = held.la; Stage.sun = held.sun; Light.amb = held.amb; Light.extra = held.ex; Light.sunCol = held.sc; held = null; };
   // the light: their own colours, one into the next as you go up
   function light(W) {
@@ -89,15 +117,24 @@ const CluRoad = (function () {
     Stage.sun = { x: held.sun ? held.sun.x : 320, y: (held.sun ? held.sun.y : 60) + (near ? oy : -900) }; if (held.ex) Light.extra = near ? held.ex.map(l => Object.assign({}, l, { y: l.y + oy })) : null;
   }
   Stage.draw = function (g) {
-    back(); const W = R.at && R.at(R.t); R.now = W || null; if (!W) return stage0.apply(this, arguments); R.ready(true);
+    back(); const W = R.at && R.at(R.t); R.now = W || null; if (!W) { if (due.length) rehearse(g); return stage0.apply(this, arguments); } R.ready(true);
     g.fillStyle = '#08060e'; g.fillRect(-M, -M, W0, AH + 16); for (let k = 0; k <= N; k++) place(g, k, W, R.t); light(W);
   };
   Stage.drawFront = function (g) {
     const W = R.now; if (!W) return front0.apply(this, arguments); const oy = oyOf(N, W); if (Math.abs(oy) < AH && !W.fall) { g.save(); g.translate(0, oy); g.globalAlpha = clamp(1 - Math.abs(oy) / 160, 0, 1); g.imageSmoothingEnabled = false; if (Stage.front) g.drawImage(this.frontCut(), -M, -M); g.restore(); }
+    if (!W.fall && R.near) R.near(g, W, nearDraw);
     if (W.fall) for (let k = 1; k <= N; k++) { const y = oyOf(k, W); if (y > -300 && y < AH - 200) front(g, k === N ? home() : make(k), k === N ? W.hole : 1, y); }
   };
   { const u0 = Stage.use; Stage.use = function (id) { if (held && this.field !== id) back(); return u0.apply(this, arguments); }; const v0 = View.update; View.update = function (t) { R.t = t; return v0.apply(this, arguments); }; }
   // one that hasn't been painted yet, if any: each takes a moment (js/fieldwork.js has usually done them long before this)
   const ready = (all, only) => { for (let k = 0; k < N; k++) if (!P[k] && (!only || Stage.cache[IDS[k]])) { make(k); if (!all) return true; } if (!all && !(H0 && H0.b === Stage.bg)) { home(); return true; } return false; };
-  const R = { IDS, at: null, t: 0, now: null, ready, home, sp, FAR, HO, edgeOf, drop() { P.length = 0; H0 = null; }, oyOf, back }; return R;
+  // and then all of it drawn once, just before the fight's own place is painted over it: the things in front get painted, and the graphics card has every picture before the sprint asks for them all at once (it stood still for up to 0.4 s the
+  // first time a browser played this; a canvas nobody ever sees is no good for it, the browser doesn't trouble to draw one)
+  let dry = 0, due = []; const warm = all => { if (dry >= N * 2 || P.filter(Boolean).length < N) return false; do { const k = dry % N; if (dry++ < N) nearOf(k); else due.push(k); } while (all && dry < N * 2); return true; };
+  function rehearse(g) {
+    g.save(); g.beginPath(); g.rect(-M, -M, W0, AH + 2 * M); g.clip();
+    for (const k of due) if (P[k]) { place(g, k, { Y: k * D, X: 0, xm: [0, 0, 0, 0, 0], fall: 1, hole: 1 }, 0); front(g, make(k), 1, 0); strip(g, k, 0, 0, 400); if (NEAR[k].tall) g.drawImage(NEAR[k].tall, 0, 0); for (const c of NEAR[k].low) g.drawImage(c, 200, 0); }
+    g.restore(); due = [];
+  }
+  const R = { IDS, near: null, warm, strip, LEAN, colOf: k => (k < N ? { R: ROCK[k], top: TOP[k] } : { R: home().R, top: home().R[4] }), at: null, t: 0, now: null, ready, home, sp, FAR, HO, edgeOf, drop() { P.length = 0; H0 = null; dry = Math.min(dry, N); due = []; }, oyOf, back }; return R;
 })();

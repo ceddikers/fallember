@@ -1005,6 +1005,21 @@ function readRoom(F, a) {
   b.read = a.read = F.readT; if (m.dashAt > 0) a.dashMore = F.readT;          // (he pushes off that much later too)
   for (const q of a.blows) q.L += F.readT;
 }
+// (2026-12-24) The user: "a lot of the ultimates feel like they're insta hits without any sort of build up". An enemy's great move can be
+// given a build-up: GATHER[move] = { B, K, P, dark, tint }. For B seconds before anything in the move as it was made, its owner gathers.
+// The whole move starts that much later (a.t0), so everything in it is timed as before, and in the build-up the time since a.t0 is below 0.
+// a.up0: when the turn really started. a.gB: how long the build-up is. K: its poses, P: where it goes, both with times below 0 (a list, or a
+// function of (F, a)). What is drawn meanwhile: js/foes/gather-fx.js
+const GATHER = {};
+function gatherIn(F, a, G) {
+  const B = typeof G.B === 'function' ? G.B(F, a) : G.B; if (!B) return; a.up0 = a.t0; a.gB = B; a.t0 += B; a.lastL = a.t0; for (const b of a.blows) { b.L += B; b.open += B; }
+}
+function gatherKeys(F, a, G) {
+  if (!a.gB) return; const f = q => (typeof q === 'function' ? q(F, a) : q), K = f(G.K), P = f(G.P);
+  if (K) a.move = Object.assign({}, a.move, { lead: K.concat(a.move.lead || []).sort((p, q) => p[0] - q[0]) });
+  if (a.sf) { if (P && a.sf.P) a.sf.P = P.concat(a.sf.P); if (G.fl) a.sf.fl = f(G.fl).concat(a.sf.fl || []); }
+  if (G.then) G.then(F, a);          // (whatever else has to be got ready: somebody else who is moving in the same act)
+}
 function fightStart(F, actor, moveId, target) {
   const m = MOVES[moveId], t0 = F.t;
   // (v0.44.0) a studied enemy using its lore move with the archer standing there: she has seen it (learned when it's won)
@@ -1150,7 +1165,9 @@ function fightStart(F, actor, moveId, target) {
   }
   // (v0.63.0) a move that times its own blows (m.plan): the Road Ogre's Boomerang Club lays down its flight and each blow
   // lands when the club gets to its fighter
+  const GA = actor.side === 'enemy' && GATHER[moveId]; if (GA) gatherIn(F, a, GA);
   if (m.prep && (a.blows.length || m.bare)) m.prep(F, a);          // (plan 44: something worked out as it starts, its blows and who they are for left as they are)
+  if (GA) gatherKeys(F, a, GA);
   if (m.plan && a.blows.length) {
     m.plan(F, a);
     a.blows.forEach((b, i) => { b.open = Math.max(b.L - Math.max(OPEN_MIN, F.win.good + 0.08), i ? a.blows[i - 1].L + 0.02 : t0); });
@@ -1178,7 +1195,7 @@ function fightStart(F, actor, moveId, target) {
   if (m.opens) { actor.open = true; fightPlates(actor); }
   if (m.fromStance) actor.stance = null;
   F.phase = 'act';
-  if (!a.blows.length) { a.done = true; a.endT = t0 + m.end; }
+  if (!a.blows.length) { a.done = true; if (!isFinite(a.endT)) a.endT = t0 + a.move.end; }          // (area 5: the move as it was worked out, m is what's on paper. A move that missed was cut off early)
   fightEmit(F, 'act', { act: a });
 }
 

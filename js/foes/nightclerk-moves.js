@@ -140,3 +140,7 @@ if (typeof GLOSSARY !== 'undefined') for (const g of [
   { id: 'nckIn', name: 'Checked In', icon: 'nckIn', short: 'Every hit of his you don\'t block hangs a room key on you. At three, he drops you through the floor.', full: 'The Night Clerk hangs a room key on a fighter each time one of his hits gets past their block. Block one of his hits CLEAN and that fighter hands a key back. At three keys their room is ready: on his next turn he drops them through the floor for heavy damage, and the keys are gone. Late Fee and Ring for Service hit more times the more keys you have.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function nckStatuses(F, u, add) { if (u.side === 'hero' && !u.down && u.nckN) add('nckIn', u.nckN); }
+
+// (2026-12-24) EVERY DOOR AT ONCE gathers. He rings for them, and they come: a door in the street for every ring, quicker and quicker, and none of them will keep still
+const NCK_RINGS = [-1.78, -1.38, -1.03, -0.73, -0.46, -0.25, -0.08], NCK_CAME = [5, 1, 3, 6, 0, 4, 2];
+GATHER.nckDoors = { B: 2.3, tint: '#0a0818', dark: 0.36, cam: { z: 1.14, up: 104, in: 1.06, lean: 0 }, K: [[-2.12, 'blTake', 0.16]].concat(...NCK_RINGS.map((s, i) => { const g = i ? s - NCK_RINGS[i - 1] : 0.34, e = i < 6 ? NCK_RINGS[i + 1] - s : 0.2; return [[s - Math.min(0.07, g * 0.4), 'blUp', Math.min(0.2, g * 0.5)], [s, 'blHit', 0.05, 'in']].concat(e > 0.24 ? [[s + Math.min(0.14, e * 0.4), 'blHitF', Math.min(0.12, e * 0.34), 'out']] : []); })) };

@@ -1,4 +1,5 @@
 // node tools/filmrun-drive.js OUTDIR [secs=100] [port=9341] : films tools/filmrun.html into OUTDIR/f00000.jpg ...
+const tidy = require('./tidy');          // (a temp folder of its own, gone when it ends)
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const [out, secs = '100', port = '9341'] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
@@ -6,7 +7,7 @@ const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application
 // FR_PAGE: another page to film the same way, e.g. "proto/index.html?stream=1&easy=0.06"
 const PG = process.env.FR_PAGE || 'filmrun.html', page = 'file:///' + path.resolve(__dirname, PG.split('?')[0]).replace(/\\/g, '/').replace(/ /g, '%20') + '?' + (PG.split('?')[1] ? PG.split('?')[1] + '&' : '') + `secs=${secs}`;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fr-'));
-const ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio', '--window-size=1280,720', '--force-device-scale-factor=1',
+const ch = spawn(CHROME, ['--headless=new', ...tidy.flags, '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio', '--window-size=1280,720', '--force-device-scale-factor=1',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', page], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const bye = c => { try { ch.kill(); } catch (e) {} setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) {} process.exit(c); }, 1500); };

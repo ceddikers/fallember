@@ -42,6 +42,6 @@ const TrainReel = {
   },
 };
 Object.assign(SOUNDS, {
-  reelTick(S, t, u) { S.tone(t, { f: 900 - 380 * u, dur: 0.03, gain: 0.035 + 0.035 * u, type: 'square' }); S.burst(t, { dur: 0.02, f: 2600 - 900 * u, q: 1.5, gain: 0.03 + 0.05 * u }); },
+  reelTick(S, t, u) { S.tone(t, 0.03, { f0: 900 - 380 * u, gain: 0.035 + 0.035 * u, type: 'square' }); S.burst(t, { dur: 0.02, f: 2600 - 900 * u, q: 1.5, gain: 0.03 + 0.05 * u }); },
   reelStop(S, t) { S.thump(t, { f0: 190, f1: 66, dur: 0.18, gain: 0.24 }); },
 });

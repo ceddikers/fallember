@@ -64,7 +64,7 @@ const LV_BENCH = 0.5;
 // late joiners and the bench catch up; one more than a level above it earns less (down to a tenth), so a run done
 // again and again can't outgrow the area. Without it, four full runs of area 1 made the hero level 13; with it, 10.
 const LV_PAR = [3, 5, 7];
-const lvPar = (act, area = 1) => 6 * (area - 1) + LV_PAR[Math.max(1, Math.min(3, act || 1)) - 1];
+const lvPar = (act, area = 1) => area > 4 ? Math.min(LV_MAX, 25 + Math.max(1, Math.min(3, act || 1)) + 3 * (area - 5)) : 6 * (area - 1) + LV_PAR[Math.max(1, Math.min(3, act || 1)) - 1];          // (area 5, plan 76: 26, 27, 28; the top is 30)
 const lvXpK = (lv, par) => (lv < par ? Math.min(2.5, 1 + 0.35 * (par - lv)) : lv > par + 1 ? Math.max(0.1, 1 - 0.3 * (lv - par - 1)) : 1);
 // The bonus wheel: each slot is the points it adds to the stat picked (HP: ten times that), the 4 the bright one.
 // (v0.57.7) The user: "did not realize the bonus wheel had a +9 ... bonus +9 should be a +4 at most, and lots of 2s

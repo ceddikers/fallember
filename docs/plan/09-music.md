@@ -326,3 +326,6 @@ important music with them".
   It loads last. A new song in the house style doesn't go through it.
 - Looked at and turned down: Spitfire's free orchestra, Pianobook, the Philharmonia's recordings (their notes may not be shipped in a game). Kept for later: TinySOL (CC BY 4.0, 1 GB, dry, every horn
   note at three loudnesses). Nothing free and clearly licensed beats the choir or the violin section we have.
+
+**Area 5 (2026-12-24).** 29 songs in js/songs/area5.js: a map song and a fight song for each act, one for each elite, two for each boss, the four optional fights, the dance on the Raft and the end.
+Orchestra only, First Light somewhere in every one. Nobody has listened to them yet.

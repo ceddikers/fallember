@@ -30,7 +30,10 @@ for (const id of SS_IDS) { const m = MOVES[id], D = SS_MOVES[id]; SS_DEFS[id] = 
 const SisStep = {
   on: null, inG: false,
   // is she with them? area 4's roads (not the Yard, not a duel); &sis=1 on the film page
-  here() { return !!(window.SIS_WITH || (App.runKind && Run.s && Run.s.act >= 10 && Run.s.act <= 12 && !Run.s.sisAway)); },
+  here() { return !!(window.SIS_WITH || (App.runKind && Run.s && Run.s.act >= 10 && Run.s.act <= 15 && !Run.s.sisAway)); },
+  // (2026-12-24) her night, her lake and her morning take half a second to paint: one of them each time the doors of a screen change have met, and whatever is left at her first fight
+  big: [() => slMorn(), () => slMorn(true), () => dnLake(), () => dnFall(), () => dnPaneList()], bigN: 0,
+  atDoor() { const s = typeof Run !== 'undefined' && Run.s; if (!this.warm && s && s.act >= 10 && s.act <= 15 && !s.sisAway && this.bigN < this.big.length && typeof slMorn === 'function') this.big[this.bigN++](); },
   can(F) { return !!(F && this.here() && !F.sisUsed && !F.over && F.living('enemy').length); },
   ash(F) { return F.units.find(u => u.kind === 'hero' && u.side === 'hero') || null; },
   alone(F) { return F.units.concat(F.bench || []).filter(u => u.side === 'hero' && u.down).length; },
@@ -169,7 +172,7 @@ const SisStep = {
   const po = View.poseOf; View.poseOf = function (v, t) { const r = po.apply(this, arguments), o = lift(v, t); if (o) r.dy = (r.dy || 0) - Math.round(o.up); return r; };
   const ui = HeroFx.drawUI; HeroFx.drawUI = function (t) { const r = ui.apply(this, arguments); if (on(View)) SisStep.words(t); return r; };
   // (her night and her lake are painted once, as the first fight with her in it is being set up, so nothing waits for them later)
-  const rs = View.reset; View.reset = function (F) { const r = rs.apply(this, arguments); if (F && !F.sisStep && !SisStep.inG) { SisStep.on = null; if (!SisStep.warm && SisStep.here() && typeof slMorn === 'function') { SisStep.warm = true; slMorn(); slMorn(true); dnLake(); dnFall(); dnPaneList(); } } return r; };
+  const rs = View.reset; View.reset = function (F) { const r = rs.apply(this, arguments); if (F && !F.sisStep && !SisStep.inG) { SisStep.on = null; if (!SisStep.warm && SisStep.here() && typeof slMorn === 'function') { SisStep.warm = true; for (const f of SisStep.big) f(); } } return r; };
 }
 // ---------------------------------------------------------------- the menu: under More, beside Swap; then her moves, shown the way the swap list is
 {

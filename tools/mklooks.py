@@ -5,6 +5,7 @@
 Opens tools/<page>.html (a still of the stage) once per pose in headless Chrome, and closes it.
 """
 import base64, io, os, pathlib, re, subprocess, sys, tempfile, shutil
+import tidy          # (a temp folder of its own, gone when it ends)
 from PIL import Image, ImageDraw, ImageFont
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 out, page, field, looks, poses = sys.argv[1:6]
@@ -15,7 +16,7 @@ rows = []
 for p, label in poses:
     url = f"{root}/tools/{page}.html?kinds={','.join(k for k, _ in looks)}&xs={','.join(map(str, xs))}&pose={p}&field={field}&t=1.2"
     prof = tempfile.mkdtemp(prefix='mklooks-')
-    dom = subprocess.run([CHROME, '--headless=new', '--disk-cache-size=1', f'--user-data-dir={prof}', '--virtual-time-budget=60000', '--dump-dom', url], capture_output=True, timeout=120).stdout.decode('utf8', 'replace')
+    dom = subprocess.run([CHROME, '--headless=new', *tidy.FLAGS, '--disk-cache-size=1', f'--user-data-dir={prof}', '--virtual-time-budget=60000', '--dump-dom', url], capture_output=True, timeout=120).stdout.decode('utf8', 'replace')
     shutil.rmtree(prof, ignore_errors=True)
     err = re.search(r'id="err">(.*?)</pre>', dom, re.S); m = re.search(r'id="frames">data:image/png;base64,([^<]+)', dom)
     if err: print(p, 'ERROR', err.group(1))

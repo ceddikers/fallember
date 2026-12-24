@@ -4,7 +4,7 @@
 // comes in behind Ash, gets down when the pack comes round, sits on the ground for the soup and for the show, and goes past on tiptoe
 // with everyone else. Only where she's solid: area 4. &sis=1 on a film page brings her along.
 
-const sisWith = () => !!(window.SIS_WITH || (Run.s && Run.s.act >= 10 && Run.s.act <= 12 && !Run.s.sisAway));          // (SisStep.here() waits for the run's first fight; a scene can come before that)
+const sisWith = () => !!(window.SIS_WITH || (Run.s && Run.s.act >= 10 && Run.s.act <= 15 && !Run.s.sisAway));          // (SisStep.here() waits for the run's first fight; a scene can come before that)
 const SIS_ALONG = {
   room: { stop: [340, 270], seat: [358, 263] },          // (the end of the log, on the sand)
   arrive: { stop: [280, 280] },          // (out in front, where she always is)

@@ -16,6 +16,7 @@ The server can drop script files under load ("no frames"): just run it again. HY
 variable, default http://localhost:8765) films from another server.
 """
 import atexit, base64, io, os, re, shutil, subprocess, sys, tempfile, time
+import tidy          # (a temp folder of its own, gone when it ends)
 from PIL import Image
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -70,7 +71,7 @@ def main():
     url += f"&post=http://127.0.0.1:{srv.server_port}"
     prof = tempfile.mkdtemp(prefix="mkgif-")          # its own profile, so several can run at once
     atexit.register(shutil.rmtree, prof, ignore_errors=True)          # (2026-12-13: 80 GB of these had piled up in the temp folder)
-    dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--virtual-time-budget=60000", "--dump-dom", url],
+    dom = subprocess.run([CHROME, "--headless=new", *tidy.FLAGS, "--disk-cache-size=1", f"--user-data-dir={prof}", "--virtual-time-budget=60000", "--dump-dom", url],
                          capture_output=True, text=True, timeout=int(os.environ.get("MKGIF_TIMEOUT", "300"))).stdout
     srv.shutdown()
     m = re.search(r'<pre id="frames">(.*?)</pre>', dom, re.S)

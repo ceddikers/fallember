@@ -2,6 +2,7 @@
 // (plan 62, step 2) node tools/motion62-run.js [who=hero,duelist] [move=id] [kit=61] [out=docs/anim-pass/motion-62.csv] [port=9372] [cap=25 (minutes; every fighter takes about 27)]
 // Opens tools/motion62.html in a headless Chrome, waits for it to measure every move, and writes its table (checks 1 to 5
 // of plan 62, one row a move) to the out file. Prints the count of fails by check and closes the Chrome it started.
+const tidy = require('./tidy');          // (a temp folder of its own, gone when it ends)
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const A = Object.fromEntries(process.argv.slice(2).map(s => s.split('=')));
 const port = A.port || '9372', out = path.resolve(__dirname, '..', A.out || 'docs/anim-pass/motion-62.csv');
@@ -9,7 +10,7 @@ const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application
 const q = ['who', 'move', 'kit', 'dump', 'leadcheck', 'react', 'kinds'].filter(k => A[k]).map(k => k + '=' + A[k]).join('&');
 const PAGE = 'file:///' + path.resolve(__dirname, 'motion62.html').replace(/\\/g, '/').replace(/ /g, '%20') + (q ? '?' + q : '');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm62-'));
-const ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio', '--window-size=1280,720', 'about:blank'], { stdio: 'ignore' });
+const ch = spawn(CHROME, ['--headless=new', ...tidy.flags, '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio', '--window-size=1280,720', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const bye = c => { try { ch.kill(); } catch (e) {} setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) {} process.exit(c); }, 1500); };
 (async () => {

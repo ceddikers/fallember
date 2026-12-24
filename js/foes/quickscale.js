@@ -158,7 +158,7 @@ function qsScreen(q, yaw, tilt = QS_KIT.tilt) {
 }
 
 ART.quickscale = {
-  rest: 'idle', facing: 'left', poses: QS_POSES, mass: 0.35, ownFall: true, tagDown: -10,          // (its name and icons a little higher over so low a body)
+  rest: 'idle', hz: 60, facing: 'left', poses: QS_POSES, mass: 0.35, ownFall: true, tagDown: -10,          // (its name and icons a little higher over so low a body)
  
   hitY: 7, hitX: 10, front: 16, wide: 40, tall: 18, face: { x: -20, y: -10 },
   shoulder: () => ({ x: -8, y: -8 }),

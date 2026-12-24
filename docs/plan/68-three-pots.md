@@ -1338,3 +1338,30 @@ Every card has a price again, but it is paid in the game, with mana: 4 on your f
 - `TP.core.advance` ends a turn by itself when nothing can be done, for the simulations. A game on the screen (`S.seen`) waits until the side ends its turn.
 - `S.stood[w]` now means that side has had its last turn.
 - A table trick has no mana (`S.mana` is null): there you count moves, as before. All eight were solved again by trying every line; each can still be won by the way it shows.
+
+## Added 2026-12-24 (evening): no card before its time
+
+The user: "as a way to not spoil future cards you haven't gotten, can we have different levels of decks the enemies can use based on the progression of the player and/or lock future fights based on progression so no big spoilers?"
+
+All of it is in `tools/threepots.js`, under "no card before its time":
+
+- `known(id)`: may you see this card? In the game: you have met whoever is on it, or it is yours. On its own page: its area (`AREA`) is no further on than the people you have beaten (`lvl` in `FOES`). **Any new screen that shows a card asks this first, and a new card needs its place in `AREA`.**
+- `foeDeck(F)`: the deck they sit down with today. A card held back is replaced by the one of its suit nearest in worth. Never use `F.deck` for a game.
+- `stakeSeen(F)`, `faceOf(F)`: whether their prize lies open, and the picture for their row. `tricksNow()`: the tricks whose cards you know.
+- Who can be played is locked as before: each person after the one before them, and in the game only when they are in town.
+
+How often the thoughtful test player wins, in 100 (30 games a number, so good to 9 or so either way):
+
+| Decks | Dealer | Gatekeeper | Smith | Scholar | Sparring Master | Charm-maker | Magistrate | Dealer again |
+|---|---|---|---|---|---|---|---|---|
+| Card game's own page, first meeting | 53 | 30 | 30 | 28 | 8 | 13 | 10 | 7 |
+| In the game, area 1's foes met | 47 | 35 | 48 | 28 | 42 | 18 | 23 | 17 |
+| Areas 1 and 2 | 48 | 45 | 43 | 35 | 17 | 38 | 15 | 7 |
+| Areas 1 to 4 | 50 | 55 | 60 | 58 | 17 | 33 | 20 | 10 |
+| Full decks for everyone (before) | 50 | 60 | 35 | 32 | 27 | 15 | 18 | 17 |
+
+So it still gets harder down the list, whatever they may play.
+
+## Added 2026-12-24: area 5's cards
+
+Fifteen cards, dropped by area 5's elites, bosses and secret bosses. What they do as they land is in `tools/threepots-area5.js`. Their pictures are drawn in code (`tools/cardpics/`), until the user draws them.

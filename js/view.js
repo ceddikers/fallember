@@ -360,6 +360,7 @@ const View = {
       a.fired = a.fired || new Set();
       const due = (key, at) => { if (t + 0.06 < at || a.fired.has(key)) return false; a.fired.add(key); return true; };
       const dir = this.dirOf(a.actor), strike = this.strikeAt(a), P = this.artOf(a.actor), hero = a.actor.side === 'hero';
+      if (hero && typeof AbilityAudio !== 'undefined') AbilityAudio.update(a, t, due);
       const dashAt = a.t0 + (a.move.dashAt || 0.13) + (a.dashMore || 0);
       if (hero && !a.move.ranged && due('dash', dashAt)) {
         // the push off, then the skid as he brakes in front of the target
@@ -368,6 +369,7 @@ const View = {
       }
       if (hero && typeof HeroFx !== 'undefined') HeroFx.act(this, a, t, due, dir, strike);
       if (hero && typeof MageFx !== 'undefined') MageFx.act(this, a, t, due, dir);
+      if (a.gB && typeof gatherFx === 'function') gatherFx(this, a, t, due, dir);          // (2026-12-24) a great move's build-up
       if (!hero && P.actFx) P.actFx(this, a, t, due, dir);          // a monster's own effects for its moves
       if (!hero && a.vol && typeof Volley !== 'undefined') Volley.act(this, a, t, due, dir);          // (v0.62.0) a volley's dings, shots and landings
       if (hero && !a.move.ranged && due('skid', dashAt + 0.14)) Fx.dust({ x: strike.x + dir * 8, y: strike.y, dir: -dir, n: 4, t0: dashAt + 0.14 });
@@ -547,6 +549,7 @@ const View = {
     // (v0.57.4) a foe's set piece with a camera of its own (the rival's ultimate: art.cineCam)
     const ce = sa && sa.actor && sa.actor.side === 'enemy' && this.of(sa.actor) && this.of(sa.actor).art.cineCam;
     if (ce) { const r = ce.call(this.of(sa.actor).art, this, sa, t, c); if (r) c = r; }
+    if (sa && sa.gB && typeof gatherCam === 'function') c = gatherCam(this, sa, t, c);
     const h = typeof HeroFx !== 'undefined' && HeroFx.camera(t, this, c);
     if (h) c = h;
     else {
@@ -2036,6 +2039,7 @@ const View = {
       if (dz) v.y -= dz;          // (v0.56.0) the dodge's sidestep, up or down the field          // (plan 17, Phoenix Spiral) dz: set back up the screen (behind the enemy he circles), or below 0 in front of it
       if (v.run) { if (t < v.run.t0 + v.run.dur) v.x += Math.round(this.runOff(v, t)); else if (!v.runner) v.run = null; }          // (v0.38.0)
       if (this.posHook) { const o = this.posHook(v, t); if (o) { v.x = o.x + this.hipsAlong(v, p, o); v.y = o.y; v.lift = (v.lift || 0) - o.up; if (o.flip != null) v.flip = o.flip; } }          // (v0.69.0) a pair scene's own paths (js/pairscene.js)
+      if (typeof NoSnap !== 'undefined') NoSnap.step(this, v, t, p);          // (plan 79) nobody in the party jumps from one place to another (js/nosnap.js)
       if ('gait' in p) {
         p.gait = this.gaitOf(v, a, strike);          // the stride follows the distance covered
         // (v0.21.0) a fighter that runs on its own strides: dust and a thud as each foot comes down
@@ -2099,7 +2103,7 @@ const View = {
       // (plan 31) v.clipY, set by an entrance or fall each frame: nothing of it is drawn below that line (under water)
       const cy = v.clipY; v.clipY = null;
       if (cy != null) { g.save(); g.beginPath(); g.rect(-4000, -4000, 8000, cy + 4000); g.clip(); }
-      sprDraw(g, v.st, v.x, v.y + v.lift, { flip: v.flip, alpha: v.alpha, shade: v.lit.shade, rimL: v.lit.rimL, rimR: v.lit.rimR, roll: v.p && v.p.roll ? v.p.roll * D2R : 0, piv: v.p && v.p.piv });          // (plan 17: roll, a whole-body turn)
+      sprDraw(g, v.st, v.x, v.y + v.lift, { breath: typeof Breath !== 'undefined' ? Breath.of(this, v, t) : 0, cut: v.brh ? v.brh.cut : 0, flip: v.flip, alpha: v.alpha, shade: v.lit.shade, rimL: v.lit.rimL, rimR: v.lit.rimR, roll: v.p && v.p.roll ? v.p.roll * D2R : 0, piv: v.p && v.p.piv });          // (plan 17: roll, a whole-body turn)
       if (cy != null) g.restore();
       if (v.art.drawOver) Lens.chunky(q => v.art.drawOver(q, v, t));          // (plan 51) what goes round a fighter, while it is on this side of him
     }

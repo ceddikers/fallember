@@ -10,8 +10,17 @@
 // time in the instant the doors of a screen change have met: the dark lasts a little longer, and no moving picture stops.
 //
 // A field whose painting fills a list outside FIELDS[id] (js/fields-hollow.js) names it in FIELDS[id].keep = [list], so
-// that comes over too. A field made in a file not matched by SRC below is simply painted the old way, when first used.
+// that comes over too. Pictures of its own that a field paints (moving parts, kept on FIELDS[id]) come over as well (2026-12-24, FieldPics below).
+// A field made in a file not matched by SRC below is simply painted the old way, when first used.
 
+// every value of kind K inside v (lists and plain things, a few deep), put through f
+const FieldPics = (v, K, f, n = 0) => {
+  if (typeof K !== 'undefined' && v instanceof K) return f(v);
+  if (!v || typeof v !== 'object' || n > 5 || ArrayBuffer.isView(v)) return v;
+  if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) if (v[i] && typeof v[i] === 'object') v[i] = FieldPics(v[i], K, f, n + 1); return v; }
+  if (Object.getPrototypeOf(v) === Object.prototype) for (const k in v) if (v[k] && typeof v[k] === 'object') v[k] = FieldPics(v[k], K, f, n + 1);
+  return v;
+};
 if (typeof document === 'undefined') {
   // ---------------------------------------------------------------- the worker
   self.window = self;
@@ -33,9 +42,11 @@ if (typeof document === 'undefined') {
       Stage.field = null; Stage.use(id);
       const C = Stage.cache[id], props = {};
       for (const k in F) if (k !== 'keep' && typeof F[k] !== 'function' && text(F[k]) !== was[k]) props[k] = F[k];          // what painting wrote on the field: its lanterns, its lights, a sky mask
-      const pic = c => { c.getContext('2d'); return c.transferToImageBitmap(); }, bg = pic(C.bg), front = pic(C.front);
+      const pic = c => { c.getContext('2d'); return c.transferToImageBitmap(); }, bg = pic(C.bg), front = pic(C.front), own = [], seen = new Map();
+      // (a canvas can't be sent as it is: its picture can. The same one twice is sent once)
+      FieldPics(props, OffscreenCanvas, c => { if (!seen.has(c)) { const b = pic(c); seen.set(c, b); own.push(b); } return seen.get(c); });
       delete Stage.cache[id];
-      self.postMessage({ id, bg, front, wounds: C.wounds, props, keep: F.keep || null }, [bg, front]);
+      self.postMessage({ id, bg, front, wounds: C.wounds, props, keep: F.keep || null }, [bg, front, ...own]);
     } catch (err) { self.postMessage({ id, fail: err.message }); }
   };
 } else {
@@ -73,6 +84,7 @@ if (typeof document === 'undefined') {
       if (m.fail) { this.failed[m.id] = m.fail; console.warn('field ' + m.id + ' not painted aside: ' + m.fail); }
       else if (!Stage.cache[m.id]) {          // (the game may have needed it first, and painted it itself)
         const F = FIELDS[m.id], pic = b => { const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); return c; };
+        const same = new Map(); FieldPics(m.props, ImageBitmap, b => { if (!same.has(b)) { same.set(b, pic(b)); b.close(); } return same.get(b); });
         Object.assign(F, m.props);
         if (m.keep && F.keep) m.keep.forEach((v, i) => { F.keep[i].length = 0; for (const q of v) F.keep[i].push(q); });
         Stage.cache[m.id] = { bg: pic(m.bg), front: pic(m.front), wounds: m.wounds };
@@ -80,12 +92,16 @@ if (typeof document === 'undefined') {
       if (m.bg) { m.bg.close(); m.front.close(); }
       this.next();
     },
+    // (2026-12-24) a boss's own pictures, small ones, painted one every third frame while the talk before the fight is on: all together at its first frame they were half a second of black
+    small: [], smallN: 0, ahead(L) { this.small.push(...L); },
     // after each frame: without a worker, one field in the frame the doors have just met (nothing is moving to be stopped)
     doorWas: false,
     frame() {
       if (this.state === 'off' && Sfx.ac) this.start();
+      if (this.small.length && ++this.smallN % 3 === 0) this.small.shift()();
       const shut = !!UIA.wipeSnap, met = this.doorWas && !shut; this.doorWas = shut;
       if (met && this.state === 'doors' && this.left().length) Stage.warmOne(this.left()[0]);
+      else if (met && typeof SisStep !== 'undefined') SisStep.atDoor();
     },
   };
 }

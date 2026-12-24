@@ -102,4 +102,4 @@ const WellView = {
     g.restore();
   },
 };
-Object.assign(SOUNDS, { shrineTake(S, t) { S.burst(t, { dur: 0.22, f: 420, q: 0.8, gain: 0.16 }); S.tone(t, { f: 220, f1: 92, dur: 0.24, gain: 0.12, type: 'triangle' }); } });
+Object.assign(SOUNDS, { shrineTake(S, t) { S.burst(t, { dur: 0.22, f: 420, q: 0.8, gain: 0.16 }); S.tone(t, 0.24, { f0: 220, f1: 92, gain: 0.12, type: 'triangle' }); } });

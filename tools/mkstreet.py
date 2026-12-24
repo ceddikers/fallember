@@ -9,6 +9,7 @@ It opens tools/runshot.html (served at http://localhost:8765) in headless Chrome
 does with film.html. Run one at a time. The test page never writes the save.
 """
 import atexit, base64, io, os, re, shutil, subprocess, sys, tempfile, time
+import tidy          # (a temp folder of its own, gone when it ends)
 from PIL import Image
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -16,7 +17,7 @@ out, q = sys.argv[1], sys.argv[2]
 url = f"http://localhost:8765/tools/runshot.html?town=street&{q}&v={int(time.time())}"
 prof = tempfile.mkdtemp(prefix="mkstreet-")
 atexit.register(shutil.rmtree, prof, ignore_errors=True)          # (2026-12-13: 80 GB of these had piled up in the temp folder)
-dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--virtual-time-budget=60000", "--dump-dom", url],
+dom = subprocess.run([CHROME, "--headless=new", *tidy.FLAGS, "--disk-cache-size=1", f"--user-data-dir={prof}", "--virtual-time-budget=60000", "--dump-dom", url],
                      capture_output=True, text=True, timeout=300).stdout
 m = re.search(r'<pre id="frames">(.*?)</pre>', dom, re.S)
 if not m:

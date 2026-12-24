@@ -40,7 +40,7 @@ const cuTail = (how, off) => (how === 'over' ? [[0.05, 'trip2', 0.05, 'out'], [0
 function cuX(a, s) {          // (how far along it: they slow down as everything stops weighing anything)
   const C = a.cu, V = C.off ? CU.V2 : CU.V, r = 0.3, q = clamp((s - C.g[0]) / r, 0, 1), L = C.T[4] - C.f[4] - CU.slam, m = Math.min(s, C.f[4]) - C.g[0], u = clamp(s - C.f[4], 0, L); return m <= 0 ? 0 : m < r ? V * r * (q * q * q - q * q * q * q / 2) : V * (m - r / 2) + V * (u - u * u / (2 * L));
 }
-const cuV = (a, s) => (cuX(a, s + 0.01) - cuX(a, s - 0.01)) / 0.02, cuE = k => 1 - Math.pow(1 - clamp(k, 0, 1), 2.1);
+const cuV = (a, s) => (cuX(a, s + 0.01) - cuX(a, s - 0.01)) / 0.02, CU_K = 0.13, cuKick = k => { k = clamp(k, 0, 1); return (k < CU_K ? k * k / (2 * CU_K) : k - CU_K / 2) / (1 - CU_K / 2); }, cuE = k => 1 - Math.pow(1 - cuKick(k), 2.1);
 function cuW(a, s) {
   const C = a.cu, { T, f, g } = C, D = CU.D, FL = 46; if (!C.xm) C.xm = [0, 1, 2, 3].map(i => cuX(a, (g[i] + f[i + 1]) / 2)).concat(cuX(a, T[4])); let Y = 5 * D, fall = false, hole = 0;
   if (s < f[0]) { fall = true; hole = 1 - Math.pow(1 - clamp((s - CU.stamp) / 0.2, 0, 1), 2); } else if (s < g[0]) { fall = true; hole = 1; Y = 5 * D * (1 - Math.pow((s - f[0]) / CU.fall, 1.7)); }
@@ -63,7 +63,7 @@ function cuPath(v, a) {
   const J = T[2] - 0.6, gx = G[2].x; k(g[2], 104, 0, 8, 1, 74); k(J, 112, 0, 8, 1); k(T[2] - 0.3, A.x + 14, 116, A.y - Y + 2, 'o'); k(T[2] - 0.17, Math.max(A.x, gx) + 66, 100, (A.y + TG[2].y) / 2 - Y, 's'); k(T[2], gx + 5, 27, G[2].y, 'i'); k(T[2] + 0.07, gx + 6, 25, G[2].y); k(f[3], gx + 116, 0, 4, 1, 30);
   const l = T[3] - 0.38, c = l - CU.chain, B = -44; k(g[3], 404, 0, B, 1, 66); k(c, 424, 0, B, 1); k(l, 436, 88, B, 1); k(T[3] - 0.17, G[3].x + 74, 132, G[3].y - 10, 'o'); k(T[3], G[3].x + 11, 25, G[3].y, 'i'); k(T[3] + 0.07, G[3].x + 12, 23, G[3].y); k(f[4], G[3].x + 110, 0, 6, 1, 34);
   k(f[4] + 0.5, 404, 92, G[4].y * 0.5, 'o'); k(T[4] - 0.46, 396, 98, G[4].y * 0.6, 's'); k(T[4] - CU.slam + 0.04, G[4].x + 48, 92, G[4].y, 's'); k(T[4], G[4].x + 32, 0, G[4].y, 'i'); k(T[4] + 0.17, G[4].x + 33, 0, G[4].y); k(T[4] + 0.36, 392, 0, 4, 1, 30); k(f[5] - 0.07, 396, 15, 2, 'o'); k(f[5], 398, 0, 2, 'i');
-  k(g[5], 588, 0, 0, 1, 60); k(T[5] - CU.dash, 594, 0, 0, 'o'); k(T[5], G[5].x + 35, 0, G[5].y, 1.35); return (C.path = K);
+  k(g[5], 588, 0, 0, 1, 60); k(T[5] - CU.dash, 594, 0, 0, 'o'); k(T[5] - CU.dash * 0.5, 372, 0, G[5].y * 0.5, 1.25); k(T[5] - 0.2, 350, 0, G[5].y * 0.7, 's'); k(T[5], G[5].x + 35, 0, G[5].y, 1.6); return (C.path = K);
 }
 function cuGo(K, s) {
   let i = 0; while (i < K.length - 1 && s >= K[i + 1][0]) i++; const p = K[i], q = K[i + 1]; if (!q) return { x: p[1], up: p[2], gy: p[3] }; const z = clamp((s - p[0]) / (q[0] - p[0]), 0, 1), e = q[4], o = e === 'o' ? 1 - (1 - z) * (1 - z) : e === 'i' ? z * z : e === 's' ? smooth(z) : e > 1 ? Math.pow(z, e) : z, h = q[5] || 0;
@@ -99,7 +99,7 @@ const cuSpan = (s, t0, t1, i, o) => smooth(clamp((s - t0) / i, 0, 1)) * (1 - smo
     if (s > T[2] - 0.34 && s < T[2] - 0.1) { p.rHx += 5 * Math.sin(s * 44); p.rHy += 4 * Math.cos(s * 44); p.lHx += 5 * Math.cos(s * 44); p.lHy += 4 * Math.sin(s * 44); }
     if (s > g[5] + 0.3 && s < T[5] - CU.dash && p.fl > 0.5) { p.lean += Math.round(Math.sin(s * 80)) * 0.7; p.rHx -= 1; }
     if (a.cuHow === 'over' && C.w > 0.1 && C.w < 0.72) { p.piv = 22; p.roll = Math.round(-360 * smooth((C.w - 0.1) / 0.6) / 15) * 15; }
-    if (p.run > 0.02 && s > g[0] && s < f[4]) { const w = 0.5 * (W.X + v.x), was = v.cuD == null ? w : v.cuD; v.cuD = w; D.d = Math.max(was, w) - 1; D.x = v.x - 1; D.y = v.y; v.clFn = v.clFn == null ? null : Math.floor(D.d / 40) === v.clFn ? v.clFn : v.clFn; } else v.cuD = null;
+    if (p.run > 0.02 && s > g[0] && s < f[4]) { const w = 0.5 * (W.X + v.x), was = v.cuD == null ? w : v.cuD; v.cuD = w; D.d = Math.max(was, w) - 1; D.x = v.x - 1; D.y = v.y; v.clFn = v.clFn == null ? null : Math.floor(D.d / 40) === v.clFn ? v.clFn : v.clFn; } else if (p.run > 0.02 && s > T[5] - CU.dash && s < T[5]) { D.d = 330 * (s - T[5] + CU.dash) + 4000; D.x = v.x - 1; D.y = v.y; } else v.cuD = null;
   };
 }
 // the dust their boots kick up is left behind with the ground it came from
@@ -119,8 +119,8 @@ const cuDust = (a, s, x, y, n = 6, dir = 1) => { const W = cuW(a, s), i = clamp(
 function cuParty(v, R, t) {
   const F = View.F, W = cuNow(), a = F.act, p = R.p; if (!W || W.end != null || !cuIs(a) || !p) return; const s = W.s, { T, f, g } = a.cu, i0 = v.u.y * 1.7, wob = jgH(Math.round(v.u.y), 3, 8);
   let run = 0, air = 0, lift = 0, squash = 0, fallK = 0; for (let i = 0; i < 4; i++) run = Math.max(run, cuSpan(s, g[i] + 0.05, f[i + 1] - 0.02, 0.12, 0.08)); if (s < g[0]) { lift = -cuDrop(a, s); air = clamp((s - CU.stamp) / 0.1, 0, 1) * (1 - clamp((s - g[0] + 0.05) / 0.05, 0, 1)); fallK = air; }
-  for (const i of [1, 2, 3, 5]) if (s >= f[i] && s < g[i]) { const k = (s - f[i]) / (g[i] - f[i]), q = Math.pow(k, 0.8); lift = (46 + 12 * wob) * 4 * q * (1 - q); air = Math.sin(Math.PI * Math.min(1, k * 1.05)); }
-  if (s >= f[4] && s < T[4]) { const d = T[4] - CU.slam, k = clamp((s - f[4]) / 0.5, 0, 1), h = 40 + 22 * wob + 5 * Math.sin(s * 3 + i0); lift = h * (1 - (1 - k) * (1 - k)); air = k; if (s > d) { lift *= 1 - Math.pow((s - d) / CU.slam, 1.8); air = 1; } }
+  for (const i of [1, 2, 3, 5]) if (s >= f[i] && s < g[i]) { const k = (s - f[i]) / (g[i] - f[i]), q = Math.pow(cuKick(k), 0.86); lift = (46 + 12 * wob) * 4 * q * (1 - q); air = Math.sin(Math.PI * Math.min(1, k * 1.05)); }
+  if (s >= f[4] && s < T[4]) { const d = T[4] - CU.slam, k = clamp((s - f[4]) / 0.5, 0, 1), h = 40 + 22 * wob + 5 * Math.sin(s * 3 + i0); lift = h * (1 - Math.pow(1 - cuKick(k), 2)); air = k; if (s > d) { lift *= 1 - Math.pow((s - d) / CU.slam, 1.8); air = 1; } }
   for (let i = 0; i < 5; i++) { const G = i === 4 ? T[4] : g[i], z = s - G; if (z >= 0 && z < 0.16) squash = Math.max(squash, 1 - z / 0.16); const y = f[i + 1] - s; if (y > 0 && y < 0.07) squash = Math.max(squash, 0.5 * (1 - y / 0.07)); }
   v.cuShK = clamp(1 - Math.abs(lift) / 80, 0.2, 1) * (fallK > 0 ? 0 : 1); v.cuShT = t; if (v.u.down) lift += 17 * smooth(clamp((s - CU.stamp) / 0.3, 0, 1)) * (1 - smooth(clamp((s - g[5]) / 0.4, 0, 1))) + 1.5 * Math.sin(s * 3.3 + i0) * clamp((s - CU.stamp) / 0.3, 0, 1) * (1 - clamp((s - g[5]) / 0.4, 0, 1)); R.dy = (R.dy || 0) - Math.round(lift); if (v.u.down) return;
   const ph = W.X / 23 + i0, S = Math.sin(ph), c = Math.cos(ph), ped = s * 15 + i0, S2 = Math.sin(ped), C2 = Math.cos(ped); R.dx = (R.dx || 0) + Math.round(run * 3 * Math.sin(s * 2.1 + i0));
@@ -199,6 +199,49 @@ function cuProps(F, v) {
   for (let i = 0; i < 5; i++) { const h = () => View.vis.filter(x => x && x.u.side === 'hero' && x.u.down && !x.runner)[i]; add(() => { const x = h(); return x ? x.y - 1 : 1; }, (q, a, W, t) => { const x = h(); if (x) cuRaft(q, x.x - 1, x.y + (x.lift || 0) + 1, clamp((W.s - CU.stamp) / 0.12, 0, 1) * (1 - smooth(clamp((W.s - a.cu.g[5]) / 0.4, 0, 1))), t, i + 2); }); }
 }
 
+// what goes by close to you. The tall one in each place is across the middle just after they come down in it, and gone well before the hit
+CluRoad.near = (g, W, draw) => { const a = W.a, C = a.cu; if (Settings.motion === 'reduced') return; if (!C.nr) C.nr = [0, 1, 2, 3].map(i => cuX(a, C.g[i] + [0.42, 0.1, 0.06, 0.12][i])).concat(0); draw(g, W, W.X, C.nr); };
+
+// ---------------------------------------------------------------- THE LAST OF THE RUN: every place they've been comes up behind them, one after another, each a slanted piece of road with
+// them still running along it. They keep up, they close in, and at the very end they all run into the one in front, and it's one cut
+const CU_L = { n: 5, in: 0.3, step: 0.13, first: 0.06, join: 0.26, off: 0.42 }, CU_LCOL = ['#ffd890', '#ff9a48', '#88b8e0', '#c8a8ff', '#a4e87c'], CU_LROW = [15, -26, 30, -12, 4];          // (their colours; how much nearer you or further off each of them runs)
+function cuLastRun(t) {          // { a, v, s, w, go (since they set off), k (0 to 1: how far closed again) } while there's anything of it to see
+  const F = View.F, v = F && F.clOn ? clVis() : null, a = F && F.act; if (!v || !cuIs(a) || a.actor !== v.u || a.done && a.bi < 6) return null; const T = a.cu.T[5], C = jgClock(v, a, t), go = C.s - (T - CU.dash); if (go < 0) return null; const w = a.done ? t - a.lastL : -1, k = w < 0 ? 0 : clamp((w - 0.05) / CU_L.off, 0, 1); return k >= 1 ? null : { a, v, s: C.s, w, go, k, T };
+}
+function cuEdges(q) {          // where each piece starts, on the row the fighters stand on: [the newest, right behind them, ... the first road, out to the edge of the picture]
+  const x = q.v.x + 34 + (q.w >= 0 ? (AW + 130 - q.v.x) * Math.pow(q.k, 1.4) : 0), W = Math.max(8, (AW + 22 - x) / CU_L.n), out = []; for (let i = 0; i < CU_L.n; i++) { const z = clamp((q.go - CU_L.first - i * CU_L.step) / CU_L.in, 0, 1), e = 1 - Math.pow(1 - z, 2.4); out.push(z <= 0 ? AW + 140 : lerp(AW + 140, x + i * W, e)); } out.push(AW + 200); return out;
+}
+{
+  const d0 = Stage.draw; Stage.draw = function (g) {
+    const r = d0.apply(this, arguments), q = CluRoad.now ? null : cuLastRun(CluRoad.t); if (!q) return r; const E = cuEdges(q), L = CluRoad.LEAN; for (let i = CU_L.n - 1; i >= 0; i--) { const k = 4 - i, a = E[i], b = Math.min(E[i + 1] + 2, AW + 140); if (a > AW + 100 || b - a < 1) continue; CluRoad.strip(g, k, 300 - q.go * (560 + 40 * i) * (Settings.motion === 'reduced' ? 0.25 : 1) + i * 30, a, b); }
+    // the edge of each: a dark line and a bright one, the way it leans
+    Lens.chunky(c => { for (let i = CU_L.n - 1; i >= 0; i--) { const a = E[i]; if (a > AW + 100) continue; for (let y = -4; y < AH + 6; y += 2) { const x = Math.round(a + (y - 290) * L); c.fillStyle = '#0c0814'; c.fillRect(x - 4, y, 4, 2); c.fillStyle = CU_LCOL[4 - i]; c.fillRect(x - 1, y, 2, 2); if (i === 0 || (y >> 1) % 9 < 5) { c.fillStyle = '#ffffff'; c.fillRect(x - 1, y, 1, 2); } } } }); return r;
+  };
+}
+// them, running, as they were: one stride in eight drawings, made once while they're looking over their shoulder
+function cuStride(v, a, t) {
+  const S = v.cuSt8 && v.cuSt8.a === a ? v.cuSt8 : (v.cuSt8 = { a, L: [], base: null }); if (S.L.length >= 8 || !v.p) return S; if (!S.base) { S.base = Object.assign({}, v.p); for (const c in CL_POSES.cuRn) S.base[c] = CL_POSES.cuRn[c]; S.base.roll = 0; S.base.pn = v.p.pn; }
+  const i = S.L.length, ph = i / 8, f = u => { const q = ((u % 1) + 1) % 1; return q < 0.32 ? { x: lerp(12, -13, q / 0.32), up: 0 } : { x: lerp(-13, 12, smooth((q - 0.32) / 0.68)), up: 9 * Math.sin(Math.PI * Math.pow((q - 0.32) / 0.68, 0.8)) }; }, A = f(ph), B = f(ph + 0.5), h = (ph * 2) % 1, air = h > 0.64 ? Math.sin(Math.PI * (h - 0.64) / 0.36) : 0, p = Object.assign({}, S.base, { ff: A.x, fb: B.x, ffy: A.up + 4 * air, fby: B.up + 4 * air }); p.drop = (p.drop || 0) + 1.5 - 5 * air; p.pa = (p.pa || 0) + 4 * Math.sin(ph * TAU); const st = {}; v.art.draw(p, st, {});
+  // (and in the colour of each place, as if it were a long time ago)
+  S.L.push(CU_LCOL.map(col => { const c = document.createElement('canvas'); c.width = st.w; c.height = st.h; const q = c.getContext('2d'); q.drawImage(st.c, 0, 0, st.w, st.h, 0, 0, st.w, st.h); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = 0.34; q.fillStyle = col; q.fillRect(0, 0, st.w, st.h); return Object.assign({}, st, { c }); })); return S;
+}
+function cuGhosts(q, t) {          // where each of them is just now, the furthest off first
+  const E = cuEdges(q), out = []; for (let i = CU_L.n - 1; i >= 0; i--) { const z = clamp((q.go - CU_L.first - i * CU_L.step) / CU_L.in, 0, 1); if (z <= 0 || q.w > 0.04) continue; const j = clamp((q.s - (q.T - CU_L.join) - (CU_L.n - 1 - i) * 0.012) / (CU_L.join - 0.05), 0, 1), e = j * j, wide = Math.min(E[i + 1], AW + 150) - E[i], x0 = E[i] + Math.min(38, wide * 0.55) + 5 * Math.sin(q.go * 5 + i * 2) + CU_LROW[i] * CluRoad.LEAN; out.push({ i, x: lerp(x0, q.v.x + 4 + i * 3, e), y: lerp(q.v.y + CU_LROW[i], q.v.y, e), f: Math.floor((q.go * 3.9 + i * 0.37) * 8) % 8, a: 0.95 - 0.35 * e }); } return out;
+}
+{
+  const add0 = cuProps; cuProps = function (F, v) {
+    const had = F.cuPropped; add0(F, v); if (had) return; const far = 1e7, row = i => t => { const q = cuLastRun(t); return q ? cuGhosts(q, t).reduce((y, g) => (g.i === i ? g.y - 0.5 : y), -99) : -99; };
+    for (let i = 0; i < CU_L.n; i++) View.props.push({ F, t0: -1, t1: far, y: row(i), draw: (c, t) => {
+      const q = cuLastRun(t); if (!q) return; const S = cuStride(v, q.a, t), g = cuGhosts(q, t).find(o => o.i === i); if (!g || !S.L.length) return; const k = 4 - i, st = S.L[g.f % S.L.length][k]; c.save(); c.globalAlpha = 0.4; c.fillStyle = '#05040a'; for (let x = -15; x <= 15; x++) { const h = Math.round(3 * Math.sqrt(1 - x * x / 230)); c.fillRect(Math.round(g.x + x), Math.round(g.y - h), 1, h * 2); }
+      // (behind them, the colour of the place they're in, pulled out into lines)
+      for (let j = 0; j < 7; j++) { const y = g.y - 8 - j * 8 + 3 * Math.sin(j * 2.1 + i), L = 16 + 22 * jgH(i, j, 9) + 8 * Math.sin(t * 30 + j * 2); c.globalAlpha = 0.75 * g.a; c.fillStyle = CU_LCOL[k]; c.fillRect(Math.round(g.x + 12), Math.round(y), Math.round(L), 1); } c.restore();
+      sprDraw(c, st, g.x, g.y, { flip: true, alpha: g.a, shade: 0, rimL: 0, rimR: 0 });
+    } });
+    // (made ahead, one drawing a frame, while nothing else is going on)
+    View.props.push({ F, t0: -1, t1: far, y: () => -98, draw: (c, t) => { const a = F.act; if (cuIs(a) && !a.done && jgClock(v, a, t).s > a.cu.g[5] + 0.42) cuStride(v, a, t); } });
+  };
+}
+
 // ---------------------------------------------------------------- the stamp: the ember comes up under everybody at once
 FX_KINDS.cuUp = function (q, e, u, dt) {
   const g = clamp(dt / 0.09, 0, 1), o = clamp((dt - 0.12) / (e.life - 0.12), 0, 1), h = e.h * (1 - (1 - g) * (1 - g)) * (1 - 0.5 * o), n = e.n || 7, W = cuNow(), oy = W && e.Y0 != null ? W.Y - e.Y0 : 0; if (e.Y0 == null && W) e.Y0 = W.Y; const Y = e.y + clamp(oy, 0, 400) * 0.8; for (let i = 0; i < n; i++) { const k = i / (n - 1) * 2 - 1, H = h * (1 - 0.62 * k * k) * (0.75 + 0.4 * jgH(i, e.seed, 2)), x0 = e.x + k * e.w, w = e.w / n * 1.6 * (1 - o * 0.7); for (let j = 0; j < H; j += 2) { const z = j / H, r = w * Math.pow(1 - z, 0.8) * Math.min(1, 0.35 + z * 5), x = x0 + k * 7 * z * z + 2.4 * Math.sin(j * 0.22 + i * 2 - dt * 26) * z, yb = Y + 3 * (1 - k * k) - j; if (o > 0 && jgH(i, j >> 2, e.seed) < o * 1.15 - 0.4 * (1 - z)) continue; q.fillStyle = z < 0.5 ? '#5cbc48' : z < 0.8 ? '#34903a' : '#1c5c2c'; q.fillRect(Math.round(x - r), Math.round(yb), Math.max(1, Math.round(r * 2)), 2); if (r > 1.6 && z > 0.06 && z < 0.72) { q.fillStyle = z < 0.36 ? '#d0ff94' : '#8cec4c'; q.fillRect(Math.round(x - r * 0.45), Math.round(yb), Math.max(1, Math.round(r * 0.9)), 2); } } } q.globalAlpha = 1;
@@ -208,7 +251,7 @@ FX_KINDS.cuCrack = function (q, e, u, dt) { const g = clamp(dt / 0.16, 0, 1); fo
 // where the pick went in: one long split in the ground, with the weight of everything on it
 FX_KINDS.cuSplit = function (q, e, u, dt) { const g = clamp(dt / 0.1, 0, 1), W = cuNow(), oy = W && W.a === e.a ? CluRoad.oyOf(4, W) : 9e9; if (oy > AH) return; for (const d of [-1, 1]) { let x = e.x, y = e.y; const L = (d < 0 ? 92 : 44) * g; for (let j = 0; j < L; j += 2) { x += d * 2; y += 1.7 * (jgH(j >> 1, d, 3) - 0.5); const w = Math.max(1, Math.round(5 * (1 - j / L))); q.fillStyle = '#e8c8b0'; q.fillRect(Math.round(x), Math.round(y + oy - w / 2 - 1), 2, 1); q.fillStyle = '#140a1e'; q.fillRect(Math.round(x), Math.round(y + oy - w / 2), 2, w); q.fillStyle = '#5c7c3c'; q.fillRect(Math.round(x), Math.round(y + oy + w / 2), 2, 1); if (j % 14 === 4) { const n = 5 + 9 * jgH(j, d, 5) * g; for (let k = 0; k < n; k++) q.fillRect(Math.round(x + d * k * 0.7), Math.round(y + oy + (jgH(j, d, 6) < 0.5 ? -1 : 1) * k * 0.5), 1, 1); } } } };
 // the last one: a flat green line, all the way across the road, as long as the run was
-FX_KINDS.cuLine = function (q, e, u, dt) { const g = clamp(dt / 0.12, 0, 1), o = clamp((dt - 0.14) / (e.life - 0.14), 0, 1), x0 = e.x0, x1 = lerp(e.x0, e.x1, g), n = Math.round(x0 - x1); for (let i = 0; i < n; i += 2) { const k = i / Math.max(1, e.x0 - e.x1), w = (1 + 4.6 * Math.sin(Math.PI * Math.min(1, k * 0.86 + 0.1))) * (1 - o * 0.85), x = x0 - i, y = e.y + e.dy * k + 5 * Math.sin(k * 2.6); if (o > 0 && jgH(i >> 2, 3, 3) < o * 0.8) continue; q.fillStyle = CL_G[3]; q.fillRect(Math.round(x), Math.round(y - w), 2, Math.max(1, Math.round(w * 2))); q.fillStyle = CL_G[1]; q.fillRect(Math.round(x), Math.round(y - w * 0.6), 2, Math.max(1, Math.round(w * 1.2))); q.fillStyle = CL_G[0]; q.fillRect(Math.round(x), Math.round(y - w * 0.25), 2, Math.max(1, Math.round(w * 0.5))); } };
+FX_KINDS.cuLine = function (q, e, u, dt) { const g = clamp(dt / 0.12, 0, 1), o = clamp((dt - 0.14) / (e.life - 0.14), 0, 1), x0 = e.x0, x1 = lerp(e.x0, e.x1, g), n = Math.round(x0 - x1); for (let i = 0; i < n; i += 2) { const k = i / Math.max(1, e.x0 - e.x1), w = (1 + 4.6 * Math.sin(Math.PI * Math.min(1, k * 0.86 + 0.1))) * (1 - o * 0.85), x = x0 - i, y = e.y + e.dy * k + 5 * Math.sin(k * 2.6); if (o > 0 && jgH(i >> 2, 3, 3) < o * 0.8) continue; for (let j = 0; j < 5; j++) { const Y = y + (j - 2) * (7 + 5 * o) * Math.sin(Math.PI * Math.min(1, k * 0.9 + 0.08)); if (jgH(i >> 3, j, 3) > o * 1.3) { q.fillStyle = CU_LCOL[j]; q.fillRect(Math.round(x), Math.round(Y), 2, 1); } } q.fillStyle = CL_G[3]; q.fillRect(Math.round(x), Math.round(y - w), 2, Math.max(1, Math.round(w * 2))); q.fillStyle = CL_G[1]; q.fillRect(Math.round(x), Math.round(y - w * 0.6), 2, Math.max(1, Math.round(w * 1.2))); q.fillStyle = CL_G[0]; q.fillRect(Math.round(x), Math.round(y - w * 0.25), 2, Math.max(1, Math.round(w * 0.5))); } };
 
 // ---------------------------------------------------------------- the sounds and effects, each at its moment
 {
@@ -224,7 +267,8 @@ FX_KINDS.cuLine = function (q, e, u, dt) { const g = clamp(dt / 0.12, 0, 1), o =
     at('rn', g[2] - 0.2, q => play('cuRainS', q, { len: f[3] - g[2] + 0.2 })); at('j2', T[2] - 0.6, q => { play('jgSwish', q); cuDust(a, T[2] - 0.6, 112, v.u.y + 8, 6, -1); }); at('gu', T[2] - 0.38, q => { play('cuGust', q); play('clWhoa', q + 0.1); }); at('r2', T[2], q => { if (!C.off) play('clRattle', q, { n: 9 }); });
     { const l = T[3] - 0.38; for (let i = 0; i < 6; i++) at('ch' + i, l - CU.chain + 0.04 + i * 0.085, q => play('cuLink', q, { i })); at('j3', l, q => { play('jgSwish', q); play('cuLink', q, { i: 7 }); }); at('b3', T[3] - 0.19, q => { play('clFall', q); const G = C.W[3], K = cuPath(v, a); Fx.kind('clWay', { at: z => { const W = cuGo(K, z - T0); return { x: W.x - 6, y: v.u.y + W.gy - W.up - 4 }; }, end: T0 + T[3], len: 0.15, lines: [[-8, 1, 2, 0.1], [0, 0, 3, 0], [8, 1, 2, 0.1]], t0: q, life: 0.36 }); void G; }); }
     at('fl', f[4] + 0.05, q => play('cuFloatS', q, { len: T[4] - f[4] - 0.2 })); at('o4', T[4] - CU.slam, q => { play('cuDropS', q); play('clSwing', q + 0.05, { i: 0 }); }); at('w4', T[4], q => { play('clBoom', q); shake(q, 7, 0.4); const G = a.blows[4].tgt || C.W[4]; Fx.kind('cuSplit', { a, x: G.x + 6, y: G.y + 5, t0: q, life: 1.2 }); for (const x of H) for (const d of [1, -1]) cuDust(a, T[4] + 0.001, x.u.x, x.u.y, 6, d); });
-    at('bk', g[5] + 0.3, q => { if (!C.off) play('clCreak', q); }); at('rd', T[5] - CU.dash - 0.18, q => play('clDragS', q, { len: 0.16 })); at('go', T[5] - CU.dash, q => { play('jgSwish', q); play('cuDash', q, { len: CU.dash }); for (let i = 0; i < 3; i++) Fx.dust({ x: 594 + 8 * i, y: v.u.y + 1, dir: 1, n: 7, t0: q + i * 0.02 }); }); for (let i = 0; i < 5; i++) at('ds' + i, T[5] - CU.dash + 0.07 + i * 0.07, q => { const W = cuGo(cuPath(v, a), q - T0); Fx.dust({ x: W.x + 14, y: v.u.y + W.gy, dir: 1, n: 6, t0: q }); });
+    at('bk', g[5] + 0.3, q => { if (!C.off) play('clCreak', q); }); at('rd', T[5] - CU.dash - 0.18, q => play('clDragS', q, { len: 0.16 })); at('go', T[5] - CU.dash, q => { play('jgSwish', q); play('cuDash', q, { len: CU.dash }); for (let i = 0; i < 3; i++) Fx.dust({ x: 594 + 8 * i, y: v.u.y + 1, dir: 1, n: 7, t0: q + i * 0.02 }); }); for (let i = 0; i < 5; i++) { at('pg' + i, T[5] - CU.dash + CU_L.first + i * CU_L.step, q => { play('cuPage', q, { i }); shake(q + 0.08, 1.4, 0.1); }); } at('jn', T[5] - CU_L.join, q => play('cuJoin', q, { len: CU_L.join }));
+    for (let i = 0; i < 12; i++) at('ds' + i, T[5] - CU.dash + 0.07 + i * 0.09, q => { const W = cuGo(cuPath(v, a), q - T0); Fx.dust({ x: W.x + 14, y: v.u.y + W.gy, dir: 1, n: 6, t0: q }); });
     if (a.done && a.bi > 5) { const L = a.lastL, G = C.W[5], how = a.cuHow; if (how === 'thru') { if (due('ln', L)) Fx.kind('cuLine', { x0: G.x + 74, x1: G.x - 104, y: G.y - 27, dy: 5, t0: L - 0.03, life: 0.46 }); if (due('sk', L + 0.14)) { play('clSkid', L + 0.14); for (let i = 0; i < 4; i++) Fx.dust({ x: G.x - 62 - 9 * i, y: G.y + 3, dir: -1, n: 7, t0: L + 0.14 + 0.05 * i }); } } else if (due('bo', L + 0.12)) play('jgSwish', L + 0.12);
       // (the party's answer comes first, and holds them where they are: so this goes by their own clock, not by the hit's)
       const own = jgClock(v, a, t).w; if (how === 'over' && own > 0.03 && !a.fired.has('ovA')) { a.fired.add('ovA'); play('clWhoa', t); }
@@ -232,8 +276,15 @@ FX_KINDS.cuLine = function (q, e, u, dt) { const g = clamp(dt / 0.12, 0, 1), o =
   };
   // (close while they ask, and out before the ground goes: then everybody's in the picture for all of it. In, slowly, for the quiet before the last one)
   const cc0 = ART.climber.cineCam; ART.climber.cineCam = function (V, a, t, c) {
-    if (!cuIs(a)) return cc0.call(this, V, a, t, c); const s = jgClock(V.of(a.actor), a, t).s, { T, g } = a.cu, calm = typeof Settings !== 'undefined' && Settings.motion === 'reduced', k = calm ? 0 : cuSpan(s, 0.1, 1.52, 0.45, 0.3), q = calm ? 0 : cuSpan(s, g[5] + 0.1, T[5] - 0.1, Math.max(0.5, T[5] - g[5] - 0.6), 0.22), W = { x: AW / 2, y: AH / 2, z: 1 }, m = smooth(clamp(s / 0.35, 0, 1)), o = a.done ? smooth(clamp((t - a.lastL - 0.5) / 0.6, 0, 1)) : 0;
-    let r = { x: lerp(c.x, W.x, m), y: lerp(c.y, W.y, m), z: lerp(c.z, W.z, m) }; if (k > 0) r = { x: lerp(r.x, 350, k), y: lerp(r.y, 193, k), z: lerp(r.z, 1.15, k) }; if (q > 0) r = { x: lerp(r.x, 340, q), y: lerp(r.y, a.actor.y - 78, q), z: lerp(r.z, 1.1, q) }; return o > 0 ? { x: lerp(r.x, c.x, o), y: lerp(r.y, c.y, o), z: lerp(r.z, c.z, o) } : r;
+    if (!cuIs(a)) return cc0.call(this, V, a, t, c); const s = jgClock(V.of(a.actor), a, t).s, { T, g } = a.cu, calm = typeof Settings !== 'undefined' && Settings.motion === 'reduced', k = calm ? 0 : cuSpan(s, 0.1, 1.52, 0.45, 0.3), W = { x: AW / 2, y: AH / 2, z: 1 }, m = smooth(clamp(s / 0.35, 0, 1)), o = a.done ? smooth(clamp((t - a.lastL - 0.5) / 0.6, 0, 1)) : 0;
+    let r = { x: lerp(c.x, W.x, m), y: lerp(c.y, W.y, m), z: lerp(c.z, W.z, m) }; if (k > 0) r = { x: lerp(r.x, 350, k), y: lerp(r.y, 193, k), z: lerp(r.z, 1.15, k) };
+    if (!calm && s > a.cu.f[0]) {          // (it runs with them: a little in and a little to the side they're on, out as they're thrown up and down again after, a nudge with each hit)
+      const { f } = a.cu, v = V.of(a.actor); let z = 1, x = 320, y = 180; const run = cuSpan(s, g[0] - 0.1, g[5], 0.5, 0.3); z += 0.065 * run; y += 7 * run; x += clamp((v.x - 320) * 0.05, -12, 12) * run; { const fall = cuSpan(s, f[0], g[0] + 0.12, 0.3, 0.2); z += 0.08 * fall; }
+      for (let i = 1; i < 6; i++) { const e = i === 4 ? T[4] : g[i], up = cuSpan(s, f[i] - 0.05, e + 0.05, 0.16, 0.2); z -= 0.055 * up; y -= 5 * up; const d = s - e; if (d > 0 && d < 0.5) y += (i === 4 ? 9 : 5) * Math.exp(-d * 9) * Math.cos(d * 22); } for (let i = 0; i < 5; i++) { const d = s - T[i]; if (d > 0 && d < 0.4) z += 0.05 * Math.exp(-d * 10); }
+      // the quiet before the last of it: slowly closer. Then right out, for all of them
+      const go = T[5] - CU.dash, q = smooth(clamp((s - g[5] - 0.1) / Math.max(0.4, go - g[5] - 0.2), 0, 1)) * (1 - smooth(clamp((s - go - 0.02) / 0.5, 0, 1))); z += 0.17 * q; x += 42 * q; y += 6 * q; const h = smooth(clamp((s - T[5] + 0.2) / 0.2, 0, 1)); z += 0.05 * h; x -= 14 * h; y += 6 * h; x = clamp(x, 320 / z, AW - 320 / z); y = clamp(y, 180 / z, AH - 180 / z); r = { x, y, z };
+    }
+    return o > 0 ? { x: lerp(r.x, c.x, o), y: lerp(r.y, c.y, o), z: lerp(r.z, c.z, o) } : r;
   };
 }
 {
@@ -263,7 +314,7 @@ Object.defineProperty(ART.climber, 'sayTall', { configurable: true, get() { cons
 // the last stretch: only their boots
 if (typeof Music !== 'undefined' && Music.duck) { const d0 = Music.duck; Music.duck = function () { const F = View.F, k = d0.call(this), a = F && F.act; if (App.screen === 'run' || !cuIs(a) || a.done) return k; const s = F.t - a.t0; return s > a.cu.g[5] + 0.1 ? 0 : k; }; }
 // the places are painted while you choose, one at a time
-{ const u0 = View.update; let last = 0; View.update = function (t) { const r = u0.apply(this, arguments), F = this.F; if (F && F.clOn && F.phase === 'menu' && !clUltOver(F.units.find(clIs) || {}) && t - last > 0.5) { last = t; CluRoad.ready(false, true) || CluRoad.ready(); } else if (F && !F.clOn && CluRoad.used !== F) { CluRoad.used = F; CluRoad.drop(); } if (t < last) last = t; return r; }; }
+{ const u0 = View.update; let last = 0, wait = 0.5; View.update = function (t) { const r = u0.apply(this, arguments), F = this.F; if (F && F.clOn && F.phase === 'menu' && !clUltOver(F.units.find(clIs) || {}) && t - last > wait) { last = t; wait = CluRoad.ready(false, true) || CluRoad.ready() || !CluRoad.warm() ? 0.5 : 0.12; } else if (F && !F.clOn && CluRoad.used !== F) { CluRoad.used = F; CluRoad.drop(); } if (t < last) last = t; return r; }; }
 
 Object.assign(SOUNDS, {
   cuOpen(S, t) { for (let i = 0; i < 12; i++) S.burst(t + 0.02 + i * 0.024, { dur: 0.03, f: 300 + 260 * ((i * 5) % 4), q: 1.1, gain: 0.34 }); S.noise(t, 0.6, { filter: 'lowpass', f0: 900, f1: 120, gain: 0.5, attack: 0.01 }); S.thump(t, { f0: 90, f1: 28, dur: 0.6, gain: 0.8 }); S.tone(t + 0.05, 0.4, { type: 'triangle', f0: 392, f1: 1175, gain: 0.07, attack: 0.03 }); },
@@ -275,5 +326,8 @@ Object.assign(SOUNDS, {
   cuLink(S, t, o = {}) { const k = 1 + 0.06 * (o.i || 0); for (const [f, g] of [[2093, 0.07], [3322, 0.05], [4710, 0.03]]) S.tone(t, 0.13, { type: 'triangle', f0: f * k, f1: f * k * 0.99, gain: g, attack: 0.001 }); S.burst(t, { dur: 0.014, f: 3600, q: 2, gain: 0.16 }); },
   cuFloatS(S, t, o = {}) { const L = o.len || 1; [523, 784, 1175].forEach((f, i) => S.tone(t + i * 0.09, L, { type: 'sine', f0: f, f1: f * 1.06, gain: 0.05, attack: 0.25 })); S.noise(t, L, { filter: 'highpass', f0: 4000, f1: 6000, gain: 0.02, attack: 0.3 }); },
   cuDropS(S, t) { S.tone(t, 0.18, { type: 'sine', f0: 900, f1: 110, gain: 0.24, attack: 0.004 }); S.noise(t, 0.17, { filter: 'bandpass', f0: 2600, f1: 500, q: 1, gain: 0.4, attack: 0.05 }); },
+  // each place as it comes up behind them, a step higher every time; and all of them running into one
+  cuPage(S, t, o = {}) { const k = Math.pow(2, [0, 3, 5, 7, 10][o.i || 0] / 12); S.noise(t, 0.24, { filter: 'bandpass', f0: 500, f1: 2600 * k, q: 1.1, gain: 0.3, attack: 0.05 }); S.tone(t + 0.05, 0.3, { type: 'triangle', f0: 392 * k, gain: 0.12, attack: 0.004 }); S.tone(t + 0.05, 0.22, { type: 'square', f0: 196 * k, gain: 0.03, attack: 0.004 }); S.burst(t + 0.05, { dur: 0.04, f: 900 * k, q: 1.4, gain: 0.22 }); },
+  cuJoin(S, t, o = {}) { const L = o.len || 0.24; S.noise(t, L, { filter: 'bandpass', f0: 700, f1: 5200, q: 0.9, gain: 0.46, attack: L * 0.9 }); for (let i = 0; i < 5; i++) S.tone(t + i * L * 0.14, L * 0.6, { type: 'triangle', f0: 392 * Math.pow(2, [0, 3, 5, 7, 10][i] / 12), f1: 1100, gain: 0.07, attack: 0.02 }); },
   cuDash(S, t, o = {}) { const L = o.len || 0.42; for (let i = 0; i < 6; i++) S.burst(t + L * (i + 0.4) / 6.4, { dur: 0.03, f: 420 + 60 * (i % 2), q: 1, gain: 0.18 + 0.05 * i }); S.noise(t, L, { filter: 'bandpass', f0: 500, f1: 3000, q: 1.2, gain: 0.32, attack: L * 0.8 }); },
 });

@@ -253,7 +253,7 @@ function ouSabre(p, G, R) {
   prPart(); prCap(at(1.4, -2.2), at(1.4, 2.4), 0.8, 0.8, R.iron); prPart(); prCap(at(-3.5), at(1), 0.9, 0.95, R.leather); prPart(); prNoRim(); prLine(at(-4), at(-7, 2.5), R.sky.m); prDot(at(-8, 4), R.sky.l);
 }
 ART.outrider = {
-  rest: 'idle', mirror: true, wonPose: 'won', poses: OU_POSES,
+  rest: 'idle', hz: 60, mirror: true, wonPose: 'won', poses: OU_POSES,
   face: { x: 1, y: -62 }, hitY: 44, hitX: 4, front: 28, tall: 92, mass: 2.2, stepSfx: 'ouHoof',
   shoulder: p => ouRig(p).G.sR,
   draw(p, st, o = {}) {

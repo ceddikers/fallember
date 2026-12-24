@@ -1,6 +1,7 @@
 """Writes every pose of one of the climb's enemies (tools/climb.html) as a PNG:  python tools/mkclimb.py OUT.png "art=glowmaw&z=2.5"
 """
 import base64, pathlib, re, shutil, subprocess, sys, tempfile
+import tidy          # (a temp folder of its own, gone when it ends)
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 root = pathlib.Path(__file__).resolve().parent.parent.as_uri()
@@ -9,7 +10,7 @@ root = pathlib.Path(__file__).resolve().parent.parent.as_uri()
 def shot(out, q):
     prof = tempfile.mkdtemp(prefix="mkstair-")
     try:
-        dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--allow-file-access-from-files",
+        dom = subprocess.run([CHROME, "--headless=new", *tidy.FLAGS, "--disk-cache-size=1", f"--user-data-dir={prof}", "--allow-file-access-from-files",
                               "--virtual-time-budget=60000", "--dump-dom", f"{root}/tools/climb.html?{q}"],
                              capture_output=True, text=True, encoding="utf-8", timeout=300).stdout or ""
     finally:

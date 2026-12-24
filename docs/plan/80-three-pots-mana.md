@@ -103,6 +103,26 @@ Made again on 2026-12-24 after the user's "make the visuals for mana look better
 - `tools/threepots-gems.js` draws them. It costs under half a millisecond a frame. `Stage.k` is 64 while a card is in motion: never size a picture by it without the check in `pic()`.
 - `TPLegend.warm()` draws one of each kind of legendary light, too faint to see, in the first frames of the page. Without it the game stops for up to a fifth of a second when the first legendary card lights up. A new kind of light that does this goes in `FIRST`.
 
+## Each side has its own tray (added later on 2026-12-24)
+
+The user: "id prefer if each side had their own mana shown". Two trays now, always on: yours over your hand, your opponent's small one beside their name. `TPGems.turn(side, mana, fresh, dealer, next)`: `next` is what the other side gets on its next turn, and its stones lie dim until then. `TPGems.row(side, ...)` draws one.
+
+## Drawing cards: tried, not built (2026-12-24)
+
+The user: "what about drawing cards?" 2,816 games of seven ways to do it, both sides the same player, prices stretched to fit. The score is made the same way as the one above, out of 100.
+
+| Dealt | Drawn each turn | Games | Score | First player wins |
+|---|---|---|---|---|
+| 3 | 2 | 560 | 78 (give or take 2) | 50 |
+| 5 | 1 | 584 | 75 (2) | 51 |
+| **7 (now)** | **0** | 677 | **74 (2)** | 49 |
+| 6 | 1 | 102 | 72 (4) | 56 |
+| 4 | 2 | 100 | 70 (5) | 46 |
+| 4 | 1 | 624 | 70 (2) | 47 |
+| 3 | 1 | 169 | 67 (4) | 47 |
+
+Only "deal 3, draw 2" scored higher than now, and the lead is small enough that luck could explain it. It would take away what the game is built on: you see your seven cards and plan where they go over four turns. It would also mean new prices, a fuller hand on a phone and another wait at the start of each turn. It is worth a try only if the user wants the surprise of a draw.
+
 ## To run the tests again
 
 `tools/threepots-mana/` works on a copy of the tools as they were before mana (commit eb5b179 plus the change of the same day that took deck costs out): `patch.py` puts a mana that can be set from outside into the copy. `fun.js` plays all the versions, `score.js` scores them, `sim.js` and `duel.js` are the first, smaller tests. `again.js` does the same on the game as it is now and needs no patch: it copies the tools, changes `MANA` in the copies and stretches the prices to fit. To try another amount in the game itself, change `MANA` and play.

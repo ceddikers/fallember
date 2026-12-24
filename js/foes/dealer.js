@@ -173,7 +173,7 @@ function dlStoolAt(c, R) {
 }
 
 ART.dealer = {
-  rest: 'idle', mirror: true, wonPose: 'won', poses: DL_POSES,
+  rest: 'idle', hz: 60, mirror: true, wonPose: 'won', poses: DL_POSES,
   face: { x: 1, y: -32 }, hitY: 22, hitX: 5, tall: 52, mass: 1, stepSfx: 'dlStep',
   shoulder: p => dlRig(p).sR,
   draw(p, st, o = {}) {

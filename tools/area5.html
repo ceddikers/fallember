@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- Area 5 in one place (2026-12-24, plans 76 and 77): play any act, boss, elite, fight or meeting in the real game (tools/playroad.html: no save is read or written),
+     watch the finishers and ultimates (tools/film.html) and the story scenes (tools/area5story.html).
+     Needs the local server (http://localhost:8765/tools/area5.html). &m=play13 starts on one; &sound=0 turns the films' sound off. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fallember: area 5</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#0b1016;color:#e4e8ea;font:16px/1.4 system-ui,sans-serif;display:grid;grid-template-columns:minmax(220px,290px) 1fr}
+nav{overflow:auto;padding:18px 12px;background:#111a23}h1{font-size:20px;margin:0 6px 4px}nav p{margin:0 6px 12px;color:#a9b6be;font-size:14px}
+details{border-top:1px solid #22303c}summary{cursor:pointer;padding:10px 6px;font-weight:600;color:#ffc77a}summary:focus-visible{outline:2px solid #ffc77a;outline-offset:-2px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:5px;color:inherit;font:inherit;padding:7px 8px;cursor:pointer}nav button:hover,nav button:focus-visible{background:#1c2a36}nav button.on{background:#24475a}nav button span{display:block;color:#a9b6be;font-size:13px}
+main{display:flex;flex-direction:column;min-width:0;padding:16px;gap:10px}#stage{position:relative;flex:1;min-height:0;background:#000;border-radius:6px;overflow:hidden}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#msg{position:absolute;inset:0;display:grid;place-content:center;background:#080c11;text-align:center;color:#a9b6be;padding:20px}#bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:40px}#bar b{font-size:18px}#how{color:#a9b6be;font-size:14px;margin-right:auto}#bar button{background:#1c2a36;color:inherit;border:0;border-radius:5px;padding:8px 14px;font:inherit;cursor:pointer}#bar button:hover{background:#2a3d4d}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto}main{order:-1;padding:8px}#stage{flex:none;height:56vw}}
+</style></head><body>
+<nav><h1>Area 5, the crossing</h1><p>Nothing here touches your save.</p><div id="list"></div></nav>
+<main><div id="bar"><b id="name">Pick something on the left</b><span id="how"></span><button id="again">Again</button><button id="big">Full screen</button></div><div id="stage"><iframe id="f" allow="autoplay; fullscreen"></iframe><div id="msg">Play an act from its first scene, or go straight to one fight.</div></div></main>
+<script>
+'use strict';
+const play = (act, name) => ({ act, enc: name }), film = (who, name, fight, move, kind) => ({ who, name, fight, move, kind });
+// [heading, open at first, rows]; a row: [id, name, small text, the page]
+const P = (act, more) => `playroad.html?act=${act}&${more}`, E = (act, L) => L.map(n => ['enc' + n, n, '', P(act, 'enc=' + encodeURIComponent(n))]);
+const W = (move, who, name, fight, kind) => [move, name, who, `film.html?show=1&live=1&warm=1&fight=${fight}&emove=${move}&first=${kind}&wait=all&from=0.3&to=45&pad=1.2&sound=SOUND&lid=LID`, true], S = (id, name) => [id, name, '', 'area5story.html?id=' + id];
+const L = [
+  ['Play an act', true, [['play13', 'Act 1, the open sea', 'From the quay: the boat gets its name here', P(13, 'play=1')], ['play14', 'Act 2, the Raft', '', P(14, 'play=1')], ['play15', 'Act 3, the lighthouse', '', P(15, 'play=1')]]],
+  ['Bosses', true, [...E(13, ['The Whaler']), ...E(14, ['The Two Admirals']), ...E(15, ['The Keeper'])]],
+  ['Secret bosses and the rival', true, [['fairfoul', 'Fair and Foul', 'Act 1. The house in the sea', P(13, 'event=fairfoul')], ['rival4', 'The rival, over the roofs', 'Act 2. Ash alone', P(14, 'event=rival4')], ['modeller', 'The Model Maker', 'Act 2', P(14, 'event=modeller')], ['lodger', 'The Lodger', 'Act 3', P(15, 'event=lodger')]]],
+  ['Elites', false, [...E(13, ['The Octopus', 'The Rocketeer', 'The Eight']), ...E(14, ['The Fire Chief', 'The Shipwright', 'The Kite Fighter']), ...E(15, ['The Night Postman', 'The Shadow Player', 'The Glassblower'])]],
+  ['Common enemies', false, [...E(13, ['A Swordfish', 'The Walrus', 'The Loose Cannon', 'A Boarder', 'The Jellies']), ...E(14, ['The Stallholder', 'The Net Mender', 'The Goose', 'The Jouster', "The Ship's Cat"]), ...E(15, ['The Puffins', 'The Castaway', 'The Horn Blower', 'The Tin Sailor', 'The Lamp Moths'])]],
+  ['Watch: ultimates', false, [W('whlBig', 'The Whaler', 'The Big One', 'whalerLow', 'whaler'), W('admGrand', 'The Two Admirals', 'The Grand Action', 'admiralsLow', 'admiralred'), W('kprUlt', 'The Keeper', 'Lighting-Up Time', 'keeperLow', 'keeper'), W('ffrDance', 'Fair and Foul', 'Sun and Rain', 'fairFree', 'fair'), W('mdlShip', 'The Model Maker', 'Ship in a Bottle', 'modellerLow', 'modeller'), W('ldgMate', 'The Lodger', 'Mate in Twelve', 'lodgerLow', 'lodger')]],
+  ['Watch: finishers', false, [W('octFin', 'The Octopus', 'All Hands', 'octopusLow', 'octopus'), W('rktFin', 'The Rocketeer', 'HELP', 'rocketeerLow', 'rocketeer'), W('egtFin', 'The Eight', 'One More Mile', 'theeightLow', 'theeight'), W('frcFin', 'The Fire Chief', 'Everybody Out', 'firechiefLow', 'firechief'), W('spwFin', 'The Shipwright', 'The Launch', 'shipwrightLow', 'shipwright'), W('kfrFin', 'The Kite Fighter', 'Every Kite in Town', 'kitefighterLow', 'kitefighter'), W('pstFin', 'The Night Postman', 'Nine Years of Post', 'postmanLow', 'postman'), W('shpWolf', 'The Shadow Player', 'The Wolf', 'shadowplayerLow', 'shadowplayer'), W('gblWave', 'The Glassblower', 'One Piece of Glass', 'glassblowerLow', 'glassblower')]],
+  ['Story: act 1', false, [S('a5Quay', 'The quay'), S('a5Push', 'Setting off'), S('a5Stars', 'The stars'), S('a5Star', 'The first fire'), S('a5Eye', 'Before the Whaler'), S('a5Stubborn', 'After the Whaler')]],
+  ['Story: act 2', false, [S('a5Lamps', "That's not it"), S('a5Cough', "Celestia and the oarsman"), S('a5Trade', 'Swaps'), S('a5Dance', 'The dance'), S('a5Hats', 'Before the Admirals'), S('a5Cast', 'After the Admirals')]],
+  ['Story: act 3', false, [S('a5Rocks', 'The rocks'), S('a5Ashore', 'Ashore'), S('a5Dusting', 'The dusting'), S('a5Hum', 'The hum'), S('a5Size', 'Before the Keeper'), S('a5Turn', 'The end of area 5')]],
+];
+const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id), M = {}; let cur = null, n = 0;
+for (const [head, open, rows] of L) { const d = document.createElement('details'), h = document.createElement('summary'); h.textContent = head; d.append(h); d.open = open; for (const r of rows) { const b = document.createElement('button'); b.append(r[1]); if (r[2]) { const s = document.createElement('span'); s.textContent = r[2]; b.append(s); } b.onclick = () => go(r[0]); M[r[0]] = { r, b, d }; d.append(b); } $('list').append(d); }
+function go(id) { const m = M[id]; if (!m) return; cur = id; for (const k in M) M[k].b.classList.toggle('on', k === id); m.d.open = true; const [, name, small, url, isFilm] = m.r; $('name').textContent = (isFilm ? small + ': ' : '') + name; $('how').textContent = isFilm ? 'Plays by itself' : 'Click the picture first, then use the keys'; $('msg').textContent = 'Loading'; $('msg').style.display = 'grid';
+  $('f').src = url.replace('SOUND', Q.get('sound') || 1).replace('LID', ++n); if (!isFilm) $('f').onload = () => { $('msg').style.display = 'none'; $('f').focus(); }; else $('f').onload = null; }
+addEventListener('message', e => { const d = e.data; if (e.source !== $('f').contentWindow || !d || d.id !== String(n)) return; if (d.film === 'ready') { $('msg').style.display = 'none'; e.source.postMessage('go', '*'); } if (d.film === 'done') { $('msg').textContent = 'That was it. Press Again to see it once more.'; $('msg').style.display = 'grid'; } });
+$('again').onclick = () => cur && go(cur); $('big').onclick = () => $('stage').requestFullscreen && $('stage').requestFullscreen(); if (Q.get('m')) go(Q.get('m'));
+</script></body></html>

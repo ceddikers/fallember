@@ -7,6 +7,7 @@
 //   light   the key lights in that frame too, never earlier
 //   grade   a press on the moment is CLEAN
 // (touch and light are for moves whose shape goes along the keys; the rest have tools/cuecheck.js.) Exits 1 on any fault.
+const tidy = require('./tidy');          // (a temp folder of its own, gone when it ends)
 const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os'), url = require('url');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ROOT = path.resolve(__dirname, '..');
 
@@ -60,7 +61,7 @@ for (const who of only ? [only] : ['hero', 'mage', 'duelist', 'archer', 'healer'
   src = src.replace('<head>', `<head><base href="${url.pathToFileURL(ROOT)}/"><script>window.requestAnimationFrame = () => 0; window.ERRS = []; window.onerror = (m, f, l) => ERRS.push(m + ' ' + f + ':' + l);</script>`)
     .replace('</body>', () => `<pre id="keytiming"></pre><script>${inPage}\nsetTimeout(() => { let r; try { r = inPage('${who}'); } catch (e) { r = []; ERRS.push(e.stack); } document.getElementById('keytiming').textContent = btoa(unescape(encodeURIComponent(JSON.stringify({ r, e: ERRS })))); }, 1500);</script></body>`);
   fs.writeFileSync(page, src);
-  const run = spawnSync(CHROME, ['--headless=new', '--allow-file-access-from-files', '--window-size=1280,807', '--mute-audio', '--user-data-dir=' + path.join(dir, 'p'), '--virtual-time-budget=20000', '--dump-dom', url.pathToFileURL(page).href], { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 580000 });
+  const run = spawnSync(CHROME, ['--headless=new', ...tidy.flags, '--allow-file-access-from-files', '--window-size=1280,807', '--mute-audio', '--user-data-dir=' + path.join(dir, 'p'), '--virtual-time-budget=20000', '--dump-dom', url.pathToFileURL(page).href], { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 580000 });
   try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) {}
   const m = /<pre id="keytiming">([^<]+)<\/pre>/.exec(run.stdout || ''); if (!m) { console.log('FAULT ' + who + ': the page gave no answer'); faults++; continue; }
   const { r, e } = JSON.parse(Buffer.from(m[1], 'base64').toString('utf8'));

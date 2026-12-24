@@ -4,13 +4,14 @@
 //   node tools/audit.js <job.js> [out.json] [shards=6] [args as JSON]
 // A job file is one async function: (S, N, A) => array (S: this tab's number, N: how many tabs, A: the args). It runs in the page,
 // so it sees the game's globals, and AU (tools/audit/lib.js): a pretend run and fights played by the bot. The arrays come back joined, in tab order.  SHOW=0: don't print them.
+const tidy = require('./tidy');          // (a temp folder of its own, gone when it ends)
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const [job, out = '', shards = '6', args = '{}'] = process.argv.slice(2);
 if (!job) { console.log('node tools/audit.js <job.js> [out.json] [shards=6] [args]'); process.exit(1); }
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', port = 9400 + Math.floor(Math.random() * 400);
 const page = 'file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/').replace(/ /g, '%20');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-')), sleep = ms => new Promise(r => setTimeout(r, ms));
-const ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio', '--window-size=1280,720',
+const ch = spawn(CHROME, ['--headless=new', ...tidy.flags, '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio', '--window-size=1280,720',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
 const bye = c => { try { ch.kill(); } catch (e) {} setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) {} process.exit(c); }, 800); };
 const PRE = `window.requestAnimationFrame = () => 0; Object.defineProperty(document, 'hidden', { get: () => false }); window.__errs = []; addEventListener('error', e => __errs.push(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));`;
@@ -39,7 +40,7 @@ const PRE = `window.requestAnimationFrame = () => 0; Object.defineProperty(docum
   };
   const all = [].concat(...await Promise.all(Array.from({ length: n }, (_, s) => one(s))));
   // pictures (AU.shot): written to SHOTS (a folder), their rows left out of what is printed
-  for (let i = all.length - 1; i >= 0; i--) if (all[i] && all[i].shot) { const d = process.env.SHOTS || os.tmpdir(); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, all[i].shot + '.jpg'), Buffer.from(all[i].png.split(',')[1], 'base64')); all.splice(i, 1); }
+  for (let i = all.length - 1; i >= 0; i--) if (all[i] && all[i].shot) { const d = process.env.SHOTS || tidy.keep; fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, all[i].shot + '.jpg'), Buffer.from(all[i].png.split(',')[1], 'base64')); all.splice(i, 1); }
   if (out) fs.writeFileSync(out, JSON.stringify(all, null, 1));
   if (process.env.SHOW !== '0') for (const r of all) console.log(typeof r === 'string' ? r : JSON.stringify(r));
   console.error(all.length + ' rows, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s'); S.close(); bye(bad ? 1 : 0);

@@ -23,10 +23,11 @@ const CARD_FOES = {          // whose card is whose: the kinds as the game keeps
   xHoard: 'hoard', xLancer: 'lancer', xFell: 'onefell', xPilgrim: 'pilgrim', xRoped: 'ropedman', xSkiff: 'skiffman', xSleeper: 'sleeper', xSurveyor: 'surveyor', xSweeper: 'sweeper', xDrake: 'drake', xTamer: 'tamer',
   xKnight: 'thknight', xTwo: 'twostayed', xReaper: 'reaper', xDrummer: 'drummer', xOutrider: 'outrider', xMagistrate: 'magistrate', xClimber: 'climber', xJuggler: 'juggler', xHands: 'handR',
   xFigure: 'figurehead', xCaptain: 'captain', xHeron: 'heron', xClerk: 'nightclerk', xBath: 'bathhand', xBand: 'bandfiddle', xSignal: 'signalman', xSteve: 'stevedore', xSwim: 'swimmer', xPilot: 'pilot', xHost: 'host', xHarbour: 'harbourmaster', xTailor: 'tailor',
+  xOcto: 'octopus', xRocket: 'rocketeer', xEight: 'theeight', xChief: 'firechief', xWright: 'shipwright', xKite: 'kitefighter', xPost: 'postman', xShadow: 'shadowplayer', xGlass: 'glassblower', xWhaler: 'whaler', xAdmirals: 'admiralred', xKeeper: 'keeper', xWeather: 'fair', xModel: 'modeller', xLodger: 'lodger',
 };
-const CARD_WHO = { xHands: "The Giant's Hands", xBand: 'The House Band' };          // (a name of its own, where the kind's is only half of it)
+const CARD_WHO = { xHands: "The Giant's Hands", xBand: 'The House Band', xAdmirals: 'The Two Admirals', xWeather: 'Fair and Foul' };          // (a name of its own, where the kind's is only half of it)
 const CARD_OF = {}; for (const id in CARD_FOES) CARD_OF[CARD_FOES[id]] = id;
-Object.assign(CARD_OF, { smithWhite: 'xGrinder', smithHalf: 'xGrinder', hunterNest: 'xHunter', strangerII: 'xStranger', handL: 'xHands', bandcello: 'xBand', banddrum: 'xBand' });          // (the same foe under another name)
+Object.assign(CARD_OF, { smithWhite: 'xGrinder', smithHalf: 'xGrinder', hunterNest: 'xHunter', strangerII: 'xStranger', handL: 'xHands', bandcello: 'xBand', banddrum: 'xBand', admiralblue: 'xAdmirals', foul: 'xWeather' });          // (the same foe under another name)
 
 const Cards = {
   PAGE: new URL('../tools/threepots.html', document.currentScript ? document.currentScript.src : location.href).href,
@@ -41,7 +42,8 @@ const Cards = {
   // (the road's own book is written into the town's when the run ends, so both are asked)
   book(kind, what) { const a = Bank.seen[kind], s = typeof Run !== 'undefined' && Run.s && !Run.s.result && Run.s.seen && Run.s.seen[kind]; return ((a && a[what]) || 0) + ((s && s[what]) || 0); },
   any(id, what) { return Object.keys(CARD_OF).some(k => CARD_OF[k] === id && this.book(k, what) > 0); },
-  met() { return Object.keys(CARD_FOES).filter(id => this.any(id, 'met')); },
+  // (the cards of everyone you have met, the shop's own among them: nobody plays you any other, so no one's card gives them away early. tools/threepots.js, "no card before its time")
+  met() { return Object.keys(CARD_FOES).filter(id => this.any(id, 'met')).concat(Object.keys(CARD_ROAD).filter(id => this.book(CARD_ROAD[id], 'met'))); },
   owed() { const S = this.save(), have = S ? S.coll : []; return Object.keys(CARD_FOES).filter(id => !have.includes(id) && this.any(id, 'felled')).map(id => [id, CARD_WHO[id] || KITS[CARD_FOES[id]].name]); },
   // what is on his shelves today, and what it costs
   wares() { const L = {}; for (const id in CARD_SHOP) if (!CARD_ROAD[id] || this.book(CARD_ROAD[id], 'met')) L[id] = CARD_SHOP[id]; return L; },

@@ -2,11 +2,12 @@
 //   node tools/bake-cards.js            every card
 //   node tools/bake-cards.js b1 xSun    only these
 // It serves this folder to itself, opens a few hidden Chrome windows, and has each paint its share. A painting takes a few seconds, all of them a minute or two.
+const tidy = require('./tidy');          // (a temp folder of its own, gone when it ends)
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const HERE = __dirname, OUT = path.join(HERE, 'cardpics'), N = 4, only = process.argv.slice(2), sleep = ms => new Promise(r => setTimeout(r, ms));
 const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(p => p && fs.existsSync(p));
 async function open(url, k) {
-  const port = 9900 + k + Math.floor(Math.random() * 80) * 5, prof = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), ch = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  const port = 9900 + k + Math.floor(Math.random() * 80) * 5, prof = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), ch = spawn(CHROME, ['--headless=new', ...tidy.flags, '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   let t; for (let i = 0; i < 80 && !t; i++) { try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'); } catch (e) {} await sleep(200); }
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => (ws.onopen = r)); let id = 0; const wait = {}; ws.onmessage = m => { const d = JSON.parse(m.data); if (wait[d.id]) wait[d.id](d); };
   const cmd = (method, params = {}) => new Promise(r => { const i = ++id; wait[i] = r; ws.send(JSON.stringify({ id: i, method, params })); }), run = async expression => { const r = await cmd('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'the page failed'); return r.result.result.value; };

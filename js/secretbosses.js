@@ -42,7 +42,7 @@ const secFaced = id => !!(SECRET[id] && typeof Bank !== 'undefined' && Bank.stor
   // (said once, on the map after the first fight with them)
   const op = RunUI.open; RunUI.open = function (mode) {
     const r = op.apply(this, arguments);
-    if (mode === 'map' && this.secSay && Run.s) { const S = SECRET[this.secSay], nm = S.name === '???' ? 'He' : KITS[S.kind].name; this.msg = { text: nm + (S.name === '???' ? ' has his' : ' has ' + (S.them ? 'their' : S.her ? 'her' : 'his')) + ' own stop on the map from your next run on.', t0: App.wall }; this.secSay = null; }
+    if (mode === 'map' && this.secSay && Run.s) { const S = SECRET[this.secSay], nm = S.name === '???' ? 'He' : KITS[S.kind].name; this.msg = { text: S.say || nm + (S.name === '???' ? ' has his' : ' has ' + (S.them ? 'their' : S.her ? 'her' : 'his')) + ' own stop on the map from your next run on.', t0: App.wall }; this.secSay = null; }
     return r;
   };
 }

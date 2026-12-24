@@ -403,7 +403,7 @@ const MC_POSES = {
 };
 
 ART.crawler = {
-  rest: 'idle',
+  rest: 'idle', hz: 60,
   facing: 'left',
   poses: MC_POSES,
   stepSfx: 'mcSkitter',

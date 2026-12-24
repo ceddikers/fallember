@@ -168,7 +168,7 @@ const FLK_POSES = {
   flkWheel: flkPose({}), flkWheelT: flkPose({}), flkWheelR: flkPose({}), flkSplash: flkPose({}), flkBack: flkPose({}), flkLamp: flkPose({ sc: 0.8 }),
 };
 ART.swarm = {
-  rest: 'idle', facing: 'left', poses: FLK_POSES, mass: 0.9, noSwing: true, hitY: 42, hitX: 4, front: 16, tall: 92, face: { x: -6, y: -54, size: 46 },
+  rest: 'idle', hz: 60, facing: 'left', poses: FLK_POSES, mass: 0.9, noSwing: true, hitY: 42, hitX: 4, front: 16, tall: 92, face: { x: -6, y: -54, size: 46 },
   hurt: () => ({}),
   // Standing by: it drifts. Every so often it tries to look like whoever is opposite, and can't keep it up. Aimed at: there is
   // already a hole where the blow would go

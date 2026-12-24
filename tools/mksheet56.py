@@ -6,6 +6,7 @@ Opens tools/secret56.html once per look in headless Chrome (kinds=dlA,dlAs) and 
 docs/look/foes/road-bosses/six-shot-looks.png.
 """
 import base64, io, os, pathlib, re, subprocess, sys, tempfile, shutil
+import tidy          # (a temp folder of its own, gone when it ends)
 from PIL import Image, ImageDraw, ImageFont
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 out, field, looks = sys.argv[1:4]
@@ -17,7 +18,7 @@ rows = []
 for k, name, cap in looks:
     url = f"{root}/tools/secret56.html?kinds={k},{k}s&xs={xs}&field={field}&t=1.2&fresh={os.getpid()}"
     prof = tempfile.mkdtemp(prefix='mksheet56-')
-    dom = subprocess.run([CHROME, '--headless=new', '--allow-file-access-from-files', '--disk-cache-size=1', f'--user-data-dir={prof}',
+    dom = subprocess.run([CHROME, '--headless=new', *tidy.FLAGS, '--allow-file-access-from-files', '--disk-cache-size=1', f'--user-data-dir={prof}',
                           '--virtual-time-budget=60000', '--dump-dom', url], capture_output=True, timeout=180).stdout.decode('utf8', 'replace')
     shutil.rmtree(prof, ignore_errors=True)
     err = re.search(r'id="err">(.*?)</pre>', dom, re.S); m = re.search(r'id="frames">data:image/png;base64,([^<]+)', dom)

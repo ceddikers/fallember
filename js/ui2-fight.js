@@ -824,6 +824,8 @@ function tagClear(F, u, cx, top) {
 }
 // (2026-12-23) the same for the card that names an enemy's move (main.js drawHud): a name tag under it glides down until it is clear, and back
 const FOE_CARD = { x: 0, y: 0, w: 0, h: 0, t: -9 }, CARD_CLEAR = {};
+// (2026-12-24) a spoken line that would be printed across that card goes under it (x: its middle, hw: half as wide as it is, y: where it's written)
+const offCard = (x, hw, y) => { const C = FOE_CARD, n = plateClock() - C.t; return n >= 0 && n < 0.1 && y > C.y && y - 9 < C.y + C.h && x + hw > C.x && x - hw < C.x + C.w ? C.y + C.h + 12 : y; };
 // where the press cue is drawn (the bar, the bells, the keys): on a tall enemy its name lay right under it, and neither could be read
 const CUE_BOX = { x0: 0, x1: 0, y0: 0, y1: 0, t: -9 };
 function cueBox(x0, x1, y0, y1) { Object.assign(CUE_BOX, { x0, x1, y0, y1, t: plateClock() }); }

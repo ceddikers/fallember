@@ -5,6 +5,7 @@
 Run one at a time (it uses its own Chrome profile and removes it after).
 """
 import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+import tidy          # (a temp folder of its own, gone when it ends)
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 root = pathlib.Path(os.path.dirname(os.path.abspath(__file__)), "..").resolve().as_uri()
@@ -12,7 +13,7 @@ q = "&".join(a for a in sys.argv[1:])
 url = f"{root}/tools/aimcheck.html?{q}&v={int(time.time())}"
 prof = tempfile.mkdtemp(prefix="aimcheck-")
 try:
-    dom = subprocess.run([CHROME, "--headless=new", f"--user-data-dir={prof}", "--allow-file-access-from-files",
+    dom = subprocess.run([CHROME, "--headless=new", *tidy.FLAGS, f"--user-data-dir={prof}", "--allow-file-access-from-files",
                           "--virtual-time-budget=600000", "--dump-dom", url], capture_output=True, text=True, timeout=1200).stdout
 finally:
     shutil.rmtree(prof, ignore_errors=True)

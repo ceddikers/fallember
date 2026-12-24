@@ -117,3 +117,7 @@ if (typeof GLOSSARY !== 'undefined') for (const g of [
   { id: 'bthHot', name: 'Steaming', icon: 'bthHot', short: 'Hot from the bath. The Bath Attendant\'s cold water does more than twice as much, and pushes your turn back.', full: 'The Bath Attendant\'s hot attacks leave a fighter steaming if they aren\'t blocked. Cold water on somebody who is steaming does more than twice as much damage and pushes their next turn back. On anybody else it does very little. Block her hot attacks and you never start steaming; any cold water, blocked or not, cools you down again.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function bthStatuses(F, u, add) { if (u.side === 'hero' && !u.down && u.bthHot) add('bthHot', u.bthHot); }
+
+// (2026-12-24) THE BIG BATH gathers. She stamps, one foot and then the other, quicker and quicker, and the pipes under the street knock back; and up it comes
+const BTH_STAMP = [-1.74, -1.3, -0.92, -0.6, -0.33, -0.1];
+GATHER.bthBig = { B: 2.4, tint: '#0a0a18', dark: 0.34, key: 0.8, tremble: 1.2, cam: { z: 1.22, up: 84, in: 1.06, lean: 0 }, K: [].concat(...BTH_STAMP.map((s, i) => { const g = i ? s - BTH_STAMP[i - 1] : 0.56, e = i % 2 ? 'stV' : 'stU'; return [[s - 0.06 - g * 0.1, e, Math.min(0.24, g * 0.5)], [s, 'stD', 0.055, 'in'], [s + Math.min(0.1, g * 0.24), 'stD', 0]]; })) };

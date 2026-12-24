@@ -1,3 +1,4 @@
+const tidy = require('./tidy');          // (a temp folder of its own, gone when it ends)
 const { spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os'), url = require('url');
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ROOT = path.resolve(__dirname, '..');
 // node tools/contactfilm.js "inkmasterAct:ikCarp:guardMs=0&audit=1" bearer:fgFall rival:rvFlash
@@ -175,18 +176,18 @@ if (require.main === module) for (const arg of process.argv.slice(2)) {
     .replace('if (REAL && !DUMP && i)', 'if(i)')
     .replace("pre.id = 'log';", "pre.id = 'log'; if(i){ document.title=sheet.toDataURL('image/jpeg',.92); document.body.dataset.results=focus.blows.map(b=>b.grade||'-').join(','); }");
   fs.writeFileSync(page, src);
-  const run = spawnSync(CHROME, ['--headless=new', '--allow-file-access-from-files', '--window-size=1280,807', '--mute-audio', '--user-data-dir=' + path.join(dir, 'p'), '--virtual-time-budget=20000', '--dump-dom', url.pathToFileURL(page).href], { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 580000 });
+  const run = spawnSync(CHROME, ['--headless=new', ...tidy.flags, '--allow-file-access-from-files', '--window-size=1280,807', '--mute-audio', '--user-data-dir=' + path.join(dir, 'p'), '--virtual-time-budget=20000', '--dump-dom', url.pathToFileURL(page).href], { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 580000 });
   try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); } catch (e) {}
   const m=/<title>data:image\/jpeg;base64,([^<]+)/.exec(run.stdout||'');
   if(extra.includes('atlas=')){
     const {names=[],...report}=JSON.parse(run.stdout.match(/<title>([^<]*)/)[1].replaceAll('&quot;','"'));
     const stem='beats-'+Number(new URLSearchParams(extra).get('atlas'));
-    fs.writeFileSync(path.join(os.tmpdir(),stem+'.json'),JSON.stringify(names));
+    fs.writeFileSync(path.join(tidy.keep,stem+'.json'),JSON.stringify(names));
     console.log(report,new Set(names).size,'rendered moves');
     let n=0;
     for(const p of (run.stdout||'').matchAll(/<pre>data:image\/jpeg;base64,([^<]+)/g)){
       const file=stem+'-'+(n++)+'.jpg';
-      fs.writeFileSync(path.join(os.tmpdir(),file),Buffer.from(p[1],'base64'));
+      fs.writeFileSync(path.join(tidy.keep,file),Buffer.from(p[1],'base64'));
     }
     if(!n || report.skipped.length || n!==Math.ceil(names.length/100))process.exitCode=1;
     console.log(n,'sheets');continue;
@@ -195,6 +196,6 @@ if (require.main === module) for (const arg of process.argv.slice(2)) {
     const report=JSON.parse(run.stdout.match(/data-audit="([^"]*)"/)[1].replaceAll('&quot;','"'));
     console.log(report); if(report.failures.length || report.skipped.length)process.exitCode=1;
   }
-  if(m){const out=path.join(os.tmpdir(),id+'.jpg');fs.writeFileSync(out,Buffer.from(m[1],'base64'));console.log(out,run.stdout.match(/data-results="([^"]*)"/)?.[1]);}
+  if(m){const out=path.join(tidy.keep,id+'.jpg');fs.writeFileSync(out,Buffer.from(m[1],'base64'));console.log(out,run.stdout.match(/data-results="([^"]*)"/)?.[1]);}
   else {console.error(id,run.stdout?.match(/<title>[^<]*/)?.[0],run.stderr?.slice(-120));process.exitCode=1;}
 }

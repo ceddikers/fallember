@@ -122,7 +122,7 @@ function hstAi(F, u) {
   const row = F.living('hero').length > 1; if (!m.twLast) return twnDid(u, 'hstChair');
   return twnPick(F, u, [['hstChair', row ? 1 : 0.5], ['hstCloth', row ? 1.1 : 0.6], ['hstSilver', row ? 1 : 0.5], ['hstTrolley', row ? 1 : 0.4], ['hstRope', row ? 1 : 0.6], ['hstTuck', 1.1], ['hstCork', 1.1], ['hstToast', row ? 0.8 : 0.4]].concat(typeof hst2List === 'function' ? hst2List(F, u) : []));
 }
-KITS.host = { name: 'The Host', art: 'host', boss: true, hp: 33000, stats: { str: 98, mag: 66, def: 28, res: 28, spd: 37 }, stagger: 88, weak: ['fire'], resist: ['ice'], immune: ['sleep', 'frozen', 'confused', 'doom'], ofrFav: 'soup',
+KITS.host = { name: 'The Host', art: 'host', boss: true, hp: 33000, stats: { str: 98, mag: 66, def: 28, res: 28, spd: 37 }, stagger: 88, weak: ['fire'], resist: ['frost'], immune: ['sleep', 'frozen', 'confused', 'doom'], ofrFav: 'soup',
   moves: ['hstWell', 'hstChair', 'hstCloth', 'hstSilver', 'hstTrolley', 'hstRope', 'hstTuck', 'hstCork', 'hstToast'], ai: hstAi };
 // who he has his eye on: a small moon over anyone at full health when he is about to ask
 { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (u.side !== 'hero' || u.down) return; const h = F.units.find(hstIs); if (!h || h.down) return; if (hstFull(u) && F.living('hero').length > 1 && !F.units.some(q => q.hstNap)) add('hstBed'); }; }

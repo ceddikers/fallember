@@ -195,7 +195,7 @@ function ktStage(x, y, q, yaw) {
 }
 
 ART.kite = {
-  rest: 'idle', facing: 'left', poses: KT_POSES,
+  rest: 'idle', hz: 60, facing: 'left', poses: KT_POSES,
   floats: true, noSwing: true, stepSfx: 'ktFlap', mass: 0.75, tagUp: 40,
   hitY: 32, hitX: 6, front: 14, wide: 62, face: { x: -14, y: -34 },
   shoulder: p => ({ x: -8, y: -Math.round(p.hov * KT_S) }),

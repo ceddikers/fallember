@@ -6,6 +6,7 @@ The query is tools/film.html's. It runs in headless Chrome, one picture at a tim
 and the notes are laid on an OfflineAudioContext whose clock is the film's own, so they fall where they would in the game, at the game's levels.
 """
 import http.server, os, re, shutil, subprocess, sys, tempfile, threading
+import tidy          # (a temp folder of its own, gone when it ends)
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 CHROME = next(p for p in (r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe') if os.path.exists(p))
@@ -77,7 +78,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 video = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'png', '-framerate', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '21'), '-pix_fmt', 'yuv420p', os.path.join(tmp, 'v.mp4')], stdin=subprocess.PIPE)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 url = 'http://127.0.0.1:%d/tools/_video.html?%s&real=1&every=%.6f' % (srv.server_port, q, 1 / FPS)
-chrome = subprocess.Popen([CHROME, '--headless=new', '--user-data-dir=' + os.path.join(tmp, 'p'), '--disable-background-timer-throttling', url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+chrome = subprocess.Popen([CHROME, '--headless=new', *tidy.FLAGS, '--user-data-dir=' + os.path.join(tmp, 'p'), '--disable-background-timer-throttling', url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 ok = done.wait(3000); chrome.terminate(); chrome.wait(); video.stdin.close(); video.wait()
 pcm = os.path.join(tmp, 'a.pcm')
 if ok and os.path.exists(pcm):

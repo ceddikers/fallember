@@ -190,7 +190,7 @@ function seenMend(B) {
   const own = id => !!B.prints[id] || B.gear.some(p => p.id === id), st = B.story;
   if (typeof ROAD_GIVES !== 'undefined') for (const k in ROAD_GIVES) for (const i of ROAD_GIVES[k]) { const G = ITEMS[i] && ITEMS[i].gear; if (G && GEAR[G] && (GEAR[G].own || GEAR[G].sable) && own(G)) sure(k); }
   for (const k in st.fast || {}) sure(k);
-  if (typeof ACTS !== 'undefined') for (const n of [7, 8, 9, 10, 11, 12]) if ((n > 9 ? st.cleared4 || (+st.reach4 || 1) > n - 9 : st.cleared3 || (+st.reach3 || 1) > n - 6) && ACTS[n] && ACTS[n].enc) for (const f of ACTS[n].enc.boss || []) for (const k of f.kinds || []) sure(k);
+  if (typeof ACTS !== 'undefined') for (const n of [7, 8, 9, 10, 11, 12, 13, 14, 15]) if ((n > 12 ? st.cleared5 || (+st.reach5 || 1) > n - 12 : n > 9 ? st.cleared4 || (+st.reach4 || 1) > n - 9 : st.cleared3 || (+st.reach3 || 1) > n - 6) && ACTS[n] && ACTS[n].enc) for (const f of ACTS[n].enc.boss || []) for (const k of f.kinds || []) sure(k);
 }
 const Bank = {
   key: 'hyuugame.bank', items: {}, embers: 0, runs: 0, wins: 0, homes: 0,          // (homes: runs ended by going home by choice)
@@ -295,7 +295,7 @@ function pouchDrops(rng, kind) {
   for (let i = 0; i < n; i++) {
     let r = rng() * 100, id = 'potion';
     for (const k of POUCH_ORDER) if ((r -= POUCH_WEIGHT[k]) < 0) { id = steppeBottle(k); break; }
-    if ((Bank.pouch[id] || 0) < POUCH_MAX) { Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; got.push(id); }
+    if ((Bank.pouch[id] || 0) < pouchMax()) { Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; got.push(id); }
   }
   return got;
 }

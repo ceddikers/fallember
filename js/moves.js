@@ -607,6 +607,7 @@ const POUCH = {
   rain:    { name: 'Rainwater',     unburn: true, rare: true, hint: 'Puts out Burn and burning places for the whole party.', tones: ['#ffffff', '#8ac8f0', '#2a5a9a'] },
   pin:     { name: 'Copper Pin',    unstatic: true, rare: true, hint: 'Takes all Static off one fighter. They get 1 Focus for each.', tones: ['#fff0d8', '#f0a060', '#a0501c'] },
 };
+function pouchMax() { const s = typeof Run !== 'undefined' && Run.s; return POUCH_MAX + (s && s.boons && s.boons.includes('roomInBoat') ? 2 : 0); }          // (area 5's boon, Room in the Boat)
 const POUCH_ORDER = ['potion', 'draught', 'clear', 'ash', 'honey', 'rain', 'pin'], POUCH_MAX = 5, POUCH_START = { potion: 3, draught: 1, clear: 1, ash: 1 };
 // who an item can go to: the fallen for Rising Ash, the standing for the rest
 const pouchFits = (id, u) => !!u && (POUCH[id].raise ? u.down : !u.down);

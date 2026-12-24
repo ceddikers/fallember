@@ -4,6 +4,7 @@
 //   node tools/rendersong.js until --only grand,grandf,piano,choir --raw      only the instruments whose names start so, before the compressor, as a
 //                                                32-bit .wav at the game's own level: a stem to mix with another orchestra (tools/songmidi.js)
 // Works for any song in js/songs, also one that index.html doesn't load. It starts one headless Chrome of its own and closes it again.
+const tidy = require('./tidy');          // (a temp folder of its own, gone when it ends)
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { spawn, execFileSync, spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), arg = process.argv.slice(2), id = arg.find(a => !a.startsWith('--')), levels = arg.includes('--levels'), WAV = arg.includes('--wav'), RAW = arg.includes('--raw'), ONLY = arg.includes('--only') ? arg[arg.indexOf('--only') + 1].split(',') : null;
 const OUT = arg.includes('--out') ? path.resolve(arg[arg.indexOf('--out') + 1]) : path.join(ROOT, 'renders');
@@ -94,5 +95,5 @@ function table({ out, names }) {
   for (const k of Object.keys(out).sort((a, b) => Math.max(...Object.values(out[b])) - Math.max(...Object.values(out[a])))) console.log(k.padEnd(11) + names.map((_, i) => (out[k][i] == null ? '.' : (out[k][i] - top[i]).toFixed(1)).padStart(12)).join(''));
   console.log(`(${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }
-server.listen(0, '127.0.0.1', () => { chrome = spawn(CHROME, ['--headless=new', '--no-first-run', '--mute-audio', '--user-data-dir=' + dir, `http://127.0.0.1:${server.address().port}/render`], { stdio: 'ignore' }); });
+server.listen(0, '127.0.0.1', () => { chrome = spawn(CHROME, ['--headless=new', ...tidy.flags, '--no-first-run', '--mute-audio', '--user-data-dir=' + dir, `http://127.0.0.1:${server.address().port}/render`], { stdio: 'ignore' }); });
 setTimeout(() => { console.log('gave up after four minutes'); done(1); }, 240000).unref();

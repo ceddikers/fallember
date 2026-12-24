@@ -3,6 +3,28 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Area 5 corrections (2026-12-24)
+
+What the user asked for: docs/changelog.md, buildups-2026-12-24. All of it opens from `tools/area5.html`.
+
+- **The Keeper's ultimate, made again**: is it clear now (he lights the lamp by hitting you, then the lamp hits you)? (docs/changelog.md, hits-that-land-2026-12-24)
+- **The whale behind the rail**: does it sit right now, and does its tail coming down on everyone feel like the end of it?
+- **The Admirals' last two hits, and the other last hits**: do they land? Is there any other move that still looks like it misses?
+- **The build-ups**: do the ultimates feel earned now, or are any of them too long the second time you see them?
+- **The rival over the rooftops**: does it hold still enough? Is it still a chase?
+- **The new trails and streaks**: too much on anything?
+
+## The visual pass (2026-12-24)
+
+Watch them on `tools/bestmoves.html`; anything in the real game shows the rest. Add `?stir=old`, `?breath=old` or `?snap=old` to a page to see it without.
+
+- **Everything at Once**: do the throws back to the stage look like one motion now, or still like teleporting?
+- **The Short Way Up**: is the new ending, all the places landing one cut together, bigger without spoiling what you loved?
+- **The other four** (I'll Walk You In, Dinner Is Served, Bring Them In, The Sky, Again): smoother, more dramatic, more fun?
+- **Their new sounds**: all play without a fault, but nobody has listened to them.
+- **Every move**: bits of the floor, wind through hair and capes, the others ducking, enemies breathing. Enough life, or too busy, or still not enough?
+- **The Stranger's second fight**: do the doorway (In, and Out), the stave (Her Song, Wrong) and the fire put out (Sleep) suit him?
+
 ## The ??? update (2026-12-23)
 
 - The new sounds: nobody has heard them.
@@ -37,15 +59,27 @@ Everything in it was chosen by Claude. What is in it and how to open each part: 
 - **13 new cards for Three Pots**: rules and costs. Their pictures are stand-ins until you draw them.
 - **The four decisions**, as taken in docs/plan/75-area-4-enemies.md, section 1. The biggest: the ending has moved to area 6.
 
-## Area 5 and area 6, plans only (2026-12-24)
+## Area 5, built (2026-12-24)
 
-- All seven of area 5's places, first paintings: the open sea on your own boat (and the deck leaning), the whale's back, the Raft, the canal between the two flagships, the rock with your boat broken on it, the tower's stair, the lamp room. docs/look/fields/area5/
-- Area 5's three act bosses, standing and in one move each: the Whaler, the Two Admirals, the Keeper. docs/look/foes/area5/ (the on-stage pictures show each in their own place)
-- Area 5's three secret bosses, the same way: Fair and Foul, the Model Maker, the Lodger. Same folder.
-- Area 5's nine elites, standing: `elites-act1.png`, `elites-act2.png`, `elites-act3.png` in the same folder. The Eight are very wide and may need a special spot on the stage.
-- Area 5's fifteen common enemies, standing: `common-act1.png`, `common-act2.png`, `common-act3.png`, same folder.
-- The four decisions in docs/plan/76-area-5.md, section 15: she offers to be the lighthouse's light and Ash says no; hitting in the light burns her; the boat you named sinks; the Stranger's wife is already across.
-- The enemies, bosses and secret bosses in docs/plan/77-area-5-enemies.md, and the outline of the ending in docs/plan/78-area-6.md.
+Everything in it was chosen by Claude. All of it opens from `tools/area5.html`. What's in it: docs/changelog.md, area-5-built.
+
+- **The four big story choices** (docs/plan/76-area-5.md, section 15): she offers to be the lighthouse's light and Ash says no; hitting in the light burns her; the boat you named sinks; the Stranger's wife is already across.
+- **The three acts**: too hard, too easy? Do the leaning deck, Trade and the light going round make sense without being told twice? Does the leaning make you seasick?
+- **The Whaler, the Two Admirals, the Keeper**: are the first two funny? Does the Keeper's second half land?
+- **Fair and Foul, the Model Maker, the Lodger, the race over the roofs**: fun? Is each meeting worth stopping for?
+- **The nine elites and their finishers, the fifteen common enemies**: which look right, which don't?
+- **Both of Us**: is it big enough to be their move?
+- **The story**: 18 scenes, 21 events, the talks at the fires. Do they sound like people? Is the rival good company?
+- **The 29 songs and every new sound**: nobody has listened to them.
+- **The gear**: is each weapon's shape good? The 15 cards' pictures are drawn in code until you draw them.
+- **Weak spots Claude knows about**: the Octopus and the Kite Fighter are heavy to draw and might stutter on a slow computer; the big jelly covers whoever stands behind it; the ship's cat hides part of Ash's face for a
+  second and a half; the Boarder's ride leaves nobody on screen for most of a second;
+  the Red Admiral is out of the picture for a third of "Up, Ma'am"; the top of the Lamp Moths' Eclipse is blurred; a few blows touch about a tenth of a second before the sound.
+- **Not tried by hand**: the presses you hold down, the dance's presses, and the setting for less motion on Both of Us and the Model Maker.
+
+## Area 6, a plan only (2026-12-24)
+
+- The outline of the ending in docs/plan/78-area-6.md.
 
 ## The Climber and the Juggler (2026-12-23)
 
@@ -400,6 +434,7 @@ Films: docs/look/foes/area3act3/ 23 (long thrust, refilmed), 25 (pair), 26 (hook
 - Fixed: after the hook dragged someone, the block ring, the contact spark and the hit marks stayed where they had stood; when a target fell mid-move, the swords went on cutting them while someone else took the damage.
 - The closing gold ring is gone from both Stranger fights, and the one in the dark part of his last stand (the user, 2026-12-22: "Remove the ring"). The red target rings and arrows still show who is next.
 
+- **Three Pots, both sides' mana, the left bar and no spoilers (2026-12-24, changelog #three-pots-both-mana-2026-12-24):** is it clear whose mana is whose? Does the bar on the left belong to the table now? Is a face-down prize fun to play for? Do you want to try drawing cards (deal 3, draw 2 each turn)?
 - **Three Pots, sharp words and one card look (2026-12-24, changelog #three-pots-sharp-2026-12-24):** is all the text crisp on your screen now? Is the card beside the table right for every card, special ones too? Is one second right for the suit's rule to come out on its left?
 - **Three Pots, mana (2026-12-24, changelog #three-pots-mana-2026-12-24):** is it more fun than one card a turn? Are 4 to 7 mana and four turns right, or do you want your own 3 to 6 (one number away)? Do the new stones and their brass tray look good (made again after "make the visuals for mana look better overall"), and is it always clear what you can pay for? Is it fair that whoever goes first starts with 3 chips? `tools/threepots.html`.
 - **Three Pots, no deck costs and harder opponents (2026-12-24, changelog #three-pots-no-costs-2026-12-24):** is it more fun to build a deck now, and does a new card feel like an upgrade? Are the opponents hard enough, or too hard, and does it get harder at the right speed from the Dealer to the Magistrate? Do the last ones take too long over a move? `tools/threepots.html`.
@@ -416,7 +451,7 @@ Films: docs/look/foes/area3act3/ 23 (long thrust, refilmed), 25 (pair), 26 (hook
 - **Three Pots, what happened in pictures (2026-12-22, changelog #three-pots-line-2026-12-22):** can you tell what a move did at a glance? Is the line easy to read on the left, and are its pictures big enough on a phone?
 - **Three Pots, house rules and the Dealer's second game (2026-12-22, changelog #three-pots-house-2026-12-22):** does each table feel different, and is its rule clear before you play? Is the Dealer's second game hard but beatable, and is All In fun to use? `tools/threepots.html`, PLAY. The second game opens after you have beaten all seven.
 - **Three Pots, opponents who think ahead (2026-12-22, changelog #three-pots-minds-2026-12-22):** is each person a fair fight when you meet them, and does the Magistrate feel hard but beatable? Do they take too long, or too little? `tools/threepots.html`, PLAY. To make one easier: `rash` up, in `FOES` (`tools/threepots.js`).
-- **Three Pots, the new look (2026-12-23, changelog #three-pots-raise-2026-12-23):** do the places behind the screens, the tables and the panels fit the card art? Is anything harder to read than before? `tools/threepots.html`.
+- **Three Pots, Raise (2026-12-23, changelog #three-pots-raise-2026-12-23):** is it clear what a raise does, and is it fun to use and to be asked? Do the others raise too often, or too seldom? `tools/threepots.html`, PLAY (not in the first game with the Dealer).
 - **Three Pots, the new look (2026-12-23, changelog #three-pots-raise-2026-12-23):** do the places behind the screens, the tables and the panels fit the card art? Is anything harder to read than before? `tools/threepots.html`.
 - **Three Pots, confirm, Remove All and empty decks (2026-12-23, changelog #three-pots-decks-2026-12-23):** is Build for me clear now? Is it right that leaving with an unfinished deck puts you back on a finished one?
 - **Three Pots, new wording and dragging only (2026-12-23, changelog #three-pots-words-and-drag-2026-12-23):** does every card say clearly what it does? Is dragging alone comfortable, on a computer and on a phone? Do you miss anything the side no longer shows? `tools/threepots.html`.

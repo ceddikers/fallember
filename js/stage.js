@@ -203,7 +203,7 @@ const SW = 32, SD = 20;
   draw(g) {
     if (!this.bg) this.use(this.field || 'yard');
     g.imageSmoothingEnabled = false;
-    g.drawImage(this.bg, -this.M, -this.M);
+    g.drawImage(this.bg, -this.M, -this.M); this.drewN = (this.drewN || 0) + 1;
     // (v0.40.0) the field's moving parts behind the fighters (js/fields-anim.js)
     const A = typeof FIELD_ANIM !== 'undefined' && FIELD_ANIM[this.field], t = App.wall || 0;
     if (A) { if (A.tick) A.tick(t); if (A.under) A.under(g, t); if (A.back) Lens.chunky(q => A.back(q, t)); }
@@ -214,7 +214,8 @@ const SW = 32, SD = 20;
     if (A && A.glow) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; A.glow(g, t); g.restore(); }
     if (typeof WoundLive !== 'undefined' && WoundLive.of()) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; WoundLive.glow(g, t); g.restore(); }          // (v0.89.1, plan 43) the wound breathing
     if (A && A.front) Lens.chunky(q => A.front(q, t));
-    g.imageSmoothingEnabled = false; g.drawImage(this.frontCut(), -this.M, -this.M);
+    g.imageSmoothingEnabled = false; const ln = typeof Stir !== 'undefined' && App.screen === 'fight' ? Stir.lean(t) : 0;          // (plan 79: a blow leans the near grass, js/stir.js)
+    if (Math.abs(ln) > 0.002) { g.save(); g.transform(1, 0, -ln, 1, ln * (AH + 4), 0); g.drawImage(this.frontCut(), -this.M, -this.M); g.restore(); } else g.drawImage(this.frontCut(), -this.M, -this.M);
   },
   // (2026-12-21) The near grass and rocks, see-through where a fighter is behind them, so nobody is lost under the
   // scenery at the edge of the stage (the user: Simon "gets blocked by the terrain ... when he pops out the other end").

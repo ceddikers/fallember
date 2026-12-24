@@ -98,19 +98,21 @@ if (typeof FIELD_ANIM !== 'undefined') {
   // and the sky turn back further, so the edge of the sea stays nearly level and it's the boat that leans. A try-out: only with &lean=1 on a test page, going flat, theirs, flat, ours
   OSEA.demo = typeof location !== 'undefined' && /[?&]lean=1/.test(location.search || '');
   OSEA.leanAt = t => { if (!OSEA.demo) return 0; const T = ((t % 12) + 12) % 12, e = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, u = e((T - 1) / 1.6) - e((T - 4) / 1.5) - e((T - 7) / 1.6) + e((T - 10) / 1.5); return 0.062 * u + 0.006 * Math.sin(t * 1.1); };
-  const swing = t => 0.13 * Math.sin(t * 0.9) * (OSEA.demo ? 0.4 : 1) + 0.03 * Math.sin(t * 2.3) + 4.2 * OSEA.leanAt(t + 0.5), at = t => { const a = swing(t); return [OSEA.lamp[0] - 2 + Math.sin(a) * 20, 47 + Math.cos(a) * 20]; };
+  const swing = t => 0.13 * Math.sin(t * 0.9) * (OSEA.demo || OSEA.lampTo ? 0.4 : 1) + 0.03 * Math.sin(t * 2.3) + (OSEA.lampTo ? OSEA.lampTo(t) : 4.2 * OSEA.leanAt(t + 0.5)), at = t => { const a = swing(t); return [OSEA.lamp[0] - 2 + Math.sin(a) * 20, 47 + Math.cos(a) * 20]; };
   FIELD_ANIM.opensea = {
     tick(t) { const L = FIELDS.opensea.lights; if (!L) return; const [x, y] = at(t); L[0].x = x; L[0].y = y; L[1].x = 330 + (x - 370) * 2.4; if (OSEA.demo && typeof Lens !== 'undefined') Lens.fx = { rot: -OSEA.leanAt(t) }; },
     back(q, t) {
       const F = FIELDS.opensea; if (!F.tiles) return;
       q.save(); q.beginPath(); q.rect(-40, -Stage.M, AW + 80, 214 + Stage.M); q.clip();
-      const ln = OSEA.leanAt(t); if (ln) { q.translate(320, OSEA.hz + 30); q.rotate(-ln * 1.7); q.translate(-320, -OSEA.hz - 30); q.drawImage(F.far, -Stage.M - 30, -Stage.M); }
-      F.tiles.forEach((T, i) => { const W = OS_SW[i].w, off = Math.round((t * OS_SW[i].s) % W), up = Math.round(1.6 * (i + 1) * 0.6 * Math.sin(t * 0.7 + i)); for (let x = -40 - ((off + W - 40) % W); x < AW + 40; x += W) q.drawImage(T.cv, x, T.top + up); });
+      const own = OSEA.view ? OSEA.view(q, t) : false;          // (a scene's own sea and sky behind the boat: js/area5-story.js)
+      const ln = own ? 0 : OSEA.leanAt(t); if (ln) { q.translate(320, OSEA.hz + 30); q.rotate(-ln * 1.7); q.translate(-320, -OSEA.hz - 30); q.drawImage(F.far, -Stage.M - 30, -Stage.M); }
+      if (!own) F.tiles.forEach((T, i) => { const W = OS_SW[i].w, off = Math.round((t * OS_SW[i].s) % W), up = Math.round(1.6 * (i + 1) * 0.6 * Math.sin(t * 0.7 + i)); for (let x = -40 - ((off + W - 40) % W); x < AW + 40; x += W) q.drawImage(T.cv, x, T.top + up); });
+      if (OSEA.mid && !own) OSEA.mid(q, t);          // (whatever is out there: the big swell coming, js/foes/lean.js)
       // the lamp on the near water: warm bars that stretch and break
       for (let i = 0; i < 44; i++) { const y = 136 + i * 1.4, k = i / 44, n = Math.sin(i * 2.7 + t * 2.1) + Math.sin(i * 1.3 - t * 1.4); if (n < -0.3) continue; const w = 5 + 44 * k * (0.5 + 0.25 * n); q.globalAlpha = 0.24 + 0.5 * k; q.fillStyle = i % 3 ? '#d8843e' : '#ffcc80'; q.fillRect(Math.round(at(t)[0] - w / 2 + 6 * Math.sin(i * 1.9 + t)), Math.round(y), Math.round(w), 1); }
       q.globalAlpha = 1; q.restore();
       // stars that blink, never all at once
-      for (const [x, y, b, k] of osStars()) if (b && y < OSEA.hz - 2 && Math.sin(t * (1 + k * 2) + k * 60) > 0.86) faPx(q, x, y, '#5a76a4');
+      if (!own) for (const [x, y, b, k] of osStars()) if (b && y < OSEA.hz - 2 && Math.sin(t * (1 + k * 2) + k * 60) > 0.86) faPx(q, x, y, '#5a76a4');
       q.drawImage(F.boat, -Stage.M, -Stage.M);
       // the lamp, on its hook
       const a = swing(t), [lx, ly] = at(t), hx = OSEA.lamp[0] - 2; for (let j = 0; j < 12; j++) faPx(q, hx + Math.sin(a) * j, 47 + j, '#8a94a8');

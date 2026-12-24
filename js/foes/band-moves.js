@@ -102,15 +102,17 @@ function bndLastPlan(F, a) {
   let t = 0.62, x = u.x, has = own; K.push([0.62, 'ldW_' + has, 0.16]);
   for (const q of Q) { const X = q.x + (x < q.x ? -13 : 13), d = 0.24 + Math.min(0.4, Math.abs(X - x) / 260 + Math.abs(q.y - u.y) / 400); P.push([t + d, X, q.y - u.y + 2, 'walk']); fl.push([t, X < x ? 1 : 0], [t + d, q.x < X ? 1 : 0]); K.push([t + d, 'ldW_' + has, 0], [t + d + 0.14, 'ldTk_' + has, 0.13]); has = (has + BND_IN[q.kind][0]).split('').sort().join(''); take.push({ kind: q.kind, t: t + d + 0.15 }); K.push([t + d + 0.3, 'ldW_' + has, 0.13]); P.push([t + d + 0.3, X, q.y - u.y + 2]); t += d + 0.3; x = X; }
   // where he starts: a bow to his partner, and one, two, three
-  const mid = H.reduce((s, h) => s + h.y, 0) / m - u.y; P.push([t + 0.4, 372, mid, 'walk']); fl.push([t, x > 372 ? 1 : 0], [t + 0.4, 1]); K.push([t + 0.4, 'ldW_cdf', 0], [t + 0.62, 'ldBowT', 0.2], [t + 0.94, 'ldHold', 0.18]); const [T0] = bndT(F, a, [(t + 1.36) / BND_B]), T = BT.map(b => T0 + b * BND_B); P.push([t + 0.96, 372, mid]);
-  if (F.bnd) { F.bnd.hush = a.t0 + 0.34; F.bnd.back = T0 - BND_B * 1.0 + a.t0; F.bnd.danced = 1; }
-  let from = t + 0.96, fx = 372, fy = mid; T.forEach((z, i) => {
+  const mid = H.reduce((s, h) => s + h.y, 0) / m - u.y; P.push([t + 0.4, 372, mid, 'walk']); fl.push([t, x > 372 ? 1 : 0], [t + 0.4, 1]); K.push([t + 0.4, 'ldW_cdf', 0], [t + 0.62, 'ldBowT', 0.2], [t + 0.94, 'ldHold', 0.18]); const [T0] = bndT(F, a, [(t + 1.36 + 1.95) / BND_B]), T = BT.map(b => T0 + b * BND_B); P.push([T0 - 0.55, 372, mid]);
+  // (2026-12-24) and he brings them all in: a beat with his foot, and another, closer and closer together, and a light comes on for every one of them
+  const G = Array.from({ length: 7 }, (_, i) => t + 1.1 + (T0 - 0.8 - t - 1.1) * (1 - Math.pow(1 - i / 6, 1.55))); G.forEach((g, i) => { const e = i ? g - G[i - 1] : 0.3; K.push([g - Math.min(0.06, e * 0.3), 'ldTuA', Math.min(0.2, e * 0.55)], [g, 'ldTuB', 0.05, 'in']); }); K.push([T0 - 0.62, 'ldTuL', 0.13]);
+  if (F.bnd) { F.bnd.hush = a.t0 + 0.34; F.bnd.back = T0 - 0.12 + a.t0; F.bnd.danced = 1; }
+  let from = T0 - 0.55, fx = 372, fy = mid; T.forEach((z, i) => {
     const g = W[i], k = BND_STEP[i], s = i === 7 ? 1 : i % 2 ? -1 : 1, y = twnGy(a, g, i % 3 === 2 ? 5 : 3), r = k === 'ldrum' ? 27 : k === 'ldip' ? 46 : k === 'lend' ? 34 : k[1] === 'c' ? 42 : 27, X = g.x + s * r, gap = z - from, wide = gap > 0.6;
     if (wide) { P.push([from + gap * 0.42, i === 7 ? 380 : fx + (fx > g.x ? 74 : -56) * 0.5 + (i % 2 ? 0 : 64), lerp(fy, y, 0.5) + (i % 2 ? 26 : -22), 'lin']); }
     P.push([z - 0.12, X + s * (k === 'lend' ? 18 : 9), y, wide ? 'lin' : 'smooth', k === 'lend' ? 46 : k === 'ldrum' ? 10 : 0], [z, X, y, 'in', 0], [z + 0.11, X + s * 3, y, 'out']); const face = k === 'ldrum' ? (s > 0 ? 0 : 1) : s > 0 ? 1 : 0; fl.push([z - 0.15, face]);
     if (gap > 0.32) K.push([from + 0.05, 'ldSp', 0.08], [z - 0.17, 'ldSp', 0]); K.push([z - 0.085, k + 'A', k === 'lend' ? 0.16 : 0.09], [z, k, 0.065, 'in'], [z + 0.12, k + 'F', 0.11, 'out']); from = z + 0.14; fx = X; fy = y;
   });
-  const E = T[7]; K.push([E + 0.5, 'lendF', 0], [E + 0.8, 'ldRest', 0.3]); P.push([E + 0.6, fx, fy]); a.bnP = { T, W, take, T0, E, D0: t + 0.4, x0: 372 }; if (F.bnd) F.bnd.put = a.t0 + E + 2.42;
+  const E = T[7]; K.push([E + 0.5, 'lendF', 0], [E + 0.8, 'ldRest', 0.3]); P.push([E + 0.6, fx, fy]); a.bnP = { T, W, take, G, T0, E, D0: t + 0.4, x0: 372 }; if (F.bnd) F.bnd.put = a.t0 + E + 2.42;
   twnSet(F, a, { P, fl, home: { at: 1.24, dur: 0.76, face: 0 } }, K, T.map((z, i) => twnB(a, z, W[i], Object.assign({ bn: BND_STEP[i] }, i === 7 ? BND_HV : BND_MD, i === 7 ? { wt: 16, str: 1.5 } : { str: 0.5 + (i > 5 ? 0.16 : 0) }))));
 }
 const bndBare = (n, D) => Array.from({ length: n }, (_, i) => Object.assign({ at: 1.4 + i * 0.45, input: 'guard', keys: [] }, i === n - 1 ? BND_HV : BND_LT, D)), bndTail = (p, t, d, w = 'homeW', e = null) => [[t, p, 0], [t + 0.12, w, 0.12], [t + d, w, 0]].concat(e ? [[t + d + 0.18, e, 0.16]] : [], [[t + d + (e ? 0.44 : 0.2), 'idle', 0.2]]);

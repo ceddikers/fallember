@@ -1018,6 +1018,7 @@ const RunUI = {
     const reach = new Set();
     if (cur) { const q = [cur.id]; while (q.length) { const id = q.pop(); if (reach.has(id)) continue; reach.add(id); for (const b of M.edges[id] || []) q.push(b); } }
     g.save(); g.beginPath(); g.rect(MAPV.x, MAPV.y - 14, MAPV.w, MAPV.h + 14); g.clip();
+    if (typeof runChart === 'function') runChart(g, { M, s, cx, XY, T, wk });          // (2026-12-24) area 5's map is a sea chart (js/chartmap.js)
     const row0 = s.at && M.nodes[s.at] ? M.nodes[s.at].row : -1, kinds = new Set(), labels = [];
     // the roads (mapRoadDraw, js/runmap.js): the route walked in ember, the road to the chosen stop burning toward it, the other open roads
     // warm, the ones ahead dashed; the ones the chosen stop can't reach go dark, and are drawn first (on the walk, the ember follows him)
@@ -1321,7 +1322,7 @@ const RunUI = {
 
   // the screens with a list of choices: reward, shop, rest, the end of a run
   layout() {
-    const rows = this.rows(), X = 192, W = 418, m = this.mode;
+    const rows = this.rows(), m = this.mode, X = 192, W = m === 'event' && this.event && this.event.boat ? 206 : 418;          // (js/boat.js: the boat is drawn beside its choices)
     const bH = r => { const B = boonOf(r.boon), who = boonWho(r.boon), nf = who && who !== 'any' ? 1 : B.pair ? B.pair.length : 0, n = uiWrapLines(boonTextOf(r.boon, Run.owns(r.boon) + 1), W - 46 - (r.price ? 76 : 16) - (nf ? nf * 22 + 4 : 0), {}).length; return Math.max(38, 28 + n * 10); };          // (2026-12-11, polish: a two-line text gets room under it, not 0 px)
     const h = rows.map(r => (r.boon ? bH(r) : r.face ? 24 : r.item ? 15 : r.tall ? Math.max(r.art ? 36 : 0, 22 + 10 * Math.max(1, uiWrapLines(r.sub || '', W - 42 - (r.art ? 32 : 0)).length)) : r.sub && uiTextW(r.label) + uiTextW(r.sub) + 48 > W ? 30 : 22));
     const gap = rows[0] && rows[0].small ? 2 : 4, total = h.reduce((a, b) => a + b + gap, 0) - gap;
@@ -1395,7 +1396,7 @@ const RunUI = {
       // (v0.18.0) the scene in a few lines, and its picture to the right where there is one
       const E = this.event;
       E.lines.forEach((ln, i) => { if (open > 0.15 + i * 0.25 || !App.live) uiText(ln, L.X + 6, 88 + i * 14, { color: i === E.lines.length - 1 ? '#fff2cc' : HY.body, edge: 'line' }); });
-      if (E.altar && typeof ShrineView !== 'undefined') ShrineView.draw(g, open);          // (js/shrineview.js)
+      if (E.draw) E.draw(g, open); if (E.altar && typeof ShrineView !== 'undefined') ShrineView.draw(g, open);          // (js/shrineview.js)
       if (E.pic && PicArt.has(E.pic)) { const S = PicArt.size(E.pic), k = uiEase(open - 0.3, 0.3); uiPic(E.pic, Math.round(UW - 8 - S.w), Math.round(318 - S.h + (1 - k) * 6), { alpha: k }); }
     } else if (m === 'over') {
       const won = s.result === 'won', H = s.home || { items: [], embers: 0, pick: 0 }, up = H.pick > 0 ? 6 : 0;          // (a little higher over the list to pick from)
@@ -1431,8 +1432,9 @@ const RunUI = {
     const road = m === 'event' && this.event.road && RoadEv.busy();
     const rule = this.rule(), say = this.footSay(rule ? rule + '.' : m === 'event' ? (rows.length > 1 ? 'Choose what to do.' : '') : m === 'over' && rows[0] && rows[0].keep ? 'Choose what to carry home.' : '');
     const game = road && RoadEv.phase === 'game';
-    const keys = game ? [[RoadEv.KEYS.map(q => keyName(keyOf(q))).join(' '), 'light a candle']] : road ? [['SPACE', 'next'], ['SHIFT', 'skip']] : (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat([['SPACE', m === 'over' && !(rows[0] && rows[0].keep) ? 'go' : rows.length > 1 ? 'take' : 'go on']]).concat(this.hubOn && this.hubOn() && this.sub ? [['SHIFT', 'back']] : [], this.fighters().length > 1 ? [['Q E', 'stats']] : [], [['ESC', 'options']]);
-    r2Foot(game ? 'Light the candles in the order they lit.' : road ? '' : say.say, keys, say);
+    const beat = game && RoadEv.game && RoadEv.game.beat;          // (2026-12-24) the one-button games, js/area5-events.js
+    const keys = beat ? [['SPACE', beat === 'book' ? 'let go' : 'jump']] : game ? [[RoadEv.KEYS.map(q => keyName(keyOf(q))).join(' '), 'light a candle']] : road ? [['SPACE', 'next'], ['SHIFT', 'skip']] : (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat([['SPACE', m === 'over' && !(rows[0] && rows[0].keep) ? 'go' : rows.length > 1 ? 'take' : 'go on']]).concat(this.hubOn && this.hubOn() && this.sub ? [['SHIFT', 'back']] : [], this.fighters().length > 1 ? [['Q E', 'stats']] : [], [['ESC', 'options']]);
+    r2Foot(beat ? '' : game ? 'Light the candles in the order they lit.' : road ? '' : say.say, keys, say);
   },
   // one choice's words, over its slab (or blade, when chosen). q: how long it has been showing (a rare one's glint)
   // a boon row's bright edges, which lean with its slab: a signature's gold, a pair's two colours, a rare one's glint

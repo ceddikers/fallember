@@ -73,7 +73,7 @@ function edgArt(k, POSES, draw, o = {}) {
     shoulder: () => ({ x: 0, y: -(o.hitY || 34) - 4 }), hurt: (h, p) => Object.assign({ lean: p.lean - 8, tip: p.tip - 14, drop: p.drop + 2 }, 'rHy' in p ? { rHy: p.rHy - 5, rHx: p.rHx - 4 } : {}),
     idle(p, t, id, c) {
       const v = c && c.edgV, M = clbMind(v, t, c, !!(v && o.wants && o.wants(v))), q = t + id * 1.7; if (o.live) o.live(p, q, (1 - M.aim) * (1 - M.dz) * (1 - M.want), v, t, M);
-      if (M.want > 0 && o.wantPose) clbMixIn(p, POSES[o.wantPose(v)], M.want, K); clbMixIn(p, POSES.guard, M.aim, K); if (M.dz > 0) { clbMixIn(p, POSES.daze, M.dz, K); p.lean += 5 * Math.sin(t * 1.5) * M.dz; }
+      if (M.want > 0 && o.wantPose) clbMixIn(p, POSES[o.wantPose(v)], M.want, K); clbMixIn(p, POSES.guard, M.aim, K); if (M.dz > 0) { clbMixIn(p, POSES.daze, M.dz, K); p.lean = (p.lean || 0) + 5 * Math.sin(t * 1.5) * M.dz; }
     },
     state(v, p, t, a) { p.sw = clamp(View.dragOf(v, t) * 0.8, -9, 9) * (p.fl > 0.5 ? 1 : -1); p.tm = Math.floor(t * 12); v.edgP = p; if (o.state) o.state(v, p, t, a && a.actor === v.u ? a : null, clbWorld(v)); },
     draw(p, st, d = {}) { draw(p, st, d); sprKeep(st, true, d.tint, o.rim || '#e0f0ff'); } }, o.art);
@@ -96,7 +96,14 @@ function edgPath(K, t) {
 }
 const edgDo = (t0, life, fn, o) => Fx.kind('edgDo', Object.assign({ t0, life, fn }, o));
 // lumps of floor thrown up, dark with a pale top edge (the sky behind is nearly white)
-FX_KINDS.edgLumps = (q, e, u, dt) => { for (let i = 0; i < (e.n || 9); i++) { const H = j => hash2(i, j, e.seed || 2), f = A1FX.fly(e.x + (H(5) - 0.5) * (e.w || 20), e.y - 2, (H(1) - 0.5) * (e.sp || 170) + (e.dx || 0), 60 + 110 * H(2), 420, dt, e.y + (H(6) - 0.5) * 6), r = 1 + Math.round(2.2 * H(3)); if (u > 0.7 + 0.3 * H(4)) continue; q.fillStyle = e.T ? e.T[3] : '#241e2c'; q.fillRect(Math.round(f.x) - r, Math.round(f.y) - r * 2, r * 2 + 1, r * 2); q.fillStyle = e.T ? e.T[1] : '#8c8098'; q.fillRect(Math.round(f.x) - r, Math.round(f.y) - r * 2, r * 2, 1); } };
+FX_KINDS.edgLumps = (q, e, u, dt) => {          // (2026-12-24: they were squares. Clods now, each its own shape, turning over, lit along the top, with the crumbs that come off with them)
+  const T = e.T || ['#c4bcd0', '#8c8098', '#4c4458', '#241e2c'], C = [T[0], T[1], T[2] || T[1], T[3] || T[T.length - 1]], sd = e.seed || 2, fl = (i, vx, vy, s) => A1FX.fly(e.x + (hash2(i, 5, sd) - 0.5) * (e.w || 20), e.y - 2, vx, vy, 420, s, e.y + (hash2(i, 6, sd) - 0.5) * 6);
+  for (let i = 0; i < (e.n || 9); i++) {
+    const H = j => hash2(i, j, sd), vx = (H(1) - 0.5) * (e.sp || 170) + (e.dx || 0), vy = 60 + 110 * H(2), f = fl(i, vx, vy, dt), r = 1.2 + 2.6 * H(3) * H(3), gone = clamp((u - 0.55 - 0.3 * H(4)) / 0.2, 0, 1); if (gone >= 1) continue;
+    const a = H(7) * 6 + (f.landed ? 0 : dt * (H(8) - 0.5) * 22), c = Math.cos(a), s = Math.sin(a), n = Math.ceil(r * 1.3), X = Math.round(f.x), Y = Math.round(f.y - r * 0.8); for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) { const X1 = (x * c + y * s) * (0.82 + 0.3 * H(9)), Y1 = -x * s + y * c, g = Math.atan2(Y1, X1), R = r * (0.82 + 0.2 * Math.sin(g * 3 + i) + 0.14 * Math.sin(g * 5 + 2 * i)); if (X1 * X1 + Y1 * Y1 > R * R || (gone && hash2(x + 9, y + 9, i) < gone)) continue; const k = y / Math.max(1, r); q.fillStyle = C[k < -0.62 && r > 1.6 ? 0 : k < -0.1 ? 1 : k < 0.5 ? 2 : 3]; q.fillRect(X + x, Y + y, 1, 1); }
+    if (!f.landed) for (let k = 1; k < 4; k++) { const d = dt - 0.028 * k; if (d < 0 || H(10 + k) < 0.4 + u) continue; const g = fl(i, vx * 0.94, vy * (0.9 - 0.05 * k), d); q.fillStyle = C[1 + (k & 1)]; q.fillRect(Math.round(g.x + (H(14 + k) - 0.5) * 3), Math.round(g.y - 1), 1, 1); }
+  }
+};
 // water thrown: drops on arcs, the big ones round, a sheet low down that falls back
 FX_KINDS.edgSplash = (q, e, u, dt) => {
   const S = e.s || 1; for (let i = 0; i < 46 * S; i++) { const H = j => hash2(i, j, e.seed || 3), f = A1FX.fly(e.x + (H(5) - 0.5) * 16 * S, e.y, (H(1) - 0.5) * 210 * S + (e.dx || 0), 40 + 170 * S * H(2), 460, dt, e.fy != null ? e.fy : e.y); if (f.landed || H(4) < u * 1.3 - 0.4) continue; const r = H(3) > 0.7 ? 2 : 1; q.fillStyle = EDG_WATER[1]; q.fillRect(Math.round(f.x), Math.round(f.y) + 1, r + 1, r); q.fillStyle = EDG_WATER[H(6) < 0.3 ? 4 : H(6) < 0.7 ? 3 : 2]; q.fillRect(Math.round(f.x), Math.round(f.y), r, r); }

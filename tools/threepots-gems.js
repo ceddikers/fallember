@@ -3,11 +3,12 @@
 // The rules are in threepots.js (MANA); this is how it looks. The stones themselves are cut by tools/gem-art.py and come in one picture (threepots-stones.js).
 //
 // A mana is a cut violet drop      Violet is no suit's colour and a drop is no suit's shape, so wherever it is seen it means mana. (docs/ui-kit.md: never blue.)
-// Your mana lies in a brass tray   It is of the same brass as the table's edge. Each stone has its own setting, so you see what you have spent as well as what is left.
+// Each side has a brass tray       It is of the same brass as the table's edge. Each stone has its own setting, so you see what was spent as well as what is left. Yours lies over your hand with ember along
+//                                  its foot; your opponent's hangs over the table by their name, a little smaller, with green. (The user: "id prefer if each side had their own mana shown", 2026-12-24)
+// A tray sleeps between turns      Its stones are dim, and there are as many as that side will have when its next turn comes. So on your turn you see what they can answer with, and on theirs what you will have.
 // A number in a stone is mana      The large one at the head of the tray says how much you have; the same one on a card says what it costs.
 // Light comes into them            As your turn begins they fill from below, one after another. The one you did not have last turn drops into a new setting.
 // Paying is seen                   The stones a card costs rise out of the tray while you hold it. As you let it go they fly into its price, which breaks.
-// Whose turn it is                 There is one tray, for whoever's turn it is: ember along its foot for you, green for your opponent.
 const TPGems = (() => {
   const U = TPUI, { Stage, SHADE, num, CW, CH } = U, Feel = TPFeel, calm = Feel.calm, A = TPStones.at, PAD = TPStones.PAD, REST = [0, 8, 11, 7, 9];
   const V = ['#fff0ff', '#eaa8ff', '#bd5cf2', '#8430bd', '#471468', '#22082f'], BITS = ['#ffeaff', '#e49cff', '#9a3cd8'];
@@ -42,8 +43,8 @@ const TPGems = (() => {
   // ---------------------------------------------------------------- what a card costs
   // A gleam passes over the prices you can pay for as your turn begins, and over the one you point at
   let gleamT = -9; const facet = u => 'tag' + (u > 0 && u < 1 ? Math.floor(u * TPStones.hots) : 0);
-  function price(g, n, x, y, w, z, o = {}) { const h = w * A.tag0[5] / A.tag0[4], name = o.poor ? 'dead' : facet(o.u || 0); if (o.hot > 0.01) glow(g, x + w / 2, y + h - w / 2, w * 1.1, 0.75 * o.hot); gem(g, name, x, y, w, h); 
-    const X = x + w / 2 + 0.3 * z, Y = y + h - w / 2 - 5.9 * z, col = o.col || (o.poor ? '#ff9a8c' : '#ffffff'); if (z === 1 || z === 2) num(g, n, X, Y, z, col, { align: 'center' }); else { g.save(); g.translate(TPUI.snap(X), TPUI.snap(Y)); g.scale(z / 3, z / 3); g.imageSmoothingEnabled = (z / 3 * Stage.k) % 1 > 0.01; g.imageSmoothingQuality = 'high'; num(g, n, 0, 0, 3, col, { align: 'center' }); g.restore(); } }
+  function price(g, n, x, y, w, z, o = {}) { const h = w * A.tag0[5] / A.tag0[4], name = o.poor ? 'dead' : facet(o.u || 0); if (o.hot > 0.01) glow(g, x + w / 2, y + h - w / 2, w * 1.1, 0.75 * o.hot); gem(g, name, x, y, w, h);
+    if (o.dim) gem(g, 'dead', x, y, w, h, o.dim); const X = x + w / 2 + 0.3 * z, Y = y + h - w / 2 - 5.9 * z, col = o.col || (o.poor ? '#ff9a8c' : '#ffffff'); if (z === 1 || z === 2) num(g, n, X, Y, z, col, { align: 'center' }); else { g.save(); g.translate(TPUI.snap(X), TPUI.snap(Y)); g.scale(z / 3, z / 3); g.imageSmoothingEnabled = (z / 3 * Stage.k) % 1 > 0.01; g.imageSmoothingQuality = 'high'; num(g, n, 0, 0, 3, col, { align: 'center' }); g.restore(); } }
   // on a small card, whose own corner is 0, 0 (poor: you have not got that much. hot, 0 to 1: pointed at or held)
   const PX = -6.5, PY = CH - 16, PW = 17, small = (g, n, poor, hot = 0, uid = 0) => { const t = Proto.t; price(g, n, PX, PY, PW, 1, { poor, hot: poor ? 0 : hot, u: poor || calm ? 0 : hot > 0.5 ? (t * 1.3) % 1.6 : (t - gleamT - (uid % 7) * 0.05) / 0.55 }); };
   // on a large one
@@ -57,64 +58,71 @@ const TPGems = (() => {
   // in a line of words: a stone and its number. Returns how wide it is
   const inline = (g, n, x, y, right) => { const w = uiTextW(String(n)) + 12; if (right) x -= w; gem(g, 'lit0', x, y - 10, 8.5, 11.5); uiText(String(n), x + 12, y, { color: '#f3c8ff' }); return w; };
 
-  // ---------------------------------------------------------------- the tray
-  // R: whose it is, and its stones: { on (when it lights), off (when it went), fresh (set in new this turn), how ('pay', 'end') }
-  let R = null, denyT = -9, denyN = 0, shots = [], broke = [], wide = 0, wideT = 0, lift = null; const LIT = 0.055, FALL = 0.13, FILL = 0.15;
-  const has = (q, t) => t >= q.on && t < q.off, now = () => (R ? R.L.filter(q => q.off === Infinity).length : 0);
-  function clear() { R = lift = null; shots = []; broke = []; denyT = -9; wide = 0; }
-  // a turn begins, d seconds from now. n: how much mana. fresh: how many of those they did not have the last time. Returns when the last one is lit
-  function turn(pl, n, fresh, d = 0) {
-    const t = Proto.t, step = calm ? 0 : LIT; if (R) end(d); R = { pl, t0: t + d, L: [] }; lift = null;
-    for (let i = 0; i < n; i++) { const isNew = i >= n - fresh, on = t + d + 0.16 + i * step + (isNew ? 0.09 : 0); R.L.push({ on, off: Infinity, fresh: isNew }); Feel.later(on - t, () => Feel.say(isNew ? 'tpManaNew' : 'tpMana', i)); }
+  // ---------------------------------------------------------------- the trays
+  // T[side]: { t0 (when it came), L (its stones), rest (how many it will have next: it sleeps from restAt on), slept (how many lay dim in it before this turn), gone }
+  // A stone: { on (when it lights), off (when it went), fresh (one more than last turn), drop (it falls in, in the middle of a turn), how ('pay', 'end') }
+  let T = [null, null], act = 0, denyT = -9, denyN = 0, shots = [], broke = [], lift = null; const LIT = 0.055, FALL = 0.13, FILL = 0.15;
+  const has = (q, t) => t >= q.on && t < q.off, left = pl => (T[pl] ? T[pl].L.filter(q => q.off === Infinity).length : 0);
+  function clear() { T = [null, null]; act = 0; lift = null; shots = []; broke = []; denyT = -9; }
+  // a turn begins, d seconds from now. n: how much mana. fresh: how many of those they did not have the last time. next: what the other side will have when its turn comes (0: it has no more turns). Returns when the last one is lit
+  function turn(pl, n, fresh, d = 0, next = 0) {
+    const t = Proto.t, step = calm ? 0 : LIT, o = 1 - pl, drain = left(o) ? 0.3 : 0; end(d); const was = T[pl]; act = pl; lift = null;
+    const R = T[pl] = { t0: was ? was.t0 : t + d, L: [], slept: was && was.rest != null ? was.rest : 0, wide: was ? was.wide : 0, wideT: was ? was.wideT : 0 };
+    for (let i = 0; i < n; i++) { const isNew = i >= n - fresh, on = t + d + 0.16 + i * step + (isNew ? 0.09 : 0); R.L.push({ on, off: Infinity, fresh: isNew, drop: isNew && i >= R.slept }); Feel.later(on - t, () => Feel.say(isNew ? 'tpManaNew' : 'tpMana', i)); }
+    const Q = T[o] || (T[o] = { t0: t + d, L: [], slept: 0, wide: 0, wideT: 0 }); Q.rest = next; Q.restAt = t + d + drain;
     const e = d + 0.16 + n * step + (fresh ? 0.25 : 0.1); if (!pl) gleamT = t + e - 0.1; return e;
   }
   // more, in the middle of a turn (the Bell Boy)
-  function gain(n, d = 0) { if (!R) return; const t = Proto.t; for (let i = 0; i < n; i++) { const on = t + d + i * 0.11; R.L.push({ on, off: Infinity, fresh: true }); Feel.later(on - t, () => Feel.say('tpManaNew', R ? R.L.length - n + i : i)); } }
+  function gain(n, d = 0) { const R = T[act]; if (!R) return; const t = Proto.t; for (let i = 0; i < n; i++) { const on = t + d + i * 0.11; R.L.push({ on, off: Infinity, fresh: true, drop: true }); Feel.later(on - t, () => Feel.say('tpManaNew', R.L.length - n + i)); } }
   // n of them leave, the last first, for the price of card uid
   function pay(n, uid) {
-    if (!R || !n) return; const t = Proto.t; let k = 0; for (let i = R.L.length - 1; i >= 0 && k < n; i--) { const q = R.L[i]; if (q.off !== Infinity) continue; q.off = t + (calm ? 0 : k * 0.028); q.how = 'pay'; q.uid = uid; k++; } if (k) { Feel.say('tpPay', n); broke.push({ uid, n, left: k, t0: t, hit: -9 }); } lift = null;
+    const R = T[act]; if (!R || !n) return; const t = Proto.t; let k = 0; for (let i = R.L.length - 1; i >= 0 && k < n; i--) { const q = R.L[i]; if (q.off !== Infinity) continue; q.off = t + (calm ? 0 : k * 0.028); q.how = 'pay'; q.uid = uid; k++; } if (k) { Feel.say('tpPay', n); broke.push({ uid, n, left: k, t0: t, hit: -9 }); } lift = null;
   }
-  // what is left at the end of a turn runs out of them
-  function end(d = 0) { if (!R) return; const t = Proto.t; let k = 0; for (const q of R.L) if (q.off === Infinity) { q.off = t + d * 0.4 + k++ * 0.02; q.how = 'end'; } if (k) Feel.later(d * 0.4, () => Feel.say('tpManaOut')); }
+  // what is left at the end of a turn runs out of them. (over: the game is, and both trays go)
+  function end(d = 0, over) { const t = Proto.t; let k = 0; for (const R of T) if (R) { for (const q of R.L) if (q.off === Infinity) { q.off = t + d * 0.4 + k++ * 0.02; q.how = 'end'; } if (over) R.gone = t + 0.5; } if (k) Feel.later(d * 0.4, () => Feel.say('tpManaOut')); }
   // not enough: the settings you lack flash
   function deny(n) { denyT = Proto.t; denyN = n; }
-  const HEAD = 26, stepOf = (n, gw) => Math.min(gw + 1.4, 120 / Math.max(1, n));
   // the tray itself: brass, lit from above, with a dark bed
-  function tray(g, x, y, w, h, foot) {
+  function tray(g, x, y, w, h, foot, awake) {
     const L = 5, lean = (a, b, c, d, f) => { const q = L * d / h; g.beginPath(); g.moveTo(a + q, b); g.lineTo(a + c + q, b); g.lineTo(a + c, b + d); g.lineTo(a, b + d); g.closePath(); g.fillStyle = f; g.fill(); }, lin = (...s) => { const G = g.createLinearGradient(0, y, 0, y + h); s.forEach(([p, c]) => G.addColorStop(p, c)); return G; };
-    slab(g, x + 3, y + 3, w, h, L, SHADE); lean(x - 0.8, y - 0.8, w + 1.6, h + 1.6, '#1a0b10'); lean(x, y, w, h, lin([0, '#ffe8b4'], [0.12, '#e2ac58'], [0.5, '#a87432'], [0.88, '#6a4218'], [1, '#8a5a24'])); lean(x + 1.5, y + 1.6, w - 3, h - 3.2, '#1a0b10'); lean(x + 2.1, y + 2.2, w - 4.2, h - 4.4, lin([0, '#0c0510'], [0.45, '#1d0f24'], [1, '#38193f']));
-    lean(x + 2.1, y + h - 3.1, w - 4.2, 0.9, foot);
+    slab(g, x + 3, y + 3, w, h, L, SHADE); lean(x - 0.8, y - 0.8, w + 1.6, h + 1.6, '#1a0b10'); lean(x, y, w, h, lin([0, '#ffe8b4'], [0.12, '#e2ac58'], [0.5, '#a87432'], [0.88, '#6a4218'], [1, '#8a5a24'])); if (awake < 1) lean(x, y, w, h, `rgba(26,11,16,${0.42 * (1 - awake)})`); lean(x + 1.5, y + 1.6, w - 3, h - 3.2, '#1a0b10'); lean(x + 2.1, y + 2.2, w - 4.2, h - 4.4, lin([0, '#0c0510'], [0.45, '#1d0f24'], [1, '#38193f']));
+    const a = g.globalAlpha; g.globalAlpha = a * (0.3 + 0.7 * awake); lean(x + 2.1, y + h - 3.1, w - 4.2, 0.9, foot); g.globalAlpha = a;
   }
-  // Drawn with its right end at x1 (or its left end at x0). want: how many the card you hold or point at costs. Returns how wide it is
-  function row(o) {
-    if (!R) return 0; const g = UI.g, t = Proto.t, { want = 0, held } = o, h = o.h < 16 ? 19 : 22, y = Math.round(o.y + (o.h - h) / 2), gw = o.h < 16 ? 12 : 13, gh = gw * A.lit0[5] / A.lit0[4], cw = gw * A.cup[4] / A.lit0[4], ch = gh * A.cup[5] / A.lit0[5], all = R.L.length, no = t - denyT < 0.8 ? denyN : 0, miss = Math.max(0, (held ? want : no) - now()), show = all + miss, to = HEAD + show * stepOf(show, gw) + 7;
-    wide = calm || !wide || t < R.t0 + 0.05 ? to : wide + (to - wide) * (1 - Math.exp(-clamp(t - wideT, 0, 0.05) * 20)); wideT = t; const w = wide, st = (w - HEAD - 7) / show, k = calm ? 1 : back(t - R.t0, 0.26, 1.4), left = o.x0 != null, dk = t - denyT < 0.4 ? uiDeny(t - denyT) : 0, x = (left ? o.x0 : o.x1 - w) + (1 - k) * (left ? -34 : 34) + dk; if (t < R.t0) return to;
-    const mine = R.pl === 0, n = R.L.filter(q => has(q, t)).length, last = R.L.reduce((m, q) => Math.max(m, q.on <= t ? q.on : -9), -9), xg = x + HEAD + 1, yg = y + (h - gh) / 2 - 0.3, have = now(), spend = have - want, pulse = calm ? 0.6 : 0.5 + 0.5 * Math.sin(t * 8), at = i => xg + i * st + (st - gw) / 2, wave = (t - gleamT) % 5.4;
-    tray(g, x, y, w, h, mine ? HOT[2] : '#5aa47a'); lift = null; const up = [];
-    // (the light they throw on the bed, then their settings)
-    for (let i = 0; i < all; i++) { const q = R.L[i]; if (has(q, t)) glow(g, at(i) + gw / 2, yg + gh * 0.62, gw * 0.95, 0.42 + 0.06 * Math.sin(t * 1.7 + i * 1.3)); }
-    R.L.forEach((q, i) => { const X = at(i), a = t - (q.on - FALL), z = q.fresh && !calm ? clamp((a + 0.12) / 0.12, 0, 1) : 1, p = q.fresh ? 1 + 0.5 * (1 - ease(a + 0.12, 0.12)) : 1; if (z) gem(g, 'cup', X + gw / 2 - cw * p / 2, yg + gh / 2 - ch * p / 2 + 0.1, cw * p, ch * p, z); if (q.fresh && t > q.on && t < q.on + 0.22) { g.save(); g.globalCompositeOperation = 'lighter'; gem(g, 'cup', X + gw / 2 - cw / 2, yg + gh / 2 - ch / 2 + 0.1, cw, ch, 1 - (t - q.on) / 0.22); g.restore(); } });
-    for (let i = 0; i < miss; i++) { const X = at(all + i); gem(g, 'bad', X + gw / 2 - cw / 2, yg + gh / 2 - ch / 2 + 0.1, cw, ch, 0.8 + 0.2 * pulse); g.save(); g.globalCompositeOperation = 'lighter'; gem(g, 'bad', X + gw / 2 - cw / 2, yg + gh / 2 - ch / 2 + 0.1, cw, ch, 0.25 + 0.6 * pulse); g.restore(); }
-    let seen = 0; R.L.forEach((q, i) => {
-      const X = at(i), cx = X + gw / 2, cy = yg + gh * 0.6, a = t - q.on, b = t - q.off, name = turned(i, calm ? 0 : (wave - i * 0.07) / 0.55);
-      if (has(q, t)) {
-        const idx = seen++, out = want && idx >= spend && !miss && mine; if (out) { up.push([X, i]); return; }
-        const s = calm || a > 0.26 ? 1 : 1 + (q.fresh ? 0.34 : 0.2) * (1 - ease(a, 0.26)), f = q.fresh && a < 0.12 && !calm ? 0.8 + 0.2 * a / 0.12 : 1; if (s === 1 && f === 1) gem(g, name, X, yg, gw, gh); else { g.save(); g.translate(cx, yg + gh); g.scale(s * (2 - f), s * f); gem(g, name, -gw / 2, -gh, gw, gh); g.restore(); }
-        if (a < 0.3 && !calm) { const u = 1 - a / 0.3; g.save(); g.globalCompositeOperation = 'lighter'; gem(g, name, X, yg, gw, gh, 0.8 * u); g.restore(); glow(g, cx, cy, gw * (q.fresh ? 1.9 : 1.2), 0.8 * u); glint(g, cx - 1.5, cy - 4, (q.fresh ? 18 : 9) * u + 2, u); }
-        if (q.fresh && !q.rung) { q.rung = 1; Feel.spray(cx, yg + gh, { n: 7, a0: -Math.PI / 2, spread: 2.4, v: 85, g: 230, w: gw, col: ['#ffe9b8', '#e2ac58', '#eaa8ff'], life: 0.35, s: 1.2 }); }
-      } else if (a < 0 && !calm) {          // (on its way in: the new one falls into place, the others fill from below)
-        if (q.fresh) { const u = clamp((a + FALL) / FALL, 0, 1); if (u > 0) { const d = (1 - u * u) * 26; g.save(); g.globalCompositeOperation = 'lighter'; for (let j = 3; j > 0; j--) gem(g, name, X + j * 0.6, yg - d - j * 3.2, gw - j * 1.2, gh, 0.16 * u); g.restore(); gem(g, name, X, yg - d, gw, gh, Math.min(1, u * 3)); } }
-        else { const u = clamp((a + FILL) / FILL, 0, 1), top = yg + gh * (1 - u); if (u > 0) { g.save(); g.beginPath(); g.rect(X - 1, top, gw + 2, gh * u + 1); g.clip(); gem(g, name, X, yg, gw, gh); g.restore(); g.fillStyle = 'rgba(255,236,255,0.9)'; const r = Math.sin(Math.PI * clamp(u, 0.12, 0.92)) * gw * 0.42; g.fillRect(cx - r, top - 0.4, r * 2, 0.8); } }
-      } else if (b >= 0) {
-        if (!q.shot) { q.shot = 1; if (q.how === 'pay') { const y0 = yg - (calm ? 0 : 3.5); Feel.spray(cx, y0 + gh, { n: 4, a0: Math.PI / 2, spread: 2.6, v: 60, g: 120, col: BITS, life: 0.3, s: 1.1 }); shots.push({ x: cx, y: y0 + gh / 2, w: gw, uid: q.uid, t0: q.off, T: calm ? 0.01 : 0.21 + (i % 3) * 0.03, side: (i % 2 ? 1 : -1) * (12 + 6 * (i % 3)), name }); } else Feel.spray(cx, yg + 3, { n: 3, a0: -Math.PI / 2, spread: 0.9, v: 34, g: -40, col: ['#d9b8e6', '#8d5aa6', '#432452'], life: 0.6, s: 1.1 }); }
-        if (q.how === 'pay' && b < 0.16) glow(g, cx, cy, gw * 1.1, 0.7 * (1 - b / 0.16)); if (q.how === 'end' && b < 0.24 && !calm) { const u = b / 0.24, top = yg + gh * (0.1 + 0.9 * u); g.save(); g.beginPath(); g.rect(X - 1, top, gw + 2, gh); g.clip(); gem(g, name, X, yg, gw, gh, 1 - u * 0.5); g.restore(); }
-      }
-    });
-    // (the ones it would cost, out of their settings and over the rest)
-    if (up.length) { const d = calm ? 3 : 3.2 + 1.1 * pulse; for (const [X, i] of up) { glow(g, X + gw / 2, yg - d + gh * 0.6, gw * 1.25, 0.6 + 0.3 * pulse); gem(g, turned(i, calm ? 0 : (t * 0.9 + i * 0.13) % 1.5), X, yg - d, gw, gh); g.save(); g.globalCompositeOperation = 'lighter'; gem(g, turned(i, 0), X, yg - d, gw, gh, 0.12 + 0.2 * pulse); g.restore(); } if (held && o.uid != null) lift = { uid: o.uid, at: up.map(([X]) => [X + gw / 2, yg - d + gh * 0.5]) }; }
+  // Side pl's, drawn with its right end at x1 (or its left end at x0). small: the one over the table. want: how many the card you hold or point at costs. Returns how wide it is
+  function row(pl, o) {
+    const R = T[pl]; if (!R) return 0; const g = UI.g, t = Proto.t, { want = 0, held, small: sm } = o, h = sm ? 17 : o.h < 16 ? 19 : 22, HEAD = sm ? 22 : 26, y = Math.round(o.y + (o.h - h) / 2), gw = sm ? 9 : o.h < 16 ? 12 : 13, gh = gw * A.lit0[5] / A.lit0[4], cw = gw * A.cup[4] / A.lit0[4], ch = gh * A.cup[5] / A.lit0[5], mine = pl === 0, deny1 = mine && t - denyT < 0.8, no = deny1 ? denyN : 0;
+    const asleep = R.rest != null && t >= R.restAt, all = asleep ? R.rest || R.L.length || 4 : Math.max(R.L.length, R.rest == null ? 0 : 1), miss = asleep ? 0 : Math.max(0, (held ? want : no) - left(pl)), show = all + miss, to = HEAD + show * Math.min(gw + 1.4, (sm ? 84 : 120) / Math.max(1, show)) + 7;
+    R.wide = calm || !R.wide || t < R.t0 + 0.05 ? to : R.wide + (to - R.wide) * (1 - Math.exp(-clamp(t - R.wideT, 0, 0.05) * 20)); R.wideT = t; const w = R.wide, out = R.gone ? clamp((t - R.gone) / 0.25, 0, 1) : 0, st = (w - HEAD - 7) / show, k = calm ? 1 - Math.round(out) : back(t - R.t0, 0.26, 1.4) - out * out, x0 = o.x0 != null, dk = mine && t - denyT < 0.4 ? uiDeny(t - denyT) : 0, x = (x0 ? o.x0 : o.x1 - w) + (1 - k) * (x0 ? -34 : 34) + dk; if (t < R.t0) return to; if (out >= 1) return 0;
+    const n = asleep ? R.rest : R.L.filter(q => has(q, t)).length, last = R.L.reduce((m, q) => Math.max(m, q.on <= t ? q.on : -9), -9), xg = x + HEAD + 1, yg = y + (h - gh) / 2 - 0.3, have = asleep ? n : left(pl), spend = have - want, pulse = calm ? 0.6 : 0.5 + 0.5 * Math.sin(t * 8), at = i => xg + i * st + (st - gw) / 2, wave = mine ? (t - gleamT) % 5.4 : (t + 2) % 5.4, z0 = gw / 12.5, was = g.globalAlpha;
+    const awake = asleep ? 1 - ease(t - R.restAt, 0.3) : R.slept && R.L.length ? ease(t - R.L[0].on + 0.1, 0.25) : 1; if (out) g.globalAlpha = was * (1 - out); tray(g, x, y, w, h, mine ? HOT[2] : '#5aa47a', awake); if (mine) lift = null; const up = [];
+    const cup = (X, a, p = 1) => gem(g, 'cup', X + gw / 2 - cw * p / 2, yg + gh / 2 - ch * p / 2 + 0.1, cw * p, ch * p, a), dim = (i, a) => gem(g, turned(i, 0), at(i), yg, gw, gh, 0.36 * a);
+    if (asleep) for (let i = 0; i < all; i++) { const a = t - R.restAt - i * 0.03, one = i >= R.L.length && R.L.length > 0; cup(at(i), one ? clamp(a / 0.12, 0, 1) : 1, one && !calm ? 1 + 0.5 * (1 - ease(a, 0.16)) : 1); if (i < R.rest) dim(i, calm ? 1 : ease(a, 0.3)); }
+    else {
+      // (the light they throw on the bed, then their settings)
+      for (let i = 0; i < all; i++) { const q = R.L[i]; if (q && has(q, t)) glow(g, at(i) + gw / 2, yg + gh * 0.62, gw * 0.95, 0.42 + 0.06 * Math.sin(t * 1.7 + i * 1.3)); }
+      R.L.forEach((q, i) => { const X = at(i), a = t - (q.on - FALL), z = q.drop && !calm ? clamp((a + 0.12) / 0.12, 0, 1) : 1, p = q.drop ? 1 + 0.5 * (1 - ease(a + 0.12, 0.12)) : 1; if (z) cup(X, z, p); if (i < R.slept && a < 0.4) dim(i, clamp(1 - (a - FALL) / 0.15, 0, 1)); if (q.fresh && t > q.on && t < q.on + 0.22) { g.save(); g.globalCompositeOperation = 'lighter'; cup(X, 1 - (t - q.on) / 0.22); g.restore(); } });
+      for (let i = 0; i < miss; i++) { const X = at(all + i); gem(g, 'bad', X + gw / 2 - cw / 2, yg + gh / 2 - ch / 2 + 0.1, cw, ch, 0.8 + 0.2 * pulse); g.save(); g.globalCompositeOperation = 'lighter'; gem(g, 'bad', X + gw / 2 - cw / 2, yg + gh / 2 - ch / 2 + 0.1, cw, ch, 0.25 + 0.6 * pulse); g.restore(); }
+      let seen = 0; R.L.forEach((q, i) => {
+        const X = at(i), cx = X + gw / 2, cy = yg + gh * 0.6, a = t - q.on, b = t - q.off, name = turned(i, calm ? 0 : (wave - i * 0.07) / 0.55);
+        if (has(q, t)) {
+          const idx = seen++, lent = want && idx >= spend && !miss && mine; if (lent) { up.push([X, i]); return; }
+          const s = calm || a > 0.26 ? 1 : 1 + (q.fresh ? 0.34 : 0.2) * (1 - ease(a, 0.26)), f = q.drop && a < 0.12 && !calm ? 0.8 + 0.2 * a / 0.12 : 1; if (s === 1 && f === 1) gem(g, name, X, yg, gw, gh); else { g.save(); g.translate(cx, yg + gh); g.scale(s * (2 - f), s * f); gem(g, name, -gw / 2, -gh, gw, gh); g.restore(); }
+          if (a < 0.3 && !calm) { const u = 1 - a / 0.3; g.save(); g.globalCompositeOperation = 'lighter'; gem(g, name, X, yg, gw, gh, 0.8 * u); g.restore(); glow(g, cx, cy, gw * (q.fresh ? 1.9 : 1.2), 0.8 * u); glint(g, cx - 1.5, cy - 4, ((q.fresh ? 18 : 9) * u + 2) * z0, u); }
+          if (q.fresh && !q.rung) { q.rung = 1; Feel.spray(cx, yg + gh, { n: 7, a0: -Math.PI / 2, spread: 2.4, v: 85 * z0, g: 230, w: gw, col: ['#ffe9b8', '#e2ac58', '#eaa8ff'], life: 0.35, s: 1.2 }); }
+        } else if (a < 0 && !calm) {          // (on its way in: one more falls into place, the others fill from below)
+          if (q.drop) { const u = clamp((a + FALL) / FALL, 0, 1); if (u > 0) { const d = (1 - u * u) * 26 * z0; g.save(); g.globalCompositeOperation = 'lighter'; for (let j = 3; j > 0; j--) gem(g, name, X + j * 0.6, yg - d - j * 3.2, gw - j * 1.2, gh, 0.16 * u); g.restore(); gem(g, name, X, yg - d, gw, gh, Math.min(1, u * 3)); } }
+          else { const u = clamp((a + FILL) / FILL, 0, 1), top = yg + gh * (1 - u); if (u > 0) { g.save(); g.beginPath(); g.rect(X - 1, top, gw + 2, gh * u + 1); g.clip(); gem(g, name, X, yg, gw, gh); g.restore(); g.fillStyle = 'rgba(255,236,255,0.9)'; const r = Math.sin(Math.PI * clamp(u, 0.12, 0.92)) * gw * 0.42; g.fillRect(cx - r, top - 0.4, r * 2, 0.8); } }
+        } else if (b >= 0) {
+          if (!q.shot) { q.shot = 1; if (q.how === 'pay') { const y0 = yg - (calm ? 0 : 3.5); Feel.spray(cx, y0 + gh, { n: 4, a0: Math.PI / 2, spread: 2.6, v: 60, g: 120, col: BITS, life: 0.3, s: 1.1 }); shots.push({ x: cx, y: y0 + gh / 2, w: gw, uid: q.uid, t0: q.off, T: calm ? 0.01 : 0.21 + (i % 3) * 0.03, side: (i % 2 ? 1 : -1) * (12 + 6 * (i % 3)), name }); } else Feel.spray(cx, yg + 3, { n: 3, a0: -Math.PI / 2, spread: 0.9, v: 34, g: -40, col: ['#d9b8e6', '#8d5aa6', '#432452'], life: 0.6, s: 1.1 }); }
+          if (q.how === 'pay' && b < 0.16) glow(g, cx, cy, gw * 1.1, 0.7 * (1 - b / 0.16)); if (q.how === 'end' && b < 0.24 && !calm) { const u = b / 0.24, top = yg + gh * (0.1 + 0.9 * u); g.save(); g.beginPath(); g.rect(X - 1, top, gw + 2, gh); g.clip(); gem(g, name, X, yg, gw, gh, 1 - u * 0.5); g.restore(); }
+        }
+      });
+      // (the ones it would cost, out of their settings and over the rest)
+      if (up.length) { const d = calm ? 3 : 3.2 + 1.1 * pulse; for (const [X, i] of up) { glow(g, X + gw / 2, yg - d + gh * 0.6, gw * 1.25, 0.6 + 0.3 * pulse); gem(g, turned(i, calm ? 0 : (t * 0.9 + i * 0.13) % 1.5), X, yg - d, gw, gh); g.save(); g.globalCompositeOperation = 'lighter'; gem(g, turned(i, 0), X, yg - d, gw, gh, 0.12 + 0.2 * pulse); g.restore(); } if (held && o.uid != null) lift = { uid: o.uid, at: up.map(([X]) => [X + gw / 2, yg - d + gh * 0.5]) }; }
+    }
     // (and how much there is, in the large one at its head)
-    const bump = calm ? 0 : Math.max(0, 1 - (t - last) / 0.16), lack = held && miss || t - denyT < 0.8, hw = 23 * (1 + 0.1 * bump), hh = hw * A.tag0[5] / A.tag0[4], hx = x + 1 + (23 - hw) / 2, hy = y + h + 1.5 - hh + (hh - 28) / 2; price(g, n, hx, hy, hw, 1.5, { poor: !have, hot: n ? 0.35 + 0.65 * bump : 0, col: lack ? '#ffb4a4' : n ? '#ffffff' : '#b9a6c2', u: calm ? 0 : (wave + 0.12) / 0.55 });
-    if (U.over(x, y, w, h)) U.TIP = o.tip; return to;
+    { const bump = calm ? 0 : Math.max(0, 1 - (t - last) / 0.16), lack = held && miss || deny1, h1 = sm ? 18.5 : 23, hw = h1 * (1 + 0.1 * bump), q = A.tag0[5] / A.tag0[4], hx = x + 1 + (h1 - hw) / 2, hy = y + h + 1.5 - h1 * q - (hw - h1) * q / 2; price(g, n, hx, hy, hw, sm ? 1 : 1.5, { poor: !n && !have, hot: n && !asleep ? 0.35 + 0.65 * bump : 0, col: lack ? '#ffb4a4' : !n ? '#b9a6c2' : asleep ? '#d8c4e2' : '#ffffff', u: calm || asleep ? 0 : (wave + 0.12) / 0.55, dim: asleep && n ? 0.5 * (1 - awake) : 0 }); }
+    g.globalAlpha = was; if (U.over(x, y, w, h)) U.TIP = o.tip; return to;
   }
 
   // ---------------------------------------------------------------- from the tray to the card: over everything
@@ -136,5 +144,5 @@ const TPGems = (() => {
       if (u >= 1) { if (B) { B.left--; B.hit = t; } Feel.spray(X, Y, { n: 3, a0: 0, spread: 6.3, v: 95, g: 40, col: BITS, life: 0.3, s: 1.3 }); return false; }
       const at = curve(q, X, Y), [x, y] = at(u), [x0, y0] = at(Math.max(0, u - 0.04)), w = q.w * (1 - 0.45 * u), hh = w * 1.346; tail(g, at, u, w * 0.36, 0.9); glow(g, x, y, w * 1.1, 0.8); g.save(); g.translate(x, y); g.rotate(Math.atan2(y - y0, x - x0) * Math.min(1, u * 4) - Math.PI / 2 * Math.min(1, u * 4)); gem(g, q.name, -w / 2, -hh * 0.6, w, hh); g.restore(); return true; });
   }
-  return { gem, small, large, inline, bar, label, row, turn, gain, pay, end, deny, draw, clear, glow, get now() { return now(); }, get on() { return !!R; } };
+  return { gem, small, large, inline, bar, label, row, turn, gain, pay, end, deny, draw, clear, glow, get now() { return left(act); }, get on() { return !!T[0] && !T[0].gone; } };
 })();

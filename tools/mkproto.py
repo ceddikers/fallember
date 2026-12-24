@@ -6,6 +6,7 @@ Opens the page from disk in headless Chrome with film=1, reads the frames back a
 GIF with ffmpeg (one palette for the whole film).
 """
 import base64, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+import tidy          # (a temp folder of its own, gone when it ends)
 
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
@@ -19,7 +20,7 @@ def main():
     url = f"{root}/tools/{page}?film=1&fps={fps}&{q}&v={int(time.time())}"
     prof = tempfile.mkdtemp(prefix="mkproto-")
     try:
-        dom = subprocess.run([CHROME, "--headless=new", "--disk-cache-size=1", f"--user-data-dir={prof}", "--allow-file-access-from-files",
+        dom = subprocess.run([CHROME, "--headless=new", *tidy.FLAGS, "--disk-cache-size=1", f"--user-data-dir={prof}", "--allow-file-access-from-files",
                               "--virtual-time-budget=120000", "--dump-dom", url], capture_output=True, text=True, timeout=600).stdout
     finally:
         shutil.rmtree(prof, ignore_errors=True)

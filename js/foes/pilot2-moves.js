@@ -6,14 +6,15 @@
 //   pltWhich   Which Light?       four lights in the fog. The one that flares is hers, and she comes out of there (4)
 //   pltHaul    Haul Away          she pulls, and it leans, and it goes over: the bow, on one of you and then another (2)
 //   pltAlong   Along the Top      up the side of it and off the bow: heel after heel, and the lantern last (4)
-//   pltWalk    I'll Walk You In   under 15%, once: the lights come on, one after another, and she takes them all, quicker and quicker (9)
+//   pltWalk    I'll Walk You In   under 15%, once: the lights come on all the way out to the horizon, and she takes them quicker and quicker; then she goes
+//                                 up until she's a star, and all the light there is makes a ship, and she comes in on the front of it (9)
 
 const PL2_W = { x: 566, y: 258, len: 300, rest: 58, lie: 7 };          // (the wreck: where its stern is stuck, how long, how it leans)
 const pl2At = (k, a, t = 0) => { const r = (180 + a) * D2R; return { x: PL2_W.x + Math.cos(r) * k - Math.sin(r) * t, y: PL2_W.y + Math.sin(r) * k + Math.cos(r) * t }; };
-const PL2_STAR = 104;          // (how far down the screen the last star hangs: clear of everything along the top)
+const PL2_STAR = { x: 330, y: 98 }, PL2_COME = 1.35;          // (where she hangs once she's only a star, clear of everything along the top; and how long the ship takes to come in, which is always the same)
 const PL2_BT = {
   pltWhich: [[0.86, 0.86, 0.86], [1.15, 0.72, 0.95], [0.74, 0.74, 1.25]], pltHaul: [[2, 0.72], [3, 0.95], [2, 1.2]], pltAlong: [[0.62, 0.62, 0.9], [0.6, 0.86, 1.15], [0.84, 0.6, 1.4]],
-  pltWalk: [[0.72, 0.64, 0.56, 0.48, 0.42, 0.36, 0.36, 1.5], [0.7, 0.7, 0.5, 0.5, 0.36, 0.36, 0.36, 1.95], [0.84, 0.6, 0.6, 0.42, 0.42, 0.34, 0.34, 2.4]],
+  pltWalk: [[0.8, 0.7, 0.6, 0.52, 0.44, 0.38, 0.38, 3.25], [0.76, 0.76, 0.54, 0.54, 0.4, 0.38, 0.38, 3.65], [0.9, 0.64, 0.64, 0.46, 0.44, 0.36, 0.36, 4.1]],
 };
 
 function pltFogPlan(F, a) {
@@ -44,16 +45,18 @@ function pltAlongPlan(F, a) {
 }
 // I'LL WALK YOU IN. Q: the posts she goes by (one on either side of each of you), in the order she takes them
 function pltWalkPlan(F, a) {
-  const u = a.actor, W = jgWho(F, a, 9), G = jgBeat(F, a, PL2_BT.pltWalk), T = [3.1]; for (const g of G) T.push(T[T.length - 1] + g); const side = i => (i % 2 ? -1 : 1), H = 38, post = (h, s) => ({ x: h.x + s * 60, y: h.y - 7 });
-  const Q = [post(W[0], 1)]; for (let i = 0; i < 8; i++) Q.push(post(W[i], -side(i))); const P = [[0.1, u.x, 0], [2.2, u.x, 0], [2.36, u.x + 6, 0], [2.68, Q[0].x, Q[0].y - u.y, null, H, 60], [T[0] - 0.12, Q[0].x, Q[0].y - u.y, null, H]], fl = [[0, 1]], K = [[0.5, 'wkA', 0.4], [1.9, 'wkA', 0], [2.2, 'arU', 0.24], [2.36, 'hoA', 0.14], [2.52, 'hoB', 0.14], [2.66, 'hoC', 0.14], [2.67, 'hoD', 0]];
+  const u = a.actor, W = jgWho(F, a, 9), G = jgBeat(F, a, PL2_BT.pltWalk), Z = 2.25, KN = [0.72, 1.2, 1.6, 1.92, 2.18, 2.38, 2.55], T = [3.1 + Z]; G.forEach((g, i) => T.push(T[i] + (i < 7 && W[i] !== W[i + 1] ? Math.max(0.46, g) : g))); const side = i => (i % 2 ? -1 : 1), H = 38, post = (h, s) => ({ x: h.x + s * 60, y: h.y - 7 });
+  const Q = [post(W[0], 1)]; for (let i = 0; i < 8; i++) Q.push(post(W[i], -side(i))); const P = [[0.1, u.x, 0], ...KN.flatMap((k, i) => { const d = i ? k - KN[i - 1] : 0.34; return [[k - d * (i ? 0.8 : 1), u.x, 0], [k, u.x, 0, null, 0, 7 + 30 * d]]; }), [2.2 + Z, u.x, 0], [2.36 + Z, u.x + 6, 0], [2.68 + Z, Q[0].x, Q[0].y - u.y, null, H, 60], [T[0] - 0.12, Q[0].x, Q[0].y - u.y, null, H]], fl = [[0, 1]], K = [[0.3, 'knB', 0.2], ...KN.flatMap((k, i) => { const d = i ? k - KN[i - 1] : 0.34; return [[k - d * 0.45, 'knA', d * 0.4], [k, 'knB', Math.min(0.09, d * 0.4), 'in']]; }), [2.86, 'arU', 0.2], [3.24, 'arU', 0], [3.62, 'knL', 0.34], [4.02, 'knL', 0], [4.12, 'knU', 0.07, 'in'], [4.4, 'knU', 0], [2.36 + Z, 'hoA', 0.16], [2.52 + Z, 'hoB', 0.14], [2.66 + Z, 'hoC', 0.14], [2.67 + Z, 'hoD', 0]];
   for (let i = 0; i < 8; i++) {
     const h = W[i], s = side(i), t = T[i], nx = Q[i + 1], next = T[i + 1], y = h.y - u.y - 3, n = 'f' + (i % 4 + 1), g = Math.min(next - t, 0.7); K.push([t - 0.075, n + 'a', Math.min(0.18, i ? (t - T[i - 1]) * 0.4 : 0.3)], [t, n + 'c', 0.06, 'in'], [t + 0.09, n + 'f', 0.08, 'out']); if (i % 4 === 3) K.push([t + 0.095, 'f4z', 0]); fl.push([t - g * 0.2, s > 0 ? 1 : 0]);
     P.push([t, h.x + s * 44, y, 'in', 5]); if (i < 7) P.push([t + g * 0.18, h.x + s * 14, y - 4, null, 48], [t + g * 0.52, nx.x, nx.y - u.y, 'out', H], [next - g * 0.3, nx.x, nx.y - u.y, null, H]);
   }
-  const g = W[8], L = T[7], E = T[8]; const gy = twnGy(a, g, 1), up = Math.max(70, u.y + gy - PL2_STAR - 46);          // (up to where all the lights are going; the star is made round her, and she comes down out of it)
-  P.push([L + 0.16, W[7].x + side(7) * 20, W[7].y - u.y, null, 60], [L + 0.6, g.x + 62, gy, 'out', up + 6], [L + 1, g.x + 62, gy, null, up], [E - 0.19, g.x + 62, gy, null, up + 14], [E, g.x + 62, gy, 'in', 0]); fl.push([L + 0.3, 1]); K.push([L + 0.24, 'stU', 0.14], [L + 0.62, 'arU', 0.2], [L + 0.95, 'arU', 0], [E - 0.3, 'twBb', 0.1], [E - 0.08, 'twBb', 0], [E, 'twBc', 0.07, 'in'], [E + 0.16, 'twBf', 0.14, 'out']);
-  a.pltP = { T, Q, W, H, on: 0.95, L, E }; const S = i => (i === 8 ? Object.assign({}, PLT_HV, { str: 2.1, wt: 15 }) : i > 4 ? PLT_LT : Object.assign({}, PLT_LT, { str: 0.66 }));
-  twnSet(F, a, { after: true, P, fl, hid: [[L + 0.98, E - 0.2]], home: { at: 1.5, dur: 0.72, face: 0 } }, K, T.map((t, i) => twnB(a, t, W[i], Object.assign({ pk: i === 8 ? 'star' : 'walk', pltN: i }, S(i)))));
+  // off the last post and away over the sands, turning, until she is only a star; and then in on the front of the ship, and down off it. (pilot2-fx.js draws her in between, a long way off)
+  const g = W[8], L = T[7], E = T[8], gy = twnGy(a, g, 1), z = Q[8];
+  P.push([L + 0.14, W[7].x + side(7) * 14, W[7].y - u.y - 7, null, 48], [L + 0.36, z.x, z.y - u.y, 'out', H], [L + 0.54, z.x, z.y - u.y, null, H - 3], [L + 0.8, lerp(z.x, PL2_STAR.x, 0.4), lerp(z.y, 250, 0.4) - u.y, 'out', 112], [E - 0.5, g.x + 78, gy, null, 104], [E - 0.2, g.x + 78, gy, null, 104], [E, g.x + 62, gy, 'in', 0]);
+  fl.push([L + 0.3, 1]); K.push([L + 0.36, 'hoD', 0.16], [L + 0.52, 'hoA', 0.12], [L + 0.72, 'hoB', 0.14], [E - 0.5, 'twBb', 0.1], [E - 0.08, 'twBb', 0], [E, 'twBc', 0.07, 'in'], [E + 0.16, 'twBf', 0.14, 'out']);
+  a.pltP = { T, Q, W, H, Z, KN, back: [3.24, 4.12], on: 0.72, L, E }; const S = i => (i === 8 ? Object.assign({}, PLT_HV, { str: 2.1, wt: 15 }) : i > 4 ? PLT_LT : Object.assign({}, PLT_LT, { str: 0.66 }));
+  twnSet(F, a, { after: true, P, fl, hid: [[L + 0.7, E - 0.2]], home: { at: 2.5, dur: 0.72, face: 0 } }, K, T.map((t, i) => twnB(a, t, W[i], Object.assign({ pk: i === 8 ? 'star' : 'walk', pltN: i }, S(i)))));
 }
 
 Object.assign(MOVES, {
@@ -61,7 +64,7 @@ Object.assign(MOVES, {
   pltWhich: { name: 'Which Light?', who: 'pilot', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, prep: pltWhichPlan, lead: [], blows: pltBare(4), tail: [[0.8, 'runH', 0.2], [1.1, 'runH', 0], [1.36, 'idle', 0.26]], end: 1.4, camTall: 120 },
   pltHaul: { name: 'Haul Away', who: 'pilot', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, prep: pltHaulPlan, lead: [], blows: pltBare(2), tail: [[0.4, 'haD', 0], [0.7, 'haC', 0.24], [1.0, 'haC', 0], [1.3, 'idle', 0.26]], end: 1.36, camTall: 190 },
   pltAlong: { name: 'Along the Top', who: 'pilot', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.25, prep: pltAlongPlan, lead: [], blows: pltBare(4), tail: pltTail('twBf'), end: 1.5, camTall: 190 },
-  pltWalk: { name: 'I\'LL WALK YOU IN', who: 'pilot', ult: true, ranged: true, spread: 'row', mix: true, wild: true, delay: 1.5, prep: pltWalkPlan, lead: [], blows: pltBare(9), tail: [[0.5, 'twBf', 0], [1.0, 'arU', 0.34], [1.5, 'runH', 0.24], [2.14, 'runH', 0], [2.4, 'idle', 0.26]], end: 2.44, camTall: 150 },
+  pltWalk: { name: 'I\'LL WALK YOU IN', who: 'pilot', ult: true, ranged: true, spread: 'row', mix: true, wild: true, delay: 1.5, prep: pltWalkPlan, lead: [], blows: pltBare(9), tail: [[0.5, 'twBf', 0], [0.95, 'arU', 0.36], [2.3, 'arU', 0], [2.5, 'runH', 0.2], [3.12, 'runH', 0], [3.36, 'idle', 0.24]], end: 3.4, camTall: 150 },
 });
 function plt2Ai(F, u) {
   const m = u.mem, k = u.hp / u.hpMax; if (k <= PLT_HALF && !u.pltHalf) { u.pltHalf = true; m.plt2 = 0; return 'pltFogIn'; } if (!u.pltHalf) return null;

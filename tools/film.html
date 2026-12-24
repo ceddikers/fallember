@@ -63,7 +63,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/fields-top.js"></script>
 <script src="../js/fields-shore.js"></script>
 <script src="../js/fields-town.js"></script>
-<script src="../js/fields-pier.js"></script><script src="../js/fields-opensea.js"></script><script src="../js/fields-raft.js"></script><script src="../js/fields-lamproom.js"></script><script src="../js/fields-whaleback.js"></script><script src="../js/fields-raftcanal.js"></script><script src="../js/fields-lightrock.js"></script><script src="../js/fields-towerstair.js"></script>
+<script src="../js/fields-pier.js"></script><script src="../js/fields-opensea.js"></script><script src="../js/fields-raft.js"></script><script src="../js/fields-lamproom.js"></script><script src="../js/fields-whaleback.js"></script><script src="../js/fields-raftcanal.js"></script><script src="../js/fields-lightrock.js"></script><script src="../js/fields-towerstair.js"></script><script src="../js/fields-a5secret.js"></script>
 <script src="../js/fields-workroom.js"></script>
 <script src="../js/fields-court.js"></script><script src="../js/fields-square.js"></script><script src="../js/fields-square2.js"></script><script src="../js/fields-seafloor.js"></script><script src="../js/fields-gate.js"></script>
 <script src="../js/fx.js?v=0.63.0"></script>
@@ -446,7 +446,7 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/heave.js"></script>
 <script src="../js/foes/flatfoot-moves.js"></script>
 <script src="../js/foes/flatfoot.js"></script>
-<script src="../js/foes/flatfoot-fx.js"></script>
+<script src="../js/foes/flatfoot-fx.js"></script><script src="../js/foes/gather-fx.js"></script>
 <script src="../js/foes/lampcrab-moves.js"></script>
 <script src="../js/foes/lampcrab.js"></script>
 <script src="../js/foes/lampcrab-fx.js"></script>
@@ -543,6 +543,26 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/foes/tailor3-moves.js"></script>
 <script src="../js/foes/tailor3.js"></script>
 <script src="../js/foes/tailor3-fx.js"></script>
+<script src="../js/foes/a5-kit.js"></script><script src="../js/foes/lean-moves.js"></script><script src="../js/foes/lean.js"></script><script src="../js/foes/trade-moves.js"></script><script src="../js/foes/trade.js"></script><script src="../js/foes/beam-moves.js"></script>
+<script src="../js/foes/beam.js"></script><script src="../js/foes/octopus-moves.js"></script><script src="../js/foes/octopus.js"></script><script src="../js/foes/octopus-fx.js"></script><script src="../js/foes/rocketeer-moves.js"></script><script src="../js/foes/rocketeer.js"></script>
+<script src="../js/foes/rocketeer-fx.js"></script><script src="../js/foes/theeight-moves.js"></script><script src="../js/foes/theeight.js"></script><script src="../js/foes/theeight-fx.js"></script><script src="../js/foes/swordfish-moves.js"></script><script src="../js/foes/swordfish.js"></script>
+<script src="../js/foes/swordfish-fx.js"></script><script src="../js/foes/walrus-moves.js"></script><script src="../js/foes/walrus.js"></script><script src="../js/foes/walrus-fx.js"></script><script src="../js/foes/loosecannon-moves.js"></script><script src="../js/foes/loosecannon.js"></script>
+<script src="../js/foes/loosecannon-fx.js"></script><script src="../js/foes/boarder-moves.js"></script><script src="../js/foes/boarder.js"></script><script src="../js/foes/boarder-fx.js"></script><script src="../js/foes/jellies-moves.js"></script><script src="../js/foes/jellies.js"></script>
+<script src="../js/foes/jellies-fx.js"></script><script src="../js/foes/firechief-moves.js"></script><script src="../js/foes/firechief.js"></script><script src="../js/foes/firechief-fx.js"></script><script src="../js/foes/shipwright-moves.js"></script><script src="../js/foes/shipwright.js"></script>
+<script src="../js/foes/shipwright-fx.js"></script><script src="../js/foes/kitefighter-moves.js"></script><script src="../js/foes/kitefighter.js"></script><script src="../js/foes/kitefighter-fx.js"></script><script src="../js/foes/stallholder-moves.js"></script><script src="../js/foes/stallholder.js"></script>
+<script src="../js/foes/stallholder-fx.js"></script><script src="../js/foes/netmender-moves.js"></script><script src="../js/foes/netmender.js"></script><script src="../js/foes/netmender-fx.js"></script><script src="../js/foes/goose-moves.js"></script><script src="../js/foes/goose.js"></script>
+<script src="../js/foes/goose-fx.js"></script><script src="../js/foes/jouster-moves.js"></script><script src="../js/foes/jouster.js"></script><script src="../js/foes/jouster-fx.js"></script><script src="../js/foes/shipscat-moves.js"></script><script src="../js/foes/shipscat.js"></script>
+<script src="../js/foes/shipscat-fx.js"></script><script src="../js/foes/postman-moves.js"></script><script src="../js/foes/postman.js"></script><script src="../js/foes/postman-fx.js"></script><script src="../js/foes/shadowplayer-moves.js"></script><script src="../js/foes/shadowplayer.js"></script>
+<script src="../js/foes/shadowplayer-fx.js"></script><script src="../js/foes/glassblower-moves.js"></script><script src="../js/foes/glassblower.js"></script><script src="../js/foes/glassblower-fx.js"></script><script src="../js/foes/puffins-moves.js"></script><script src="../js/foes/puffins.js"></script>
+<script src="../js/foes/puffins-fx.js"></script><script src="../js/foes/lampmoths-moves.js"></script><script src="../js/foes/lampmoths.js"></script><script src="../js/foes/lampmoths-fx.js"></script><script src="../js/foes/tinsailor-moves.js"></script><script src="../js/foes/tinsailor.js"></script>
+<script src="../js/foes/tinsailor-fx.js"></script><script src="../js/foes/castaway-moves.js"></script><script src="../js/foes/castaway.js"></script><script src="../js/foes/castaway-fx.js"></script><script src="../js/foes/hornblower-moves.js"></script><script src="../js/foes/hornblower.js"></script>
+<script src="../js/foes/hornblower-fx.js"></script><script src="../js/foes/whale.js"></script><script src="../js/foes/whaler-moves.js"></script><script src="../js/foes/whaler.js"></script><script src="../js/foes/whaler-fx.js"></script><script src="../js/foes/whaler2-moves.js"></script>
+<script src="../js/foes/whaler2.js"></script><script src="../js/foes/whaler2-fx.js"></script><script src="../js/foes/admirals-moves.js"></script><script src="../js/foes/admirals.js"></script><script src="../js/foes/admirals-fx.js"></script><script src="../js/foes/admirals2-moves.js"></script>
+<script src="../js/foes/admirals2.js"></script><script src="../js/foes/admirals2-fx.js"></script><script src="../js/foes/keeper-moves.js"></script><script src="../js/foes/keeper.js"></script><script src="../js/foes/keeper-fx.js"></script><script src="../js/foes/keeper2-moves.js"></script>
+<script src="../js/foes/keeper2.js"></script><script src="../js/foes/keeper2-fx.js"></script><script src="../js/foes/fairfoul-moves.js"></script><script src="../js/foes/fairfoul.js"></script><script src="../js/foes/fairfoul-fx.js"></script><script src="../js/foes/fairfoul2-moves.js"></script>
+<script src="../js/foes/fairfoul2.js"></script><script src="../js/foes/fairfoul2-fx.js"></script><script src="../js/foes/modeller-moves.js"></script><script src="../js/foes/modeller.js"></script><script src="../js/foes/modeller-fx.js"></script><script src="../js/foes/modeller2-moves.js"></script>
+<script src="../js/foes/modeller2.js"></script><script src="../js/foes/modeller2-fx.js"></script><script src="../js/foes/lodger-moves.js"></script><script src="../js/foes/lodger.js"></script><script src="../js/foes/lodger2.js"></script><script src="../js/foes/lodger-fx.js"></script>
+<script src="../js/foes/lodger2-moves.js"></script><script src="../js/foes/lodger2-fx.js"></script><script src="../js/foes/rival4-moves.js"></script><script src="../js/foes/rival4.js"></script><script src="../js/foes/rival4-fx.js"></script>
 <script src="../js/foetells.js"></script><script src="../js/foes/haru.js"></script><script src="../js/foes/haru-moves.js"></script><script src="../js/foes/haru-fx.js"></script><script src="../js/foes/haru2-moves.js"></script><script src="../js/foes/haru2-fx.js"></script><script src="../js/foes/haru3-moves.js"></script><script src="../js/foes/haru3-fx.js"></script><script src="../js/foes/haru4-moves.js"></script><script src="../js/foes/haru4-fx.js"></script><script src="../js/foes/haru5-moves.js"></script><script src="../js/foes/haru5-fx.js"></script>
 <script src="../js/foes/pilgrim.js"></script>
 <script src="../js/foes/pilgrim-fx.js"></script>
@@ -684,14 +704,20 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="../js/anim63.js"></script>
 <script src="../js/boost.js"></script>
 <script src="../js/foeboost.js"></script>
-<script src="../js/foeboost-boss.js"></script><script src="../js/foeboost-things.js"></script>
+<script src="../js/foeboost-boss.js"></script><script src="../js/foeboost-things.js"></script><script src="../js/foeboost-more.js"></script>
 <script src="../js/foes/shore-hooks.js"></script>
 <script src="../js/foes/town-hooks.js"></script>
 <script src="../js/foes/pier-hooks.js"></script>
+<script src="../js/area5.js"></script>
 <script src="../js/foes/a4boss-hooks.js"></script>
+<script src="../js/foes/sea-elite-hooks.js"></script><script src="../js/foes/sea-hooks.js"></script><script src="../js/foes/raft-elite-hooks.js"></script><script src="../js/foes/raft-hooks.js"></script><script src="../js/foes/tower-elite-hooks.js"></script><script src="../js/foes/tower-hooks.js"></script>
+<script src="../js/foes/whaler-hooks.js"></script><script src="../js/foes/admirals-hooks.js"></script><script src="../js/foes/keeper-hooks.js"></script><script src="../js/foes/fairfoul-hooks.js"></script><script src="../js/foes/modeller-hooks.js"></script><script src="../js/foes/lodger-hooks.js"></script>
+<script src="../js/foes/rival4-hooks.js"></script>
 <script src="../js/area4-gear.js"></script>
 <script src="../js/area4-events.js"></script>
 <script src="../js/area4-story.js"></script>
+<script src="../js/area5-gear.js"></script><script src="../js/area5-gifts.js"></script><script src="../js/passing.js"></script><script src="../js/boat.js"></script><script src="../js/area5-people.js"></script><script src="../js/area5-sfx.js"></script>
+<script src="../js/area5-lines.js"></script><script src="../js/area5-views.js"></script><script src="../js/area5-events.js"></script><script src="../js/area5-story.js"></script>
 <script src="../js/loosethread.js"></script>
 <script src="../js/foes/nobody-hits.js"></script>
 <script src="../js/anim62-react.js"></script>
@@ -704,7 +730,8 @@ window.addEventListener('error', e => { const p = document.createElement('pre');
 <script src="lead62-beasts-b.js"></script>
 <script src="../js/outrider-gifts.js"></script><script src="../js/magistrate-gifts.js"></script><script src="../js/dealer-gifts.js"></script><script src="../js/juggler-gifts.js"></script><script src="../js/climber-gifts.js"></script><script src="../js/haru-gifts.js"></script><script src="../js/foes/coldswords.js?v=0.88.2"></script><script src="../js/foes/stranger3-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="../js/foes/stranger3-fx.js?v=0.88.2"></script><script src="../js/foes/stranger3-stand-fx.js?v=0.88.2"></script>
 <script src="../js/foes/sister.js"></script><script src="../js/foes/sister-moves.js"></script><script src="../js/foes/sister-fx.js"></script><script src="../js/foes/sister-light.js"></script><script src="../js/foes/sister-suns.js"></script><script src="../js/foes/sister-dawn.js"></script><script src="../js/foes/sister-day.js"></script><script src="../js/foes/sister-spar-moves.js"></script><script src="../js/foes/sister-spar.js"></script>
-<script src="../js/sisterstep.js"></script><script src="../js/foepulled.js"></script><script src="../js/giveway.js"></script><script src="../js/outfits.js"></script><script src="../js/nightcloaks.js"></script>
+<script src="../js/sisterstep.js"></script><script src="../js/bothofus.js"></script><script src="../js/foepulled.js"></script><script src="../js/giveway.js"></script><script src="../js/outfits.js"></script><script src="../js/nightcloaks.js"></script>
+<script src="../js/weakhit.js"></script><script src="../js/stir.js"></script><script src="../js/nosnap.js"></script><script src="../js/breath.js"></script>
 <script>
 'use strict';
 // Films a real fight on the real stage: the press bot plays it, and frames are taken at set times of
@@ -759,6 +786,7 @@ if (Q.has("eva")) for (const u of F.units) if (u.side === "enemy") u.st.eva = nu
 if (Q.has('hpx')) for (const u of F.units) if (u.side === 'hero') u.hp = u.hpMax = Math.round(u.hpMax * num('hpx', 1));          // (&hpx=3: three times the health, to film a whole combo)
 if (Q.has('tough')) for (const u of F.units) if (u.side === 'hero') { u.hpMax *= +Q.get('tough'); u.hp *= +Q.get('tough'); }          // &tough=20: the party can take that many times as much, to film a whole combo landing
 if (Q.has('got')) F.nobGot = Q.get('got').split(',').map(k => ({ move: MOVES[k], to: F.units.find(u => u.kind === MOVES[k].who), at: [0], defs: [MOVES[k].blows[0]] }));          // &got=a,b: the secret boss has already taken these moves (plan 51, All of It)
+if (Q.get('calm') === '1') Settings.motion = 'reduced';          // (&calm=1: as it is with reduced motion)
 if (Q.has('hhp')) { const L = Q.get('hhp').split(',').map(Number); F.units.filter(u => u.side === 'hero').forEach((u, i) => { const k = L[i]; if (k == null) return; u.hp = Math.round(u.hpMax * k); if (!k) u.down = true; }); }          // (&hhp=0.3,0.1,0: how much each of the party starts with; 0 is down)
 if (Q.has('hp')) for (const u of F.units) if (u.side === 'hero') u.hp = Math.round(u.hpMax * num('hp', 1));
 if (Q.has('mjbeat')) F.mjBeat = +Q.get('mjbeat');          // (which of a move's rhythms, 0 up)
@@ -831,8 +859,9 @@ if (EM && EM !== 'huEnter') for (const u of F.units) if (u.off) { u.off = false;
 // (v0.68.0) &bonds=1: every pair move learned (to see the PAIR MOVE READY badge in the menu)
 if (Q.get('bonds')) { Bank.story.bonds = Bank.story.bonds || {}; Bank.story.bonds.moves = Object.keys(PAIR_MOVES); }
 if (Q.get('cwsw') && typeof cwSwFor === 'function') { const L = Q.get('cwsw').split(','); cwSwFor = F => L.filter(s => cwStanding(F).includes(s)); }          // (the Stranger's second fight: which swords a filmed move uses, e.g. cwsw=heavy,hook)
-if (Q.get('move') && MOVES[Q.get('move')] && MOVES[Q.get('move')].who === 'hero') { const id = Q.get('move'); if (MOVES[id].ult) KITS.hero.ult = id; else if (id !== KITS.hero.basic && !KITS.hero.skills.includes(id)) KITS.hero.skills.push(id); }
-const MV = Q.get('move'), only = MV ? (MV === 'brace' ? { cmd: 'brace' } : MV === KITS.hero.basic ? { cmd: 'attack' } : MV === KITS.hero.ult ? { cmd: 'ult' } : { cmd: 'skill', move: MV }) : null;
+if (Q.get('move') === 'bothOfUs') window.BOTH_ON = true;          // (plan 76) &move=bothOfUs: Ash and his sister's ultimate
+if (Q.get('move') && Q.get('move') !== 'bothOfUs' && MOVES[Q.get('move')] && MOVES[Q.get('move')].who === 'hero') { const id = Q.get('move'); if (MOVES[id].ult) KITS.hero.ult = id; else if (id !== KITS.hero.basic && !KITS.hero.skills.includes(id)) KITS.hero.skills.push(id); }
+const MV = Q.get('move'), only = MV ? (MV === 'brace' ? { cmd: 'brace' } : MV === 'bothOfUs' ? { cmd: 'both' } : MV === KITS.hero.basic ? { cmd: 'attack' } : MV === KITS.hero.ult ? { cmd: 'ult' } : { cmd: 'skill', move: MV }) : null;
 if (only && MOVES[MV] && MOVES[MV].ally) only.target = F.units[0].id;          // (plan 33, Hearthguard) a move for the party is aimed at him
 const B = botMake(F, { seed: num('seed', 1), skill: num('skill', 0.9), only });
 // &flinch=1: block pressed too early, as he pretends to draw (plan 51, nobBluff)
@@ -1077,6 +1106,7 @@ async function scrubShow(u) {
   parent.postMessage({ film: 'shown', id: Q.get('lid'), u: fr.u }, '*');
 }
 if (LIVE) { Q.set('real', '1'); if (!Q.has('every')) Q.set('every', String(1 / 60)); }
+if (LIVE && Q.get('sound') === '1') { try { Settings.sound = true; Sfx.start(); } catch (e) { console.error(e); } }          // (&show=1&sound=1: with the game's sounds, for tools/bestmoves.html)
 const REAL = Q.get('real') === '1', EVERY = num('every', 0.1), TO = num('to', 6);
 if (REAL) times.length = 1;
 const sheet = document.getElementById('sheet'), W = Math.round(cw * S), H = Math.round(ch * S);
@@ -1102,10 +1132,12 @@ if (times[0] > 0.02 && !Q.get('warm')) render(F.t);          // (2026-12-13) a f
 // (plan 61) &show=1: the fight plays in the page at the game's own speed (&spd=0.5 slows it), drawn on the
 // whole screen instead of saved as pictures; tools/compare.html starts two of them at once (one with &kit=old)
 (async () => {
+if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', () => setTimeout(r, 0)));          // (some of the enemies' files finish setting up only then: Lord Haru's and the Tailor's shapes weren't in any film)
+if (LIVE && typeof CluRoad !== 'undefined' && F.units.some(u => u.kind === 'climber')) { CluRoad.ready(true); CluRoad.home(); CluRoad.warm(true); }          // (the places of The Short Way Up: the game paints them while you pick a move; a film that opens on the ultimate stood still for 1.3 s as the sprint began)
 if (LIVE) { parent.postMessage({ film: 'ready', id: Q.get('lid') }, '*'); await new Promise(r => addEventListener('message', function on(e) { if (e.data === 'go') { removeEventListener('message', on); r(); } })); }
-const LT0 = performance.now(); let LK = 0;
+let LT0 = performance.now(), LDT = EVERY;
 for (const T of times) {
-  if (LIVE) { const due = LT0 + LK++ * EVERY * 1000 / SPD; while (performance.now() < due - 2) await new Promise(r => requestAnimationFrame(r)); }
+  if (LIVE) { await new Promise(r => requestAnimationFrame(r)); const n = performance.now(); LDT = Math.min(0.1, (n - LT0) / 1000 * SPD); LT0 = n; }          // (as the game does: the fight moves on by the time that really passed. A slow picture is skipped over, and a page nobody was looking at carries on from where it stopped)
   while ((REAL || SUB ? F.t + STEP <= T + 1e-9 : F.t + 1e-9 < T) && F.t < 900) {          // (2026-12-12: &real=1 draws between two steps of the fight, as the game does; slow motion used to film every picture twice)
     if (MV && !SPEND) for (const u of F.units) if (u.side === 'hero') u.focus = FOCUS_MAX;
     if (HOLD && F.phase === 'menu') B.readyAt = 1e9;
@@ -1150,7 +1182,7 @@ for (const T of times) {
       const r = JUMPS[v.u.id], p = {}, aL = F.act && F.act.actor === v.u ? F.act.blows.some(b => b.L != null && F.t > b.L - 0.08 && F.t < b.L + 0.08) || (F.act.callKeys || []).some(k => k[2] <= 0.05 && F.t > k[0] - 0.08 && F.t < k[0] + 0.08) : false;          // (a song's call: each note struck)
       for (const k in v.p || {}) if (typeof v.p[k] === 'number' && !JSKIP.has(k)) p[k] = +v.p[k].toFixed(2);
       const a = F.act && F.act.actor === v.u ? F.act : null;
-      r.s.push([+F.t.toFixed(3), v.x, v.y - (v.lift || 0), p, (a ? a.id + ':' + a.bi : '') + (v.react && F.t >= v.react.t0 ? ' r:' + v.react.kind : '') + (v.fallT != null && F.t >= v.fallT ? ' fall' : '') + (v.hit && F.t >= v.hit.t0 && F.t < v.hit.t0 + (v.hit.hold || 0) + 0.12 ? ' hit' : '') + (v.u.off ? ' off' : '') + (F.over ? ' over' : '') + (Q.get('jdbg') && a ? ' d' + (a.tailLate || 0).toFixed(3) + '/' + a.lastL.toFixed(3) + '/' + a.endT.toFixed(3) + '/' + View.dispTime(a, F.t).toFixed(3) : ''), aL ? 1 : 0]);
+      r.s.push([+F.t.toFixed(3), v.x, v.y - (v.lift || 0), p, (a ? a.id + ':' + a.bi : '') + (v.react && F.t >= v.react.t0 ? ' r:' + v.react.kind : '') + (v.fallT != null && F.t >= v.fallT ? ' fall' : '') + (v.hit && F.t >= v.hit.t0 && F.t < v.hit.t0 + (v.hit.hold || 0) + 0.12 ? ' hit' : '') + (v.u.off ? ' off' : '') + (F.over ? ' over' : '') + (Q.get('jdbg') && a ? ' d' + (a.tailLate || 0).toFixed(3) + '/' + a.lastL.toFixed(3) + '/' + a.endT.toFixed(3) + '/' + View.dispTime(a, F.t).toFixed(3) : ''), aL ? 1 : 0, Math.round(v.y + (v.lift || 0))]);          // (the last: where they are really drawn, up is less; the third has a jump upside down)
     }
     // (v0.86.1) each blow's landing, once: who struck whom with what, and where both stood (tools/mkcontact.py)
     const A = F.act; if (A && A.target) { JUMPS._lands = JUMPS._lands || {}; A.blows.forEach((b, j) => { const key = A.id + ':' + j; if (b.L != null && !JUMPS._lands[key]) JUMPS._lands[key] = { L: +b.L.toFixed(3), move: A.move && Object.keys(MOVES).find(k => MOVES[k] === A.move), bi: j, actor: A.actor.id, side: A.actor.side, target: (b.target || A.target).id, ranged: !!A.move.ranged, reach: A.move.reach || 0, strike: View.strikeAt(A).x, front: (View.artOf(A.target).front || 0) }; }); }
@@ -1169,7 +1201,7 @@ for (const T of times) {
   LOG.push(`${T.toFixed(2)} ${a ? a.id + ' ' + a.bi : F.phase}`);
   i++;
   if (F.phase === 'act') acted = true; else if (acted && endAt == null) endAt = T;
-  if (REAL) { const nx = +(T + EVERY * View.rate(F.t)).toFixed(5); if (nx <= TO + 1e-9 && !(PAD >= 0 && endAt != null && nx > endAt + PAD)) times.push(nx); }
+  if (REAL) { const nx = +(T + (LIVE ? LDT : EVERY) * View.rate(F.t)).toFixed(5); if (nx <= TO + 1e-9 && !(PAD >= 0 && endAt != null && nx > endAt + PAD)) times.push(nx); }
 }
 if (REAL && !DUMP && i) {
   // trim the sheet to the frames taken

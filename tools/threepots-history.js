@@ -5,7 +5,7 @@
 // What a move did is not told by the cards' rules here: the table is looked at before and after it, so a new card needs nothing in this file.
 const TPHist = (() => {
   const U = TPUI, { POTNAME, houseIs } = TP.parts, { Stage, tap, over, card, num, GOOD, BAD, SHADE, SLAB, STILL, CW, CH } = U;
-  const TW = 30, TH = 24, NH = 13, GAP = 3, YOU = HOT[2], THEM = '#5aa47a', who = pl => (pl ? THEM : YOU);
+  const TW = 28, TH = 24, NH = 13, GAP = 3, SEAM = 5, YOU = HOT[2], THEM = '#5aa47a', who = pl => (pl ? THEM : YOU);
 
   // ---------------------------------------------------------------- what a move did
   // every card on the table and in the hands: where it is and its number
@@ -15,7 +15,7 @@ const TPHist = (() => {
   }
   // B: look() from before it. r: { pl, t, p, from, c (the card itself), dark, fx (the others it changed), chips (what each pot gained), got (chips taken at once) }
   function record(B, G, pl, a, mover) {
-    const A = look(G), r = { pl, t: a.t, p: a.t === 'move' ? a.to : a.p, from: a.t === 'move' ? a.p : -1, c: null, dark: false, had: a.p == null ? 0 : B.chips[a.p], fx: [], chips: G.pots.map((P, p) => P.chips - B.chips[p]), got: null, t0: Proto.t }, cut = {};
+    const A = look(G), r = { pl, t: a.t, p: a.t === 'move' ? a.to : a.p, from: a.t === 'move' ? a.p : -1, c: null, dark: false, had: a.p == null ? 0 : B.chips[a.p], fx: [], chips: G.pots.map((P, p) => P.chips - B.chips[p]), got: null, t0: Proto.t, tn: G.tn ? G.tn[0] + G.tn[1] : 0 }, cut = {};
     for (const [, uid, n] of G.did || []) cut[uid] = (cut[uid] || 0) + n;
     const one = (uid, b, z) => { const q = { id: z ? z.id : b.id, uid: +uid, was: b.id, v0: b.v, v1: z ? z.v : b.v, cut: cut[uid] || 0, w: b.w, p: b.p, pin: !!z && z.pin, froze: !!z && z.pin && !b.pin, gone: !z ? 'eaten' : z.p < 0 && b.p >= 0 ? 'hand' : '', came: !!z && z.p >= 0 && b.p >= 0 && z.p !== b.p }; q.up = q.gone ? 0 : q.v1 - q.v0 + q.cut; if (q.came) q.p = z.p; return q; };
     for (const uid in B.at) { const b = B.at[uid], z = A.at[uid]; if (mover && +uid === mover.uid) { r.c = Object.assign(one(uid, b, z), { p: r.p, came: false, gone: '' }); r.c.up = r.c.v1 - r.c.v0 + r.c.cut; continue; } if (b.p < 0) { if (z && z.p < 0 && z.v !== b.v && (a.t === 'play' || a.t === 'move')) { const q = one(uid, b, z); r.fx.push(Object.assign(q, { hand: true, hid: b.w === 1 })); } continue; } const q = one(uid, b, z); if (q.gone || q.cut || q.up || q.froze || q.came) { q.dark = b.dark; r.fx.push(q); } }          // (hand: a card that was changed in a hand. hid: in theirs, so which one it was is never shown)
@@ -27,31 +27,38 @@ const TPHist = (() => {
   }
 
   // ---------------------------------------------------------------- the line
-  const tall = r => (r.c ? TH : NH) + GAP;
-  // the small picture cut to a tile. Theirs have their thick edge on top and yours underneath, the way the two of you sit
+  // It lies in a rack of the same wood and cloth as the table, hinged to its side (TPLook.drawRack). A stitched seam lies between one turn and the next.
+  // (The user: "the left bar could have improved visuals it looks out of place", 2026-12-24. It was a bare strip of bright boxes with an orange scroll bar)
+  const tall = r => (r.c ? TH : NH) + GAP, seam = (R, i) => (i < R.length - 1 && R[i].tn !== R[i + 1].tn ? SEAM : 0);
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  // the small picture, set in the cloth like a stamp: a thin brass rim, and the colour of whoever did it along one edge. Theirs on top and yours underneath, the way the two of you sit
   function tile(M, r, x, y, on) {
-    const g = UI.g, h = r.c ? TH : NH, col = who(r.pl); x = Math.round(x); g.fillStyle = 'rgba(5,4,10,0.7)'; g.fillRect(x + 2, y + 2, TW, h);
-    g.fillStyle = on ? HOT[0] : INK; g.fillRect(x - 1, y - 1, TW + 2, h + 2); g.fillStyle = col; g.fillRect(x, y, TW, h);
-    const y0 = y + (r.pl ? 3 : 1), h0 = h - 4;
-    if (!r.c) { g.fillStyle = on ? '#3a2a26' : SLAB; g.fillRect(x + 1, y0, TW - 2, h0); uiText({ fold: 'FOLD', raise: 'RAISE', stay: 'STAY' }[r.t], x + TW / 2 + 0.5, y0 + 8, { color: on ? HOT[0] : STILL, align: 'center' }); return; }
-    g.fillStyle = COAL[1]; g.fillRect(x + 1, y0, TW - 2, h0); g.save(); g.beginPath(); g.rect(x + 1, y0, TW - 2, h0); g.clip(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    if (r.dark) CardFace.put(g, CardFace.back(CW, CH, M.backOf(1)), x + (TW - CW) / 2, y0 + (h0 - CH) / 2 - 0.5);
-    else { const im = CardFace.lit(r.c.id), w = TW - 2; if (im) g.drawImage(im, x + 1, y0 - w * 1.3 * 0.16, w, w * 1.3); }
-    g.restore();
-    if (r.t === 'move') { const ax = x + TW - 7, ay = y0 + h0 - 5.5; g.fillStyle = INK; g.beginPath(); g.moveTo(ax - 5, ay - 5.5); g.lineTo(ax + 6, ay); g.lineTo(ax - 5, ay + 5.5); g.fill(); g.fillStyle = HOT[1]; g.beginPath(); g.moveTo(ax - 3.4, ay - 3.4); g.lineTo(ax + 3.4, ay); g.lineTo(ax - 3.4, ay + 3.4); g.fill(); }          // (it moved)
+    const g = UI.g, h = r.c ? TH : NH, col = who(r.pl), lin = (...s) => { const G = g.createLinearGradient(0, y, 0, y + h); s.forEach(([p, c]) => G.addColorStop(p, c)); return G; }; x = Math.round(x);
+    g.fillStyle = 'rgba(4,2,5,0.5)'; rr(g, x + 0.5, y + 1.6, TW, h, 2.5); g.fill(); g.fillStyle = on ? HOT[0] : '#120809'; rr(g, x - (on ? 1.2 : 0.6), y - (on ? 1.2 : 0.6), TW + (on ? 2.4 : 1.2), h + (on ? 2.4 : 1.2), 3); g.fill();
+    g.fillStyle = lin([0, '#f0cc82'], [0.5, '#a8722e'], [1, '#6a4218']); rr(g, x, y, TW, h, 2.4); g.fill(); g.save(); rr(g, x + 0.9, y + 0.9, TW - 1.8, h - 1.8, 1.7); g.clip(); g.fillStyle = lin([0, '#3a2420'], [1, '#1a0e0e']); g.fillRect(x, y, TW, h);
+    if (r.c) {
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; if (r.dark) CardFace.put(g, CardFace.back(CW, CH, M.backOf(1)), x + (TW - CW) / 2, y + (h - CH) / 2 - 0.5); else { const im = CardFace.lit(r.c.id), w = TW; if (im) g.drawImage(im, x, y + (r.pl ? 2 : 0) - w * 1.3 * 0.16, w, w * 1.3); }
+      g.fillStyle = lin([0, 'rgba(255,236,200,0.16)'], [0.3, 'rgba(255,236,200,0)'], [0.62, 'rgba(10,4,6,0)'], [1, 'rgba(10,4,6,0.45)']); g.fillRect(x, y, TW, h);
+    }
+    { const y1 = r.pl ? y + 0.9 : y + h - 3.1; g.fillStyle = 'rgba(12,5,6,0.75)'; g.fillRect(x, r.pl ? y1 + 2.2 : y1 - 0.7, TW, 0.7); g.fillStyle = col; g.fillRect(x, y1, TW, 2.2); g.fillStyle = 'rgba(255,244,214,0.45)'; g.fillRect(x, y1, TW, 0.6); } g.restore();
+    if (!r.c) uiText({ fold: 'FOLD', raise: 'RAISE', stay: 'STAY' }[r.t], x + TW / 2 + 0.5, y + (r.pl ? 10.5 : 9), { color: on ? HOT[0] : '#f0d9b0', align: 'center' });
+    if (r.t === 'move') { const ax = x + TW - 7, ay = y + h - 8.5; g.fillStyle = INK; g.beginPath(); g.moveTo(ax - 5, ay - 5.5); g.lineTo(ax + 6, ay); g.lineTo(ax - 5, ay + 5.5); g.fill(); g.fillStyle = HOT[1]; g.beginPath(); g.moveTo(ax - 3.4, ay - 3.4); g.lineTo(ax + 3.4, ay); g.lineTo(ax - 3.4, ay + 3.4); g.fill(); }          // (it moved)
   }
   // Draws the line, and says which move is being pointed at (or was tapped, or chosen with the keys)
   function line(M) {
-    const g = UI.g, L = M.L.past, R = M.hist, t = Proto.t; let on = null; if (M.histPin && !R.includes(M.histPin)) M.histPin = null;
+    const g = UI.g, L = M.L.past, R = M.hist, t = Proto.t, y1 = L.y + L.h, sink = Stage.wide ? TPFeel.dy : 0; let on = null; g.save(); g.translate(0, sink); TPLook.drawRack(M.L, M.yo); g.restore();          // (after what the cards do, which can reach past the table's side)
+    if (M.histPin && !R.includes(M.histPin)) M.histPin = null;
     if (M.histPin) tap(0, 0, W, H, 'pastveil', () => { M.histPin = null; }, { pad: 0 });          // (a tap anywhere puts it away)
-    g.fillStyle = 'rgba(5,4,10,0.55)'; g.fillRect(L.x - 2, L.y, TW + 4, L.h); g.fillStyle = '#2c2022'; g.fillRect(L.x - 2, L.y, TW + 4, 1); g.fillRect(L.x - 2, L.y + L.h - 1, TW + 4, 1);
-    if (!R.length) { g.fillStyle = 'rgba(255,226,190,0.05)'; for (let y = L.y + 4; y + TH < L.y + L.h; y += TH + GAP) g.fillRect(L.x, y, TW, TH); }
-    const all = R.reduce((n, r) => n + tall(r), 0), S = U.list('past', L.x - 2, L.y + 1, TW + 6, L.h - 2, all + 5); if (M.histT !== R[0]) { M.histT = R[0]; S.y = 0; }          // (a new one brings the line back to its top)
-    const k = R.length ? ease(t - R[0].t0, 0.28) : 1; let y = L.y + 4 - S.y - (R.length ? (1 - k) * tall(R[0]) : 0); M.histY = null;
-    R.forEach((r, i) => { const h = tall(r) - GAP; if (y < L.y + L.h && y + h > L.y) { const ov = over(L.x - 2, y - 1, TW + 4, h + GAP - 0.5), is = M.histPin ? M.histPin === r : ov; if (!i) g.globalAlpha = k; tile(M, r, L.x, U.snap(y), is); g.globalAlpha = 1; if (is) { on = r; M.histY = y + h / 2; }
-        tap(L.x - 2, y - 1, TW + 4, h + GAP, 'past' + r.n, () => { M.histPin = M.histPin === r ? null : r; }, { pad: 0 }); }
-      if (M.histGo === r) { const at = y + S.y - L.y - 4; if (at < S.y) S.y = at; else if (at + h > S.y + L.h - 8) S.y = Math.min(S.max, at + h - L.h + 8); M.histGo = null; } y += h + GAP; });
-    S.done(); if (on !== M.histOn) { M.histOn = on; M.histAt = t; } return on;
+    const all = R.reduce((n, r, i) => n + tall(r) + seam(R, i), 0), S = U.list('past', L.x - 1, L.y + 1, TW + 2, L.h - 2, all + 7, true); if (M.histT !== R[0]) { M.histT = R[0]; S.y = 0; }          // (a new one brings the line back to its top)
+    const k = R.length ? ease(t - R[0].t0, 0.28) : 1; let y = L.y + 5 - S.y - (R.length ? (1 - k) * (tall(R[0]) + seam(R, 0)) : 0); M.histY = null;
+    R.forEach((r, i) => { const h = tall(r) - GAP, sm = seam(R, i); if (y < y1 && y + h > L.y) { const ov = over(L.x - 1, y - 1, TW + 2, h + GAP - 0.5), is = M.histPin ? M.histPin === r : ov; if (!i) g.globalAlpha = k; tile(M, r, L.x, U.snap(y), is); g.globalAlpha = 1; if (is) { on = r; M.histY = y + h / 2; }
+        tap(L.x - 1, y - 1, TW + 2, h + GAP, 'past' + r.n, () => { M.histPin = M.histPin === r ? null : r; }, { pad: 0 }); }
+      if (sm && y + h < y1) { const Y = y + h + GAP + 0.9, c = L.x + TW / 2, col = TPLook.thread(0.75); g.strokeStyle = col; g.lineWidth = 0.8; g.setLineDash([2.4, 1.8]); g.beginPath(); g.moveTo(L.x + 1, Y); g.lineTo(c - 3.6, Y); g.moveTo(L.x + TW - 1, Y); g.lineTo(c + 3.6, Y); g.stroke(); g.setLineDash([]); g.fillStyle = col; g.beginPath(); g.moveTo(c, Y - 2); g.lineTo(c + 2, Y); g.lineTo(c, Y + 2); g.lineTo(c - 2, Y); g.fill(); }
+      if (M.histGo === r) { const at = y + S.y - L.y - 5; if (at < S.y) S.y = at; else if (at + h > S.y + L.h - 9) S.y = Math.min(S.max, at + h - L.h + 9); M.histGo = null; } y += h + GAP + sm; });
+    // (the places still empty: pressed into the cloth, as the ones for cards are on the table)
+    for (y = Math.max(y, L.y + 5); y + TH < y1 - 3; y += TH + GAP) TPLook.dent(L.x, y, TW, TH);
+    S.done(); for (const [more, Y, s] of [[S.y > 1, L.y, 1], [S.y < S.max - 1, y1, -1]]) if (more) { const G = g.createLinearGradient(0, Y, 0, Y + s * 15); G.addColorStop(0, 'rgba(6,3,5,0.92)'); G.addColorStop(1, 'rgba(6,3,5,0)'); g.fillStyle = G; g.fillRect(L.x - 0.5, Math.min(Y, Y + s * 15), TW + 1, 15); const c = L.x + TW / 2, y2 = Y + s * 5; g.strokeStyle = '#e8bc6a'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(c - 4, y2 + s * 1.4); g.lineTo(c, y2 - s * 1.8); g.lineTo(c + 4, y2 + s * 1.4); g.stroke(); }          // (there is more that way)
+    if (on !== M.histOn) { M.histOn = on; M.histAt = t; } return on;
   }
   // the keys: down the line is further back
   function step(M, d) { const R = M.hist, i = R.indexOf(M.histPin) + d; if (!R.length) return; M.histPin = M.histPin ? R[i] || null : R[0]; M.histGo = M.histPin; snd('uiMove'); }

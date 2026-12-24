@@ -202,11 +202,29 @@ const Score = {
     if (S.p2 && SONGS[S.p2]) for (const i of this.instsOf(S.p2)) set.add(i);
     return [...set];
   },
+  // Only the game opts into finished mixes. Keep the original score available to the music tools.
+  recordings: {}, decoding: {},
+  async loadRecording(id) {
+    try {
+      const dec = new OfflineAudioContext(2, 1, 44100);
+      const audio = await dec.decodeAudioData(await this.bytes(SCORE.recordings[id]));
+      if (audio.duration < this.compiled(id).total * 15 / SONGS[id].bpm) throw new Error('incomplete recording');
+      this.recordings[id] = audio;
+    } catch (e) {
+      console.warn('score: playing the original score for', id, e.message);
+      this.recordings[id] = null;
+    } finally { delete this.decoding[id]; }
+  },
   // Loads every sample a song (and its phase 2) uses; six at a time. Resolves when they're all in.
   async need(ids, onp) {
     await this.loadIndex();
+    ids = [].concat(ids);
+    for (const id of ids) if (SCORE.recordings?.[id] && this.recordings[id] === undefined) {
+      if (!this.decoding[id]) this.decoding[id] = this.loadRecording(id);
+      await this.decoding[id];
+    }
     const dec = new OfflineAudioContext(1, 1, SCORE.rate), jobs = [];
-    for (const id of [].concat(ids)) for (const inst of this.instsOf(id)) {
+    for (const id of ids) for (const inst of this.recordings[id] ? [] : this.instsOf(id)) {
       if (!this.index[inst]) { console.warn('score: no instrument', inst, 'in', id); continue; }
       for (const s of this.index[inst].notes) if (!this.buf[s.f] && !this.want_[s.f]) { this.want_[s.f] = true; jobs.push(s); }
     }
@@ -222,6 +240,7 @@ const Score = {
   isReady: {},          // (2026-12-13) the songs found ready: it is asked several times a frame, and looked through every recording each time
   ready(id) {
     if (!this.index || !SONGS[id]) return false;
+    if (SCORE.recordings?.[id] && this.recordings[id] !== null) return !!this.recordings[id];
     if (this.isReady[id]) return true;
     for (const inst of this.instsOf(id)) for (const s of (this.index[inst] || { notes: [] }).notes) if (!this.buf[s.f]) return false;
     return (this.isReady[id] = true);
@@ -229,6 +248,8 @@ const Score = {
   // Lets go of samples no song in `keep` uses
   release(keep) {
     if (!this.index) return;
+    const kept = new Set(keep);
+    for (const id in this.recordings) if (this.recordings[id] && !kept.has(id)) delete this.recordings[id];
     const used = new Set(); for (const id of keep) for (const inst of this.instsOf(id)) for (const s of (this.index[inst] || { notes: [] }).notes) used.add(s.f);
     for (const f in this.buf) if (!used.has(f)) delete this.buf[f];
     this.isReady = {};
@@ -249,7 +270,9 @@ const Score = {
     rev.buffer = ir; rg.gain.value = 0.5; master.gain.value = 2.4 * SCORE.level;
     dry.connect(master); wet.connect(rev); rev.connect(rg); rg.connect(master); master.connect(comp); comp.connect(lim); lim.connect(dest);
     const noise = ac.createBuffer(1, sr * 2, sr), nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-    return { ac, master, dry, wet, noise };
+    // Finished recordings already have their own room and dynamics. Keep the game's master volume and fades.
+    const recorded = ac.createGain(); recorded.gain.value = SCORE.level; recorded.connect(dest);
+    return { ac, master, dry, wet, noise, recorded };
   },
   // One song's own way into the hall, so two can cross-fade: its level, and a seat for each instrument
   // (2026-12-14) big (S.big, House.song sets it): as a mastered orchestra has, more below 80 Hz, more air over 5 kHz, and a wider picture: what
@@ -406,11 +429,29 @@ const Score = {
   player(id, part, base, gain) {
     const S = SONGS[id], C = this.compiled(id, part);
     const bus = this.makeBus(this.hall, gain, S.muffle || 0, S.big); if (S.turn) bus.live = [];          // the notes already laid, so a turn can take back the ones after it
+    if (part === 'song' && this.recordings[id]) {
+      bus.dry.disconnect(); bus.dry.connect(this.hall.recorded);
+      return { id, part, S, C, sx: 15 / S.bpm, base, bus, audio: this.recordings[id], sources: new Set(), nextAt: base };
+    }
     return { id, part, S, C, sx: 60 / S.bpm / 4, base, i: 0, looped: false, done: false, bus, ambUntil: 0 };
   },
   human: () => (Math.random() - 0.5) * 0.024,
   run(P, until) {
     const now = this.ac.currentTime, S = P.S;
+    if (P.audio) {
+      // Let the last notes ring across the next downbeat. The file's tail is outside the loop.
+      while (P.nextAt <= until) {
+        const offset = P.started ? P.C.loopAt * P.sx : 0;
+        P.base = P.nextAt; P.looped = !!P.started; P.started = true;
+        P.nextAt += P.C.total * P.sx - offset;
+        if (P.nextAt <= now) continue;
+        const src = this.ac.createBufferSource();
+        src.buffer = P.audio; src.connect(P.bus.dry);
+        P.sources.add(src); src.onended = () => P.sources.delete(src);
+        src.start(Math.max(now, P.base), offset + Math.max(0, now - P.base));
+      }
+      return;
+    }
     if (S.amb && P.part === 'song' && P.ambUntil < until + 5) { const from = Math.max(P.ambUntil, now); this.ambience(P.bus, S.amb, from, from + 30); P.ambUntil = from + 30; }
     while (!P.done) {
       if (P.i >= P.C.ev.length) {
@@ -492,6 +533,7 @@ const Score = {
     this.old = this.old.filter(P => {
       if (P.bus.live && P.bus.live.length > 200) P.bus.live = P.bus.live.filter(q => q[0] > now);
       if (now < P.dieAt) { if (P.part !== 'song' || now < P.dieAt - 0.5) this.run(P, Math.min(until, P.dieAt)); return true; }
+      if (P.sources) for (const src of P.sources) src.stop();
       setTimeout(() => { try { P.bus.dry.disconnect(); P.bus.wet.disconnect(); } catch (e) {} }, 4000); return false;
     });
   },

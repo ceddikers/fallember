@@ -41,6 +41,8 @@ for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSyn
   const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(js|html)$/.test(e.name) && p !== __filename) fs.readFileSync(p, 'utf8').split('\n').forEach((l, i) => { if (OLD.test(l)) hits.push(path.relative(root, p) + ':' + (i + 1)); }); } };
   walk(path.join(root, 'js')); walk(path.join(root, 'tools'));
   if (hits.length) { console.log("ASH'S OLD DRAWING is named again (use ART.heroGC): " + hits.join(', ')); process.exit(1); } }
+// (2026-12-24) from area 4 on a body's lines are in its own files (tells: {...}, or Object.assign(FOE_TELLS, {...})), which need the page to run: only the names are read here
+ctx.HOOK_TELLS = {}; for (const f of fs.readdirSync(path.join(root, 'js', 'foes'))) { const s = fs.readFileSync(path.join(root, 'js', 'foes', f), 'utf8'); for (const m of s.matchAll(/tells: \{|FOE_TELLS, \{/g)) { let d = 1, i = m.index + m[0].length, q = null; const a = i; for (; d && i < s.length; i++) { const c = s[i]; if (q) { if (c === '\\') i++; else if (c === q) q = null; } else if (c === "'" || c === '"' || c === '`') q = c; else if (c === '{') d++; else if (c === '}') d--; } for (const k of s.slice(a, i).matchAll(/([A-Za-z_$][\w$]*): *(?=['"`{(a-zA-Z])/g)) ctx.HOOK_TELLS[k[1]] = 1; } }
 ctx.N = N; ctx.PART = PART; ctx.SHARD = +SHARD || 0; ctx.SHARDS = PARTS[PART];
 vm.runInContext(`
 var out = [], part = 'data', kept = [];          // part: whose turn it is; only the asked part's loops run and only its lines are kept
@@ -54,6 +56,7 @@ out.push('moves checked: ' + Object.keys(MOVES).length);
   if (typeof FOE_LEARN !== 'undefined') for (const k in FOE_LEARN) for (const act in FOE_LEARN[k]) for (const id of FOE_LEARN[k][act].moves || []) if (!FOE_TELLS[id]) miss.add(id);          // (2026-12-23: the ones it learns later were never looked at)
   if (typeof FP_IDS !== 'undefined') for (const id of FP_IDS) if (!FOE_TELLS[id]) miss.add(id);
   for (const id in FOE_TELLS) if (!MOVES[id]) extra.push(id);
+  for (const id in HOOK_TELLS) miss.delete(id);
   if (miss.size) out.push('FOE TELLS missing: ' + [...miss].join(', '));
   if (extra.length) out.push('FOE TELLS for no move: ' + extra.join(', ')); }
 

@@ -7,10 +7,8 @@ songs and the order to build. **The enemies and all seven bosses, move by move, 
 
 Every choice is mine until you say otherwise. Names are stand-ins; you name things.
 
-**Status (2026-12-24, 06:00):** all seven places have a first painting, so you can see what the area looks like: `opensea`, `whaleback`, `raftmarket`, `raftcanal`,
-`lightrock`, `towerstair` and `lamproom` (js/fields-opensea.js, -whaleback, -raft, -raftcanal, -lightrock, -towerstair, -lamproom). The three act bosses and three secret bosses are drawn too,
-standing and in one move each, and so are the nine elites and the fifteen common enemies, standing (tools/area5looks.html). None of it is in the game: the places open on the test pages (`tools/field.html?f=lightrock`), and `tools/area5stage.html` puts a
-drawn boss in a place. Pictures and films are in docs/look/fields/area5/ and docs/look/foes/area5/. The leaning deck has been tried out on `opensea` (section 6). No fight, scene or song is built.
+**Status (2026-12-24): built, all of it, and waiting for your verdict.** Everything on one page: `tools/area5.html`. What was built, how hard it came out and what wasn't checked:
+docs/changelog.md, area-5-built. Where the game and this plan differ, the game is right.
 
 ---
 

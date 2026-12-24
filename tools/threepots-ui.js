@@ -74,10 +74,10 @@ const TPUI = (() => {
   }
   const over = (x, y, w, h) => !Drag && !(Peek && Peek.stay) && mouseIn(x, y, w, h) && (!CLIP || mouseIn(...CLIP));
   // a list that scrolls: returns how far down it is. Draw between list() and done()
-  function list(id, x, y, w, h, tall) {
+  function list(id, x, y, w, h, tall, bare) {          // (bare: it shows by itself that there is more of it)
     const S = list[id] || (list[id] = { y: 0, v: 0 }), max = Math.max(0, tall - h); S.max = max; S.y = clamp(S.y, 0, max); lists.push(Object.assign(S, { bx: x, by: y, bw: w, bh: h }));
     const g = UI.g; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); CLIP = [x, y, w, h];
-    S.done = () => { g.restore(); CLIP = null; if (max > 0) { const bh = Math.max(14, h * h / tall), by = y + (h - bh) * S.y / max; g.fillStyle = '#2c2022'; g.fillRect(x + w - 2, y, 2, h); g.fillStyle = HOT[2]; g.fillRect(x + w - 2, snap(by), 2, bh);
+    S.done = () => { g.restore(); CLIP = null; if (max > 0 && !bare) { const bh = Math.max(14, h * h / tall), by = y + (h - bh) * S.y / max; g.fillStyle = '#2c2022'; g.fillRect(x + w - 2, y, 2, h); g.fillStyle = HOT[2]; g.fillRect(x + w - 2, snap(by), 2, bh);
         if (S.y < max - 1) { const G = g.createLinearGradient(0, y + h - 14, 0, y + h); G.addColorStop(0, 'rgba(11,8,9,0)'); G.addColorStop(1, 'rgba(11,8,9,0.85)'); g.fillStyle = G; g.fillRect(x, y + h - 14, w - 3, 14); } } };
     return S;
   }
@@ -156,7 +156,7 @@ const TPUI = (() => {
       if (r.say) uiWrap(r.say, xx + 18, ty + n * 10 + 11 + air + low, tw, { color: r.dim ? '#7a6a62' : on || lit ? CREAM : HY.dim }, 10);
       if (r.tag && r.art && !card0) { const tgw = uiTextW(r.tag) + 11; slab(g, xx + ww - tgw, ty - 2, tgw, 12, 3, 'rgba(10,6,8,0.72)'); }
       if (r.tag) uiText(r.tag, xx + ww - 6 - (card0 ? 52 : 0), ty + 7, { color: r.dim ? '#7a6a62' : r.hot ? HOT[1] : HOT[2], align: 'right' });
-      if (r.card && card0) card(g, { id: r.card }, xx + ww - 48, yy + Math.round((bh - CH) / 2), { dim: r.dim });
+      if (r.card && card0) card(g, { id: r.card }, xx + ww - 48, yy + Math.round((bh - CH) / 2), r.back ? { dim: r.dim, back: 1 } : { dim: r.dim });
     });
     L.done();
     // (keys bring the chosen one into view)
@@ -292,9 +292,9 @@ const TPUI = (() => {
   // where everything is, for the window as it is now (n: how many cards a side fit in a pot. past: the line of what has happened, down the left: threepots-history.js)
   // mana: a row for it. On a wide screen it lies at the end of the strip, on a tall one it has a line of its own between the strip and the hand
   function layout(n = SLOTS, mana) {
-    const wide = Stage.wide, L = { n, wide, rail: wide ? 7 : 4, gap: wide ? 5 : 4 }, PW = 34, room = (th, pw) => { const ph = th - L.rail * 2, z = zsnap(Math.min((pw - 8) / (CW * 3 + 6), (ph - 70) / (CH * 2 + 4), 1.6)); return z; };
-    if (wide) { const w = Math.min(W, 820), ox = (W - w) >> 1, sw = clamp(Math.round(w * 0.24), 146, 180); L.side = { x: ox + w - sw - 4, y: 4, w: sw }; L.tx = ox + 6 + PW; L.tw = w - sw - 18 - PW; const low = H < 330; L.top = low ? 22 : 26; L.say = { h: low ? 15 : 17 }; const all = H - L.top - L.say.h - (low ? 9 : 11), hand = CH + (low ? 2 : 6); L.th = clamp(all - hand, 194, 244); const rest = all - L.th; L.hz = zsnap(Math.min(1.7, (rest - 6) / CH)); L.th += Math.max(0, Math.min(70, rest - CH * L.hz - 8)); L.ty = L.top + 2; L.say.y = L.ty + L.th + 3; L.say.x = L.tx; L.say.w = L.tw; L.past = { x: ox + 6, y: L.ty, h: L.th + 3 + L.say.h }; L.hy = L.say.y + L.say.h + (low ? 3 : 8); L.hx = L.tx; L.hw = L.tw; }
-    else { L.side = null; L.tx = 3; L.tw = W - 6; L.top = 46; L.btnY = H - 32; L.say = { h: 25 }; const mh = mana ? 20 : 0, all = L.btnY - L.top - L.say.h - 14 - mh; L.hz = zsnap(all > 420 ? 1.5 : all > 370 ? 1.25 : 1); const hand = CH * L.hz + 10; L.rh = clamp(all - hand - 206, 50, 104); L.th = Math.min(330, all - hand - L.rh); L.ty = L.top; const sp = Math.max(0, all - hand - L.rh - L.th); L.ry = L.ty + L.th + 4 + sp / 3; L.say.y = L.ry + L.rh + 4 + sp / 3; L.say.x = L.tx + PW; L.say.w = L.tw - PW; L.past = { x: 6, y: L.ry, h: L.say.y + L.say.h - L.ry - 31 }; L.rx = 4 + PW; L.rw = W - 10 - PW; L.mana = { x: L.say.x - 2, y: L.say.y + L.say.h + 5, h: 14 }; L.hy = L.say.y + L.say.h + 9 + mh; L.hx = 9; L.hw = W - 13; }
+    const wide = Stage.wide, L = { n, wide, rail: wide ? 7 : 4, gap: wide ? 5 : 4 }, PW = 37, room = (th, pw) => { const ph = th - L.rail * 2, z = zsnap(Math.min((pw - 8) / (CW * 3 + 6), (ph - 70) / (CH * 2 + 4), 1.6)); return z; };
+    if (wide) { const w = Math.min(W, 820), ox = (W - w) >> 1, sw = clamp(Math.round(w * 0.24), 146, 180); L.side = { x: ox + w - sw - 4, y: 4, w: sw }; L.tx = ox + 6 + PW; L.tw = w - sw - 18 - PW; const low = H < 330; L.top = low ? 22 : 26; L.say = { h: low ? 15 : 17 }; const all = H - L.top - L.say.h - (low ? 9 : 11), hand = CH + (low ? 2 : 6); L.th = clamp(all - hand, 194, 244); const rest = all - L.th; L.hz = zsnap(Math.min(1.7, (rest - 6) / CH)); L.th += Math.max(0, Math.min(70, rest - CH * L.hz - 8)); L.ty = L.top + 2; L.say.y = L.ty + L.th + 3; L.say.x = ox + 4; L.say.w = L.tx + L.tw - L.say.x; L.past = { x: ox + 7, y: L.ty, h: L.th }; L.hy = L.say.y + L.say.h + (low ? 3 : 8); L.hx = L.tx; L.hw = L.tw; }
+    else { L.side = null; L.tx = 3; L.tw = W - 6; L.top = 46; L.btnY = H - 32; L.say = { h: 25 }; const mh = mana ? 20 : 0, all = L.btnY - L.top - L.say.h - 14 - mh; L.hz = zsnap(all > 420 ? 1.5 : all > 370 ? 1.25 : 1); const hand = CH * L.hz + 10; L.rh = clamp(all - hand - 206, 50, 104); L.th = Math.min(330, all - hand - L.rh); L.ty = L.top; const sp = Math.max(0, all - hand - L.rh - L.th); L.ry = L.ty + L.th + 4 + sp / 3; L.say.y = L.ry + L.rh + 4 + sp / 3; L.say.x = L.tx + PW; L.say.w = L.tw - PW; L.past = { x: 7, y: L.ry + 3, h: L.say.y + L.say.h - L.ry - 36 }; L.rx = 4 + PW; L.rw = W - 10 - PW; L.mana = { x: L.say.x - 2, y: L.say.y + L.say.h + 5, h: 14 }; L.hy = L.say.y + L.say.h + 9 + mh; L.hx = 9; L.hw = W - 13; }
     L.pw = Math.floor((L.tw - L.rail * 2 - L.gap * 2) / 3); L.z = room(L.th, L.pw); L.step = Math.min(CW * L.z + 3, (L.pw - 4 - CW * L.z) / (n - 1)); L.py = L.ty + L.rail; L.ph = L.th - L.rail * 2;
     L.px = p => L.tx + L.rail + p * (L.pw + L.gap); L.rowW = CW * L.z + L.step * (n - 1); const edge = Math.max(3, Math.min(8, (L.ph - CH * L.z * 2 - 62) / 4));
     // (n: how many cards lie there. Where four only fit by lying over each other, up to three still lie as wide as three do, and a full four are a little smaller, so that every number shows)

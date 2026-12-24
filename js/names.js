@@ -30,17 +30,17 @@ const Naming = {
   open: false, v: '', fresh: true, r: 2, c: 1, then: null, can: false, n: 0,
   ROWS: ['ABCDEFGHIJKLM', 'NOPQRSTUVWXYZ'], X: 170, Y: 182, CW: 23, CH: 24,
   // then(): once he has a name; back(): left without one (Escape)
-  ask(then, back) { this.open = true; this.then = then; this.back = back || null; this.v = heroName(); this.fresh = true; this.r = 2; this.c = 1; this.n++; this.deny = -9; Sfx.play('ui'); },
+  ask(then, back, o) { this.o = o || null; this.open = true; this.then = then; this.back = back || null; this.v = o ? o.value : heroName(); this.fresh = true; this.r = 2; this.c = 1; this.n++; this.deny = -9; Sfx.play('ui'); },
   add(ch) {
     if (!/^[A-Za-z0-9'-]$/.test(ch)) return;
     if (this.fresh) { this.v = ''; this.fresh = false; }          // (the name already there is written over)
-    if (this.v.length >= NAME_MAX) { this.deny = UIA.now(); Sfx.play('deny'); return; }
+    if (this.v.length >= (this.o ? this.o.max : NAME_MAX)) { this.deny = UIA.now(); Sfx.play('deny'); return; }
     this.v += this.v ? ch : ch.toUpperCase(); Sfx.play('uiMove');
   },
   erase() { if (this.fresh) { this.fresh = false; this.v = ''; } else this.v = this.v.slice(0, -1); Sfx.play('uiBack'); },
   done() {
-    const n = this.v.replace(/^[-']+|[-']+$/g, '') || HERO_DEFAULT;
-    Bank.story.heroName = { n }; Bank.save(); this.open = false; Sfx.play('lvBright');
+    const O = this.o, n = this.v.replace(/^[-']+|[-']+$/g, '') || (O ? O.dflt : HERO_DEFAULT);
+    if (O) O.set(n); else Bank.story.heroName = { n }; Bank.save(); this.open = false; Sfx.play('lvBright');
     const f = this.then; this.then = null; if (f) f();
   },
   leave() { this.open = false; Sfx.play('uiBack'); const f = this.back; this.then = null; if (f) f(); },
@@ -70,13 +70,13 @@ const Naming = {
     g.save(); g.globalAlpha *= Math.min(1, q / 0.2);
     const dx = Math.round((1 - k) * -30), x = this.X + dx;
     slab(g, x - 34, 62, 372, 208, 26, '#05040a'); slab(g, x - 38, 58, 372, 208, 26, '#191213');
-    uiPortrait('hero', 'neutral', x - 4, 80, 64, {});
-    uiText("WHAT'S HIS NAME?", x + 80, 92, { color: HOT[2], track: 2 });
+    if (this.o) this.o.pic(g, x - 4, 80); else uiPortrait('hero', 'neutral', x - 4, 80, 64, {});
+    uiText(this.o ? this.o.title : "WHAT'S HIS NAME?", x + 80, 92, { color: HOT[2], track: 2 });
     // the name, large, over a blade; chosen whole until something is typed
     const sh = uiDeny(w - this.deny), nm = this.v ? bigText(this.v, 3, this.fresh ? HOT[1] : CREAM, { outline: INK, shear: -0.06 }) : null, nx = x + 80 + sh;
     if (nm) drawT(g, nm, nx, 104);
     if (Math.floor(w * 2.4) % 2 === 0) uiBox(nx + (nm ? nm.tw + 4 : 0), 106, 2, 26, HOT[1]);
-    uiBox(x + 80, 142, 220, 1, HY.hot[3]); uiText(this.v.length + ' / ' + NAME_MAX, x + 300, 155, { color: HY.dim, align: 'right' });
+    uiBox(x + 80, 142, 220, 1, HY.hot[3]); uiText(this.v.length + ' / ' + (this.o ? this.o.max : NAME_MAX), x + 300, 155, { color: HY.dim, align: 'right' });
     uiText('Type a name, or press Enter to keep this one.', x + 80, 168, { color: HY.body });
     for (let r = 0; r < 3; r++) for (let c = 0; c < (r < 2 ? 13 : 2); c++) {
       const B = this.box(r, c), on = r === this.r && c === this.c, bx = B[0] + dx, by = B[1];

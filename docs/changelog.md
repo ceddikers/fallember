@@ -4,6 +4,67 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="three-pots-mana-2026-12-24"></a>
+## Three Pots: mana (2026-12-24)
+
+The user: "build the mana system add it stylishly to the ui too, and try different starting amounts/ending amounts and see which games were the most fun across thousands of simulations"
+
+- **Mana.** 4 on your first turn, then 5, 6 and 7: four turns each. Every card has a price. Play as many as you can pay for, then END TURN (E on a keyboard). What you don't use is gone.
+- **Standing is gone.** Moving a Leaf costs 1 mana. Folding is free, but you pay again for the cards that come back.
+- **Whoever goes first** gets 1 more mana each turn and starts with 3 chips, because the other side has the last and biggest turn. The chips fly to their score as the game begins.
+- **How it was picked:** 7,143 games over 18 ways to start and end. Four turns beat five, and five beat six. 4 to 7, 3 to 6 and 5 to 8 came out as good as each other. The table is in docs/plan/80-three-pots-mana.md.
+- **On the screen** (made again the same day; the user: "make the visuals for mana look better overall"): a mana is a violet drop, cut like a jewel, with real light in it. Yours lie in a brass tray
+  made like the table's edge, each in its own setting, with the count in a large stone at its head. The same stone in brass is the price on every card.
+  - As your turn begins the stones fill with light from below, one after another, and the new one drops into its setting.
+  - Hold a card and the stones it costs rise out of the tray, with light running from them to the card. Let go and they fly into its price, which breaks. What you don't use drains away.
+  - A card you can't pay for is dark, with a dull stone. Hold it and the settings you're missing show in red. Your opponent's tray is there on their turn.
+  - END TURN says which turn it is, and lights up when nothing is left to do.
+- **The deck screen** shows how many cards you have at each price, and can sort by mana.
+- **Fixed on the way:** a card in motion had its stones drawn anew at a huge size on every frame; the game stopped for up to a fifth of a second the first time a legendary card lit up;
+  "Wait for your opponent" ran into the dots beside it; the first card's price was cut off on a phone.
+- **Prices come from the lab**: 42,080 games between good players. 16 cards in 111 cost 1, then 26, 24, 16, 11, 9, and 9 cost 7. Your first deck costs 1 1 1 2 2 2 3 3 3 4 6 7. A special card costs a little less than it is worth, so winning one still makes your deck better.
+- **Everyone in town has a new deck** with cheap and dear cards, and thinks a whole turn ahead. A thoughtful player wins 68 of 100 first games and 18 to 22 at the last four tables. The Dealer's last game has a stronger deck, and he picks a house rule that suits it.
+- **The 14 weakest special cards have bigger numbers** (Bell Boy, Quarry Ox and others: the list is in plan 80).
+- **Bell Boy** gives you 2 mana this turn. **The Magistrate** locks a pot for your opponent's next turn only.
+- **The first game teaches it**: two new notes, for mana and for END TURN. How to Play is rewritten.
+- **The Long Night** offers three cards at different prices, and keeps your picks in order of price.
+- Checked: the game playing itself by dragging on a computer and a phone, the first game played through at both, every changed screen, all 236 sounds, all eight table tricks solved again, the campfire, the road event, the cup and saving inside the main game. 6,000 games came out the same by the game's code and by a plain, slow version of it. Not checked: a real phone or a real controller.
+- Area 5's 15 cards are counted in the numbers here, but they aren't in the published game yet.
+- What to look at: docs/open-verdicts.md.
+
+
+<a id="three-pots-no-costs-2026-12-24"></a>
+## Three Pots: no more deck costs, and harder opponents (2026-12-24)
+
+The user: "slowly replacing your cards with better ones you get is nice too, no? ... maybe i dont want the costs at all anymore!" and "lets make the opponents harder too? better AI? better deck builds?"
+
+- **No more costs.** A deck is any 12 different cards you own. The old costs, the limit and SORT BY COST are gone from every screen.
+- 61 special cards had bigger numbers for a few hours. They went back the same night, when mana gave strong cards a price again. Only the 14 weakest are up now (see above). Nobody ever played with the bigger ones.
+- **All eight opponents have new decks**, each with its old idea, and each stronger than the one before.
+- **They think far more often** instead of playing the first thing that looks good. The later ones take up to two seconds a move (less at the fast speed).
+- **The Long Night** offers three cards that are about as strong as each other.
+- Fixed on the way: two of area 5's cards had texts that broke the wording rules.
+- Checked: about 11,000 new test games for the numbers, about 270 games a round against the opponents in three rounds, every changed screen on a computer and a phone, the game playing itself
+  by dragging at both sizes. Not checked: a real phone or a real controller.
+- What to look at: docs/open-verdicts.md. The numbers and why: docs/plan/68-three-pots.md, last section.
+
+
+<a id="three-pots-road-cards-2026-12-24"></a>
+## Three Pots: twelve monsters in the Dealer's shop (2026-12-24)
+
+The user: "lets add some cards to the shop! like shop only cards, can be some normal enemies?"
+
+- **Twelve new cards**, only sold in his shop: Keg Runner, Eel-Netter, Thing on the Roof, Rod Bearer, Stilt Walker, Sword Planter, Ring Walker, Anchor Man, The Quiet,
+  Barber, Cook and Bell Boy. Each does something no other card does, and lands in its own way, with sound.
+- **Each goes on sale once you have met that monster** on the road. The shop's row on the menu says how many are new.
+- **All cards are 60 embers now** instead of 100.
+- **A bigger shelf**: two rows of cards, then pages with arrows.
+- **Pictures are temporary.** One prompt sheet for all twelve is ready: sheet 11 in docs/look/cards/PROMPTS.md.
+- Checked: every rule by itself, 41 games of random play, the same games by the lab's two ways, buying in the real town, cards you haven't met yet refused, mouse, touch,
+  five screen sizes, every new sound. Not checked: a real phone or a real controller.
+- What to look at: docs/open-verdicts.md. The cards and why: docs/plan/68-three-pots.md, last section.
+
+
 <a id="three-pots-shop-2026-12-24"></a>
 ## Three Pots: the Dealer's shop (2026-12-24)
 

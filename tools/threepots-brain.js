@@ -11,7 +11,7 @@
 //    FOES in threepots.js.
 // It works a little at a time (start, then step(ms) until it says true), so the table keeps moving while they think. The lab uses the same code.
 const TPBrain = (() => {
-  const { DEFS } = TP, { clone, apply, advance, legal, instIn } = TP.core, { judge, choose, is, suitsOf, costOf, HELD } = TP.parts;
+  const { DEFS } = TP, { clone, apply, advance, legal, instIn } = TP.core, { judge, choose, is, suitsOf, worthOf, HELD } = TP.parts;
   const IDS = Object.keys(DEFS).filter(i => !DEFS[i].from), SUITS = ['blade', 'cup', 'leaf', 'stone'];
   // a move's name: by the card and not by its place in the hand, since the hand is another one each time
   const nameOf = (S, w, a) => (a.t === 'play' ? 'p' + a.p + S.hands[w][a.i].id : a.t === 'move' ? 'm' + a.p + a.to + S.pots[a.p].sides[w][a.i].id : a.t === 'fold' ? 'f' + a.p : a.t === 'raise' ? 'r' + a.p : a.t === 'stay' ? 'y' + a.p : 's');
@@ -33,7 +33,7 @@ const TPBrain = (() => {
     const pool = IDS.filter(i => !M.ids.has(i)), wt = pool.map(i => (DEFS[i].sig ? sp / 35 : (1 - sp) / 24) * Math.max(...suitsOf(i).map(s => suit[s])) * (met[i] ? 4 : 1)), sum = wt.reduce((a, b) => a + b, 0);
     const deal1 = () => { const got = []; let guard = 0; while (got.length < n && guard++ < 400) { let r = Math.random() * sum, i = 0; while (i < pool.length - 1 && (r -= wt[i]) >= 0) i++; if (!got.includes(pool[i])) got.push(pool[i]); } return got; };
     // (someone who raises a pot has something to raise it with, more often than not: of two guesses, the better hand)
-    const good = L => L.reduce((s, i) => s + costOf(i), 0), deal = S.ask && S.ask.by !== me && !who.blind ? () => { const a = deal1(), b = deal1(); return good(a) >= good(b) ? a : b; } : deal1;
+    const good = L => L.reduce((s, i) => s + worthOf(i), 0), deal = S.ask && S.ask.by !== me && !who.blind ? () => { const a = deal1(), b = deal1(); return good(a) >= good(b) ? a : b; } : deal1;
     // puts a guess where your hidden cards are, on a copy of the table. (up: a card that went back in the fire is worth more, and they saw it go)
     // (a card is laid face down because of its number, so of two guesses the bigger one is the likelier to be lying there)
     return T => { const got = deal(); if (down.length) T.pots[sp0].sides[1 - me] = down.map(c => { if (seen(c)) return Object.assign({}, c); const a = Math.random() * got.length | 0, b = Math.random() * got.length | 0, k = DEFS[got[a]].val >= DEFS[got[b]].val ? a : b; return instIn(S, got.splice(k, 1)[0]); });
@@ -47,7 +47,7 @@ const TPBrain = (() => {
   function some(S, pl, m) {
     const L = legal(S, pl), last = L.length - 1; let best = L[last], bs = -1e9;
     for (let k = 0; k <= m && k <= last; k++) {
-      let a = L[last]; if (k) { const j = k - 1 + (Math.random() * (last - k + 1) | 0); a = L[j]; L[j] = L[k - 1]; L[k - 1] = a; }          // (standing is always one of them)
+      let a = L[last]; if (k) { const j = k - 1 + (Math.random() * (last - k + 1) | 0); a = L[j]; L[j] = L[k - 1]; L[k - 1] = a; }          // (ending the turn is always one of them)
       const T = clone(S); apply(T, pl, a); const e = judge(T, pl) + (Math.random() - 0.5) * 0.6 - taste(a); if (e > bs) { bs = e; best = a; }
     }
     return best;
@@ -70,7 +70,7 @@ const TPBrain = (() => {
         for (const a of L) { const nm = nameOf(T, w, a); let k = at.kids.get(nm); if (!k) { const Q = clone(T); apply(Q, w, a); at.kids.set(nm, k = { n: 0, av: 0, w: 0, q: judge(Q, w) - taste(a), node: null }); } K.push([k, a]); }
         // (at first only the few that look best; more of them the more often this place is reached)
         K.sort((x, y) => y[0].q - x[0].q); const m = Math.min(K.length, Math.ceil(2 + wide * Math.sqrt(at.n))); let best = null, bs = -1e9;
-        for (let i = 0; i < K.length; i++) { const [k, a] = K[i]; if (i >= m && a.t !== 'stand') continue; k.av++; const u = k.n ? k.w / k.n + C * Math.sqrt(Math.log(k.av + 1) / k.n) : 10 - i * 0.1; if (u > bs) { bs = u; best = K[i]; } }
+        for (let i = 0; i < K.length; i++) { const [k, a] = K[i]; if (i >= m && a.t !== 'end') continue; k.av++; const u = k.n ? k.w / k.n + C * Math.sqrt(Math.log(k.av + 1) / k.n) : 10 - i * 0.1; if (u > bs) { bs = u; best = K[i]; } }
         const [k, a] = best; at.n++; path.push([k, w]); apply(T, w, a); advance(T); if (!k.node) { k.node = node(); break; } at = k.node;
       }
       while (!T.over && guard++ < 260) { const w = T.turn; apply(T, w, some(T, w, 6)); advance(T); }

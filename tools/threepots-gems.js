@@ -1,0 +1,140 @@
+'use strict';
+// THREE POTS, mana (2026-12-24, the user: "build the mana system add it stylishly to the ui too", then "make the visuals for mana look better overall").
+// The rules are in threepots.js (MANA); this is how it looks. The stones themselves are cut by tools/gem-art.py and come in one picture (threepots-stones.js).
+//
+// A mana is a cut violet drop      Violet is no suit's colour and a drop is no suit's shape, so wherever it is seen it means mana. (docs/ui-kit.md: never blue.)
+// Your mana lies in a brass tray   It is of the same brass as the table's edge. Each stone has its own setting, so you see what you have spent as well as what is left.
+// A number in a stone is mana      The large one at the head of the tray says how much you have; the same one on a card says what it costs.
+// Light comes into them            As your turn begins they fill from below, one after another. The one you did not have last turn drops into a new setting.
+// Paying is seen                   The stones a card costs rise out of the tray while you hold it. As you let it go they fly into its price, which breaks.
+// Whose turn it is                 There is one tray, for whoever's turn it is: ember along its foot for you, green for your opponent.
+const TPGems = (() => {
+  const U = TPUI, { Stage, SHADE, num, CW, CH } = U, Feel = TPFeel, calm = Feel.calm, A = TPStones.at, PAD = TPStones.PAD, REST = [0, 8, 11, 7, 9];
+  const V = ['#fff0ff', '#eaa8ff', '#bd5cf2', '#8430bd', '#471468', '#22082f'], BITS = ['#ffeaff', '#e49cff', '#9a3cd8'];
+
+  // ---------------------------------------------------------------- the stones
+  // Each is brought down to the size it is shown at once, by halves, and kept. (A card in motion sets Stage.k to 64 so as not to be held to whole dots: that
+  // says nothing about how fine the screen is.)
+  // (the picture is unpacked once and kept as a canvas, so no stone made later has to wait for it)
+  let sheet = null, K = 2, kept = new Map(); { const im = new Image(); im.src = TPStones.src; im.decode().catch(() => {}).then(() => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; if (!c.width) return; c.getContext('2d').drawImage(im, 0, 0); sheet = c; }); }
+  const SIZES = [9, 13, 18, 24, 32]; function pic(name, w0) {
+    const w = SIZES.find(s => s >= w0) || 40;          // (a few sizes only, or one that grows would be made anew for every step of it)
+    if (Stage.k < 40 && Stage.k !== K) { K = Stage.k; kept.clear(); } const key = name + ' ' + w; let c = kept.get(key); if (c) return c; if (!sheet) return null;
+    const [sx, sy, sw, sh, uw, uh] = A[name], z = w / uw, k = Math.min(TPStones.DOTS, K * 2), tw = Math.max(2, Math.round((uw + PAD * 2) * z * k)), th = Math.max(2, Math.round((uh + PAD * 2) * z * k)); let from = sheet, x = sx, y = sy, a = sw, b = sh;
+    while (a > tw * 2) { const m = document.createElement('canvas'); m.width = Math.ceil(a / 2); m.height = Math.ceil(b / 2); const g = m.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(from, x, y, a, b, 0, 0, m.width, m.height); from = m; x = y = 0; a = m.width; b = m.height; }
+    c = document.createElement('canvas'); c.width = tw; c.height = th; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(from, x, y, a, b, 0, 0, tw, th); kept.set(key, c); return c;
+  }
+  // (before the picture is in, which is a moment at most: a plain drop)
+  function plain(g, name, x, y, w, h) { const r = w / 2, cy = h - r, q = Math.acos(Math.min(1, r / cy)); g.beginPath(); g.moveTo(x + r, y); g.arc(x + r, y + cy, r, -Math.PI / 2 + q, Math.PI * 1.5 - q); g.closePath(); g.fillStyle = name === 'cup' || name === 'dead' ? '#24142c' : name === 'bad' ? '#5a1814' : V[3]; g.fill(); }
+  // a stone with its corner at x, y, as large as w by h. a: how much of it shows
+  function gem(g, name, x, y, w, h, a = 1) {
+    const c = pic(name, w), was = g.globalAlpha; g.globalAlpha = was * a; if (!c) { plain(g, name, x, y, w, h); g.globalAlpha = was; return; }
+    const px = PAD * w / A[name][4], py = PAD * h / A[name][5], s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, x - px, y - py, w + px * 2, h + py * 2); g.globalAlpha = was; g.imageSmoothingEnabled = s;
+  }
+  // light round something: made once, drawn at any size
+  let halo = null; function glow(g, x, y, r, a) { if (a <= 0.01) return; if (!halo) { halo = document.createElement('canvas'); halo.width = halo.height = 96; const h = halo.getContext('2d'), G = h.createRadialGradient(48, 48, 0, 48, 48, 48); for (const [p, q] of [[0, 1], [0.25, 0.62], [0.55, 0.22], [1, 0]]) G.addColorStop(p, `rgba(${Math.round(232 - 70 * p)},${Math.round(150 - 90 * p)},255,${q})`); h.fillStyle = G; h.fillRect(0, 0, 96, 96); }
+    const was = g.globalAlpha, op = g.globalCompositeOperation; g.globalAlpha = was * Math.min(1, a); g.globalCompositeOperation = 'lighter'; g.drawImage(halo, x - r, y - r, r * 2, r * 2); g.globalAlpha = was; g.globalCompositeOperation = op; }
+  // four thin rays, for the moment a stone takes light
+  function glint(g, x, y, r, a) { g.save(); g.globalAlpha *= a; g.fillStyle = '#fff4ff'; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4 - Math.PI / 2, d = i % 2 ? r * 0.11 : i % 4 ? r * 0.62 : r; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(q) * d, y + Math.sin(q) * d); } g.fill(); g.restore(); }
+  // the same stone with the light gone u of the way round, or at rest (0: at rest)
+  const turned = (i, u) => 'lit' + (u > 0 && u < 1 ? (REST[i % 5] + Math.floor(u * TPStones.turns)) % TPStones.turns : REST[i % 5]);
+
+  // ---------------------------------------------------------------- what a card costs
+  // A gleam passes over the prices you can pay for as your turn begins, and over the one you point at
+  let gleamT = -9; const facet = u => 'tag' + (u > 0 && u < 1 ? Math.floor(u * TPStones.hots) : 0);
+  function price(g, n, x, y, w, z, o = {}) { const h = w * A.tag0[5] / A.tag0[4], name = o.poor ? 'dead' : facet(o.u || 0); if (o.hot > 0.01) glow(g, x + w / 2, y + h - w / 2, w * 1.1, 0.75 * o.hot); gem(g, name, x, y, w, h); 
+    const X = x + w / 2 + 0.3 * z, Y = y + h - w / 2 - 5.9 * z, col = o.col || (o.poor ? '#ff9a8c' : '#ffffff'); if (z === 1 || z === 2) num(g, n, X, Y, z, col, { align: 'center' }); else { g.save(); g.translate(X, Y); g.scale(z / 3, z / 3); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; num(g, n, 0, 0, 3, col, { align: 'center' }); g.restore(); } }
+  // on a small card, whose own corner is 0, 0 (poor: you have not got that much. hot, 0 to 1: pointed at or held)
+  const PX = -6.5, PY = CH - 16, PW = 17, small = (g, n, poor, hot = 0, uid = 0) => { const t = Proto.t; price(g, n, PX, PY, PW, 1, { poor, hot: poor ? 0 : hot, u: poor || calm ? 0 : hot > 0.5 ? (t * 1.3) % 1.6 : (t - gleamT - (uid % 7) * 0.05) / 0.55 }); };
+  // on a large one
+  const large = (g, n, x, y) => price(g, n, x - 2, y, 31, 2, { u: calm ? 0 : (Proto.t % 4.2) / 0.8 });
+  // on the deck screen: how many cards you have at one price, as a column of the same glass, and that price under it
+  function bar(g, x, y, w, h, hot) {
+    const G = g.createLinearGradient(x, 0, x + w, 0); for (const [p, c] of hot ? [[0, '#c26cf4'], [0.22, '#f4c4ff'], [0.4, '#b04cf0'], [1, '#6a22a4']] : [[0, '#8a3cc4'], [0.22, '#cf86f6'], [0.4, '#7c2cb8'], [1, '#451470']]) G.addColorStop(p, c); g.fillStyle = G; g.fillRect(x, y, w, h);
+    const D = g.createLinearGradient(0, y, 0, y + h); D.addColorStop(0, 'rgba(255,232,255,0.55)'); D.addColorStop(Math.min(0.9, 5 / Math.max(6, h)), 'rgba(255,200,255,0.05)'); D.addColorStop(1, 'rgba(22,4,34,0.62)'); g.fillStyle = D; g.fillRect(x, y, w, h); g.fillStyle = '#fff0ff'; g.fillRect(x, y, w, 0.8);
+  }
+  const label = (g, n, cx, y, on) => { gem(g, on ? 'tag0' : 'dead', cx - 7, y - 3, 14, 17); if (on) for (const [i, j] of [[-0.6, 0], [0.6, 0], [0, 0.7], [0, -0.6]]) uiText(String(n), cx + 0.5 + i, y + 10 + j, { color: '#2a0a3c', align: 'center' }); uiText(String(n), cx + 0.5, y + 10, { color: on ? '#ffffff' : '#8d7d94', align: 'center' }); };
+  // in a line of words: a stone and its number. Returns how wide it is
+  const inline = (g, n, x, y, right) => { const w = uiTextW(String(n)) + 12; if (right) x -= w; gem(g, 'lit0', x, y - 10, 8.5, 11.5); uiText(String(n), x + 12, y, { color: '#f3c8ff' }); return w; };
+
+  // ---------------------------------------------------------------- the tray
+  // R: whose it is, and its stones: { on (when it lights), off (when it went), fresh (set in new this turn), how ('pay', 'end') }
+  let R = null, denyT = -9, denyN = 0, shots = [], broke = [], wide = 0, wideT = 0, lift = null; const LIT = 0.055, FALL = 0.13, FILL = 0.15;
+  const has = (q, t) => t >= q.on && t < q.off, now = () => (R ? R.L.filter(q => q.off === Infinity).length : 0);
+  function clear() { R = lift = null; shots = []; broke = []; denyT = -9; wide = 0; }
+  // a turn begins, d seconds from now. n: how much mana. fresh: how many of those they did not have the last time. Returns when the last one is lit
+  function turn(pl, n, fresh, d = 0) {
+    const t = Proto.t, step = calm ? 0 : LIT; if (R) end(d); R = { pl, t0: t + d, L: [] }; lift = null;
+    for (let i = 0; i < n; i++) { const isNew = i >= n - fresh, on = t + d + 0.16 + i * step + (isNew ? 0.09 : 0); R.L.push({ on, off: Infinity, fresh: isNew }); Feel.later(on - t, () => Feel.say(isNew ? 'tpManaNew' : 'tpMana', i)); }
+    const e = d + 0.16 + n * step + (fresh ? 0.25 : 0.1); if (!pl) gleamT = t + e - 0.1; return e;
+  }
+  // more, in the middle of a turn (the Bell Boy)
+  function gain(n, d = 0) { if (!R) return; const t = Proto.t; for (let i = 0; i < n; i++) { const on = t + d + i * 0.11; R.L.push({ on, off: Infinity, fresh: true }); Feel.later(on - t, () => Feel.say('tpManaNew', R ? R.L.length - n + i : i)); } }
+  // n of them leave, the last first, for the price of card uid
+  function pay(n, uid) {
+    if (!R || !n) return; const t = Proto.t; let k = 0; for (let i = R.L.length - 1; i >= 0 && k < n; i--) { const q = R.L[i]; if (q.off !== Infinity) continue; q.off = t + (calm ? 0 : k * 0.028); q.how = 'pay'; q.uid = uid; k++; } if (k) { Feel.say('tpPay', n); broke.push({ uid, n, left: k, t0: t, hit: -9 }); } lift = null;
+  }
+  // what is left at the end of a turn runs out of them
+  function end(d = 0) { if (!R) return; const t = Proto.t; let k = 0; for (const q of R.L) if (q.off === Infinity) { q.off = t + d * 0.4 + k++ * 0.02; q.how = 'end'; } if (k) Feel.later(d * 0.4, () => Feel.say('tpManaOut')); }
+  // not enough: the settings you lack flash
+  function deny(n) { denyT = Proto.t; denyN = n; }
+  const HEAD = 26, stepOf = (n, gw) => Math.min(gw + 1.4, 120 / Math.max(1, n));
+  // the tray itself: brass, lit from above, with a dark bed
+  function tray(g, x, y, w, h, foot) {
+    const L = 5, lean = (a, b, c, d, f) => { const q = L * d / h; g.beginPath(); g.moveTo(a + q, b); g.lineTo(a + c + q, b); g.lineTo(a + c, b + d); g.lineTo(a, b + d); g.closePath(); g.fillStyle = f; g.fill(); }, lin = (...s) => { const G = g.createLinearGradient(0, y, 0, y + h); s.forEach(([p, c]) => G.addColorStop(p, c)); return G; };
+    slab(g, x + 3, y + 3, w, h, L, SHADE); lean(x - 0.8, y - 0.8, w + 1.6, h + 1.6, '#1a0b10'); lean(x, y, w, h, lin([0, '#ffe8b4'], [0.12, '#e2ac58'], [0.5, '#a87432'], [0.88, '#6a4218'], [1, '#8a5a24'])); lean(x + 1.5, y + 1.6, w - 3, h - 3.2, '#1a0b10'); lean(x + 2.1, y + 2.2, w - 4.2, h - 4.4, lin([0, '#0c0510'], [0.45, '#1d0f24'], [1, '#38193f']));
+    lean(x + 2.1, y + h - 3.1, w - 4.2, 0.9, foot);
+  }
+  // Drawn with its right end at x1 (or its left end at x0). want: how many the card you hold or point at costs. Returns how wide it is
+  function row(o) {
+    if (!R) return 0; const g = UI.g, t = Proto.t, { want = 0, held } = o, h = o.h < 16 ? 19 : 22, y = Math.round(o.y + (o.h - h) / 2), gw = o.h < 16 ? 12 : 13, gh = gw * A.lit0[5] / A.lit0[4], cw = gw * A.cup[4] / A.lit0[4], ch = gh * A.cup[5] / A.lit0[5], all = R.L.length, no = t - denyT < 0.8 ? denyN : 0, miss = Math.max(0, (held ? want : no) - now()), show = all + miss, to = HEAD + show * stepOf(show, gw) + 7;
+    wide = calm || !wide || t < R.t0 + 0.05 ? to : wide + (to - wide) * (1 - Math.exp(-clamp(t - wideT, 0, 0.05) * 20)); wideT = t; const w = wide, st = (w - HEAD - 7) / show, k = calm ? 1 : back(t - R.t0, 0.26, 1.4), left = o.x0 != null, dk = t - denyT < 0.4 ? uiDeny(t - denyT) : 0, x = (left ? o.x0 : o.x1 - w) + (1 - k) * (left ? -34 : 34) + dk; if (t < R.t0) return to;
+    const mine = R.pl === 0, n = R.L.filter(q => has(q, t)).length, last = R.L.reduce((m, q) => Math.max(m, q.on <= t ? q.on : -9), -9), xg = x + HEAD + 1, yg = y + (h - gh) / 2 - 0.3, have = now(), spend = have - want, pulse = calm ? 0.6 : 0.5 + 0.5 * Math.sin(t * 8), at = i => xg + i * st + (st - gw) / 2, wave = (t - gleamT) % 5.4;
+    tray(g, x, y, w, h, mine ? HOT[2] : '#5aa47a'); lift = null; const up = [];
+    // (the light they throw on the bed, then their settings)
+    for (let i = 0; i < all; i++) { const q = R.L[i]; if (has(q, t)) glow(g, at(i) + gw / 2, yg + gh * 0.62, gw * 0.95, 0.42 + 0.06 * Math.sin(t * 1.7 + i * 1.3)); }
+    R.L.forEach((q, i) => { const X = at(i), a = t - (q.on - FALL), z = q.fresh && !calm ? clamp((a + 0.12) / 0.12, 0, 1) : 1, p = q.fresh ? 1 + 0.5 * (1 - ease(a + 0.12, 0.12)) : 1; if (z) gem(g, 'cup', X + gw / 2 - cw * p / 2, yg + gh / 2 - ch * p / 2 + 0.1, cw * p, ch * p, z); if (q.fresh && t > q.on && t < q.on + 0.22) { g.save(); g.globalCompositeOperation = 'lighter'; gem(g, 'cup', X + gw / 2 - cw / 2, yg + gh / 2 - ch / 2 + 0.1, cw, ch, 1 - (t - q.on) / 0.22); g.restore(); } });
+    for (let i = 0; i < miss; i++) { const X = at(all + i); gem(g, 'bad', X + gw / 2 - cw / 2, yg + gh / 2 - ch / 2 + 0.1, cw, ch, 0.8 + 0.2 * pulse); g.save(); g.globalCompositeOperation = 'lighter'; gem(g, 'bad', X + gw / 2 - cw / 2, yg + gh / 2 - ch / 2 + 0.1, cw, ch, 0.25 + 0.6 * pulse); g.restore(); }
+    let seen = 0; R.L.forEach((q, i) => {
+      const X = at(i), cx = X + gw / 2, cy = yg + gh * 0.6, a = t - q.on, b = t - q.off, name = turned(i, calm ? 0 : (wave - i * 0.07) / 0.55);
+      if (has(q, t)) {
+        const idx = seen++, out = want && idx >= spend && !miss && mine; if (out) { up.push([X, i]); return; }
+        const s = calm || a > 0.26 ? 1 : 1 + (q.fresh ? 0.34 : 0.2) * (1 - ease(a, 0.26)), f = q.fresh && a < 0.12 && !calm ? 0.8 + 0.2 * a / 0.12 : 1; if (s === 1 && f === 1) gem(g, name, X, yg, gw, gh); else { g.save(); g.translate(cx, yg + gh); g.scale(s * (2 - f), s * f); gem(g, name, -gw / 2, -gh, gw, gh); g.restore(); }
+        if (a < 0.3 && !calm) { const u = 1 - a / 0.3; g.save(); g.globalCompositeOperation = 'lighter'; gem(g, name, X, yg, gw, gh, 0.8 * u); g.restore(); glow(g, cx, cy, gw * (q.fresh ? 1.9 : 1.2), 0.8 * u); glint(g, cx - 1.5, cy - 4, (q.fresh ? 18 : 9) * u + 2, u); }
+        if (q.fresh && !q.rung) { q.rung = 1; Feel.spray(cx, yg + gh, { n: 7, a0: -Math.PI / 2, spread: 2.4, v: 85, g: 230, w: gw, col: ['#ffe9b8', '#e2ac58', '#eaa8ff'], life: 0.35, s: 1.2 }); }
+      } else if (a < 0 && !calm) {          // (on its way in: the new one falls into place, the others fill from below)
+        if (q.fresh) { const u = clamp((a + FALL) / FALL, 0, 1); if (u > 0) { const d = (1 - u * u) * 26; g.save(); g.globalCompositeOperation = 'lighter'; for (let j = 3; j > 0; j--) gem(g, name, X + j * 0.6, yg - d - j * 3.2, gw - j * 1.2, gh, 0.16 * u); g.restore(); gem(g, name, X, yg - d, gw, gh, Math.min(1, u * 3)); } }
+        else { const u = clamp((a + FILL) / FILL, 0, 1), top = yg + gh * (1 - u); if (u > 0) { g.save(); g.beginPath(); g.rect(X - 1, top, gw + 2, gh * u + 1); g.clip(); gem(g, name, X, yg, gw, gh); g.restore(); g.fillStyle = 'rgba(255,236,255,0.9)'; const r = Math.sin(Math.PI * clamp(u, 0.12, 0.92)) * gw * 0.42; g.fillRect(cx - r, top - 0.4, r * 2, 0.8); } }
+      } else if (b >= 0) {
+        if (!q.shot) { q.shot = 1; if (q.how === 'pay') { const y0 = yg - (calm ? 0 : 3.5); Feel.spray(cx, y0 + gh, { n: 4, a0: Math.PI / 2, spread: 2.6, v: 60, g: 120, col: BITS, life: 0.3, s: 1.1 }); shots.push({ x: cx, y: y0 + gh / 2, w: gw, uid: q.uid, t0: q.off, T: calm ? 0.01 : 0.21 + (i % 3) * 0.03, side: (i % 2 ? 1 : -1) * (12 + 6 * (i % 3)), name }); } else Feel.spray(cx, yg + 3, { n: 3, a0: -Math.PI / 2, spread: 0.9, v: 34, g: -40, col: ['#d9b8e6', '#8d5aa6', '#432452'], life: 0.6, s: 1.1 }); }
+        if (q.how === 'pay' && b < 0.16) glow(g, cx, cy, gw * 1.1, 0.7 * (1 - b / 0.16)); if (q.how === 'end' && b < 0.24 && !calm) { const u = b / 0.24, top = yg + gh * (0.1 + 0.9 * u); g.save(); g.beginPath(); g.rect(X - 1, top, gw + 2, gh); g.clip(); gem(g, name, X, yg, gw, gh, 1 - u * 0.5); g.restore(); }
+      }
+    });
+    // (the ones it would cost, out of their settings and over the rest)
+    if (up.length) { const d = calm ? 3 : 3.2 + 1.1 * pulse; for (const [X, i] of up) { glow(g, X + gw / 2, yg - d + gh * 0.6, gw * 1.25, 0.6 + 0.3 * pulse); gem(g, turned(i, calm ? 0 : (t * 0.9 + i * 0.13) % 1.5), X, yg - d, gw, gh); g.save(); g.globalCompositeOperation = 'lighter'; gem(g, turned(i, 0), X, yg - d, gw, gh, 0.12 + 0.2 * pulse); g.restore(); } if (held && o.uid != null) lift = { uid: o.uid, at: up.map(([X]) => [X + gw / 2, yg - d + gh * 0.5]) }; }
+    // (and how much there is, in the large one at its head)
+    const bump = calm ? 0 : Math.max(0, 1 - (t - last) / 0.16), lack = held && miss || t - denyT < 0.8, hw = 23 * (1 + 0.1 * bump), hh = hw * A.tag0[5] / A.tag0[4], hx = x + 1 + (23 - hw) / 2, hy = y + h + 1.5 - hh + (hh - 28) / 2; price(g, n, hx, hy, hw, 1.5, { poor: !have, hot: n ? 0.35 + 0.65 * bump : 0, col: lack ? '#ffb4a4' : n ? '#ffffff' : '#b9a6c2', u: calm ? 0 : (wave + 0.12) / 0.55 });
+    if (U.over(x, y, w, h)) U.TIP = o.tip; return to;
+  }
+
+  // ---------------------------------------------------------------- from the tray to the card: over everything
+  // where a card's price is, on a card that may be in the air
+  const priceAt = b => { const c = Math.cos(b.r || 0), s = Math.sin(b.r || 0), X = (PX + PW / 2 - CW / 2) * b.s, Y = (PY + 12 - CH / 2) * b.s; return [b.x + X * c - Y * s, b.y - b.h + X * s + Y * c]; };
+  const curve = (q, X, Y) => v => { const e = v * v * (1.7 - 0.7 * v), n = Math.sin(v * Math.PI) * q.side, dx = X - q.x, dy = Y - q.y, d = Math.hypot(dx, dy) || 1; return [q.x + dx * e - dy / d * n, q.y + dy * e + dx / d * n]; };
+  // a tail that narrows to nothing: outside violet, inside nearly white
+  function tail(g, at, u, r, a) { const P = []; for (let i = 0; i <= 9; i++) { const v = Math.max(0, u - i * 0.045); P.push(at(v)); } g.save(); g.globalCompositeOperation = 'lighter'; for (const [z, col, al] of [[1, '#7a24c8', 0.7], [0.62, '#cf74ff', 0.8], [0.28, '#fff0ff', 1]]) { const L = [], M = []; P.forEach(([x, y], i) => { const [px, py] = P[Math.max(0, i - 1)], [qx, qy] = P[Math.min(9, i + 1)], d = Math.hypot(px - qx, py - qy) || 1, w = r * z * (1 - i / 9), nx = (py - qy) / d * w, ny = -(px - qx) / d * w; L.push([x + nx, y + ny]); M.unshift([x - nx, y - ny]); }); g.globalAlpha = a * al; g.fillStyle = col; g.beginPath(); L.concat(M).forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.fill(); } g.restore(); }
+  function draw() {
+    const g = UI.g, t = Proto.t;
+    // (while you hold it: a thin stream of light, from the stones it would cost to its price)
+    if (lift && !calm) { const b = Feel.of(lift.uid); if (b) { const [X, Y] = priceAt(b); lift.at.forEach(([x, y], i) => { const q = { x, y, side: 14 + (i - (lift.at.length - 1) / 2) * 2.5 }, u = (t * 1.15 + i / lift.at.length) % 1.25; if (u > 0.02 && u < 1) tail(g, curve(q, X, Y), u, 1.9, 0.85 * Math.min(1, Math.sin(u * Math.PI) * 1.6)); }); } }
+    // (the price waits on the card until the last one is in, and breaks)
+    broke = broke.filter(B => { const b = Feel.of(B.uid); if (!b || t - B.t0 > 1.2) return false; const [X, Y] = priceAt(b), h = t - B.hit;
+      if (B.left > 0) { const s = b.s * (1 + 0.28 * Math.max(0, 1 - h / 0.1)); g.save(); g.translate(X, Y); g.rotate(b.r || 0); g.scale(s, s); price(g, B.n, -PW / 2, -12, PW, 1, { hot: 0.6 + 0.4 * Math.max(0, 1 - h / 0.1), u: 0.4 }); g.restore(); return true; }
+      if (h > 0.32) return false; const u = h / 0.32; glow(g, X, Y, 26 * b.s * (0.7 + 0.5 * u), 1 - u); glint(g, X, Y, 24 * (1 - u * 0.6), 1 - u); if (!calm) for (let i = 0; i < 6; i++) { const q = i * 1.047 + 0.4, d = 20 * b.s * ease(h, 0.32), r = 4.2 * (1 - u); g.save(); g.translate(X + Math.cos(q) * d, Y + Math.sin(q) * d + 10 * u * u); g.rotate(q * 2 + u * 5); g.globalAlpha = 1 - u * u; g.fillStyle = V[i % 3]; g.beginPath(); g.moveTo(-r, r * 0.5); g.lineTo(r * 0.2, -r); g.lineTo(r, r * 0.6); g.fill(); g.restore(); } return true; });
+    shots = shots.filter(q => {
+      const b = Feel.of(q.uid), B = broke.find(e => e.uid === q.uid && e.left > 0); if (!b) return false; const u = (t - q.t0) / q.T, [X, Y] = priceAt(b); if (u < 0) { gem(g, q.name, q.x - q.w / 2, q.y - q.w * 0.67, q.w, q.w * 1.346); return true; }
+      if (u >= 1) { if (B) { B.left--; B.hit = t; } Feel.spray(X, Y, { n: 3, a0: 0, spread: 6.3, v: 95, g: 40, col: BITS, life: 0.3, s: 1.3 }); return false; }
+      const at = curve(q, X, Y), [x, y] = at(u), [x0, y0] = at(Math.max(0, u - 0.04)), w = q.w * (1 - 0.45 * u), hh = w * 1.346; tail(g, at, u, w * 0.36, 0.9); glow(g, x, y, w * 1.1, 0.8); g.save(); g.translate(x, y); g.rotate(Math.atan2(y - y0, x - x0) * Math.min(1, u * 4) - Math.PI / 2 * Math.min(1, u * 4)); gem(g, q.name, -w / 2, -hh * 0.6, w, hh); g.restore(); return true; });
+  }
+  return { gem, small, large, inline, bar, label, row, turn, gain, pay, end, deny, draw, clear, glow, get now() { return now(); }, get on() { return !!R; } };
+})();

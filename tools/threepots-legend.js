@@ -135,6 +135,10 @@ const TPLegend = (() => {
     if (L) { const k = q.big ? 30 : 17.5 * q.w / CW, a = q.x - q.w / 2, b = q.y - q.h / 2, e = q.big ? 9 : 4; G.beginPath(); G.rect(a - 400, b - 400, 1200, 1200); G.rect(a - e, b - e, k + e, k + e); if (q.big) G.rect(a, b + q.big - 7, q.w, q.h - q.big + 7); G.clip('evenodd'); }
     try { TPAura.hold(id, q, L, great(id)); } finally { G.restore(); }
   }
+  // The graphics card needs up to a fifth of a second for each kind of light the first time it draws it, and that was felt when you first pointed at a legendary card. So one of
+  // each kind is drawn once, too faint to see, in the first frames of the page. n: which one. Returns false when there are no more
+  const FIRST = ['xSun', 'xHands', 'xSix', 'xSaint', 'xDrake'];
+  function warm(g, n) { if (calm || n > FIRST.length) return false; g.save(); try { if (n < FIRST.length) { const q = { x: 120, y: 100, w: CW, h: CH, t: 1, a: 0.02, n: 1 }; hold(FIRST[n], q, 0); hold(FIRST[n], q, 1); } else { g.globalAlpha = 0.01; CardCrest.over(g, 100, 60, 1, 'stone', 'legend'); CardCrest.over(g, 100, 60, 1, 'blade', 'gem'); } } catch (e) { console.warn('warm', e); } g.restore(); return true; }
   // where the mouse is from a place, -1 to 1, a little behind it: the picture in a special card's window moves with it
   let nx = 0, ny = 0, nT = 0; function near(x, y) { if (calm) return [0, 0]; const t = Proto.t; if (t !== nT) { const k = c01((t - nT) * 6), idle = [sin(t * 0.7) * 0.35, sin(t * 0.9 + 1) * 0.3]; nx += (clamp((Mouse.x - x) / 260, -0.65, 0.65) + idle[0] - nx) * k; ny += (clamp((Mouse.y - y) / 200, -0.6, 0.6) + idle[1] - ny) * k; nT = t; } return [nx, ny]; }
 
@@ -196,6 +200,6 @@ const TPLegend = (() => {
   };
   if (typeof SOUNDS !== 'undefined') for (const k in MINE) if (!SOUNDS[k]) SOUNDS[k] = MINE[k];
 
-  return { SCENES, hold, near, enter, slam, draw, scene, show, clear, trail, great, tierOf, _: { use, C, FXS, h1, out, inn, c01, seg, px, al, full, field, poly, lined, disc, slash, ring, star, flames, shard, bolt, crack, puff, burst, wing, fist, skull, eye, blade, spear, breath, line, path, turn, coin, chip, feather, plate, lantern, moon, stroke, smoke, fan, rise, fall } };
+  return { SCENES, hold, warm, near, enter, slam, draw, scene, show, clear, trail, great, tierOf, _: { use, C, FXS, h1, out, inn, c01, seg, px, al, full, field, poly, lined, disc, slash, ring, star, flames, shard, bolt, crack, puff, burst, wing, fist, skull, eye, blade, spear, breath, line, path, turn, coin, chip, feather, plate, lantern, moon, stroke, smoke, fan, rise, fall } };
 })();
 window.TPLegend = TPLegend;

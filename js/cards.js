@@ -14,7 +14,9 @@
 
 const CARD_PAY = { one: 10, three: 30 };          // (gold at a campfire: a quick game; a best of 3. An ordinary fight pays 10 to 16)
 // what he sells in town once he has been beaten at cards, for embers (gold is only there during a run). Nothing here is stronger than a card won in a fight: tools/threepots-shop.js
-const CARD_SHOP = { xOx: 100, xSawyers: 100, xSack: 100, xLamp: 100 }; for (const k of ['blossom', 'moon', 'dawn']) { CARD_SHOP['cloth-' + k] = 60; CARD_SHOP['chips-' + k] = 40; }
+// Four cards are on sale from the start. The rest come in once you have met whoever is on them, on the road: which kind that is (Bank.seen)
+const CARD_ROAD = { xKeg: 'kegrunner', xNetter: 'netter', xRoof: 'roof', xRod: 'rodbearer', xStilt: 'stiltwalker', xPlanter: 'swordplanter', xRing: 'ringwalker', xAnchor: 'anchorman', xQuiet: 'quiet', xBarber: 'barber', xCook: 'cook', xBell: 'bellboy' };
+const CARD_SHOP = {}; for (const id of ['xOx', 'xSawyers', 'xSack', 'xLamp'].concat(Object.keys(CARD_ROAD))) CARD_SHOP[id] = 60; for (const k of ['blossom', 'moon', 'dawn']) { CARD_SHOP['cloth-' + k] = 60; CARD_SHOP['chips-' + k] = 40; }
 const CARD_FOES = {          // whose card is whose: the kinds as the game keeps them (Bank.seen). Three are not won from a foe: his own, All In and the rival's (the card game gives those)
   xMason: 'shellbeast', xGrinder: 'smith', xBearer: 'bearer', xSun: 'blackSun', xHunter: 'hunter', xStranger: 'stranger', xInk: 'inkmaster', xSable: 'sable', xSix: 'sixshot', xShroud: 'shroud',
   xCollector: 'collector', xSaint: 'saint', xNobody: 'nobody', xAsOne: 'asone', xAshMother: 'ashmother', xPainter: 'ashpainter', xDancer: 'stormdancer', xDiver: 'diver', xEel: 'cloudeel', xGlutton: 'glutton',
@@ -41,6 +43,8 @@ const Cards = {
   any(id, what) { return Object.keys(CARD_OF).some(k => CARD_OF[k] === id && this.book(k, what) > 0); },
   met() { return Object.keys(CARD_FOES).filter(id => this.any(id, 'met')); },
   owed() { const S = this.save(), have = S ? S.coll : []; return Object.keys(CARD_FOES).filter(id => !have.includes(id) && this.any(id, 'felled')).map(id => [id, CARD_WHO[id] || KITS[CARD_FOES[id]].name]); },
+  // what is on his shelves today, and what it costs
+  wares() { const L = {}; for (const id in CARD_SHOP) if (!CARD_ROAD[id] || this.book(CARD_ROAD[id], 'met')) L[id] = CARD_SHOP[id]; return L; },
   // who plays in town: the Dealer, the gatekeeper, the smith and the sparring master are always there
   here() { const L = ['dealer', 'gate', 'smith', 'spar']; if (townOpen('archive')) L.push('scholar'); if (townOpen('stall')) L.push('charm'); if (this.book('magistrate', 'met')) L.push('judge'); return L; },
   // the campfire this is, and whether you have played at it
@@ -63,7 +67,7 @@ const Cards = {
   },
   load(K) {
     const S = this.save(), job = {
-      at: K.at, save: S, here: this.here(), met: this.met(), owed: this.owed(), pay: CARD_PAY, sat: this.sat(), calm: !uiMotion(), shop: K.at === 'town' ? CARD_SHOP : null, embers: Bank.embers,
+      at: K.at, save: S, here: this.here(), met: this.met(), owed: this.owed(), pay: CARD_PAY, sat: this.sat(), calm: !uiMotion(), shop: K.at === 'town' ? this.wares() : null, embers: Bank.embers,
       opt: { sound: Settings.sound ? Settings.sfxVol : 0, music: Settings.musicVol, on: !!Settings.music && Settings.musicVol > 0 },
     };
     K.opt = job.opt; this.deal(K);
@@ -90,7 +94,7 @@ const Cards = {
   },
   // sold: the embers go, and what was bought is in the save that comes with it, so the two are written together. The price is looked up here, and nothing is sold twice
   sell(K, id, S) {
-    const n = CARD_SHOP[id], O = this.save() || {}, had = (O.coll || []).includes(id) || (O.bought || []).includes(id); if (K.at !== 'town' || !n || had || Bank.embers < n || !this.beat()) return;
+    const n = this.wares()[id], O = this.save() || {}, had = (O.coll || []).includes(id) || (O.bought || []).includes(id); if (K.at !== 'town' || !n || had || Bank.embers < n || !this.beat()) return;
     Bank.embers -= n; this.keep(K, S, n);
   },
   keep(K, S, paid) {

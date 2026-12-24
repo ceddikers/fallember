@@ -16,6 +16,7 @@ The user, 2026-12-23: "i want is for the game to like say instead of "their" i w
 8. **Here** is the pot the card is in, **there** the pot it moves to, **on the table** all three.
 9. **Digits**, "twice", "can't", "for each".
 10. **Three lines at most** on the big card (120 wide), so that the picture stays open.
+11. **Mana** has no plural. A card *costs* 3 mana, you *have* 5 mana, a card gives "+2 mana this turn". What a card costs is never written on it: the violet gem says it.
 
 | Words | They mean |
 |---|---|

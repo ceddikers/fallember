@@ -628,6 +628,8 @@ The user: "some cards that arent focused on a face are a bit blurry, make sure t
 
 ## Added 2026-12-22: building a deck
 
+**(Costs and the deck limit are gone since 2026-12-24: see the last section. A deck is any 12 different cards.)**
+
 The user: "maybe add more plain cards and a way to increase deck limit? idk it feels like deck building is a bit disjointed." Verdict pending.
 
 **What was wrong, measured.** A deck built round one suit won no more than the mixed starter deck: against the starter, Blades won 48 in 100, Cups 41, Leaves 35, Stones 49. Each suit had four plain cards, and most specials work alone. So picking a theme earned nothing.
@@ -676,6 +678,8 @@ Starter deck table by table, before and after: Dealer 57 to 59, Gatekeeper 45 to
 **Not done, worth thinking about:** swapping a card or two before the first turn, as Gwent does. You see 7 of 12, so a plan sometimes stays in the box.
 
 ## Added 2026-12-22: the lab, and what a card should cost
+
+**(Costs and the deck limit are gone since 2026-12-24: see the last section. A deck is any 12 different cards.)**
 
 The user: "I want you to develop a system and engine to help determine what a card should cost after tons of testing. The cards shouldn't have arbitrary costs associated with them but rather costs that truly are determined by their effectiveness and make sense so deck building is a cohesive experience". Verdict pending.
 
@@ -1226,14 +1230,14 @@ The user: "Build the shop". A row on his table's menu in town, once you have bea
 
 | On sale | Embers | What it is |
 |---|---|---|
-| **Quarry Ox** | 100 | Stone 2, cost 1. When played: add 2 chips here instead of 1. |
-| **Sawyers** | 100 | Leaf 3, cost 2. When this moves: send your highest card there to the old pot. |
-| **Sackhead** | 100 | Blade 2, cost 3. When played: cut by 1 instead. The first time, this comes back to your hand. |
-| **Lamplighter** | 100 | Cup 3, cost 4. When played: give your cards in the other pots +1 instead. |
+| **Quarry Ox** | 60 | Stone 2, cost 1. When played: add 2 chips here instead of 1. |
+| **Sawyers** | 60 | Leaf 3, cost 2. When this moves: send your highest card there to the old pot. |
+| **Sackhead** | 60 | Blade 2, cost 3. When played: cut by 1 instead. The first time, this comes back to your hand. |
+| **Lamplighter** | 60 | Cup 3, cost 4. When played: give your cards in the other pots +1 instead. |
 | **Cloths**: Blossom, Moonlight, First Light | 60 each | Covers every table you play at |
 | **Chips**: Blossom, Moonlight, First Light | 40 each | In every pot you play for |
 
-Everything together is 700. An act pays about 150 embers.
+(The cards were 100 for the first few hours. With twelve more on sale they went down to 60: the next section.) An act pays about 150 embers.
 
 **Costs** came from the lab like the rest (`tools/threepots-costs.js`). `node tools/threepots-lab.js check` still plays the same games.
 
@@ -1253,3 +1257,84 @@ Everything together is 700. An act pays about 150 embers.
 **Pictures**: the four cards wear stand-ins made from the game's figures. Sheet 10 in `docs/look/cards/PROMPTS.md`, with `ref-10.jpg`, is ready to draw from.
 
 **Left over**: three card backs were painted before the change (kinds 3 to 5, `tools/cardface.js`) and nothing uses them. They could go to opponents, whose backs you do see. "First win: you get his card and back" has the same fault as backs in the shop.
+
+## Added 2026-12-24 (evening): twelve monsters of the road, in the shop
+
+The user: "lets add some cards to the shop! like shop only cards, can be some normal enemies?" Three of each suit, from all four areas. Each does what its monster is known for in a fight.
+
+| Card | Suit and number | Cost | What it does | Why |
+|---|---|---|---|---|
+| **Keg Runner** | Leaf 3 | 2 | When this moves: cut all other cards there by 2, even yours. | his kegs go off among everybody |
+| **Eel-Netter** | Leaf 3 | 2 | When this moves: bring your opponent's lowest card from the old pot. | her net |
+| **Thing on the Roof** | Stone 2 | 4 | You can have 3 other cards here. | it hangs from the roof, so it takes up no place |
+| **Rod Bearer** | Cup 4 | 5 | If this would be cut: +1 instead. | what hits them feeds them |
+| **Stilt Walker** | Leaf 6 | 4 | If this would be cut: cut it to 1 instead. | tall, until the stilts go |
+| **Sword Planter** | Blade 2 | 2 | Your other cards here cut by 1 more. | the planted swords join the others' blows |
+| **Ring Walker** | Blade 3 | 2 | When played: cut the highest card in your opponent's hand by 2 instead. | the one enemy that reaches those not in the fight |
+| **Anchor Man** | Stone 7 | 5 | You can't fold this pot. | even the pull can't lift him |
+| **The Quiet** | Stone 3 | 3 | Cards do nothing when played here, even yours. | not a sound near it |
+| **Barber** | Blade 2 | 1 | When played: cut your opponent's highest card here to match their lowest instead. | a trim |
+| **Cook** | Cup 2 | 3 | When played: also give the lowest card in your hand +2. | he feeds his own |
+| **Bell Boy** | Cup 1 | 1 | When played: take another turn. | he rings, and someone else goes at once |
+
+**When they go on sale.** The first four are always there. Each of the twelve comes in once you have met its monster on the road (`CARD_ROAD` in `js/cards.js`, asked of `Bank.seen`), so nothing further on is given away. The rest are not shown at all. The game checks this again when something is bought.
+
+**Every card is 60 embers now** (they were 100): sixteen at 100 would have taken more than ten acts to pay for. All sixteen are 960, everything on sale is 1,260, and an act pays about 150.
+
+**The shelf** has one row for four cards and two rows from the fifth on. After eight it has pages, with arrows under its name; on a phone each page is one row. New cards come first and say NEW until you have looked at them for a moment (`seen.wares` in the card save), what you have bought comes last, and nothing moves while you are there. The shop's row on the menu says how many are new.
+
+**Costs** came from the lab: 16,720 good games with the twelve in the pile, next to the games already there. None is near the strongest cards (6 and 7).
+
+**Smaller rules**
+- The Quiet: a card played beside it keeps its number and adds its chip, and that is all. What other cards do still happens, and so does a card that moves
+- Ring Walker can't cut a Stone in a hand. You are told that it reached into the hand, never which card it was. In the list of what happened the card is face down
+- Rod Bearer and Stilt Walker do the same in a hand as on the table
+- Anchor Man and your opponent's raise: the chips double at once, because you can't fold
+- Thing on the Roof: a pot takes a fourth card on your side, or a fifth with FOUR A SIDE. The cards there lie closer and a little smaller
+
+| File | What it does |
+|---|---|
+| `tools/threepots.js` | the rules: `capOf`, `hushed`, `moored`, and the new kinds in `FX` |
+| `tools/threepots-roadcards.js` | how the twelve land and work, and the air round them |
+| `tools/threepots-deeds.js` | cards that answer for themselves: the struck one, the one beside, the net, the hush |
+
+**Pictures**: stand-ins made from the game's figures. Sheet 11 in `docs/look/cards/PROMPTS.md`, with `ref-11.jpg`, has all twelve on one square sheet, like sheets 1 to 5.
+
+## Added 2026-12-24 (night): no more deck costs, and harder opponents
+
+The user, after asking what costs were for: "slowly replacing your cards with better ones you get is nice too, no? even if the whole deck is different. maybe i dont want the costs at all anymore!" And: "lets make the opponents harder too? better AI? better deck builds?" Verdict pending.
+
+**A deck is any 12 different cards you own.** There is no limit and nothing on a card says what it costs. Every earlier section here that talks about a cost or a limit is history.
+
+**What was measured first** (the lab's own player on both sides, small samples, so rough): the best deck without a limit beats the best deck of the highest old limit only 45 times in 100, and the starter deck 87. What it does cost is variety: the best decks use about 40 of the cards instead of about 65. That is why the weak ones were raised.
+
+**Weak special cards have bigger numbers.** (Undone the same night, when mana came: with a price on strength again, the raised cards were worth so much that all 24 plain cards came out at 1 mana. They have the numbers from before, except the 14 weakest: plan 80.) Rules are the same. A special card should be worth putting in over a plain one, so everything under a floor went up until it reached it: 4.3 points for a normal special card, 5 for a legendary, 5.5 for a card with two suits. (A point is one more on a blank card's number. The starter deck's cards average 3.6.) 56 of 87 changed, then the lab played about 11,000 more games and eleven were moved by one again: The Eight, Night Clerk and Model Maker down, eight up. The Saint is still a little weak on purpose: a table trick needs its number.
+
+**The costs file is still there** (`tools/threepots-costs.js`), but only as each card's measured strength (`worth`) and what works together (`pair`). BUILD FOR ME, the stars, the opponents' guesses and the Long Night use it. Run the lab again after changing a card, and leave the cost numbers alone: nothing reads them.
+
+**The Long Night** had to change, because costs were what kept its picks fair. The three cards you choose from are now about as strong as each other (`nightOffer`): 3 in 10 offers are weak cards, about half middling and a quarter strong.
+
+**The opponents**
+- **Every deck is new.** Same idea and same prize card, but built from what works together, and each one stronger than the last. Nobody in town uses a card from the shop or from area 4 on, except the Dealer in his last game, who has the Night Clerk.
+- **They think far more often.** The old ones played without thinking (`rash`) in 6 to 9 moves out of 10 at the first tables. That was what made them easy, not how far they look.
+
+How often two test players win, in 100 (small samples: 14 to 34 games a number in this last round, so good to 9 or so either way; "before" is what the plan had measured with costs, for the thoughtful player):
+
+| | Dealer, first game | Dealer | Gatekeeper | Smith | Scholar | Sparring Master | Charm-maker | Magistrate | Dealer again |
+|---|---|---|---|---|---|---|---|---|---|
+| Thoughtful, before | 89 | 71 | 65 | 61 | 52 | 36 | 33 | 22 | 23 |
+| Thoughtful, now | 71 | 34 | 29 | 33 | 35 | 18 | 21 | 15 | 6 |
+| Strong, now | 100 | 79 | 63 | 84 | 62 | 44 | 50 | 17 | 23 |
+
+- The thoughtful player thinks ahead on half their moves and slips now and then. The strong one thinks 400 games ahead on every move. Both have a deck from the cards you could have by then. Their games are few, so read the ladder and not the single number.
+- To make one easier raise `rash` in `FOES`; to change a deck keep its trait line true and its prize card in it.
+- Tried and left out: other settings for the search itself. None of them won more than the old ones did.
+
+## Added 2026-12-24 (later that night): mana
+
+Every card has a price again, but it is paid in the game, with mana: 4 on your first turn, 5, 6 and 7 after that, four turns each, as many cards a turn as you can pay for. Standing is gone. **Plan 80 (`80-three-pots-mana.md`) is where the rules, the tests and the prices are.** So these parts of the plan are history: one card a turn, standing and what comes after it, "nothing on a card says what it costs", and the opponents' decks and the table of how often you win just above.
+
+- The costs file (`tools/threepots-costs.js`) is read again: `cost` is the price in mana, `worth` is how strong the card is at that price.
+- `TP.core.advance` ends a turn by itself when nothing can be done, for the simulations. A game on the screen (`S.seen`) waits until the side ends its turn.
+- `S.stood[w]` now means that side has had its last turn.
+- A table trick has no mana (`S.mana` is null): there you count moves, as before. All eight were solved again by trying every line; each can still be won by the way it shows.

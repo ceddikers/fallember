@@ -9,7 +9,7 @@
 // The look stays         docs/ui-kit.md: coal, ember, cream, leaning slabs, one hot choice. Cards and table are smooth, words are the game's own letters.
 if (typeof App === 'undefined') window.App = {};          // (js/main.js's, when the whole game is there)
 const TPUI = (() => {
-  const { SUIT, NICK, DECK_N, DECK_PTS, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, nightOffer, sayMove, choose, blocked, textOf, knackOf, costOf, baseOf, suitsOf, shuffle, keep, deckPts, deckOk, duel, unowned } = TP.parts;
+  const { SUIT, NICK, DECK_N, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, nightOffer, sayMove, choose, blocked, textOf, knackOf, baseOf, suitsOf, shuffle, keep, deckOk, duel, unowned, priceOf } = TP.parts;
   const { DEFS, FOES, TRICKS, RULES, save: SAVE } = TP, { newGame, trickGame, apply, advance, total, movesLeft, settle, clone } = TP.core;
   const CW = 44, CH = 56, BW = 136, BH = 192, AW = 128, AH = 184, GOOD = '#9af0b4', BAD = '#ff8a7a', SHADE = '#05040a', SLAB = '#191213', STILL = '#cbb9a6';
 
@@ -115,7 +115,7 @@ const TPUI = (() => {
   const num = (g, s, x, y, n, col, o = {}) => txt(g, String(s), x, y, n, col, Object.assign({ outline: INK }, o));
   const mark = (suit, x, y, n, col) => CardFace.mark(UI.g, suit, x, y, n, col), SUITCOL = { blade: '#f0764a', cup: '#ffc062', leaf: '#6cc08c', stone: '#cbb9a6' };
   const lines = (s, w) => uiWrapLines(s, w, {}).length, nameOf = id => NICK[id] || DEFS[id].name, verb = () => (Stage.touch ? 'Tap' : 'Click'), proper = n => n.toLowerCase().replace(/(^|\s)(?!the\b)[a-z]/g, m => m.toUpperCase());          // (THE CHARM-MAKER in the middle of a sentence: the Charm-maker)
-  // a leaning button. o: click, hot (the one to press), off, red, tip, sub (a small line under the word), id
+  // a leaning button. o: click, hot (the one to press), off, red, tip, sub (a small line under the word), side (a small line at its right end), id
   // (it leans out a little as you point at it, goes down under the finger, and springs back)
   const felt = {};
   function btn(x, y, w, h, word, o = {}) {
@@ -123,7 +123,7 @@ const TPUI = (() => {
     const lean = Math.min(7, Math.round(h / 4)); x = Math.round(x); y = Math.round(y) + dn; w = Math.round(w - lean); h = Math.round(h);
     if (dn < 2) slab(g, x + 3, y + 3, w, h, lean, SHADE);
     if (o.red) slab(g, x, y, w, h, lean, RED); else if (on) blade(g, x, y, w, h, lean, 0, steel); else { slab(g, x, y, w, h, lean, SLAB); g.fillStyle = o.off ? '#3a2a26' : HOT[3]; g.fillRect(x + lean + 1, y + 4, 2, h - 8); }
-    const col = o.off ? '#6a5a54' : on || o.red ? HOT[0] : STILL, T = bigText(word, o.n || 1, col, { outline: on ? HOT[4] : COAL[0] }), mid = x + (w + lean) / 2 + 1;
+    const col = o.off ? '#6a5a54' : on || o.red ? HOT[0] : STILL, T = bigText(word, o.n || 1, col, { outline: on ? HOT[4] : COAL[0] }), sw = o.side ? uiTextW(o.side) + 9 : 0, mid = x + (w + lean - sw) / 2 + 1; if (o.side) uiText(o.side, x + w - 2, y + h / 2 + 3, { color: o.off ? '#8a7468' : on ? HOT[1] : HY.dim, align: 'right' });
     if (T.tw > w - 12 || o.small) uiText(word, mid, y + h / 2 + 3, { color: col, align: 'center' }); else drawT(g, T, mid - T.tw / 2, y + (h - T.th) / 2 - (o.sub ? 5 : 0) + 1);
     if (o.sub) uiText(o.sub, mid, y + h - 5, { color: o.off ? '#6a5a54' : HY.dim, align: 'center' });
     if (!o.off) tap(x9, y9, w + lean, h, o.id || 'b:' + word, o.click, { pad: o.pad, press: true }); if (ov && o.tip) TIP = o.tip;
@@ -165,9 +165,7 @@ const TPUI = (() => {
   const upDown = (S, n, code) => { if (code !== 'ArrowUp' && code !== 'ArrowDown') return false; S.sel = (S.sel + (code === 'ArrowUp' ? -1 : 1) + n) % n; S.selT = Proto.t; snd('uiMove'); return true; };
 
   // ================================================================ the cards
-  // what a card costs, on a leaning ember tag: the same tag on the small cards, the large one and the deck's own count
-  const costTag = (x, y, id, o = {}) => { const s = o.word ? `COST ${costOf(id)}` : String(costOf(id)), w = o.word ? uiTextW(s) + 13 : 15; slab(UI.g, x + 1, y + 1, w, 11, 3, INK); slab(UI.g, x, y, w, 11, 3, HOT[4]); slab(UI.g, x, y, w, 1, 0, HOT[2]); uiText(s, x + w / 2 + 0.5, y + 8, { color: '#fff2cc', align: 'center' }); return w; };
-  // the small one, 44 x 56 (z times that). o: z, sel, dim, lit, back, cost (show what it costs: where a deck is being built)
+  // the small one, 44 x 56 (z times that). o: z, sel, dim, lit, back
   function card(g, c, x, y, o = {}) {
     const z = o.z || 1; g.save(); g.translate(snap(x), snap(y)); if (z !== 1) g.scale(z, z);
     // (back: face down. n: its number, on its back: a card of your own that lies face down. turn: 0 to 1, turning over)
@@ -182,8 +180,9 @@ const TPUI = (() => {
     if (D.sig && !o.dim) { const q = (Proto.t * 46 + (c.uid || 0) * 17) % 170 - 30; if (q < 74) { g.save(); g.beginPath(); g.rect(2, 2, CW - 4, CH - 4); g.clip(); g.fillStyle = 'rgba(255,242,204,0.18)'; g.beginPath(); g.moveTo(q, 0); g.lineTo(q + 4, 0); g.lineTo(q + 4 - CH / 2, CH); g.lineTo(q - CH / 2, CH); g.fill(); g.restore(); } }
     num(g, v, 6, 0, 1, v > b ? GOOD : v < b ? BAD : CREAM, { align: 'center' }); if (D.sig) CardFace.crown(g, CW / 2, -4, D.suit, o.dim, D.tier, D.suit2);
     if (o.lit) { g.fillStyle = HOT[1]; g.fillRect(3, CH - 2, CW - 6, 1.5); }
-    if (o.dim) { g.fillStyle = 'rgba(11,8,9,0.6)'; g.fillRect(0, 0, CW, CH); }
-    if (o.cost) costTag(-2, CH - 12, c.id);
+    // (what it costs. free: on the table nobody pays for it any more. poor: you can't pay for it now)
+    const cost = o.free || D.suit === 'blank' || typeof TPGems === 'undefined' ? null : priceOf(c.id); if (cost != null && !o.poor) TPGems.small(g, cost, false, o.hot || (o.sel ? 1 : 0), c.uid);
+    if (o.dim || o.poor) { g.fillStyle = o.dim ? 'rgba(11,8,9,0.6)' : 'rgba(11,8,14,0.52)'; g.fillRect(0, 0, CW, CH); } if (cost != null && o.poor) TPGems.small(g, cost, true);
     g.restore();
   }
   // words on a bar of its suit's metal: dark ones on the pale bars, with a thin light under them so they look pressed in
@@ -210,12 +209,12 @@ const TPUI = (() => {
     if (B.over) { const s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; if (B.art) g.drawImage(B.over, 4 - (22 + ox + near[0] * 1.5) * zm, 4 - (40 + oy + near[1] * 1.5) * zm, 172 * zm, 224 * zm); else g.drawImage(B.over, 4 - 22, 4 - 40, 128 + 44, 184 + 40); g.imageSmoothingEnabled = s; }
     if (D.sig) CardCrest.over(g, 0, 0, t, D.suit, D.tier === 'rare' ? 'gem' : 'legend', D.suit2); if (legend && !o.rot) legend.hold(c.id, box, 1, age);
     if (o.bare) { g.restore(); return; }
-    // (its suit's mark is on the bar with its name, and its cost and the way to the whole picture hang on the bottom edge: nothing but the number lies over the picture's top)
+    // (its suit's mark is on the bar with its name, and the way to the whole picture hangs on the bottom edge: nothing but the number lies over the picture's top)
     if (!o.rot) g.imageSmoothingEnabled = false; CardFace.plate(g, -6, seam - 6, BW - 6, D.suit, D.suit2); barText(nameOf(c.id).toUpperCase(), 10, seam + 6, S.ink); suitsOf(c.id).forEach((s, i, l) => mark(s, 104 - (l.length - 1 - i) * 14, seam - 2, 1, SUIT[s].ink));
     if (n) uiWrap(rule, 8, seam + 21, BW - 16, { color: CREAM }, 10);
-    if (o.rot); else if (D.from) { const w = uiTextW('GROWN FORM') + 12; slab(g, -4, BH - 9, w, 11, 3, INK); uiText('GROWN FORM', 2, BH - 1, { color: HY.dim }); } else costTag(-4, BH - 9, c.id, { word: 1 });
+    if (!o.rot && D.from) { const w = uiTextW('GROWN FORM') + 12; slab(g, -4, BH - 9, w, 11, 3, INK); uiText('GROWN FORM', 2, BH - 1, { color: HY.dim }); }
     if (o.art) { const w = uiTextW('ART') + 13; slab(g, BW - w + 5, BH - 8, w, 11, 3, INK); slab(g, BW - w + 4, BH - 9, w, 11, 3, o.art > 1 ? HOT[3] : '#4a3630'); uiText('ART', BW - w / 2 + 4.5, BH - 1, { color: '#fff2cc', align: 'center' }); }
-    CardFace.put(g, CardFace.socket(D.suit, 37, false, [1, 2, 1]), -7, -7); num(g, v, 12, -1, 2, v > b ? GOOD : v < b ? BAD : CREAM, { align: 'center' });
+    CardFace.put(g, CardFace.socket(D.suit, 37, false, [1, 2, 1]), -7, -7); num(g, v, 12, -1, 2, v > b ? GOOD : v < b ? BAD : CREAM, { align: 'center' }); if (!o.rot && D.suit !== 'blank' && typeof TPGems !== 'undefined') TPGems.large(g, priceOf(c.id), -8, 32);
     g.restore();
   }
   // the suit's own rule, on a note of its own
@@ -239,11 +238,11 @@ const TPUI = (() => {
     if (full) note(SS, x, y + BH + 9, BW); else strip(SS, x - 3, y + BH + (D.suit2 ? 2 : 3), BW + 6);
     if (K && K.into && Proto.t - bigT > 1.6) { const x2 = x - BW - 18, y2 = Math.max(18, y); bigCard({ id: K.into }, x2, y2, { still: true }); const g = UI.g; slab(g, x2 + 10, y2 - 14, BW - 20, 13, 4, INK); uiText('GROWS INTO', x2 + BW / 2, y2 - 4, { color: HOT[0], align: 'center' }); }
   }
-  // the same in words, for a tall screen: a small picture, its name and number (its cost instead where a deck is being built), what it does, and its suit's rule
+  // the same in words, for a tall screen: a small picture, its name and number, what it does, and its suit's rule
   function readout(c, x, y, w, h, o = {}) {
     const g = UI.g, D = DEFS[c.id], S = SUIT[D.suit], K = knackOf(c.id), v = c.v == null ? baseOf(c.id) : c.v; panel(x, y, w, h, { hot: false }); g.fillStyle = S.col; g.fillRect(x + 2, y + h - 2, w - 2, 2);
     const z = zsnap(Math.min(1.5, (h - 10) / CH)), cw = h >= CH + 6 ? CW * z : 0; if (cw) card(g, c, x + 10, y + (h - CH * z) / 2, { z });
-    const tx = x + 16 + (cw || 0), wd = w - (tx - x) - 8, name = nameOf(c.id).toUpperCase(), T = bigText(name, 1, CREAM, { outline: INK }); let ty = y + 5; if (T.tw < wd - (o.cost ? 50 : 40)) drawT(g, T, tx, ty); else uiText(name, tx, ty + 9, { color: CREAM }); if (o.cost) costTag(x + w - uiTextW(`COST ${costOf(c.id)}`) - 18, ty, c.id, { word: 1 }); else { let rx = x + w - 6; uiText(String(v), rx, ty + 8, { color: CREAM, align: 'right' }); rx -= uiTextW(String(v)) + 4; if (D.suit2) for (const s of suitsOf(c.id).reverse()) { rx -= 9; mark(s, rx, ty + 1, 1, SUIT[s].col); rx -= 3; } else for (const s of suitsOf(c.id)) { uiText(SUIT[s].name, rx, ty + 8, { color: SUITCOL[s], align: 'right' }); rx -= uiTextW(SUIT[s].name) + 4; } } ty += 24;
+    const tx = x + 16 + (cw || 0), wd = w - (tx - x) - 8, name = nameOf(c.id).toUpperCase(), T = bigText(name, 1, CREAM, { outline: INK }); let ty = y + 5; if (T.tw < wd - 40) drawT(g, T, tx, ty); else uiText(name, tx, ty + 9, { color: CREAM }); { let rx = x + w - 6; if (!cw) { uiText(String(v), rx, ty + 8, { color: CREAM, align: 'right' }); rx -= uiTextW(String(v)) + 4; } if (D.suit !== 'blank' && typeof TPGems !== 'undefined') rx -= TPGems.inline(g, priceOf(c.id), rx - 1, ty + 8, true) + 6; if (D.suit2) for (const s of suitsOf(c.id).reverse()) { rx -= 9; mark(s, rx, ty + 1, 1, SUIT[s].col); rx -= 3; } else for (const s of suitsOf(c.id)) { uiText(SUIT[s].name, rx, ty + 8, { color: SUITCOL[s], align: 'right' }); rx -= uiTextW(SUIT[s].name) + 4; } } ty += 24;
     if (o.say) uiText(o.say, tx, ty - 2, { color: HOT[2] }), ty += 9;
     if (K && K.text) ty = uiWrap(K.text, tx, ty, wd, { color: CREAM }, 10) + 2;
     for (const s of suitsOf(c.id)) { const said = (D.suit2 && BRIEF[s]) || SUIT[s].text; if (!K || !K.text || ty + (lines(said, wd - 11) - 1) * 10 < y + h - 1) { mark(s, tx, ty - 7, 1, SUIT[s].col); ty = uiWrap(said, tx + 11, ty, wd - 11, { color: K && K.text ? HY.dim : CREAM }, 10) + 1; } }
@@ -268,15 +267,17 @@ const TPUI = (() => {
   // ================================================================ the table
   // (how it looks is threepots-look.js. This is where everything on it lies)
   // where everything is, for the window as it is now (n: how many cards a side fit in a pot. past: the line of what has happened, down the left: threepots-history.js)
-  function layout(n = SLOTS) {
+  // mana: a row for it. On a wide screen it lies at the end of the strip, on a tall one it has a line of its own between the strip and the hand
+  function layout(n = SLOTS, mana) {
     const wide = Stage.wide, L = { n, wide, rail: wide ? 7 : 4, gap: wide ? 5 : 4 }, PW = 34, room = (th, pw) => { const ph = th - L.rail * 2, z = zsnap(Math.min((pw - 8) / (CW * 3 + 6), (ph - 70) / (CH * 2 + 4), 1.6)); return z; };
-    if (wide) { const w = Math.min(W, 820), ox = (W - w) >> 1, sw = clamp(Math.round(w * 0.24), 146, 180); L.side = { x: ox + w - sw - 4, y: 4, w: sw }; L.tx = ox + 6 + PW; L.tw = w - sw - 18 - PW; const low = H < 330; L.top = low ? 22 : 26; L.say = { h: low ? 15 : 17 }; const all = H - L.top - L.say.h - (low ? 9 : 11), hand = CH + (low ? 2 : 6); L.th = clamp(all - hand, 194, 244); const rest = all - L.th; L.hz = zsnap(Math.min(1.7, (rest - 6) / CH)); L.th += Math.max(0, Math.min(70, rest - CH * L.hz - 8)); L.ty = L.top + 2; L.say.y = L.ty + L.th + 3; L.say.x = L.tx; L.say.w = L.tw; L.past = { x: ox + 6, y: L.ty, h: L.th + 3 + L.say.h }; L.hy = L.say.y + L.say.h + (low ? 6 : 8); L.hx = L.tx; L.hw = L.tw; }
-    else { L.side = null; L.tx = 3; L.tw = W - 6; L.top = 46; L.btnY = H - 32; L.say = { h: 25 }; const all = L.btnY - L.top - L.say.h - 14; L.hz = zsnap(all > 420 ? 1.5 : all > 370 ? 1.25 : 1); const hand = CH * L.hz + 10; L.rh = clamp(all - hand - 206, 50, 104); L.th = Math.min(330, all - hand - L.rh); L.ty = L.top; const sp = Math.max(0, all - hand - L.rh - L.th); L.ry = L.ty + L.th + 4 + sp / 3; L.say.y = L.ry + L.rh + 4 + sp / 3; L.say.x = L.tx + PW; L.say.w = L.tw - PW; L.past = { x: 6, y: L.ry, h: L.say.y + L.say.h - L.ry - 31 }; L.rx = 4 + PW; L.rw = W - 10 - PW; L.hy = L.say.y + L.say.h + 9; L.hx = 4; L.hw = W - 8; }
+    if (wide) { const w = Math.min(W, 820), ox = (W - w) >> 1, sw = clamp(Math.round(w * 0.24), 146, 180); L.side = { x: ox + w - sw - 4, y: 4, w: sw }; L.tx = ox + 6 + PW; L.tw = w - sw - 18 - PW; const low = H < 330; L.top = low ? 22 : 26; L.say = { h: low ? 15 : 17 }; const all = H - L.top - L.say.h - (low ? 9 : 11), hand = CH + (low ? 2 : 6); L.th = clamp(all - hand, 194, 244); const rest = all - L.th; L.hz = zsnap(Math.min(1.7, (rest - 6) / CH)); L.th += Math.max(0, Math.min(70, rest - CH * L.hz - 8)); L.ty = L.top + 2; L.say.y = L.ty + L.th + 3; L.say.x = L.tx; L.say.w = L.tw; L.past = { x: ox + 6, y: L.ty, h: L.th + 3 + L.say.h }; L.hy = L.say.y + L.say.h + (low ? 3 : 8); L.hx = L.tx; L.hw = L.tw; }
+    else { L.side = null; L.tx = 3; L.tw = W - 6; L.top = 46; L.btnY = H - 32; L.say = { h: 25 }; const mh = mana ? 20 : 0, all = L.btnY - L.top - L.say.h - 14 - mh; L.hz = zsnap(all > 420 ? 1.5 : all > 370 ? 1.25 : 1); const hand = CH * L.hz + 10; L.rh = clamp(all - hand - 206, 50, 104); L.th = Math.min(330, all - hand - L.rh); L.ty = L.top; const sp = Math.max(0, all - hand - L.rh - L.th); L.ry = L.ty + L.th + 4 + sp / 3; L.say.y = L.ry + L.rh + 4 + sp / 3; L.say.x = L.tx + PW; L.say.w = L.tw - PW; L.past = { x: 6, y: L.ry, h: L.say.y + L.say.h - L.ry - 31 }; L.rx = 4 + PW; L.rw = W - 10 - PW; L.mana = { x: L.say.x - 2, y: L.say.y + L.say.h + 5, h: 14 }; L.hy = L.say.y + L.say.h + 9 + mh; L.hx = 9; L.hw = W - 13; }
     L.pw = Math.floor((L.tw - L.rail * 2 - L.gap * 2) / 3); L.z = room(L.th, L.pw); L.step = Math.min(CW * L.z + 3, (L.pw - 4 - CW * L.z) / (n - 1)); L.py = L.ty + L.rail; L.ph = L.th - L.rail * 2;
     L.px = p => L.tx + L.rail + p * (L.pw + L.gap); L.rowW = CW * L.z + L.step * (n - 1); const edge = Math.max(3, Math.min(8, (L.ph - CH * L.z * 2 - 62) / 4));
     // (n: how many cards lie there. Where four only fit by lying over each other, up to three still lie as wide as three do, and a full four are a little smaller, so that every number shows)
-    const lap = L.n > 3 && L.step < CW * L.z, st3 = Math.min(CW * L.z + 3, (L.pw - 4 - CW * L.z) / 2), z4 = lap ? L.z * 0.82 : L.z; L.zOf = n => (n > 3 ? z4 : L.z); L.stepOf = n => (!lap || n == null ? L.step : n > 3 ? (L.pw - 3 - CW * z4) / (L.n - 1) : st3);
-    L.slot = (p, pl, i, n) => [L.px(p) + (L.pw - (lap && n > 3 ? L.pw - 3 : L.rowW)) / 2 + i * L.stepOf(n), pl ? L.py + edge : L.py + L.ph - edge - CH * L.zOf(n)]; L.m0 = L.py + edge + CH * L.z; L.m1 = L.py + L.ph - edge - CH * L.z; L.mid = (L.m0 + L.m1) / 2; L.gapMid = L.m1 - L.m0; return L;
+    const lap = L.n > 3 && L.step < CW * L.z, st3 = Math.min(CW * L.z + 3, (L.pw - 4 - CW * L.z) / 2), z4 = lap ? L.z * 0.82 : L.z; // (over: more than the pot has places for, with a Thing on the Roof among them. They close up, a little smaller, so that all their numbers show)
+    const over = n => n != null && n > L.n, zo = Math.min(L.z, L.z * 0.86); L.zOf = n => (over(n) ? zo : n > 3 ? z4 : L.z); L.stepOf = n => (over(n) ? Math.min(CW * zo + 2, (L.pw - 4 - CW * zo) / (n - 1)) : !lap || n == null ? L.step : n > 3 ? (L.pw - 3 - CW * z4) / (L.n - 1) : st3);
+    L.slot = (p, pl, i, n) => [L.px(p) + (L.pw - (over(n) ? CW * zo + L.stepOf(n) * (n - 1) : lap && n > 3 ? L.pw - 3 : L.rowW)) / 2 + i * L.stepOf(n), pl ? L.py + edge : L.py + L.ph - edge - CH * L.zOf(n)]; L.m0 = L.py + edge + CH * L.z; L.m1 = L.py + L.ph - edge - CH * L.z; L.mid = (L.m0 + L.m1) / 2; L.gapMid = L.m1 - L.m0; return L;
   }
 
   // a card that lies somewhere else than on the table (your cards, a card you have won): a special one comes alive there too when you point at it. key: which of them it is
@@ -287,6 +288,6 @@ const TPUI = (() => {
   }
   // half way down the table: who is on which side of it
   const midY = () => { const M = TP.match; return M && M.L ? M.L.mid : H / 2; };
-  return { Stage, midY, live, fit, prime, Pointer, tap, over, list, lists, btn, panel, head, foot, menu, upDown, card, costTag, bigCard, unread, proper, barText, note, noteH, reading, stacked, readout, peek, dealer, layout, num, mark, lines, nameOf, verb, snap, zsnap, GOOD, BAD, SHADE, SLAB, STILL, SUITCOL, CW, CH, BW, BH,
+  return { Stage, midY, live, fit, prime, Pointer, tap, over, list, lists, btn, panel, head, foot, menu, upDown, card, bigCard, unread, proper, barText, note, noteH, reading, stacked, readout, peek, dealer, layout, num, mark, lines, nameOf, verb, snap, zsnap, GOOD, BAD, SHADE, SLAB, STILL, SUITCOL, CW, CH, BW, BH,
     get TIP() { return TIP; }, set TIP(v) { TIP = v; }, get HOVER() { return HOVER; }, set HOVER(v) { HOVER = v; }, get Peek() { return Peek; }, set Peek(v) { Peek = v; }, get Press() { return Press; }, get Drag() { return Drag; } };
 })();

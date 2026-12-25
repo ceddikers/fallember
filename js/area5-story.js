@@ -24,12 +24,17 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
     waiting(t) { return !!this.HOLD && !this.pressed && t >= this.holdAt() - 0.05; },
     tick() {
       Up.tick.call(this); if (!this.HOLD || this.pressed || !this.phase) return; const h = this.holdAt(); if (!isFinite(h) || this.tc < h) return;
-      this.waited += this.tc - h; this.WAIT = Object.assign({}, this.WAIT, { [this.HOLD.id]: (this.WAIT0 = this.WAIT0 || (this.WAIT || {})[this.HOLD.id] || 0) + this.waited }); this.plan(); if (this.waited > 9) this.press();
+      this.waited += this.tc - h;
+      this.plan();
+      if (this.waited > 9) this.press();
     },
     press() { if (this.pressed) return; this.pressed = true; this.pressAt = this.tc; if (this.HOLD.go) this.HOLD.go.call(this); },
     key(code) {
       const t = this.tc; if (DODGE_KEYS.has(code) || !ACT_KEYS.has(code)) return Up.key.call(this, code); if (this.waiting(t)) { this.press(); return true; } if (this.beat && this.beat(t)) return true; if (this.deaf && this.deaf(t)) return true;
-      Up.key.call(this, code); const h = this.holdAt(); if (!this.pressed && this.tc > h && t < h) this.tc = h; if (this.stops) for (const s of this.stops()) if (t < s - 0.02 && this.tc > s) { this.tc = s; break; } return true;
+      Up.key.call(this, code);
+      if (!this.pressed && t < this.holdAt()) this.limitRead(this.holdAt());
+      if (this.stops) for (const s of this.stops()) if (t < s - 0.02) this.limitRead(s);
+      return true;
     },
     // ---- the picture
     deaf(t) { const w = this.wide && this.wide(t); return !!(w && w.deaf); },
@@ -307,7 +312,20 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
     face(k, t) { return k === 'admiralred' ? 1 : k === 'admiralblue' ? -1 : k === 'cabinboy' ? (t > this.sAt('see', -0.2) && t < this.sAt('b2') ? 1 : -1) : null; },
     acts() { const sh = (k, L) => [[0, 'idle', 0]].concat(L.flatMap(id => [[this.sAt(id, -0.05), 'shout', 0.2], [this.eAt(id, -0.3), 'idle', 0.4]])); return { admiralred: sh('r', ['boat', 'flag', 'never']), admiralblue: sh('b', ['see', 'flag2', 'never2']), cabinboy: [[0, 'idle', 0]].concat(['b1', 'b2', 'b3', 'b4', 'b5', 'b6'].flatMap(id => [[this.sAt(id), 'talk', 0.25], [this.eAt(id), 'idle', 0.4]])) }; },
     shots() { const R = [120, 214, 1.7], B = [520, 214, 1.7], M = [320, 236, 1.8], at = (id, P) => [this.sAt(id, -0.15), ...P]; return [[0, 320, 160, 1.0], [3.4, 320, 180, 1.1], at('boat', R), at('b1', M), at('see', B), at('b2', M), at('flag', R), at('flag2', B), at('b3', [310, 238, 1.95]), at('about', [280, 232, 1.7]), at('b5', [330, 240, 2.1]), at('leave', [280, 234, 1.8]), at('never', R), at('never2', B), at('b6', [330, 238, 2.0])]; },
-    camera(t) { const K = this.CAM; let i = K.length - 1; while (i > 0 && t < K[i][0]) i--; const a = K[Math.max(0, i - 1)], b = K[i], u = i < 2 ? on01(t, b[0], i ? 0.001 : 3) : on01(t, b[0], 0.22), c = i < 2 ? { x: 320, y: lerp(150, 190, clamp(t / 3.8, 0, 1)), z: 1 + 0.12 * clamp(t / 3.8, 0, 1) } : { x: lerp(a[1], b[1], u), y: lerp(a[2], b[2], u), z: lerp(a[3], b[3], u) }; c.y = Math.min(c.y, 360 - 181 / c.z); return c; },
+    camera(t) {
+      const K = this.CAM;
+      let i = K.length - 1; while (i > 0 && t < K[i][0]) i--;
+      if (i < 2) {
+        const u = smooth(t / K[1][0]);
+        return { x: 320, y: lerp(150, K[1][2], u), z: lerp(1, K[1][3], u) };
+      }
+      // The admirals still whip the camera back and forth on their cue.
+      // Give the full crossing more time than the hop to the cabin boy.
+      const a = K[i - 1], b = K[i], gap = i + 1 < K.length ? K[i + 1][0] - b[0] : Infinity;
+      const u = on01(t, b[0], Math.min(gap, 0.35 + Math.abs(a[1] - b[1]) * 0.002));
+      const z = lerp(a[3], b[3], u);
+      return { x: lerp(a[1], b[1], u), y: Math.min(lerp(a[2], b[2], u), 360 - 181 / z), z };
+    },
     cuesOf() { return [['b', 1, 'btBell'], ['b2', 1.8, 'btBell']].concat(['boat', 'see', 'flag', 'flag2', 'never', 'never2'].map(id => [id, this.sAt(id, -0.15), 'a5Whip'])); },
   });
   scene('a5Cast', {
@@ -315,7 +333,7 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
     HOLD: { id: 'look', before: 6.6, at() { const C = this.P[this.o()] || { x: 264, y: 272 }; return [C.x + 26, C.y - 26]; }, go() { Sfx.play('a5Snap'); } },
     o() { return this.LINES[this.li('one')].who; }, cutAt() { return this.pressAt == null ? Infinity : this.pressAt + 0.7; },
     ways() { const e = this.sAt('end', 0.6), k = this.o(), g = this.sAt('one', -1.2), P = this.AT[k] || [264, 272]; return { admiralblue: [[e, 470, 288], [e + 1.5, 372, 290]], admiralred: [[this.sAt('boy', 0.6), 320, 286], [this.sAt('boy', 1.6), 298, 286]], [k]: [[g, P[0], P[1]], [g + 1.2, 266, 298]] }; },
-    face(k, t) { return k === 'admiralblue' || /^raft/.test(k) || k === 'cabinboy' ? -1 : k === 'admiralred' ? (t < this.sAt('boy') ? -1 : 1) : null; },
+    face(k, t) { return k === 'admiralblue' || /^raft/.test(k) || k === 'cabinboy' ? -1 : k === 'admiralred' ? (t < this.sAt('boy', 1.6) ? -1 : 1) : null; },
     acts() { const g = this.sAt('got', 0.4), f = this.sAt('bed', -0.5); return { admiralred: [[0, 'idle', 0], [this.sAt('where'), 'talk', 0.3], [this.eAt('where'), 'idle', 0.3], [this.sAt('end', -0.3), 'haul', 0.4], [f, 'idle', 0.4]], admiralblue: [[0, 'idle', 0], [g - 0.2, 'haul', 0.4], [f, 'idle', 0.4]], cabinboy: [[0, 'idle', 0], [this.sAt('bed'), 'talk', 0.3], [this.eAt('yes2', -0.2), 'sleep', 0.7]], raft1: [[0, 'idle', 0], [f, 'haul', 0.4], [f + 1.4, 'up', 0.3]], raft2: [[0, 'idle', 0], [f + 0.4, 'haul', 0.4], [f + 1.8, 'up', 0.3]] }; },
     shots() { return [[0, 330, 180, 1.1], [2.2, 300, 230, 1.6], [this.sAt('boy', -0.2), 330, 234, 1.8], [this.sAt('got'), 340, 236, 1.8], [this.eAt('got', 0.4), 340, 230, 1.6], [this.sAt('bed', -0.1), 390, 246, 2.1], [this.eAt('yes2'), 390, 246, 2.1], [this.sAt('one', -0.4), 270, 238, 1.8], [this.sAt('look', -7), 280, 240, 2.1]]; },
     wide(t) { const c = this.cutAt(); if (t < c) return null; const s = t - c, e = this.eAt('look', 0.5); if (t > e) { const g = (q, w) => A5V.leaving(q, w, w - e); g.z = 1.5 - 0.5 * on01(t, e, this.len - e); g.y = 190; return g; } const f = (q, w) => A5V.undone(q, w, s - 1.0); f.z = 1.9 - 0.9 * on01(s, 0, 2.6); f.y = 172; f.deaf = s < 4.4; return f; },
@@ -406,7 +424,16 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
     FIELD: 'lamproom', OTHERS: ['sister', 'rival', 'keeper'], FROM: 'walk', FIRST: 3.6, FOCUS: 280, Z: 1.5, TAIL: 0.9, AT: { hero: [250, 262], sister: [282, 246], mage: [200, 270], duelist: [214, 244], archer: [172, 256], healer: [142, 268], rival: [114, 248], keeper: [440, 260] },
     TM() { return { on: this.sAt('fits', -0.9), rise: this.sAt('wind', -1.2) }; },
     ways() { const T = this.TM(); return { sister: [[4.2, 282, 246], [this.sAt('goes', 0.8), 356, 240], [T.on, 356, 240], [T.on + 0.6, PLATE[0], PLATE[1] + 6]], hero: [[this.sAt('no', 0.1), 250, 262], [this.sAt('no', 1.2), 296, 248]], keeper: [[this.sAt('eleven', -0.6), 440, 260], [this.sAt('eleven', 0.8), 402, 252], [this.sAt('sorry', 0.8), 402, 252], [this.sAt('sorry', 2.0), 470, 244]] }; },
-    place(k, t) { const C = this.where(k, t), T = this.TM(); if (k === 'sister') { C.lift = 14 * on01(t, T.on + 0.2, 0.25) + hop(t - T.on - 0.2, 12, 1, 0.45); if (t > T.on + 0.3) C.y = PLATE[1] + 8; } return C; },
+    place(k, t) {
+      const C = this.where(k, t), T = this.TM();
+      if (k === 'sister') {
+        // The path already crosses to the plate. Keep that depth during the hop.
+        const u = t - T.on;
+        C.lift = 14 * on01(u, 0.2, 0.25) + hop(u - 0.2, 12, 1, 0.45);
+        if (u >= 0 && u < 0.6) { C.on = 0; C.dir = 1; }
+      }
+      return C;
+    },
     face(k, t) { return k === 'keeper' ? (t > this.sAt('sorry', 1.9) ? 1 : -1) : k === 'sister' ? (t < this.TM().on ? 1 : t > this.sAt('again') && t < this.sAt('bright') ? -1 : 1) : null; },
     acts() { const T = this.TM(); return { sister: [[0, 'idle', 0], [T.on + 0.2, 'hopA', 0.12], [T.on + 0.75, 'idle', 0.2], [this.sAt('like', 0.2), 'up', 0.25], [this.sAt('again', 0.8), 'up', 0], [this.sAt('again', 1.1), 'n5p', 0.25], [this.sAt('eleven', 0.6), 'idle', 0.6]], keeper: [[0, 'idle', 0], [this.sAt('eleven', -0.4), 'capOff', 0.5], [this.eAt('hurt'), 'capOff', 0], [this.sAt('sorry', 1.9), 'wind', 0.4]], rival: [[0, 'idle', 0]] }; },
     lit(t) { const T = this.TM(); return 0.35 * on01(t, T.on + 0.4, 0.6) + 0.5 * this.ev(t, this.sAt('like', 0.4), this.sAt('eleven'), 0.4, 1.2) + 0.35 * this.ev(t, this.sAt('again', 1.0), this.eAt('bright'), 0.4, 1.6); },
@@ -473,7 +500,8 @@ if (typeof Run !== 'undefined' && typeof ACTS !== 'undefined' && ACTS[13] && !Ru
     const s = this.s; if (!s || !n || s.act < 13 || s.act > 15) return en0.apply(this, arguments);
     const L = [], fire = n.type === 'rest' && !s.actCamp, half = n.row >= Math.floor((mapRows(s.map) - 1) / 2), add = id => { if (!seen(id) && !L.includes(id)) { L.push(id); return true; } return false; }, one = () => !L.some(x => typeof x === 'string'), in15 = n.row > Math.floor((mapRows(s.map) - 2) / 3);
     if (s.act === 13) { add('a5Stars'); if (half && !Boat.S().asked.mid && !fire) L.push(d => Boat.pick('mid', d)); }
-    if (s.act === 14) { add('a5Lamps'); if (n.type !== 'boss' && !fire) { if (n.row >= 3 && one()) add('a5Cough'); if (half && one()) add('a5Trade'); if (half && !Boat.S().asked.raft) L.push(d => Boat.pick('raft', d)); } }
+    if (s.act === 14) { add('a5Lamps'); if (n.type !== 'boss' && !fire) { if (n.row >= 1 && one() && A5_SCENES.hrDark) add('hrDark'); if (seen('a5Dance') && one() && A5_SCENES.hrMeet) add('hrMeet'); if (n.row >= 3 && one()) add('a5Cough'); if (half && one()) add('a5Trade'); if (half && !Boat.S().asked.raft) L.push(d => Boat.pick('raft', d)); } }
+    if (s.act === 14 && n.type === 'boss' && A5_SCENES.hrMeet && !seen('hrMeet')) add('hrMeet');
     if (s.act === 15) { if (!Boat.S().sunk) { if (add('a5Rocks')) L.push(d => Boat.keep(d), 'a5Ashore'); else L.push(d => Boat.keep(d)); } else add('a5Ashore'); if (in15 && one() && n.type !== 'boss') add('a5Dusting'); }
     if (fire) for (const id of FIRE[s.act]) add(id);
     if (!L.length) return en0.apply(this, arguments);

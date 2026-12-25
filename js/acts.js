@@ -8,14 +8,11 @@
 //  - Act 3, Hollowdeep: the archer and the healer join, together. Its boss is fought at the Lantern Abbey.
 //  - Beating an act's boss: its reward, then the camp between acts (everyone sleeps and heals in full, and
 //    can talk), then the next act's map. Beating act 3's boss clears the area.
-//  - A fall: the next run starts at the start of the furthest act reached (ACT_CHECKPOINT). The plan left this
-//    to the user; with acts this long, starting over at act 1 every time seemed harsh.
+//  - New runs always start at Act 1 of the chosen area. Reach flags track discoveries only.
 //
 // STAND-INS: acts 2 and 3 have no monsters of their own yet (each act's family of enemies, its elite and its
 // boss are steps 5 and 6, drawn and approved first). Until then their stops use the enemies there are, in bigger
 // groups, and their bosses are marked as stand-ins.
-
-const ACT_CHECKPOINT = true;          // (the user, 2026-12-06: "yeah its act based not area based for restarting")
 
 // (v0.49.0) who joins in which act. The user: "the others shouldnt even be at camp until they join". Until the area
 // is cleared, a run brings only those who join before the act it starts in; the others join again in their act.
@@ -64,11 +61,8 @@ const actNo = s => (((s && s.act) || 1) - 1) % 3 + 1;
 const actLabel = s => 'AREA ' + areaOf(s) + ' · ACT ' + actNo(s);
 // where a new run starts (App.area: the area picked at the Gate)
 function actStart() {
-  // (v0.86.1) the Gate's Choose destination: an act picked by hand (one reached already), for this run only
-  if (typeof App !== 'undefined' && App.pickAct) { const a = App.pickAct; App.pickAct = null; return a; }
-  if (typeof App !== 'undefined' && App.area >= 2) { const a = App.area; return 3 * (a - 1) + (!ACT_CHECKPOINT || Bank.story['cleared' + a] ? 1 : clamp(+Bank.story['reach' + a] || 1, 1, 3)); }
-  if (!ACT_CHECKPOINT || Bank.story.cleared1) return 1;
-  return clamp(+Bank.story.reach1 || 1, 1, 3);          // (v0.49.0: an older save may hold true here)
+  const area = typeof App !== 'undefined' && App.area >= 2 ? App.area : 1;
+  return 3 * (area - 1) + 1;
 }
 
 // ---------------------------------------------------------------- meeting the others (stand-in events)

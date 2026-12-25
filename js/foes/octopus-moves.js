@@ -16,7 +16,7 @@
 //   octShake   Eight Handshakes      gets hold of one of you and keeps them. One attack with every press clean and it lets go
 //   octDown    Eight Handshakes      (the turn after) puts them down
 //   octInk     Ink                   a bucket of it. The line under a move's name can't be read for its next two turns
-//   octFin     All Hands             (once, under 30%) over the side, and then the arms come up
+//   octFin     All Hands             (once, under 30%) over the side, and then the arms come up, and then the rest of it does
 const OCT_ARM = ['brolly', 'chair', 'pan', 'hat', 'mop', 'bucket', 'sabre', 'lamp'], OCT_LOW = 0.3, OCT_BARE = 1.25, octIs = u => !!u && u.kind === 'octopus';
 const octHas = u => u.octH || (u.octH = OCT_ARM.map(() => 1)), octN = u => octHas(u).filter(q => q === 1).length, octGot = (u, k) => octHas(u)[OCT_ARM.indexOf(k)] === 1;
 const OCT_BT = { octPan: [0.75, 1.2, 1.65], octMop: [[0.5, 0.52], [0.85, 0.9], [1.0, 0.44]], octSabre: [0.36, 0.7, 1.2], octChair: [0.55, 0.95, 1.4], octBrolly: [[0.6, 0.36], [0.9, 0.66], [0.62, 1.0]], octSlap: [0.5, 0.85, 1.25], octRum: [[0.56, 0.74, 0.6], [0.86, 0.5, 0.8], [0.5, 0.6, 1.05]], octHide: [0.6, 1.05, 1.5], octShake: [0.6, 1.0, 1.4], octDown: [0.5, 0.95, 1.4], octInk: [0.4, 0.8, 1.2], octFin: [[0.6, 0.5, 0.8, 0.55], [0.5, 0.82, 0.52, 0.66], [0.78, 0.52, 0.6, 0.5]] };
@@ -97,19 +97,19 @@ function octInkPlan(F, a) {
 }
 // ALL HANDS. over: when it goes over the side; up: when the arms come up. W: what each of them brings, Q: who for
 function octFinPlan(F, a) {
-  const u = a.actor, R = sfkRow(F), G = jgBeat(F, a, OCT_BT.octFin), Q = foeWild(R.H, 5, F.rng), T = [3.15]; for (const h of R.H) if (!Q.includes(h)) { const i = Q.findIndex((q, j) => Q.indexOf(q) !== j); if (i >= 0) Q[i] = h; } for (const g of G) T.push(T[T.length - 1] + g); const TS = T[4] + 1.05, TM = TS + 2.05;
-  const L = T.map((t, i) => sfkB(a, t, Q[i], { wt: 8, str: 0.62, big: true, ranged: true, octF: i })).concat(octAll(F, a, TS, { wt: 7, str: 0.5, octS: true }), octAll(F, a, TM, { wt: 15, str: 1.35, octM: true }));
-  sfkSet(F, a, [[0.2, 'up', 0.18], [0.44, 'go', 0.18], [0.94, 'up', 0.2], [1.06, 'sink', 0.12, 'in'], [1.2, 'gone', 0.02], [TM + 0.1, 'gone', 0]], L, { P: [[0, u.x, 0], [0.36, u.x, 0], [0.92, 540, -80, 'lin', 6, 14], [1.02, 548, -84, 'lin', 18], [1.2, 552, -84, 'in', -80], [TM, 552, -84, null, -80]], fl: [[0, 1]], arms: [], low: true, over: 1.12, up: 2.05, T, TS, TM, Q, W: ['bell', 'barrel', 'hatch', 'wheel', 'anchor'], home: { at: 2.36, dur: 0.84, hop: 26, back: true } }); stvStay(a);
+  const u = a.actor, R = sfkRow(F), G = jgBeat(F, a, OCT_BT.octFin), Q = foeWild(R.H, 5, F.rng), T = [3.15]; for (const h of R.H) if (!Q.includes(h)) { const i = Q.findIndex((q, j) => Q.indexOf(q) !== j); if (i >= 0) Q[i] = h; } for (const g of G) T.push(T[T.length - 1] + g); const TS = T[4] + 1.05, TM = TS + 2.05, tb = TM + 2.85;
+  const L = T.map((t, i) => sfkB(a, t, Q[i], { wt: 8, str: 0.62, big: true, ranged: true, octF: i })).concat(octAll(F, a, TS, { wt: 7, str: 0.5, octS: true }), octAll(F, a, TM, { wt: 12, str: 0.7, octM: true }), octAll(F, a, tb, { wt: 16, str: 0.92, octE: true }));
+  sfkSet(F, a, [[0.2, 'up', 0.18], [0.44, 'go', 0.18], [0.94, 'up', 0.2], [1.06, 'sink', 0.12, 'in'], [1.2, 'gone', 0.02], [tb + 0.1, 'gone', 0]], L, { P: [[0, u.x, 0], [0.36, u.x, 0], [0.92, 540, -80, 'lin', 6, 14], [1.02, 548, -84, 'lin', 18], [1.2, 552, -84, 'in', -80], [tb, 552, -84, null, -80]], fl: [[0, 1]], arms: [], low: true, over: 1.12, up: 2.05, T, TS, TM, tb, Q, W: ['bell', 'barrel', 'hatch', 'wheel', 'anchor'], home: { at: 2.36, dur: 0.84, hop: 26, back: true } }); stvStay(a);
 }
 const octOneB = [{ at: 2, input: 'guard', wt: 9, str: 1.1, big: true, keys: [] }], OCT_ROW = { spread: 'row', mix: true, wild: true }, OCT_TAIL = [[0.3, 'in2', 0], [0.52, 'go', 0.2], [1.24, 'go', 0], [1.5, 'idle', 0.24]], octOne = (k, more) => Object.assign({ name: 'One of Those', who: 'octopus', ranged: true, delay: 1.05, prep: octOnePlan(k), lead: [], blows: octOneB, tail: OCT_TAIL, end: 1.52, camTall: 112 }, more || {});
 Object.assign(MOVES, {
   octPan: octOne('pan'), octMop: octOne('mop', OCT_ROW), octSabre: octOne('sabre', { delay: 0.95 }), octChair: octOne('chair'), octBrolly: octOne('brolly'), octSlap: octOne('slap'),
   octRum: Object.assign({ name: 'Rummage', who: 'octopus', ranged: true, delay: 1.2, prep: octRumPlan, lead: [], blows: octOneB, tail: [[0.34, 'in2', 0], [0.6, 'go', 0.2], [1.3, 'go', 0], [1.56, 'idle', 0.24]], end: 1.58, camTall: 112 }, OCT_ROW),
-  octHide: { name: 'Where Did It Go', who: 'octopus', ranged: true, delay: 1.15, prep: octHidePlan, lead: [], blows: octOneB, tail: [[0.46, 'in2', 0], [0.7, 'sink', 0.2, 'in'], [0.8, 'flat', 0.1], [1.74, 'flat', 0], [2.0, 'rise', 0.2, 'out'], [2.3, 'idle', 0.26]], end: 2.32, noHop: () => true },
-  octShake: { name: 'Eight Handshakes', who: 'octopus', ranged: true, delay: 0.85, prep: octShakePlan, lead: [], blows: octOneB, tail: [[0.46, 'up', 0.2], [1.36, 'go', 0.2], [1.62, 'idle', 0.24]], end: 1.64, camTall: 112, noHop: () => true },
-  octDown: { name: 'Eight Handshakes', who: 'octopus', ranged: true, delay: 1, prep: octDownPlan, lead: [], blows: octOneB, tail: OCT_TAIL, end: 1.52, camTall: 130, noHop: () => true },
+  octHide: { name: 'Where Did It Go', who: 'octopus', ranged: true, delay: 1.15, prep: octHidePlan, lead: [], blows: octOneB, tail: [[0.46, 'in2', 0], [0.7, 'sink', 0.2, 'in'], [0.8, 'flat', 0.1], [1.74, 'flat', 0], [2.0, 'rise', 0.2, 'out'], [2.3, 'idle', 0.26]], end: 2.32 },
+  octShake: { name: 'Eight Handshakes', who: 'octopus', ranged: true, delay: 0.85, prep: octShakePlan, lead: [], blows: octOneB, tail: [[0.46, 'up', 0.2], [1.36, 'go', 0.2], [1.62, 'idle', 0.24]], end: 1.64, camTall: 112 },
+  octDown: { name: 'Eight Handshakes', who: 'octopus', ranged: true, delay: 1, prep: octDownPlan, lead: [], blows: octOneB, tail: OCT_TAIL, end: 1.52, camTall: 130 },
   octInk: { name: 'Ink', who: 'octopus', ranged: true, delay: 0.9, prep: octInkPlan, lead: [], blows: octOneB, tail: OCT_TAIL, end: 1.52, camTall: 112 },
-  octFin: Object.assign({ name: 'All Hands', who: 'octopus', ranged: true, delay: 1.5, prep: octFinPlan, lead: [], blows: octOneB, tail: [[2.3, 'gone', 0], [2.36, 'sink', 0.02], [2.62, 'up', 0.2, 'out'], [3.18, 'go', 0.2], [3.5, 'idle', 0.26]], end: 3.52, camTall: 190, noHop: () => true }, OCT_ROW),
+  octFin: Object.assign({ name: 'All Hands', who: 'octopus', ranged: true, delay: 1.5, prep: octFinPlan, lead: [], blows: octOneB, tail: [[2.3, 'gone', 0], [2.36, 'sink', 0.02], [2.62, 'up', 0.2, 'out'], [3.18, 'go', 0.2], [3.5, 'idle', 0.26]], end: 3.52, camTall: 190 }, OCT_ROW),
 });
 KITS.octopus = { name: 'The Octopus', art: 'octopus', elite: true, hp: 3300, stats: { str: 82, mag: 44, def: 26, res: 26, spd: 26, eva: 0 }, stagger: 66, weak: ['storm'], resist: ['water'], pickY: 46, hvNo: true,
   moves: ['octPan', 'octMop', 'octSabre', 'octChair', 'octBrolly', 'octSlap', 'octRum', 'octHide', 'octShake', 'octDown', 'octInk', 'octFin'],

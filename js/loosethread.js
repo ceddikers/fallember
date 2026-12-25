@@ -133,7 +133,7 @@ if (typeof ROAD_SCENES !== 'undefined') {
           }, gain: s => (s.ltBook ? 'The Uncut Book (a grimoire for Sophie)  ·  +1 Heartstone' : '+2 Heartstones') + (s.ltCloaks ? '  ·  five cloaks (at the Gate)' : '') + '  ·  one of their three boons' },
         lost: { fx: s => { ltKeep('lost'); ltNote(s); },
           get after() {
-            return [{ name: ltThem, text: 'All done. Your things are on the chair.' }, { who: 'duelist', mood: 'worried', text: "Why's there only one of my sleeves?" }, { name: ltThem, text: 'I kept the better one.' }, { who: 'hero', mood: 'worried', text: "Where's my sister?" }, { name: ltSis, text: "I'm here. I'm all right." }, { name: ltThem, text: "I asked her about the thread. She said no, so that's that." }, { say: 'They hold the edge of it open until everyone has climbed out.' }];
+            return [{ name: ltThem, text: 'All done. Your things are on the chair.' }, { who: 'duelist', mood: 'worried', text: "Where's my other sleeve? I had a very good handkerchief in there." }, { name: ltThem, text: 'I kept the better one.' }, { who: 'hero', mood: 'worried', text: "Where's my sister?" }, { name: ltSis, text: "I'm here. I'm all right." }, { name: ltThem, text: "I asked her about the thread. She said no, so that's that." }, { say: 'They hold the edge of it open until everyone has climbed out.' }];
           }, gain: 'Nothing gained. Everyone is left badly hurt' } },
       { label: 'Let them see to it', go: 'mend', fx: s => { RE.keep(s, 'kScarf'); ltKeep('mended'); }, after: [], gain: 'A Mended Scarf: Ash takes 8% less damage for the rest of the run' },
       { label: 'Leave', go: 'leave', fx: () => ltKeep('left'), after: [], gain: 'Nothing gained, nothing lost' },

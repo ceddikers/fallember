@@ -15,14 +15,14 @@ const CUTSCENE_NAMES = castTags({ master: 'THE SPARRING MASTER' });
 const CUTSCENES = {
   intro: [
     { pic: 'intro-wound', desc: 'Endless mountains at dusk; far above the highest peak, a burning tear in the sky. A lone swordsman looks up at it.',
-      lines: [{ text: 'There\'s a hole in the sky above our mountain. It\'s been there since before I was born, so honestly, I never thought it was that weird.' },
-        { text: 'Embers fall out of it, and the monsters come down the mountain after them. You\'d think we would have moved by now.' },
-        { text: 'Every year a few people go all the way up to try and close it. None of them have ever come back. Not one.' }] },
+      lines: [{ text: 'We used to sit up on the roof and watch the embers fall out of that hole in the sky. I had to hang on to the back of his shirt.' },
+        { text: 'He\'d lean way out to see where they landed. As soon as we heard the monsters coming down the mountain, we\'d run inside.' },
+        { text: 'Every year, somebody went up there to try and close it. Nobody ever came home. And now he wanted to go.' }] },
     { pic: 'intro-ember', desc: 'Close on his hands on the blade; a living ember glows in its guard, fire running along the steel.',
-      lines: [{ text: 'His sword has a live ember in it. If he falls, it carries him home. He thinks that makes him lucky. I\'m not so sure.' },
-        { who: 'hero', mood: 'determined', text: 'So I\'ll just go back up.' }] },
+      lines: [{ text: 'He\'d got hold of a sword with a live ember in it. If he fell, it\'d carry him home. I knew what he\'d say as soon as he found out.' },
+        { who: 'hero', mood: 'determined', text: 'Then I can keep going back till I get it shut.' }] },
     { pic: 'intro-yard', desc: 'A walled training yard at dawn: an old sword master, arms folded; the young swordsman facing a stone training golem.',
-      lines: [{ who: 'master', mood: 'sigh', text: 'Back up there? You can barely hold that sword straight.' },
+      lines: [{ who: 'master', mood: 'sigh', text: 'Could you hold it the right way round first?' },
         { who: 'master', mood: 'lesson', text: 'Go on. The golem\'s been bored all week.' },
         { who: 'hero', mood: 'half', text: 'Yes, master.' }] },
   ],
@@ -62,7 +62,7 @@ const Cutscene = {
       P = P.map(pn => Object.assign({}, pn, { lines: (pn.lines || []).map(say).filter(Boolean) }));
     }
     P = P.map(pn => (pn.lines ? Object.assign({}, pn, { lines: pn.lines.map(nameLine) }) : pn));          // (his name in them)
-    this.id = id; this.P = P; this.pi = 0; this.li = 0; this.then = then || null;
+    this.id = id; this.P = P; this.pi = 0; this.li = 0; this.revealed = false; this.then = then || null;
     this.pt0 = this.lt0 = App.wall;
     if (App.screen !== 'cutscene') uiWipeStart();
     App.screen = 'cutscene';
@@ -80,7 +80,7 @@ const Cutscene = {
     return true;
   },
   line() { const p = this.P && this.P[this.pi]; return p && p.lines[this.li]; },
-  typed() { const L = this.line(); return L ? Math.min(L.text.length, Math.floor((App.wall - this.lt0) * this.CPS)) : 0; },
+  typed() { const L = this.line(); return L ? (this.revealed ? L.text.length : Math.min(L.text.length, Math.floor((App.wall - this.lt0) * this.CPS))) : 0; },
   end() {
     const then = this.then;
     this.P = null; this.then = null;
@@ -92,10 +92,14 @@ const Cutscene = {
     if (!this.P) return;
     if (DODGE_KEYS.has(code)) { this.end(); return; }          // (2026-12-10: Shift skips; Escape is Options)
     if (!(ACT_KEYS.has(code) || code === 'Enter' || code === 'ArrowRight')) return;
-    if (App.wall - this.lt0 < 0.15) return;
+    if (App.wall - this.lt0 < 0.15 || App.wall < this.nextTap) return;
     const L = this.line();
     // the rest of the line at once, then the next line, then the next panel, then out
-    if (L && this.typed() < L.text.length) { this.lt0 = App.wall - L.text.length / this.CPS - 0.01; return; }
+    if (L && this.typed() < L.text.length) { this.revealed = true; this.revealAt = App.wall; this.nextTap = App.wall + 0.12; return; }
+    // The first line isn't visible until the painting has started fading
+    // in. Reveal on a tap, but don't discard it behind the opening wipe.
+    if (this.li === 0 && App.wall - this.pt0 < 0.6) return;
+    this.revealed = false;
     Sfx.play('uiMove');
     if (this.li + 1 < this.P[this.pi].lines.length) { this.li++; this.lt0 = App.wall; return; }
     if (this.pi + 1 < this.P.length) { this.pi++; this.li = 0; this.pt0 = this.lt0 = App.wall; return; }
@@ -135,7 +139,10 @@ const Cutscene = {
     }
     else if (L && q > 0.35) {
       const face = L.who && TalkFaces.has(L.who), x = 48, w = AW - x - 48, top = AH - BAR - 78;
-      if (face) uiTalkBust(L.who, L.mood, false, top);          // (2026-12-11: the cut-out stands on the box)
+      const prev = p.lines[this.li - 1];
+      const mix = !prev ? smooth((q - 0.35) / 0.16) : prev.who === L.who ? 1 : smooth((t - this.lt0) / 0.15);
+      if (mix < 1 && prev?.who && TalkFaces.has(prev.who)) uiTalkBust(prev.who, prev.mood, false, top, { alpha: 1 - mix });
+      if (face) uiTalkBust(L.who, L.mood, false, top, { alpha: mix });
       uiSlab(24, top, AW - 48, 70, { lean: 12 });
       if (L.who) uiNameTag(L.name || L.tag || CUTSCENE_NAMES[L.who] || L.who.toUpperCase(), x, top + 14);
       const ink = L.voice === 'ember' ? '#ffc890' : L.who ? HY.cream : '#e8dcc4';          // (v0.49.0) the ember: no name, warm

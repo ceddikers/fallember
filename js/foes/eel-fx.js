@@ -30,15 +30,43 @@ FX_KINDS.ceTear = (q, e, u, dt) => {
 };
 
 // ---------------------------------------------------------------- the low cloud: two drifting banks, and whatever is alight inside them
-const CE_BANK = {};
+const CE_BANK = {}, CE_LIT = ['#14284a', '#1e4070', '#2f68a4', '#4f94cc', '#86c4ea'];
 function ceBank(k) {
-  if (CE_BANK[k]) return CE_BANK[k]; const W = 480, H = 112, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), T = k === 'lit' ? ['#14284a', '#1e4070', '#2f68a4', '#4f94cc', '#86c4ea'] : k ? ['#070b14', '#0a101c', '#0f1726', '#151f31', '#1d2a3e'] : ['#0a111d', '#101a2a', '#18253a', '#22334b', '#31455f'];
+  if (k === 'lit' && !CE_BANK.lit) ceBank(0);
+  if (CE_BANK[k]) return CE_BANK[k]; const W = 480, H = 112, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), T = k ? ['#070b14', '#0a101c', '#0f1726', '#151f31', '#1d2a3e'] : ['#0a111d', '#101a2a', '#18253a', '#22334b', '#31455f'];
   // heaped puffs, back ones first: each a ball with a ragged edge, lit along its top left, dark underneath
   const z = k === 1 ? 40 : 0, P = []; for (let i = 0; i < 74; i++) { const r = 15 + 17 * hash2(i, z + 1, 3), row = i / 74; P.push({ x: hash2(i, z + 2, 5) * W, y: 40 + row * 36 + (hash2(i, z + 3, 7) - 0.5) * 16, r, s: 1.35 + 0.5 * hash2(i, z + 4, 9) }); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const n1 = bzNoise(x / 6, y / 5, 9) - 0.5, n2 = bzNoise(x / 2.6, y / 2.4, 4) - 0.5, e = x > W - 24 || x < 24 ? 0 : 1; let hit = null; for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; let dx = x - p.x; if (dx > W / 2) dx -= W; if (dx < -W / 2) dx += W; dx /= p.s * p.r; const dy = (y - p.y) / p.r, d = Math.hypot(dx, dy) + (n1 * 0.34 + n2 * 0.16) * (e || 0.5); if (d < 1) { hit = { dx, dy, d }; break; } } if (!hit) continue;
-    if (hit.d > 0.93 && (x + y) & 1 && y > 60) continue; const l = 1.5 - hit.dy * 1.9 - hit.dx * 0.7 + (0.55 - y / H) * 1.8 + n1 * 1.5; g.fillStyle = T[clamp(Math.round(l), 0, 4)]; g.fillRect(x, y, 1, 1);
+  // The lit bank uses the same silhouette as the near bank. Rasterize both
+  // palettes together, testing puffs only inside their maximum noisy radius.
+  const lit = k === 0 ? document.createElement('canvas') : null;
+  if (lit) { lit.width = W; lit.height = H; }
+  const im = g.createImageData(W, H), pixels = new Uint32Array(im.data.buffer);
+  const glow = lit && g.createImageData(W, H), light = glow && new Uint32Array(glow.data.buffer);
+  const colors = T.map(hex => packRGB(...hexRGB(hex)));
+  const bright = CE_LIT.map(hex => packRGB(...hexRGB(hex)));
+  const seen = new Uint8Array(W * H);
+  for (let i = P.length - 1; i >= 0; i--) {
+    const p = P[i], r = p.r * 1.25, rx = p.s * r;
+    for (let y = Math.max(0, Math.ceil(p.y - r)); y <= Math.min(H - 1, p.y + r); y++) {
+      const dy = (y - p.y) / p.r;
+      for (let xx = Math.ceil(p.x - rx); xx <= p.x + rx; xx++) {
+        const x = (xx + W) % W, j = y * W + x;
+        if (seen[j]) continue;
+        const dx = (xx - p.x) / (p.s * p.r), d2 = dx * dx + dy * dy;
+        if (d2 >= 1.5625) continue;
+        const n1 = bzNoise(x / 6, y / 5, 9) - 0.5, n2 = bzNoise(x / 2.6, y / 2.4, 4) - 0.5;
+        const d = Math.sqrt(d2) + (n1 * 0.34 + n2 * 0.16) * (x > W - 24 || x < 24 ? 0.5 : 1);
+        if (d >= 1) continue;
+        seen[j] = 1;
+        if (d > 0.93 && ((x + y) & 1) && y > 60) continue;
+        const shade = clamp(Math.round(1.5 - dy * 1.9 - dx * 0.7 + (0.55 - y / H) * 1.8 + n1 * 1.5), 0, 4);
+        pixels[j] = colors[shade];
+        if (light) light[j] = bright[shade];
+      }
+    }
   }
+  g.putImageData(im, 0, 0);
+  if (lit) { lit.getContext('2d').putImageData(glow, 0, 0); CE_BANK.lit = lit; }
   return (CE_BANK[k] = c);
 }
 FX_KINDS.ceSky = (q, e, u, dt, t) => {
@@ -46,7 +74,12 @@ FX_KINDS.ceSky = (q, e, u, dt, t) => {
   put(1, 3, -12, al * 0.92); put(0, 7, 4, al);
   // lit from inside: wherever the charge, or something about to come down, is
   const L = []; if (v && v.p && v.p.bd >= 0) { const G = ceRig(v.p), p = G.pt(v.p.bd); if (p.y < G.CL + 12) L.push([v.x + (v.flip ? -1 : 1) * p.x, v.y + p.y, 40, 1]); } for (const z of e.glow) if (t >= z.t0 && t < z.t1) { const p = z.at(t); L.push([p.x, p.y, p.r || 40, p.a == null ? 1 : p.a]); }
-  const M = FX_KINDS.ceSky.m || (FX_KINDS.ceSky.m = document.createElement('canvas')); M.width = 260; M.height = 180; const mg = M.getContext('2d');
+  if (!L.length) return;
+  if (!CE_BANK.mask) {
+    const c = document.createElement('canvas'); c.width = 260; c.height = 180;
+    CE_BANK.mask = c;
+  }
+  const M = CE_BANK.mask, mg = M.getContext('2d');
   for (const [x, y, r, a] of L) {          // (the same cloud drawn pale, fading out from the light)
     const c = ceBank('lit'), o = ((t * 7) % 480 + 480) % 480, R = r * 1.5 * (0.94 + 0.06 * Math.sin(t * 43)), X0 = Math.round(x) - 130, Y0 = Math.round(y) - 90; mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, 260, 180); for (let X = -160 - o; X < 800; X += 480) mg.drawImage(c, Math.round(X) - X0, Math.round(y0 + 4) - Y0);
     mg.globalCompositeOperation = 'destination-in'; const G = mg.createRadialGradient(130, 90, 0, 130, 90, R); G.addColorStop(0, 'rgba(0,0,0,1)'); G.addColorStop(0.3, 'rgba(0,0,0,0.75)'); G.addColorStop(0.65, 'rgba(0,0,0,0.25)'); G.addColorStop(1, 'rgba(0,0,0,0)'); mg.fillStyle = G; mg.fillRect(0, 0, 260, 180); q.globalAlpha = clamp(a, 0, 1) * al * 0.85; q.drawImage(M, X0, Y0); q.globalAlpha = 1;
@@ -130,7 +163,15 @@ ART.cloudeel.actFx = function (V, a, t, due, dir) {
 
   if (id === 'ceCoil') {
     if (due('hl', T0 + 0.74)) { const T = T0 + 0.74, x = w({ x: ceRig(av.p).D[0].x * 0.4 - 12 - 20 - (a.ceLoops - 1) * CE_STEP - 17, y: 0 }).x; play('ceDrag', T); shake(T + 0.1, 1.4, 0.2); for (let i = 0; i < 5; i++) tear(x + (i - 2) * 12, CE_Y + 4 + 4 * hash2(i, 2, 3), T + i * 0.03, 11 + 5 * hash2(i, 1, 3), { vy: 26 }); Fx.kind('ceDrops', { x, y: CE_Y + 20, w: 40, n: 26, v: 60, t0: T + 0.12, life: 0.8, fy: av.u.y, seed: 3 }); }
-    B.forEach((b, i) => { const L = b.L, c = hit(b); if (c && due('g' + i, L - 0.16)) { const q = w(G().bot(Math.min(G().n - 1, i % Math.max(1, G().n)))); play('ceSpit', L - 0.16, { i }); bolt(q, c, L - 0.05, { w: 1, life: 0.16, j: 20, forks: 0.3 }); Fx.kind('ceDrops', { x: q.x, y: q.y, n: 12, v: 150, a0: 150, a1: 220, t0: L - 0.16, life: 0.5, fy: c.fy + 2, seed: sd(i) }); light(q.x, q.y, 60, L - 0.1, 0.3, 0.4); } if (c && live(i) && due('h' + i, L)) { play('ceSnap', L, { i }); forks(c, L, 15, { n: 5 }); light(c.x, c.y, 60, L, 0.2, 0.4); shake(L, 0.8); } });
+    B.forEach((b, i) => { const L = b.L, c = hit(b);
+      if (c && live(i) && due('coilCharge' + i, L - 0.36)) {
+        ceGlow({ t0: L - 0.36, t1: L, at(t) {
+          const rig = G(), p = w(rig.bot(Math.min(rig.n - 1, i % Math.max(1, rig.n))));
+          const k = 1 - (L - t) / 0.36;
+          return { x: p.x, y: CE_Y - 14, r: 48 - 20 * k, a: 0.35 + 0.65 * k };
+        } });
+      }
+      if (c && due('g' + i, L - 0.28)) { const q = w(G().bot(Math.min(G().n - 1, i % Math.max(1, G().n)))); play('ceSpit', L - 0.28, { i }); bolt(q, c, L - 0.05, { w: 1, life: 0.16, j: 20, forks: 0.3 }); Fx.kind('ceDrops', { x: q.x, y: q.y, n: 12, v: 150, a0: 150, a1: 220, t0: L - 0.28, life: 0.5, fy: c.fy + 2, seed: sd(i) }); light(q.x, q.y, 60, L - 0.1, 0.3, 0.4); } if (c && live(i) && due('h' + i, L)) { play('ceSnap', L, { i }); forks(c, L, 15, { n: 5 }); light(c.x, c.y, 60, L, 0.2, 0.4); shake(L, 0.8); } });
   }
   if (id === 'ceBite') {
     const L = B[0].L, c = hit(B[0], 24); if (due('op', L - 0.5)) play('ceHiss', L - 0.5);

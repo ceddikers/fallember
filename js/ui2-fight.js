@@ -727,7 +727,11 @@ drawParty = function (t, off) {
     const x = Math.round(P.x - k * 10), y = P.y, w = P.w, h = P.h, v = View.of(u), name = (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase();
     slab(g, x + 3, y + 3, w, h, 8, 'rgba(5,4,10,0.85)');
     if (mine) blade(g, x, y - 1, w, h + 4, 8, 0, steel); else slab(g, x, y, w, h, 8, 'rgba(14,10,11,0.92)');
-    if (aimed.includes(u)) slab(g, x - 7, y + 3, 4, h - 6, 3, blink ? '#ff5a4a' : '#c8283a');          // an enemy goes for them
+    if (aimed.includes(u)) {
+      slab(g, x, y, w, h, 8, 'rgba(215,52,33,0.24)');
+      slab(g, x - 7, y + 3, 4, h - 6, 3, blink ? '#ff5a4a' : '#c8283a');
+      uiBox(x + 8, y, w - 8, 1, '#ff8266');
+    }          // an enemy goes for them
     // the face, and the ultimate's ring round it (FFX's gauge)
     const fx = x + 10, fy = y + 2;
     if (F.odOn && KITS[u.kind].ult && !u.down) {
@@ -816,7 +820,7 @@ const TAG_CLEAR = {};
 function tagClear(F, u, cx, top) {
   const n = F.units.filter(q => q.side === 'hero').length, S = TAG_CLEAR[u.id] || (TAG_CLEAR[u.id] = { dx: 0, w: plateClock() });
   const now = plateClock(), dt = clamp(now - S.w, 0, 0.1); S.w = now;
-  const x0 = PLATE.x - 6, y1 = PLATE.y + (n - 1) * PLATE.step + PLATE.h + 4;
+  const x0 = PLATE.x - 6, y1 = PLATE.y + (n - 1) * PLATE.step + PLATE.h + (F.five ? 11 : 0) + 4;
   const want = n > 1 && cx + 34 > x0 && top - 12 < y1 && top + 22 > PLATE.y - 4 ? Math.min(0, x0 - 34 - cx) : 0;
   S.dx += (want - S.dx) * Math.min(1, dt * 12);
   if (Math.abs(want - S.dx) < 0.5) S.dx = want;
@@ -854,7 +858,7 @@ function tagFloor(u, x, top, bottom) { const T = TAG_AT[u.id]; return T && plate
 // how far down the numbers over an enemy must start so they don't cover the party's plates: under them, and under its own name if that is there too
 function plateFloor(F, x, top, bottom, tagY) {
   const n = F ? F.units.filter(q => q.side === 'hero').length : 0; if (n < 2 || x + 38 < PLATE.x) return 0;
-  const y1 = PLATE.y + (n - 1) * PLATE.step + PLATE.h + 3; if (top >= y1) return 0;
+  const y1 = PLATE.y + (n - 1) * PLATE.step + PLATE.h + (F.five ? 11 : 0) + 3; if (top >= y1) return 0;
   return tagY - 12 >= y1 - 8 && tagY < y1 + 40 ? tagY + 14 : y1;
 }
 const PLATE_FADE = {};
@@ -913,6 +917,10 @@ const MENU2 = {
     else if (r.move && typeof cqLocked === 'function' && cqLocked(u, r.id)) tag = 'TAKEN';          // (plan 45) the Collector has it
     else if (rc) tag = ok ? rc + ' FOCUS' : 'NEED ' + rc;
     else if (r.move && r.move.resCost) { const n = F.resOf(r.move); tag = !ok ? 'NEED ' + n : u && u.chime < n ? 'FREE IF LOW' : n ? n + ' RESONANCE' : 'FREE'; }          // (plan 70, Emergency Song: only on an ally low enough)
+    else if (r.move && r.move.cost && ok && !tag) {
+      const heat = modsOf(F, u).heatPay * F.costOf(r.move, u, false, false, true);
+      tag = heat ? heat + ' HEAT' : 'FREE';
+    }
     if (r.from && !r.locked) tag = LORE[r.from].name.toUpperCase() + (tag ? '   ' + tag : '');
     // (2026-12-15, the user: "i think these should have something denoting whether is adds or procs marks") Simon's moves
     // say whether they lay Marks, spend them, or both

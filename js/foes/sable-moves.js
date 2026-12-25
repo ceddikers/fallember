@@ -30,9 +30,9 @@
 // (the first Twin Fang's skim in, kept for reference; the skip below replaced it)
 const SA_IN = [[0.14, 'ready', 0.14], [0.42, 'dash', 0.26, 'out']];
 const SA_TAIL = [[0.26, 'settle', 0.16], [0.64, 'home', 0.32, 'out']];
-const SA_NEAR = (at, lead = -0.26, o = {}) => Object.assign({ at, input: 'guard', wt: 6, str: 0.7, wind: -0.2, sfx: 'rvSwish',
+const SA_NEAR = (at, lead = -0.32, o = {}) => Object.assign({ at, input: 'guard', wt: 6, str: 0.7, wind: -0.2, sfx: 'rvSwish',
   keys: [[lead, 'n1G', 0.12], [0, 'n1', 0.045, 'in'], [0.12, 'n1F', 0.08, 'out']] }, o);
-const SA_FAR = (at, lead = -0.24, o = {}) => Object.assign({ at, input: 'guard', wt: 6, str: 0.7, wind: -0.18, sfx: 'rvSwish', smear: 'far',
+const SA_FAR = (at, lead = -0.32, o = {}) => Object.assign({ at, input: 'guard', wt: 6, str: 0.7, wind: -0.18, sfx: 'rvSwish', smear: 'far',
   keys: [[lead, 'f1G', 0.1], [0, 'f1', 0.045, 'in'], [0.12, 'f1F', 0.08, 'out']] }, o);
 
 Object.assign(MOVES, {
@@ -67,12 +67,10 @@ FIGHTS.sableAct = withParty(FIGHTS.sable, [{ kind: 'mage' }, { kind: 'archer' }]
 
 // ---------------------------------------------------------------- the void orbs: swallowed spells, thrown back
 // (2026-12-07, plan 21) The orbs behind her back swallow every spell that reaches her: it does only SA_SWALLOW_KEEP of its
-// damage. On her next turn she throws it back at the one who cast it, the same spell to the frame (the view replays its
-// effects mirrored, in black and white with her flare: the user, "throws back with the same animation but colored with
-// more black and white flare"). Each hit lands when that hit of the spell landed on her, guarded like any blow, for
-// about what it would have done to her.
-// (each hit: the crossed blades thrown open, as the orb lets it go)
-const SA_RET_KEYS = [[-0.12, 'cross', 0.08], [0, 'ready', 0.05, 'in']];
+// damage. Return each recorded hit on its original beat after the initial gather.
+// She opens her blades at launch. Close volleys share the release pose.
+const SA_RETURN_FLIGHT = 0.55;
+const SA_RET_KEYS = [[-SA_RETURN_FLIGHT - 0.21, 'cross', 0.14], [-SA_RETURN_FLIGHT, 'ready', 0.09, 'in']];
 const SA_SWALLOW_KEEP = 0.15, SA_RETURN_K = 0.85;
 KITS.sable.swallow = SA_SWALLOW_KEEP;
 // (plan 21) Gloom: Focus doesn't come back on its own (no Focus from clean presses or Brace). Her heavy void blows lay
@@ -94,7 +92,8 @@ function saReturnMove(F, u) {
     name: 'Void Return', who: 'sable', ranged: true, reach: 0, delay: 0.5, stay: true, el: S.el, ret: { t0: S.t0, id: S.id, by: S.by, lead },
     aimAt: () => by,
     lead: [[0.3, 'ready', 0.3], [lead - 0.1, 'cross', 0.3]],
-    blows: hits.map(h => ({ at: lead + h.at, input: 'guard', wt: 4, str: 0, mag: h.dmg / big * SA_RETURN_K / Math.max(1, per), body: true, keys: SA_RET_KEYS })),
+    blows: hits.map((h, i) => ({ at: lead + h.at, input: 'guard', wt: 4, str: 0, mag: h.dmg / big * SA_RETURN_K / Math.max(1, per), body: true,
+      sfx: 'rvSwish', wind: -SA_RETURN_FLIGHT, keys: i && h.at - hits[i - 1].at < 0.4 ? [] : SA_RET_KEYS })),
     tail: [[0.4, 'home', 0.4, 'out']], end: 0.6,
   };
   return 'saReturn';
@@ -108,7 +107,7 @@ function saReturnMove(F, u) {
   KITS.sable.voidOrbs = true;
   KITS.sable.moves.push('saReturn');
 }
-MOVES.saReturn = { name: 'Void Return', who: 'sable', ranged: true, reach: 0, delay: 0.5, stay: true, lead: [], blows: [{ at: 1, input: 'guard', wt: 4, mag: 0.5, body: true, keys: SA_RET_KEYS }], tail: [], end: 0.6 };
+MOVES.saReturn = { name: 'Void Return', who: 'sable', ranged: true, reach: 0, delay: 0.5, stay: true, lead: [], blows: [{ at: 1, input: 'guard', wt: 4, mag: 0.5, body: true, sfx: 'rvSwish', wind: -SA_RETURN_FLIGHT, keys: SA_RET_KEYS }], tail: [], end: 0.6 };
 FIGHTS.sableMage = withParty(FIGHTS.sable, [{ kind: 'mage' }]);
 
 // ---------------------------------------------------------------- the rest of her kit (2026-12-07)
@@ -124,8 +123,8 @@ const SA_HOME = [[0.3, 'settle', 0.24], [0.7, 'home', 0.36, 'out']];
 // a skip: she's at home, and then (no motion between) she's at the strike point; the same out
 const SA_SKIPIN = [[0.3, 'ready', 0.3], [0.62, 'settle', 0.02, 'in']];
 const SA_SKIPOUT = [[0.26, 'settle', 0.16], [0.5, 'home', 0.02, 'in'], [0.7, 'home', 0.1]];
-MOVES.saFang.lead = SA_SKIPIN; MOVES.saFang.blows = [SA_NEAR(1.05), SA_FAR(1.50, -0.18)]; MOVES.saFang.tail = SA_SKIPOUT; MOVES.saFang.saSkip = true;
-MOVES.saFang2.lead = SA_SKIPIN; MOVES.saFang2.blows = [SA_FAR(1.05), SA_NEAR(1.52, -0.18)]; MOVES.saFang2.tail = SA_SKIPOUT; MOVES.saFang2.saSkip = true;
+MOVES.saFang.lead = SA_SKIPIN; MOVES.saFang.blows = [SA_NEAR(1.05), SA_FAR(1.50, -0.23)]; MOVES.saFang.tail = SA_SKIPOUT; MOVES.saFang.saSkip = true;
+MOVES.saFang2.lead = SA_SKIPIN; MOVES.saFang2.blows = [SA_FAR(1.05), SA_NEAR(1.52, -0.23)]; MOVES.saFang2.tail = SA_SKIPOUT; MOVES.saFang2.saSkip = true;
 // a plan for the moves at the whole party: saEach blows, one for each fighter standing, nearest her first (the rest
 // dropped); saCycle blows round the row again and again
 function saRowPlan(F, a) {
@@ -137,15 +136,15 @@ function saRowPlan(F, a) {
   a.blows.forEach((b, i) => { b.i = i; if (b.def.saEach) { const g = grp(b); b.tgt = row[E[g] = (E[g] || 0)]; E[g]++; } else if (b.def.saCycle) b.tgt = row[c++ % row.length]; });
   a.target = a.blows[0].tgt;
 }
-const SA_QN = (at, o = {}) => Object.assign({ at, input: 'guard', wt: 6, str: 0.6, wind: -0.12, sfx: 'rvSwish', keys: [[-0.1, 'n1G', 0.06], [0, 'n1', 0.04, 'in'], [0.12, 'n1F', 0.08, 'out']] }, o);
-const SA_QF = (at, o = {}) => Object.assign({ at, input: 'guard', wt: 6, str: 0.6, wind: -0.12, sfx: 'rvSwish', smear: 'far', keys: [[-0.1, 'f1G', 0.06], [0, 'f1', 0.04, 'in'], [0.1, 'f1F', 0.06, 'out']] }, o);
+const SA_QN = (at, o = {}) => Object.assign({ at, input: 'guard', wt: 6, str: 0.6, wind: -0.12, sfx: 'rvSwish', keys: [[-0.16, 'n1G', 0.06], [0, 'n1', 0.04, 'in'], [0.12, 'n1F', 0.08, 'out']] }, o);
+const SA_QF = (at, o = {}) => Object.assign({ at, input: 'guard', wt: 6, str: 0.6, wind: -0.12, sfx: 'rvSwish', smear: 'far', keys: [[-0.16, 'f1G', 0.06], [0, 'f1', 0.04, 'in'], [0.1, 'f1F', 0.06, 'out']] }, o);
 // Event Horizon: eight shards torn loose round the row, then the hole cut and its collapse on each of them
 const SA_HOR = [];
 for (let i = 0; i < 8; i++) SA_HOR.push({ at: 2.2 + i * 0.3, input: 'guard', wt: 4, str: 0.42, mag: 0.12, body: true, saCycle: true, saShard: i, sfx: 'rvSwish', wind: -0.1, keys: [[0, i % 2 ? 'reach2' : 'reach', 0.12]] });
 for (let i = 0; i < 5; i++) SA_HOR.push({ at: 5.45 + i * 0.22, input: 'guard', wt: i ? 7 : 14, str: i ? 0.9 : 1.3, mag: 0.35, body: true, shock: !i, saEach: true, saFall: true,
   keys: i ? [[0, 'thrH', 0.05]] : [[-0.6, 'crossUpH', 0.1], [-0.4, 'thrH', 0.06, 'in'], [0, 'thrH', 0.1]] });
 const SA_CRUSH = [];
-for (let i = 0; i < 5; i++) SA_CRUSH.push({ at: 1.9 + i * 0.24, input: 'guard', wt: i ? 7 : 9, str: 0.72, mag: 0.15, body: true, saEach: true, saCrush: i, sfx: 'rvHeavy', wind: -0.06,
+for (let i = 0; i < 5; i++) SA_CRUSH.push({ at: 1.9 + i * 0.24, input: 'guard', wt: i ? 7 : 9, str: 0.72, mag: 0.15, body: true, saEach: true, saCrush: i, sfx: 'rvHeavy', wind: i ? -0.16 : -0.32,
   keys: i ? [[0, 'pressDown', 0.05]] : [[-0.14, 'pressUp', 0.1], [0, 'pressDown', 0.05, 'in']] });
 
 Object.assign(MOVES, {
@@ -187,10 +186,10 @@ Object.assign(MOVES, {
     name: 'Stopped Second', who: 'sable', reach: 44, delay: 1.0, saSkip: true, saStop: true,
     lead: [[0.3, 'ready', 0.3], [0.55, 'cross', 0.12, 'in'], [0.95, 'walk1', 0.35], [1.3, 'walk2', 0.35], [1.65, 'walk3', 0.35], [2.0, 'walk4', 0.35], [2.35, 'walk5', 0.35], [2.7, 'walk6', 0.35]],
     blows: [
-      { at: 4.55, input: 'guard', wt: 8, str: 0.78, wind: -0.06, sfx: 'rvSnap', saHang: 0,
+      { at: 4.55, input: 'guard', wt: 8, str: 0.78, wind: -0.31, sfx: 'rvSnap', saHang: 0,
         keys: [[-1.55, 'n1G', 0.2], [-1.4, 'n1', 0.06, 'in'], [-1.2, 'n1F', 0.12], [-1.0, 'f1G', 0.16], [-0.85, 'f1', 0.06, 'in'], [-0.6, 'thrA', 0.14, 'in'], [-0.3, 'eclBackA', 0.2], [-0.2, 'eclSheatheA', 0.06, 'in'], [0, 'eclSheatheA', 0.1]] },
-      { at: 4.79, input: 'guard', wt: 8, str: 0.78, wind: -0.06, sfx: 'rvSnap', saHang: 1, keys: [[0, 'eclSheatheA', 0.05]] },
-      { at: 5.03, input: 'guard', wt: 12, str: 1.0, mag: 0.2, wind: -0.06, sfx: 'rvSnap', saHang: 2, shock: true, inflict: { id: 'gloom', n: 2 }, keys: [[0, 'eclSheatheA', 0.05]] },
+      { at: 4.79, input: 'guard', wt: 8, str: 0.78, wind: -0.16, sfx: 'rvSnap', saHang: 1, keys: [[0, 'eclSheatheA', 0.05]] },
+      { at: 5.03, input: 'guard', wt: 12, str: 1.0, mag: 0.2, wind: -0.16, sfx: 'rvSnap', saHang: 2, shock: true, inflict: { id: 'gloom', n: 2 }, keys: [[0, 'eclSheatheA', 0.05]] },
     ],
     tail: SA_SKIPOUT, end: 0.8,
   },
@@ -277,7 +276,7 @@ MOVES.saLock = {
     { at: 2.42, input: 'guard', wt: 8, str: 0.75, wind: -0.3, sfx: 'rvSwish', saPass: true,
       keys: [[-0.6, 'settle', 0.14, 'out'], [-0.3, 'n1G', 0.12], [0, 'passCut', 0.06, 'in'], [0.15, 'passF', 0.1, 'out']] },
     SA_ORB(2.95, 0), SA_ORB(3.2, 1), SA_ORB(3.45, 2), SA_ORB(3.7, 3),
-    { at: 4.3, input: 'guard', wt: 12, str: 0.3, mag: 0.6, body: true, shock: true, saErupt: true, sfx: 'rvSnap', wind: -0.02,
+    { at: 4.3, input: 'guard', wt: 12, str: 0.3, mag: 0.6, body: true, shock: true, saErupt: true, sfx: 'rvSnap', wind: -0.32,
       keys: [[-0.25, 'passSnapUp', 0.1], [0, 'passSnap', 0.05, 'in']] },
   ],
   tail: [[0.3, 'passHold', 0.2], [0.6, 'home', 0.02, 'in'], [0.8, 'home', 0.1]], end: 0.85,
@@ -405,11 +404,11 @@ Object.assign(MOVES, {
     name: 'Delayed Hour', who: 'sable', reach: 44, delay: 0.9, saSkip: true,
     lead: SA_SKIPIN,
     blows: [
-      SA_NEAR(1.05, -0.26, { wt: 4, str: 0.35, saTap: true }),
-      { at: 2.2, input: 'guard', wt: 5, str: 0.2, mag: 0.35, body: true, saCount: 3, sfx: 'saTick', wind: -0.04,
+      SA_NEAR(1.05, -0.32, { wt: 4, str: 0.35, saTap: true }),
+      { at: 2.2, input: 'guard', wt: 5, str: 0.2, mag: 0.35, body: true, saCount: 3, sfx: 'saTick', wind: -0.25,
         keys: [[-0.65, 'settle', 0.1], [-0.6, 'home', 0.02, 'in'], [-0.3, 'cross', 0.2], [0, 'reach', 0.08, 'in']] },
-      { at: 2.75, input: 'guard', wt: 5, str: 0.2, mag: 0.35, body: true, saCount: 2, sfx: 'saTick', wind: -0.04, keys: [[0, 'reach2', 0.08]] },
-      { at: 3.25, input: 'guard', wt: 5, str: 0.2, mag: 0.35, body: true, saCount: 1, sfx: 'saTick', wind: -0.04, keys: [[0, 'reach', 0.08]] },
+      { at: 2.75, input: 'guard', wt: 5, str: 0.2, mag: 0.35, body: true, saCount: 2, sfx: 'saTick', wind: -0.25, keys: [[0, 'reach2', 0.08]] },
+      { at: 3.25, input: 'guard', wt: 5, str: 0.2, mag: 0.35, body: true, saCount: 1, sfx: 'saTick', wind: -0.25, keys: [[0, 'reach', 0.08]] },
       { at: 3.97, input: 'guard', wt: 13, str: 0.6, mag: 0.5, body: true, shock: true, saStrike: true, sfx: 'saBell', inflict: { id: 'gloom', n: 2 }, wind: -0.35,
         keys: [[-0.4, 'eclBack', 0.15], [-0.15, 'eclSheathe', 0.06, 'in'], [0, 'eclSheathe', 0.1]] },
     ],
@@ -458,10 +457,10 @@ const SA_SEAM_STITCH = 0.6, SA_SEAM_MAXHP = 0.75;
 const SA_SEAM_AT = [4.9, 5.6, 6.3, 7.0, 7.8, 8.5, 9.2, 10.4];
 const SA_SEAM = SA_SEAM_AT.map((at, i) => {
   const last = i === SA_SEAM_AT.length - 1, up = i % 2 ? 'pressDown' : 'pressUp', dn = i % 2 ? 'pressUp' : 'pressDown';
-  return { at, input: 'guard', wt: last ? 16 : 10, str: 1, body: true, shock: last, saCleave: i, saMaxHp: SA_SEAM_MAXHP, sfx: 'rvHeavy', wind: -0.05,
+  return { at, input: 'guard', wt: last ? 16 : 10, str: 1, body: true, shock: last, saCleave: i, saMaxHp: SA_SEAM_MAXHP, sfx: 'rvHeavy', wind: -0.32,
     keys: last ? [[-0.6, 'raise', 0.25], [0, 'pressDown', 0.06, 'in']] : [[-0.3, up, 0.15], [0, dn, 0.06, 'in']] };
 });
-for (let i = 0; i < 5; i++) SA_SEAM.push({ at: 11.7 + i * SA_SEAM_STITCH, input: 'guard', wt: 7, str: 0.8, mag: 0.3, body: true, saEach: 2, saStitch: true, sfx: 'rvSwish', wind: -0.06,
+for (let i = 0; i < 5; i++) SA_SEAM.push({ at: 11.7 + i * SA_SEAM_STITCH, input: 'guard', wt: 7, str: 0.8, mag: 0.3, body: true, saEach: 2, saStitch: true, sfx: 'rvSwish', wind: -0.26,
   keys: [[0, i % 2 ? 'reach2' : 'reach', 0.06]] });
 function saSeamPlan(F, a) {
   const hs = F.living('hero'), one = hs.includes(a.target) ? a.target : hs[Math.floor(F.rng() * hs.length)];
@@ -498,7 +497,7 @@ KITS.sable.moves.push('saSeam');
 // floor goes, its weight presses on each of them once (guarded as usual; the party counters together). The void stays
 // for the rest of the fight (drawn in sable-fx.js from u.mem.worldAt) and falls away when she does.
 const SA_WORLD = [];
-for (let i = 0; i < 5; i++) SA_WORLD.push({ at: 4.3 + i * 0.3, input: 'guard', wt: i ? 6 : 8, str: 0.5, mag: 0.2, body: true, saEach: true, saWorldHit: i, sfx: 'rvHeavy', wind: -0.06,
+for (let i = 0; i < 5; i++) SA_WORLD.push({ at: 4.3 + i * 0.3, input: 'guard', wt: i ? 6 : 8, str: 0.5, mag: 0.2, body: true, saEach: true, saWorldHit: i, sfx: 'rvHeavy', wind: i ? -0.2 : -0.36,
   keys: i ? [[0, 'pressDown', 0.05]] : [[-0.45, 'pressUp', 0.25], [0, 'pressDown', 0.06, 'in']] });
 function saWorldPlan(F, a) {
   saRowPlan(F, a);

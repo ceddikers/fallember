@@ -124,6 +124,31 @@ const HUB_ICONS = {
     P.line(25, 25, 28, 28, '#3a5a8a', 2); P.line(7, 25, 4, 28, '#8a2a2a', 2);
     P.ell(28.5, 28.5, 1.5, 1.5, '#c8904a'); P.ell(3.5, 28.5, 1.5, 1.5, '#c8904a');
   },
+  // three companions, the leader in front
+  lineup: P => {
+    for (const [x, y, col] of [[7, 8, '#85a5cf'], [25, 8, '#85a5cf'], [16, 12, '#ffbe62']]) {
+      P.ell(x, y + 11, 6, 5, ['#fff4dc', col, '#593849']);
+      P.ell(x, y, 4, 5, ['#fff4dc', col, '#593849']);
+    }
+  },
+  // steel breastplate with brass edging
+  gear: P => {
+    const steel = ['#f2f6ff', '#90b0d0', '#46567c'];
+    P.rect(8, 11, 16, 16, steel[2]);
+    P.rect(9, 20, 14, 6, steel[1]);
+    P.ell(16, 15, 10, 8, steel);
+    P.ell(16, 7, 6, 4, '#de9c45');
+    P.ell(16, 6, 5, 4, '#302537');
+    for (const x of [7, 25]) {
+      P.ell(x, 10, 5, 5, steel);
+      P.line(x - 4, 12, x + 4, 12, '#ffce72', 1);
+      P.line(x, 13, 16, 18, '#536088', 1);
+    }
+    P.line(16, 12, 16, 21, '#f0f6ff', 1);
+    P.rect(8, 25, 16, 2, '#95522d');
+    P.rect(14, 24, 4, 4, '#ffce72');
+    P.rect(15, 25, 2, 2, '#803420');
+  },
   // an open book, a flame over its pages
   skills: P => {
     P.tri(3, 14, 16, 18, 3, 28, '#8a2a2a'); P.tri(29, 14, 16, 18, 29, 28, '#6a1c20'); P.rect(3, 26, 27, 3, '#5a181c');
@@ -174,9 +199,119 @@ function hubIcon(id) {
 function hubSec(mode, r) {
   if (mode === 'shop') return r.boon ? 'boons' : r.label === 'Leave' ? 'leave' : 'supplies';
   const l = r.label || '';
-  return l.startsWith('Sleep') ? 'sleep' : l.startsWith('Rest') ? 'rest' : l.startsWith('Train') ? 'train' : l === 'Talk' ? 'talk' : l === 'Skills' ? 'skills' : l === 'Go home' ? 'home' : 'other';
+  return l.startsWith('Sleep') ? 'sleep' : l.startsWith('Rest') ? 'rest' : l.startsWith('Train') ? 'train' : l === 'Talk' ? 'talk' : l === 'Lineup' ? 'lineup' : l === 'Gear' ? 'gear' : l === 'Skills' ? 'skills' : l === 'Go home' ? 'home' : 'other';
 }
-const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 'Rest', train: 'Train', talk: 'Talk', skills: 'Skills', home: 'Go home', sleep: 'Sleep' };
+const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 'Rest', train: 'Train', talk: 'Talk', lineup: 'Lineup', gear: 'Gear', skills: 'Skills', home: 'Go home', sleep: 'Sleep' };
+
+// The run already starts the first PARTY_MAX companions and keeps battle swaps.
+// Move the complete fighters so HP, charge and tempered gear stay with them.
+const CampLineup = {
+  open() {
+    if (Run.s.party.length <= PARTY_MAX) return;
+    const M = Run.mods(), bonuses = [];
+    if (M.entryWard) bonuses.push(Math.round(M.entryWard * 100) + '% HP shield');
+    if (M.entryVuln) bonuses.push('Vulnerable');
+    if (M.entryFocus) bonuses.push('+' + M.entryFocus + ' Focus for allies');
+    if (M.entryCharge) bonuses.push('+' + M.entryCharge + '% ultimate');
+    if (M.entryRefund) bonuses.push('+' + M.entryRefund + ' Focus');
+    RunUI.lineup = { cursor: 0, held: null, since: UIA.now(), bonuses, haste: M.entryHaste, ward: M.partingWard };
+    RunUI.tipBoon = RunUI.tipItem = null;
+  },
+  back() {
+    const a = RunUI.lineup;
+    if (a.held !== null) { a.cursor = a.held; a.held = null; }
+    else RunUI.lineup = null;
+    Sfx.play('uiBack');
+  },
+  other(i) {
+    const n = Run.s.party.length;
+    return i >= PARTY_MAX ? i - PARTY_MAX : Math.min(n - 1, PARTY_MAX + i);
+  },
+  pick(i) {
+    const a = RunUI.lineup, P = Run.s.party;
+    if (i === a.held) return this.back();
+    if (a.held === null) {
+      a.held = i;
+      a.cursor = this.other(i);
+      Sfx.play('ui');
+      return;
+    }
+    const who = RunUI.whoKind(), j = a.held;
+    [P[i], P[j]] = [P[j], P[i]];
+    RunUI.who = RunUI.fighters().indexOf(who);
+    a.cursor = j;
+    a.held = null;
+    Sfx.play('ui');
+  },
+  key(code) {
+    const a = RunUI.lineup, n = Run.s.party.length;
+    if (DODGE_KEYS.has(code) || code === 'Backspace') this.back();
+    else if (ACT_KEYS.has(code)) this.pick(a.cursor);
+    else {
+      const i = a.cursor;
+      if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(code)) a.cursor = this.other(i);
+      else if (['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(code)) {
+        const base = i < PARTY_MAX ? 0 : PARTY_MAX, count = Math.min(n - base, PARTY_MAX);
+        a.cursor = base + (i - base + (code === 'KeyW' || code === 'ArrowUp' ? count - 1 : 1)) % count;
+      }
+      if (i !== a.cursor) Sfx.play('uiMove');
+    }
+    return true;
+  },
+  box(i) { return { x: i < PARTY_MAX ? 24 : 326, y: 126 + i % PARTY_MAX * 73, w: 288, h: 66 }; },
+  pointer(x, y, click) {
+    const i = Run.s.party.findIndex((_, j) => {
+      const b = this.box(j);
+      return x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h;
+    });
+    if (i < 0) return;
+    if (click) this.pick(i);
+    else if (RunUI.lineup.cursor !== i) { RunUI.lineup.cursor = i; Sfx.play('uiMove'); }
+  },
+  draw() {
+    const a = RunUI.lineup, P = Run.s.party, g = UI.g;
+    const focus = UIA.since('lineup.focus', a.cursor + '/' + a.held);
+    uiBox(0, 0, UW, UH, 'rgba(12,7,12,0.72)');
+    r2Title('LINEUP', UIA.now() - a.since);
+    const center = (text, x, y, color) => uiText(text, x, y, { align: 'center', color, edge: 'line' });
+    r2Panel(g, 24, 68, 590, 32);
+    uiPic(r2Face('hero'), 41, 74);
+    uiText(KITS.hero.name + ' always starts.', 70, 87, { color: CREAM });
+    uiText('Swaps in battle change who starts the next fight.', 596, 87, { color: HY.body, align: 'right' });
+    for (const [x, title, sub] of [[36, 'FRONT LINE', 'Start with ' + KITS.hero.name], [338, 'BENCH', 'Join with More > Swap']]) {
+      uiText(title, x, 117, { color: HY.gold, track: 2, edge: 'line' });
+      uiText(sub, x + 264, 117, { color: HY.body, align: 'right', edge: 'line' });
+    }
+    P.forEach((p, i) => {
+      const { x, y, w, h } = this.box(i), on = i === a.cursor, held = i === a.held;
+      const k = p.kind, move = typeof COMEIN !== 'undefined' && MOVES[COMEIN.IDS[k]];
+      if (on) r2Blade(g, x, y, w, h, focus, { mark: false, tip: 0 });
+      else r2Panel(g, x, y, w, h, { edge: held ? HY.gold : HOT[3], col: held ? '#492818' : '#191316' });
+      const face = PicArt.get(r2Face(k, on || held ? 'ready' : null));
+      uiBox(x + 14, y + 12, 42, 42, held ? HY.gold : '#080509');
+      if (face) g.drawImage(face, x + 15, y + 13, 40, 40);
+      uiText(KITS[k].name.toUpperCase(), x + 65, y + 15, { color: held ? HY.gold : CREAM, track: 1 });
+      uiText(held ? 'SELECTED' : 'LV ' + Levels.level(k), x + 274, y + 15, { color: held ? HY.gold : HY.body, align: 'right' });
+      bar(g, x + 65, y + 24, 126, 4, p.hp / p.hpMax, HY.hp);
+      uiText(p.hp + ' / ' + p.hpMax + ' HP', x + 274, y + 29, { color: CREAM, align: 'right' });
+      if (move) {
+        uiText(move.name, x + 65, y + 43, { color: HY.gold });
+        uiText(ciInput(k), x + 274, y + 43, { color: HY.body, align: 'right' });
+        uiText(move.note, x + 65, y + 56, { color: HY.body });
+      }
+    });
+    const name = i => KITS[P[i].kind].name;
+    center(a.held === null ? 'Pick two companions to trade places.' : a.held === a.cursor ? 'Select ' + name(a.held) + ' again to cancel.' :
+      'Swap ' + name(a.held) + ' and ' + name(a.cursor) + '?', 320, 285, HY.gold);
+    if (typeof COMEIN !== 'undefined') {
+      const time = COMEIN.every + ' party turns' + (a.haste ? ' (' + (COMEIN.every - 1) + ' on clean)' : '');
+      const guard = a.ward ? '   /   Each fighter\'s first exit gives ' + Math.round(a.ward * 100) + '% shield for allies who stay' : '';
+      center('Free attack on first swap, then every ' + time + guard, 320, 304, CREAM);
+    }
+    if (a.bonuses.length) center('CLEAN ENTRY HIT   ' + a.bonuses.join('   ·   '), 320, 318, HY.gold);
+    r2Foot('Changes apply immediately.', [['ARROWS', 'choose'], ['SPACE', a.held === null ? 'select' : a.held === a.cursor ? 'cancel' : 'swap'], ['SHIFT', a.held === null ? 'back to camp' : 'cancel']]);
+  },
+};
 
 (function () {
   const base = { rows: RunUI.rows, rule: RunUI.rule, key: RunUI.key, hover: RunUI.hover, click: RunUI.click, drawChoices: RunUI.drawChoices, open: RunUI.open };
@@ -205,26 +340,34 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
     },
     rule() {
       if (!this.hubOn()) return base.rule.call(this);
-      if (this.sub === 'boons') return 'Buy as many as you can pay for';
-      if (this.sub === 'supplies') return 'Buy what you need';
-      if (this.mode === 'shop') return 'Choose what to look at. Leave when done';
+      if (this.sub === 'boons') return 'Purchased boons last for this run';
+      if (this.sub === 'supplies') return 'Healing applies now. Boon changes cost gold';
+      if (this.mode === 'shop') return 'Browse freely. Leaving closes this shop';
       return base.rule.call(this);
     },
     subOpen(id) { this.sub = id; this.hubSel = this.sel; this.sel = 0; Sfx.play('ui'); UIA.v['run.screen'] = this.n = (this.n || 0) + 1; UIA.t['run.screen'] = UIA.now(); },
     subBack() { this.sub = null; this.sel = this.hubSel || 0; Sfx.play('uiBack'); UIA.v['run.screen'] = this.n = (this.n || 0) + 1; UIA.t['run.screen'] = UIA.now() - 0.25; },
-    open(mode) { this.sub = null; this.hubSel = 0; return base.open.call(this, mode); },
+    open(mode) { this.lineup = null; this.sub = null; this.hubSel = 0; return base.open.call(this, mode); },
     tileTake(T) {
       if (!T) return;
       if (T.one) { if (App.wall - this.t0 < 0.3) return; Sfx.play('ui'); T.one.act(); }
       else this.subOpen(T.id);
     },
     key(code) {
+      if (this.lineup) return CampLineup.key(code);
       if (this.hubOn() && this.sub && (code === 'Backspace' || DODGE_KEYS.has(code))) { this.subBack(); return true; }
       if (this.hubOn() && !this.sub && !(code === 'KeyQ' || code === 'KeyE')) {
         const T = this.tiles(), n = T.length;
         if (!n) return false;
-        if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowUp' || code === 'KeyW') { this.sel = (this.sel + n - 1) % n; Sfx.play('uiMove'); }
-        else if (code === 'ArrowRight' || code === 'KeyD' || code === 'ArrowDown' || code === 'KeyS') { this.sel = (this.sel + 1) % n; Sfx.play('uiMove'); }
+        this.sel = clamp(this.sel, 0, n - 1);
+        const left = code === 'ArrowLeft' || code === 'KeyA', up = code === 'ArrowUp' || code === 'KeyW';
+        const right = code === 'ArrowRight' || code === 'KeyD', down = code === 'ArrowDown' || code === 'KeyS';
+        if (left || right || up || down) {
+          const d = left || up ? -1 : 1;
+          if (this.mode === 'rest') this.campStep(T, up || down, d);
+          else this.sel = (this.sel + n + d) % n;
+          Sfx.play('uiMove');
+        }
         else if (ACT_KEYS.has(code)) this.tileTake(T[clamp(this.sel, 0, n - 1)]);
         else return false;
         return true;
@@ -233,6 +376,7 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
     },
     tileAt(x, y) { const L = this.tileLayout(); return L.boxes.findIndex(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h); },
     hover(x, y) {
+      if (this.lineup) return CampLineup.pointer(x, y, false);
       if (this.hubOn() && !this.sub) {
         const ic = (this.icons || []).find(q => x >= q.x && x < q.x + 22 && y >= q.y && y < q.y + 22); this.tipBoon = ic ? ic.id : null;
         const wr = (this.whoRows || []).find(r => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1);
@@ -244,6 +388,7 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
       return base.hover.call(this, x, y);
     },
     click(x, y, button) {
+      if (this.lineup) return button === 2 ? CampLineup.back() : CampLineup.pointer(x, y, true);
       if (this.hubOn() && this.sub && button === 2) { this.subBack(); return; }
       if (this.hubOn() && !this.sub) {
         if (button === 2) return;
@@ -255,13 +400,47 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
     },
     // where the tiles sit: the shop's high under its gold line, the fire's low, clear of the fire itself
     // (plan 40) in the new interface's content column, right of the party panel
-    tileLayout() {
-      const n = Math.max(1, this.tiles().length), rest = this.mode === 'rest';
-      const X = 196, W = 414, gap = 10, w = Math.min(rest ? 96 : 124, Math.floor((W - gap * (n - 1)) / n)), h = rest ? 80 : 104;
-      const x0 = Math.round(X + (W - (n * w + gap * (n - 1))) / 2), y = rest ? 118 : 112;          // (the fire's tiles sit over the trees, clear of the fire and the party)
-      return { y, h, w, boxes: Array.from({ length: n }, (_, i) => ({ x: x0 + i * (w + gap), y, w, h })) };
+    tileLayout(T = this.tiles()) {
+      if (this.mode === 'rest') {
+        // The two rows stay distinct even with both camp games available.
+        const boxes = [], leaves = t => ['rest', 'sleep', 'train', 'home'].includes(t.id);
+        for (const leave of [false, true]) {
+          const row = T.filter(t => leaves(t) === leave), gap = 6;
+          const w = Math.min(leave ? 162 : 86, Math.floor((376 + gap) / row.length) - gap);
+          row.forEach((t, i) => { boxes[T.indexOf(t)] = { x: 244 + i * (w + gap), y: leave ? 176 : 108, w, h: leave ? 32 : 59, leave }; });
+        }
+        return { boxes };
+      }
+      const n = Math.max(1, T.length), gap = 10, w = Math.min(124, Math.floor((414 - gap * (n - 1)) / n)), h = 104, y = 112;
+      const x0 = Math.round(403 - (n * w + gap * (n - 1)) / 2);
+      return { y, h, w, boxes: T.map((_, i) => ({ x: x0 + i * (w + gap), y, w, h })) };
+    },
+    campStep(T, vertical, d) {
+      const B = this.tileLayout(T).boxes, b = B[this.sel] || B[0];
+      const row = B.filter(q => vertical ? q.y !== b.y : q.y === b.y);
+      const dist = q => Math.abs(q.x + q.w / 2 - b.x - b.w / 2);
+      const next = vertical ? row.reduce((p, q) => dist(p) <= dist(q) ? p : q) : row[(row.indexOf(b) + d + row.length) % row.length];
+      this.sel = B.indexOf(next);
+    },
+    campButtons(T, boxes, sel, ps) {
+      const g = UI.g;
+      for (const [label, y] of [['STAY', 140], ['LEAVE', 195]]) {
+        uiText(label, 215, y, { align: 'center', color: HY.gold, edge: 'line', track: 1 });
+      }
+      T.forEach((tile, i) => {
+        const b = boxes[i], on = i === sel, name = HUB_NAMES[tile.id].toUpperCase();
+        const size = b.leave ? 26 : 36, track = uiTextW(name, { track: 1 }) < b.w - 10 ? 1 : 0;
+        const cx = b.x + Math.round(b.w / 2);
+        if (on) r2Blade(g, b.x, b.y, b.w, b.h, ps, { lean: 5, tip: 0, mark: false });
+        else r2Slab(g, b.x, b.y, b.w, b.h, { lean: 5, tick: false, col: 'rgba(20,14,15,0.94)' });
+        const ix = cx - (b.leave ? Math.round((size + uiTextW(name, { track }) + 5) / 2) : size / 2);
+        g.drawImage(hubIcon(tile.id), ix, b.y + 3, size, size);
+        uiText(name, b.leave ? ix + size + 5 : cx, b.y + (b.leave ? 19 : 51), { align: b.leave ? 'left' : 'center', track, color: on ? HOT[0] : CREAM });
+        if (tile.id === 'skills' && runArtsNew(Run.s)) Fresh.draw(b.x + b.w - 4, b.y + 10);
+      });
     },
     drawChoices(t) {
+      if (this.lineup) return CampLineup.draw();
       base.drawChoices.call(this, t);
       if (this.hubOn() && this.sub) this.drawSubHead();
       if (this.hubOn() && !this.sub) this.drawTiles(t);
@@ -276,25 +455,25 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
       uiText(nm, x + 32, y + 2, { color: CREAM, track: 2 });
     },
     drawTiles(t) {
-      const s = Run.s, T = this.tiles(), TL = this.tileLayout(), g = UI.g, open = UIA.since('run.screen', this.n);
+      const T = this.tiles(), TL = this.tileLayout(T), g = UI.g, open = UIA.since('run.screen', this.n);
       const ps = UIA.since('run.sel', this.n + ':' + this.sel), sel = clamp(this.sel, 0, T.length - 1);
       // (plan 40) what may be chosen is said along the foot; the tiles are coal slabs, the lit one heated steel
       const order = T.map((_, i) => i).filter(i => i !== sel).concat([sel]);
-      for (const i of order) {
+      if (this.mode === 'rest') this.campButtons(T, TL.boxes, sel, ps);
+      else for (const i of order) {
         const tile = T[i], b = TL.boxes[i], k = r2In(open - 0.1 - i * 0.06, 0.3);
         if (k <= 0) continue;
         const on = i === sel, lift = on ? Math.round(4 * r2In(ps, 0.22)) : 0, yy = b.y + Math.round((1 - k) * 40) - lift;
         g.save(); g.globalAlpha = clamp(k, 0, 1);
         if (on) r2Blade(g, b.x - 2, yy - 2, b.w + 4, b.h + 4, ps, { lean: 10, tip: 0, mark: false });
-        else { r2Slab(g, b.x, yy, b.w, b.h, { lean: 10, tick: false, col: this.mode === 'rest' ? 'rgba(20,14,15,0.9)' : '#191213' }); }
-        const cx = b.x + Math.round(b.w / 2) + 3, iy = yy + (this.mode === 'rest' ? 6 : 10);
+        else { r2Slab(g, b.x, yy, b.w, b.h, { lean: 10, tick: false, col: '#191213' }); }
+        const cx = b.x + Math.round(b.w / 2) + 3, iy = yy + 10;
         // a soft light behind the picture when lit
         if (on) { for (let r = 30; r > 0; r -= 3) { g.globalAlpha = 0.06; g.fillStyle = HOT[1]; g.beginPath(); g.arc(cx, iy + 24, r, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1; }
         g.drawImage(hubIcon(tile.id), cx - 24, iy);
         const name = (HUB_NAMES[tile.id] || tile.id).toUpperCase(), ny = iy + 48 + 11;
         uiText(name, cx, ny, { color: on ? HOT[0] : CREAM, align: 'center', track: 1 });
         // a short line under the name: how many there are, or what it costs
-        if (tile.id === 'skills' && runArtsNew(s)) Fresh.draw(b.x + b.w - 2, yy + 11);
         const tag = this.tileTag(tile);
         if (tag && b.h > 90) uiText(tag.text, cx, ny + 13, { color: tag.col || (on ? HY.gold : HY.dim), align: 'center' });
         g.restore();
@@ -303,7 +482,7 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
       const tile = T[sel], dk = uiEase(open - 0.3, 0.2);
       if (!tile || dk <= 0) return;
       g.globalAlpha = dk;
-      const rest = this.mode === 'rest', lines = this.tileWords(tile).slice(0, rest ? 2 : 3), dy = rest ? 86 : TL.y + TL.h + 24;
+      const rest = this.mode === 'rest', lines = this.tileWords(tile).slice(0, rest ? 2 : 3), dy = rest ? 78 : TL.y + TL.h + 24;
       const bw = Math.min(424, Math.max(...lines.map(l => uiTextW(l.text))) + 40);
       r2Panel(g, Math.round(403 - bw / 2), dy - 13, bw, lines.length * 12 + 8, { lean: 8 });
       lines.forEach((l, j) => uiText(l.text, 406, dy + j * 12, { color: l.col || HY.body, align: 'center' }));
@@ -325,12 +504,14 @@ const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 
       if (tile.id === 'rest' || tile.id === 'sleep') {
         // (2026-12-13) how much is shown on the HP bars at the left (RunUI.healShown), so the words only say what happens
         const full = runParty(s).every(p => p.hp >= p.hpMax), then = tile.id === 'sleep' ? r.sub : 'Then you move on';
-        return [{ text: full ? 'Everyone is already at full HP' : !r.heal ? 'Resting heals nothing while you hold Burning Pact' : tile.id === 'sleep' ? 'Everyone heals in full' : 'Everyone heals' }, { text: then, col: HY.dim }];
+        return [{ text: full ? 'Everyone is already at full HP' : !r.heal ? 'Resting heals nothing while you hold Burning Pact' : tile.id === 'sleep' ? 'Everyone heals in full' : 'Each fighter recovers ' + Math.round(r.heal * 100) + '% of max HP' }, { text: then, col: HY.dim }];
       }
-      if (tile.id === 'train') return [{ text: 'Learn one boon at random. Then you move on' }];
-      if (tile.id === 'talk') return [{ text: 'Hear what the others have to say. Free' }];
-      if (tile.id === 'skills') return [{ text: 'Change which skills each fighter carries. Free' }];
-      if (tile.id === 'home') return [{ text: 'End the run here and keep everything in the pack' }];
+      if (tile.id === 'train') return [{ text: 'Gain one random boon for this run instead of healing.' }];
+      if (tile.id === 'talk') return [{ text: 'Talk to your companions before leaving camp.' }];
+      if (tile.id === 'lineup') return [{ text: 'Choose who starts the next fight and who waits on the bench.' }];
+      if (tile.id === 'gear') return [{ text: 'Equip gear and found relics for this run only.' }];
+      if (tile.id === 'skills') return [{ text: 'Change equipped skills. Your choices carry over to town.' }];
+      if (tile.id === 'home') return [{ text: 'End the run and keep the whole pack. You can confirm or cancel.' }];
       return [{ text: r.label || '' }];
     },
   });

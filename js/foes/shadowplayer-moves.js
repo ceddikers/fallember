@@ -4,15 +4,15 @@
 // She stands between the light and the wall and makes animals with her hands. It's the wall that bites.
 //
 // HER RULE: WATCH HER HANDS. Every animal is a hand shape first, and the shadow does it a moment later:
-//  - two fingers up is a rabbit, a flat hand with the thumb up is a dog, crossed wrists are a bird, a bent finger is a snail (and the other hand is a duck, so you'll forget the snail);
+//  - two fingers up is a stag, a flat hand with the thumb up is a dog, crossed wrists are a bird, a bent finger is a snake (and the other hand is a heron, so you'll forget the snake). (2026-12-25: they were a rabbit, a snail and a duck, and the ids still are);
 //  - in the light her animals are twice the size, and every one of them gets somebody extra;
 //  - take the light away from her turn before it comes and the next animal is tiny. Half the damage, and it squeaks;
 //  - from half health she does one with each hand.
 //
-//   shpRabbit  Rabbit       hop, hop, and one very long one
+//   shpRabbit  Stag         two jumps, and one very long one
 //   shpDog     Dog          down off the wall, a bite on the way there, and a bite on the way back
 //   shpBird    Bird         round and round, and then down. You can't tell how many times round
-//   shpSnail   Snail        it's coming. It'll be a while. Mind the duck
+//   shpSnail   Snake        it's coming, along the floor. Mind the heron
 //   shpGloves  Gloves       she can box as well. So can her shadow, a bit behind her
 //   shpBoth    Both Hands   two animals at once (from half health)
 //   shpWolf    THE WOLF     once, at 30%
@@ -41,7 +41,7 @@ function shpBirdPlan(F, a) {
   if (S.big) { const o = F.living('hero').filter(h => h !== g); T.push(t + 0.74); W.push(o.length ? o[Math.floor(F.rng() * o.length)] : g); K.push([t + 0.42, 'bdA', 0.14], [t + 0.6, 'bdC', 0.12], [T[1], 'bdD', 0.09, 'in'], [T[1] + 0.24, 'bdD', 0]); }
   shpEnd(F, a, S, K, shpAnimal(S, a, 'bird', 0.2, T, W, [[1.45, 11], [0.95, 8]], { v: x }));
 }
-// the snail starts first. The duck's only there so you'll stop watching it
+// the snake starts first. The heron's only there so you'll stop watching it
 function shpSnailPlan(F, a) {
   const S = shpStart(F, a), G = jgBeat(F, a, SHP_BT.shpSnail), g = sfkOne(a), o = F.living('hero').filter(h => h !== g), q = o.length ? foeWild(o, 2, F.rng) : [g, g], t = 1.3 + G[0], T = [t, t + G[1]], TS = Math.max(T[1] + 0.62, 2.85 + G[2]), K = [[0.24, 'snA', 0.2]];
   for (let s = 0.4, i = 0; s < t - 0.24; s += 0.3) K.push([s + 0.14, i++ % 2 ? 'snA' : 'snB', 0.12]); T.forEach(x => K.push([x - 0.12, 'snB', 0.12], [x, 'snP', 0.06, 'in'], [x + 0.18, 'snP', 0])); for (let s = T[1] + 0.3, i = 0; s < TS - 0.62; s += 0.24) K.push([s + 0.14, i++ % 2 ? 'snB' : 'snA', 0.14]); K.push([TS - 0.4, 'snU', 0.16, 'out'], [TS - 0.12, 'snU', 0], [TS, 'snD', 0.08, 'in'], [TS + 0.36, 'snD', 0]);
@@ -62,20 +62,29 @@ function shpBothPlan(F, a) {
   else L = shpAnimal(S, a, 'dog', 0.2, [t, t + 1.16], [W[0], W[2]], [[0.75, 7]], { v: 0.1 }).concat(shpAnimal(S, a, 'rabbit', 0.32, [t + 0.56, t + 1.98], [W[1], W[1]], [[0.5, 5], [0.9, 9]], { h: 1, v: 1 }));
   for (const b of L.slice().sort((p, q) => p.L - q.L)) { const x = b.L - a.t0, far = S.an[b.def.shA].h; K.push([x - 0.12, far ? 'bhC' : 'bhA', 0.12], [x, far ? 'bhD' : 'bhC', 0.07, 'in'], [x + 0.14, far ? 'bhD' : 'bhC', 0]); } shpEnd(F, a, S, K, L);
 }
-// THE WOLF. She takes her gloves off for it. A: both arms together; H: it howls; C: it's over the ceiling and down the other side; T: bites; D: the light's gone; N: and it's behind you
+// THE WOLF. She takes her gloves off for it. A: both arms together; H: it howls; C: it's off the wall and up the stairs, and it runs: down them, over the weight, off the wall and onto the floor (F0).
+// T: it goes round you and bites as it comes by; D: the light's gone, and all you can see is its eyes, getting bigger; N: it's behind you; T4: a paw; O: she opens her arms, and it's as big as the room; T5: she claps
+// E: the candle comes back up, and all of it comes off the walls and goes back into her hands
 function shpWolfPlan(F, a) {
-  const u = a.actor, S = shpStart(F, a), G = jgBeat(F, a, SHP_BT.shpWolf), R = sfkRow(F), A = 1.3, H = 1.75, C = 2.35, t = 3.5 + G[0], T = [t, t + 0.6 + G[1]]; T.push(T[1] + 0.6 + G[2], 0); T[3] = T[2] + 0.6 + G[0] * 0.8; const W = foeWild(F.living('hero'), 5, F.rng), D = T[3] + 0.56, N = D + 0.62, T4 = N + 0.92, T5 = T4 + 0.95 + G[3];
-  const K = [[0.18, 'glA', 0.16], [0.44, 'glA', 0], [0.58, 'glB', 0.1, 'out'], [0.74, 'glC', 0.14], [0.96, 'glC', 0], [1.08, 'glD', 0.1, 'out'], [A, 'wfA', 0.18], [A + 0.26, 'wfO', 0.2], [H - 0.06, 'wfS', 0.08, 'in'], [H + 0.16, 'wfH', 0.2, 'out'], [C, 'wfH', 0], [C + 0.3, 'wfO', 0.24], [C + 0.7, 'wfT', 0.24]];
-  T.forEach((x, i) => { K.push([x - 0.16, 'wfO', 0.14], [x, 'wfS', 0.06, 'in'], [x + 0.14, 'wfS', 0]); if ((T[i + 1] || D) - x > 0.5) K.push([x + 0.32, 'wfT', 0.14]); }); K.push([D + 0.06, 'wfD', 0.2], [N + 0.1, 'wfD', 0], [N + 0.34, 'wfO', 0.18], [T4 - 0.12, 'wfT', 0.14], [T4, 'wfS', 0.07, 'in'], [T4 + 0.16, 'wfS', 0], [T4 + 0.44, 'wfO', 0.24], [T5 - 0.12, 'wfH', 0.2], [T5, 'wfS', 0.06, 'in'], [T5 + 0.3, 'wfS', 0]);
-  const L = T.map((x, i) => sfkB(a, x, W[i], { wt: 7, str: 0.55, big: true, ranged: true, shW: i })); L.push(sfkB(a, T4, W[4], { wt: 10, str: 0.9, big: true, ranged: true, shP: true })); for (const h of F.living('hero').slice().sort((p, q) => !!fxHelpless(p) - !!fxHelpless(q))) L.push(sfkB(a, T5, h, { wt: 15, str: 1.35, big: true, crash: true, ranged: true, shM: true }));
-  // they turn round to see
-  Object.assign(S, { low: true, A, H, C, T, W, D, N, T4, T5, R, carry: (h, s, w) => (s > N + 0.16 + 0.05 * (h.id || 0) % 0.2 && !(w > 0.55) ? { dx: 0, up: 0, dy: 0, fl: 1 } : null) }); shpEnd(F, a, S, K, L); void u;
+  const u = a.actor, S = shpStart(F, a), G = jgBeat(F, a, SHP_BT.shpWolf), R = sfkRow(F), A = 0.94, H = 1.36, C = 2.1, F0 = C + 2.2, T = [F0 + 0.42 + G[0]]; for (let i = 1; i < 4; i++) T.push(T[i - 1] + 0.84 + (i < 3 ? G[i] : G[0] * 0.8)); const W = foeWild(F.living('hero'), 5, F.rng), D = T[3] + 0.56, N = D + 0.86, T4 = N + 0.88, O = T4 + 0.5, T5 = O + 0.86 + G[3], E = T5 + 0.74, x = u.x;
+  const K = [[0.14, 'glA', 0.14], [0.32, 'glB', 0.1, 'out'], [0.46, 'glC', 0.12], [0.72, 'glD', 0.1, 'out'], [A, 'wfA', 0.16], [A + 0.2, 'wfO', 0.16], [H - 0.06, 'wfS', 0.08, 'in'], [H + 0.16, 'wfH', 0.2, 'out'], [C - 0.1, 'wfH', 0], [C + 0.06, 'wfS', 0.14], [C + 0.3, 'rnU', 0.2, 'out'], [C + 0.62, 'rnU', 0], [C + 0.8, 'rnC', 0.16], [C + 1.2, 'rnA', 0.34, 'out'], [C + 1.5, 'rnB', 0.24], [C + 1.8, 'rnA', 0.24], [C + 1.98, 'rnC', 0.14], [F0 - 0.04, 'wfS', 0.12, 'in'], [F0 + 0.1, 'rnA', 0.1]];
+  // one way she pushes it, the other way she pulls it: her hands go round and it goes round
+  T.forEach((q, i) => { K.push([q - 0.2, i % 2 ? 'bkL' : 'wfT', 0.16], [q, i % 2 ? 'wfS' : 'bkB', 0.07, 'in'], [q + 0.12, i % 2 ? 'wfS' : 'bkB', 0]); if ((T[i + 1] || D) - q > 0.5) K.push([q + 0.36, i % 2 ? 'rnA' : 'rnB', 0.2]); });
+  K.push([D - 0.06, 'rnC', 0.14], [D + 0.06, 'wfD', 0.12], [N - 0.04, 'wfD', 0], [N + 0.22, 'wfO', 0.18], [T4 - 0.3, 'wfT', 0.2], [T4 - 0.1, 'wfT', 0], [T4, 'wfS', 0.07, 'in'], [T4 + 0.16, 'wfS', 0], [O, 'rnC', 0.2], [O + 0.36, 'mwO', 0.3, 'out'], [T5 - 0.2, 'mwW', T5 - O - 0.6, 'lin'], [T5 - 0.08, 'mwX', 0.1], [T5, 'mwS', 0.06, 'in'], [T5 + 0.14, 'mwS', 0]);
+  const P = [[0, x, 0], [0.3, x, 0], [0.5, x - 6, 1], [A, x - 6, 1], [H, x - 10, 2], [C, x - 10, 2], [C + 0.3, x + 8, 0, 'out'], [C + 0.72, x + 8, 0], [C + 1.3, x - 20, 3, 'out'], [C + 1.98, x - 16, 3]]; T.forEach((q, i) => P.push([q - 0.14, x + (i % 2 ? 2 : -14), i % 2 ? 0 : 3], [q, x + (i % 2 ? -20 : 6), i % 2 ? 3 : 0, 'snap']));
+  P.push([D, x - 8, 1], [T4 - 0.1, x - 2, 0], [T4, x - 16, 2, 'snap'], [O, x - 12, 2], [O + 0.4, x + 4, 0, 'out'], [T5 - 0.08, x + 8, 0], [T5, x - 20, 3, 'snap'], [E + 0.06, x - 20, 3], [E + 0.5, x + 6, 0, 'out'], [E + 1.2, x + 2, 0], [E + 1.6, x, 0]);
+  const L = T.map((q, i) => sfkB(a, q, W[i], { wt: 7, str: 0.55, big: true, ranged: true, shW: i })); L.push(sfkB(a, T4, W[4], { wt: 10, str: 0.9, big: true, ranged: true, shP: true })); for (const h of F.living('hero').slice().sort((p, q) => !!fxHelpless(p) - !!fxHelpless(q))) L.push(sfkB(a, T5, h, { wt: 15, str: 1.35, big: true, crash: true, ranged: true, shM: true }));
+  const dir = i => (i % 2 ? -1 : 1);
+  // it has hold of you for a moment as it goes by. And they turn round to see
+  Object.assign(S, { low: true, A, H, C, F0, T, W, D, N, T4, O, T5, E, R, P, past: true, carry: (h, s, w, act) => {
+    for (let i = 0; i < 4; i++) { const b = act.blows[i], k = clamp((s - T[i]) / 0.09, 0, 1) * (1 - smooth(clamp((s - T[i] - 0.12) / 0.26, 0, 1))); if (b && b.tgt === h && !h.down && k > 0 && b.grade && b.grade !== 'clean' && !(b.key === 'dodge' && b.grade !== 'miss')) return { dx: dir(i) * 17 * k + 2 * k * Math.sin(s * 70), up: 3 * k, dy: 0, roll: dir(i) * 13 * k }; }
+    return s > N + 0.16 + 0.05 * (h.id || 0) % 0.2 && !(w > 0.9) ? { dx: 0, up: 0, dy: 0, fl: 1 } : null; } }); shpEnd(F, a, S, K, L);
 }
 const SHP_B1 = [{ at: 2, input: 'guard', wt: 9, str: 1.1, big: true, keys: [] }], shpBare = n => Array.from({ length: n }, (_, i) => Object.assign({}, SHP_B1[0], { at: 1 + i * 0.4 })), shpMv = (name, prep, n, more) => Object.assign({ name, who: 'shadowplayer', ranged: true, delay: 1, prep, lead: [], blows: shpBare(n), tail: [[0.16, 'rbB', 0.14], [0.42, 'idle', 0.24]], end: 0.8, camTall: 128, mix: true, spread: 'row' }, more || {});
 Object.assign(MOVES, {
-  shpRabbit: shpMv('Rabbit', shpRabbitPlan, 3), shpDog: shpMv('Dog', shpDogPlan, 2, { tail: [[0.2, 'dgS', 0], [0.5, 'idle', 0.24]] }), shpBird: shpMv('Bird', shpBirdPlan, 1, { tail: [[0.2, 'bdD', 0], [0.5, 'idle', 0.24]] }), shpSnail: shpMv('Snail', shpSnailPlan, 3, { delay: 1.1, tail: [[0.3, 'snD', 0], [0.6, 'idle', 0.24]], end: 0.95 }),
-  shpGloves: shpMv('Gloves', shpGlovesPlan, 3, { tail: [[0.66, 'bxE', 0.16], [0.92, 'bxE', 0], [1.5, 'idle', 0.24]], end: 1.7 }), shpBoth: shpMv('Both Hands', shpBothPlan, 4, { delay: 1.2, wild: true, tail: [[0.24, 'bhD', 0], [0.56, 'idle', 0.24]], end: 0.95 }),
-  shpWolf: shpMv('THE WOLF', shpWolfPlan, 8, { noCounter: true, delay: 1.5, wild: true, tail: [[0.34, 'wfS', 0], [0.6, 'wfE', 0.14, 'out'], [1.5, 'wfE', 0], [1.8, 'wfF', 0.22], [2.2, 'bow', 0.24], [2.7, 'bow', 0], [3.0, 'idle', 0.24]], end: 3.1, camTall: 210, noHop: () => true }),
+  shpRabbit: shpMv('Stag', shpRabbitPlan, 3), shpDog: shpMv('Dog', shpDogPlan, 2, { tail: [[0.2, 'dgS', 0], [0.5, 'idle', 0.24]] }), shpBird: shpMv('Bird', shpBirdPlan, 1, { tail: [[0.2, 'bdD', 0], [0.5, 'idle', 0.24]] }), shpSnail: shpMv('Snake', shpSnailPlan, 3, { delay: 1.1, tail: [[0.3, 'snD', 0], [0.6, 'idle', 0.24]], end: 0.95 }),
+  shpGloves: shpMv('Two of Her', shpGlovesPlan, 3, { tail: [[0.66, 'bxE', 0.16], [0.92, 'bxE', 0], [1.5, 'idle', 0.24]], end: 1.7 }), shpBoth: shpMv('Both Hands', shpBothPlan, 4, { delay: 1.2, wild: true, tail: [[0.24, 'bhD', 0], [0.56, 'idle', 0.24]], end: 0.95 }),
+  shpWolf: shpMv('THE WOLF', shpWolfPlan, 8, { noCounter: true, delay: 1.5, wild: true, tail: [[0.34, 'mwS', 0], [0.6, 'mwH', 0.2], [0.76, 'mwH', 0], [0.94, 'mwR', 0.14, 'out'], [1.4, 'mwQ', 0.3], [1.76, 'mwR', 0.2], [1.92, 'mwC', 0.1, 'in'], [2.3, 'mwC', 0], [2.52, 'mwP', 0.16], [2.86, 'mwP', 0], [3.0, 'mwC', 0.1], [3.3, 'bow', 0.24], [3.86, 'bow', 0], [4.2, 'idle', 0.26]], end: 4.3, camTall: 210 }),
 });
 KITS.shadowplayer = { name: 'The Shadow Player', art: 'shadowplayer', elite: true, hp: 3000, stats: { str: 80, mag: 48, def: 20, res: 32, spd: 29, eva: 0 }, stagger: 60, weak: ['light'], resist: ['dark'], pickY: 54, hvNo: true,
   moves: ['shpRabbit', 'shpDog', 'shpBird', 'shpSnail', 'shpGloves', 'shpBoth', 'shpWolf'],

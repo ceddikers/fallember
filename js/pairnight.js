@@ -429,7 +429,9 @@ const NightFx = {
       V.shake = { t0: b.L, amp: 3 };
     });
     // ---- the cage: arrows lobbed into the ground all round them; the healer's light up out of each, joined, shut
-    if (due('nh-cage', at('cage'))) {
+    // The first arrow leaves 30 ms before the cage appears. Prepare its
+    // destination and landing time on launch, keeping the visual start at T.
+    if (due('nh-cage', Math.min(at('cage'), T0 + NH.posts[0] - 0.13))) {
       const T = at('cage'), C = cs(), xa = Math.min(...C.map(c => c.x)), xb = Math.max(...C.map(c => c.x)), gy = Math.max(...es.map(u => u.y), 290);
       const cx = (xa + xb) / 2, rx = (xb - xa) / 2 + 52, posts = [];
       NH.posts.forEach((p, i) => { const an = Math.PI + i / NH.posts.length * TAU + 0.3; posts.push({ x: cx + Math.cos(an) * rx, y: gy + Math.sin(an) * 14, T: T0 + p + 0.06 }); });
@@ -438,7 +440,7 @@ const NightFx = {
     }
     NH.posts.forEach((p, i) => {
       if (!due('nh-post' + i, T0 + p - 0.13)) return;
-      const T = T0 + p - 0.13, Cg = a.nhCage, q = Cg ? Cg.posts[i] : { x: 440, y: 290 }, M = this.muzzle(a, T, true);
+      const T = T0 + p - 0.13, Cg = a.nhCage, q = Cg ? Cg.posts[i] : { x: 440, y: 290, T: T0 + p + 0.06 }, M = this.muzzle(a, T, true);
       if (i % 2 === 0) Sfx.play('twang', T - t);
       Sfx.play('crack', q.T - t);
       Fx.kind('nhLob', { over: true, x0: M.x, y0: M.y, x1: q.x, y1: q.y, t0: T, fly: q.T - T, life: q.T - T, seed: 225 + i });

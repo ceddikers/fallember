@@ -15,7 +15,7 @@ const START_BIG = [
   // the item for this run but you dont keep it'". It was a relic to keep, plus 60 gold. Now it is lent: whoever can wear it
   // has it on for this run (in place of what they wear in its slot), and it is gone when the run ends.
   { id: 'relic', label: 'Borrow a relic', sub: 'Someone wears a relic for this run only. Everyone starts at 70% HP', ok: s => startRelics(s).length > 0, go: s => {
-    const L = startRelics(s), id = L[Math.floor(makeRng((s.seed * 5281) >>> 0)() * L.length)];
+    const id = relicRoll(makeRng((s.seed * 5281) >>> 0)(), startRelics(s));
     if (id) startLend(s, id);
     for (const p of runParty(s)) p.set(Math.max(1, Math.min(p.hp, Math.round(p.hpMax * 0.7))));
     // (2026-12-15, the user: "should SHOW you what relic you get before going back to the map") its own reveal, js/chestopen.js
@@ -28,7 +28,7 @@ const START_BIG = [
 const startWearer = (s, id) => (GEAR[id].who && GEAR[id].who !== 'hero' ? GEAR[id].who : 'hero');
 function startRelics(s) {
   const have = Run.have(), on = k => k === 'hero' || (s.party || []).some(p => p.kind === k);
-  return Object.keys(GEAR).filter(id => GEAR[id].relic && !GEAR[id].sable && !GEAR[id].own && !have[id] && on(startWearer(s, id)));
+  return Object.keys(GEAR).filter(id => (!GEAR[id].bench || (s.party || []).length > PARTY_MAX) && GEAR[id].relic && !GEAR[id].sable && !GEAR[id].own && !have[id] && on(startWearer(s, id)));
 }
 // it goes on in place of their piece in that slot; their health follows the change (as a temper at the road's Smith does)
 function startLend(s, id) {

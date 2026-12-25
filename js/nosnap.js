@@ -1,6 +1,6 @@
 'use strict';
 // (2026-12-24, plan 79) Nobody in the party snaps from one place to another. The user, on being thrown about: "like they arent smoothly moving ... instead like
-// teleporting". Where a fighter stands during an enemy's move is decided by whichever has hold of them just then: their own reaction to a blow, the hop out of the way,
+// teleporting". Where a fighter stands during an enemy's move is decided by whichever has hold of them just then: their own reaction to a blow,
 // a rope, a hook, a chair. When it passes from one to the next the places seldom match, and they jumped the difference in one picture (229 of the enemies' moves).
 // Now they go there: what is left of the difference dies away over a blink, with a hop if it is far. View.draw asks as it puts each of them down.
 //   - Their own moves, counters, and anything over 200 px (taken off the stage, or to another place altogether) are left alone.

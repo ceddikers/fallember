@@ -65,7 +65,7 @@ Object.assign(MOVES, {
   // wall hits (charged: the plant is a charge beat, like Last Ember's charge keys).
   sunbreaker: {
     name: 'Sunbreaker', who: 'hero', ranged: true, cost: 4, delay: 1.6, kind: 'press', el: 'fire', all: true, noCut: true, charged: true,
-    hint: 'Deals heavy damage to every enemy.',
+    hint: 'One heavy hit on every enemy. Long recovery.',
     lead: [[0.14, 'ready', 0.1], [0.44, 'sbLift', 0.26]],
     blows: [
       { at: 0.66, input: 'press', beat: true, ult: 'charge', wt: 0, wind: -0.02, sfx: 'sbPlant',
@@ -78,9 +78,9 @@ Object.assign(MOVES, {
   },
 });
 ARTS.hero.skills.push('blazingRush', 'phoenixSpiral', 'sunbreaker');
-LEARN.hero.blazingRush = { lv: 10 };
-LEARN.hero.phoenixSpiral = { lv: 12 };
-LEARN.hero.sunbreaker = { lv: 15 };
+LEARN.hero.blazingRush = { lv: 12, was: 10 };
+LEARN.hero.phoenixSpiral = { lv: 14, was: 12 };
+LEARN.hero.sunbreaker = { lv: 17, was: 15 };
 
 // ---------------------------------------------------------------- the page only: poses, effects, sounds
 if (typeof document !== 'undefined') (function heroPlus() {

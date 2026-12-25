@@ -163,6 +163,16 @@ function syAt(a, T, pick) {
   return { x: lerp(a.actor.x, S.x, p.adv || 0) + d * P.x + (L ? L.x : 0), y: fy + P.y, fy };
 }
 const sySawNow = v => { const s = v.flip ? -1 : 1; return syAll(v.p || SY_POSES.idle).S.map(o => [v.x + s * o.x, v.y + (v.lift || 0) + o.y]); };
+FX_KINDS.syEdge = (q, e, u) => {
+  const S = sySawNow(e.av);
+  if (!S.length) return;
+  const rev = (S[0][0] < S[S.length - 1][0]) !== (e.way > 0);
+  const k = Settings.motion === 'reduced' ? 0.5 : rev ? 1 - u : u;
+  const [x, y] = S[Math.round(k * (S.length - 1))];
+  const r = Math.round(2 + u * 4);
+  q.fillStyle = '#fff7df'; q.fillRect(Math.round(x) - r, Math.round(y), r * 2 + 1, 1);
+  q.fillRect(Math.round(x), Math.round(y) - r, 1, r * 2 + 1);
+};
 ART.sawyers.actFx = function (V, a, t, due, dir) {
   const av = V.of(a.actor); if (!av) return;
   const id = a.id, T0 = a.t0, live = i => !(a.done && i >= a.bi), sd = k => Math.floor(T0 * 37 + k * 17) & 63, play = (n, T, o) => Sfx.play(n, Math.max(0, T - t), o), shake = (t0, amp, len = 0.12) => { V.shake = { t0, amp, dir, len }; };
@@ -172,7 +182,11 @@ ART.sawyers.actFx = function (V, a, t, due, dir) {
     if (due('in', T0 + 0.5)) play('syLift', T0 + 0.5);
     a.blows.forEach((b, i) => {
       const c = hit(b), way = i === 1 ? -dir : dir, big = i === 2; if (!c) return;          // (way: the one pulling is that way)
-      if (due('r' + i, b.L - 0.2)) play('syRasp', b.L - 0.2, { i });
+      if (live(i) && due('r' + i, b.L - 0.32)) {
+        play('syRasp', b.L - 0.32, { i });
+        // Run a reflection down the actual teeth in the direction of the pull.
+        Fx.kind('syEdge', { av, way, t0: b.L - 0.32, life: 0.32 });
+      }
       if (!live(i) || !due('h' + i, b.L)) return; const clean = b.grade === 'clean';
       play(clean ? 'syNote' : 'syBite', b.L, { i }); if (big || a.sySharp) play('syNote', b.L + 0.05, { i: 2, soft: !clean });
       Fx.kind('syBite', { x: c.x, y: c.y + 2, dir: way, len: big ? 78 : 58, n: big ? 15 : 11, big: big || a.sySharp, t0: b.L, life: big ? 0.5 : 0.38 });

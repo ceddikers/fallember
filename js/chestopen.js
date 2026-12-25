@@ -125,8 +125,8 @@ const Chest = {
         { const w = Math.max(T.tw, uiTextW(sub)) + 22, yt = y0 + (it.relic ? 44 : 34) - 5; slab(g, Math.round(tx - w / 2), yt, w, T.th + 24, 7, 'rgba(12,7,9,0.8)'); g.fillStyle = col; g.fillRect(Math.round(tx - w / 2 + 7), yt, w - 7, 1); }          // (its words on a dark slab: they lay on the fence and the lake)
         drawT(g, T, Math.round(tx - T.tw / 2), y0 + (it.relic ? 44 : 34));
         uiText(sub, tx, y0 + (it.relic ? 44 : 34) + T.th + 12, { color: it.relic ? '#ffd27a' : HY.body, align: 'center' });
-        if (it.relic) uiText('RELIC', tx, y0 - 40, { color: '#ffe08c', align: 'center', track: 2 });
-        if (this.lent) uiText(KITS[this.lent.who].name + ' wears it until the run ends.', tx, y0 + 44 + T.th + 30, { color: HY.dim, align: 'center' });
+        if (it.relic) uiText(this.lent ? 'RELIC' : 'EQUIP AT CAMP', tx, y0 - 40, { color: '#ffe08c', align: 'center', track: 2 });
+        if (this.lent) uiText(KITS[this.lent.who].name + ' has it equipped.', tx, y0 + 44 + T.th + 30, { color: HY.dim, align: 'center' });
         g.restore();
       }
     });

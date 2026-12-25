@@ -43,7 +43,7 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
   INTRO: [
     { id: 'win', who: 'mage', mood: 'surprised', text: "Look at his feet! He's sliding right under them!" },
     { id: 'hey', who: 'duelist', tag: 'THE DUELIST', mood: 'smirk', text: 'Oh, hey. Sorry, didn\'t know I had an audience.' },
-    { id: 'cool', who: 'mage', mood: 'happy', text: "How'd you do that turn? I thought you were going to fall!" },
+    { id: 'cool', who: 'mage', react: 'spark', mood: 'happy', text: "How'd you do that turn? I thought you were going to fall!" },
     { id: 'pond', who: 'duelist', tag: 'THE DUELIST', mood: 'laughing', text: 'Honestly? Two winters of falling over on a frozen pond.' },
     { id: 'three', who: 'hero', mood: 'neutral', text: "There were three of them. Where's the other one?" },
     { id: 'ran', who: 'duelist', tag: 'THE DUELIST', mood: 'neutral', text: "The little one ran off. It'll be back." },
@@ -161,7 +161,7 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
   },
   tick() {
     const dt = clamp(App.wall - this.w0, 0, 0.1); this.w0 = App.wall;
-    this.tc += dt * this.rate();
+    this.tc += this.readStep(this.tc, dt * this.rate());
     const T = this.T;
     if (this.phase === 'intro' && this.tc >= T.choice) { this.phase = 'choose'; this.chooseT = App.wall; Sfx.play('uiMove'); }
     if (this.phase === 'branch' && this.tc >= this.len) this.end();
@@ -457,7 +457,7 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
     const S = this.seats[kind] = this.seats[kind] || { v: { x: 0, y: 0, lift: 0, art: ART[kind] }, st: {}, m: {} };
     const A = S.v.art, C = this.P[kind];
     S.v.x = C.x; S.v.y = C.y;
-    const p = this.pose(kind, t), cloth = View.clothOf(S.v, p, t), sm = kind === 'duelist' ? this.smearOf(t) : null;
+    const p = this.listeningPose(kind, t, this.pose(kind, t)), cloth = View.clothOf(S.v, p, t), sm = kind === 'duelist' ? this.smearOf(t) : null;
     S.p = p;
     const key = Object.values(p).map(n => Math.round(n * 4)).join() + (cloth ? '|' + cloth.key : '') + (sm ? '|' + Math.round(sm.tail * 20) + '|' + Math.round(t * 60) : '');
     if (key !== S.key) { A.draw(p, S.st, { cloth, smear: sm }); S.key = key; S.flip = null; }
@@ -523,8 +523,8 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
     const keys = [
       [0, { x: 358, y: 220, z: 2.0 }],
       [T.cut + 0.4, { x: 354, y: 221, z: 2.1 }],
-      [T.turn + 0.6, { x: 346, y: 223, z: 2.4 }],
-      [Math.min(S_('three'), T.dWalk) - 0.3, { x: 346, y: 223, z: 2.4 }],
+      [T.turn + 0.6, { x: 320, y: 223, z: 2.25 }],
+      [Math.min(S_('three'), T.dWalk) - 0.3, { x: 320, y: 223, z: 2.25 }],
       [S_('three') + 0.6, { x: 346, y: 212, z: 2.25 }],
       [T.dWalk + 0.4, { x: 336, y: 222, z: 2.4 }],
       [T.offer + 0.4, { x: 318, y: 227, z: 2.8 }],
@@ -560,13 +560,14 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
     // the people, then the Duskwings; back to front
     const all = [];
     for (const k of this.kinds) { if (k !== 'hero') this.P[k] = this.place(k, t); const st = this.sprite(k, t); if (st && st.w) all.push({ k, at: this.P[k], st, flip: false, a: 1 }); }
+    const beat = this.stageReaction(t, all);
     for (const id of ['A', 'B', 'C']) { const d = this.dwSprite(id, t); if (d && d.st.w && d.a > 0.01) all.push({ k: 'dw' + id, at: { x: d.x, y: d.floor }, yDraw: d.y, st: d.st, a: d.a }); }
     all.sort((a, b) => a.at.y - b.at.y);
     Lens.chunky(q => Fx.drawFloor(q, t));
     for (const s of all) { const L = Light.at(s.at.x); sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh * s.a * (s.k.startsWith('dw') ? 0.6 : 1)); }
     for (const s of all) { const L = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.yDraw == null ? s.at.y : s.yDraw, { shade: L.shade, rimL: L.rimL, rimR: L.rimR, alpha: s.a }); }
     Lens.chunky(q => Fx.draw(q, t));
-    Stage.drawFront(g);
+    this.drawReaction(beat); Stage.drawFront(g);
     // slowed: the light dims a little round the edges
     const sl = this.phase === 'intro' ? smooth((t - T.slow) / 0.25) : this.phase === 'choose' ? 1 : this.phase === 'branch' ? 1 - smooth((App.wall - this.pickW) / 0.3) : 0;
     Lens.end(ctx, { tilt: 0.6 });
@@ -654,14 +655,7 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
       return true;
     }
     if (!ACT_KEYS.has(code)) return true;
-    // finish the line typing out; or on to the next line (never past the Duskwing)
-    const N = this.lineAt(t); let to;
-    if (N && N.n < N.L.text.length) to = this.S[N.i] + this.C[N.i][N.L.text.length - 1] + 0.05;
-    else { const nx = this.S.find(x => x > t + 0.05); to = nx !== undefined ? nx : this.phase === 'intro' ? this.T.dive : this.out; }
-    if (this.phase === 'intro') to = Math.min(to, this.T.dive);
-    this.tc = Math.max(t, to);
-    Sfx.play('ui');
-    return true;
+    return this.readAhead(t, this.phase === 'intro' ? this.T.dive : this.out);
   },
   pick(i) {
     if (App.wall - this.chooseT < 0.35) return;

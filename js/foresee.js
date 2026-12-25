@@ -33,7 +33,11 @@ function foreseeDamage(F, me, u, m) {
     // sure crits
     const full = me.steadyMax && steady >= me.steadyMax, sure = (M.critBroken && u.broken) || (M.openCrit && !n && !(u.opened && u.opened[me.kind])) || full || (b.sureAt && marks >= b.sureAt) || b.sureCrit;
     k *= sure ? critMul(me) : M.nonCritMul;
-    if (b.reap && marks) { k *= 1 + (b.reap + (M.reapMore || 0)) * (marks + gold * (goldK - 1)); marks = gold = 0; } else if ((b.rend || b.expose) && marks) marks = gold = 0;
+    if (b.reap && marks) {
+      const paid = spendableMarks(m, { marks, gold });
+      k *= 1 + (b.reap + (M.reapMore || 0)) * (paid.marks + paid.gold * (goldK - 1));
+      marks -= paid.marks; gold -= paid.gold;
+    } else if ((b.rend || b.expose) && marks) marks = gold = 0;
     let d = fightDamage(me, u, b, m, k, F.K);
     if (chill && (b.str || 0) > (b.mag || 0)) { d *= 1 + chill; chill = 0; }
     sum += d; n++;

@@ -75,7 +75,7 @@ Object.assign(MOVES, {
   pstAny: pstMv('Any Weather', pstAnyPlan, 5, { delay: 1.2, spread: 'row', mix: true }),
   pstDog: pstMv('Beware of the Dog', pstDogPlan, 2, { mix: true, spread: 'row', camTall: 150 }),
   pstStamp: pstMv('Signature', pstStampPlan, 2, { delay: 1.1, mix: true, spread: 'row', camTall: 170 }),
-  pstFin: Object.assign({ name: 'NINE YEARS OF POST', who: 'postman', ranged: true, noCounter: true, delay: 1.5, prep: pstFinPlan, lead: [], blows: pstBare(8), tail: [[0.4, 'lsD', 0], [0.7, 'lsU', 0.2], [1.1, 'sgn', 0.24], [2.3, 'sgn', 0], [2.6, 'idle', 0.26]], end: 2.7, camTall: 200, noHop: () => true }, PST_ROW),
+  pstFin: Object.assign({ name: 'NINE YEARS OF POST', who: 'postman', ranged: true, noCounter: true, delay: 1.5, prep: pstFinPlan, lead: [], blows: pstBare(8), tail: [[0.4, 'lsD', 0], [0.7, 'lsU', 0.2], [1.1, 'sgn', 0.24], [2.3, 'sgn', 0], [2.6, 'idle', 0.26]], end: 2.7, camTall: 200 }, PST_ROW),
 });
 KITS.postman = { name: 'The Night Postman', art: 'postman', elite: true, hp: 3300, stats: { str: 80, mag: 44, def: 24, res: 26, spd: 26, eva: 0 }, stagger: 64, weak: ['fire'], resist: ['wind'], pickY: 56, hvNo: true,
   moves: ['pstParcel', 'pstBox', 'pstAny', 'pstDog', 'pstStamp', 'pstFin'],

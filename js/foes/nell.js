@@ -1,0 +1,71 @@
+'use strict';
+// NELL, FOUR O'CLOCK (area 5 act 3's boss, docs/plan/82, section 3.2; 2026-12-25): how she's drawn, both halves. She's the smallest thing on the stage. Solid, freckled, bare arms and feet, two
+// short bunches of hair, a gray sweater that belonged to somebody bigger. The clock hand is on a string round her ankle.
+// She's no weapon: whatever she's holding is drawn in nell-fx.js and nell2-fx.js, at nllHold(v). The second half's poses are in nell2.js.
+const NLL = {
+  wool: a5R(['#1c1e2a', '#383e50', '#5c667c', '#8790a4', '#b4bcca', '#e4e8f0']), rib: a5R(['#1a1c28', '#444a5c', '#747e94', '#a4acbc', '#d8dce6']), skin: a5R(['#4c2020', '#8c4c38', '#c88460', '#f0b88c', '#ffe4c0']), hair: a5R(['#1c0c0a', '#442018', '#784028', '#ac6438', '#e4a058']),
+  short: a5R(['#0a0c1c', '#182040', '#2c3a68', '#4c6098', '#88a0d0']), str: a5R(['#5c4830', '#a08860', '#dcc898', '#fff4d8']),
+};
+const NLL_B = { fl: 1, lean: 0, drop: 0, jy: 0, go: 0, gait: 0, sw: 0, hx: 0, hy: -16.5, cx: 0.6, cy: -26.6, cl: 2, ff: 5.4, ffu: 0, fb: -5, fbu: 0, tip: 3, rx: -8, ry: -15.5, lx: 10, ly: -16, er: 1, el: 1, eye: 1, bt: 0, hu: 0, tm: 0 }, NLL_POSES = { idle: Object.assign({}, NLL_B) };
+const nllW = (n, o, b) => { const p = NLL_POSES[n] = Object.assign({}, b ? NLL_POSES[b] : NLL_B, o); for (const c of ['wk', 'wg', 'hid', 'roll', 'piv']) if (p[c] == null) p[c] = c === 'piv' ? 22 : 0; return p; };
+{
+  const W = nllW;
+  W('guard', { hx: -2, hy: -15, cx: -2.6, cy: -25, cl: -5, ff: 8, fb: -7, rx: 9, ry: -31, lx: 12, ly: -25, tip: 10 }); W('hurt', { hx: -4, hy: -15, cx: -8, cy: -24, cl: -24, ff: 7, fb: -7, tip: -20, rx: -17, ry: -35, er: -1, lx: 0, ly: -41, el: -1, eye: 2 }); W('daze', { hx: -1, hy: -10, cx: 3, cy: -19.6, cl: 26, ff: 9, fb: -9, rx: 8, ry: -5, lx: 12, ly: -8, tip: 26, eye: 2 });
+  W('wk', { cx: 2, cl: 6, tip: 0, rx: -9, ry: -17, lx: 10, ly: -18 }); W('rn', { hx: 1, hy: -15.4, cx: 6, cy: -24, cl: 24, tip: -10, rx: -11, ry: -26, er: -1, lx: 13, ly: -26 }); W('crA', { hy: -11, cx: 4, cy: -20.6, cl: 18, ff: 7, fb: -7, rx: -10, ry: -18, er: -1, lx: 10, ly: -12, tip: 0 });
+  // SORRY: she comes right up to you, and pushes
+  W('psA', { hx: -2, hy: -16, cx: -2, cy: -26, cl: -4, ff: 6, fb: -6, rx: 7, ry: -29, lx: 9, ly: -27, tip: 6 }); W('psB', { hx: -4.6, hy: -14.6, cx: -6, cy: -24, cl: -11, ff: 8, fb: -9, rx: 3, ry: -28, lx: 5, ly: -26, tip: 12 }, 'psA'); W('psC', { hx: 5, hy: -14, cx: 10, cy: -23.4, cl: 20, ff: 12, fb: -11, rx: 27, ry: -28, lx: 28, ly: -25, tip: -8 }); W('psT', { cx: -0.6, cl: -3, rx: 7.6, ry: -34, lx: 9.4, ly: -34, tip: 8, eye: 0 });
+  // WHATEVER'S THERE: both hands behind her, and it comes off; round once; and let go
+  W('pkA', { hx: -4, hy: -14, cx: -7, cy: -23.6, cl: -13, ff: 7, fb: -11, rx: -20, ry: -34, er: -1, lx: -14, ly: -40, el: -1, tip: -4 }); W('pkB', { hx: 1, hy: -13, cx: 3, cy: -22.6, cl: 14, ff: 10, fb: -10, rx: -14, ry: -36, er: -1, lx: -8, ly: -42, el: -1, tip: 4 }); W('swA', { hx: -4, hy: -14, cx: -5, cy: -23.8, cl: -8, ff: 8, fb: -10, rx: -21, ry: -25, er: -1, lx: -15, ly: -22, el: -1, tip: 10 }); W('swC', { hx: 4, hy: -13.4, cx: 8, cy: -23, cl: 17, ff: 12, fb: -11, rx: 24, ry: -23, lx: 27, ly: -20, tip: -2 }); W('swB', { hy: -15, cx: 0, cl: 0, ff: 3, fb: -3, rx: 15, ry: -24, lx: 19, ly: -22, tip: 0 });
+  W('swU', { hx: -1, hy: -14, cx: -1, cy: -24, cl: -4, ff: 8, fb: -8, rx: -1, ry: -44, er: -1, lx: 8, ly: -44, tip: -14 }); W('thC', { hx: 5, hy: -13, cx: 12, cy: -21.6, cl: 32, ff: 13, fb: -12, fbu: 6, rx: 25, ry: -17, lx: 21, ly: -11, tip: -6 });
+  // UP YOU GO: one finger, and then she comes up after you
+  W('tpA', { hx: -1, hy: -10.4, cx: 5, cy: -19.4, cl: 16, ff: 9, fb: -8, rx: 13, ry: -8, lx: -7, ly: -16, el: -1, tip: -8 }); W('tpC', { hx: 3, hy: -18.4, cx: 5, cy: -28.6, cl: 0, ff: 6, fb: -7, fbu: 4, rx: 18, ry: -44, lx: -9, ly: -20, el: -1, tip: -14, bt: 20 });
+  W('upA', { hy: -20, cy: -30.6, cx: 0, cl: -2, ff: 5, ffu: 5, fb: -3, fbu: 11, rx: -10, ry: -20, lx: 12, ly: -36, tip: -10, bt: 24 }); W('slA', { hx: -2, hy: -19, cx: -5, cy: -29, cl: -16, ff: 8, ffu: 9, fb: -4, fbu: 13, rx: -5, ry: -45, er: -1, lx: 1, ly: -46, el: -1, tip: 10, bt: 26 }); W('slC', { hx: 2, hy: -18, cx: 8, cy: -26, cl: 32, ff: 6, ffu: 11, fb: -7, fbu: 15, rx: 20, ry: -13, lx: 22, ly: -14, tip: 6, bt: 30 });
+  // OFF THE CEILING. On the roof the pose is a crouch, and she's the other way up (roll)
+  W('rfA', { hy: -11, cx: 3, cy: -20, cl: 12, ff: 8, fb: -8, rx: 9, ry: -5, lx: 13, ly: -7, tip: -16 }); W('dvA', { hx: 0, hy: -20, cx: 1, cy: -29, cl: 6, ff: 6, ffu: 13, fb: -2, fbu: 14, rx: -8, ry: -43, er: -1, lx: 9, ly: -44, tip: 16, bt: 10 }); W('dvC', { hx: 0, hy: -8.6, cx: 5, cy: -16.6, cl: 30, ff: 12, fb: -11, rx: 12, ry: -2, lx: 17, ly: -3, tip: 6, eye: 4 }); W('dvD', { hy: -11, cx: 3, cy: -20, cl: 16, rx: -4, ry: -12, lx: 14, ly: -10, eye: 1 }, 'dvC');
+  // STAMP
+  W('smA', { hx: -2, hy: -17, cx: -4, cy: -27, cl: -9, ff: 9, ffu: 13, fb: -3, rx: -13, ry: -30, er: -1, lx: 14, ly: -32, tip: 14, bt: -10 }); W('smC', { hx: 2, hy: -13.6, cx: 4, cy: -23, cl: 12, ff: 9, fb: -8, rx: -14, ry: -21, er: -1, lx: 12, ly: -14, tip: 6 });
+  // SKIPPING: turning it
+  W('rpA', { hy: -15.6, cx: -1, cl: -4, ff: 7, fb: -7, rx: 8, ry: -41, lx: 13, ly: -42, tip: -6 }); W('rpB', { hy: -13.8, cx: 4, cy: -23.2, cl: 12, ff: 9, fb: -8, rx: 21, ry: -21, lx: 24, ly: -22, tip: 2 }); W('rpC', { hy: -14.6, cx: -3, cy: -24.4, cl: -8, ff: 8, fb: -8, rx: -17, ry: -23, er: -1, lx: -12, ly: -19, el: -1, tip: 6 });
+  // how she turns up, and how she stops
+  W('inA', { cx: 0, cl: 0, tip: 12, rx: -7, ry: -14, lx: 9, ly: -14.6, eye: 1 }); W('inB', { tip: -4, eye: 0, rx: -7, ry: -14, lx: 12, ly: -34, el: 1 });
+  W('ft0', { hx: -3, hy: -14, cx: -3, cy: -23.6, cl: 0, ff: 7, fb: -7, rx: -9, ry: -24, er: -1, lx: 13, ly: -22, tip: -8, eye: 0 }); W('ft1', { hx: -5, hy: -4.6, cx: -6, cy: -14.6, cl: -3, ff: 13, fb: 8, rx: -9, ry: -5, lx: 8, ly: -7, tip: 14, eye: 2, sit: 1 }); W('ft2', { rx: -14, ry: -28, er: -1, lx: 12, ly: -29, tip: 20, eye: 0 }, 'ft1'); W('ft3', { cl: 7, cx: -4, cy: -14, rx: -13, ry: -27, lx: 12, ly: -28, tip: 34, eye: 2 }, 'ft2');
+}
+const NLL_RIG = { sw: 6.6, sy: -4.4, ua: 9.4, fa: 9.8, th: 7.2, ca: 7.4, hw: 2.8, nk: -7.2, hd: -6.4 };
+function nllPaint(p) {
+  prBegin(-64, -84, 64, 18); const G = a5eRig(p, NLL_RIG), R = NLL, { C, h } = G, sw = clamp(p.sw || 0, -9, 9), cu = p.cu || 0, tn = Math.round(p.tip / 6) * 6, f = clbFrame(G.hd, tn), HR = (x, y, k) => { const q = f(x, y); return { x: q.x - sw * k, y: q.y - cu * k }; };
+  // the bunch at the back of her head, on the far side
+  a5Mass([...a5Lock([f(-1, -8), HR(-6, -13, 0.4), HR(-12, -12, 0.8), HR(-14, -7, 1)], 3.4, 0.8)], R.hair, { dir: 2.6, len: 7, wid: 1.1, grain: 0.32, amb: 0.06 });
+  // far arm: the wool's pushed up to the elbow, and the rest is arm
+  const arm = (s, e, hd, far) => { a5Mass([['c', e, clbMix(e, hd, 0.42), 2.7, 3.2], ['c', clbMix(e, hd, 0.42), hd, 3.2, 2.1]], R.skin, { dir: Math.atan2(hd.y - e.y, hd.x - e.x), len: 5, wid: 1.3, grain: 0.06, amb: far ? 0.04 : 0.18 }); for (const [k, o] of [[0.3, -1], [0.46, 0.8], [0.6, -0.6]]) { const q = clbMix(e, hd, k); a5Dot(q.x + o, q.y - 0.8, R.skin.t[2]); } a5Hand(hd, Math.atan2(hd.y - e.y, hd.x - e.x) / D2R, R.skin, 0.8); a5Mass([['c', s, clbMix(s, e, 0.55), 4.1, 4.3], ['c', clbMix(s, e, 0.55), clbMix(e, hd, 0.14), 4.3, 4.5]], far ? R.rib : R.wool, { dir: Math.atan2(e.y - s.y, e.x - s.x), len: 7, wid: 1.6, grain: 0.22, amb: far ? 0.02 : 0.16, at: s, folds: [{ p: [clbOff(clbMix(s, e, 0.6), -4, -1), clbOff(clbMix(s, e, 0.9), 3, 1)], w: 2.4, d: 0.3, sp: false }] }); const c = castAt(clbMix(e, hd, 0.17), Math.atan2(hd.y - e.y, hd.x - e.x) / D2R); a5Mass([['c', c(0, -3.6), c(0, 3.6), 1.6, 1.6]], R.rib, { grain: 0.3, amb: 0.24 }); };
+  arm(G.sL, G.eL, G.hL, 1);
+  // legs: short trousers, scabby knees, no shoes. The string's on the near one
+  for (const [hx, k, a, far] of [[2.8, G.kF, G.aF, 1], [-2.8, G.kB, G.aB, 0]]) { const lift = (far ? p.ffu : p.fbu) > 6; a5Mass([['c', k, clbMix(k, a, 0.45), 2.9, 3], ['c', clbMix(k, a, 0.45), a, 3, 1.9]], R.skin, { dir: 1.5, len: 6, wid: 1.4, grain: 0.05, amb: far ? 0.04 : 0.18 }); a5Dot(k.x + 1.4, k.y + 0.4, R.skin.t[1]); a5Foot(a, R.skin, 0.8, lift ? p.bt : 0); a5Mass([['c', h(hx * 0.8, 0), clbMix(h(hx, 0), k, 0.94), 4, 3.7]], R.short, { dir: 1.5, len: 6, wid: 1.6, grain: 0.18, amb: far ? 0.02 : 0.14 }); if (!far && !p.nomk) { a5Mass([['c', clbOff(a, -2, -2.6), clbOff(a, 2.2, -2), 0.8, 0.8]], R.str, { grain: 0, amb: 0.3 }); hrsMark(clbOff(a, -3.4 - 0.2 * sw, -0.6), 118 - sw * 3, 0.86); } }
+  // the sweater: it was somebody else's, and it's got to her knees nearly
+  const hem = (x, y, k, c) => { const q = h(x - sw * k * 0.5, y); return [q.x, q.y, c]; };
+  a5Mass([['p', a5Sp([a5ePt(C(-3, -7)), a5ePt(C(-7.4, -4.4)), a5ePt(C(-8.6, 2)), hem(-8.6, 0, 0.6), hem(-7.8, 5.6, 1, 1), hem(0, 6.6, 1), hem(7.8, 5.2, 0.8, 1), hem(8.2, -1, 0.4), a5ePt(C(8.2, 1)), a5ePt(C(7.2, -4.6)), a5ePt(C(3, -7.2))], 6), 7.4, 0.86]], R.wool, { dir: 1.5, len: 8, wid: 1.7, grain: 0.26, amb: 0.13, folds: [{ p: [C(6, -3), C(1.6, 0), h(-3, -2)], w: 2.6, d: 0.28 }, { p: [C(7, 1.6), h(3, -1.6), h(-2, 1)], w: 2.4, d: 0.26 }, { p: [C(-6, -2), C(-5, 3), h(-5.4, 1)], w: 2.4, d: 0.24 }, { p: [h(6, 1), h(1, 3.4)], w: 2, d: 0.22, sp: false }] }); for (let i = -6; i <= 6; i += 2) { const q = h(i - sw * 0.5, 4.8 + 0.8 * Math.cos(i / 5)); a5Dot(q.x, q.y, R.wool.t[1]); a5Dot(q.x, q.y + 1, R.wool.t[1]); }
+  a5Mass([['c', C(-3.4, -6.6), C(3.8, -7), 2.4, 2.3]], R.rib, { dir: 0.2, len: 4, wid: 1.2, grain: 0.3, amb: 0.2 }); a5Mass([['c', G.n, clbOff(G.hd, -0.6, 4), 2.3, 2.3]], R.skin, { grain: 0, amb: -0.02 });
+  // her head: hair, a face with a lot of freckles on it, and the near bunch
+  a5Mass([['c', f(-3.6, -2.4), f(0.6, -4.4), 6.8, 6.6]], R.hair, { dir: 2.4, len: 7, wid: 1.2, grain: 0.32, amb: 0.12 });
+  a5eFace(G.hd, a5Pal({ a: '#8c4c38', s: '#c07c58', S: '#e8ac80', T: '#fbd0a4', b: '#5c2c1c', k: '#200c10', i: '#3c7c50', w: '#ffffff', q: '#e07c68' }), ['open', 'calm', 'shut', 'happy', 'hard'][Math.round(p.eye)] || 'calm', tn); for (const [x, y] of [[-1.4, 2.4], [0.8, 3.2], [2, 1.8], [3.8, 2.8], [5, 1.8], [-0.2, 1.6], [2.8, 3.6]]) { const q = f(x, y); a5Dot(q.x, q.y, PK('#b86c44')); }
+  a5Mass([...a5Lock([f(-1, -8.6), f(4, -8.8), f(7.4, -5.4), f(7.6, -1.6)], 2.5, 0.6), ...a5Lock([f(1, -8.8), f(4, -6.4), f(3.6, -3)], 2, 0.6), ...a5Lock([f(-1, -8.4), f(-5.4, -5), f(-7, 0), f(-6, 5)], 2.8, 0.7)], R.hair, { dir: 0.7, len: 7, wid: 1.1, grain: 0.3, amb: 0.24 });
+  a5Mass([['c', f(-6, 0.6), f(-7.6, 1.6), 1.7, 1.7]], R.str, { grain: 0, amb: 0.26 }); a5Mass([...a5Lock([f(-7, 1), HR(-12, 1.4, 0.4), HR(-15, 6, 0.8), HR(-14, 11, 1)], 3.7, 0.8), ...a5Lock([f(-7, 1.6), HR(-10.6, 4.6, 0.4), HR(-11, 9.6, 0.9)], 2.6, 0.7)], R.hair, { dir: 2, len: 6, wid: 1.1, grain: 0.32, amb: 0.2 });
+  arm(G.sR, G.eR, G.hR, 0);
+}
+a5Art('nell', NLL_POSES, nllPaint, { piv: 22, hitY: 24, hitX: 0, stride: 26, rim: '#ffe4c0', smooth: { hold: { tip: 0.6, cl: 0.4 } },
+  live(p, q, k, v, t) {
+    // she can't stand still, but she's trying to, because things break: she looks at one hand, then the other, and puts them behind her
+    const s = Math.sin(q * 1.9), a = rfeIn(q % 9.5, 3, 4.6, 0.3) * k, b = rfeIn(q % 9.5, 4.7, 6.3, 0.3) * k, c = rfeIn(q % 13, 9.6, 12, 0.4) * k; p.cy += 0.5 * s * k; p.ry += 0.7 * Math.sin(q * 1.9 - 0.5) * k; p.ly += 0.7 * Math.sin(q * 1.9 - 0.8) * k; p.tm = q * 26;
+    if (a > 0) { p.lx = lerp(p.lx, 12, a); p.ly = lerp(p.ly, -27, a); p.tip += 9 * a; } if (b > 0) { p.rx = lerp(p.rx, 9, b); p.ry = lerp(p.ry, -27, b); p.tip += 11 * b; } if (c > 0) { p.rx = lerp(p.rx, -7, c); p.ry = lerp(p.ry, -17, c); p.lx = lerp(p.lx, -4, c); p.ly = lerp(p.ly, -17, c); p.fb += 1.6 * Math.sin(q * 3) * c; p.fbu = Math.max(0, 2 * Math.sin(q * 3) * c); p.tip -= 8 * c; } if (q % 3.7 < 0.12 && k > 0.4) p.eye = 2;
+  },
+  state(v, p, t, a) {
+    rfeWalk(p, 17, 6, 1.3); const F = View.F, H = v.nllHd || (v.nllHd = {}); for (const n of ['eye', 'er', 'el', 'sit', 'nomk']) { const r = Math.round(p[n] || 0) || (n === 'er' || n === 'el' ? 1 : 0); if (H[n] == null || Math.abs((p[n] || 0) - r) < 0.004) H[n] = r; p[n] = H[n]; }
+    const S = v.nllS && v.nllS.F === F ? v.nllS : (v.nllS = { F, t, x: v.x, y: v.y + (v.lift || 0), a: 0, b: 0, va: 0, vb: 0 }), dt = clamp(t - S.t, 0, 0.06), D = p.fl > 0.5 ? -1 : 1; if (dt > 0) { const y = v.y + (v.lift || 0), vx = clamp((v.x - S.x) / dt * D, -420, 420), vy = clamp((y - S.y) / dt, -420, 420), A = 0.7 * Math.sin(t * 1.6) + vx * 0.022, B = vy * 0.026; S.va += ((A - S.a) * 160 - S.va * 13) * dt; S.vb += ((B - S.b) * 160 - S.vb * 13) * dt; S.a += S.va * dt; S.b += S.vb * dt; S.x = v.x; S.y = y; } S.t = t;
+    p.sw = clamp(S.a, -9, 9); p.cu = clamp(S.b, -8, 9); if (a || !p.tm) p.tm = t * 26;
+    if (a && a.sf) { const s = jgClock(v, a, t).s; if (a.sf.hid) for (const [x, y] of a.sf.hid) if (t - a.t0 >= x && t - a.t0 < y) v.alpha = 0; if (a.sf.turn) for (const [x, y, d] of a.sf.turn) if (s > x && s < y) p.roll = -360 * (d || 1) * smooth((s - x) / (y - x)); if (a.sf.rollK && !a.done) p.roll = nllAt(a.sf.rollK, s); if (a.sf.spin && !a.done) for (const [x, y, n] of a.sf.spin) if (s > x && s < y) { const w = (s - x) / (y - x) * n * 2; if (Math.floor(w + 0.5) & 1) p.fl = 1 - Math.round(p.fl); } if (a.sf.heft && !a.done) for (const [x, y, z = 1] of a.sf.heft) if (s > x && s < y) { const k = Math.min(1, (s - x) / 0.12) * z, w = Math.sin((s - x) * 60); p.cx += 0.6 * w * k; p.lx += 0.8 * w * k; p.rx += 0.8 * w * k; } }
+    v.nllP = p; if (F) nllEach(v, F, t);
+  },
+  art: { tall: 48, wide: 34, front: 16, mass: 2.4, face: { x: -10, y: -40 }, hurt: (q, p) => Object.assign({ lean: p.lean - 5 }, 'cl' in p ? { cl: p.cl - 8, tip: p.tip - 8 } : {}) } });
+// a list of [second, how much]: where it is now
+const nllAt = (L, s) => { let i = L.findIndex(q => s < q[0]); if (i === 0) return L[0][1]; if (i < 0) return L[L.length - 1][1]; const A = L[i - 1], B = L[i]; return lerp(A[1], B[1], (s - A[0]) / Math.max(1e-6, B[0] - A[0])); };
+// her two hands on the stage, and halfway between them
+const nllHand = (v, r) => { const p = v.nllP || NLL_B; return r ? rfePin(v, p.rx, p.ry) : rfePin(v, p.lx, p.ly); }, nllHold = v => { const a = nllHand(v, 0), b = nllHand(v, 1); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };

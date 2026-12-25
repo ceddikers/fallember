@@ -24,6 +24,7 @@ const FieldPics = (v, K, f, n = 0) => {
 if (typeof document === 'undefined') {
   // ---------------------------------------------------------------- the worker
   self.window = self;
+  self.D2R = Math.PI / 180;          // js/puppet.js has it, and that isn't here (2026-12-25: the chess cellar couldn't be painted without it)
   self.document = { createElement: () => new OffscreenCanvas(1, 1), addEventListener() {} };
   // the rest of the game isn't here: what the pair scenes' files touch as they load (their moves, the view) is a thing that
   // takes anything and does nothing

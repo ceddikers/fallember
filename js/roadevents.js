@@ -89,15 +89,17 @@ const ROAD_EVENTS = {
     title: "THE PEDDLER'S MULE", act: 1, when: s => RE.has(s, 'mage'),
     talk: [
       { name: 'THE PEDDLER', text: "Grab the strap! The wheel's off the edge!" },
-      { who: 'mage', mood: 'surprised', text: "Is the mule going over? It's going over." },
+      { who: 'mage', mood: 'surprised', text: "I've got her! Can you get around to the other side?" },
       { name: 'THE PEDDLER', text: "Thirty gold if you get her back up. That cart's all I've got." },
-      { who: 'hero', mood: 'neutral', text: "What's in it?" },
+      { who: 'hero', mood: 'neutral', text: "What's in this thing? It's murder on my hands." },
       { name: 'THE PEDDLER', text: 'Honey. Forty jars. Pull, will you?' },
     ],
     choices: [
       { label: 'Pull the mule up', sub: '{hero} loses 20 HP. +30 gold, +1 Honey: a rare item that heals 20% of max HP and gives 2 Focus', fx: s => { RE.hurt(s, 'hero', 20); RE.gold(s, 30); RE.bottle('honey'); },
         after: [
           { who: 'hero', mood: 'hurt', text: 'She bit me.' },
+          { who: 'mage', mood: 'happy', text: "She likes you. She won't even let me near her." },
+          { who: 'hero', mood: 'hurt', text: "Give her a minute. She's still got me." },
           { name: 'THE PEDDLER', text: "She bites when she's scared. Here. Thirty, like I said." },
           { say: 'He pays them, and gives Sophie a jar of honey as well.' },
         ], gain: '+30 gold  ·  +1 Honey' },
@@ -105,7 +107,7 @@ const ROAD_EVENTS = {
         after: [
           { who: 'mage', mood: 'casting', text: 'Wheel, stay. Stay. ...It stayed.' },
           { name: 'THE PEDDLER', text: "My boot's frozen to the road with it." },
-          { who: 'mage', mood: 'worried', text: "Sorry! It'll thaw. Soon, I think." },
+          { who: 'mage', mood: 'worried', text: "Can you get your foot out? Here, lean on me. I'll get your boot back." },
           { say: 'The ice holds until the mule is back on the road. The peddler pays the thirty and adds a jar of honey.' },
         ], gain: '+30 gold  ·  +1 Honey' },
       { label: 'Keep walking', sub: 'Nothing gained, nothing lost',
@@ -124,12 +126,16 @@ const ROAD_EVENTS = {
       { who: 'hero', mood: 'neutral', text: 'Luck. You put one on top, and if it stays up, the road goes easy on you.' },
       { who: 'mage', mood: 'neutral', text: 'What if it falls?' },
       { who: 'hero', mood: 'neutral', text: 'Then you leave a coin in the bowl.' },
+      { who: 'mage', mood: 'neutral', text: "So when you said we should stop here, did you mean for luck or for a sit down?" },
+      { who: 'hero', mood: 'neutral', text: "Both. My feet hurt." },
     ],
     choices: [
       { label: 'Stack a stone', sub: '50/50: everyone heals 30% of max HP', odds: 0.5,
         win: { fx: s => RE.all(s, 0.3),
           after: [
             { who: 'mage', mood: 'surprised', text: "It's staying up! Don't breathe on it." },
+            { who: 'hero', mood: 'neutral', text: "I wasn't going to." },
+            { who: 'mage', mood: 'neutral', text: "Well, you were leaning over it and I got nervous." },
             { say: 'The stone stays up. They sit by the shrine for a while, and their aches ease off.' },
           ], gain: 'Everyone heals 30% of max HP' },
         lose: {
@@ -142,7 +148,7 @@ const ROAD_EVENTS = {
         after: [
           { who: 'hero', mood: 'neutral', text: 'Fifteen. That should cover both of us.' },
           { who: 'mage', mood: 'surprised', text: 'Can you pay for two people?' },
-          { who: 'hero', mood: 'half', text: "Nobody said you couldn't." },
+          { who: 'hero', mood: 'half', text: "I don't know. I put yours in first, just in case." },
           { say: 'The coins clink into the bowl with the others. Sophie writes down where the shrine is so she can come back to it.' },
         ], gain: '-15 gold  ·  Sophie: +2 Focus next fight', need: s => s.gold >= 15 },
       { label: 'Take the coins', sub: '+25 gold. {hero} loses 50 HP', fx: s => { RE.gold(s, 25); RE.hurt(s, 'hero', 50); },
@@ -150,7 +156,7 @@ const ROAD_EVENTS = {
           { say: 'He reaches into the bowl, and the whole stack slides off the shrine onto his hand.' },
           { who: 'hero', mood: 'hurt', text: 'Ow. Okay, fine.' },
           { who: 'mage', mood: 'pout', text: 'Those were for the shrine!' },
-          { who: 'hero', mood: 'embarrassed', text: "...I'll put it back next time." },
+          { who: 'hero', mood: 'embarrassed', text: "...I can't afford to put it back yet." },
         ], gain: '+25 gold  ·  {hero} -50 HP' },
     ],
   },
@@ -160,15 +166,15 @@ const ROAD_EVENTS = {
     talk: [
       { who: 'mage', mood: 'neutral', text: 'Somebody camped here.' },
       { who: 'hero', mood: 'neutral', text: "Yeah. Not for a while, though. There's grass coming up through the fire." },
-      { who: 'mage', mood: 'worried', text: "But their sword's still here. Would you leave yours?" },
-      { who: 'hero', mood: 'sad', text: 'Not on purpose.' },
+      { who: 'mage', mood: 'worried', text: "There's a sword here. You even take yours to go wash your socks." },
+      { who: 'hero', mood: 'sad', text: "You dropped it in the creek the last time I left it with you." },
     ],
     choices: [
       { label: 'Take the sword', sub: '+2 materials for the Forge', fx: s => RE.parts(s, 2),
         after: [
           { who: 'hero', mood: 'neutral', text: "It's a good blade. Somebody kept it sharp." },
           { who: 'mage', mood: 'worried', text: 'Is it okay to just take it?' },
-          { who: 'hero', mood: 'neutral', text: "...It's better than leaving it here to rust." },
+          { who: 'hero', mood: 'neutral', text: "...I don't know. Help me look for a name on it first." },
           { say: 'He rolls it up in the bedroll and ties it to the pack. The forge in town can use the steel.' },
         ], gain: '+2 materials for the Forge' },
       { label: 'Bury it by the fire', sub: 'Everyone starts the next fight with 2 more Focus', fx: s => RE.next(s, 'all', { startFocus: 2 }),
@@ -180,8 +186,8 @@ const ROAD_EVENTS = {
       { label: 'Leave it for them', sub: 'Nothing gained, nothing lost',
         after: [
           { who: 'mage', mood: 'neutral', text: "Maybe they're coming back for it." },
-          { who: 'hero', mood: 'neutral', text: 'Maybe.' },
-          { say: 'They leave the camp the way they found it.' },
+          { who: 'hero', mood: 'neutral', text: "Yeah. Can you get me that bit of canvas? At least we can keep it dry." },
+          { say: "When they leave, the sword is back where it was, wrapped up against the rain." },
         ] },
     ],
   },
@@ -199,7 +205,7 @@ const ROAD_EVENTS = {
       { label: 'Lift her up to the nest', sub: '{hero} loses 60 HP. Choose a boon', fx: s => RE.hurt(s, 'hero', 60), boon: true,
         after: [
           { who: 'mage', mood: 'determined', text: "Okay, hold still. I'm getting on your shoulders." },
-          { who: 'hero', mood: 'hurt', text: "That's my head." },
+          { who: 'hero', mood: 'hurt', text: "Ow, Sophie. That's my ear." },
           { who: 'mage', mood: 'surprised', text: "It's in! Run, run, the mother's back!" },
           { say: "The mother gets him twice before they're clear. After that, the duskwings in the tree just watch them go." },
         ], gain: '{hero} -60 HP' },
@@ -207,7 +213,7 @@ const ROAD_EVENTS = {
         after: [
           { who: 'mage', mood: 'casting', text: 'There, a ramp. Up you go, little guy.' },
           { who: 'hero', mood: 'neutral', text: "It's sliding back down." },
-          { who: 'mage', mood: 'determined', text: 'Okay. Less steep.' },
+          { who: 'mage', mood: 'determined', text: "All right, we'll try a little lower. You stay there and catch him." },
           { say: 'On the fourth try it hops up by itself. Sophie slips on her own ramp twice and lands hard both times.' },
         ], gain: 'Sophie -50 HP' },
       { label: 'Leave it for its mother', sub: 'Nothing gained, nothing lost',
@@ -236,6 +242,7 @@ const ROAD_EVENTS = {
         after: [
           { who: 'mage', mood: 'worried', text: "Could we swap? I think I've got the foot." },
           { who: 'hero', mood: 'neutral', text: "Here. Mine's mostly barley." },
+          { who: 'mage', mood: 'neutral', text: "I was sort of hoping you'd tell me it wasn't a foot." },
           { say: 'They eat standing by the cart. The cook counts the coins twice.' },
         ], gain: '-20 gold  ·  Everyone heals 40% of max HP' },
       { label: 'Haggle', sub: '50/50: free soup for everyone, or no soup at all', odds: 0.5,
@@ -252,7 +259,7 @@ const ROAD_EVENTS = {
           after: [
             { who: 'hero', mood: 'smirk', text: 'Nobody else is coming up this road. Five for both.' },
             { name: 'THE COOK', text: "Then I'll eat it myself." },
-            { who: 'mage', mood: 'pout', text: 'I had the twenty out! It was in my hand!' },
+            { who: 'mage', mood: 'pout', text: "I had the twenty out! I was going to treat you!" },
             { say: 'The cook puts the lid on and pushes the cart on up the road.' },
           ] } },
       { label: 'Ask her to teach him', sub: '-10 gold. Rests heal 10% more for the rest of the run', need: s => s.gold >= 10, fx: s => { RE.gold(s, -10); s.restMore = (s.restMore || 0) + 0.1; },
@@ -261,7 +268,9 @@ const ROAD_EVENTS = {
           { name: 'THE COOK', text: 'What do you put in first?' },
           { who: 'hero', mood: 'embarrassed', text: 'Water.' },
           { name: 'THE COOK', text: "Onions. In fat, till they're soft. Then the water. Ten gold." },
-          { say: 'She makes him do it once on her fire before she lets them go.' },
+          { say: "She makes him do it once on her fire before she lets them go." },
+          { who: 'hero', mood: 'neutral', text: "Well? How is it?" },
+          { who: 'mage', mood: 'neutral', text: "That's the first time you've asked me that when I hadn't already eaten it all." },
         ], gain: '-10 gold  ·  Rests heal 10% more' },
     ],
   },
@@ -274,14 +283,15 @@ const ROAD_EVENTS = {
       { who: 'mage', mood: 'neutral', text: 'Four candles. If you light them in the right order, it opens.' },
       { who: 'hero', mood: 'neutral', text: 'And the wrong order?' },
       { who: 'mage', mood: 'flustered', text: "I can't read that bit." },
-      { who: 'mage', mood: 'determined', text: 'But I can read you the rest. You light them when I say.' },
+      { who: 'mage', mood: 'determined', text: "Stand over here with me. I need to be sure we're counting from the same end." },
     ],
     choices: [
       { label: 'Let her read them out', sub: 'Watch the candles light, then press their keys in that order. +2 materials and a Focus Draught', game: 'candles',
         win: { fx: s => { RE.parts(s, 2); RE.bottle('draught'); },
           after: [
             { who: 'mage', mood: 'surprised', text: "All four! It's open!" },
-            { who: 'hero', mood: 'neutral', text: 'Someone stocked this place.' },
+            { who: 'hero', mood: 'neutral', text: "You got it right. Sophie, look at all this." },
+            { who: 'mage', mood: 'happy', text: "Hang on. I want to write down how I did it." },
             { say: 'Inside is a small dusty room with supplies on a shelf, left there for anyone who could read the door.' },
           ], gain: '+2 materials for the Forge  ·  +1 Focus Draught' },
         lose: {
@@ -299,7 +309,7 @@ const ROAD_EVENTS = {
       { label: 'Leave it shut', sub: 'Nothing gained, nothing lost',
         after: [
           { who: 'mage', mood: 'sad', text: "I really wanted to see what's in there." },
-          { who: 'hero', mood: 'neutral', text: "Write it down. We'll come back." },
+          { who: 'hero', mood: 'neutral', text: "Copy it for me? I'll help you work it out tonight." },
           { say: 'She copies the whole door into her book.' },
         ] },
     ],
@@ -311,7 +321,7 @@ const ROAD_EVENTS = {
       { who: 'mage', mood: 'happy', text: 'Oh, a bridge! How much walking does it save us?' },
       { who: 'hero', mood: 'neutral', text: 'Half a day.' },
       { who: 'mage', mood: 'worried', text: 'And how many planks is it missing?' },
-      { who: 'hero', mood: 'neutral', text: 'Six, maybe seven. Just step where I step.' },
+      { who: 'hero', mood: 'neutral', text: "Six, maybe seven. You can hold on to my belt if you want." },
     ],
     choices: [
       { label: 'Cross it', sub: '50/50: +40 gold, or everyone loses 15% of max HP', odds: 0.5,
@@ -324,21 +334,26 @@ const ROAD_EVENTS = {
         lose: { fx: s => RE.all(s, -0.15),
           after: [
             { who: 'mage', mood: 'flustered', text: "That plank's going! That one too!" },
-            { who: 'hero', mood: 'shout', text: 'Grab the rope!' },
+            { who: 'hero', mood: 'shout', text: "Grab the rope! I've got you!" },
+            { who: 'mage', mood: 'worried', text: "Are you all right? You can let go now." },
+            { who: 'hero', mood: 'neutral', text: "Give me a second." },
             { say: 'They get across on the ropes, all scraped up, and sit on the other side for a long time before anyone gets up.' },
           ], gain: 'Everyone loses 15% of max HP' } },
       { label: 'Freeze the planks over', sub: "Cold hands: the next fight's timing windows are 15% smaller. +40 gold", fx: s => { RE.cold(s); RE.gold(s, 40); },
         after: [
           { who: 'mage', mood: 'casting', text: 'There. Ice where the planks were.' },
           { who: 'hero', mood: 'half', text: "My boots won't grip it." },
-          { who: 'mage', mood: 'determined', text: 'Then sit down and slide.' },
+          { who: 'mage', mood: 'determined', text: "Then sit down and slide. I'll go with you." },
           { say: "They slide most of the way across sitting down. Someone's left a purse under the last post." },
         ], gain: '+40 gold  ·  Cold hands next fight' },
       { label: 'Take the long road', sub: 'Nothing gained, nothing lost',
         after: [
           { who: 'hero', mood: 'neutral', text: "We'll go around." },
           { who: 'mage', mood: 'neutral', text: "Half a day, you said?" },
-          { who: 'hero', mood: 'neutral', text: 'If we hurry.' },
+          { who: 'hero', mood: 'neutral', text: "If we hurry." },
+          { who: 'mage', mood: 'neutral', text: "Oh, good. You can finish telling me about that fight at the mill." },
+          { who: 'hero', mood: 'neutral', text: "I thought you fell asleep." },
+          { who: 'mage', mood: 'neutral', text: "I did. That's why I don't know how it ends." },
           { say: 'They reach the far side of the river as it gets dark.' },
         ] },
     ],
@@ -364,7 +379,7 @@ const ROAD_EVENTS = {
         after: [
           { who: 'hero', mood: 'determined', text: 'When I get there, get on my back and hold on to my collar.' },
           { name: 'THE BOY', text: "I can't swim!" },
-          { who: 'hero', mood: 'neutral', text: "You don't have to." },
+          { who: 'hero', mood: 'neutral', text: "You don't have to. Sophie, can you be there when I get back? I might need a hand getting out." },
           { say: "The water's cold enough to hurt. He swims the boy back on his shoulders, with the duskwings diving at them the whole way." },
           { name: 'THE BOY', text: "Here, it's all I've got. Don't tell my mum where I was." },
           { say: "He empties his pockets into Sophie's hands. It's thirty gold, saved up for something." },
@@ -381,7 +396,7 @@ const ROAD_EVENTS = {
           after: [
             { name: 'THE BOY', text: "You knocked it into the bell! I've never heard it that loud." },
             { say: 'They climb down with the boy between them. On the bank he gives Sophie all his money, thirty gold.' },
-            { who: 'mage', mood: 'worried', text: "You don't have to do that." },
+            { who: 'mage', mood: 'worried', text: "You don't have to do that. He's just glad you're all right." },
             { name: 'THE BOY', text: 'My mum would make me.' },
           ], gain: '+30 gold' } },
     ],
@@ -404,7 +419,8 @@ const ROAD_EVENTS = {
         after: [
           { who: 'hero', mood: 'determined', text: 'On three. One.' },
           { who: 'mage', mood: 'hurt', text: 'Ow! You said three!' },
-          { who: 'hero', mood: 'embarrassed', text: "I know, sorry. Hold still, you've still got some in your hair." },
+          { who: 'hero', mood: 'embarrassed', text: "I'm sorry. I thought it'd hurt less if I did it quick." },
+          { who: 'mage', mood: 'worried', text: "There's some in my hair. I want all three numbers this time." },
           { say: 'She comes away with sap up to her elbows and a lump of amber about the size of an egg. The forge can use it.' },
         ], gain: '+1 material for the Forge  ·  Sophie -40 HP' },
       { label: 'Freeze the sap and snap it', sub: "+1 material. Cold hands: the next fight's timing windows are 15% smaller", fx: s => { RE.cold(s); RE.parts(s, 1); },
@@ -417,7 +433,9 @@ const ROAD_EVENTS = {
         after: [
           { who: 'hero', mood: 'neutral', text: 'It goes soft when it warms up. We just wait.' },
           { who: 'mage', mood: 'worried', text: 'How long?' },
-          { who: 'hero', mood: 'neutral', text: 'An hour, probably.' },
+          { who: 'hero', mood: 'neutral', text: "About an hour. Here, you can lean on me." },
+          { who: 'mage', mood: 'neutral', text: "You can go on if you want. I can catch up." },
+          { who: 'hero', mood: 'neutral', text: "I'm staying. You haven't got a hand free to scratch your nose." },
           { say: "It takes an hour, and they're both shivering by the end. She scrapes the soft sap into a jar to eat later." },
         ], gain: '+1 Honey  ·  Everyone -10% HP' },
     ],
@@ -427,7 +445,7 @@ const ROAD_EVENTS = {
     title: 'A LANTERN IN THE MIST', act: 2, when: s => RE.has(s, 'mage') && !RE.has(s, 'duelist'),
     talk: [
       { who: 'mage', mood: 'surprised', text: "There's a light in the trees. Is someone out there?" },
-      { who: 'hero', mood: 'worried', text: 'Could be a person. Could be something else.' },
+      { who: 'hero', mood: 'worried', text: "I don't know. Hold on, I'll come look with you." },
       { who: 'mage', mood: 'worried', text: "If it's a person, they might be lost." },
       { who: 'hero', mood: 'neutral', text: 'Then stay behind me.' },
     ],
@@ -443,13 +461,13 @@ const ROAD_EVENTS = {
         lose: { fx: s => RE.hurt(s, 'hero', 50),
           after: [
             { who: 'hero', mood: 'hurt', text: "It moved. That's not a lantern." },
-            { who: 'mage', mood: 'worried', text: "It's a moth! A huge one! Are you okay?" },
+            { who: 'mage', mood: 'worried', text: "It's a moth! Are you all right? Your eyebrows are glowing." },
             { say: "The moth beats at him with its wings, then flies off into the mist, still glowing. He's covered in its dust." },
           ], gain: '{hero} -50 HP' } },
       { label: 'Keep to the path', sub: 'Nothing gained, nothing lost',
         after: [
           { who: 'mage', mood: 'worried', text: "What if it's somebody lost?" },
-          { who: 'hero', mood: 'neutral', text: "Then they'll come toward voices. Keep talking." },
+          { who: 'hero', mood: 'neutral', text: "Then let's give them something to follow. How does that song of yours go?" },
           { say: 'Nobody comes. When they look back, the light is further off in the trees.' },
         ] },
     ],
@@ -470,14 +488,16 @@ const ROAD_EVENTS = {
         after: [
           { who: 'mage', mood: 'happy', text: 'Found one! It was eating my bag.' },
           { who: 'duelist', mood: 'hurt', text: 'Seven, eight... ow! That one kicks. Nine.' },
-          { who: 'hero', mood: 'hurt', text: 'I found the drop.' },
+          { who: 'hero', mood: 'hurt', text: "I found the drop." },
+          { who: 'duelist', mood: 'neutral', text: "Hey! Don't move. I'll come get you." },
           { say: 'By dark all nine are back in the pen. The goatherd counts them twice before she pays the thirty-five.' },
         ], gain: '+35 gold  ·  Everyone -15% HP' },
       { label: 'Let Simon call them', sub: '50/50: +35 gold, or Simon loses 60 HP', odds: 0.5,
         win: { fx: s => RE.gold(s, 35),
           after: [
             { who: 'duelist', mood: 'smirk', text: 'You keep it low and slow. Took me a whole summer to get that right.' },
-            { who: 'hero', mood: 'surprised', text: "They're all just walking over to him." },
+            { who: 'hero', mood: 'surprised', text: "Look at that. They like you." },
+            { who: 'duelist', mood: 'neutral', text: "Well, of course they do. Go on, give it a try. A little lower." },
             { say: 'They follow him out of the mist in a line. The goatherd pays them and shuts the gate behind the last one.' },
           ], gain: '+35 gold' },
         lose: { fx: s => RE.hurt(s, 'duelist', 60),
@@ -490,7 +510,7 @@ const ROAD_EVENTS = {
         after: [
           { name: 'THE GOATHERD', text: "Fine. I'll find them myself." },
           { who: 'duelist', mood: 'sad', text: "We could've helped her, you know." },
-          { who: 'hero', mood: 'neutral', text: 'I know.' },
+          { who: 'hero', mood: 'neutral', text: "I know. I couldn't see where you were and you were right next to me." },
           { say: 'They can hear her whistling out in the mist for a long time.' },
         ] },
     ],
@@ -511,7 +531,7 @@ const ROAD_EVENTS = {
           { who: 'hero', mood: 'hurt', text: 'Found the thin part. With my leg.' },
           { who: 'duelist', mood: 'laughing', text: 'You found a fish too. Hand it here and go dry off.' },
           { who: 'mage', mood: 'happy', text: "This is so good. What's on it?" },
-          { who: 'duelist', mood: 'smirk', text: 'Pine salt. You scrape it off the bark.' },
+          { who: 'duelist', mood: 'smirk', text: "Pine salt. Here, rub a little between your fingers. Smell that?" },
           { say: "He cooks them on a flat stone over a small fire. They eat until there's nothing left but bones." },
         ], gain: 'Everyone heals 35% of max HP  ·  {hero} -30 HP' },
       { label: 'Freeze one out for him', sub: 'Sophie starts the next fight with no Focus. Everyone heals 35% of max HP', fx: s => { RE.next(s, 'mage', { startFocus: -FOCUS_MAX * 2 }); RE.all(s, 0.35); },
@@ -523,7 +543,8 @@ const ROAD_EVENTS = {
       { label: 'Walk on', sub: 'Nothing gained, nothing lost',
         after: [
           { who: 'duelist', mood: 'bored', text: 'Dried bread again, then.' },
-          { who: 'mage', mood: 'neutral', text: "I don't mind dried bread." },
+          { who: 'mage', mood: 'neutral', text: "I like it fine." },
+          { who: 'duelist', mood: 'neutral', text: "You've been dipping it in your water so you can bite through it." },
           { who: 'duelist', mood: 'neutral', text: "Next lake, I'm cooking." },
         ] },
     ],
@@ -544,7 +565,7 @@ const ROAD_EVENTS = {
           after: [
             { who: 'hero', mood: 'surprised', text: 'Wait, I won?' },
             { name: 'THE WOODCUTTER', text: 'Fair and square.' },
-            { who: 'duelist', mood: 'neutral', text: 'I thought he had you.' },
+            { who: 'duelist', mood: 'neutral', text: "I thought he had you. Look at my hand, I was squeezing right along with you." },
             { say: 'The woodcutter pays the forty and shakes his hand.' },
           ], gain: '+40 gold' },
         lose: { fx: s => RE.hurt(s, 'hero', 40),
@@ -562,7 +583,8 @@ const ROAD_EVENTS = {
           ], gain: '+40 gold' },
         lose: { fx: s => RE.hurt(s, 'duelist', 40),
           after: [
-            { who: 'duelist', mood: 'hurt', text: "Okay, that was bad. He's just stronger than me." },
+            { who: 'duelist', mood: 'hurt', text: "Ow. That's three, then." },
+            { who: 'hero', mood: 'neutral', text: "Give it here. I'll do the chopping till you can feel your fingers." },
             { name: 'THE WOODCUTTER', text: 'Axe is by the shed.' },
             { say: 'They chop his wood until sundown. Simon does his share left-handed.' },
           ], gain: 'Simon -40 HP' } },
@@ -570,8 +592,8 @@ const ROAD_EVENTS = {
         after: [
           { name: 'THE WOODCUTTER', text: "No contest, then? I'll still pay you for chopping. Twenty." },
           { who: 'duelist', mood: 'bored', text: "Twenty's twenty." },
-          { who: 'mage', mood: 'determined', text: 'I can stack!' },
-          { say: 'She stacks the logs crooked, and Simon fixes every pile without saying anything. They leave tired, with twenty gold.' },
+          { who: 'mage', alt: 'hero', mood: 'determined', text: "I'll stack. Simon, will you show me how you do the ends?" },
+          { say: "The third pile stays up. They leave tired, with twenty gold." },
         ], gain: '+20 gold  ·  Everyone: -1 Focus next fight' },
     ],
   },
@@ -582,7 +604,7 @@ const ROAD_EVENTS = {
       { name: 'THE TOLL SISTERS', text: "Road's closed. Thirty gold to pass." },
       { who: 'hero', mood: 'neutral', text: "It's a rope." },
       { name: 'THE TOLL SISTERS', text: "It's our rope. We cleared this road after the rockslide. Nobody else did." },
-      { who: 'duelist', mood: 'neutral', text: "That's fair, if it's true." },
+      { who: 'duelist', mood: 'neutral', text: "We've been complaining about those rocks for two days. I'd pay them." },
       { name: 'THE TOLL SISTERS', text: "Go and look at the rocks. Pay up, and we'll tell you which path the wolves use." },
     ],
     choices: [
@@ -597,7 +619,7 @@ const ROAD_EVENTS = {
           { who: 'hero', mood: 'neutral', text: "I'm stepping over it." },
           { name: 'THE TOLL SISTERS', text: 'Dogs!' },
           { who: 'hero', mood: 'surprised', text: "Those aren't dogs." },
-          { who: 'duelist', mood: 'cold', text: "They're wolves. Stay behind me." },
+          { who: 'duelist', mood: 'cold', text: "They're wolves! Back up, I'll take this side." },
         ],
         won: { gold: 30,
           after: [
@@ -631,14 +653,16 @@ const ROAD_EVENTS = {
         won: { gold: 40, fx: s => RE.parts(s, 2),
           after: [
             { name: 'THE OLD WOMAN', text: "Come in, and take your boots off. You'll eat before you go." },
-            { who: 'duelist', mood: 'neutral', text: 'Let me cook. You sit.' },
+            { who: 'duelist', mood: 'neutral', text: "Can I use your kitchen? You've got everything I need for a stew." },
+            { who: 'mage', mood: 'neutral', text: "I'll peel. Will you show me how you do those little curly ones?" },
             { say: 'He makes stew out of almost nothing. She tells them about her husband, who built the cottage, and Sophie listens to all of it.' },
             { say: "In the morning she pays them, and gives them his old tools from the shed." },
           ], gain: '+40 gold  ·  +2 materials for the Forge' } },
       { label: 'Chop her wood and stay the night', sub: 'Everyone loses 20% of max HP to the cold. Rests heal 10% more', fx: s => { RE.all(s, -0.2); s.restMore = (s.restMore || 0) + 0.1; },
         after: [
           { who: 'hero', mood: 'neutral', text: "If we keep the fire going all night, they won't come near it." },
-          { who: 'duelist', mood: 'neutral', text: "I'll take first watch. You two sleep." },
+          { who: 'duelist', mood: 'neutral', text: "I'll take first watch. Wake me if I nod off." },
+          { who: 'mage', mood: 'neutral', text: "How about we take it together? You can tell me about the shows." },
           { say: 'They chop wood in the snow until their hands go numb. The wolves watch from the trees and never come close.' },
           { name: 'THE OLD WOMAN', text: 'Stack it like that, close in to the fire. Do that and you’ll sleep warm wherever you go.' },
           { who: 'mage', mood: 'happy', text: "I'm writing that down." },
@@ -657,7 +681,7 @@ const ROAD_EVENTS = {
       { who: 'archer', mood: 'surprised', text: "There's a cart coming down the rails." },
       { who: 'healer', mood: 'worried', text: 'Is anyone in it?' },
       { who: 'archer', mood: 'neutral', text: "Just ore. And it doesn't have any brakes." },
-      { who: 'mage', mood: 'worried', text: "It's going really fast." },
+      { who: 'mage', alt: 'hero', mood: 'worried', text: "It's going really fast." },
       { who: 'archer', mood: 'grin', text: 'We could ride it.' },
       { who: 'healer', mood: 'stern', text: 'Tess.' },
     ],
@@ -666,7 +690,8 @@ const ROAD_EVENTS = {
         win: { fx: s => RE.gold(s, 40),
           after: [
             { who: 'archer', mood: 'laughing', text: 'Again!' },
-            { who: 'hero', mood: 'neutral', text: 'No.' },
+            { who: 'hero', mood: 'neutral', text: "You want to push it all the way back up?" },
+            { who: 'archer', mood: 'neutral', text: "...How far did we go?" },
             { say: 'The cart runs out of hill and stops against a pile of sacks. Some of the ore in it is silver.' },
           ], gain: '+40 gold' },
         lose: { fx: s => RE.all(s, -0.15),
@@ -674,7 +699,8 @@ const ROAD_EVENTS = {
             { say: 'The cart tips over at the bottom and throws them all into a heap of sacks.' },
             { who: 'healer', mood: 'stern', text: 'Nobody get up yet. Tess?' },
             { who: 'archer', mood: 'hurt', text: "You're sitting on my coat." },
-            { who: 'healer', mood: 'worried', text: 'Oh. Sorry.' },
+            { who: 'healer', mood: 'worried', text: "Oh, sorry. I couldn't tell whose knee that was." },
+            { who: 'archer', mood: 'neutral', text: "Mine. That's yours I've been holding on to." },
           ], gain: 'Everyone -15% HP' } },
       { label: 'Stop it', sub: '{hero} loses 50 HP. +2 materials', fx: s => { RE.hurt(s, 'hero', 50); RE.parts(s, 2); },
         after: [
@@ -686,7 +712,7 @@ const ROAD_EVENTS = {
       { label: 'Let it go by', sub: 'Nothing lost',
         after: [
           { who: 'archer', mood: 'sulking', text: 'We could have ridden it.' },
-          { who: 'healer', mood: 'neutral', text: 'Not today.' },
+          { who: 'healer', mood: 'neutral', text: "I know. I nearly said yes." },
         ] },
     ],
   },
@@ -694,9 +720,9 @@ const ROAD_EVENTS = {
   canary: {
     title: 'THE LITTLE YELLOW BIRD', act: 3, when: s => RE.has(s, 'archer') && RE.has(s, 'healer'),
     talk: [
-      { who: 'mage', mood: 'surprised', text: "There's a bird in a cage down here. Why would anyone bring a bird into a mine?" },
+      { who: 'mage', alt: 'hero', mood: 'surprised', text: "There's a bird in a cage down here. Why would anyone bring a bird into a mine?" },
       { who: 'archer', mood: 'neutral', text: 'If the air goes bad, it stops singing.' },
-      { who: 'mage', mood: 'sad', text: 'Oh.' },
+      { who: 'mage', alt: 'hero', mood: 'sad', text: 'Oh.' },
       { who: 'healer', mood: 'worried', text: "Its water's almost gone. Somebody left in a hurry." },
       { who: 'archer', mood: 'neutral', text: "It's still singing, so the tunnel's fine. Want to see what they left?" },
     ],
@@ -704,19 +730,19 @@ const ROAD_EVENTS = {
       { label: 'Take the bird with you', sub: 'A keepsake: in each fight, the bird sings before the first enemy attack. You get double the time to block it', fx: s => RE.keep(s, 'kCanary'),
         after: [
           { who: 'healer', mood: 'smile', text: 'Come on, then. You can ride with me.' },
-          { who: 'mage', mood: 'happy', text: "It's singing louder!" },
+          { who: 'mage', alt: 'hero', mood: 'happy', text: "It likes that song! Keep going, Celestia." },
           { say: 'Celestia carries the cage and sings back to it under her breath.' },
         ], gain: 'Keepsake: Canary' },
       { label: 'Go down the tunnel', sub: '50/50: +3 materials, or everyone loses 20% of max HP', odds: 0.5,
         win: { fx: s => RE.parts(s, 3),
           after: [
             { who: 'archer', mood: 'laughing', text: 'They left half a dig down here. Look at all this.' },
-            { who: 'healer', mood: 'stern', text: 'Fill your bags and come back. And keep listening for the bird.' },
+            { who: 'healer', mood: 'stern', text: "Back before the song ends, Tess. And if he stops singing, you run." },
             { say: 'It sings the whole time. They come back up with full packs and soot on their faces.' },
           ], gain: '+3 materials for the Forge' },
         lose: { fx: s => RE.all(s, -0.2),
           after: [
-            { who: 'mage', mood: 'worried', text: 'Is it hard to breathe, or is it just me?' },
+            { who: 'mage', alt: 'hero', mood: 'worried', text: 'Is it hard to breathe, or is it just me?' },
             { who: 'healer', mood: 'stern', text: 'Everyone out, right now.' },
             { say: "Back at the cage, the bird has stopped singing. It starts again once they're all sitting next to it, coughing." },
           ], gain: 'Everyone -20% HP' } },
@@ -736,7 +762,7 @@ const ROAD_EVENTS = {
       { who: 'healer', mood: 'stern', text: 'Wait. Let me look at them first.' },
       { who: 'archer', mood: 'sulking', text: 'I ate these all the time when I was a kid.' },
       { who: 'healer', mood: 'stern', text: 'Some kinds, sure.' },
-      { who: 'mage', mood: 'worried', text: 'What do the other kinds do?' },
+      { who: 'mage', alt: 'hero', mood: 'worried', text: 'What do the other kinds do?' },
       { who: 'healer', mood: 'neutral', text: "You see things. Then you're sick." },
     ],
     choices: [
@@ -750,14 +776,18 @@ const ROAD_EVENTS = {
         lose: { fx: s => RE.hurt(s, 'archer', 60),
           after: [
             { who: 'archer', mood: 'hurt', text: 'That was a bad one. That was a really bad one.' },
-            { who: 'healer', mood: 'healing', text: 'Sit down and breathe. Drink this.' },
+            { who: 'healer', mood: 'healing', text: "I've got you. Here. Small sips." },
+            { who: 'archer', mood: 'worried', text: "You're going to tell me you knew it." },
+            { who: 'healer', mood: 'neutral', text: "I was going to ask if you'd like me to get your hair out of your face." },
             { say: 'Celestia stays with her until she can stand.' },
           ], gain: 'Tess -60 HP' } },
       { label: 'Let Celestia pick some', sub: 'Everyone heals 20% of max HP. Celestia starts the next fight with no Focus', fx: s => { RE.all(s, 0.2); RE.next(s, 'healer', { startFocus: -FOCUS_MAX * 2 }); },
         after: [
           { who: 'healer', mood: 'neutral', text: 'These ones are fine. Never the spotty ones.' },
           { who: 'hero', mood: 'neutral', text: 'How do you know?' },
-          { who: 'healer', mood: 'amused', text: 'I ate a spotty one.' },
+          { who: 'healer', mood: 'amused', text: "I ate a spotty one." },
+          { who: 'archer', mood: 'neutral', text: "How old were you?" },
+          { who: 'healer', mood: 'neutral', text: "Old enough to be embarrassed about it, thank you." },
           { say: 'She sorts them for a long time and boils the good ones into a broth for everyone.' },
         ], gain: 'Everyone heals 20% of max HP  ·  Celestia: no Focus next fight' },
       { label: 'Keep walking', sub: 'Nothing lost',
@@ -771,7 +801,7 @@ const ROAD_EVENTS = {
     title: 'THE LAMP SELLER', act: 3, when: s => RE.has(s, 'archer') && RE.has(s, 'healer') && RE.has(s, 'duelist'),
     talk: [
       { name: 'THE LAMP SELLER', text: "Lamp oil, twenty a flask. There's no light at all in the deep tunnels." },
-      { who: 'mage', mood: 'surprised', text: 'Twenty? For oil?' },
+      { who: 'mage', alt: 'hero', mood: 'surprised', text: 'Twenty? For oil?' },
       { name: 'THE LAMP SELLER', text: 'I carry it down four hundred steps. If you want it cheaper, carry it yourself.' },
       { who: 'duelist', mood: 'smirk', text: "Let me talk to her. I'm good at this." },
       { who: 'hero', mood: 'neutral', text: 'Are you?' },
@@ -781,7 +811,7 @@ const ROAD_EVENTS = {
       { label: 'Buy a flask', sub: '-20 gold. Everyone starts the next fight with 1 more Focus', fx: s => { RE.gold(s, -20); RE.next(s, 'all', { startFocus: 1 }); }, need: s => s.gold >= 20,
         after: [
           { name: 'THE LAMP SELLER', text: 'Keep the wick short. It burns longer.' },
-          { who: 'mage', mood: 'happy', text: 'Oh, I can see everyone now.' },
+          { who: 'mage', alt: 'hero', mood: 'happy', text: "Oh! Simon, I've been talking to your pack. I thought you were facing me." },
           { say: "With the lamps turned up, they can see each turn in the tunnel before they get to it." },
         ], gain: '-20 gold  ·  Everyone: +1 Focus next fight' },
       { label: 'Let Simon haggle', sub: '50/50: everyone +2 Focus next fight, or -40 gold', odds: 0.5,
@@ -789,7 +819,7 @@ const ROAD_EVENTS = {
           after: [
             { who: 'duelist', mood: 'neutral', text: "Two flasks for twenty, and we tell everyone up top where to find you." },
             { name: 'THE LAMP SELLER', text: "...Fine. Take two. Nobody's come down in weeks." },
-            { who: 'archer', mood: 'surprised', text: 'That actually worked?' },
+            { who: 'archer', mood: 'surprised', text: "Nice work, Simon. Come shopping with me when we get back." },
             { say: 'They walk the next mile with both lamps burning.' },
           ], gain: 'Everyone: +2 Focus next fight' },
         lose: { fx: s => RE.gold(s, -40),
@@ -798,7 +828,8 @@ const ROAD_EVENTS = {
             { name: 'THE LAMP SELLER', text: 'Forty.' },
             { who: 'hero', mood: 'surprised', text: 'You just said twenty!' },
             { name: 'THE LAMP SELLER', text: 'That was before he said fifteen.' },
-            { who: 'duelist', mood: 'sad', text: "That one's on me." },
+            { who: 'duelist', mood: 'sad', text: "I'll make up the difference." },
+            { who: 'hero', mood: 'neutral', text: "I know. I'm going to enjoy telling this one." },
             { say: 'They pay the forty. The flask lasts them the rest of the mine.' },
           ], gain: '-40 gold' } },
       { label: 'Walk on in the dark', sub: 'Nothing lost',
@@ -815,7 +846,7 @@ const ROAD_EVENTS = {
       { who: 'archer', mood: 'grin', text: 'This cave is huge. Hello!' },
       { who: 'healer', mood: 'stern', text: "Don't yell in caves." },
       { who: 'archer', mood: 'laughing', text: 'Listen, it yelled back! Hello!' },
-      { who: 'mage', mood: 'worried', text: "...That last one didn't sound like her." },
+      { who: 'mage', alt: 'hero', mood: 'worried', text: "...That last one didn't sound like her." },
       { who: 'hero', mood: 'worried', text: "Something's coming." },
     ],
     choices: [
@@ -828,13 +859,13 @@ const ROAD_EVENTS = {
           after: [
             { who: 'archer', mood: 'cocky', text: 'See? It was fine.' },
             { who: 'healer', mood: 'tired', text: 'Tess.' },
-            { who: 'archer', mood: 'neutral', text: '...Sorry.' },
-            { say: 'Its nest is full of things it took from miners, mostly coins. They split them by the light of Sophie’s spell.' },
+            { who: 'archer', mood: 'neutral', text: "...Sorry. I didn't see how close it got to you. Are you hurt?" },
+            { say: 'Its nest is full of things it took from miners, mostly coins. They split them by the light of the lantern.' },
           ], gain: '+30 gold' } },
       { label: 'Hush her and sneak past', sub: 'Tess starts the next fight with 1 less Focus (she sulks)', fx: s => RE.next(s, 'archer', { startFocus: -1 }),
         after: [
           { who: 'archer', mood: 'sulking', text: "Fine. I'll be quiet." },
-          { who: 'healer', mood: 'smile', text: 'Thank you.' },
+          { who: 'healer', mood: 'smile', text: "Thank you. And Tess? You can still talk to me." },
           { say: "They sneak past on their toes. She doesn't say a word for an hour." },
         ], gain: 'Tess: -1 Focus next fight' },
     ],
@@ -847,14 +878,14 @@ const ROAD_EVENTS = {
       { who: 'duelist', mood: 'neutral', text: 'From here? No way.' },
       { who: 'archer', mood: 'cocky', text: 'Bet me.' },
       { who: 'healer', mood: 'worried', text: "Please don't shoot the roof we're standing under." },
-      { who: 'hero', mood: 'neutral', text: 'Twenty on Tess.' },
+      { who: 'hero', mood: 'neutral', text: "How much were you thinking, Tess?" },
     ],
     choices: [
       { label: 'Bet on Tess', sub: '50/50: +30 gold, or -20 gold', odds: 0.5, need: s => s.gold >= 20,
         win: { fx: s => RE.gold(s, 30),
           after: [
             { who: 'archer', mood: 'laughing', text: 'Pay up.' },
-            { who: 'duelist', mood: 'surprised', text: 'Okay, that was a really good shot.' },
+            { who: 'duelist', mood: 'surprised', text: "Can you do it again? I was watching your hand. I missed the whole thing." },
             { say: 'The coin comes down with a few others that were stuck behind it. {hero} keeps his winnings.' },
           ], gain: '+30 gold' },
         lose: { fx: s => RE.gold(s, -20),
@@ -868,7 +899,7 @@ const ROAD_EVENTS = {
         after: [
           { who: 'hero', mood: 'neutral', text: "Nobody's shooting the roof." },
           { who: 'archer', mood: 'sulking', text: 'I would have hit it.' },
-          { who: 'healer', mood: 'smile', text: 'I know you would.' },
+          { who: 'healer', mood: 'smile', text: "I know you would. I was worried you'd bring the rest down with it." },
         ] },
     ],
   },
@@ -892,7 +923,7 @@ const ROAD_EVENTS = {
     choices: [
       { label: 'Hold the east shaft', sub: 'Fight the crawlers. +40 gold and +2 materials after', fight: { name: 'The east shaft', kinds: ['moth', 'crawler', 'crawler'] },
         after: [
-          { who: 'archer', mood: 'aiming', text: "There they are. That's a lot of legs." },
+          { who: 'archer', mood: 'aiming', text: "There they are. Sophie, can you light up the far side for me?" },
           { who: 'healer', mood: 'stern', text: 'Stay close to me, all of you.' },
           { who: 'hero', mood: 'determined', text: 'Nothing gets past the shaft.' },
         ],
@@ -900,7 +931,7 @@ const ROAD_EVENTS = {
           after: [
             { name: 'THE OLD MINER', text: "Hear that? Nothing. I can't remember the last time it was this quiet." },
             { say: 'He gives them the silver from his last dig, and shows Celestia the knot he ties his lamp off with.' },
-            { who: 'healer', mood: 'smile', text: "He'll sleep tonight." },
+            { who: 'healer', mood: 'smile', text: "We should stay till he wakes up. I don't want him to eat breakfast alone." },
           ], gain: '+40 gold  ·  +2 materials for the Forge' } },
       { label: 'Walk him up to daylight', sub: '+1 Potion. Everyone starts the next fight with 1 less Focus', fx: s => { RE.bottle('potion'); RE.next(s, 'all', { startFocus: -1 }); },
         after: [
@@ -931,13 +962,13 @@ const ROAD_EVENTS = {
             { who: 'duelist', mood: 'surprised', text: 'Wait, for me?' },
             { name: 'SABLE', text: 'You dodge well. Not well enough yet.' },
             { say: 'She walks back down the road she came by. Nobody follows her.' },
-            { who: 'healer', mood: 'tired', text: 'Sit down, all of you. Let me look at you.' },
+            { who: 'healer', mood: 'tired', text: "Sit down, all of you. Simon, you can bring the sword." },
           ], gain: s => sableGain(s) },
         lost: {
           after: [
             { name: 'SABLE', text: 'Not yet. Come back stronger.' },
             { who: 'mage', mood: 'hurt', text: 'Everything hurts.' },
-            { who: 'archer', mood: 'hurt', text: 'She was holding back. I saw it.' },
+            { who: 'archer', mood: 'hurt', text: "She pulled the last one. I was sure she was going to hit you." },
             { say: 'When they look up, the crossroads is empty. Two cuts in the road show where her swords stood.' },
             { who: 'healer', mood: 'tired', text: "Don't try to get up yet. I've got you, all of you." },
           ], gain: 'Nothing gained. Everyone is left badly hurt' } },
@@ -959,13 +990,14 @@ Object.assign(ROAD_EVENTS, {
       { who: 'mage', mood: 'surprised', text: "There's a leather tube in the ditch. Is that a map case?" },
       { who: 'hero', mood: 'neutral', text: "It's somebody's." },
       { who: 'mage', mood: 'worried', text: 'Should we open it? What if they come back?' },
-      { who: 'hero', mood: 'neutral', text: "Then we'll give it back." },
+      { who: 'hero', mood: 'neutral', text: "We'll give it back. Go on, you're dying to see." },
     ],
     choices: [
       { label: 'Read the map', sub: 'The ? stops on this map show what they are', fx: s => RE.reveal(s),
         after: [
           { who: 'mage', mood: 'surprised', text: "Someone marked every stop on this road. In really tiny writing." },
-          { who: 'hero', mood: 'neutral', text: "...That's us. That's the bend we just came round." },
+          { who: 'hero', mood: 'neutral', text: "That's us, look. That's the bend we came round twice." },
+          { who: 'mage', mood: 'neutral', text: "It's marked here too. See? Whoever drew it did the same thing." },
           { say: 'They hold the old map up against their own. The marks line up.' },
         ], gain: 'The ? stops on this map are shown' },
       { label: 'Keep the case', sub: "+35 gold. It's good leather", fx: s => RE.gold(s, 35),
@@ -990,7 +1022,7 @@ Object.assign(ROAD_EVENTS, {
     choices: [
       { label: 'Keep it', sub: "A keepsake: once each fight, a hit that would take more than a quarter of someone's HP is stopped", fx: s => RE.keep(s, 'kRoadStone'),
         after: [
-          { who: 'hero', mood: 'neutral', text: "I'll carry it." },
+          { who: 'hero', mood: 'neutral', text: "I'll carry it. You can have it back the next time you're going up on a roof." },
           { say: 'He ties it to his belt with a bit of string. It knocks against his sword with every step.' },
         ], gain: 'Keepsake: Road Stone' },
       { label: 'Look through the hole', sub: '50/50: everyone heals 25% of max HP, or {hero} loses 30 HP', odds: 0.5,
@@ -998,7 +1030,9 @@ Object.assign(ROAD_EVENTS, {
           after: [
             { who: 'mage', mood: 'surprised', text: 'Well? What do you see?' },
             { who: 'hero', mood: 'neutral', text: 'Just you, and the road.' },
-            { who: 'mage', mood: 'flustered', text: 'Oh.' },
+            { who: 'mage', mood: 'flustered', text: "Oh. Let me see you." },
+            { who: 'hero', mood: 'neutral', text: "See anything?" },
+            { who: 'mage', mood: 'neutral', text: "You've got a little cut on your chin. When did you do that?" },
             { say: 'They sit by the stone for a while before they walk on.' },
           ], gain: 'Everyone heals 25% of max HP' },
         lose: { fx: s => RE.hurt(s, 'hero', 30),
@@ -1022,7 +1056,7 @@ Object.assign(ROAD_EVENTS, {
     choices: [
       { label: 'Buy it', sub: '-50 gold. Something rare', need: s => s.gold >= 50, fx: s => { RE.gold(s, -50); RE.rare(s); },
         after: [
-          { who: 'mage', mood: 'worried', text: "It's not stolen, is it?" },
+          { who: 'mage', mood: 'worried', text: "If it's stolen we'll have to take it back. You know that, right?" },
           { say: 'Inside, rolled up in an old shirt, is something worth a lot more than fifty gold. The trader is already gone.' },
         ], gain: s => '-50 gold  ·  ' + s.rareGot },
       { label: 'Haggle', sub: '50/50: it costs 25 gold, or the trader walks off', odds: 0.5,
@@ -1044,7 +1078,8 @@ Object.assign(ROAD_EVENTS, {
         after: [
           { name: 'THE TRADER', text: 'Your loss.' },
           { who: 'mage', mood: 'worried', text: 'Do you think it was stolen?' },
-          { who: 'hero', mood: 'neutral', text: 'Probably.' },
+          { who: 'hero', mood: 'neutral', text: "Probably. What did you think it was?" },
+          { who: 'mage', mood: 'neutral', text: "I was hoping for a really nice pan. Ours burns everything in the middle." },
         ] },
     ],
   },
@@ -1063,6 +1098,8 @@ Object.assign(ROAD_EVENTS, {
         after: [
           { say: 'He shows them a spinning cut. On the fourth try he lands on his back.' },
           { name: 'A KID', text: 'Again!' },
+          { who: 'mage', mood: 'happy', text: "Did you mean to do the bit at the end?" },
+          { who: 'hero', mood: 'hurt', text: "Help me up, will you?" },
           { say: 'Their dad comes out to watch and works on their gear while the kids beg for more.' },
         ], gain: s => '{hero} -20 HP  ·  ' + s.temperGot },
       { label: 'Let Sophie show a spell', sub: '50/50: one equipped piece tempered +1, or Sophie loses 40 HP', odds: 0.5,
@@ -1076,6 +1113,8 @@ Object.assign(ROAD_EVENTS, {
           after: [
             { who: 'mage', mood: 'flustered', text: 'That was supposed to be smaller.' },
             { name: 'A KID', text: "Our roof's frozen." },
+            { who: 'hero', mood: 'neutral', text: "I'll go up with you. I'll take the sunny side." },
+            { who: 'mage', mood: 'neutral', text: "Oh, very generous." },
             { say: 'She spends the afternoon up on the roof thawing it, and falls off once.' },
           ], gain: 'Sophie -40 HP' } },
       { label: 'Not today', sub: 'Nothing gained, nothing lost',
@@ -1101,13 +1140,13 @@ Object.assign(ROAD_EVENTS, {
       { label: 'Catch one in a jar', sub: "Sophie loses 40 HP. A keepsake: in boss fights, everyone's ultimate starts full", fx: s => { RE.hurt(s, 'mage', 40); RE.keep(s, 'kBottledEmber'); },
         after: [
           { who: 'mage', mood: 'hurt', text: "Got it! Ow. It's in." },
-          { who: 'hero', mood: 'worried', text: 'Show me your hand.' },
+          { who: 'hero', mood: 'worried', text: "Give me your hand. The other one, Sophie. The one you're hiding." },
           { say: 'The ember sits at the bottom of the jar and glows all night. She checks on it every hour.' },
         ], gain: 'Sophie -40 HP  ·  Keepsake: Bottled Ember' },
       { label: 'Sweep them up', sub: '+30 embers for the Forge. Everyone loses 10% of max HP', fx: s => { RE.embers(s, 30); RE.all(s, -0.1); },
         after: [
           { who: 'hero', mood: 'hurt', text: 'Twenty-nine, thirty. Ow, these are hot.' },
-          { who: 'mage', mood: 'worried', text: 'Your gloves are smoking.' },
+          { who: 'mage', mood: 'worried', text: "Your gloves are smoking. Come here, I'll cool them off." },
           { say: 'They get thirty into a pot for the forge before the embers stop falling.' },
         ], gain: '+30 embers  ·  Everyone -10% HP' },
       { label: 'Get under cover', sub: 'Nothing gained, nothing lost',
@@ -1128,12 +1167,13 @@ Object.assign(ROAD_EVENTS, {
       { label: 'Break off a plate', sub: '+2 Tide Plates for the Forge. {hero} loses 40 HP', fx: s => { RE.mat(s, 'tidePlate', 2); RE.hurt(s, 'hero', 40); },
         after: [
           { who: 'hero', mood: 'hurt', text: 'The edge is still sharp.' },
-          { who: 'mage', mood: 'worried', text: "You're bleeding. Let me wrap it." },
+          { who: 'mage', mood: 'worried', text: "Let me wrap that. And don't tell me it's fine, you're getting it all over my sleeve." },
           { say: 'The plate comes off with a crack and breaks in two. Both pieces are good for the forge.' },
         ], gain: '+2 Tide Plates  ·  {hero} -40 HP' },
       { label: 'Rest inside it', sub: 'Everyone heals 35% of max HP', fx: s => RE.all(s, 0.35),
         after: [
           { who: 'mage', mood: 'happy', text: "It's warm in here. It smells like the sea." },
+          { who: 'hero', mood: 'neutral', text: "Move your bag over a bit? I think there's room for me too." },
           { say: 'They sleep for an hour inside the shell, out of the wind.' },
         ], gain: 'Everyone heals 35% of max HP' },
     ],
@@ -1153,7 +1193,7 @@ Object.assign(ROAD_EVENTS, {
       { label: 'Dig them out', sub: 'Everyone loses 15% of max HP. +40 gold and +3 materials', fx: s => { RE.all(s, -0.15); RE.gold(s, 40); RE.parts(s, 3); },
         after: [
           { who: 'duelist', mood: 'hurt', text: 'Ow, my back.' },
-          { who: 'healer', mood: 'teasing', text: 'I did tell you to lift with your legs.' },
+          { who: 'healer', mood: 'teasing', text: "Come here. Put your hands on my shoulders. Now try to straighten up." },
           { say: "Under the ash are crates of old coins and tools, packed by someone careful. By the end everyone's hands are burnt raw." },
         ], gain: '+40 gold  ·  +3 materials  ·  Everyone -15% HP' },
       { label: 'Read their tracks', sub: 'The ? stops on this map show what they are', need: s => RE.unknowns(s), needSay: 'No ? stops left on this map', fx: s => RE.reveal(s),
@@ -1162,7 +1202,8 @@ Object.assign(ROAD_EVENTS, {
           { who: 'mage', mood: 'surprised', text: "How can you tell? It's all gray." },
           { who: 'archer', mood: 'neutral', text: 'Two ruts, same distance apart. Look.' },
           { who: 'mage', mood: 'worried', text: "I'm looking." },
-          { who: 'archer', mood: 'neutral', text: "...I'll draw it for you." },
+          { who: 'archer', mood: 'neutral', text: "Here, get down beside me. See where my finger is?" },
+          { who: 'mage', mood: 'neutral', text: "Oh! There's the other one! Can you draw the rest for me?" },
           { say: 'She draws the road ahead in the ash with an arrow, every turn of it.' },
         ], gain: 'The ? stops on this map are shown' },
       { label: 'Let them rest', sub: 'Nothing gained, nothing lost',
@@ -1190,7 +1231,7 @@ Object.assign(ROAD_EVENTS, {
         after: [
           { who: 'mage', mood: 'casting', text: 'A little water, a little wind... there.' },
           { who: 'duelist', mood: 'surprised', text: 'I can see my whole face in it.' },
-          { who: 'archer', mood: 'grin', text: 'Shame.' },
+          { who: 'archer', mood: 'grin', text: "Hold it still, Simon. I've been trying to get this grit out of my eye all morning." },
           { say: 'It buzzes when a storm is close. Sophie ties it to her book. Her fingers are cut up from the polishing.' },
         ], gain: 'Sophie -30 HP  ·  Keepsake: Glass Shard' },
       { label: 'Walk around it', sub: 'Nothing gained, nothing lost',
@@ -1212,13 +1253,16 @@ Object.assign(ROAD_EVENTS, {
       { label: 'Everyone in', sub: 'Everyone heals 40% of max HP', fx: s => RE.all(s, 0.4),
         after: [
           { who: 'mage', mood: 'happy', text: "I'm never leaving." },
+          { who: 'hero', mood: 'neutral', text: "Can I at least get my feet in?" },
+          { who: 'mage', mood: 'neutral', text: "Oh, that's your foot? Sorry. I thought that was a rock." },
           { say: 'Five of them fit, if {hero} sits on the edge.' },
         ], gain: 'Everyone heals 40% of max HP' },
       { label: 'Race across it', sub: '{hero} and Simon: bond +3. Both lose 30 HP', fx: s => { RE.hurt(s, 'hero', 30); RE.hurt(s, 'duelist', 30); RE.bond(s, 'hero', 'duelist', 3); },
         after: [
           { who: 'duelist', mood: 'laughing', text: 'I win!' },
           { who: 'hero', mood: 'neutral', text: 'You dived.' },
-          { who: 'duelist', mood: 'smirk', text: "Diving's allowed." },
+          { who: 'duelist', mood: 'smirk', text: "You can dive too." },
+          { who: 'hero', mood: 'neutral', text: "You were still saying \"ready\" when you went in." },
           { say: 'They race four more times and knock heads once. Neither of them will say who won the most.' },
         ], gain: '{hero} and Simon: bond +3  ·  Both -30 HP' },
       { label: 'Fill bottles to take', sub: '+2 potions', fx: s => RE.bottle('potion', 2),
@@ -1245,7 +1289,8 @@ Object.assign(ROAD_EVENTS, {
           { who: 'archer', mood: 'aiming', text: 'I only need one arrow.' },
           { who: 'mage', mood: 'determined', text: "I'll catch it!" },
           { say: "The string snaps and the kite drops into Sophie's arms. The next strike hits the rock by Tess and knocks her flat." },
-          { who: 'archer', mood: 'hurt', text: 'I still got it.' },
+          { who: 'archer', mood: 'hurt', text: "I'm all right. Did you catch it?" },
+          { who: 'mage', mood: 'worried', text: "Tess, forget the kite! Can you sit up?" },
           { say: 'They leave the kite by the path with a stone on it, where its owner might look.' },
           { who: 'archer', mood: 'cocky', text: "I'm keeping the string. It's good string." },
         ], gain: 'Tess and Sophie: bond +3  ·  Tess -30 HP  ·  Keepsake: Kite String' },
@@ -1254,7 +1299,7 @@ Object.assign(ROAD_EVENTS, {
           { who: 'hero', mood: 'hurt', text: 'Ow.' },
           { who: 'mage', mood: 'surprised', text: "Your hair's standing straight up!" },
           { who: 'duelist', mood: 'surprised', text: "His sword's still crackling." },
-          { who: 'healer', mood: 'stern', text: 'Sit. Now.' },
+          { who: 'healer', mood: 'stern', text: "Don't touch him yet! Wait till it stops. Can you hear me?" },
         ], gain: "{hero} -60 HP  ·  {hero}'s ultimate is ready" },
       { label: 'Leave it', sub: 'Nothing gained, nothing lost',
         after: [{ who: 'archer', mood: 'neutral', text: "The storm will bring it down. Keep walking." }] },
@@ -1280,7 +1325,7 @@ Object.assign(ROAD_EVENTS, {
         ],
         won: { gold: 40,
           after: [
-            { who: 'mage', mood: 'happy', text: "It's back in, and nobody dropped it." },
+            { who: 'mage', mood: 'happy', text: "It's back in! You can let go of my arm now. I won't fall." },
             { who: 'archer', mood: 'neutral', text: "We got two of them. The others won't come down now." },
             { say: 'Something knocks from inside the shell. They leave before it hatches.' },
           ], gain: '+40 gold' } },
@@ -1289,6 +1334,8 @@ Object.assign(ROAD_EVENTS, {
           { who: 'duelist', mood: 'hurt', text: 'It hatched in my hands. Then it bit me.' },
           { who: 'archer', mood: 'neutral', text: "It thinks you're its mother." },
           { who: 'duelist', mood: 'surprised', text: "Why'd it bite me, then?" },
+          { who: 'archer', mood: 'neutral', text: "It's hungry. Go on, give it a bit of your breakfast." },
+          { who: 'duelist', mood: 'neutral', text: "I already did. It's had most of yours, too." },
           { say: "After that the whelp rides on his shoulder. It won't let anyone else hold it." },
         ], gain: 'Simon -40 HP  ·  Keepsake: Hatchling' },
       { label: 'Back away', sub: 'Nothing gained, nothing lost',
@@ -1364,7 +1411,14 @@ const RoadEv = {
     RunUI.open('event');
   },
   // a run of lines; then the phase after them
-  play(lines, then) { this.phase = 'talk'; this.lines = lines || []; this.i = 0; this.lt0 = App.wall + 0.5; this.then = then; if (!this.lines.length) this.go(then); },
+  play(lines, then) {
+    this.phase = 'talk';
+    // Some early events can turn up before Sophie joins this party.
+    this.lines = (lines || []).map(l => l.alt && !RE.has(Run.s, l.who) ? { ...l, who: l.alt, mood: 'neutral' } : l);
+    this.i = 0; this.lt0 = App.wall + 0.5; this.nextTap = App.wall + 0.12;
+    this.then = then;
+    if (!this.lines.length) this.go(then);
+  },
   go(ph) {
     this.phase = ph; RunUI.sel = 0; RunUI.t0 = App.wall; RunUI.n = (RunUI.n || 0) + 1;
     if (ph === 'done' && this.out && this.out.onDone) { const f = this.out.onDone; this.out.onDone = null; f(); }
@@ -1472,7 +1526,9 @@ const RoadEv = {
     if (!ACT_KEYS.has(code) && !DODGE_KEYS.has(code)) return true;
     const L = this.lines[this.i], typed = Math.floor((App.wall - this.lt0) * this.CPS);
     if (DODGE_KEYS.has(code)) { this.log.push(...this.lines.slice(this.i)); this.go(this.then); Sfx.play('uiBack'); return true; }
-    if (L && typed < this.text(L).length) this.lt0 = App.wall - this.text(L).length / this.CPS;
+    if (App.wall < this.nextTap) return true;
+    this.nextTap = App.wall + 0.12;
+    if (L && typed < this.text(L).length) this.lt0 = App.wall - this.text(L).length / this.CPS - 0.01;
     else { this.log.push(L); if (++this.i >= this.lines.length) this.go(this.then); else this.lt0 = App.wall; }
     Sfx.play('ui');
     return true;

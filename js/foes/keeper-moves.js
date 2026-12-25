@@ -155,7 +155,7 @@ BM_KINDS.add('keeper');
   };
   // the last of her: the turn waits for it
   const fu0 = fightUpdate; fightUpdate = function (F) {
-    const r = fu0.apply(this, arguments); if (F.kprHalf && !F.kprOut && F.kprLeft <= 0 && F.bm) { const a = F.act; if (a && !a.done) return r; const u = kprHim(F); F.kprOut = true; F.bm.dark = 1e9; if (a) a.endT = Math.max(a.endT || 0, F.t + 3.2); fightEmit(F, 'kprOut', { unit: u, by: a && a.actor }); }
+    const r = fu0.apply(this, arguments); if (F.kprHalf && !F.kprOut && F.kprLeft <= 0 && F.bm) { const a = F.act; if (a && !a.done) return r; const u = kprHim(F) || F.units.find(q => q.kind === 'nell'); F.kprOut = true; F.bm.dark = 1e9; if (a) a.endT = Math.max(a.endT || 0, F.t + 3.2); fightEmit(F, 'kprOut', { unit: u, by: a && a.actor }); }
     if (F.over === 'won' && F.kprHalf && !F.kprKept) { F.kprKept = true; if (typeof App !== 'undefined' && App.runKind && App.runKind !== 'lesson' && typeof Bank !== 'undefined' && Bank.story) { Bank.story.a5Light = F.kprLeft; Bank.save(); } } return r;
   };
   sfkFights('keeper', 'The Keeper', { low: 0.17, x: 462 }); for (const k of ['keeper', 'keeperAct', 'keeperLow', 'keeperOne']) if (FIGHTS[k]) FIGHTS[k] = Object.assign({}, FIGHTS[k], { field: 'lamproom', act: 3, area: 5 }); for (const k of ['keeperLow', 'keeperOne']) if (FIGHTS[k]) FIGHTS[k] = Object.assign({}, FIGHTS[k], { kprHalf: true });

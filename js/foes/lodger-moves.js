@@ -32,7 +32,7 @@
 //                ldgBlind    Blindfold          she plays the next three without looking, and you don't get any chalk
 //                ldgMate     MATE IN TWELVE     (11 and 1) once, at 15%. She tells you every one of them first
 
-const LDG_SQB = { w: 90, near: 344, vy: 112, q: 0.158 }, LDG_RANK = [4, 2, 0], LDG_FILE = { f: 3, b: 2 }, LDG_FAR = 1e7, LDG_LEFT = 2, LDG_TOLL = 0.07, LDG_HALF = 0.5, LDG_LAST = 0.15, LDG_SOFA = [500, 206], LDG_STAND = [6, 2], LDG_SPD = 46, LDG_FELL = 2, LDG_SEE = 1.25, LDG_WALL = [474, 232], LDG_NEED = 8;
+const LDG_SQB = { w: 90, near: 344, vy: 112, q: 0.158 }, LDG_RANK = [4, 2, 0], LDG_FILE = { f: 3, b: 2 }, LDG_FAR = 1e7, LDG_LEFT = 2, LDG_TOLL = 0.07, LDG_HALF = 0.5, LDG_LAST = 0.15, LDG_SOFA = [500, 230], LDG_STAND = [6, 2], LDG_SPD = 46, LDG_FELL = 2, LDG_SEE = 1.25, LDG_WALL = [466, 254], LDG_NEED = 8;
 // a square of the floor (the same sum as clrXY in js/fields-a5secret.js): files 0 .. 7 across, ranks 0 (nearest you) .. 7
 const ldgXY = (f, r) => { const s = 1 / (1 + LDG_SQB.q * (r + 0.5)); return [Math.round(320 + (f - 3.5) * LDG_SQB.w * s), Math.round(LDG_SQB.vy + (LDG_SQB.near - LDG_SQB.vy) * s)]; };
 const ldgSq = (row, c) => ldgXY(LDG_FILE[c], LDG_RANK[row]);
@@ -197,9 +197,9 @@ function ldgCastlingPlan(F, a) {
 }
 // ---- the pins, the belt, and down onto the board
 function ldgRisePlan(F, a) {
-  const u = a.actor, [X, Y] = ldgXY(...LDG_STAND), S = { bow: 0.5, pins: 1.7, hair: 2.5, belt: 3.3, down: 4.3, land: 4.72, end: 6.3 };
+  const u = a.actor, [X, Y] = ldgXY(...LDG_STAND), S = { bow: 0.4, pins: 1.7, hair: 2.5, belt: 3.3, down: 4.3, land: 4.72, end: 6.3 };
   ldgBareSet(F, a, [[0.4, 'sit', 0.3], [1.3, 'sit', 0], [1.7, 'pnA', 0.3], [2.3, 'pnA', 0], [2.5, 'pnB', 0.1, 'in'], [3.0, 'pnB', 0], [3.3, 'blA', 0.24], [3.56, 'blB', 0.1, 'in'], [4.1, 'blB', 0], [4.34, 'hopA', 0.14], [4.72, 'ldA', 0.1, 'in'], [5.1, 'idle', 0.34], [6.2, 'idle', 0]], Object.assign({ P: [[1.3, u.x, 0], [1.62, u.x - 6, 0, null, 14, 6], [4.24, u.x - 6, 0, null, 14], [4.72, X, Y - u.y, 'in', 0, 40], [6.2, X, Y - u.y]], up: true }, S), S.end);
-  u.ldgHalf = true; se5Due(F, a.t0 + S.bow, () => { fightEmit(F, 'ldgLeave', { unit: u, list: ldgLive(F).map(q => q.id) }); for (const q of ldgLive(F)) { q.down = true; q.hp = 0; q.ldgGone = F.t; q.next = LDG_FAR; } }); se5Due(F, a.t0 + S.land, () => { u.minHp = 1; });
+  u.ldgHalf = true; se5Due(F, a.t0 + S.bow, () => { fightEmit(F, 'ldgLeave', { unit: u, list: ldgLive(F).map(q => q.id) }); for (const q of ldgLive(F)) { q.ldgKn = F.t + 0.12 * (q.id % 3); q.stance = 'kn'; q.next = LDG_FAR; } }); se5Due(F, a.t0 + S.land, () => { u.minHp = 1; for (const q of ldgLive(F)) { q.down = true; q.hp = 0; q.ldgGone = F.t; } });
   se5Due(F, a.t0 + S.end - 0.06, () => { u.x = X; u.y = Y; u.ldgSofa = false; u.stance = null; F.ldgHalf = true; fightEmit(F, 'ldgHalf', { unit: u }); });
 }
 
@@ -240,14 +240,25 @@ function ldgBlindPlan(F, a) {
   const u = a.actor; ldgBareSet(F, a, [[0.4, 'bfA', 0.3], [1.0, 'bfB', 0.24], [1.7, 'bfB2', 0.2], [2.3, 'bfC', 0.3], [2.9, 'bfC', 0]], { P: [[0.2, u.x, 0]], tie: 1.2 }, 2.9); se5Due(F, a.t0 + 1.5, () => { if (!u.down) { F.ldg.blind = 4; u.ldgBl = true; fightEmit(F, 'ldgBlind', { unit: u, on: true }); } });
 }
 // ---------------------------------------------------------------- MATE IN TWELVE
-// N: which piece each of the eleven is, and for whom. The first four she says out loud. up: the board comes up behind them. Then her finger, and whatever's been standing at the end of the board
+// The first four of the set come down round her and she sends every one of them herself: she waves the knight over her own head, puts her shoulder to the castle, winds the bishop up and kicks the pawn. Then she
+// stamps and the board stands up, with the whole back row at the far end of it, and she goes from square to square the way each of them does as she calls it down. LDG_QM: the squares she's on for those seven.
+// The twelfth has been standing up there the whole time, next to the king
+const LDG_QM = [[5, 3], [7, 1], [5, 1], [5, 2], [6, 4], [4, 2], [6, 2]];
 const LDG_CALL = ['knight', 'castle', 'bishop', 'pawn', 'knight', 'bishop', 'castle', 'pawn', 'knight', 'bishop', 'castle'];
 const LDG_MT = [[[0, 1.25, 2.4, 3.4], [0, 0.62, 1.16, 1.66, 2.16, 2.64, 3.4]], [[0, 1.5, 2.5, 3.6], [0, 0.52, 1.3, 1.78, 2.26, 2.74, 3.6]], [[0, 1.1, 2.5, 3.5], [0, 0.7, 1.2, 1.7, 2.18, 3.0, 3.6]]];
 function ldgMatePlan(F, a) {
-  const u = a.actor, W = jgWho(F, a, 11), [A, C] = LDG_MT[jgBeat(F, a, LDG_BT.ldgMate)], T = A.map(t => 2.9 + t), up = T[3] + 0.6, b0 = up + 1.75; for (const t of C) T.push(b0 + t); const stop = T[10] + 0.5, H = F.living('hero'), own = F.ldg.pawn, S = own ? { up, stop, look: stop + 1.2, step: stop + 2.25, last: stop + 3.2 } : { up, stop, look: stop + 0.8, step: stop + 0.8, last: stop + 1.75 };
+  const u = a.actor, W = jgWho(F, a, 11), [A, C] = LDG_MT[jgBeat(F, a, LDG_BT.ldgMate)], T = A.map(t => 3 + t), up = T[3] + 0.6, b0 = up + 1.75; for (const t of C) T.push(b0 + t); const stop = T[10] + 0.5, H = F.living('hero'), own = F.ldg.pawn, step = stop + (own ? 2.25 : 0.75), S = { up, stop, look: own ? stop + 1.2 : step, step, last: step + 1.45 };
   const L = T.map((t, i) => sfkB(a, t, W[i], Object.assign({ ldgM: i, ldgO: LDG_CALL[i], ranged: true }, i === 10 ? LDG_HV : LDG_LT, { str: i === 10 ? 0.8 : 0.46 }))); for (const h of H) L.push(sfkB(a, S.last, h, { wt: 16, str: 1.6, big: true, ldgZ: true, ranged: true }));
-  sfkSet(F, a, [[0.36, 'mtA', 0.26], [0.72, 'mtB', 0.22], [1.4, 'mtB', 0], [1.72, 'mtP', 0.22], [up, 'mtP', 0], [up + 0.5, 'mtU', 0.4], [stop - 0.1, 'mtU', 0], [stop + 0.34, 'mtF', 0.2], ...(own ? [[S.look - 0.1, 'mtF', 0], [S.look + 0.24, 'mtL', 0.24], [S.last - 0.5, 'mtL', 0]] : [[S.step - 0.06, 'mtF', 0], [S.step + 0.3, 'mtP', 0.24], [S.last - 0.12, 'mtU', 0.42, 'lin']]), [S.last, 'mtX', 0.1, 'in']], L, Object.assign(S, { P: [[0.4, u.x, 0], [0.9, u.x - 4, 0, 'walk'], [S.last, u.x - 4, 0]], fl: [[0, 1]], T, W, mate: true, own, ult: true, home: { at: 99, dur: 1 } }));
-  se5Due(F, a.t0 + stop, () => { const n = a.blows.filter(b => b.def.ldgM != null && (b.grade === 'clean' || b.key === 'dodge' && b.grade !== 'miss')).length, ours = own && n >= Math.min(LDG_NEED, 11); a.ldgN = n; a.sf.ours = ours; if (ours) for (const b of a.blows) if (b.def.ldgZ) b.def = Object.assign({}, b.def, { str: 0.001, wt: 1, ldgWin: true }); fightEmit(F, 'ldgTwelve', { unit: u, clean: n, ours, own }); });
+  const [t0, t1, t2, t3] = T, x = u.x, K = [[0.36, 'mtA', 0.26], [0.8, 'mtB', 0.22], [t0 - 0.78, 'slA2', 0.2], [t0 - 0.6, 'slH', 0.07, 'in'], [t1 - 0.74, 'flA2', 0.24], [t1 - 0.6, 'flB', 0.07, 'in'], [t1 - 0.46, 'flC', 0.12, 'lin'], [t2 - 0.7, 'spA', 0.2], [t2 - 0.6, 'spA2', 0.08], [t2 - 0.5, 'spB', 0.07, 'in'], [t2 - 0.38, 'spC', 0.08, 'out'], [t2 + 0.08, 'hopA', 0.1], [t3 - 0.7, 'ldA', 0.07, 'in'], [t3 - 0.6, 'trB', 0.08], [t3 - 0.52, 'trF', 0.05, 'in'], [up - 0.34, 'wlk', 0.2], [up - 0.1, 'trB', 0.14], [up, 'trE', 0.05, 'in'], [up + 0.56, 'mtU', 0.4]];
+  const P = [[0.5, x, 0], [1.1, x - 24, 2, 'walk'], [t0 - 0.7, x - 24, 2], [t0 - 0.58, x - 38, 4, 'in'], [t0 + 0.04, x - 38, 4], [t1 - 0.78, x - 14, -14, null, 0, 14], [t1 - 0.62, x - 14, -14], [t1 - 0.4, x - 42, -14, 'in'], [t2 - 0.76, x - 42, -14], [t2 - 0.34, x - 6, -12, 'out'], [t2 - 0.02, x - 6, -12], [t3 - 0.7, x + 8, 22, null, 0, 40], [t3 - 0.58, x + 8, 22], [t3 - 0.46, x - 2, 22, 'in'], [t3 - 0.12, x - 2, 22], [up - 0.14, x + 20, 21, 'walk'], [up, x + 20, 21, null, 0, 12]];
+  // the seven: over and across for a knight, on the slant for a bishop, dead straight for a castle, one square for a pawn
+  let q = [x + 20, 21]; LDG_QM.forEach(([f, r], j) => { const t = T[4 + j], o = LDG_CALL[4 + j], e = j === 6 ? [x, 0] : (n => [n[0], n[1] - u.y])(ldgXY(f, r)), d = o === 'knight' ? 0.36 : o === 'pawn' ? 0.24 : j === 6 ? 0.5 : 0.42; P.push([t - d, q[0], q[1]], [t - 0.01, e[0], e[1], o === 'knight' ? null : 'out', 0, o === 'knight' ? 58 : 0]); q = e;
+    if (o === 'knight') K.push([t - 0.24, 'hopA', 0.1], [t, 'trE', 0.06, 'in']); else if (o === 'bishop') K.push([t - 0.32, 'spA2', 0.08], [t - 0.18, 'spB', 0.08], [t - 0.02, 'spC', 0.09]); else if (o === 'pawn') K.push([t - 0.14, 'trB', 0.12], [t, 'trF', 0.05, 'in']); else if (j === 6) K.push([t - 0.42, 'mtU', 0.18], [t - 0.06, 'mtU', 0], [t + 0.02, 'flC', 0.07, 'in']); else K.push([t - 0.22, 'slB', 0.12], [t, 'slH', 0.07, 'in']); });
+  K.push([stop + 0.3, 'mtF', 0.28]); if (own) K.push([S.look - 0.1, 'mtF', 0], [S.look + 0.24, 'mtL', 0.24]);
+  // how it ends. Hers: up she goes with it and down she comes with it, and then the board throws her. Yours: it's her that gets hit
+  const mine = [[step + 0.3, 'mtP', 0.24], [S.last - 0.62, 'mtU', 0.4], [S.last - 0.46, 'trA2', 0.12], [S.last - 0.34, 'trC', 0.08, 'out'], [S.last - 0.1, 'hopA', 0.14], [S.last, 'ldA', 0.06, 'in']], mP = [[S.last - 0.44, x, 0], [S.last, x - 26, 2, null, 0, 84], [S.last + 0.26, x - 26, 2], [S.last + 0.66, x, 0, null, 0, 34]], yours = [[S.last - 0.06, 'mtL', 0], [S.last + 0.05, 'oops', 0.06, 'out']], yP = [[S.last, x, 0], [S.last + 0.34, x + 22, 0, 'out', 0, 18], [S.last + 2.6, x + 22, 0], [S.last + 3.4, x, 0, 'walk']];
+  sfkSet(F, a, K.concat(mine), L, Object.assign(S, { P: P.concat(mP), fl: [[0, 1]], T, W, mate: true, own, ult: true, past: true, home: { at: 99, dur: 1 } }));
+  se5Due(F, a.t0 + stop, () => { const n = a.blows.filter(b => b.def.ldgM != null && (b.grade === 'clean' || b.key === 'dodge' && b.grade !== 'miss')).length, ours = own && n >= Math.min(LDG_NEED, 11); a.ldgN = n; a.sf.ours = ours; if (ours) { for (const b of a.blows) if (b.def.ldgZ) b.def = Object.assign({}, b.def, { str: 0.001, wt: 1, ldgWin: true }); a.sf.K = K.concat(yours); a.sf.P = P.concat(yP); jgLead(a, a.sf.K, { tail: [[0.4, 'oops', 0], [0.66, 'oops2', 0.2], [2.4, 'oops2', 0], [3.0, 'daze', 0.4]] }); } fightEmit(F, 'ldgTwelve', { unit: u, clean: n, ours, own }); });
 }
 const LDG_ONE = [{ at: 1.2, input: 'guard', wt: 10, str: 1, big: true, keys: [] }], ldgBare = n => Array.from({ length: n }, (_, i) => Object.assign({}, LDG_ONE[0], { at: 1 + i * 0.4 }));
 const ldgMv = (name, who, prep, n, o) => Object.assign({ name, who, ranged: true, delay: 1, camTall: 140, prep, lead: [], blows: n ? (n > 1 ? ldgBare(n) : LDG_ONE) : [], tail: [], end: 1.3 }, n ? null : { bare: true, end: 2 }, n > 1 ? { spread: 'row', mix: true, wild: true } : null, o);
@@ -269,7 +280,7 @@ Object.assign(MOVES, {
   ldgPin: ldgMv('Pinned', 'lodger', ldgPinPlan, 1, { delay: 1, tail: [[0.14, 'piD2', 0.1, 'out'], [0.56, 'piD2', 0], [0.72, 'hopA', 0.12], [1.28, 'ldA', 0.1, 'in'], [1.55, 'idle', 0.24]], end: 1.6 }),
   ldgOpen: ldgMv('Discovered Attack', 'lodger', ldgOpenPlan, 4, { delay: 1.15, camTall: 170, tail: [[0.5, 'opC', 0], [0.9, 'opD', 0.24], [1.4, 'idle', 0.26]], end: 1.45 }),
   ldgBlind: ldgMv('Blindfold', 'lodger', ldgBlindPlan, 0, { delay: 0.6 }),
-  ldgMate: ldgMv('MATE IN TWELVE', 'lodger', ldgMatePlan, 12, { delay: 1.5, ult: true, noCounter: true, camTall: 220, tail: [[1.4, 'mtX', 0], [2.0, 'idle', 0.4]], end: 2.6 }),
+  ldgMate: ldgMv('MATE IN TWELVE', 'lodger', ldgMatePlan, 12, { delay: 1.5, ult: true, noCounter: true, camTall: 220, tail: [[0.24, 'ldA', 0], [0.36, 'hopA', 0.1], [0.68, 'trA', 0.08, 'in'], [0.82, 'trA', 0], [1.2, 'wlk', 0.3], [1.44, 'mtL', 0.22], [2.4, 'mtL', 0], [2.66, 'wlk', 0.24], [2.96, 'trA2', 0.26], [3.14, 'trA2', 0], [3.6, 'idle', 0.38]], end: 4.05 }),
 });
 const LDG_MOVES = ['ldgTouch', 'ldgGambit', 'ldgCastling', 'ldgRise', 'ldgTour', 'ldgFile', 'ldgSlant', 'ldgPin', 'ldgOpen', 'ldgBlind', 'ldgMate'];
 // what the one whose turn it is does: what she'd planned. (A pawn with nobody in front of it by now goes through)

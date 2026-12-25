@@ -72,7 +72,7 @@ function casReachPlan(F, a) {
 }
 const casM = (name, prep, o) => Object.assign({ name, who: 'castaway', ranged: true, delay: 1, camTall: 104, prep, lead: [], blows: [{ at: 2, input: 'guard', wt: 6, str: 0.7, big: true, keys: [] }], tail: [], end: 1.2 }, o);
 Object.assign(MOVES, {
-  casFine: casM("We're Fine, Thank You", casFinePlan, {}), casCoco: casM('Coconuts', casCocoPlan, { spread: 'row', mix: true, wild: true }), casDare: casM('How Dare You', casDarePlan, { spread: 'row', mix: true, wild: true, walks: true, noHop: () => true, delay: 0.7 }), casHello: casM('Come and Say Hello', casHelloPlan, { noCounter: true }),
+  casFine: casM("We're Fine, Thank You", casFinePlan, {}), casCoco: casM('Coconuts', casCocoPlan, { spread: 'row', mix: true, wild: true }), casDare: casM('How Dare You', casDarePlan, { spread: 'row', mix: true, wild: true, walks: true, delay: 0.7 }), casHello: casM('Come and Say Hello', casHelloPlan, { noCounter: true }),
   casAsk: casM('One Moment', casAskPlan, { bare: true, blows: [], end: 3, delay: 0.7 }), casReach: casM("She's Down There", casReachPlan, { bare: true, blows: [], end: 3.6, delay: 0.7 }), casWind: casM('Allow Me', (F, a) => { tnsWindPlan(F, a); a.sf.casPut = 1; }, { bare: true, blows: [], end: 3, delay: 0.7 }),
 });
 KITS.castaway = { name: 'Castaway', art: 'castaway', hp: 1600, stats: { str: 74, mag: 20, def: 16, res: 18, spd: 32, eva: 4 }, stagger: 34, weak: ['fire'], resist: ['wind'], pickY: 44, moves: ['casFine', 'casCoco', 'casDare', 'casHello', 'casAsk', 'casReach', 'casWind'],

@@ -78,7 +78,7 @@ KITS.strangerII.moves.push('cwSing', 'cwThin', 'cwLast');
   KITS.strangerII.ai = function (F, u) {
     const m = u.mem;
     if (u.hp <= 1 && !m.cwLastUsed) { m.n = (m.n || 0) + 1; m.cwLastUsed = true; m.cwRide = null; for (const s of F.units) s.cwLit = false; m.prev = 'cwLast'; return 'cwLast'; }
-    if (u.hp <= u.hpMax / 2 && !m.cwHalf) return ai0(F, u);
+    if (u.hp <= u.hpMax * CW_PHASE && !m.cwHalf) return ai0(F, u);
     if (m.cwNext === 'cwThin') { m.n = (m.n || 0) + 1; m.prev2 = m.prev; m.prev = 'cwThin'; return 'cwThin'; }
     return ai0(F, u);
   };

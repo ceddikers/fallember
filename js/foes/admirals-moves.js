@@ -142,9 +142,7 @@ function admSpatBPlan(F, a) {
 }
 
 const ADM_ONE = [{ at: 1.6, input: 'guard', wt: 10, str: 1, big: true, keys: [] }], admBare = n => Array.from({ length: n }, (_, i) => Object.assign({}, ADM_ONE[0], { at: 1.2 + i * 0.4 })), ADM_ROW = { spread: 'row', mix: true, wild: true };
-// (whoever it's all for stays where they are, and so does anybody in the wheel: js/giveway.js)
-const admStay = (F, a, u) => !!a.sf && (a.sf.got === u || (!a.move.spread && u === sfkOne(a)));
-const admMv = (who, name, prep, n, o) => Object.assign({ name, who: who === 'R' ? 'admiralred' : 'admiralblue', ranged: true, delay: 1.1, camTall: 150, prep, lead: [], blows: n > 1 ? admBare(n) : ADM_ONE, aimAt: (F, u) => admAim(F, u), noHop: admStay }, o);
+const admMv = (who, name, prep, n, o) => Object.assign({ name, who: who === 'R' ? 'admiralred' : 'admiralblue', ranged: true, delay: 1.1, camTall: 150, prep, lead: [], blows: n > 1 ? admBare(n) : ADM_ONE, aimAt: (F, u) => admAim(F, u) }, o);
 Object.assign(MOVES, {
   admExtend: admMv('R', 'Extend', admExtendPlan, 3, { tail: [[0.3, 'ex3R', 0], [0.46, 'mkS', 0.12, 'in'], [0.62, 'idle', 0.16], [1.3, 'idle', 0]], end: 1.34 }),
   admMark: admMv('R', 'At My Mark', admMarkPlan, 1, { tail: [[0.3, 'mkE', 0], [0.66, 'mkE', 0], [0.94, 'idle', 0.26]], end: 1.3 }),

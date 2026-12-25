@@ -113,12 +113,25 @@ const gaM = (u, k) => (u && u.side === 'hero' && u.mods && u.mods[k]) || 0;
     if (!hero) return r;
     const foe = b.struckU || T;
     if (spell && inTime && !b.def.beat && b.dmg > 0 && (b.def.el || m.el) === 'storm' && foe && foe.side === 'enemy' && !foe.down) foe.glassMark = { act: a, k: spell };
-    if (gaM(u, 'kindleBurn') && u.kindled && inTime && !b.def.beat && b.dmg > 0 && foe && foe.side === 'enemy' && !foe.down) for (let i = 0; i < gaM(u, 'kindleBurn'); i++) fightAfflict(F, foe, 'burn', { by: u });
-    if (gaM(u, 'markBurn') && a.spent && !a.markBurned) { a.markBurned = true; if (foe && !foe.down) for (let i = 0; i < gaM(u, 'markBurn'); i++) fightAfflict(F, foe, 'burn', { by: u }); }
+    if (gaM(u, 'kindleBurn') && u.kindled && inTime && !b.def.beat && b.dmg > 0 && foe && foe.side === 'enemy' && !foe.down) {
+      for (let i = 0; i < gaM(u, 'kindleBurn'); i++) fightAfflict(F, foe, 'burn', { by: u });
+      fightBoonOnce(F, a, u, 'kindleBurn');
+    }
+    if (gaM(u, 'markBurn') && a.spent && !a.markBurned) {
+      a.markBurned = true;
+      if (foe && !foe.down) {
+        for (let i = 0; i < gaM(u, 'markBurn'); i++) fightAfflict(F, foe, 'burn', { by: u });
+        fightBoonOnce(F, a, u, 'markBurn');
+      }
+    }
     if (gaM(u, 'songGround') && m.song && b.i === a.blows.length - 1) for (const h of F.living('hero')) if (h.static > 0) { h.static = Math.max(0, h.static - gaM(u, 'songGround')); fightEmit(F, 'fxEnd', { unit: h, id: 'static', how: 'cure' }); }
     if (gaM(u, 'healRegen') && !(b.def.partner && a.partner)) {
       const all = b.def.healParty || (b.def.heal && fightKin(u) && fightKin(u).party);
-      if (all || b.def.heal) for (const h of all ? F.living('hero') : [T]) fightAfflict(F, h, 'regen', { n: gaM(u, 'healRegen'), by: u });
+      if (all || b.def.heal) for (const h of all ? F.living('hero') : [T]) {
+        if (gaM(u, 'hearthWard') && fxHas(h, 'regen')) GearPassives.ward(F, u, h, u.mods.hearthWard);
+        fightAfflict(F, h, 'regen', { n: gaM(u, 'healRegen'), by: u });
+        fightBoonOnce(F, a, u, 'healRegen');
+      }
     }
     return r;
   };

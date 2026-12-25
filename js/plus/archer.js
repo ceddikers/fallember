@@ -9,19 +9,19 @@
 // fills slowly at first and faster and faster as the bow bends (notch x (time drawn / draw time)^2: it reaches the notch
 // as the blow lands). Let go on the notch: clean; close: good (both windows TAUT_K of the usual, js/engine.js); hold past
 // the late window and she overdraws: the bow shakes, the bar flashes red and slides back, and it is a miss.
-//   Piercing Shot (level 7, replaces Ricochet): one long charge; the arrow goes straight through every enemy in line, a
+//   Piercing Shot (level 13, replaces Ricochet): one long charge; the arrow goes straight through every enemy in line, a
 //     hit on each, and pins into the ground behind the last.
-//   Hawk Dive (level 9): she never leaves her place. A backflip up off her own spot, the hang at the top upside down while
+//   Hawk Dive (level 18): she never leaves her place. A backflip up off her own spot, the hang at the top upside down while
 //     she draws (the charge, in slow motion), the shot down across onto it, and the landing where she took off.
-//   Quickdraw (level 11): five charges in a row, each shorter, each notch somewhere new; the last loosed as she spins.
+//   Quickdraw (level 23): five charges in a row, each shorter, each notch somewhere new; the last loosed as she spins.
 
 Object.assign(MOVES, {
   piercingShot: {
     name: 'Piercing Shot', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', all: true, noCut: true, pc: true,
-    hint: 'Deals medium damage to every enemy.',
+    hint: 'One shot through every enemy. Ignores 25% of Plate.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
-      { at: 1.32, input: 'hold', wt: 9, str: 1.82, wind: -1.0, sfx: 'draw', notch: 0.74, pc: true, fly: 0.035,
+      { at: 1.32, input: 'hold', wt: 9, str: 1.74, plateCut: 0.25, wind: -1.0, sfx: 'draw', notch: 0.74, pc: true, fly: 0.035,
         keys: [[-0.98, 'pcDraw', 0.22], [-0.05, 'pcFull', 0.85], [0, 'pcLoose', 0.045, 'in'], [0.12, 'pcLooseF', 0.08, 'out'], [0.44, 'pcWatch', 0.26]] },
     ],
     tail: [[0.74, 'settle', 0.24], [1.02, 'idle', 0.24]], end: 1.06,
@@ -63,7 +63,7 @@ Object.assign(MOVES, {
   },
 });
 ARTS.archer.skills.push('piercingShot', 'hawkDive', 'quickdraw');
-Object.assign(LEARN.archer, { piercingShot: { lv: 7 }, hawkDive: { lv: 9 }, quickdraw: { lv: 11 } });
+Object.assign(LEARN.archer, { piercingShot: { lv: 13, was: 7 }, hawkDive: { lv: 18, was: 9 }, quickdraw: { lv: 23, was: 11 } });
 
 // (round 2) Falling Star, her first ultimate, pressed her way: two charges to perfect. The first draw looses a run of
 // four arrows (the release is the first; three more follow by themselves, as good as it); the second, drawn long at the

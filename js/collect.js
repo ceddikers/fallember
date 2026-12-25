@@ -111,12 +111,15 @@ function collKeep(o) { Bank.story.collector = Object.assign(collAll(), o); }
 // the piece he would take: the plainest one nobody has on (never a relic, never what they set out with)
 function collSpare() {
   if (typeof Bank === 'undefined' || !Bank.gear) return null;
-  return Bank.gear.filter(p => GEAR[p.id] && !GEAR[p.id].relic && !GEAR[p.id].base && !Bank.wearer(p.uid)).sort((a, b) => (GEAR[a.id].rar || 0) - (GEAR[b.id].rar || 0) || a.lv - b.lv || a.uid - b.uid)[0] || null;
+  const s = typeof Run !== 'undefined' && Run.s;
+  const worn = new Set(s?.spareGear ? [s, ...s.party].flatMap(m => m.gear.map(p => p.uid)) : []);
+  return Bank.gear.filter(p => GEAR[p.id] && !GEAR[p.id].relic && !GEAR[p.id].base && !Bank.wearer(p.uid) && !worn.has(p.uid)).sort((a, b) => (GEAR[a.id].rar || 0) - (GEAR[b.id].rar || 0) || a.lv - b.lv || a.uid - b.uid)[0] || null;
 }
 function collPay(s) {
   const p = collSpare(); s.tollGear = null;
   if (!p) { collKeep({ how: 'free' }); return; }
   const had = collAll().gear || [];
+  if (s.spareGear) s.spareGear = s.spareGear.filter(q => q.uid !== p.uid);
   Bank.gear = Bank.gear.filter(q => q !== p); s.tollGear = GEAR[p.id].name; collKeep({ how: 'paid', gear: had.concat({ id: p.id, lv: p.lv }) });
 }
 
@@ -160,7 +163,7 @@ ROAD_EVENTS.collector = {
           if (w === 'crescentEdge') L.push({ name: collHim, text: 'Please take this, it was the end of my halberd. I cut it down to a sword while you were getting your breath back.' }, { who: 'hero', mood: 'surprised', text: "Don't you need it?" }, { name: collHim, text: 'I still have the pole. I can put something else on that.' });
           else if (w === 'hookFoil') L.push({ name: collHim, text: "This one is for you. It's one of my hooked swords, and I made the blade thin because I've seen how you stand." }, { who: 'duelist', mood: 'surprised', text: 'This is really good. How long did it take you?' }, { name: collHim, text: "I started it the day after you were here last time." });
           else if (w === 'ropeLantern') L.push({ name: collHim, text: 'I took the weight off my rope and put a lamp in it. It swings from one person to the next, so I thought it would suit you.' }, { who: 'healer', mood: 'surprised', text: 'You made this for me? We were fighting you a minute ago.' }, { name: collHim, text: 'Yes, and you were looking after everybody the whole time. I noticed that.' });
-          else L.push({ name: collHim, text: "I'm afraid I've given you all the weapons I can spare. Would stones be all right?" }, { who: 'mage', mood: 'happy', text: 'Stones are great, thank you.' });
+          else L.push({ name: collHim, text: "Can I pick them? My friend likes the ones with the little holes in." }, { who: 'mage', mood: 'happy', text: 'Stones are great, thank you.' });
           if (s && s.collBack && s.collBack.length) L.push({ say: `He gives back what he took as a toll, too: ${s.collBack.join(', ')}. It has been cleaned.` });
           return L;
         },
@@ -172,7 +175,7 @@ ROAD_EVENTS.collector = {
           collKeep({ how: 'lost', lost: P.lost + 1, token: (q && q.id) || P.token || null });
           return [
             { name: collHim, text: "That's enough, I think. Please don't get up yet." },
-            { who: 'mage', mood: 'hurt', text: "Do we have to leave our weapons here with the others?" },
+            { who: 'mage', mood: 'hurt', text: "Do we have to leave our weapons here? I told you we should've shown him the spoon." },
             { name: collHim, text: "Only if you want to. I'd much rather you kept them and came back for another try." },
             { say: 'He picks up a snapped sword, wipes the dust off it and puts it with the others beside the road.' },
             q && MOVES[q.id] ? { name: collHim, text: `I'd like to practise ${MOVES[q.id].name} for a while, if that's all right. I've nearly got it.` } : { name: collHim, text: "That last move of yours, the one I caught. I'd like to see how it ends." },

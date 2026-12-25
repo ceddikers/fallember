@@ -248,7 +248,7 @@ function drawLensGL(L, S, tw, th, o) {
     // (v0.70.6) a scene's camera tricks (Lens.fx): the camera turned, a split screen, under the ice, strobe dark
     const X = o.fx || {}, sp = X.split, un = X.under;
     gl.uniform1f(u.rot, X.rot || 0); gl.uniform1f(u.strobe, X.strobe || 0); gl.uniform1f(u.flash, X.flash || 0); gl.uniform1f(u.utime, X.t || 0);
-    gl.uniform1f(u.vig, 0.8 * (1 - 0.65 * Math.max(typeof ikPaperK === 'function' ? ikPaperK() : 0, typeof sixNoonK === 'function' ? sixNoonK() : 0)));          // (plan 44) the dark corners, lighter while the fight is on paper, or at High Noon
+    gl.uniform1f(u.vig, 0.8 * (typeof FIELDS !== 'undefined' && typeof Stage !== 'undefined' && FIELDS[Stage.field] && FIELDS[Stage.field].vig != null && typeof App !== 'undefined' && App.screen === 'fight' ? FIELDS[Stage.field].vig : 1) * (1 - 0.65 * Math.max(typeof ikPaperK === 'function' ? ikPaperK() : 0, typeof sixNoonK === 'function' ? sixNoonK() : 0)));          // (plan 44) the dark corners, lighter while the fight is on paper, or at High Noon
     gl.uniform1f(u.split, sp ? 1 : 0);
     if (sp) {
       const zb = sp.z, n = Math.hypot(sp.nx, sp.ny) || 1;

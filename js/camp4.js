@@ -58,8 +58,8 @@ if (typeof Camp !== 'undefined' && !Camp.render.four) {
     if (w > 0) p = poseMix(p, P.c4Ball, w); return th > 0 ? poseMix(p, P.c4Toss, th) : p;
   };
   const POSE = (t) => {          // looks into the fire, up at the sky, leans in; and up when it is her turn to talk
-    const P = ART.sister.poses, T = t % 16, k = (a, b) => smooth(clamp((T - a) / 0.5, 0, 1)) * (1 - smooth(clamp((T - b) / 0.6, 0, 1))), talk = typeof CampTalk !== 'undefined' && CampTalk.speaker() === 'sister';
-    let p = P.c4Sit; const u = talk ? 0.45 : k(5.2, 8.4), l = talk ? 0 : 0.6 * k(11, 13.6); if (u > 0) p = poseMix(p, P.c4Look, u); if (l > 0) p = poseMix(p, P.c4Lean, l); p = Object.assign({}, p);
+    const P = ART.sister.poses, T = t % 16, k = (a, b) => smooth(clamp((T - a) / 0.5, 0, 1)) * (1 - smooth(clamp((T - b) / 0.6, 0, 1))), talk = typeof CampTalk !== 'undefined' ? CampTalk.attention('sister') : 0;
+    let p = P.c4Sit; const u = lerp(k(5.2, 8.4), 0.45, talk), l = (1 - talk) * 0.6 * k(11, 13.6); if (u > 0) p = poseMix(p, P.c4Look, u); if (l > 0) p = poseMix(p, P.c4Lean, l); p = Object.assign({}, p);
     if (typeof RestScene !== 'undefined' && RestScene.on) p = Object.assign({}, poseMix(p, P.c4Lean, clamp(1.4 * (Camp.low || 0), 0, 1)));
     if (typeof RedBall !== 'undefined' && RedBall.on) p = Object.assign({}, ball(p, t));
     return p;
@@ -85,17 +85,43 @@ if (typeof Camp !== 'undefined' && !Camp.render.four) {
 
 // ================================================================= WHAT THEY TALK ABOUT THERE
 // Everybody used to say one thing each at Talk, about the first mountain. Here Talk is one short conversation, about where
-// they are now. Three for each act, and one that fits anywhere. The ones never heard come first (Bank.story.c4Heard).
+// they are now. Five per act, two that fit anywhere, and follow-ups to road choices. The ones never heard come first (Bank.story.c4Heard).
 // need: who has to be at the fire (Ash and his sister always are). Lines: [who, mood, what they say]
 const CAMP4_TALKS = {
   10: [
+    { id: 'lunch', road: ['gullLunch', 1], need: ['archer'], lines: [
+      ['hero', 'neutral', "Here. I saved you the end with the cheese."],
+      ['archer', 'neutral', "You don't have to pay me back for lunch."],
+      ['hero', 'half', "I know. You like the burnt bits."],
+      ['archer', 'surprised', "How'd you know that?"],
+      ['sister', 'neutral', "He watches what everybody leaves. He used to swap plates with me halfway through."],
+      ['archer', 'neutral', "I thought he liked the burnt bits."],
+      ['sister', 'neutral', "He hates them."],
+    ] },
+    { id: 'prints', need: [], lines: [
+      ['sister', 'neutral', "Stop a second. Look behind us."],
+      ['hero', 'worried', "Is somebody coming?"],
+      ['sister', 'neutral', "No. Look next to yours. That's me."],
+      ['hero', 'neutral', "Oh."],
+      ['sister', 'neutral', "I tried walking right in your steps but your legs got too long."],
+      ['hero', 'half', "Try again. I'll go slower."],
+      ['sister', 'neutral', "No, I like it like that. You can tell there's two of us."],
+    ] },
+    { id: 'proper', need: ['mage'], lines: [
+      ['sister', 'neutral', "Sophie? You never told me how that story ended."],
+      ['mage', 'surprised', "What story?"],
+      ['sister', 'neutral', "The one about the girl who stole a horse. You were telling it to him and he fell asleep."],
+      ['mage', 'happy', "Oh! I thought nobody was listening."],
+      ['sister', 'neutral', "I was. Did she get home?"],
+      ['mage', 'happy', "Here, sit by me. You've missed a whole wedding."],
+    ] },
     { id: 'tree', need: ['duelist', 'archer'], lines: [
       ['duelist', 'surprised', 'Hang on. You could hear us? The whole time you were in there?'],
       ['sister', '', 'All of it!'],
       ['duelist', 'flustered', '...Even when I was practising?'],
-      ['sister', '', '"Good people! Dry your eyes! It is I!"'],
+      ['sister', '', '"Good people! Dry your eyes! It is I!"', { duelist: 'sweat', archer: 'notice' }],
       ['archer', 'neutral', 'He does what?'],
-      ['sister', '', 'Every morning. He does it to a tree.'],
+      ['sister', '', 'Every morning. He does it to a tree.', { archer: 'laugh' }],
       ['duelist', 'flustered', "It's a warm-up."] ] },
     { id: 'sleep', need: ['healer'], lines: [
       ['sister', '', "How do you go to sleep? I've forgotten how you do it."],
@@ -115,6 +141,31 @@ const CAMP4_TALKS = {
       ['archer', 'neutral', 'I will.'] ] },
   ],
   11: [
+    { id: 'waltz', road: ['danceClass', 0], need: ['duelist'], lines: [
+      ['sister', 'neutral', "Simon? Will you count for me again?"],
+      ['duelist', 'neutral', "Of course. Who are you dancing with?"],
+      ['sister', 'neutral', "Him."],
+      ['hero', 'deadpan', "I was going to bed."],
+      ['sister', 'neutral', "Just once around. I'll show you where your feet go."],
+      ['duelist', 'smirk', "She can lead. She's very good."],
+      ['hero', 'half', "...All right. Can we do it over here where there's a bit more room?"],
+    ] },
+    { id: 'windowseat', need: [], lines: [
+      ['sister', 'neutral', "I could get used to having a whole bed again."],
+      ['hero', 'half', "You'll still end up in mine. You used to kick me right up against the wall."],
+      ['sister', 'neutral', "That was because you took the side by the window."],
+      ['hero', 'neutral', "You wanted to watch the rain?"],
+      ['sister', 'neutral', "No. I wanted you to rub my feet till I fell asleep."],
+      ['hero', 'half', "...Come on then. Boots off."],
+    ] },
+    { id: 'ribbon', need: ['duelist', 'archer'], lines: [
+      ['duelist', 'neutral', "Do you think she'd like this one? The blue?"],
+      ['archer', 'grin', "It's for her? I thought it was for you."],
+      ['duelist', 'neutral', "She was looking at them all the way down the street."],
+      ['archer', 'neutral', "She wanted the green one. It's the same colour as the door at home."],
+      ['duelist', 'surprised', "How do you know that?"],
+      ['archer', 'grin', "I asked her, Simon. Give me half, we'll go get it together."],
+    ] },
     { id: 'beds', need: ['duelist', 'archer', 'healer'], lines: [
       ['duelist', 'bored', "There must be a hundred empty beds in this street. Why are we in a tent?"],
       ['archer', 'neutral', 'They all have somebody\'s name on the door.'],
@@ -135,7 +186,7 @@ const CAMP4_TALKS = {
     { id: 'knock', need: ['mage'], lines: [
       ['mage', 'neutral', 'I knocked on one of the doors.'],
       ['hero', 'surprised', 'Why?'],
-      ['mage', 'pout', 'It felt rude not to!'],
+      ['mage', 'pout', 'It felt rude not to!', { hero: 'laugh' }],
       ['hero', 'neutral', 'Did anybody answer?'],
       ['mage', 'sad', "No. But there was a kettle on. It'd nearly boiled dry."],
       ['hero', 'neutral', '...'],
@@ -143,6 +194,22 @@ const CAMP4_TALKS = {
       ['hero', 'half', "Yeah. That was okay."] ] },
   ],
   12: [
+    { id: 'fare', need: [], lines: [
+      ['hero', 'neutral', "How much have you got in your pocket?"],
+      ['sister', 'neutral', "Two buttons. Why?"],
+      ['hero', 'worried', "I keep thinking we ought to have money for the boat."],
+      ['sister', 'neutral', "I thought you were going to argue with whoever's in charge until they let us on."],
+      ['hero', 'worried', "What if it doesn't work?"],
+      ['sister', 'neutral', "Well. How much do you think we can get for two buttons?"],
+    ] },
+    { id: 'coatSketch', need: ['mage'], lines: [
+      ['mage', 'neutral', "If I draw you from here, is that all right?"],
+      ['sister', 'neutral', "Can he be in it too?"],
+      ['mage', 'neutral', "He's asleep."],
+      ['sister', 'neutral', "I know. That's how I want him."],
+      ['mage', 'neutral', "Why?"],
+      ['sister', 'neutral', "Look at his hand. He's still hanging on to my coat."],
+    ] },
     { id: 'pier', need: ['mage', 'archer'], lines: [
       ['mage', 'neutral', "What do I write for today? I don't know what this place is called."],
       ['hero', 'neutral', 'The pier.'],
@@ -160,7 +227,7 @@ const CAMP4_TALKS = {
       ['hero', 'neutral', 'I could say please.'],
       ['healer', 'amused', 'I would start with please.'] ] },
     { id: 'cloak', need: ['archer'], lines: [
-      ['archer', 'neutral', "You're shaking."],
+      ['archer', 'worried', "You're shaking."],
       ['sister', '', 'Am I? Oh! I am! I thought it was the pier.'],
       ['archer', 'neutral', 'Here.'],
       ['sister', '', "That's your cloak, though."],
@@ -169,10 +236,18 @@ const CAMP4_TALKS = {
       ['archer', 'neutral', '...Somewhere. Put it on.'] ] },
   ],
   0: [
+    { id: 'endpiece', need: [], lines: [
+      ['sister', 'neutral', "Are you going to eat that?"],
+      ['hero', 'neutral', "I was saving it for you. You always liked the heel."],
+      ['sister', 'neutral', "I liked it because you'd scrape the burnt bit off for me."],
+      ['hero', 'neutral', "Give it back then."],
+      ['sister', 'neutral', "You're going to get crumbs in your bed."],
+      ['hero', 'smirk', "I'm doing it over yours."],
+    ] },
     { id: 'snore', need: [], lines: [
       ['sister', '', 'Your snoring got worse, you know.'],
       ['hero', 'deadpan', "I don't snore."],
-      ['sister', '', 'I was on your back for years! You snore.'],
+      ['sister', '', 'I was on your back for years! You snore.', { hero: 'sweat' }],
       ['hero', 'neutral', '...Is it loud?'],
       ['sister', '', "I can't sleep without it now. So hurry up and lie down."] ] },
   ],
@@ -180,15 +255,15 @@ const CAMP4_TALKS = {
 if (typeof CampTalk !== 'undefined' && !CampTalk.talk.four) {
   CampTalk.NAMES.sister = CampTalk.NAMES.sister || 'HIS SISTER';
   Camp4.next = function (s) {          // the talk this fire gets: a new one, or one not heard for the longest
-    const B = Bank.story, H = B.c4Heard || [], L = CAMP4_TALKS[s.act].concat(CAMP4_TALKS[0]).filter(T => T.need.every(k => CampTalk.here(s, k)));
+    const B = Bank.story, H = Object.values(B.c4Heard || {}), L = CAMP4_TALKS[s.act].concat(CAMP4_TALKS[0]).filter(T => campRoadMatch(s, T) && T.need.every(k => CampTalk.here(s, k)));
     return L.find(T => !H.includes(T.id)) || L.slice().sort((a, b) => H.lastIndexOf(a.id) - H.lastIndexOf(b.id))[0];
   };
   const tk0 = CampTalk.talk, ct0 = CampTalk.canTalk;
   CampTalk.canTalk = function (s) { return Camp4.act() && Camp4.sister() ? s.talked !== (s.actCamp ? 'camp' + s.act : s.at) : ct0.call(this, s); };
   CampTalk.talk = function () {
     const s = Run.s, T = Camp4.act() && Camp4.sister() ? Camp4.next(s) : null; if (!T) return tk0.call(this);
-    s.talked = s.actCamp ? 'camp' + s.act : s.at; const B = Bank.story; B.c4Heard = (B.c4Heard || []).filter(i => i !== T.id).concat(T.id); Bank.save();
-    this.say(T.lines.map(([who, mood, text]) => ({ who, mood: mood || 'neutral', text })));
+    s.talked = s.actCamp ? 'camp' + s.act : s.at; const B = Bank.story; B.c4Heard = Object.values(B.c4Heard || {}).filter(i => i !== T.id).concat(T.id); Bank.save();
+    this.say(T.lines.map(([who, mood, text, friends]) => ({ who, mood: mood || 'neutral', text, friends })));
   };
   CampTalk.talk.four = true;
 }

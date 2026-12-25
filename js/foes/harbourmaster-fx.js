@@ -111,6 +111,19 @@ ART.harbourmaster.actFx = function (V, a, t, due, dir) {
   if (id === 'hbmChart') {
     const { W, T, Q, on, off, lay } = P, M = HBM_MB; once('map', () => {
       const roll = off + 0.95, w0 = s => (s < lay[1] ? smooth(hbmK(s, lay[0], lay[1])) : 1 - Math.pow(hbmK(s, roll, roll + 0.34), 2)); hbmProp({ t0: T0 + lay[0], t1: T0 + roll + 0.34, y: () => -8e4, draw(q, tt) { const s = tt - T0, k = w0(s), map = hbmMap(), w = Math.round(M.w * k), x0 = M.x + M.w - w; if (w < 2) return; q.globalAlpha = 0.4; hbmPx(q, x0 + 6, M.y + M.h, '#0a0818', w - 10, 3); q.globalAlpha = 1; q.drawImage(map, M.w - w, 0, w, M.h, x0, M.y, w, M.h);
+          // The next red X closes under the descending foot. Leave the
+          // inked route behind it, without marking the non-damaging first step.
+          const next = B.find(b => b.L > tt && b.L - tt <= 0.4);
+          if (next) {
+            const h = next.tgt || a.target, left = (next.L - tt) / 0.4;
+            const gap = Settings.motion === 'reduced' ? 5 : Math.round(14 * left);
+            for (const rim of [1, 0]) for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+              for (let j = gap; j <= gap + 7; j++) {
+                const x = h.x + 2 + dx * j, y = h.y + 2 + dy * j * 0.5;
+                hbmPx(q, x - rim, y - rim, rim ? '#fff0be' : '#a01c20', rim ? 4 : 2, rim ? 4 : 2);
+              }
+            }
+          }
           // her course: a red line from step to step, drawn as each one lands
           const pts = Q.filter(e => e[0] <= s + 0.001 && e[0] > 0).map(e => [e[2], e[3]]); for (let i = 1; i < pts.length; i++) { const a0 = pts[i - 1], b0 = pts[i], n = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]), dn = Math.min(1, (s - Q.filter(e => e[0] > 0)[i][0]) / 0.14); for (let d = 0; d < n * dn; d++) if (d % 9 < 6) hbmPx(q, lerp(a0[0], b0[0], d / n), lerp(a0[1], b0[1], d / n), '#c8302c', 3, 2); } for (const p of pts) for (let d = -5; d <= 5; d++) { hbmPx(q, p[0] + d, p[1] + d * 0.5, '#a01c20', 2, 2); hbmPx(q, p[0] + d, p[1] - d * 0.5, '#a01c20', 2, 2); }
           if (k < 0.995) { for (let j = 0; j < M.h; j++) { const sx = Math.round((M.h - j) * 0.18), r = 6; for (let i = -r; i <= r; i++) hbmPx(q, x0 + i + (k > 0.98 ? 0 : sx * 0.3), M.y + j - 3, ['#4c3a28', '#a4966c', '#c8b888', '#86703e', '#3c2c20'][i < -4 ? 0 : i < -1 ? 1 : i < 2 ? 2 : i < 4 ? 3 : 4]); } } } });

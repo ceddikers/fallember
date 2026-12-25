@@ -79,7 +79,8 @@ function r2Keys(keys, xr, y) {
     return { toks, what, w: toks.reduce((a, q) => a + q.w + 2, 0) + 3 + uiTextW(what) };
   });
   const total = parts.reduce((a, p) => a + p.w, 0) + 14 * (parts.length - 1);
-  let x = Math.round(xr - total);
+  const start = Math.round(xr - total);
+  let x = start;
   for (const p of parts) {
     for (const q of p.toks) {
       const code = r2Code(q.k0), over = code && mouseIn(x - 1, y - 10, q.w + 2, 14);
@@ -92,14 +93,21 @@ function r2Keys(keys, xr, y) {
     uiText(p.what, x + 3, y, { color: HY.dim });
     x += 3 + uiTextW(p.what) + 14;
   }
+  return start;
 }
 // the foot bar; o.col: the words' colour (a refusal is red), o.deny: when a choice was refused (it shakes)
 function r2Foot(say, keys, o = {}) {
   const g = UI.g, dk = o.deny !== undefined ? uiDeny(UIA.now() - o.deny) : 0;
   slab(g, -10, 326, UW + 20, 22, 10, COAL[0]);
   g.fillStyle = HOT[3]; g.fillRect(0, 325, UW, 1); g.fillStyle = HOT[4]; g.fillRect(0, 326, UW, 1);
-  if (say) uiText(say, 16 + dk, 341, { color: o.col || CREAM });
-  if (keys && keys.length) r2Keys(keys, UW - 10, 341);
+  const end = keys && keys.length ? r2Keys(keys, UW - 10, 341) : UW;
+  if (!say) return;
+  const room = end - 28, lines = uiWrapLines(say, room);
+  if (lines.length > 2) {
+    // Longer item descriptions sit just above the controls.
+    r2Panel(g, 6, 299, UW - 12, 24);
+    uiWrap(say, 18 + dk, 309, UW - 36, { color: o.col || CREAM }, 10);
+  } else lines.forEach((line, i) => uiText(line, 16 + dk, (lines.length === 1 ? 341 : 335) + i * 10, { color: o.col || CREAM }));
 }
 
 // ---------------------------------------------------------------- the title

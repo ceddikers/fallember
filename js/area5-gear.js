@@ -22,8 +22,8 @@
 // ---------------------------------------------------------------- the effects that are new
 Object.assign(FIGHT_MODS, {
   inARow: 0,          // Whalebone: added for each of his attacks in a row on the same enemy, five at most
-  setCourse: 0,       // Dead Reckoning: the first spell she casts names an element; this many more of it cost nothing
-  tieUp: 0,           // Marlinspike: his first attack on each enemy ties it: it can't go before he does again
+  setCourse: 0,       // Dead Reckoning: the first spell she casts names an element; this many matching spells cost 2 less, minimum 1
+  tieUp: 0,           // Marlinspike: delay each foe toward his next turn, within the push limit
   theyWent: 0,        // Rib Bow: her arrows gain this for every fighter who has had a turn since hers, ten at most
   lampOil5: 0,        // Deck Lamp: this share of what she heals past full is kept and goes into her next heal
   sendBack: 0,        // Patchwork Coat: this many bad effects a fight go back to whoever sent them
@@ -54,10 +54,10 @@ const A5_MADE = {
     fx: { inARow: 0.06 }, text: 'Each attack he makes in a row on the same enemy deals 6% more, up to 30%.', fx5: { inARow: 0.09 }, text5: 'Each attack he makes in a row on the same enemy deals 9% more, up to 45%.',
     needs: [['whaleRope', 5], ['seaSilver', 4], ['oldHarpoon', 2]], embers: 520 },
   deadReckoning: { name: 'Dead Reckoning', slot: 'weapon', who: 'mage', rar: 4, stat: { mag: 45, spd: 2 },
-    fx: { setCourse: 2 }, text: 'The first spell she casts in a fight sets her course. Her next 2 spells of that element cost no Focus.', fx5: { setCourse: 3 }, text5: 'The first spell she casts in a fight sets her course. Her next 3 spells of that element cost no Focus.',
+    fx: { setCourse: 2 }, text: 'The first spell she casts in a fight sets her course. Her next 2 discounts save 2 Focus on that element, minimum cost 1.', fx5: { setCourse: 3 }, text5: 'The first spell she casts in a fight sets her course. Her next 3 discounts save 2 Focus on that element, minimum cost 1.',
     needs: [['starScale', 5], ['lanternPaper', 5], ['clockSpring', 2]], embers: 520 },
   marlinspike: { name: 'Marlinspike', slot: 'weapon', who: 'duelist', rar: 4, stat: { str: 41, spd: 4 },
-    fx: { tieUp: 1 }, text: "His first attack on each enemy ties it up: it can't go before his next turn.", fx5: { tieUp: 2 }, text5: "His first two attacks on each enemy tie it up: it can't go before his next turn.",
+    fx: { tieUp: 1 }, text: "His first attack on each foe delays it toward his next turn, up to its push limit.", fx5: { tieUp: 2 }, text5: "His first two attacks on each foe delay it toward his next turn, up to its push limit.",
     needs: [['whaleRope', 6], ['tinMedal', 3], ['oldHarpoon', 1]], embers: 520 },
   ribBow: { name: 'Rib Bow', slot: 'weapon', who: 'archer', rar: 4, stat: { str: 42, crit: 6 },
     fx: { theyWent: 0.04 }, text: 'Her arrows deal 4% more for every turn anyone has taken since hers, up to 40%.', fx5: { theyWent: 0.055 }, text5: 'Her arrows deal 5.5% more for every turn anyone has taken since hers, up to 55%.',
@@ -76,7 +76,7 @@ const A5_MADE = {
     fx: { floats: 0.3 }, text: 'Once a fight, if the wearer is knocked out, they float back up 3 turns later with 30% HP.', fx5: { floats: 0.55 }, text5: 'Once a fight, if the wearer is knocked out, they float back up 3 turns later with 55% HP.',
     needs: [['whaleRope', 5], ['hullOak', 2], ['starScale', 4]], embers: 520 },
   tideTable: { name: 'Tide Table', slot: 'charm', rar: 4, stat: { mag: 12, str: 12, spd: 3 },
-    fx: { lowTide: 2 }, text: "On every third turn of the wearer's, their skills cost 2 less Focus.", fx5: { lowTide: 3 }, text5: "On every third turn of the wearer's, their skills cost 3 less Focus.",
+    fx: { lowTide: 2 }, text: "On every third turn of the wearer's, their skills cost 2 less Focus, minimum 1.", fx5: { lowTide: 3 }, text5: "On every third turn of the wearer's, their skills cost 3 less Focus, minimum 1.",
     needs: [['clockSpring', 4], ['starScale', 4], ['tinMedal', 1]], embers: 460 },
   secondHat: { name: 'Second-Best Hat', slot: 'charm', rar: 4, stat: { hp: 140, spd: 5 },
     fx: { handOver: 0.25 }, text: 'Whoever swaps in for the wearer deals 25% more on their first turn.', fx5: { handOver: 0.4 }, text5: 'Whoever swaps in for the wearer deals 40% more on their first turn.',
@@ -167,12 +167,8 @@ for (const id in A5_GIVEN) if (['whaler', 'admiralred', 'admiralblue', 'keeper']
   // ---- as a fight starts
   const mf0 = makeFight; makeFight = function (def, o) {
     const F = mf0.apply(this, arguments), H = F.units.filter(u => u.side === 'hero'), S = typeof Run !== 'undefined' && Run.s; F.a5Won = o && o.a5Won != null ? o.a5Won : (S && S.a5Won) || 0; F.a5Swaps = 0;
-    const w = H.find(u => M(u).firstWatch); if (w && !F.script) { const n = Math.min(...F.units.filter(u => !u.off).map(u => u.next)); if (w.next > n - 0.01) { w.next = n - 0.01; fightBoon(F, w, 'firstWatch'); } }
+    const w = H.find(u => M(u).firstWatch); if (w && !F.script) { const n = Math.min(...F.units.filter(u => !u.off).map(u => u.next)); w.next = Math.min(w.next, n - 0.01); fightBoon(F, w, 'firstWatch'); }
     for (const u of H.concat(F.bench || [])) if (M(u).brolly) { u.a5Open = false; u.a5Ward = u.mods.wardMul; }
-    const c0 = F.costOf; F.costOf = (m, u = F.turn, plain = false) => {
-      let n = c0(m, u, plain); if (plain || !(n > 0) || !u || u.side !== 'hero' || m.ult || !m.cost) return n;
-      if (u.a5Course && u.a5CourseN > 0 && spell(m) && m.el === u.a5Course) return 0; if (M(u).lowTide && u.turnN > 0 && u.turnN % 3 === 0) n = Math.max(0, n - M(u).lowTide); return n;
-    };
     return F;
   };
   // ---- how hard they hit
@@ -217,7 +213,7 @@ for (const id in A5_GIVEN) if (['whaler', 'admiralred', 'admiralblue', 'keeper']
       let best = 0; F.units.forEach((q, i) => { if (q.side === 'hero' && H[i] != null) best = Math.max(best, q.hp - H[i]); }); best = Math.max(best, F.a5Over ? Math.round(F.a5Over / Math.max(1, d.heal ? 1 : live(F, 'hero').length)) : 0);
       // the Deck Lamp: what was in it goes to whoever needs it most
       if (a.a5Oil > 0) { const L = live(F, 'hero').filter(h => h.hp < h.hpMax).sort((p, q) => p.hp / p.hpMax - q.hp / q.hpMax)[0]; if (L) { const n = Math.min(L.hpMax - L.hp, a.a5Oil); L.hp += n; u.a5OilN = Math.max(0, (u.a5OilN || 0) - n); a.a5Oil = 0; fightEmit(F, 'heal', { unit: L, heal: n }); fightEmit(F, 'a5Oil', { unit: L, from: u, n }); fightBoon(F, u, 'lampOil5'); } }
-      if (m.toBench && best > 0 && (F.bench || []).length) { let any = 0; for (const h of F.bench) if (h.hp > 0 && !h.down && h.hp < h.hpMax) { const n = Math.min(h.hpMax - h.hp, Math.round(best * m.toBench)); h.hp += n; any += n; } if (any) { fightEmit(F, 'a5Bench', { from: u, n: any }); fightBoonOnce(F, a, u, 'toBench'); } }
+      if (m.toBench && best > 0 && (F.bench || []).length + (F.five ? 1 : 0)) { let any = 0; for (const h of F.five ? fiveBack(F).filter(q => q.hp <= (H[F.units.indexOf(q)] || 0)) : F.bench) if (h.hp > 0 && !h.down && h.hp < h.hpMax) { const n = Math.min(h.hpMax - h.hp, Math.round(best * m.toBench)); h.hp += n; any += n; } if (any) { fightEmit(F, 'a5Bench', { from: u, n: any }); fightBoonOnce(F, a, u, 'toBench'); } }
       return r;
     }
     if (u.side === 'hero' && T && T.side === 'enemy' && (d.str || d.mag) && !d.beat) {
@@ -243,11 +239,23 @@ for (const id in A5_GIVEN) if (['whaler', 'admiralred', 'admiralblue', 'keeper']
     if (!a.free) { u.a5Hand = 0; u.a5Half = false; u.a5Went = 0; }
     if (hit(a) && T && T.side === 'enemy') {
       if (m.inARow) u.a5Row = u.a5Row && u.a5Row.t === T ? { t: T, n: Math.min(5, u.a5Row.n + 1) } : { t: T, n: 1 };
-      if (m.tieUp && !T.down && !a.free) { const C = u.a5Tied = u.a5Tied || {}; if ((C[T.id] || 0) < m.tieUp) { C[T.id] = (C[T.id] || 0) + 1; const to = Math.min(u.next + 0.01, T.next + 100 / T.spd); if (to > T.next) { T.next = to; fightEmit(F, 'a5Tied', { unit: T, from: u }); fightBoon(F, u, 'tieUp'); } } }
+      if (m.tieUp && !T.down && !a.free) {
+        const C = u.a5Tied = u.a5Tied || {};
+        if ((C[T.id] || 0) < m.tieUp) {
+          C[T.id] = (C[T.id] || 0) + 1;
+          const p = tiePush(T, u.next, T.next);
+          if (p > 0 && fightPush(F, T, p).n > 0) {
+            fightEmit(F, 'a5Tied', { unit: T, from: u }); fightBoon(F, u, 'tieUp');
+          }
+        }
+      }
       if (m.honed) u.a5Honed = !a.move.cost && !a.move.ult;
     }
     if (spell(a.move)) {
-      if (m.setCourse) { if (!u.a5Course && a.move.el) { u.a5Course = a.move.el; u.a5CourseN = m.setCourse; fightEmit(F, 'a5Course', { unit: u, el: a.move.el }); fightBoon(F, u, 'setCourse'); } else if (u.a5CourseN > 0 && a.move.el === u.a5Course && a.move.cost && !a.move.ult) u.a5CourseN--; }
+      if (m.setCourse && !u.a5Course && a.move.el && a.move.cost && !a.move.ult) {
+        u.a5Course = a.move.el; u.a5CourseN = m.setCourse;
+        fightEmit(F, 'a5Course', { unit: u, el: a.move.el }); fightBoon(F, u, 'setCourse');
+      }
       if (m.crankUp && !F.a5Crank) { u.a5Turns = (u.a5Turns || 0) + 1; if (u.a5Turns >= m.crankUp) { F.a5Crank = u; fightEmit(F, 'a5Wound', { unit: u }); fightBoon(F, u, 'crankUp'); return out; } }
     }
     if (F.a5Crank && F.a5Crank !== u && !F.a5CrankUsed && !u.down && !a.free && !F.over) { F.a5CrankUsed = true; u.next = F.now + 0.001; fightEmit(F, 'a5Again', { unit: u, from: F.a5Crank }); }
@@ -268,7 +276,7 @@ for (const id in A5_GIVEN) if (['whaler', 'admiralred', 'admiralblue', 'keeper']
   if (typeof trDo === 'function') {
     const mk0 = makeFight; makeFight = function () { const F = mk0.apply(this, arguments), n = Math.max(0, ...F.units.filter(h => h.side === 'hero').map(h => M(h).swapHat || 0)); if (F.tr && n) { F.tr.hat = n; if (!F.tr.on) { F.tr.on = F.tr.free = F.tr.byHat = true; F.tr.skip = 1e9; } } return F; };
     const nt1 = fightNextTurn; fightNextTurn = function (F) { const r = nt1.apply(this, arguments), R = F.tr; if (R && R.byHat && !R.hat) R.free = false; return r; };
-    const td0 = trDo; trDo = function (F) { const R = F.tr, r = td0.apply(this, arguments); if (!r) return r; if (!R.byHat && F.mods && F.mods.twoTrades && R.two !== R.n) { R.two = R.n; R.free = true; } else if (R.hat) { R.hat--; R.free = R.byHat ? R.hat > 0 : true; if (!R.byHat) fightBoon(F, F.turn, 'swapHat'); } return r; };
+    const td0 = trDo; trDo = function (F) { const R = F.tr, r = td0.apply(this, arguments); if (!r) return r; if (!R.byHat && F.mods && F.mods.twoTrades && R.two !== R.n) { R.two = R.n; R.free = true; } else if (R.hat) { R.hat--; R.free = R.byHat ? R.hat > 0 : true; fightBoon(F, F.turn, 'swapHat'); } return r; };
   }
   // ---- his sister: twice in a boss fight, and nobody falls while she's looking
   if (typeof SisStep !== 'undefined') { const ss0 = SisStep.start; SisStep.start = function (F) { const r = ss0.apply(this, arguments); if (F.mods && F.mods.sisHold) F.a5Hold = true; if (F.mods && F.mods.sisTwice && !F.sis2 && F.units.some(u => u.side === 'enemy' && KITS[u.kind].boss)) { F.sis2 = true; F.sisUsed = false; } return r; }; }

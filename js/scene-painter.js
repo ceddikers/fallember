@@ -21,7 +21,7 @@ const PT_LOOP = [[0.3, 'eB', 0.22, 1], [0.62, 'eA', 0.24], [0.98, 'eC', 0.26, 1]
 const Painter = Object.assign(Object.create(Crossroads), {
   NAMES: castTags({ inkmaster: 'THE PAINTER' }),
   FIRST: [
-    { who: 'mage', mood: 'neutral', text: "Look, she's painting the pines. Can we go see?" },
+    { who: 'mage', mood: 'neutral', text: "Oh, look, she's painting the pines! Can we go see? I want to see how she does the needles." },
     { id: 'stop', who: 'inkmaster', text: "Careful! Your foot. There's a pot of ink there." },
     { id: 'sorry', who: 'hero', mood: 'surprised', text: "Sorry. Here, we'll go round behind you." },
     { id: 'turn', who: 'inkmaster', text: "No, wait. Let me have a look at you." },
@@ -31,27 +31,27 @@ const Painter = Object.assign(Object.create(Crossroads), {
     { who: 'healer', mood: 'worried', text: "How long would we have to stand still?", need: 'healer' },
     { who: 'hero', mood: 'neutral', text: "How long would we have to stand still?", without: 'healer' },
     { id: 'long', who: 'inkmaster', text: "Give me an hour and I'll do a little one for you to take along." },
-    { id: 'big', who: 'duelist', mood: 'surprised', text: "I can give you an hour. It's the standing still I'm worried about." },
+    { id: 'big', who: 'duelist', react: 'jump', mood: 'surprised', text: "An hour? Somebody take my sword. I'll start fiddling with it." },
   ],
   AGAIN: {
     stood: [
       { who: 'mage', mood: 'happy', text: "It's the painter! Hello!" },
       { id: 'turn', who: 'inkmaster', text: "You're back. Good. Look at this." },
-      { id: 'see', who: 'mage', mood: 'surprised', text: "That's us!" },
+      { id: 'see', who: 'mage', react: 'spark', mood: 'surprised', text: "That's us!" },
       { id: 'say', who: 'inkmaster', text: "The hands are all wrong. I need to see them again." },
       { id: 'still', who: 'inkmaster', text: 'Stand over there. Same as last time.' },
     ],
     won: [
       { who: 'mage', mood: 'happy', text: "It's the painter! Hello!" },
       { id: 'turn', who: 'inkmaster', text: "There you are. Look at this." },
-      { id: 'see', who: 'hero', mood: 'surprised', text: "Is that the one you gave us? I thought we had it." },
+      { id: 'see', who: 'hero', react: 'notice', mood: 'surprised', text: "Is that the one you gave us? I thought we had it." },
       { id: 'say', who: 'inkmaster', text: "You do. I tried it again from memory. I think I had you a little further to the left." },
       { id: 'still', who: 'inkmaster', text: "Would you stand for me again? Same spot." },
     ],
     lost: [
       { who: 'mage', mood: 'worried', text: "Oh no. It's her." },
       { id: 'turn', who: 'inkmaster', text: "You can walk again. Good. Look at this." },
-      { id: 'see', who: 'duelist', mood: 'surprised', text: "You really did paint us lying there!" },
+      { id: 'see', who: 'duelist', react: 'jump', mood: 'surprised', text: "You really did paint us lying there!" },
       { id: 'say', who: 'inkmaster', text: "You asked for a look. Sorry I couldn't stay. The light was going." },
       { who: 'hero', mood: 'determined', text: "How about one with us on our feet?" },
       { id: 'still', who: 'inkmaster', text: "Good. Over there, where I can see you." },
@@ -59,7 +59,7 @@ const Painter = Object.assign(Object.create(Crossroads), {
     walked: [
       { who: 'mage', mood: 'worried', text: "It's the painter. Do you think she's still mad at us?" },
       { id: 'turn', who: 'inkmaster', text: 'You lot. Look at this.' },
-      { id: 'see', who: 'mage', mood: 'surprised', text: 'You really put trees on us!' },
+      { id: 'see', who: 'mage', react: 'spark', mood: 'surprised', text: 'You really put trees on us!' },
       { id: 'say', who: 'inkmaster', text: 'It looks terrible. I need the rest of you.' },
       { id: 'still', who: 'inkmaster', text: 'Stand over there, and this time nobody goes anywhere.' },
     ],
@@ -67,11 +67,11 @@ const Painter = Object.assign(Object.create(Crossroads), {
   STAND: [
     { id: 'close', who: 'inkmaster', text: 'Closer together. Put the swords away.', pre: 0.4 },
     { id: 'chin', who: 'inkmaster', text: 'You, in front. Chin up. No, the other way. Hold that.', pre: 0.7 },
-    { id: 'itch', who: 'mage', mood: 'worried', text: 'My nose itches.' },
+    { id: 'itch', who: 'mage', mood: 'worried', text: "My nose itches. If I move, will she have to do me all over again?" },
     { id: 'let', who: 'inkmaster', text: 'Let it.' },
     { id: 'done', who: 'inkmaster', text: "Done. The small one's yours. Keep it dry." },
     { id: 'us', who: 'mage', mood: 'happy', text: "Look, she got that bit of your hair that sticks up!" },
-    { who: 'hero', mood: 'worried', text: "Here, let me see. Oh, it really does stick up, doesn't it?" },
+    { who: 'hero', mood: 'worried', text: "Let me see. Oh. I thought you were making that up to get me to brush it." },
   ],
   FIGHT: [
     { id: 'ask', who: 'hero', mood: 'neutral', text: "Could you paint us moving instead? With that big brush?", pre: 0.4 },
@@ -85,9 +85,9 @@ const Painter = Object.assign(Object.create(Crossroads), {
   ],
   // walking off before she has finished looking at them
   WALK: [
-    { id: 'go', who: 'hero', mood: 'neutral', text: "Sorry, we can't stay. We've got a long way to go.", pre: 0.3 },
+    { id: 'go', who: 'hero', mood: 'neutral', text: "I'm sorry. If we stay here any longer we'll be walking in the dark.", pre: 0.3 },
     { id: 'hey', who: 'inkmaster', text: "Wait, where are you going? I've already done your legs!" },
-    { id: 'legs', who: 'duelist', or: 'hero', mood: 'surprised', text: 'Just our legs?' },
+    { id: 'legs', who: 'duelist', or: 'hero', react: 'notice', mood: 'surprised', text: 'Just our legs?' },
     { id: 'only', who: 'inkmaster', text: 'I always start with the legs! What am I supposed to do with only legs?' },
     { id: 'trees', who: 'mage', mood: 'happy', text: 'Put some trees on top!' },
     { id: 'no', who: 'inkmaster', text: "I'm not putting trees on you! Come back here!" },
@@ -327,7 +327,7 @@ const Painter = Object.assign(Object.create(Crossroads), {
     K(this.En('turn') - 0.2, 460, 262, 2.5); K(this.En('turn') + 1.2, 398, 258, 1.95);
     if (this.past) { K(T.see - 0.3, 398, 258, 1.95); K(T.see + 0.9, 480, 250, 2.4); K(T.unsee, 480, 250, 2.4); K(T.unsee + 1.0, 398, 258, 1.95); }
     const ib = this.li('big'); if (ib >= 0) { K(this.S[ib] - 0.3, 398, 258, 1.95); K(this.S[ib] + 0.9, 340, 260, 2.3); K(this.E[ib] - 0.3, 340, 260, 2.3); }
-    K(T.choice - 0.4, 398, 258, 1.95); K(T.choice + 0.9, 392, 248, 1.6);
+    K(T.choice - 0.95, 398, 258, 1.95); K(T.choice + 0.3, 392, 248, 1.6);
     if (this.go === 'stand') {
       K(T.b, 392, 248, 1.6); K(this.St('chin') - 0.5, 392, 252, 1.8); K(this.St('chin') + 0.6, 340, 262, 2.6); K(T.back, 340, 262, 2.6); K(T.back + 1.6, 410, 256, 1.9); K(T.dip, 424, 256, 2.0);
       K(T.later, 348, 214, 1.34); K(T.later + 0.8, 348, 214, 1.34); K(T.later + 2.8, 400, 258, 1.9); K(T.give, 420, 258, 1.95); K(T.show, 350, 262, 2.4); K(this.out, 340, 262, 2.45);
@@ -337,10 +337,12 @@ const Painter = Object.assign(Object.create(Crossroads), {
       K(T.b, 392, 248, 1.6); K(T.sling - 0.2, 430, 256, 2.0); K(T.sling + 1, 462, 258, 2.5); K(this.St('swords') + 1.4, 462, 258, 2.5); K(this.En('swords') + 0.8, 384, 256, 1.8); K(T.back, 390, 256, 1.8); K(T.back + 2.2, 474, 258, 2.2);
     }
     keys.sort((a, b) => a[0] - b[0]);
-    const F0 = { x: lead + 70, y: 214, z: 1.32 };          // (wide at first: the hollow and its pines, and somebody small at an easel) if (t < keys[0][0]) return F0;
+    const F0 = { x: lead + 70, y: 214, z: 1.32 };
+    if (t < keys[0][0]) return F0;
+    keys[0][1] = F0;
+    this.easePans(keys);
     let i = keys.length - 1; while (i > 0 && t < keys[i][0]) i--;
-    const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)], k = b === a ? 1 : smooth((t - a[0]) / Math.max(0.01, b[0] - a[0])), A = i === 0 ? F0 : a[1];
-    if (i === 0) a[1] = A;
+    const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)], k = b === a ? 1 : smooth((t - a[0]) / Math.max(0.01, b[0] - a[0])), A = a[1];
     return { x: lerp(A.x, b[1].x, k), y: lerp(A.y, b[1].y, k), z: lerp(A.z, b[1].z, k) };
   },
   // (her theme comes in as she throws the brush over her shoulder, and carries on into the fight)
@@ -366,11 +368,12 @@ const Painter = Object.assign(Object.create(Crossroads), {
     const sp = {};
     for (const k of this.kinds) { if (k !== 'hero') this.P[k] = this.place(k, t); sp[k] = this.sprite(k, t); }
     const all = this.kinds.map(k => ({ k, at: this.P[k], st: sp[k] })).filter(s => s.st && s.st.w).sort((a, b) => a.at.y - b.at.y);
+    const beat = this.stageReaction(t, all);
     Lens.chunky(q => this.drawEasel(q));
     for (const s of all) { const L = Light.at(s.at.x); sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh); }
-    for (const s of all) { const L = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.at.y, { shade: L.shade, rimL: L.rimL, rimR: L.rimR }); }
+    for (const s of all) { const L = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.yDraw ?? s.at.y, { shade: L.shade, rimL: L.rimL, rimR: L.rimR }); }
     Lens.chunky(q => this.drawSketch(q, t));
-    Stage.drawFront(g);
+    this.drawReaction(beat); Stage.drawFront(g);
     Lens.end(ctx, { tilt: 0.85 }); Lens.focus = f0;
     uiBegin(); this.drawUI(t); uiEnd(ctx);
   },

@@ -5,8 +5,8 @@ if (typeof FOE_WORD !== 'undefined') Object.assign(FOE_WORD, { lodger: 'She' });
 if (typeof sfkHook === 'function') {
   sfkHook('lodger', {
     tones: LDG_GR, drops: ['lampBrass', 'weatherGlass', 'clockSpring'],
-    note: "She won't get up till there's two of them left, so take them off her. Pawns first, if one's getting close. And when it comes down where you're not, that's when you hit it.",
-    tells: { ldgTouch: '{N} flicks a pawn at {T}, without getting up', ldgGambit: '{N} is giving you a pawn. If you take it, the rest of them come for you', ldgCastling: '{N} is running round behind the castle. You have to hit that first', ldgRise: "{N} is getting up. She's the queen now, and she moves like all of them",
+    note: "She won't get up till there's two of them left, so take them off her. Pawns first, if one's getting close. If it comes down where you're not, hit it then.",
+    tells: { ldgTouch: '{N} flicks a pawn at {T}, and it goes like a bullet', ldgGambit: '{N} is giving you a pawn. If you take it, the rest of them come for you', ldgCastling: '{N} changes places with the castle. You have to get through that first', ldgRise: "{N} is getting up. She's the queen now, and the queen goes any way she likes",
       ldgTour: "{N} goes the way the knight does, five times. She can't hit you if you're off the chalk", ldgFile: '{N} is coming straight down one row. Stepping out of it is no good', ldgSlant: '{N} goes in and out between you, and turns round at the end', ldgPin: "{N} has a hairpin. It'll keep somebody where they are",
       ldgOpen: '{N} swings the gown across. The set was behind it', ldgBlind: "{N} plays the next three with her eyes covered. There's no chalk", ldgMate: '{N} tells you every move before she makes it. The twelfth hits all of you' },
     shapes: { ldgTouch: ['ldgTick', { R: 34 }], ldgTour: (V, o) => o.put('ldgSwirl', { R: o.last ? 54 : 42, a: o.i % 2 ? -2.6 : -2.0, L: o.last ? 4.2 : 3 }), ldgFile: ['ldgFlag', { R: 52, life: 0.6 }], ldgSlant: (V, o) => (o.b.def.ldgS === 3 ? o.put('ldgSwirl', { R: 58, a: -2.4, L: 4.6 }) : o.put('ldgCross', { R: 42, up: o.i % 2 === 1 })), ldgPin: ['ldgNeedle', { R: 50, life: 0.6 }],

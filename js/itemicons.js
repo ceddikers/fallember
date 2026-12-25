@@ -36,6 +36,8 @@ const IT_ART = {
   mote: '.....w...../.....c...../..c..c..c../...cwwwc.../...wwwww.../wccwwwwwccw/...wwwww.../...cwwwc.../..c..c..c../.....c...../.....w.....',
   coin: '...CCCCC.../..CwwcccC../.CwcccccDC./CwccDDDccDC/CwccD.DccDC/CcccDDDccDC/.CcccccDDC./..CccDDDC../...CCCCC...',
   pot: '..CCCCCCC../...CcccC.../..CcccccC../.CcwccccDC./CcwccccccDC/CcwccccccDC/CccccccccDC/.CccccccDC./..CCCCCCC..',
+  dial: '....yyy..../....oDo..../..oooyooo../.oCcwwwcCo./oCcccycccCo/oDcccyccwDo/yDcccyyycDy/oDcccccccDo/.oDcccccDo./..oDDDDDo../...ooyoo...',
+  mantle: '...CC.CC.../..CccDccC../.CcwcycccC./CcccyoycccC/CccDDyDDccC/.CcDcccDcC./.CcDcccDcC./.CcDcccDcC./CcDDcccDDcC/CccDDcDDccC/yyyoyyyoyyy',
   bell: '.....C...../....CCC..../...CcwcC.../...CwccC.../..CcwcccC../..CwccccC../..CwcccDC../.CcwcccDDC./CCCCCCCCCCC/....CDC....',
   brush: '.........cc/........ccC/.......ooC./......bo.../.....bb..../....bb...../...bb....../..bb......./.BB......../BB.........',
   mask: '..CCCCCCC../.CwccccccC./.CcccccccC./.CDDDcDDDC./.CcDccDccC./.CcccDcccC./.CccDDcccC./..CcccccC../...CDDC..../....CC.....',
@@ -54,9 +56,9 @@ const IT_OWN = { emberShard: ['gem', '#c8401c', '#ff9a4a', '#7a2010'], frostBloo
   redCrest: ['feather', '#a82430', '#ff6a6a', '#701420'], swordSplinter: ['sword'], hollowPoint: ['tusk'] };
 const MAT_SHAPE = [[/heart/i, 'heart'], [/eye/i, 'eye'], [/feather|plume/i, 'feather'], [/hide|pelt|leather|skin|wool|ear$/i, 'hide'], [/cloth|silk|rag|banner/i, 'cloth'], [/mask/i, 'mask'], [/tusk|horn|talon|fang|tooth|spike|barb|bone|ivory|edge/i, 'tusk'], [/scale/i, 'scale'], [/plate|band/i, 'plate'],
   [/rope|cord|wire|chain|whisker|tail/i, 'coil'], [/bead|pearl|core/i, 'orb'], [/bolt/i, 'bolt'], [/bell/i, 'bell'], [/pot|cup|vial/i, 'pot'], [/coin/i, 'coin'], [/brush/i, 'brush'], [/glass|shard/i, 'gem'], [/stone|chip/i, 'stone']];
-const IT_GEAR = { hero: 'sword', mage: 'book', duelist: 'rapier', archer: 'bow', healer: 'lantern' }, IT_SPECIAL = { rivalSword: 'rivalsword', sixer: 'gun', longBrush: 'brush', oathbell: 'bell', clayMask: 'mask', ivoryBell: 'bell', jackalEye: 'eye' };
+const IT_GEAR = { hero: 'sword', mage: 'book', duelist: 'rapier', archer: 'bow', healer: 'lantern' }, IT_SPECIAL = { tempoDial: 'dial', partingMantle: 'mantle', dawnChime: 'bell', rivalSword: 'rivalsword', sixer: 'gun', longBrush: 'brush', oathbell: 'bell', clayMask: 'mask', ivoryBell: 'bell', jackalEye: 'eye' };
 
-const IT_PAL = {};          // a piece with its own colours: [edge, face, shade] (js/gear-trophies.js)
+const IT_PAL = { tempoDial: ['#357ab7', '#72d9f1', '#193065'], partingMantle: ['#804677', '#df8dba', '#4f285b'], dawnChime: ['#d94832', '#ffd05e', '#9c302f'], rallyCoat: ['#236568', '#70d8c0', '#163e54'] };          // a piece with its own colours: [edge, face, shade] (js/gear-trophies.js)
 const gearOfItem = id => (GEAR[id] ? GEAR[id] : ITEMS[id] && ITEMS[id].gear ? GEAR[ITEMS[id].gear] : null);
 // whose a piece is: a fighter's kind, or null for anyone
 const gearWho = G => (G.slot === 'weapon' ? G.who || 'hero' : G.who || null);
@@ -69,6 +71,53 @@ function itemFor(id) {
 }
 // the order lists of gear keep: each fighter's weapons together
 const whoAt = id => Math.max(0, PARTY_KINDS.indexOf(gearWho(GEAR[id])));
+// The tile carries rarity. Its small, centered notches can also be counted
+// without distinguishing the warm colors. Names and right-hand tags stay clear.
+const itemTierInk = rar => rar === 1 ? '#af9f91' : RARITY[rar].col;
+// Give the inventory miniature the same metals, leather, glass and trim as
+// the in-hand rig. Keep dedicated silhouettes for special pieces.
+function weaponMiniature(id, C, art) {
+  const L = typeof WEAPON_LOOKS !== 'undefined' && WEAPON_LOOKS[id];
+  if (!L || IT_SPECIAL[id]) return;
+  const main = L.steel || L.cover || L.wood, trim = L.guardC || L.trim || L.brass || L.tips || L.guard;
+  if (Array.isArray(main)) {
+    [C.D, C.C, C.c, C.l] = main;
+    C.s = main[2]; C.w = main[3] || '#fff4d8';
+    if (art === 'sword' || art === 'rapier') { C.l = main[2]; C.s = main[1]; }
+  }
+  if (Array.isArray(trim)) { C.o = trim[2]; C.y = trim[3] || trim[2]; }
+  if (L.lamp) { C.c = L.lamp[1]; C.w = L.lamp[3]; C.y = L.lamp[2]; }
+  const rows = IT_ART[art].split('/').map(r => r.split(''));
+  const dot = (x, y, color) => { if (rows[y] && x >= 0 && x < rows[y].length) rows[y][x] = color; };
+  if (art === 'sword' || art === 'rapier') {
+    const X = L.x || [];
+    if (L.maul || X.includes('nobSlab') || L.blade === 'slab') {
+      for (let i = 0; i < 4; i++) for (let j = -2; j <= 2; j++) dot(8-i+j, 1+i+j, j < 0 ? 'l' : 's');
+    }
+    if (L.guard === 'bar' || L.guard === 'swept' || X.includes('wings')) {
+      for (let i = 0; i < 6; i++) dot(i+1, i+5, i%2 ? 'o' : 'y');
+    }
+    if (X.includes('hook') || X.includes('a4hook') || X.includes('cqHook')) { dot(9,0,'l'); dot(8,0,'l'); dot(8,1,'s'); }
+    if (X.includes('spikes') || X.includes('a4ribs') || X.includes('a4nails')) for (let i = 2; i < 6; i += 2) { dot(8-i,i,'l'); dot(11-i,i,'c'); }
+    if (X.includes('a5scope')) for (let i=0;i<4;i++) dot(7+i,i,'y');
+    if (L.ribbon) { dot(1,8,'r'); dot(0,8,'r'); dot(0,7,'r'); }
+    if (L.blade === 'tri') for(let i=4;i<7;i++) dot(9-i,i,'l');
+  } else if (art === 'book') {
+    if (L.corners !== 'none') for (const x of [0,8]) for(const y of [0,8]) dot(x,y,'y');
+    if (L.shape === 'shard' || L.shape === 'star') for (let i=1;i<8;i++) { dot(i,4,'o'); dot(4,i,'y'); }
+    if (L.x?.includes('strap')) for(let i=0;i<10;i++) dot(i,4,i===8?'y':'C');
+  } else if (art === 'bow') {
+    C.l = L.tips?.[3] || C.l;
+    if (L.len > 13) for(const y of [0,10]) { dot(6,y,'o'); dot(7,y,'y'); }
+    if (L.x?.length) for(const y of [2,8]) dot(8,y,'y');
+  } else if (art === 'lantern') {
+    if (['round','heart','bell','star'].includes(L.cage)) for(const x of [2,7]) for(const y of [3,9]) dot(x,y,'.');
+    if (L.bells) for (const x of [1,8]) dot(x,9,'y');
+    if (L.cage === 'house') for (const x of [1,8]) { dot(x,4,'o'); dot(x,9,'o'); }
+    if (L.cage === 'tin') { dot(4,3,'y'); dot(5,3,'y'); dot(4,9,'y'); dot(5,9,'y'); }
+  }
+  return rows.map(r=>r.join(''));
+}
 const itCache = {};
 // the picture on its own (tile false) or on its tile, n times its size: a canvas
 function itemArt(id, tile, n = 1) {
@@ -82,23 +131,40 @@ function itemArt(id, tile, n = 1) {
     const O = IT_OWN[id] || []; art = O[0] || (MAT_SHAPE.find(q => q[0].test(I.name)) || [0, 'stone'])[1]; P = O[1] ? O.slice(1) : IT_FROM[I.from] || ['#6a5a50', '#b8a08a', '#46382f'];
   }
   const C = { w: '#ffffff', l: '#d4dcea', s: '#8e9ab4', d: '#4e5870', y: '#ffe08c', o: '#d89a30', b: '#9a6238', B: '#5a3420', u: '#7cc0ee', U: '#2f78b0', r: '#e8584c', g: '#7af0a0', C: P[0], c: P[1], D: P[2] };
-  const R = IT_ART[art].split('/'), h = R.length, w = Math.max(...R.map(r => r.length)), S = 15, [c, g] = mk(S * n, S * n), px = (x, y, k) => { g.fillStyle = k; g.fillRect(x * n, y * n, n, n); };
+  const R = (G && G.slot === 'weapon' && weaponMiniature(GEAR[id] ? id : I.gear, C, art)) || IT_ART[art].split('/'), h = R.length, w = Math.max(...R.map(r => r.length)), S = 15, [c, g] = mk(S * n, S * n), px = (x, y, k) => { g.fillStyle = k; g.fillRect(x * n, y * n, n, n); };
   if (tile) {
-    const bg = print ? '#1c3c78' : relic ? '#6a4c14' : who ? IT_WHO[who][3] : '#2a2430', rim = print ? '#8ab8ff' : RARITY[rar].col;
+    const bg = print ? '#1c3c78' : relic ? '#6a4c14' : who ? IT_WHO[who][3] : '#2a2430', rim = print ? '#8ab8ff' : itemTierInk(rar);
     g.fillStyle = INK; g.fillRect(0, 0, S * n, S * n); g.fillStyle = rim; g.fillRect(n, 0, (S - 2) * n, S * n); g.fillRect(0, n, S * n, (S - 2) * n); g.fillStyle = bg; g.fillRect(n, n, (S - 2) * n, (S - 2) * n);
   }
   const x0 = Math.round((S - w) / 2), y0 = Math.round((S - h) / 2), on = (i, j) => R[j] && R[j][i] && R[j][i] !== '.';
   if (!print) for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) if (!on(i, j) && (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) && (!tile || (x0 + i > 0 && x0 + i < S - 1 && y0 + j > 0 && y0 + j < S - 1))) px(x0 + i, y0 + j, INK);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (on(i, j)) px(x0 + i, y0 + j, print ? (/[wlycso]/.test(R[j][i]) ? '#ffffff' : '#8ab8ff') : C[R[j][i]]);
+  if (tile) {
+    const left = 8 - rar;
+    for (let i = 1; i < 14; i++) { px(i, 13, INK); px(i, 14, INK); }
+    for (let i = 0; i < rar; i++) {
+      px(left + 2 * i, 13, itemTierInk(rar));
+      px(left + 2 * i, 14, itemTierInk(rar));
+    }
+  }
   return (itCache[key] = c);
 }
-// an item's picture, its name, then its gems. y: the name's baseline. o: { tile, col, text, lv, gems: false, edge, dim }.
+// An item's icon, rarity marks and name. y: the name's baseline. o: { tile, col, text, lv, gems: false, edge, dim }.
 // Returns how wide it came out.
 const IT_W = 18;
 function itemLabel(id, x, y, o = {}) {
-  const G = gearOfItem(id), I = ITEMS[id], rar = G ? G.rar : I.rar, name = o.text || (GEAR[id] ? G.name : I.name) + (o.lv ? ' +' + o.lv : ''), g = UI.g;
+  const G = gearOfItem(id), I = ITEMS[id], rar = G ? G.rar : I.rar, name = o.text || (GEAR[id] ? G.name : I.name) + gearSuffix(o.lv), g = UI.g;
   if (o.dim) { g.save(); g.globalAlpha *= 0.45; } g.drawImage(itemArt(id, o.tile), Math.round(x) - 1, Math.round(y) - 11); if (o.dim) g.restore();
-  const w = uiText(name, x + IT_W, y, { color: o.col || RARITY[rar].col, edge: o.edge }) || uiTextW(name);
-  if (o.gems === false) return IT_W + w;
-  uiGems(Math.round(x + IT_W + w + 6 + (rar - 1) * 5), y - 6, rar); return IT_W + w + 7 + rar * 5;
+  // Untiled materials have room for a short rarity stripe under the icon.
+  if (!o.tile && o.gems !== false && !o.dim) {
+    for (let j = 0; j < rar; j++) uiPx(Math.round(x) + 7 - rar + j * 2, y + 3, itemTierInk(rar));
+  }
+  const suffix = o.text ? '' : gearSuffix(o.lv);
+  let label = name;
+  if (o.maxWidth && uiTextW(name) > o.maxWidth - IT_W) {
+    let stem = suffix ? name.slice(0, -suffix.length) : name;
+    while (stem && uiTextW(stem + '..' + suffix) > o.maxWidth - IT_W) stem = stem.slice(0, -1);
+    label = stem.trimEnd() + '..' + suffix;
+  }
+  return IT_W + (uiText(label, x + IT_W, y, { color: o.col || HY.cream, edge: o.edge }) || uiTextW(label));
 }

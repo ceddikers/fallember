@@ -65,8 +65,8 @@ function svcRows(UI) {
     const L = raw0.call(this);
     if (this.mode === 'shop' && Run.s && L.length) {
       const s = Run.s, i = L.findIndex(r => r.label === 'Leave'), S = [
-        { label: 'Remove a boon', sub: 'Take one boon off someone', price: svcPrice(s, 'remove'), act: () => svcOpen('remove') },
-        { label: 'Swap a boon', sub: 'Trade one boon for a new one', price: svcPrice(s, 'swap'), act: () => svcOpen('swap') },
+        { label: 'Remove a boon', service: true, sub: 'Remove one level', price: svcPrice(s, 'remove'), act: () => svcOpen('remove') },
+        { label: 'Swap a boon', service: true, sub: 'Trade one level for a new boon', price: svcPrice(s, 'swap'), act: () => svcOpen('swap') },
       ];
       L.splice(i < 0 ? L.length : i, 0, ...S);
     }
@@ -75,7 +75,7 @@ function svcRows(UI) {
   const rule0 = RunUI.rule;
   RunUI.rule = function () {
     const R = this.reward;
-    if (this.mode === 'reward' && R && R.svc) return R.svc.who === undefined ? `Whose boon? It costs ${R.svc.price} gold` : (R.svc.kind === 'remove' ? 'Pick the boon to remove' : 'Pick the boon to give up');
+    if (this.mode === 'reward' && R && R.svc) return R.svc.who === undefined ? `Whose boon? It costs ${R.svc.price} gold` : 'Pay ' + R.svc.price + ' gold to ' + R.svc.kind + ' one level';
     if (this.mode === 'reward' && R && R.noSkip) return 'Pick one';
     return rule0.call(this);
   };

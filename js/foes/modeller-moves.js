@@ -12,14 +12,14 @@
 //   mdlGlue     Glue                  a line of it along the floor. She waits for it to go tacky (everyone in the row can't swap for a round; then 1)
 //   mdlMasts    Up With the Masts     she pulls one thread, and ships come up out of the floor under you, masts first (3, wild. In the bottle: 4)
 //   mdlWater    Waterline             she takes a breath, holds it, and paints one perfect line across everybody (her one sweep)
-//   mdlFleet    Fleet                 she winds up six and lets them go (6, wild, 1 damage each. Miss any and you're late)
+//   mdlFleet    Line of Battle        six tiny warships, and the guns are real (6, wild. Miss any and you're late). (2026-12-25: they did 1 damage each)
 //   mdlLook     A Closer Look         her eye fills the lens, and the lamp comes through it to a point (1 and Burn)
 //   mdlShake    A Little Shake        whoever's in the bottle (2)
 //   mdlBottle   THE BOTTLE            (once, at half) everybody
 //   mdlPinch    Tweezers, Bigger      (1)          mdlBlock   Coarse Sandpaper   (4, wild)          mdlDab   Touching Up   the brush (3, wild)
-//   mdlNice     Making It Nice        a little lighthouse (everyone +1 Focus), or cotton wool (every hit does a third less, both ways, until her next turn)
+//   mdlNice     Weather               a little lighthouse (everyone +1 Focus), or fog (every hit does a third less, both ways, until her next turn)
 //   mdlIce      Iceberg               (1)
-//   mdlShip     SHIP IN A BOTTLE      (once, at 15%) a hundred ships that were lying flat (8, wild). Then the light goes out, and every bottle on every shelf hits its cork at once, and one of those is yours
+//   mdlShip     SHIP IN A BOTTLE      (once, at 15%) a hundred ships that were lying flat stand up and sail, and eight of them are on her hook (8, wild). Then the light goes out, and every bottle on every shelf hits its cork at once, and one of those is yours
 const mdlIs = u => !!u && u.kind === 'modeller', MDL_HALF = 0.5, MDL_LAST = 0.15, MDL_CORK = 3, MDL_STAND = { x: 340, y: 246 }, MDL_NECK = { x: 588, y: 104 };
 const MDL_LT = { wt: 6, str: 0.5 }, MDL_MD = { wt: 9, str: 0.82 }, MDL_HV = { wt: 13, str: 1.4, big: true };
 const MDL_BT = {
@@ -58,7 +58,7 @@ function mdlWaterPlan(F, a) {
 }
 function mdlFleetPlan(F, a) {
   const u = a.actor, G = jgBeat(F, a, MDL_BT.mdlFleet), W = jgWho(F, a, 6), T = [2.05]; for (const q of G) T.push(T[T.length - 1] + q);
-  sfkSet(F, a, [[0.26, 'flA', 0.2], [0.42, 'flA2', 0.1], [0.56, 'flA', 0.1], [0.7, 'flA2', 0.1], [0.84, 'flA', 0.1], [1.06, 'flB', 0.12, 'in'], [1.3, 'flB', 0], [1.6, 'flC', 0.24], [T[5], 'flC', 0]], T.map((t, i) => sfkB(a, t, W[i], { wt: 3, str: 0.01, mdlF: i })), { P: [[0.16, u.x, 0], [0.4, u.x - 22, 2, 'walk'], [1.4, u.x - 22, 2], [1.7, u.x + 14, 0, 'walk']], fl: [[0, 1]], T, W, fleet: 1.0, home: { at: 0.7, dur: 0.4 } });
+  sfkSet(F, a, [[0.26, 'flA', 0.2], [0.42, 'flA2', 0.1], [0.56, 'flA', 0.1], [0.7, 'flA2', 0.1], [0.84, 'flA', 0.1], [1.06, 'flB', 0.12, 'in'], [1.3, 'flB', 0], [1.6, 'flC', 0.24], [T[5], 'flC', 0]], T.map((t, i) => sfkB(a, t, W[i], { wt: 4, str: 0.3, mdlF: i })), { P: [[0.16, u.x, 0], [0.4, u.x - 22, 2, 'walk'], [1.4, u.x - 22, 2], [1.7, u.x + 14, 0, 'walk']], fl: [[0, 1]], T, W, fleet: 1.0, home: { at: 0.7, dur: 0.4 } });
 }
 function mdlLookPlan(F, a) {
   const u = a.actor, g = sfkOne(a), w = jgBeat(F, a, MDL_BT.mdlLook), T = 1.75 + w, gy = sfkGy(a, g, 1);
@@ -103,11 +103,17 @@ function mdlIcePlan(F, a) {
   const u = a.actor, g = sfkOne(a), w = jgBeat(F, a, MDL_BT.mdlIce), T = 1.55 + w, gy = sfkGy(a, g, -2);
   sfkSet(F, a, [[0.4, 'gTwH', 0.3], [T - 0.3, 'gTwH', 0], [T - 0.18, 'gTwO', 0.1, 'out']], [sfkB(a, T, g, Object.assign({ mdlG: 'ice' }, MDL_HV, { str: 1.5, wt: 15, mdlI: true }))], { P: [[0.3, u.x, 0], [T - 0.5, g.x + 20, gy, null, 104], [T - 0.18, g.x + 14, gy, null, 110], [T + 0.3, g.x + 40, gy, null, 100]], fl: [[0, 1]], ice: { from: 0.4, go: T - 0.2, T, id: g.id }, home: { at: 0.8, dur: 0.6, back: true } });
 }
-// ---- one thread. s: the ships are up, she wipes the glass, she puts the cork in, the light goes out, their lamps come on, they knock, and
+// ---- one thread. heave: she pulls it and all of them stand up, wind: she blows down the neck and they fill, Q: the eight that are on her hook, each in the lane of whoever it's for (go: she lets it off,
+// fly: how long it takes to get there). Then she wipes the glass, puts the cork in, the light goes out, their lamps come on, they knock, and the whole fleet goes for the cork with everybody aboard
 function mdlShipPlan(F, a) {
-  const u = a.actor, W = jgWho(F, a, 8), G = jgBeat(F, a, MDL_BT.mdlShip), T = [2.3]; for (const q of G) T.push(T[T.length - 1] + q); const z = T[7], S = { wipe: z + 1.15, cork: z + 2.75, up: z + 3.3, dark: z + 4.2, lamps: z + 5.0, knock: [z + 6.7, z + 7.2, z + 7.7], last: z + 8.5 }, me = mdlFree(F).find(h => h.kind === 'hero') || mdlFree(F)[0] || W[0];
+  const u = a.actor, W = jgWho(F, a, 8), G = jgBeat(F, a, MDL_BT.mdlShip), T = [3.4]; for (const q of G) T.push(T[T.length - 1] + q); const z = T[7], S = { heave: 1.2, wind: 2.0, wipe: z + 0.8, cork: z + 2.15, up: z + 2.65, dark: z + 3.3, lamps: z + 3.85, knock: [z + 5.15, z + 5.6, z + 6.0], last: z + 8.0 }, me = mdlFree(F).find(h => h.kind === 'hero') || mdlFree(F)[0] || W[0];
+  const Q = T.map((t, i) => { const fly = i === 7 ? 0.66 : 0.46; return { i, T: t, fly, go: t - fly, s: i === 7 ? 1.6 : 0.72, id: W[i].id, gx: W[i].x, y: W[i].y, q: 0 }; }); for (const q of Q) q.before = Q.filter(r => r.i < q.i && r.i < 7 && r.id === q.id).map(r => r.go);
   const L = T.map((t, i) => sfkB(a, t, W[i], Object.assign({ mdlM: i, mdlU: true }, i === 7 ? MDL_HV : MDL_LT, { str: i === 7 ? 1.25 : 0.52 }))); L.push(sfkB(a, S.last, me, { wt: 1, str: 0.01, big: true, mdlPop: true }));
-  sfkSet(F, a, [[0.6, 'gTh', 0.4], [T[0] - 0.5, 'gTh', 0], [T[0] - 0.12, 'gTh2', 0.34], [T[0], 'gTh3', 0.08, 'in'], [z + 0.6, 'gTh3', 0], [z + 1.0, 'gNo', 0.3], [S.last, 'gNo', 0]], L, Object.assign(S, { P: [[0.4, u.x, 0], [T[0] - 0.12, 470, 0], [T[0], 488, 0, 'in', 30], [S.last, 488, 0, null, 30]], fl: [[0, 1]], T, W, ship: true, ult: true, me: me.id, home: { at: 99, dur: 1 } }));
+  const gy = i => sfkGy(a, W[i], 0), P = [[0.4, u.x, 0], [S.heave - 0.1, 470, 6], [S.heave + 0.06, 500, 6, 'in', 46], [S.wind - 0.1, 508, 0, null, 60], [Q[0].go - 0.5, 484, gy(0), null, 12]], K = [[0.5, 'gTh', 0.36], [S.heave - 0.3, 'gTh2', 0.26], [S.heave - 0.08, 'gTh2', 0], [S.heave + 0.04, 'gTh3', 0.12, 'in'], [S.wind, 'gTh3', 0], [Q[0].go - 0.5, 'gTh2', 0.36]];
+  // the hook goes from one to the next, in among them, and lets each off with a flick
+  for (const q of Q) { const x = q.i === 7 ? 590 : 476; P.push([q.go - 0.1, x, gy(q.i), null, 8], [q.go + 0.08, x + 14, gy(q.i), 'out', 30]); K.push([q.go, 'gTh2', q.i ? 0.12 : 0], [q.go + 0.08, 'gTh3', 0.08, 'out']); }
+  P.push([z, 560, 0, null, 60], [z + 0.7, 570, 0, null, 130], [z + 1.4, u.x, 0], [S.last, u.x, 0]); K.push([z + 0.4, 'gTh3', 0], [z + 0.7, 'gNo', 0.3], [S.last, 'gNo', 0]);
+  sfkSet(F, a, K, L, Object.assign(S, { P, fl: [[0, 1]], T, W, Q, ship: true, ult: true, me: me.id, home: { at: 99, dur: 1 } }));
 }
 const MDL_ONE = [{ at: 1.2, input: 'guard', wt: 10, str: 1, big: true, keys: [] }], mdlBare = n => Array.from({ length: n }, (_, i) => Object.assign({}, MDL_ONE[0], { at: 1 + i * 0.4 }));
 Object.assign(MOVES, {
@@ -116,16 +122,16 @@ Object.assign(MOVES, {
   mdlGlue: { name: 'Glue', who: 'modeller', ranged: true, delay: 1.1, camTall: 130, prep: mdlGluePlan, lead: [], blows: MDL_ONE, tail: [[0.14, 'glC', 0], [0.4, 'glW', 0.2], [1.24, 'idle', 0.24]], end: 1.35 },
   mdlMasts: { name: 'Up With the Masts', who: 'modeller', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, camTall: 150, prep: mdlMastsPlan, lead: [], blows: mdlBare(3), tail: [[0.3, 'mdlHold', 0], [0.9, 'mdlBack', 0.3]], end: 1.3 },
   mdlWater: { name: 'Waterline', who: 'modeller', ranged: true, spread: 'row', mix: true, delay: 1.2, camTall: 130, prep: mdlWaterPlan, lead: [], blows: MDL_ONE, tail: [[0.4, 'wlB', 0], [0.66, 'wlC', 0.16, 'out'], [0.94, 'wlC', 0], [1.5, 'idle', 0.26]], end: 1.7 },
-  mdlFleet: { name: 'Fleet', who: 'modeller', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, camTall: 130, prep: mdlFleetPlan, lead: [], blows: mdlBare(6), tail: [[0.4, 'flC', 0], [0.9, 'idle', 0.3]], end: 1.2 },
+  mdlFleet: { name: 'Line of Battle', who: 'modeller', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, camTall: 130, prep: mdlFleetPlan, lead: [], blows: mdlBare(6), tail: [[0.4, 'flC', 0], [0.9, 'idle', 0.3]], end: 1.2 },
   mdlLook: { name: 'A Closer Look', who: 'modeller', el: 'fire', ranged: true, delay: 1.2, camTall: 140, prep: mdlLookPlan, lead: [], blows: MDL_ONE, tail: [[0.3, 'mdlHold', 0], [0.9, 'mdlBack', 0.3]], end: 1.45 },
   mdlShake: { noCounter: true, name: 'A Little Shake', who: 'modeller', ranged: true, delay: 0.7, prep: mdlShakePlan, lead: [], blows: mdlBare(2), tail: [[0.5, 'idle', 0]], end: 0.9 },
   mdlBottle: { name: 'THE BOTTLE', who: 'modeller', ranged: true, bare: true, hint: "She's putting everybody somewhere safe", delay: 0.6, prep: mdlBottlePlan, lead: [], blows: [], tail: [], end: 8 },
   mdlPinch: { name: 'Tweezers, Bigger', who: 'modeller', ranged: true, delay: 1.1, camTall: 200, prep: mdlPinchPlan, lead: [], blows: MDL_ONE, tail: [[0.12, 'gTwC', 0], [1.06, 'gTwC', 0], [1.4, 'gTwO', 0.2], [1.8, 'gTw', 0.24]], end: 2.0 },
   mdlBlock: { name: 'Coarse Sandpaper', who: 'modeller', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.15, camTall: 170, prep: mdlBlockPlan, lead: [], blows: mdlBare(4), tail: [[0.4, 'gSa', 0.2], [1.0, 'gTw', 0.2]], end: 1.15 },
   mdlDab: { name: 'Touching Up', who: 'modeller', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.15, camTall: 200, prep: mdlDabPlan, lead: [], blows: mdlBare(3), tail: [[0.44, 'gBr', 0.24], [1.0, 'gTw', 0.2]], end: 1.15 },
-  mdlNice: { name: 'Making It Nice', who: 'modeller', ranged: true, bare: true, delay: 0.7, prep: mdlNicePlan, lead: [], blows: [], tail: [], end: 2.9 },
+  mdlNice: { name: 'Weather', who: 'modeller', ranged: true, bare: true, delay: 0.7, prep: mdlNicePlan, lead: [], blows: [], tail: [], end: 2.9 },
   mdlIce: { name: 'Iceberg', who: 'modeller', el: 'frost', ranged: true, delay: 1.1, camTall: 210, prep: mdlIcePlan, lead: [], blows: MDL_ONE, tail: [[0.4, 'gTwO', 0], [1.0, 'gTw', 0.3]], end: 1.45 },
-  mdlShip: { noCounter: true, name: 'SHIP IN A BOTTLE', who: 'modeller', ult: true, ranged: true, spread: 'row', mix: true, wild: true, delay: 1.5, camTall: 220, prep: mdlShipPlan, lead: [], blows: mdlBare(9), tail: [[0.9, 'daze', 0], [2.6, 'daze', 0], [3.1, 'idle', 0.3]], end: 3.2 },
+  mdlShip: { noCounter: true, name: 'SHIP IN A BOTTLE', who: 'modeller', ult: true, ranged: true, spread: 'row', mix: true, wild: true, delay: 1.5, camTall: 220, prep: mdlShipPlan, lead: [], blows: mdlBare(9), tail: [[0.9, 'daze', 0], [1.5, 'hurt', 0.06, 'out'], [1.9, 'hurt', 0], [2.3, 'daze', 0.3], [2.9, 'look', 0.3], [3.7, 'look', 0], [4.0, 'clA', 0.2], [4.4, 'clA', 0], [4.8, 'idle', 0.3]], end: 4.9 },
 });
 // (two of them are done by whichever she has hold of: her own hands out here, a tool in there)
 { const Q = { mdlMasts: ['msP', 'idle', 'gTh3', 'gTw'], mdlLook: ['lkC', 'idle', 'gLe2', 'gTw'] }; for (const id in Q) { const m = MOVES[id], p0 = m.prep; m.prep = function (F, a) { const r = p0.call(this, F, a), i = F.mdlHalf ? 2 : 0; a.move = Object.assign({}, a.move, { tail: a.move.tail.map(([t, n, d, e]) => [t, n === 'mdlHold' ? Q[id][i] : n === 'mdlBack' ? Q[id][i + 1] : n, d, e]) }); return r; }; } }
@@ -153,7 +159,7 @@ function mdlOut(F, h, how) { if (!h || !h.mdlIn) return; h.mdlIn = 0; fightEmit(
   const sw0 = fightSwap; fightSwap = function (F, out) { if (out && (out.mdlIn || out.mdlGl > 0)) return false; return sw0.apply(this, arguments); };
   // what they do to her from in there: nothing. What wool does: a third less, to everybody
   const fh0 = fightHurt; fightHurt = function (F, u) { const a = F.act; if (mdlIs(u) && a && a.actor && a.actor.mdlIn && !F.mdlPay) return; return fh0.apply(this, arguments); };
-  const fd0 = fightDamage; fightDamage = function (from, to, d) { const r = fd0.apply(this, arguments); if (typeof r !== 'number' || !d) return r; if (d.mdlF != null) return 1; if (d.mdlPop) return 0; const u = mdlIs(from) ? from : mdlIs(to) ? to : null; return u && u.mdlWl ? Math.max(1, Math.round(r * 0.67)) : r; };
+  const fd0 = fightDamage; fightDamage = function (from, to, d) { const r = fd0.apply(this, arguments); if (typeof r !== 'number' || !d) return r; if (d.mdlPop) return 0; const u = mdlIs(from) ? from : mdlIs(to) ? to : null; return u && u.mdlWl ? Math.max(1, Math.round(r * 0.67)) : r; };
   const fr0 = fightResolve; fightResolve = function (F, a, b) {
     const u = a.actor, mine = mdlIs(u) && b.def && !b.mdlSeen && b.grade, h = b.tgt || a.target; if (mine) b.mdlSeen = true; const r = fr0.apply(this, arguments); if (!mine || !h) return r; const ok = b.grade === 'clean' || (b.key === 'dodge' && !mdlBad(b));
     if (b.def.mdlP && !ok && !h.down && mdlFree(F).length + mdlIn(F).length > 0 && !u.down) { a.mdlGot = h.id; se5Due(F, F.t + 0.5, () => mdlPut(F, h, u)); }
@@ -180,7 +186,7 @@ SFK_AUTO.push((F, u, id, m, t) => (mdlIs(t) && u.mdlIn ? 16 : 0));
 sfkGloss([
   { id: 'mdlIn', name: 'In the Bottle', icon: 'mdlIn', short: "This fighter is an inch tall, in a bottle on her bench. Attack the cork to get out.", full: "The Model Maker has put this fighter in a bottle. They can't hurt her, and only A Little Shake can hurt them. Any attack they make hits the cork, and one that ends CLEAN counts twice. After 3 the cork comes out, hits her in the glasses for a tenth of her health, and Blinds her. Block her tweezers CLEAN and she can't pick you up." },
   { id: 'mdlGl', name: 'Glued', icon: 'mdlGl', short: "This fighter's boots are stuck. They can't be swapped out.", full: "Standing in the Model Maker's glue. This fighter can't be swapped out until they've had two turns." },
-  { id: 'mdlWl', name: 'Cotton Wool', icon: 'mdlWl', short: 'Every hit does a third less, yours and hers, until her next turn.', full: "She's filled the bottle with cotton wool for fog. Hits on her and hits on you all do a third less until her next turn." },
+  { id: 'mdlWl', name: 'Fog', icon: 'mdlWl', short: 'Every hit does a third less, yours and hers, until her next turn.', full: "There's fog in the bottle. Hits on her and hits on you all do a third less until her next turn." },
 ]);
 
 // THE WHOLE FLEET gathers: she sets them down herself. One, and it folds itself flat; another; two more, quicker; and then every one she has ever made, all over the floor. All that's left is to pull the thread

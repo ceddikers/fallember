@@ -104,7 +104,7 @@ KITS.boarder = { name: 'Boarder', art: 'boarder', hp: 1480, stats: { str: 74, ma
     return sfkPick(F, u, [['brdIn', 0.9], ['brdTwice', 1.1], ['brdBehind', 1.1], ['brdHat', !u.brdWear && F.living('hero').some(h => !h.brdHas) && sfkAgo(u, 'brdHat') > 3 ? 0.9 : 0], ['brdRide', fish ? 0.8 : 0], ['brdSwap', two ? 0.8 : 0]]);
   } };
 {
-  const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments); const L = F.units.filter(brdIs); L.forEach((u, n) => { u.y = BRD_Y; u.brdHt = n % 2; u.x = L.length > 1 ? 318 + 58 * n : 352; }); return F; };          // (left of the mast, where our own names and hearts don't cover him)
+  const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments); const L = F.units.filter(brdIs); L.forEach((u, n) => { u.y = BRD_Y; u.brdHt = n % 2; u.tagFoot = n > 0; /* (2026-12-25: the second one's name under his feet. Over his head there's no room beside the party's bars, and it slid across to the far side of the first one) */ u.x = L.length > 1 ? 296 + 58 * n : 352; }); return F; };          // (left of the mast, where our own names and hearts don't cover him)
   const cut = (a, b) => { const d = b.def || {}, el = d.el || (a.move && a.move.el); return !!(d.arrow || d.shaft || el === 'storm'); };
   const fr0 = fightResolve; fightResolve = function (F, a, b) {
     const u = a.actor, his = brdIs(u) && b.def && !b.brdSeen && b.grade, t0 = u.side === 'hero' && b.grade ? b.tgt || a.target : null; if (his) { b.brdSeen = true; u.brdIn = true; } const h = b.tgt || a.target, r = fr0.apply(this, arguments);

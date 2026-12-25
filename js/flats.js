@@ -45,7 +45,7 @@ ROAD_EVENTS.outrider = {
           { name: flatsHer, text: "That's enough, you win! Easy, boy. Give him a little room, please." },
           { who: 'mage', mood: 'worried', text: 'Is he all right?' },
           { name: flatsHer, text: "He'll be fine once he's got his breath. Do you lot really walk this far every day?" },
-          { who: 'hero', mood: 'tired', text: "Most days. We stop when it gets dark." },
+          { who: 'hero', mood: 'tired', text: "Most days. We go till it gets dark or somebody starts asking about supper." },
           ...(s && s.flatsSabre ? [
             { name: flatsHer, text: "You in the mask, were you skating? I've got a sabre I can't swing unless we're at a full gallop. See how it feels." },
             { who: 'duelist', mood: 'happy', text: "Oh, I like the weight. I'd need a good stretch of ice to get it going." },
@@ -60,7 +60,7 @@ ROAD_EVENTS.outrider = {
           flatsKeep('lost');
           return [
             { name: flatsHer, text: "And that's all of you on the ground! He's going to be impossible about this." },
-            { who: 'archer', mood: 'hurt', text: "Could you get him to back up? He's on my foot." },
+            { who: 'archer', mood: 'hurt', text: "Could you get him to back up? He's on my foot and I think he's gone to sleep." },
             { name: flatsHer, text: "Oh! Sorry, he's trying to get a look at you. Back up, boy." },
             { say: 'She scratches a line on her side of the marker stone. Then she sits with you until everyone can stand up.' },
           ];

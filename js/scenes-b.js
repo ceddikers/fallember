@@ -77,7 +77,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
   rate() { return typeof Options !== 'undefined' && Options.open ? 0 : 1; },
   tick() {
     const dt = clamp(App.wall - this.w0, 0, 0.1); this.w0 = App.wall;
-    this.tc += dt * this.rate();
+    this.tc += this.readStep(this.tc, dt * this.rate());
     if (this.phase && this.tc >= this.len) this.end();
   },
 
@@ -148,7 +148,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
     S.v.x = C.x; S.v.y = C.y;
     // (cloth trails the way the body really moves: a mirrored art's cloth is stepped mirrored only while it is shown so)
     if (A.mirror) S.v.art.mirror = C.dir < 0;
-    const p = this.pose(kind, t), cloth = A.cloth ? View.clothOf(S.v, p, t) : null;
+    const p = this.listeningPose(kind, t, this.pose(kind, t)), cloth = A.cloth ? View.clothOf(S.v, p, t) : null;
     S.p = p;
     const key = Object.values(p).map(n => (typeof n === 'number' ? Math.round(n * 4) : n)).join() + (cloth ? '|' + cloth.key : '');
     if (key !== S.key) { A.draw(p, S.st, { cloth }); S.key = key; S.flip = null; }
@@ -196,6 +196,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
     }
     if (this.extras) for (const e of this.extras(t)) all.push(e);
     all.sort((a, b) => a.at.y - b.at.y);
+    const beat = this.stageReaction(t, all);
     Lens.chunky(q => Fx.drawFloor(q, t));
     for (const s of all) if (s.st) { const L = Light.at(s.at.x); sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh * s.a * (s.sh == null ? 1 : s.sh)); }
     for (const s of all) {
@@ -205,7 +206,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
     if (this.over) Lens.chunky(q => this.over(q, t));
     Lens.chunky(q => Fx.draw(q, t));
     if (glow.length) Light.glow(g, glow.filter(l => l.soft).map(l => ({ x: l.x, y: l.y, r: l.soft, col: l.col, a: l.a * 0.6 })));
-    Stage.drawFront(g);
+    this.drawReaction(beat); Stage.drawFront(g);
     Lens.end(ctx, { tilt: this.TILT });
     Lens.focus = f0;
     uiBegin(); this.drawUI(t); uiEnd(ctx);
@@ -215,6 +216,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
   // the camera along a track of [time, {x, y, z}], eased between
   camTrack(keys, t) {
     keys = keys.filter(k => isFinite(k[0])).sort((a, b) => a[0] - b[0]);
+    this.easePans(keys);
     let i = keys.length - 1; while (i > 0 && t < keys[i][0]) i--;
     const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)];
     const k = b === a ? 1 : smooth((t - a[0]) / Math.max(0.01, b[0] - a[0]));
@@ -256,13 +258,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
       return true;
     }
     if (!ACT_KEYS.has(code)) return true;
-    // finish the line typing out; or on to the next line
-    const N = this.lineAt(t); let to;
-    if (N && N.n < N.L.text.length) to = this.S[N.i] + this.C[N.i][N.L.text.length - 1] + 0.05;
-    else { const nx = this.S.find(x => x > t + 0.05); to = nx !== undefined ? nx : this.out; }
-    this.tc = Math.max(t, to);
-    Sfx.play('ui');
-    return true;
+    return this.readAhead(t, this.out);
   },
   hover() {},
   click(x, y, button) { this.key(button === 2 ? 'ShiftLeft' : 'Space'); },
@@ -296,26 +292,29 @@ function scbStairY(x) {
   const S = SCBS.stairs, u = (x - S.x) / S.w;
   if (u <= 0) return S.floor + 3 * smooth(clamp(-u * 2, 0, 1));
   const i = Math.min(S.n - 1, Math.floor(u)), f = u - i;
-  return S.floor - (i + 1) * S.h - (i < S.n - 1 ? S.h * smooth(clamp((f - 0.72) / 0.28, 0, 1)) : 0) + (i === 0 ? S.h * (1 - smooth(clamp(f / 0.28, 0, 1))) * 0 : 0);
+  // Ease onto the first tread as well. The old first step was an
+  // eleven-pixel vertical cut at the exact edge of the floor.
+  if (i === 0) return S.floor - S.h * (smooth(f / 0.32) + smooth((f - 0.72) / 0.28));
+  return S.floor - (i + 1) * S.h - (i < S.n - 1 ? S.h * smooth((f - 0.72) / 0.28) : 0);
 }
 
 const StrangerScene = Object.assign(Object.create(SceneB), {
   FIELD: 'tidecourt', ORDER: ['hero', 'mage'], OTHERS: ['stranger'], FOCUS: 470,
   SCRIPT: [
-    { id: 'thanks', who: 'stranger', mood: 'thankful', text: 'Thank you. That creature has kept every pilgrim off this road since the spring.' },
-    { id: 'pilgrims', who: 'mage', mood: 'surprised', text: 'Pilgrims? Where are they even going? Oh, sorry. Hi.' },
-    { id: 'abbey', who: 'stranger', mood: 'smile', need: 'mage', text: 'To the Abbey, higher up. We keep a light there for anyone who climbs.' },
-    { id: 'abbey', who: 'stranger', mood: 'smile', without: 'mage', text: 'There is an Abbey higher up. We keep a light there for anyone who climbs.' },
-    { id: 'up', who: 'hero', mood: 'neutral', text: "We're going all the way up." },
-    { id: 'arm', who: 'stranger', mood: 'concerned', need: 'mage', text: "You've held that arm since the shell came down. May I look?" },
-    { id: 'fine', who: 'mage', mood: 'flustered', text: "It's fine. It's... okay, it hurts a bit." },
-    { id: 'take', who: 'stranger', mood: 'smile', need: 'mage', text: 'There. Keep it warm tonight. And would you take this, for the road?' },
+    { id: 'thanks', who: 'stranger', mood: 'thankful', text: 'Thank you. That creature\'s been turning pilgrims back since the spring. I was beginning to miss the noise.' },
+    { id: 'pilgrims', who: 'mage', mood: 'surprised', text: 'Pilgrims? Where do they all go? Oh, sorry. Hi.' },
+    { id: 'abbey', who: 'stranger', mood: 'smile', need: 'mage', text: 'To the Abbey, a little higher up. We leave a lamp burning in the window. You\'re welcome to stay.' },
+    { id: 'abbey', who: 'stranger', mood: 'smile', without: 'mage', text: 'There\'s an Abbey a little higher up. We leave a lamp burning in the window. You\'re welcome to stay.' },
+    { id: 'up', who: 'hero', mood: 'neutral', text: 'We\'re going all the way up. I\'m going to close that hole.' },
+    { id: 'arm', who: 'stranger', mood: 'concerned', need: 'mage', text: 'Before you do, may I have a look at that arm? You haven\'t moved it since the shell came down.' },
+    { id: 'fine', who: 'mage', mood: 'flustered', text: 'Oh, it\'s fine. See? Ow. Okay, yes, please.' },
+    { id: 'take', who: 'stranger', mood: 'smile', need: 'mage', text: 'There. Keep it warm tonight. And take some of this with you, would you?' },
     { id: 'take', who: 'stranger', mood: 'lantern', without: 'mage', text: 'Then would you take this, for the road?' },
     { id: 'what', who: 'hero', mood: 'half', text: 'What is it?' },
-    { id: 'ash', who: 'stranger', mood: 'lantern', text: "Ash from our lamps. If one of you falls, it can stand them back up. Please don't save it." },
-    { id: 'thx', who: 'hero', mood: 'neutral', text: '...Thanks.' },
-    { id: 'fog', who: 'stranger', mood: 'concerned', need: 'mage', text: 'No, thank you. The fog past the trees is worse than it looks. Do stay close.' },
-    { id: 'fog', who: 'stranger', mood: 'concerned', without: 'mage', text: 'No, thank you. The fog past the trees is worse than it looks. Do be careful.' },
+    { id: 'ash', who: 'stranger', mood: 'lantern', text: 'Ash from our lamps. If someone goes down, this\'ll get them back on their feet. Use it when you need it. We\'ve plenty.' },
+    { id: 'thx', who: 'hero', mood: 'neutral', text: "Thanks. I'll bring the rest back." },
+    { id: 'fog', who: 'stranger', mood: 'concerned', need: 'mage', text: 'Oh, no, thank you. I\'d much rather you came back in one piece. Stay together in that fog.' },
+    { id: 'fog', who: 'stranger', mood: 'concerned', without: 'mage', text: 'Oh, no, thank you. I\'d much rather you came back in one piece. Do be careful in that fog.' },
     { id: 'nice', who: 'mage', mood: 'happy', text: 'Look, I can move it again! He was really nice, right?' },
     { id: 'name', who: 'mage', mood: 'worried', text: 'Oh no, I never asked his name.' },
   ],
@@ -324,7 +323,11 @@ const StrangerScene = Object.assign(Object.create(SceneB), {
   plan() {
     this.S = []; this.E = []; this.C = []; const T = this.T = {};
     T.light = 1.9;          // (his lantern shows at the top of the steps; he is walking on to the top step)
-    T.stairsD = this.walkLen([SCBS.top, [SCBS.stairs.x, 0]], 30); T.floor = T.light + T.stairsD;
+    // Measure the same paths we animate. Stair height comes from
+    // scbStairY, so the travel on the stairs is horizontal.
+    T.stairs = [SCBS.top, [SCBS.foot[0], SCBS.top[1]]];
+    T.home = [SCBS.give, [420, 250], SCBS.foot];
+    T.stairsD = this.walkLen(T.stairs, 30); T.floor = T.light + T.stairsD;
     T.standD = this.walkLen([SCBS.foot, [430, 262], SCBS.stand], 30); T.stand = T.floor + T.standD;
     this.wait = (i, t) => {
       const id = this.LINES[i].id;
@@ -352,7 +355,8 @@ const StrangerScene = Object.assign(Object.create(SceneB), {
     if (T.heroStep == null) T.heroStep = T.grip = T.let = T.heroBack = T.look = Infinity;
     if (T.bow == null) T.bow = T.bowUp = this.E[this.LINES.length - 1] + 0.3;
     if (T.turn == null) { T.turn = T.bowUp + 1.2; T.leave = T.turn + 0.75; }
-    T.leaveD = this.walkLen([SCBS.give, SCBS.foot], 24) + this.walkLen([[SCBS.stairs.x, 0], SCBS.top], 22);
+    T.homeD = this.walkLen(T.home, 24);
+    T.leaveD = T.homeD + this.walkLen(T.stairs, 22);
     const last = this.E[this.LINES.length - 1];
     this.out = Math.max(last + 0.5, T.leave + 6.5); this.len = this.out + 1.4;
   },
@@ -366,7 +370,7 @@ const StrangerScene = Object.assign(Object.create(SceneB), {
     // the bow, back the way he came
     let x, y, on = 0, gone = 0, dir = -1;
     if (t < T.floor) {
-      const w = this.walk(t, T.light, [SCBS.top, [SCBS.stairs.x, SCBS.top[1]]], 30);
+      const w = this.walk(t, T.light, T.stairs, 30);
       x = w.x; y = scbStairY(x); on = w.on; gone = w.gone;
     } else if (t < T.healStep || !isFinite(T.healStep) && t < T.back) {
       const w = this.walk(t, T.floor, [SCBS.foot, [430, 262], SCBS.stand], 30); x = w.x; y = w.y; on = w.on; gone = 182 + w.gone;
@@ -376,9 +380,9 @@ const StrangerScene = Object.assign(Object.create(SceneB), {
       const w = this.walk(t, T.back, [isFinite(T.healStep) ? SCBS.heal : SCBS.stand, SCBS.give], 16); x = w.x; y = w.y; on = w.on; gone = 500 + w.gone;
     } else {
       // (the floor back to the steps, then up them)
-      const D1 = this.walkLen([SCBS.give, SCBS.foot], 24);
-      if (t < T.leave + D1) { const w = this.walk(t, T.leave, [SCBS.give, [420, 250], SCBS.foot], 24); x = w.x; y = w.y; on = w.on; gone = 600 + w.gone; }
-      else { const w = this.walk(t, T.leave + D1, [[SCBS.stairs.x, 0], SCBS.top], 22); x = w.x; y = scbStairY(x); on = w.on; gone = 800 + w.gone; }
+      const D1 = T.homeD;
+      if (t < T.leave + D1) { const w = this.walk(t, T.leave, T.home, 24); x = w.x; y = w.y; on = w.on; gone = 600 + w.gone; }
+      else { const w = this.walk(t, T.leave + D1, [T.stairs[1], T.stairs[0]], 22); x = w.x; y = scbStairY(x); on = w.on; gone = 800 + w.gone; }
     }
     if (t >= T.turn) dir = 1;
     return { x, y, dir, on, gone };
@@ -744,7 +748,7 @@ const RivalWon = Object.assign(Object.create(RivalBase), {
     { id: 'take', who: 'rival', mood: 'generous', text: 'Here, take this. Nobody\'s lasted that long before. You\'re my rival now, Matchstick.' },
     { id: 'ask', who: 'hero', mood: 'deadpan', text: 'I didn\'t ask for a rival.' },
     { id: 'bye', who: 'rival', mood: 'laughing', text: 'You didn\'t have to! See you up the road!' },
-    { id: 'always', who: 'mage', mood: 'surprised', text: 'Is he always like that?' },
+    { id: 'always', who: 'mage', react: 'notice', mood: 'surprised', text: 'Is he always like that?' },
     { id: 'yes', who: 'duelist', mood: 'bored', need: 'mage', text: 'Every time I\'ve run into him, yeah.' },
     { id: 'yes', who: 'hero', mood: 'half', need: 'mage', without: 'duelist', text: 'Probably.' },
   ],
@@ -988,7 +992,7 @@ const SCBB = { bearer: [430, 280], hero: [292, 284], mage: [266, 302], duel: [26
 const BearerScene = Object.assign(Object.create(RivalBase), {
   FIELD: 'mere', OTHERS: ['bearerFB', 'stranger'], FOCUS: 430,
   SCRIPT: [
-        { id: 'him', who: 'mage', mood: 'surprised', text: "Wait, it's him! The guy with the lantern!" },
+        { id: 'him', who: 'mage', react: 'notice', mood: 'surprised', text: "Wait, it's him! The guy with the lantern!" },
         { id: 'found', who: 'stranger', mood: 'thankful', text: "I heard the ice break. So this is where he was. Thank you for finding him." },
         { id: 'cold', who: 'hero', mood: 'worried', text: "His sword's cold." },
         { id: 'is', who: 'stranger', mood: 'sad', text: "It is. The ember in it went out years ago. That can happen when a bearer doesn't come home." },

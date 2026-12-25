@@ -241,6 +241,15 @@ FX_KINDS.saHangF = function (q, e, u, dt, t) {
     saPx(q, P.x, P.y + 1 + j, '#3a3a48', 0.75);
     saPx(q, P.x, P.y + j, edge ? '#a8a8bc' : '#ffffff', !live && hash2(i, f, 573) < 0.06 ? 0.5 : 1);
   }
+  // Her weapon is already sheathed. Light the next suspended cut from both ends.
+  if (!hit && t >= e.hit - e.lead && pts.length) {
+    const k = 1 - (e.hit - t) / e.lead;
+    const j = Math.round((pts.length - 1) * (Settings.motion === 'reduced' ? 0.5 : k * 0.5));
+    for (const P of [pts[j], pts[pts.length - 1 - j]]) {
+      saSparkReady(q, P.x, P.y, k);
+      if (j * 2 === pts.length - 1) break;
+    }
+  }
   q.globalAlpha = 1;
 };
 // Stones and grit lifted off the floor round (x, y): rising from t0 to e.peak, hovering, then (e.slam) thrown back down
@@ -573,6 +582,55 @@ SA_AFTER.saHorizon = function (V, a, t, v, p) {
 
 // ---------------------------------------------------------------- one-off effects, set off on their moment
 const SA_FX = {};
+
+// Void Return: a held charge, then one travelling orb per guard. All spells
+// share the same flight time, even when multiple bolts are airborne together.
+SA_FX.saReturn = function (V, a, t, due, dir) {
+  const first = a.blows[0];
+  if (!first || a.done) return;
+  const x0 = a.actor.x + dir * 15, y0 = a.actor.y - 29;
+  const launch = first.L - SA_RETURN_FLIGHT, gather = a.t0 + 0.1;
+  if (due('returnGather', gather)) {
+    const back = V.of(a.actor)?.saVoid?.back || { x: a.actor.x - dir * 8, y: a.actor.y - 38 };
+    const life = Math.min(0.7, (launch - gather) * 0.6);
+    Fx.kind('saOrbFly', { x0: back.x, y0: back.y, x1: x0, y1: y0, t0: gather, life });
+    Fx.kind('saReturnCharge', { x: x0, y: y0, t0: gather + life, life: launch - gather - life });
+  }
+  a.blows.forEach((b, i) => {
+    const target = b.tgt || a.target, fire = b.L - SA_RETURN_FLIGHT;
+    if (!target || target.down) return;
+    const x1 = target.x, y1 = target.y - 24;
+    if (due('returnShot' + i, fire)) {
+      Fx.kind('saReturnShot', { x0, y0, x1, y1, t0: fire, life: SA_RETURN_FLIGHT });
+      Fx.kind('saGlintF', { x: x0, y: y0, r: 6, t0: fire, life: 0.09 });
+    }
+    if (due('returnHit' + i, b.L)) {
+      const quick = a.blows[i + 1] && a.blows[i + 1].L - b.L < 0.4;
+      Fx.kind('saFlare', { x: x1, y: y1, t0: b.L, life: quick ? 0.18 : 0.38, s: quick ? 0.5 : 0.85 });
+    }
+  });
+};
+FX_KINDS.saReturnCharge = function (q, e, u, dt, t) {
+  saOrbFx(q, e.x, e.y);
+  const k = clamp(1 - (e.life - dt) / 0.32, 0, 1);
+  if (k) saSparkReady(q, e.x, e.y, k);
+};
+FX_KINDS.saReturnShot = function (q, e, u) {
+  const still = Settings.motion === 'reduced', arc = still ? 0 : 12;
+  const x = lerp(e.x0, e.x1, u), y = lerp(e.y0, e.y1, u) - 4 * arc * u * (1 - u);
+  // A bright leading edge stays visible across both the lit floor and the void.
+  const tail = Math.max(0, u - (still ? 0.035 : 0.13)), tx = lerp(e.x0, e.x1, tail);
+  const ty = lerp(e.y0, e.y1, tail) - 4 * arc * tail * (1 - tail);
+  for (let j = -2; j <= 2; j++) saLn(q, tx, ty, x, y + j, Math.abs(j) === 2 ? '#c9c9e0' : '#090914', 0.85);
+  q.globalAlpha = 1;
+  saGlow(q, x, y, 13, 0.55);
+  for (let j = -6; j <= 6; j++) {
+    const w = Math.round(Math.sqrt(36 - j * j));
+    q.fillStyle = '#10101a'; q.fillRect(Math.round(x) - w - 1, Math.round(y) + j, 2 * w + 3, 1);
+    q.fillStyle = '#ffffff'; q.fillRect(Math.round(x) - w, Math.round(y) + j, 2 * w + 1, 1);
+  }
+  saOrbFx(q, x, y);
+};
 // her cut on a fighter, from angle a0 to a1 round their middle. (v0.89.1, plan 43, sheet C11) Never a crescent (the rule
 // for her): a rip in the air along the cut's line, the sheet's white slit with torn smoke off its lips (saTear)
 function saTearAt(S) {
@@ -597,6 +655,7 @@ const saSkipMove = (V, a, t, due) => {
   const B = a.blows; if (B.length) saSkipFx(V, a, t, due, 'skipOut', B[B.length - 1].L + 0.49, true);
 };
 SA_FX.saFang = SA_FX.saFang2 = function (V, a, t, due, dir) { saSkipMove(V, a, t, due); };
+function saRiftAt(d, cx, cy, dir) { return d.saRift === 'high' ? { x: cx - dir * 18, y: cy - 30, ang: 140, len: 22, wid: 5 } : d.saRift === 'low' ? { x: cx + dir * 22, y: cy + 14, ang: 60, len: 22, wid: 5 } : { x: cx, y: cy - 58, ang: 0, len: 46, wid: 9 }; }
 SA_FX.saRift = function (V, a, t, due, dir) {
   const av = saTv(V, a.actor);
   a.blows.forEach((b, i) => {
@@ -610,7 +669,7 @@ SA_FX.saRift = function (V, a, t, due, dir) {
       Sfx.play('rvSnap', swing - t);
     }
     // the rift by them: above in front of them, behind them low, or right over them
-    const R = d.saRift === 'high' ? { x: cx - dir * 18, y: cy - 30, ang: 140, len: 22, wid: 5 } : d.saRift === 'low' ? { x: cx + dir * 22, y: cy + 14, ang: 60, len: 22, wid: 5 } : { x: cx, y: cy - 58, ang: 0, len: 46, wid: 9 };
+    const R = saRiftAt(d, cx, cy, dir);
     const stabs = big ? [{ at: b.L - 0.02, ang: 70, len: 40 }, { at: b.L - 0.02, ang: 110, len: 40 }] : [{ at: b.L - 0.02, ang: Math.atan2(cy - R.y, cx - R.x) / D2R, len: Math.hypot(cx - R.x, cy - R.y) + 4 }];
     if (due('rift' + i, b.L - 0.36)) { Fx.kind('saRift', Object.assign({ t0: b.L - 0.36, life: 0.66, stabs }, R)); Sfx.play('rvZap', b.L - 0.36 - t); V.lights.push({ x: R.x, y: R.y, r: 30, col: [230, 230, 245], a: 0.25, t0: b.L - 0.36, life: 0.6 }); }
     if (due('hit' + i, b.L)) {
@@ -672,7 +731,7 @@ SA_FX.saStop = function (V, a, t, due, dir) {
     const at = B[0].L + h.at;
     if (due('hang' + i, at)) {
       const o = h.line ? { line: [cx + 30, cy - 4, cx - 32, cy + 3] } : { a0: h.a0, a1: h.a1, sx: -dir, r: 26 };
-      Fx.kind('saHangF', Object.assign({ cx, cy, res: W.S1, hit: b.L, t0: at, life: b.L - at + 0.1 }, o));
+      Fx.kind('saHangF', Object.assign({ cx, cy, res: W.S1, hit: b.L, lead: i ? 0.2 : 0.38, t0: at, life: b.L - at + 0.1 }, o));
       Sfx.play('saHang', at - t);
     }
     if (due('land' + i, b.L)) {
@@ -790,6 +849,46 @@ function saTape(g, k, t) {
   g.restore();
 }
 
+// The same glint gathers on the source of each hit. Follow the planned contact
+// time, including retimed blows, so a rapid sequence reads one hit at a time.
+function saSparkReady(q, x, y, k) {
+  const r = Settings.motion === 'reduced' ? 5 : Math.round(3 + 4 * k);
+  q.save();
+  for (const [dx, dy] of [[1, 0], [0, 1]]) {
+    for (const z of [-1, 1]) saLn(q, x - dx * r + dy * z, y - dy * r + dx * z,
+      x + dx * r + dy * z, y + dy * r + dx * z, '#101724', 0.35 + k * 0.4);
+  }
+  FX_KINDS.saGlintF(q, { x, y, r });
+  saGlow(q, x, y, 10, k * 0.65);
+  q.restore();
+}
+FX_KINDS.saReadyF = function (q, e, u, dt, t) {
+  if (t < e.hit) saSparkReady(q, e.x, e.y, e.k);
+};
+function saAnticipate(V, a, t, v, p) {
+  const i = a.blows.findIndex(b => b.L > t && b.input === 'guard' && !b.tgt?.down);
+  if (i < 0) return;
+  const b = a.blows[i], d = b.def, left = b.L - t;
+  const lead = Math.min(d.shock ? 0.46 : 0.36, i ? (b.L - a.blows[i - 1].L) * 0.86 : Infinity);
+  if (left > lead || d.saHang != null) return;
+  let pt;
+  if (d.saRift) {
+    const tv = saTv(V, b.tgt || a.target);
+    pt = saRiftAt(d, tv.x, tv.y - 26, V.dirOf(a.actor));
+  } else if (d.saCleave != null) {
+    const S = saBladeAt(V, a, t);
+    if (S) pt = S.beam != null ? { x: S.bx, y: S.by - 85 } :
+      { x: S.x + Math.cos(S.ang * D2R) * 24, y: S.y + Math.sin(S.ang * D2R) * 24 };
+  } else if (a.id === 'saPend' && saPendAt(a)) pt = saPendTip(saPendAt(a), t);
+  else if (d.saCount || d.saStrike) pt = { x: a.target.x, y: a.target.y - 66 };
+  else if (a.id === 'saFang' || a.id === 'saFang2' || a.id === 'saRewind' ||
+           d.saTap || d.saPass || (a.id === 'saPull' && !d.saPush)) {
+    pt = saAt(v, ART.sableGC.edge(p, d.smear)[1]);
+  }
+  if (!pt) pt = saAt(v, saRig(p).hand);
+  Fx.kind('saReadyF', { x: pt.x, y: pt.y, k: 1 - left / lead, hit: b.L, t0: t, life: 1 / 60 });
+}
+
 // ---------------------------------------------------------------- hooking it in
 {
   const st1 = ART.sableGC.state;
@@ -801,6 +900,7 @@ function saTape(g, k, t) {
     v.saWasX = v.x;
     st1.call(this, v, p, t, a);
     if (mine && SA_AFTER[a.id]) SA_AFTER[a.id](View, mine, t, v, p);
+    if (mine && mine.id !== 'saReturn' && !mine.done && !mine.saFrozen) saAnticipate(View, mine, t, v, p);
   };
   ART.sableGC.actFx = function (V, a, t, due, dir) { if (SA_FX[a.id]) SA_FX[a.id](V, a, t, due, dir); };
   // Event Horizon: the light goes as the hole opens, and comes back after it bursts
@@ -1156,7 +1256,7 @@ SA_AFTER.saDelay = function (V, a, t, v, p) {
   const grow = t > fin.L - 0.35 ? smooth((t - (fin.L - 0.35)) / 0.2) : 0;
   const M = { x: tx, y: lerp(ty - 66, cy, grow), r: Math.round(lerp(10, 34, grow)) * Math.min(1, (t - tap.L) / 0.12) };
   const hands = [];
-  for (const b of counts) if (t > b.L - 0.08 && t < b.L + 0.14) { const k = t < b.L ? (t - (b.L - 0.08)) / 0.08 : 1 - (t - b.L) / 0.14; hands.push({ x: M.x, y: M.y + M.r - 2, ang: 90, len: (cy - (M.y + M.r)) * easeOut(k) + 6 }); }
+  for (const b of counts) if (t > b.L - 0.20 && t < b.L + 0.14) { const k = t < b.L ? (t - (b.L - 0.20)) / 0.20 : 1 - (t - b.L) / 0.14; hands.push({ x: M.x, y: M.y + M.r - 2, ang: 90, len: (cy - (M.y + M.r)) * easeOut(k) + 6 }); }
   if (grow > 0) { const k = clamp((t - (fin.L - 0.15)) / 0.15, 0, 1), sp = 120 * (1 - k * k); for (const sg of [-1, 1]) { const an = (-90 + sg * sp) * D2R; hands.push({ x: M.x - Math.cos(an) * 4, y: M.y - Math.sin(an) * 4, ang: -90 + sg * sp, len: M.r - 3 }); } }
   Fx.kind('saMarkF', { x: M.x, y: Math.round(M.y), r: Math.max(1, Math.round(M.r)), n: grow > 0.3 ? 0 : n, hands, fill: grow > 0.2 ? 0.25 : 0.75, t0: t, life: 1 / 30 });
 };
@@ -1551,7 +1651,7 @@ Object.assign(SOUNDS, {
   // the world lifting away: a high airy rush going up, a faint chime under it
   saLift(S, t) { S.burst(t, { dur: 1.5, f: 900, f1: 5200, type: 'bandpass', q: 0.7, gain: 0.16 }); S.ring(t + 0.25, { f: 784, dur: 1.6, gain: 0.035, parts: [1, 1.5] }); },
 });
-let saWorldCv = null, saWorldCg = null;
+let saWorldCv = null, saWorldCg = null, saWorldCapture = null;
 function saWorldOf(V) { const u = V.F && V.F.units.find(q => q.kind === 'sable'); return u && u.mem && u.mem.worldAt ? { u, W: u.mem.worldAt } : null; }
 // 0 while she stands; up to 1 as her world falls away after she's down
 function saWorldGone(V, u, t) { const v = V.of(u); if (v && v.fallT != null && FALL.sable) { const f0 = v.fallFromT === v.fallT ? Math.max(v.fallT, v.fallShownT) : t; return clamp((t - f0 - 2.5) / 1.6, 0, 1); } return v && v.fallT != null ? clamp((t - v.fallT - 0.6) / 1.6, 0, 1) : 0; }          // (plan 30: after her own fall has cut her away)
@@ -1571,15 +1671,19 @@ function saWorldFloor(g, t) {
     const S = saWorldOf(this);
     if (!S || t < S.W.drain) return sb1.call(this, g, t);
     const W = S.W, c = g.canvas, sv = this.of(S.u), cx = LPAD + APX * (sv ? sv.x : AW * 0.7), cy = LPAD + APX * (S.u.y - 30);
-    if (t < W.lift || !saWorldCv) {
+    if (t < W.lift || saWorldCapture !== W) {
       if (!saWorldCv) { saWorldCv = document.createElement('canvas'); saWorldCg = saWorldCv.getContext('2d'); }
       if (saWorldCv.width !== c.width || saWorldCv.height !== c.height) { saWorldCv.width = c.width; saWorldCv.height = c.height; }
-      saWorldCg.setTransform(1, 0, 0, 1, 0, 0); saWorldCg.drawImage(c, 0, 0);
+      // Filter once at capture. Every strip shares this frozen frame.
+      saWorldCg.filter = SA_BW_FILTER;
+      saWorldCg.drawImage(c, 0, 0);
+      saWorldCg.filter = 'none';
+      saWorldCapture = W;
     }
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
     if (t < W.lift) {
       const k = clamp((t - W.drain) / (W.lift - W.drain - 0.05), 0, 1), R = easeOut(k) * Math.hypot(c.width, c.height);
-      g.save(); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip(); g.filter = SA_BW_FILTER; g.drawImage(saWorldCv, 0, 0); g.filter = 'none'; g.restore();
+      g.save(); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip(); g.drawImage(saWorldCv, 0, 0); g.restore();
       g.strokeStyle = '#ffffff'; g.lineWidth = APX; g.globalAlpha = 0.8 * (1 - k * k);
       g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
     } else {
@@ -1595,7 +1699,7 @@ function saWorldFloor(g, t) {
         for (let i = 0; i < n; i++) {
           const d = (n - 1 - i) / n * 0.7, k = clamp((q - d) / 0.9, 0, 1); if (k >= 1) continue;
           const e = k * k, y = i * bh - e * bh * 4;
-          g.globalAlpha = 1 - e; g.filter = SA_BW_FILTER; g.drawImage(saWorldCv, 0, i * bh, c.width, bh, 0, Math.round(y), c.width, bh); g.filter = 'none';
+          g.globalAlpha = 1 - e; g.drawImage(saWorldCv, 0, i * bh, c.width, bh, 0, Math.round(y), c.width, bh);
           if (k > 0) for (let j = 0; j < 26; j++) {
             const x = hash2(i, j, 951) * c.width, rise = k * (30 + hash2(i, j, 952) * 90) * APX;
             g.globalAlpha = (1 - k) * (0.4 + 0.6 * hash2(i, j, 953)); g.fillStyle = '#ffffff';

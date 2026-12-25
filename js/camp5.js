@@ -37,8 +37,8 @@ if (typeof Camp4 !== 'undefined' && typeof Camp !== 'undefined' && !Camp4.five) 
   Camp.SEATS.rival = { x: 206, y: 229, dir: -1 };
   const sp0 = Camp.sprite; Camp.sprite = function (kind, t) {
     if (kind !== 'rival') return sp0.apply(this, arguments);
-    const A = ART.rival || ART.rivalGC, S = this.seats.rival = this.seats.rival || { v: { x: 206, y: 229, lift: 0, u: { id: 10, side: 'enemy', kind: 'rival' } }, st: {}, m: {} }, talk = typeof CampTalk !== 'undefined' && CampTalk.on, me = talk && CampTalk.speaker() === 'rival', turn = this.rivalTurn = clamp((this.rivalTurn || 0) + (talk ? 0.06 : -0.03), 0, 1);
-    const p = Object.assign({}, A.poses.idle || A.poses[A.rest]); if (p.dip != null) p.dip += 0.5 * Math.sin(t * 1.3); if (p.tip != null) p.tip += me ? -2 : 0; const key = Object.values(p).map(n => Math.round(n * 3)).join() + (turn > 0.5) + (t * 6 | 0);
+    const A = ART.rival || ART.rivalGC, S = this.seats.rival = this.seats.rival || { v: { x: 206, y: 229, lift: 0, u: { id: 10, side: 'enemy', kind: 'rival' } }, st: {}, m: {} }, talk = typeof CampTalk !== 'undefined' && CampTalk.on, me = typeof CampTalk !== 'undefined' ? CampTalk.attention('rival') : 0, turn = this.rivalTurn = clamp((this.rivalTurn || 0) + (talk ? 0.06 : -0.03), 0, 1);
+    const p = Object.assign({}, A.poses.idle || A.poses[A.rest]); if (p.dip != null) p.dip += 0.5 * Math.sin(t * 1.3); if (p.tip != null) p.tip -= 2 * me; const key = Object.values(p).map(n => Math.round(n * 3)).join() + (turn > 0.5) + (t * 6 | 0);
     if (S.key !== key) { S.key = key; const cl = A.cloth ? clothRest(A.cloth(p, t)) : null; A.draw(p, S.st, cl ? { cloth: cl } : {}); if (turn <= 0.5) sprFlip(S.st, S.m); S.turned = turn > 0.5; }
     this.SEATS.rival.dir = S.turned ? 1 : -1; return S.turned ? S.st : S.m;
   };
@@ -52,6 +52,33 @@ if (typeof Camp4 !== 'undefined' && typeof Camp !== 'undefined' && !Camp4.five) 
 // ================================================================= WHAT THEY TALK ABOUT THERE (js/camp4.js: how a talk is picked)
 if (typeof CAMP4_TALKS !== 'undefined') Object.assign(CAMP4_TALKS, {
   13: [
+    { id: 'redraw', road: ['bookOver', 2], need: ['mage', 'duelist'], lines: [
+      ['hero', 'neutral', "No, the other way round. You had me up the tree and him underneath it."],
+      ['mage', 'happy', "Oh, you're right! What was he saying?"],
+      ['duelist', 'smirk', "I believe I was offering to catch you."],
+      ['hero', 'deadpan', "You said if I broke a leg I was walking home on the other one.", { mage: 'laugh' }],
+      ['duelist', 'flustered', "That's a terrible thing to say. Was I smiling?"],
+      ['mage', 'neutral', "You were halfway up the tree after him.", { duelist: 'sweat' }],
+      ['duelist', 'smirk', "Well, make sure that part goes in."],
+    ] },
+    { id: 'turn', need: [], lines: [
+      ['sister', 'neutral', "Your turn."],
+      ['rival', 'neutral', "I had a turn."],
+      ['sister', 'neutral', "You held the wheel for about a minute. Come on, I'll stand with you."],
+      ['rival', 'neutral', "You know that thing he does when I get sick? Pats me on the back?"],
+      ['sister', 'neutral', "You want me to do that?"],
+      ['rival', 'neutral', "No. I want you to keep him over there."],
+      ['hero', 'deadpan', "I can hear you."],
+      ['rival', 'neutral', "Good. Stay there."],
+    ] },
+    { id: 'rocks', need: ['duelist', 'archer'], lines: [
+      ['duelist', 'flustered', "Tess, can I ask you something without everybody knowing?"],
+      ['archer', 'neutral', "Probably. They all went to bed."],
+      ['duelist', 'neutral', "When you go to sleep, do you still feel the boat going up and down?"],
+      ['archer', 'neutral', "We're on the boat, Simon."],
+      ['duelist', 'flustered', "I mean when we're back on land. Will I still feel it?"],
+      ['archer', 'neutral', "For a day or two. Come up here. It's easier if you can see the horizon."],
+    ] },
     { id: 'label', need: ['mage', 'duelist'], lines: [
       ['mage', 'neutral', 'This one says "Wednesday. Do not open early."'],
       ['duelist', 'neutral', 'What day is it?'],
@@ -59,7 +86,7 @@ if (typeof CAMP4_TALKS !== 'undefined') Object.assign(CAMP4_TALKS, {
       ['duelist', 'neutral', "Practically Tuesday. What's in it?"],
       ['mage', 'pout', 'It says do not open, Simon.'],
       ['duelist', 'neutral', 'It says do not open early.'],
-      ['mage', 'neutral', '...Do you think it\'s pie?'],
+      ['mage', 'neutral', '...Do you think it\'s pie?', { duelist: 'laugh' }],
       ['duelist', 'neutral', 'I think we should make sure.'] ] },
     { id: 'green', need: ['healer'], lines: [
       ['healer', 'neutral', "You haven't eaten anything since yesterday."],
@@ -80,6 +107,31 @@ if (typeof CAMP4_TALKS !== 'undefined') Object.assign(CAMP4_TALKS, {
       ['mage', 'happy', "He's going to have a hat!"] ] },
   ],
   14: [
+    { id: 'cake', road: ['bestMan', 2], need: ['archer'], lines: [
+      ['archer', 'neutral', "I went and asked. There were two pieces left."],
+      ['rival', 'neutral', "You went all the way back for cake?"],
+      ['archer', 'neutral', "You asked for some."],
+      ['rival', 'neutral', "I was trying to get you to stop talking about the speech."],
+      ['archer', 'grin', "I know. That's why I went by myself."],
+      ['rival', 'neutral', "...Did they like it?"],
+      ['archer', 'grin', "She asked me to give you the bigger piece."],
+    ] },
+    { id: 'place', need: [], lines: [
+      ['sister', 'neutral', "I saved you a seat. Here, between us."],
+      ['rival', 'neutral', "I said I wasn't hungry."],
+      ['hero', 'half', "Fine. Sit down and tell us about the man with the hat."],
+      ['rival', 'neutral', "Who told you about him?"],
+      ['sister', 'neutral', "You did. You got as far as him taking his hat off and then the soup came."],
+      ['rival', 'neutral', "...Right. Well, it turns out he had another one under there."],
+    ] },
+    { id: 'dance', need: ['healer', 'archer'], lines: [
+      ['healer', 'smile', "Would you take a turn with me? I love this one."],
+      ['archer', 'neutral', "It's a bit crowded."],
+      ['healer', 'smile', "We could stay over here. Nobody's looking."],
+      ['archer', 'neutral', "You'll have to lead. I only know the man's part."],
+      ['healer', 'amused', "So do I."],
+      ['archer', 'grin', "Well, one of us is going to have to learn. Here, put your hand there."],
+    ] },
     { id: 'goose', need: ['archer'], lines: [
       ['archer', 'neutral', "There's a wedding on that side of us. And there's another wedding on that side."],
       ['hero', 'neutral', 'You could sleep in the tent.'],
@@ -102,11 +154,38 @@ if (typeof CAMP4_TALKS !== 'undefined') Object.assign(CAMP4_TALKS, {
       ['sister', '', 'We do have a boat!'],
       ['healer', 'neutral', 'Would you like to stay?'],
       ['sister', '', '...No. I like that they asked, though.'],
-      ['healer', 'amused', 'The noodle lady asked me too. I told her there were seven of us.'],
+      ['healer', 'amused', 'The noodle lady asked me too. I told her how many of us there were.'],
       ['sister', '', 'What did she say?'],
       ['healer', 'amused', 'She started counting bowls.'] ] },
   ],
   15: [
+    { id: 'core', road: ['theSteps', 1], need: ['healer'], lines: [
+      ['healer', 'neutral', "Did you see what he did with our apple?"],
+      ['sister', 'neutral', "I saw him put the seeds in his pocket."],
+      ['healer', 'surprised', "He kept them? I thought he'd thrown them out."],
+      ['sister', 'neutral', "He used to plant them under our window. Didn't you?"],
+      ['hero', 'neutral', "Nothing ever came up."],
+      ['healer', 'smile', "You need two trees, you know. If you want apples."],
+      ['hero', 'half', "Good thing we had six seeds then."],
+    ] },
+    { id: 'landing', need: [], lines: [
+      ['sister', 'neutral', "You went past me twice on those stairs."],
+      ['hero', 'worried', "I went back for you. How did you get up here before me?"],
+      ['sister', 'neutral', "You were looking down over the rail. I went round the other side."],
+      ['hero', 'sad', "I thought I'd lost you."],
+      ['sister', 'neutral', "Oh. I thought we were playing."],
+      ['hero', 'sad', "...I know. Give me a minute."],
+      ['sister', 'neutral', "I'll sit here with you."],
+    ] },
+    { id: 'buttons', need: ['mage'], lines: [
+      ['rival', 'neutral', "What are you doing up?"],
+      ['mage', 'neutral', "I'm trying to draw the boats before they put the lights out. You're in the way a little."],
+      ['rival', 'neutral', "Sorry."],
+      ['mage', 'neutral', "No, stay there. Just move your head. There."],
+      ['rival', 'neutral', "How long do I have to hold still?"],
+      ['mage', 'happy', "Depends. Do you want your nose to come out right?"],
+      ['rival', 'neutral', "...Take your time."],
+    ] },
     { id: 'count', need: ['duelist', 'archer'], lines: [
       ['duelist', 'bored', 'How many is that so far?'],
       ['archer', 'neutral', 'Two hundred and six.'],

@@ -733,7 +733,7 @@ const Rv2After = Object.assign(Object.create(Rv2Base), {
 // hand. He holds it up. Told to sit, he goes round to the pot (the mage stops him crouching down too near the fire),
 // crouches, and holds the bowl out; the hero fills it from his log. He sits back on his heels across the fire, eats,
 // and talks: the score, the catch or the cut, the bird. Then he stops. He sets the bowl down, looks at the hero's
-// sword leaning on the log, and lifts his own up level in front of his eyes. "the way they run warm": his hand along
+// sword leaning on the log, and lifts his own up level in front of his eyes. "run my hand": his hand along
 // its flat, the light in it rising, and stopping. "Never mind.": the blade back on his shoulder, up on his feet, the
 // bowl held out for more. Black. Morning: the camp grey and cold, his place empty, the bowl by the ashes.
 const RV2B = {
@@ -763,12 +763,12 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
       // (his long line in two breaths, as he'd say it)
       { id: 'up', who: 'rival', mood: 'grin', text: 'Where are you all going anyway? Up? Everyone goes up.' },
       { id: 'bird', who: 'rival', mood: 'grin', text: 'I went up once. There was a bird the size of a house. I came back down. Not scared. The bird just had a lot going on.' },
-      { id: 'quiet', text: 'He stops talking for a bit. Nobody says anything.', pre: 1.2 },
+      { id: 'quiet', text: 'For a while the only sound is his spoon scraping the bowl.', pre: 1.2 },
       { id: 'look', text: 'He looks at {hero}\'s sword, and then at his own.', pre: 0.4 },
       { id: 'yours', who: 'rival', mood: 'quiet', text: 'Does yours ever say anything?', pre: 0.5 },
-      { id: 'no', who: 'hero', mood: 'neutral', text: 'No.', pre: 0.3 },
-      { id: 'mine', who: 'rival', mood: 'serious', text: 'Right. Mine neither. I just think sometimes, the way they run warm, that the embers might be...' },
-      { id: 'never', who: 'rival', mood: 'quiet', text: 'Never mind. Is there more of this?', pre: 0.6 },
+      { id: 'no', who: 'hero', mood: 'neutral', text: 'Why? Does yours?', pre: 0.3 },
+      { id: 'mine', who: 'rival', mood: 'serious', text: 'Sometimes I run my hand along here and it gets warm. Do you think the embers can hear us?' },
+      { id: 'never', who: 'rival', mood: 'quiet', text: 'I mean, I talk to mine. Gets pretty quiet up there. Is there any more soup?', pre: 0.6 },
       { id: 'morn', text: won && V.give ? 'He eats two more bowls. In the morning he\'s gone. The bowl is washed and left by the fire, with a whetstone in it.'
         : 'In the morning he\'s gone. The bowl is washed and left by the fire.' });
     return L;
@@ -857,6 +857,7 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
   },
   rivalPose(t) {
     const T = this.T, ev = this.ev, A = (id, w) => this.atId(id, w), C = this.P.rival, won = this.V.won;
+    const pointAt = A('steal', this.V.caught ? 'You' : 'Where');
     // standing with the bowl in his free hand (the blade on his shoulder, its light low: the sword "quiet")
     const STAND = rvq('idle', { lEx: 6, lEy: -18, lHx: 8, lHy: -19, fire: 0.25 });
     const SHOW = rvq('idle', { lEx: 8, lEy: -23, lHx: 12, lHy: -28, tip: -9, fire: 0.25 });
@@ -887,7 +888,7 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
     );
     if (won) K.push(
       [A('score', 'Which') - 0.1, HEELS, 0.1], [A('score', 'Mine') + 0.2, LIFT, 0.35], [this.E_('score') - 0.1, HEELS, 0.4],
-      [A('steal', 'You') - 0.2, HEELS, 0.1], [A('steal', 'You') + 0.15, POINT, 0.35], [A('steal', 'stealing') - 0.3, POINT, 0.2], [A('steal', 'stealing') + 0.15, HEELS, 0.4],
+      [pointAt - 0.2, HEELS, 0.1], [pointAt + 0.15, POINT, 0.35], [A('steal', 'stealing') - 0.3, POINT, 0.2], [A('steal', 'stealing') + 0.15, HEELS, 0.4],
     );
     else K.push([this.S_('score') + 0.3, DOWN, 0.5], [this.E_('score') - 0.1, HEELS, 0.5]);
     K.push(
@@ -911,7 +912,7 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
     // eating, while he sits and talks, between the moves: the bowl up to his mouth now and then
     if (t > T.full + 0.8 && t < this.S_('quiet') + 0.5) {
       const u = (t - T.full - 0.8) % 4.6, e = ev(u, 0.2, 1.3, 0.3, 0.35);
-      const busy = Math.max(ev(t, A('score', 'Mine') - 0.1, this.E_('score'), 0.1, 0.2), won ? ev(t, A('steal', 'You') - 0.3, A('steal', 'stealing') + 0.5, 0.1, 0.2) : 0,
+      const busy = Math.max(ev(t, A('score', 'Mine') - 0.1, this.E_('score'), 0.1, 0.2), won ? ev(t, pointAt - 0.3, A('steal', 'stealing') + 0.5, 0.1, 0.2) : 0,
         ev(t, A('up', 'Up') - 0.2, A('up', 'Everyone') + 0.5, 0.1, 0.2), ev(t, A('bird', 'size') - 0.3, A('bird', 'The bird') + 0.5, 0.1, 0.2));
       p = poseMix(p, EAT, e * (1 - busy));
     }

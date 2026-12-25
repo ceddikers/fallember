@@ -32,9 +32,9 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'lose', who: 'hero', mood: 'half', text: "And the stool's winning." },
     { id: 'five', who: 'dealer', text: "Five in a row now. It's a very careful player." },
     { id: 'how', who: 'mage', mood: 'happy', text: "Ooh, what's the game? Can you show me the rules?" },
-    { id: 'no', who: 'hero', mood: 'tired', text: "Sophie, we really don't have time for cards.", sit: true },
+    { id: 'no', who: 'hero', mood: 'tired', text: "Sophie, if we start a game now we'll be here till dark.", sit: true },
     { id: 'sat', who: 'mage', mood: 'surprised', text: '{hero}, you just sat down.' },
-    { id: 'legs', who: 'hero', mood: 'half', text: "My legs were tired. That's all this is." },
+    { id: 'legs', who: 'hero', mood: 'half', text: "I can sit down and still be in a hurry." },
     { id: 'rules', who: 'dealer', text: 'I can play you one hand for coins. Or a proper game. Or we can play the long way.' },
     { id: 'long', who: 'mage', mood: 'neutral', text: "What's the long way?" },
     { id: 'way', who: 'dealer', text: 'I throw the cards at you. Every hit goes in the pot, and one card decides who takes it.' },
@@ -66,7 +66,7 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'fine', who: 'dealer', text: "Thank you for sitting down. Mind the edge, it's a long way down." },
     { id: 'warm', who: 'dealer', text: "The chair's still warm, if you change your mind!", cps: 34 },
     { id: 'nice', who: 'mage', mood: 'happy', text: 'I want to play him next time.' },
-    { id: 'took', who: 'hero', mood: 'tired', text: "You'd tell him which cards you were holding." },
+    { id: 'took', who: 'hero', mood: 'tired', text: "I'll play you tonight. You have to stop showing me your cards when you get excited, though." },
   ],
   // a proper game of cards: the first time; once they have played before; once he has been beaten
   CARDS: {
@@ -93,7 +93,7 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     lose: [
       { id: 'pMine', who: 'dealer', text: 'My game. You had me worried for a while.', pre: 0.5 },
       { id: 'pNums', who: 'mage', mood: 'neutral', text: 'What if you only played the big numbers?' },
-      { id: 'pTold', who: 'hero', mood: 'tired', text: 'I ran out of big numbers, Sophie.' },
+      { id: 'pTold', who: 'hero', mood: 'tired', text: "I did. Who was it who told me to play them all first?" },
     ],
     draw: [{ id: 'pEven', who: 'dealer', text: "A tie. I don't get many of those.", pre: 0.5 }],
     none: [{ id: 'pLeft', who: 'dealer', text: 'We can finish it another time.', pre: 0.5 }],
@@ -267,7 +267,7 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     k(T.arrive - 2.4, 0, 0, 0); k(T.arrive + 0.4, ...ALL);
     const d0 = this.LINES.find(l => l.who === 'dealer'); if (d0) { k(this.St(d0.id) - 0.4, ...ALL); k(this.St(d0.id) + 0.6, ...TAB); k(this.En(d0.id) + 0.4, ...TAB); }
     if (this.first) { k(this.St('lose') + 0.4, ...HIM); k(this.En('five'), ...HIM); k(this.St('how') + 0.5, ...ALL); }
-    k(T.sit, ...ALL); k(T.sat + 1, ...ALL); k(T.choice - 0.2, ...ALL); k(T.choice + 0.8, ...W); k(T.again, ...ALL); k(T.again + 1, ...W); if (this.go) k(T.b, ...(this.go === 'cards' && isFinite(T.back) ? ALL : W));
+    k(T.sit, ...ALL); k(T.sat + 1, ...ALL); k(T.choice - 0.95, ...ALL); k(T.choice + 0.3, ...W); k(T.again, ...ALL); k(T.again + 1, ...W); if (this.go) k(T.b, ...(this.go === 'cards' && isFinite(T.back) ? ALL : W));
     if (this.go === 'cards') { k(T.b + 0.8, ...ALL); if (!isFinite(T.back)) { k(T.sq - 0.6, ...ALL); k(T.sq + 0.5, ...HIM); } }
     if (this.go === 'hand') { k(T.b + 0.8, ...ALL); k(T.deal - 0.5, ...ALL); k(T.deal + 0.5, ...TAB); if (isFinite(this.out)) k(this.out, ...TAB); }
     if (this.go === 'fight') { k(T.b + 0.8, ...ALL); k(T.sq - 1, ...ALL); k(T.sq, ...HIM); k(this.out + 0.4, 418, 258, 2.6); }

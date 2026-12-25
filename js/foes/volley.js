@@ -18,7 +18,7 @@ const VL_LOOK = {
     hang: { cx: 44, cy: 104, r: 44, open: 1.4 }, pal: ['#0c0a14', '#1e1a2a', '#363046', '#5a5070'], edge: '#e8583e', glow: [255, 90, 70], f: 1047 },
 };
 const VL_POP = 0.16;          // a shot's spring from the monster up to where it hangs
-const VL_DRAW = 0.1;          // the hair it draws back before it goes
+const VL_DRAW = 0.2;          // the next feather pulls back and lights up before release
 
 const Volley = {
   // the frequency of beat i's ding
@@ -53,11 +53,12 @@ const Volley = {
       const from = VL_LOOK[a.id].from(V.of(a.actor), dir), k = (t - ts) / VL_POP, e = 1 - Math.pow(1 - k, 3) * (1 - 2.2 * k * (1 - k));
       return { x: Math.round(lerp(from.x, hang.x, e)), y: Math.round(lerp(from.y, hang.y, e) - Math.sin(k * Math.PI) * 6), ang: lerp(-Math.PI / 2, ang, k), set: k };
     }
-    if (t < tf - VL_DRAW) return { x: hang.x, y: hang.y, ang, glowK: clamp(1 - (t - ts - VL_POP) / 0.3, 0, 1) };
-    if (t < tf) { const k = (t - (tf - VL_DRAW)) / VL_DRAW; return { x: Math.round(hang.x - Math.cos(ang) * 3 * k), y: Math.round(hang.y - Math.sin(ang) * 3 * k), ang, glowK: k }; }
+    const pull = Settings.motion === 'reduced' ? 3 : 8, draw = Math.min(VL_DRAW, tf - ts - VL_POP);
+    if (t < tf - draw) return { x: hang.x, y: hang.y, ang, glowK: clamp(1 - (t - ts - VL_POP) / 0.3, 0, 1) };
+    if (t < tf) { const k = (t - (tf - draw)) / draw; return { x: Math.round(hang.x - Math.cos(ang) * pull * k), y: Math.round(hang.y - Math.sin(ang) * pull * k), ang, glowK: k, draw: k }; }
     if (t < b.L) {
       // the shot: from just behind its place to the target, quickening (a straight line; the eye follows it)
-      const k = (t - tf) / (b.L - tf), e = k * k * 0.4 + k * 0.6, x0 = hang.x - Math.cos(ang) * 3, y0 = hang.y - Math.sin(ang) * 3;
+      const k = (t - tf) / (b.L - tf), e = k * k * 0.4 + k * 0.6, x0 = hang.x - Math.cos(ang) * pull, y0 = hang.y - Math.sin(ang) * pull;
       return { x: Math.round(lerp(x0, aim.x, e)), y: Math.round(lerp(y0, aim.y, e)), ang, fly: k, x0, y0 };
     }
     return null;
@@ -113,6 +114,10 @@ const Volley = {
       }
       const hot = s.set !== undefined && s.set > 0.75 || (s.glowK || 0) > 0.6;
       this.drawShot(q, L, s.x, s.y, s.ang, hot);
+      if (s.draw) {
+        const r = Math.round(1 + 4 * s.draw);
+        q.fillStyle = '#fff4cd'; q.fillRect(s.x - r, s.y, 2 * r + 1, 1); q.fillRect(s.x, s.y - r, 1, 2 * r + 1);
+      }
       if (s.glowK) { q.globalAlpha = s.glowK * 0.8; q.fillStyle = '#ffffff'; q.fillRect(s.x, s.y, 1, 1); q.globalAlpha = 1; }
     }
   },

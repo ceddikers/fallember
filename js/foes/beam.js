@@ -4,20 +4,20 @@
 // a bright slot with light falling on it from above. Here too: the sounds, the icon and the sister's lesson.
 
 const bmPx = (q, x, y, c, w = 1, h = 1) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), w, h); };
-const bmHere = () => (typeof View !== 'undefined' && View.F && bmOn(View.F) ? View.F : null);
+const bmHere = () => (typeof View !== 'undefined' && View.F && bmOn(View.F) ? View.F : null), bmOut = () => typeof Stage !== 'undefined' && Stage.field === 'rockfoot'; // (out on the rock, Nell's got the lamp: nell2-fx.js)
 // where the bar falls and how strong it is. It's led along by whoever is in it
 function bmBar(F, t) {
   const S = F.bmS || (F.bmS = { x: 420, y: FIGHT_Y, k: 0, t: null }), u = F.bm.who, v = u && View.of(u), dark = F.bm.dark > 0; if (S.t === t) return S; const dt = S.t == null || t < S.t || t - S.t > 0.5 ? 1 : t - S.t; S.t = t;
   const wx = 320 + 210 * Math.sin(t * 0.32), wy = 214, tx = v ? v.x : wx, ty = v ? v.u.y : wy, tk = dark ? 0 : v ? 1 : 0.3, e = 1 - Math.exp(-dt * (v ? 7 : 1.6)); S.x += (tx - S.x) * e; S.y += (ty - S.y) * e; S.k += (tk - S.k) * (1 - Math.exp(-dt * 5)); return S;
 }
 const bmGlow = (g, t) => {
-  const F = bmHere(); if (!F) return; const S = bmBar(F, t), k = S.k; if (k < 0.02) return; const gold = F.bm.mul > 1.6, C = gold ? [255, 226, 150] : [255, 244, 212], w = 22 + 12 * k, Y = S.y + 6;
+  const F = bmHere(); if (!F || bmOut()) return; const S = bmBar(F, t), k = S.k; if (k < 0.02) return; const gold = F.bm.mul > 1.6, C = gold ? [255, 226, 150] : [255, 244, 212], w = 22 + 12 * k, Y = S.y + 6;
   g.save(); g.translate(Math.round(S.x), Math.round(Y)); g.scale(1, 0.27); for (const [r, a] of [[w * 1.35, 0.14], [w * 1.02, 0.16], [w * 0.7, 0.12]]) { g.globalAlpha = a * k; g.fillStyle = `rgb(${C})`; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); } g.restore();
 };
 if (typeof FIELD_ANIM !== 'undefined') for (const id of ['towerstair', 'lamproom', 'lightrock', 'towerlift']) { const A = FIELD_ANIM[id]; if (!A) continue; const g0 = A.glow; A.glow = function (g, t) { if (g0) g0.call(this, g, t); bmGlow(g, t); }; }
 // the bar: three widths of it, one inside the other, its edges broken up; brighter further down
 function bmShaft(q, F, t, o) {
-  const S = bmBar(F, t), k = S.k * o; if (k < 0.02) return; const gold = F.bm.mul > 1.6, C = gold ? ['#ffd886', '#ffe6a8', '#fff4d0'] : ['#ffeab8', '#fff2d0', '#fffaec'], w = 22 + 12 * S.k, Y = Math.round(S.y + 6), top = -34;
+  const S = bmBar(F, t), k = S.k * o; if (k < 0.02 || bmOut()) return; const gold = F.bm.mul > 1.6, C = gold ? ['#ffd886', '#ffe6a8', '#fff4d0'] : ['#ffeab8', '#fff2d0', '#fffaec'], w = 22 + 12 * S.k, Y = Math.round(S.y + 6), top = -34;
   for (let i = 0; i < 3; i++) { const f = [1, 0.62, 0.3][i]; q.fillStyle = C[i]; for (let y = top; y < Y; y += 2) { const u = (y - top) / (Y - top), h = lerp(7, w, u) * f, x = lerp(320, S.x, u), e = hash2(y >> 1, i, 6103) * 1.6; q.globalAlpha = k * (0.05 + 0.15 * u); q.fillRect(Math.round(x - h - e), y, Math.round(h * 2 + e * 2), 2); } } q.globalAlpha = 1;
 }
 // motes in the bar, and the long shadow
@@ -28,7 +28,7 @@ function bmUnder(q, V, F, t) {
   q.save(); q.imageSmoothingEnabled = false; q.globalAlpha = 0.5 * k; q.translate(Math.round(v.x), Math.round(v.y)); q.transform(v.flip ? -1 : 1, 0, -lean * 1.15 * (v.flip ? -1 : 1), -1.25, 0, 0); q.drawImage(c, 0, 0, st.w, st.h, st.ox, st.oy, st.w * sc, st.h * sc); q.restore();
 }
 function bmOver(q, V, F, t) {
-  const S = bmBar(F, t); if (S.k < 0.1) return; bmShaft(q, F, t, 0.34);
+  const S = bmBar(F, t); if (S.k < 0.1 || bmOut()) return; bmShaft(q, F, t, 0.34);
   for (let i = 0; i < 22; i++) { const z = j => hash2(i, j, 6101), T = 3 + 3 * z(1), u = ((t + z(2) * T) % T) / T, y = lerp(-10, S.y, z(3)) + 14 * Math.sin(u * 6 + i), k = (y + 30) / (S.y + 30), x = lerp(320, S.x, k) + (z(4) - 0.5) * 2 * (10 + 26 * k) + 5 * Math.sin(t + i); q.globalAlpha = S.k * Math.sin(Math.PI * u) * 0.9; bmPx(q, x, y, i % 3 ? '#fff2cc' : '#ffffff'); } q.globalAlpha = 1;
 }
 {

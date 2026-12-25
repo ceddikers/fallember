@@ -106,9 +106,9 @@ Object.assign(MOVES, {
   // Tierce: three quick crossings, a narrow gold core, and the mark moves: each crossing is judged at a different
   // place on the bar (zone: where, as a share of the half-bar), so the eye has to go there first.
   tierce: {
-    name: 'Tierce', who: 'duelist', reach: 44, cost: 2, delay: 1.0, kind: 'press', sweep: true, markBuild: true, perfectK: 0.3,
+    name: 'Tierce', who: 'duelist', reach: 44, cost: 2, delay: 1.0, kind: 'press', sweep: true, markBuild: true, perfectK: 0.45,
     hint: 'Deals heavy damage to one enemy in 3 hits.',
-    note: 'Each clean hit adds 1 Mark. Harder timing: the spot to press moves each time.',
+    note: 'Each clean hit adds 1 Mark. The gold zone is wide but moves each time.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.62, input: 'q', zone: -0.5, wt: 4, str: 0.88, mark: 1, wind: -0.16, sfx: 'windA', thrust: true, lunge: true,
@@ -326,10 +326,10 @@ Object.assign(MOVES, {
   heartseeker: {
     name: 'Heartseeker', who: 'archer', ranged: true, cost: 3, delay: 1.4, kind: 'hold',
     hint: 'Deals heavy damage to one enemy in 1 hit.',
-    note: "Ignores 50% of the enemy's Plate.",
+    note: "Ignores 50% of Plate, or all of it on a Studied enemy.",
     lead: [[0.14, 'nock', 0.12], [0.36, 'knDraw', 0.2]],
     blows: [
-      { at: 1.8, input: 'hold', wt: 18, str: 4.76, mag: 0.84, plateCut: 0.5, wind: -1.3, sfx: 'draw', arrow: 3,
+      { at: 1.8, input: 'hold', wt: 18, str: 4.76, mag: 0.84, plateCut: 0.5, studiedCut: 1, wind: -1.3, sfx: 'draw', arrow: 3,
         keys: [[-1.2, 'knDraw', 0.1], [-0.6, 'knFull', 0.55], [-0.05, 'knFullB', 0.5], [0, 'knLoose', 0.045, 'in'], [0.1, 'knKick', 0.07, 'out'], [0.36, 'knLooseF', 0.18]] },
     ],
     tail: [[0.4, 'settle', 0.2], [0.64, 'idle', 0.2]], end: 0.68,
@@ -338,14 +338,14 @@ Object.assign(MOVES, {
   // good as the release.
   arrowRain: {
     name: 'Arrow Rain', who: 'archer', ranged: true, cost: 3, delay: 1.2, kind: 'hold', all: true, noCut: true,
-    hint: 'Deals medium damage to every enemy in 3 hits.',
+    hint: 'Hits every enemy 3 times. Reaches flying enemies at full strength.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.1, input: 'hold', beat: true, wt: 0, wind: -0.8, sfx: 'draw', arrow: 0, sky: true,
         keys: [[-0.76, 'drawUp', 0.18], [-0.05, 'fullUp', 0.65], [0, 'looseUp', 0.045, 'in'], [0.14, 'looseUpF', 0.08, 'out']] },
-      { at: 1.9, input: 'auto', from: 0, wt: 4, str: 0.72, rain: 1, body: true, keys: [[-0.3, 'rnUp', 0.2, 'out'], [0, 'rnDn', 0.07, 'in']] },          // (v0.89.1, plan 43: she calls them down)
-      { at: 2.08, input: 'auto', from: 0, wt: 4, str: 0.72, rain: 2, body: true, keys: [[-0.08, 'rnDn', 0.06], [0, 'rnDn2', 0.04, 'in']] },
-      { at: 2.26, input: 'auto', from: 0, wt: 5, str: 0.84, rain: 3, body: true, keys: [[-0.08, 'rnDn', 0.08], [0, 'rnDn2', 0.04, 'in'], [0.16, 'settle', 0.12]] },
+      { at: 1.9, input: 'auto', from: 0, wt: 4, str: 0.72, rain: 1, shaft: true, body: true, keys: [[-0.3, 'rnUp', 0.2, 'out'], [0, 'rnDn', 0.07, 'in']] },          // (v0.89.1, plan 43: she calls them down)
+      { at: 2.08, input: 'auto', from: 0, wt: 4, str: 0.72, rain: 2, shaft: true, body: true, keys: [[-0.08, 'rnDn', 0.06], [0, 'rnDn2', 0.04, 'in']] },
+      { at: 2.26, input: 'auto', from: 0, wt: 5, str: 0.84, rain: 3, shaft: true, body: true, keys: [[-0.08, 'rnDn', 0.08], [0, 'rnDn2', 0.04, 'in'], [0.16, 'settle', 0.12]] },
     ],
     tail: [[0.3, 'idle', 0.2]], end: 0.4,
   },
@@ -454,14 +454,14 @@ Object.assign(MOVES, {
   mendLight: {
     name: 'Mending Light', who: 'healer', ranged: true, cost: 0, resCost: 2, delay: 0.8, kind: 'song', noCut: true, ally: true,
     hint: 'Heals one ally for a large amount. Costs 2 Resonance.',
-    note: 'If no note is missed, also cures their newest curable effect.',
+    note: 'Miss no notes to cure the latest ailment. On a Blessed ally, all clean notes cure every curable ailment.',
     song: { start: 0.4, rest: 0.5, pats: [[0, 0.25, 0.5], [0, 0.5, 0.75], [0, 0.25, 0.75]], notes: [[78, 81, 86], [86, 81, 78], [74, 78, 81]] },
     lead: [[0.14, 'ready', 0.12]],
     blows: [
       { at: 1.4, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
       { at: 1.65, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
       { at: 1.9, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[-0.04, 'tollUp', 0.04], [0, 'toll', 0.03, 'in']] },
-      { at: 2.35, input: 'auto', wt: 0, heal: 2.2, cleanse: 'last', glowOn: true, body: true, keys: [[-0.14, 'raiseUp', 0.1], [0, 'raise', 0.05, 'in'], [0.2, 'raiseF', 0.12, 'out']] },
+      { at: 2.35, input: 'auto', wt: 0, heal: 2.2, cleanse: 'last', blessedCure: true, glowOn: true, body: true, keys: [[-0.14, 'raiseUp', 0.1], [0, 'raise', 0.05, 'in'], [0.2, 'raiseF', 0.12, 'out']] },
     ],
     tail: [[0.36, 'settle', 0.14], [0.6, 'idle', 0.2]], end: 0.64,
   },

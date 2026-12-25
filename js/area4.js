@@ -71,9 +71,9 @@
 // ---------------------------------------------------------------- the Gate: area 4 once area 3 is cleared
 if (typeof Town !== 'undefined' && !Town.area4) {
   Town.area4 = true;
-  const ga0 = Town.goArea, de0 = Town.dests;
+  const ga0 = Town.goArea, de0 = Town.reachedActs;
   Town.goArea = function () { return Bank.story.cleared3 && ACTS[10] ? 4 : ga0.call(this); };
-  Town.dests = function () {
+  Town.reachedActs = function () {
     const out = de0.call(this); if (!(Bank.story.cleared3 && ACTS[10])) return out;
     const hero = Levels.level('hero'), r4 = Bank.story.cleared4 ? 3 : clamp(+Bank.story.reach4 || 1, 1, 3);
     for (let n = 1; n <= r4; n++) { const id = 9 + n, A = ACTS[id]; if (!A) continue; const par = lvPar(n, 4), k = lvXpK(hero, par);

@@ -191,7 +191,7 @@ function ikTiger(st, p, o) {
 const TG_OUT = 1.28, TG_LAND = 1.72, TG_RUN = 2.02;
 const ikTgSt = {};
 function ikTigerNow(e, t) {
-  const s = t - e.t0, lp = e.L1 - e.t0 - 0.27, K = [[TG_OUT, 'tuck'], [1.5, 'pull'], [1.63, 'reach', 'in'], [TG_LAND, 'land', 'in'], [1.84, 'snarl'], [TG_RUN, 'snarl'], [lp - 0.06, 'stand'], [lp, 'coil', 'lin'], [lp + 0.14, 'leap', 'out'], [lp + 0.2, 'leap'], [e.L1 - e.t0, 'paw', 'in'], [e.L1 - e.t0 + 0.12, 'pawF', 'out'], [e.L2 - e.t0 - 0.14, 'rear'], [e.L2 - e.t0 - 0.08, 'rear'], [e.L2 - e.t0, 'bite', 'in'], [e.L2 - e.t0 + 0.2, 'bite']];
+  const s = t - e.t0, lp = e.L1 - e.t0 - 0.27, K = [[TG_OUT, 'tuck'], [1.5, 'pull'], [1.63, 'reach', 'in'], [TG_LAND, 'land', 'in'], [1.84, 'snarl'], [TG_RUN, 'snarl'], [lp - 0.06, 'stand'], [lp, 'coil', 'lin'], [lp + 0.14, 'leap', 'out'], [lp + 0.2, 'leap'], [e.L1 - e.t0, 'paw', 'in'], [e.L1 - e.t0 + 0.12, 'pawF', 'out'], [e.L2 - e.t0 - 0.29, 'rear'], [e.L2 - e.t0 - 0.13, 'rear'], [e.L2 - e.t0, 'bite', 'in'], [e.L2 - e.t0 + 0.2, 'bite']];
   const p = ikPoseAt(K, TGP, s), leapX = e.x1 - e.dir * 46, g = clamp((s - TG_RUN) / (lp - TG_RUN), 0, 1), gone = Math.abs(leapX - e.x0) * (0.35 * g * g + 0.65 * g);
   const w = smooth(clamp((s - TG_RUN) / 0.08, 0, 1)) * (1 - smooth(clamp((s - lp + 0.07) / 0.07, 0, 1))); if (w > 0) ikGallop(p, gone + 20, w);
   const j = clamp((s - lp) / (e.L1 - e.t0 - lp), 0, 1), x = s < lp ? e.x0 + e.dir * gone : lerp(leapX, e.x1, j), k = clamp(Math.abs(x - e.x0) / Math.max(1, Math.abs(e.x1 - e.x0)), 0, 1);
@@ -488,6 +488,8 @@ for (const n in IK_POSES) if (IK_POSES[n].sp == null) IK_POSES[n].sp = 0;
       if (due('stir', t0 + 0.86)) Sfx.play('ikStir', when(t0 + 0.86, t));
       if (due('carp', t0 + 1.0)) { const path = ikCarpPath(a, dir), end = path[path.length - 1].t1; a._cp = { path }; Fx.kind('ikCarpSh', { path, dir, t0: t0 + 1.0, life: end - t0 - 0.9, floor: true }); Fx.kind('ikCarp', { path, dir, red: b0.def.red, t0: t0 + 1.0, life: end - t0 - 0.9 }); Sfx.play('ikPlop', when(t0 + 1.08, t)); Sfx.play('ikPlop', when(t0 + 1.42, t)); }
       if (a._cp) a._cp.path.filter(s => s.h > 20).forEach((s, i) => {
+        // The ink draws inward just before the fish breaks the surface.
+        if (due('pool' + i, s.t0 - 0.26)) Fx.ring({ x: s.x0, y: s.y0, r0: 21, r1: 4, ry: 0.34, tones: ['#ede2cd', '#252233', '#120f1a'], t0: s.t0 - 0.26, life: 0.26 });
         if (due('rise' + i, s.t0)) { Fx.kind('ikCrown', { x: s.x0, y: s.y0, lean: Math.sign(s.x1 - s.x0) * 0.6, t0: s.t0, life: 0.8 }); Fx.kind('ikBlot', { x: s.x0, y: s.y0, r: 8, t0: s.t0, life: 2.2, floor: true }); Sfx.play('ikRise', when(s.t0, t)); }
         if (due('flick' + i, s.t0 + 0.34)) { const p = ikCarpAt(a._cp.path, s.t0 + 0.2); Fx.kind('ikFling', { x0: p.x, y0: p.y - p.h, x1: p.x + Math.sign(s.x1 - s.x0) * 20, y1: s.y0, dir: Math.sign(s.x1 - s.x0), n: 9, t0: s.t0 + 0.34, life: 0.5 }); }
         if (due('dip' + i, s.t1)) { Fx.kind('ikCrown', { x: s.x1, y: s.y1, z: 0.75, t0: s.t1, life: 0.8 }); Sfx.play('ikPlop', when(s.t1, t)); }

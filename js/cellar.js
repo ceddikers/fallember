@@ -1,6 +1,6 @@
 'use strict';
 // THE CELLAR, on the road (docs/plan/76-area-5.md section 8, docs/plan/77-area-5-enemies.md section 6.3; 2026-12-24). An optional boss of area 5's last act: the Lodger.
-// She came to the lighthouse for a weekend. The floor of the cellar is a chess board, and she's carved herself a set out of driftwood, because the only other game in the building is the one upstairs.
+// She came to the lighthouse for a weekend, nine years ago. The floor of the cellar is a chess board, and her set is made of driftwood and whalebone. (2026-12-25: a throne, not a sofa, and she's colder.)
 //   PLAY HER          the fight.
 //   ASK FOR A LESSON  no fight. For the next three fights, everyone's first turn comes sooner.
 //   GO BACK UP        free. She counts it as a draw.
@@ -10,7 +10,7 @@
 const CLR_ACT = 15, CLR_LESSON = 3, CLR_SOON = 0.35;
 a5Road('lodger', {
   FIELD: 'cellar5', OTHERS: ['sister', 'lodger'], FROM: 'stand', FIRST: 3.2, FOCUS: 330, Z: 1.55, LOW: 20, SONG: 'event', WAITS: { which: 0.2, rain: 0.8 },
-  AT: { hero: [286, 286], sister: [330, 262], mage: [236, 306], duelist: [208, 258], archer: [176, 282], healer: [140, 302], lodger: [500, 206] },
+  AT: { hero: [286, 286], sister: [330, 262], mage: [236, 306], duelist: [208, 258], archer: [176, 282], healer: [140, 302], lodger: [500, 230] },
   mode() { const P = a5Past('lodger'); return P.won ? 'won' : P.lost ? 'lost' : P.how ? 'met' : 'first'; },
   start(s, then) { this.M = this.mode(); this.CH = !!(Bank.story && Bank.story.a4Chess); a5RoadBase.start.call(this, s, then); },
   say(h, one) {
@@ -19,8 +19,8 @@ a5Road('lodger', {
       add('good', 'lodger', 'x', 'Good. Shut the door, there\'s a draft.');
       add('few', q, 'neutral', n < 3 ? 'You\'re a castle short.' : 'Where are all your pieces?');
       add('off', 'lodger', 'x', n < 3 ? 'I took it off. You need the help.' : 'I\'ve taken a few more off. It\'s only polite.');
-      add('up', 'sister', 'x', 'Are they still playing? Upstairs?', { pre: 0.3 });
-      add('st', 'lodger', 'x', 'He dusted his queen on Thursday. I nearly had to sit down.');
+      add('up', 'sister', 'x', 'Don\'t you ever go up?', { pre: 0.3 });
+      add('st', 'lodger', 'x', 'When I\'ve finished.');
     });
     if (this.M === 'lost') return a5Say(add => {
       add('ah', 'lodger', 'x', 'Ah. The one who moved his king forward.');
@@ -29,29 +29,29 @@ a5Road('lodger', {
       add('aga', 'lodger', 'x', 'I\'ve put the board back. White or black? You can be white. You\'ll want it.');
     });
     if (this.M === 'met') return a5Say(add => {
-      add('bk', 'lodger', 'x', 'You\'ve been walking up and down over my head for an hour. Are you going to play or not?');
+      add('bk', 'lodger', 'x', 'You\'re back. Are you going to play, or only look?');
       add('hv', 'hero', 'neutral', 'We had some stairs to do.');
     });
     return a5Say(add => {
-      add('noise', 'lodger', 'x', 'If it\'s about the noise, it\'s them upstairs.');
-      add('isnt', t, 'surprised', 'There isn\'t any noise.');
-      add('no', 'lodger', 'x', 'No. There isn\'t. Nobody\'s moved a piece up there for nine years.', { pre: 0.4 });
-      add('who', 'hero', 'neutral', 'Sorry, who are you?');
-      add('lod', 'lodger', 'x', 'I\'m the lodger. I came for a weekend. Somebody told me it was quiet.');
-      add('which', 'sister', 'x', 'Which weekend?');
-      add('rain', 'lodger', 'x', '...It was raining.');
+      add('noise', 'lodger', 'x', 'Shut the door, please. There\'s a draft.');
+      add('isnt', t, 'surprised', 'Somebody\'s down here.');
+      add('no', 'lodger', 'x', 'I came for a weekend. I was told it was quiet.', { pre: 0.4 });
+      add('who', 'hero', 'neutral', 'When was that?');
+      add('lod', 'lodger', 'x', 'Nine years ago.');
+      add('which', 'sister', 'x', 'And nobody\'s ever come down?');
+      add('rain', 'lodger', 'x', 'Lots of people have come down.');
       if (this.CH && h('mage')) {
-        add('bot', 'lodger', 'x', 'One of you answered the bottle. I saw it. He\'s got it pinned up over the sink.', { pre: 0.5 });
+        add('bot', 'lodger', 'x', 'One of you answered his bottle. I saw the move.', { pre: 0.5 });
         add('me', 'mage', 'happy', 'That was me! Was it good?');
-        add('aw', 'lodger', 'x', 'It was awful. I went out on the rocks and looked at the sea for a while.');
+        add('aw', 'lodger', 'x', 'No.');
         add('oh', 'mage', 'embarrassed', 'Oh.', { pre: 0.3 });
-        add('mv', 'lodger', 'x', 'It was a move, though.', { pre: 0.5 });
+        add('mv', 'lodger', 'x', 'Nobody else has tried, though.', { pre: 0.5 });
       }
       add('do', 'lodger', 'x', 'Do any of you play?', { pre: 0.4 });
-      if (h('duelist')) { add('nev', 'duelist', 'posing', 'I\'ve never lost.'); add('kn', one('archer', 'mage', 'healer') || 'hero', 'neutral', 'He knocks the board over.'); }
-      add('hor', 'hero', 'neutral', 'I know how the horses go.');
-      add('dn', 'lodger', 'x', 'That\'ll do.', { pre: 0.7 });
-      add('one', 'lodger', 'x', 'I only want one good game.');
+      if (h('duelist')) { add('nev', 'duelist', 'posing', 'I\'ve never lost.'); add('kn', one('archer', 'mage', 'healer') || 'hero', 'neutral', "Ask him what happened to the board the last time he was losing."); }
+      add('hor', 'hero', 'neutral', "I can play a bit. My sister taught me how the horses go.");
+      add('dn', 'lodger', 'x', 'Good. So do they.', { pre: 0.7 });
+      add('one', 'lodger', 'x', 'I\'d like one good game. Nobody\'s managed it yet.');
     });
   },
   CHOICES() { return [{ label: 'Play her', sub: A5_HARD, go: 'fight' }, { label: 'Ask for a lesson', sub: `For the next ${CLR_LESSON} fights, everyone's first turn comes sooner`, go: 'lesson' }, { label: 'Go back up', sub: 'Nothing gained, nothing lost', go: 'leave' }]; },
@@ -67,7 +67,7 @@ a5Road('lodger', {
   },
   face(k, t) { return k === 'lodger' ? -1 : 1; },
   acts() { const f = this.sAt('f2', -0.1); return { lodger: [[0, 'lie', 0], [this.sAt('lod', 0.1), 'lieTalk', 0.4], [this.sAt('rain'), 'lie', 0.5], [this.sAt('do', 0.1), 'lieTalk', 0.4], [this.sAt('dn', -0.3), 'lieUp', 0.35], [f, 'lieUp', 0.3]] }; },
-  shots() { return [[0, 300, 180, 1.0], [2.8, 330, 196, 1.15], [this.sAt('noise', -0.4), 470, 196, 1.8], [this.sAt('isnt', -0.3), 360, 214, 1.5], [this.sAt('no', -0.3), 440, 200, 1.6], [this.sAt('which', -0.3), 420, 206, 1.8], [this.sAt('bot', -0.5), 380, 208, 1.5], [this.sAt('aw', -0.3), 440, 200, 1.7], [this.sAt('nev', -0.4), 250, 218, 1.7], [this.sAt('dn', -0.4), 460, 196, 2.0], [(this.T.choice || this.E[this.LINES.length - 1] + 0.2), 330, 186, 1.2], [this.sAt('f1', -0.2), 330, 220, 1.5], [this.sAt('l1', 1.0), 260, 214, 1.35], [this.sAt('l2', -0.4), 450, 196, 1.8]]; },
+  shots() { return [[0, 300, 180, 1.0], [1.55, 330, 190, 1.15], [this.sAt('noise', -0.4), 470, 192, 1.6], [this.sAt('isnt', -0.3), 360, 206, 1.4], [this.sAt('no', -0.3), 440, 192, 1.6], [this.sAt('which', -0.3), 420, 198, 1.5], [this.sAt('rain', -0.2), 480, 184, 2.0], [this.sAt('bot', -0.5), 380, 204, 1.4], [this.sAt('aw', -0.3), 440, 192, 1.6], [this.sAt('nev', -0.4), 250, 218, 1.7], [this.sAt('dn', -0.4), 470, 184, 2.0], [(this.T.choice || this.E[this.LINES.length - 1] + 0.2), 330, 186, 1.2], [this.sAt('f1', -0.2), 330, 220, 1.5], [this.sAt('l1', 1.0), 260, 214, 1.35], [this.sAt('l2', -0.4), 450, 190, 1.7]]; },
   // one more mark on the wall
   under(q, t) { const u = t - this.sAt('l2', 0.9); if (u > 0) { q.fillStyle = '#e8f4e8'; for (let i = 0; i < Math.min(9, u * 14); i++) q.fillRect(446, 176 + i, 1, 1); for (let i = 0; i < clamp((u - 0.8) * 14, 0, 9); i++) q.fillRect(449, 176 + i, 1, 1); } },
   cuesOf() { return [['ck', this.sAt('l2', 0.9), 'a5Scratch']].filter(c => typeof SOUNDS === 'undefined' || SOUNDS[c[2]]); },
@@ -81,7 +81,7 @@ if (typeof Run !== 'undefined') { const dr = Run.dress; Run.dress = function (de
     fx: s => a5Spoils(s, 'lodger', 'THE LODGER DEFEATED', ['chequerCoat']),
     get after() {
       const n = a5Past('lodger').won || 0, s = Run.s || {}, g = s.a5Got && s.a5Got.g, L = [];
-      if (n < 2) L.push({ say: 'She\'s lying on her back in the middle of the board with her hair all over two squares.' }, { who: 'healer', mood: 'worried', text: 'Are you hurt?' }, D('I lost.'), { who: 'healer', mood: 'worried', text: 'I know. Are you...' }, D('I haven\'t lost since I was eleven. I\'d forgotten what it\'s like. It\'s wonderful.'), D('It\'s mate in one, you know. Upstairs. For either of them. It has been for nine years.'), { who: 'archer', mood: 'surprised', text: 'Haven\'t you told him?' }, D('I put a note under his toast. He wrote me one back. It said he\'d rather not know.'));
+      if (n < 2) L.push({ say: 'She\'s lying on her back in the middle of the board with her hair all over two squares.' }, { who: 'healer', mood: 'worried', text: 'Are you hurt?' }, D('I lost.'), { who: 'healer', mood: 'worried', text: 'I know. Are you...' }, D('I haven\'t lost since I was eleven. I\'d forgotten what it\'s like. It\'s wonderful.'), D('It\'s mate in one, you know. Upstairs. For either of them. It has been for nine years.'), { who: 'archer', mood: 'surprised', text: 'Haven\'t you told him?' }, D('Then he\'d have to stop playing.'));
       else L.push(D('You did that on purpose. With the horse.'), { who: 'hero', mood: 'neutral', text: '...Yes.' }, { who: 'mage', mood: 'half', text: 'He didn\'t.' });
       if (g) L.push(D('Take the coat. I\'ve got another one just like it.')); L.push(D('Again?')); return L;
     }, gain: s => a5GainText(s, 'her three boons'),

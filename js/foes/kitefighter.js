@@ -3,7 +3,7 @@
 // He never stands up straight: he's always hanging off the end of something. The something is painted in kitefighter-fx.js (kfk), one disc of silk at a time.
 //
 const KFR = {
-  silk: a5R(['#04283c', '#0c5468', '#1c9498', '#54d0c0', '#a8f8dc', '#f0fff4']), silkF: a5R(['#04203c', '#0c4058', '#1c7080', '#40a09c', '#80ccb8']), pink: a5R(['#5c0c2c', '#a81c48', '#ec4468', '#ff8c94', '#ffd4cc']), gold: a5R(['#6c3c04', '#b87c10', '#f4c02c', '#ffec80', '#ffffe0']), goldF: a5R(['#5c3008', '#94600c', '#c4901c', '#e8bc50']), paper: a5R(['#6c6474', '#a8a4a8', '#dcdcd0', '#fcfcec', '#ffffff']),
+  silk: a5R(['#07050c', '#171220', '#2c2438', '#54465a', '#b08c5c', '#ffe9b0']), silkF: a5R(['#06040a', '#110d18', '#201a2a', '#3c3244', '#7c6448']), pink: a5R(['#3c0810', '#84141c', '#d0302c', '#ff7c50', '#ffdcb4']), gold: a5R(['#6c3c04', '#b87c10', '#f4c02c', '#ffec80', '#ffffe0']), goldF: a5R(['#5c3008', '#94600c', '#c4901c', '#e8bc50']), paper: a5R(['#6c6474', '#a8a4a8', '#dcdcd0', '#fcfcec', '#ffffff']),
   coat: a5R(['#5c5468', '#948c98', '#ccc8c4', '#f4f0e0', '#ffffff', '#ffffff']), coatF: a5R(['#3c3c54', '#6c6c80', '#9c9ca4', '#c4c4bc']), skin: a5R(['#5c2c18', '#a0603c', '#d8945c', '#f8c48c', '#ffe8c0']), hair: a5R(['#080810', '#181a28', '#2c3448', '#50607c', '#94acc4']), pants: a5R(['#0c1428', '#1c2c48', '#34486c', '#587094', '#8ca4bc']), hide: a5R(['#2c1008', '#683014', '#a85c28', '#dc9448', '#ffd08c']),
 };
 // rx ry the near hand, lx ly the far one; ta: which way the hands point (what they're holding on to); eye 0 open 1 calm 2 shut 3 happy 4 hard; bt: his toes; ho: how many hands are on the line (0, 1 the near one, 2 both)

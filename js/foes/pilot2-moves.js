@@ -2,11 +2,11 @@
 // THE PILOT, the second half (docs/plan/75-area-4-enemies.md 6.1): the fog comes in, her light goes out, and she hauls a wreck up on its end behind her.
 // The first half: pilot-moves.js. How this looks: pilot2-fx.js. The lantern she plants still works, and the tide still comes.
 //
-//   pltFogIn   Fog                she looks at the sky, her light goes out, and she hauls the wreck up (once, at half)
+//   pltFogIn   Fog                she looks at the sky, her light goes out, and she hauls the wreck up (once, at 58%)
 //   pltWhich   Which Light?       four lights in the fog. The one that flares is hers, and she comes out of there (4)
 //   pltHaul    Haul Away          she pulls, and it leans, and it goes over: the bow, on one of you and then another (2)
 //   pltAlong   Along the Top      up the side of it and off the bow: heel after heel, and the lantern last (4)
-//   pltWalk    I'll Walk You In   under 15%, once: the lights come on all the way out to the horizon, and she takes them quicker and quicker; then she goes
+//   pltWalk    I'll Walk You In   under 22%, once: the lights come on all the way out to the horizon, and she takes them quicker and quicker; then she goes
 //                                 up until she's a star, and all the light there is makes a ship, and she comes in on the front of it (9)
 
 const PL2_W = { x: 566, y: 258, len: 300, rest: 58, lie: 7 };          // (the wreck: where its stern is stuck, how long, how it leans)

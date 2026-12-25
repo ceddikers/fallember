@@ -200,10 +200,10 @@ FX_KINDS.sixRoll = function (q, e, u, dt) {
 };
 // a shot: a white line for two drawings, then what it left in the air, breaking up
 FX_KINDS.sixTrace = function (q, e, u, dt) {
-  const dx = e.x1 - e.x0, dy = e.y1 - e.y0, L = Math.hypot(dx, dy) || 1, f = Math.floor(dt * 30), go = clamp(dt / (e.fly || 0.05), 0.2, 1), w = e.w || 1;
+  const dx = e.x1 - e.x0, dy = e.y1 - e.y0, L = Math.hypot(dx, dy) || 1, f = Math.floor(dt * 30), go = clamp(dt / (e.fly || 0.05), e.ricochet ? 0 : 0.2, 1), w = e.w || 1;
   for (let k = 0; k < L * go; k++) {
     const x = e.x0 + dx * k / L, y = e.y0 + dy * k / L, near = go < 1 ? k / (L * go) : 1;
-    if (f < 3) { const a = k / L > go - 0.5 ? 1 : 0.4; sixPx(q, x, y, SIX_FIRE[f < 2 ? 0 : 1], a); if (w > 1) { sixPx(q, x, y - 1, SIX_FIRE[2], a); sixPx(q, x, y + 1, SIX_FIRE[2], a); if (near > 0.9) { sixPx(q, x, y - 2, SIX_FIRE[3]); sixPx(q, x, y + 2, SIX_FIRE[3]); } } }
+    if (f < 3 || (e.ricochet && go < 1)) { const a = k / L > go - 0.5 ? 1 : 0.4; sixPx(q, x, y, SIX_FIRE[f < 2 ? 0 : 1], a); if (w > 1) { sixPx(q, x, y - 1, SIX_FIRE[2], a); sixPx(q, x, y + 1, SIX_FIRE[2], a); if (near > 0.9) { sixPx(q, x, y - 2, SIX_FIRE[3]); sixPx(q, x, y + 2, SIX_FIRE[3]); } } }
     else if (hash2(Math.floor(k / 3), 3, e.seed) > u * 1.3 - 0.1) sixPx(q, x, y - dt * 6 * hash2(Math.floor(k / 5), 7, e.seed), SIX_SMOKE[2 + (k % 2)], 0.6 - 0.5 * u);
   }
   q.globalAlpha = 1;

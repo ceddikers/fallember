@@ -577,7 +577,7 @@ const FOE_TELLS = {
   // ---- Sable
   saFang: '{N} draws both blades',
   saFang2: '{N} draws both blades',
-  saReturn: '{N} gives you something back',
+  saReturn: '{N} sends your spell back',
   saRift: '{N} cuts the air',
   saPull: '{N} reaches out',
   saSpear: '{N}\'s orbs come together',

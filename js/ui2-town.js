@@ -161,20 +161,26 @@ function townSay(T, m, r) {
   if (m === 'town') return r.place.text;
   if (m === 'gate') {
     if (r.party) { const k = T.figAt && T.figAt(); return k ? 'Click: open ' + KITS[k].name + "'s gear and skills." : partyOf().length ? 'Gear and skills for everyone. Tab there goes from one fighter to the next.' : 'His gear and skills.'; }
-    if (r.dest) return 'Choose which act Set out goes to.';
-    return 'Leave town and start the run. Equipped gear stays as it is for the whole run.';
+    if (r.dest) return 'Choose an area. Every new run starts in Act 1.';
+    return 'New runs start in Act 1. Change gear at campfires.';
   }
-  if (m === 'dest') return r.text;
+  if (m === 'dest') return 'Start in Act 1. ' + r.text;
   if (m === 'kit') return r.slot ? (r.piece ? 'Space: choose another piece for this slot.' : 'Nothing equipped. Space: choose a piece.') : r.artsRow ? 'The skills and ultimate they take on a run.' : 'How their ultimate fills during a fight.';
-  if (m === 'pick') return r.none ? 'Equip nothing in this slot.' : 'Space: equip it. Equipped gear stays for the whole run.';
+  if (m === 'pick') return r.none ? 'Equip nothing in this slot.' : 'Equip it for future runs. Camp changes last one run.';
   if (m === 'charge') return odModeOf(Bank.who) === r.odMode ? 'This is the one in use. More ways to fill it are learned by fighting.' : 'Space: fill the ultimate this way instead. More are learned by fighting.';
   if (m === 'art') return artsKnown(r.who, r.art) ? 'Space: equip or unequip. You can change it at campfires too.' : 'Not learned yet.';
   if (m === 'forge' || m === 'stall') return r.text;
   if (m === 'craft') return r.known ? 'Space: craft it from its blueprint, materials and embers.' : 'No blueprint for this piece yet.';
-  if (m === 'temper') return r.piece.lv >= TEMPER_MAX ? 'Tempered as far as it goes.' : 'Space: temper it one step. More of its stats each step.';
+  if (m === 'temper') {
+    const a = nextAscension(r.piece), perk = GEAR[r.piece.id].fx5;
+    if (a) return a.locked ? 'Clear Area ' + a.rank + ' to unlock Ascension ' + a.name + '.' : 'Ascend for ' + a.embers + ' embers.' + (perk ? ' Keep the +5 effect.' : ' Raise stats.');
+    if (r.piece.lv >= TEMPER_MAX) return 'Fully upgraded.';
+    return perk ? 'Temper to +5 to unlock the final effect.' : 'Temper to raise stats. Perks start at Rare.';
+  }
   if (m === 'break') return T.isWorn(r.piece) ? 'It is equipped. Unequip it at the Gate first.' : T.arm === r.piece.uid ? 'Press again to break it down.' : r.piece.lv ? 'Half its materials come back. The tempering is lost with it.' : 'Half its materials come back. The embers are spent.';
   if (m === 'trade') return 'Space: trade ' + TRADE_N + ' for 1. A trade cannot be undone.';
   if (m === 'archive') return Bank.seen[r.kind] && r.kind !== 'quickscale' && dropsOfFoe(r.kind).some(id => Bank.seen[r.kind].drops[id] && dropChance(r.kind, id) < 1) ? 'Defeat it while it is broken to double its rare and epic drop chances. Win without losing HP and every drop gets a second try.' : 'Everything found out about it so far.';
+  if (r.drill) return r.move ? 'Space starts the loop. R retries, T returns to the list.' : 'Pick one attack to practice as many times as you like.';
   if (m === 'yard') return r.course ? 'Space: start the lesson with the sparring master.' : r.rematch ? 'P shows how early or late you press, R restarts, T comes back.' : 'Practice: nothing is won or lost. P shows how early or late you press, R restarts, T comes back.';
   return '';
 }
@@ -189,7 +195,7 @@ function townRow(T, m, r, x, y, w, h, on) {
     const D = T.dests().find(q => q.id === r.dest), lab = r.label.split(': ');
     uiText(lab[0].toUpperCase(), tx, y + 11, { color: on ? HOT[1] : HOT[2], track: 1 });
     uiText(lab.slice(1).join(': '), tx, y + 21, { color: on ? '#ffffff' : HY.cream });
-    if (D && D.area === App.area && App.pickAct === D.id) uiText('chosen', R, y + 11, { color: HY.gold, align: 'right' });
+    if (D && D.area === (T.goDest ? T.goDest.area : T.goArea())) uiText('chosen', R, y + 11, { color: HY.gold, align: 'right' });
   } else if (r.trade) {
     const I = ITEMS[r.trade], have = Bank.items[r.trade] || 0;
     itemLabel(r.trade, tx, y + 11, { tile: true, col: on ? '#ffffff' : undefined });
@@ -226,7 +232,7 @@ function townRow(T, m, r, x, y, w, h, on) {
     const p = r.piece, worn = T.isWorn(p);
     T.pieceName(p.id, p.lv, tx, y + 11, on, true);
     const G0 = GEAR[p.id], FR = itemFor(p.id), by = worn && Bank.wearer(p.uid);          // (2026-12-13) who it is for, or who has it equipped
-    const tag = m === 'break' && T.arm === p.uid ? 'press again' : worn ? 'equipped' : m === 'temper' && p.lv >= TEMPER_MAX ? 'finished' : '', tb = typeof CraftTabs !== 'undefined' && CraftTabs.shown(T), wc = by || FR.who, wn = tb && G0.slot === 'weapon' ? '' : by ? KITS[by].name : FR.who ? KITS[FR.who].name : tb ? '' : 'anyone';
+    const tag = m === 'break' && T.arm === p.uid ? 'press again' : worn ? 'equipped' : m === 'temper' && p.lv >= TEMPER_MAX ? (nextAscension(p)?.locked ? 'locked' : nextAscension(p) ? 'ascend' : 'finished') : '', tb = typeof CraftTabs !== 'undefined' && CraftTabs.shown(T), wc = by || FR.who, wn = tb && G0.slot === 'weapon' ? '' : by ? KITS[by].name : FR.who ? KITS[FR.who].name : tb ? '' : 'anyone';
     uiText(wn, R - (tag ? uiTextW(tag) + 8 : 0), y + 11, { color: wc ? IT_WHO[wc][1] : HY.dim, align: 'right' });
     if (tag) uiText(tag, R, y + 11, { color: tag === 'press again' ? '#fff2cc' : on ? HY.cream : HY.dim, align: 'right' });
   } else {
@@ -270,7 +276,7 @@ function gateTag(T) {
 // the Gate's card for Set out: where the run goes and what everyone's gear does on it
 function gateGoCard(T, r, x, y, tw) {
   const D = T.goDest, area = D ? D.area : r.area;
-  const prevArea = App.area; App.area = area; const an = D ? (D.id - 1) % 3 + 1 : typeof actStart === 'function' ? (actStart() - 1) % 3 + 1 : 1; App.area = prevArea;
+  const an = 1;
   const A = typeof ACTS !== 'undefined' ? ACTS[3 * (area - 1) + an] : null;
   TK.head('SET OUT', x, y); uiText('AREA ' + area + '  ·  ACT ' + an, x + tw, y, { color: HY.dim, align: 'right' }); y += 6;
   if (A) { txt(UI.g, A.name.toUpperCase(), x, y, 2, CREAM, { outline: INK }); y += 34; }

@@ -107,10 +107,10 @@ ROAD_EVENTS.nightman = {
           return [
             { say: 'He stands over them and shuts his sword, one piece at a time. He never uses it.' },
             { name: nightHim, text: 'Another night.' },
-            { who: 'healer', mood: 'hurt', text: "Nobody get up yet. I'm coming round to all of you." },
+            { who: 'healer', mood: 'hurt', text: "Stay down a minute. I've got enough bandages if we share. Who needs me first?" },
             { say: "The rain comes back. There's nobody on the road." },
             { who: 'archer', mood: 'hurt', text: S.lost > 1 ? `That's ${S.lost} red stars.` : "There's a red star now." },
-            { who: 'duelist', mood: 'determined', text: "Then we'll get him a gold one. Give me a week." },
+            { who: 'duelist', mood: 'determined', text: "Then we'll get him a gold one. Give me a week. I know where we went wrong now." },
           ];
         }, gain: 'Nothing gained. Everyone is left badly hurt' } },
     { label: 'Walk past him', go: 'walk', after: [],

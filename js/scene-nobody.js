@@ -33,7 +33,7 @@ const NobodyScene = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     ],
     bored: [
       { id: 'see', who: 'archer', mood: 'neutral', text: "That's the same guy. The one who walked off." },
-      { id: 'foot', who: 'duelist', mood: 'smirk', text: "He just gave up on us last time. That counts as a win, right?" },
+      { id: 'foot', who: 'duelist', mood: 'smirk', text: "He gave up before we did. Tell me that counts. I need a win." },
       { id: 'five', who: 'nobody', text: "If you like." },
     ],
     fed: [
@@ -60,13 +60,13 @@ const NobodyScene = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   ],
   FOOD: [
     { id: 'give', who: 'healer', mood: 'smile', text: "I'll leave a potion by his hand. He can have it when he wakes up.", pre: 0.2 },
-    { id: 'why', who: 'duelist', mood: 'bored', text: "He won't even say thank you." },
+    { id: 'why', who: 'duelist', mood: 'bored', text: "You gave me the last one of those when I was hurt. He won't even say thank you." },
     { id: 'thanks', who: 'nobody', text: 'Thank you.' },
-    { id: 'told', who: 'healer', mood: 'stern', text: 'You see?' },
+    { id: 'told', who: 'healer', mood: 'stern', text: "See? Took you a day and a half." },
   ],
   BACK: [
     { id: 'shh', who: 'mage', mood: 'worried', text: 'Shh. Walk on your toes.', pre: 0.2 },
-    { id: 'snap', who: 'duelist', mood: 'embarrassed', text: 'That was a stick. Sorry. That was me.' },
+    { id: 'snap', who: 'duelist', mood: 'embarrassed', text: "Sorry. That was me. I thought I'd stepped over it." },
     { id: 'loud', who: 'nobody', text: 'There are five of you and all of you are loud.' },
     { id: 'run', who: 'mage', mood: 'flustered', text: 'Sorry! Go back to sleep!' },
   ],
@@ -136,7 +136,7 @@ const NobodyScene = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   // ---------------------------------------------------------------- the camera
   camera(t) {
     const T = this.T, lead = this.P.hero ? this.P.hero.x : 150, K = [], k = (at, x, y, z) => { if (at < 1e6) K.push([at, { x, y, z }]); }, W = [370, 238, 1.4];
-    k(T.arrive - 1.1, 0, 0, 0); k(T.arrive + 0.7, 400, 258, 1.85); k(this.St('hey') - 0.1, 400, 258, 1.9); k(this.St('five') - 0.2, 430, 262, 2.0); k(this.St('five') + 0.8, 440, 264, 2.5); k(T.choice - 0.2, 440, 264, 2.55); k(T.choice + 0.9, ...W);
+    k(T.arrive - 1.1, 0, 0, 0); k(T.arrive + 0.7, 400, 258, 1.85); k(this.St('hey') - 0.1, 400, 258, 1.9); k(this.St('five') - 0.2, 430, 262, 2.0); k(this.St('five') + 0.8, 440, 264, 2.5); k(T.choice - 0.95, 440, 264, 2.55); k(T.choice + 0.3, ...W);
     if (this.go) k(T.b, ...W);
     if (this.go === 'fight') { k(this.St('no') - 0.3, 380, 248, 1.6); k(this.St('no') + 0.8, 440, 262, 2.4); k(this.En('no'), 440, 262, 2.4); k(this.En('no') + 0.9, 370, 246, 1.6); }
     if (this.go === 'hands') { k(T.eye - 0.5, 376, 246, 1.6); k(T.eye + 0.5, 440, 264, 2.7); k(T.rise, 440, 264, 2.7); k(T.rise + 1.0, 432, 250, 2.0); }

@@ -15,6 +15,10 @@ const TownReady = {
     }
     for (const k of ['forge', 'stall']) L[k].sort((a, b) => GEAR[b].rar - GEAR[a].rar);
     for (const p of Bank.gear) if (p.lv < TEMPER_MAX && !GEAR[p.id].relic && Bank.wearer(p.uid)) { const C = temperCost(GEAR[p.id], p.lv); if (!Forge.short(C.needs, C.embers)) L.temper++; }
+    for (const p of Bank.gear) {
+      const a = nextAscension(p);
+      if (a && !a.locked && Bank.embers >= a.embers && Bank.wearer(p.uid)) L.temper++;
+    }
     return this.L = L;
   },
   says(id) { const L = this.look()[id]; return !L || !L.length ? '' : L.length === 1 ? 'You can make ' + gearName({ id: L[0], lv: 0 }) + ' now.' : 'You can make ' + L.length + ' new ' + (id === 'stall' ? 'charms' : 'pieces') + ' now.'; },

@@ -1,0 +1,132 @@
+'use strict';
+// node tools/lineup-check.js
+// Exercise the actual party order, reward filters and timed swap hits without a browser.
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const ctx = vm.createContext({
+  assert: require('node:assert/strict'), console,
+  actNo: () => 2, actOf: () => ({ name: 'Test' }),
+  UIA: { now: () => 1 }, Sfx: { play() {} },
+  App: { wall: 5 }, ACT_KEYS: new Set(['Space']), DODGE_KEYS: new Set(['ShiftLeft']),
+});
+for (const f of ['core', 'engine', 'moves', 'party-moves', 'arts', 'items', 'gear', 'run', 'stophub', 'comein']) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
+}
+vm.runInContext(`{
+  const roster = ROSTER.map((kind, i) => ({ kind, gear: [], hp: 50 + i, hpMax: 100, od: 20 + i }));
+  const s = Run.s = { hp: 100, hpMax: 100, gear: [], party: [], boons: [], pack: {}, r: makeRng(7) };
+  RunUI.mode = 'rest'; RunUI.t0 = 0;
+  for (let n = 0; n <= roster.length; n++) {
+    s.party = roster.slice(0, n);
+    const hasBench = n > PARTY_MAX;
+    for (const between of [false, true]) {
+      s.actCamp = between;
+      const tiles = RunUI.tiles(), i = tiles.findIndex(t => t.id === 'lineup');
+      assert.equal(i >= 0, hasBench);
+      if (!hasBench) continue;
+      RunUI.sel = i;
+      RunUI.key('Space');
+      RunUI.key('Space');
+      RunUI.key('ShiftLeft');
+      assert.deepEqual(s.party, roster.slice(0, n));
+      RunUI.key('Space');
+      RunUI.key('Space');
+      assert.equal(s.party[0], roster[2]);
+      assert.equal(s.party[2], roster[0]);
+      assert.equal(Run.field()[1], roster[2].kind);
+      RunUI.key('ShiftLeft');
+      assert.equal(RunUI.lineup, null);
+      s.party = roster.slice(0, n);
+    }
+    for (const id of ['safeLanding', 'openSeam', 'passingTorch']) {
+      const taken = Object.keys(BOONS).filter(k => k !== id);
+      assert.equal(Run.draw(null, BOONS[id].tier === 2, taken), hasBench ? id : null);
+    }
+    for (const id of ['rallyCoat', 'dawnChime', 'tempoDial', 'partingMantle']) {
+      const have = Object.fromEntries(Object.keys(GEAR).filter(k => k !== id).map(k => [k, true]));
+      assert.equal(relicPick(0, have), hasBench ? id : null);
+    }
+  }
+  const pool = ['rallyCoat', 'tempoDial', 'partingMantle'];
+  for (const run of [null, ['hero']]) {
+    const rolls = [0.125, 0.375, 0.625, 0.875].map(x => relicRoll(x, pool, run));
+    assert.deepEqual(rolls, ['rallyCoat', 'rallyCoat', 'tempoDial', 'partingMantle']);
+  }
+  s.boons = ['safeLanding', 'openSeam'];
+  let cases = 0;
+  const baseFocus = {};
+  for (const rare of [false, true]) for (const lv of [0, TEMPER_MAX]) {
+    roster[3].gear = rare ? [{ id: 'tempoDial', lv }, { id: 'partingMantle', lv }] : [];
+    s.gear = [{ id: 'rallyCoat', lv }, { id: 'dawnChime', lv }];
+    for (const kind of ROSTER) for (const acting of [true, false]) for (const grade of ['clean', 'good', 'miss']) {
+      const partner = kind === 'mage' ? 'archer' : 'mage';
+      const def = withParty(FIGHTS.golem, [{ kind: partner }], [{ kind }]);
+      const F = makeFight({ ...def, swapHit: true }, { seed: 1, mods: Run.mods(), od: true });
+      const [hero, out] = F.units, inn = F.bench[0];
+      F.phase = 'menu'; F.turn = acting ? out : hero; hero.focus = 1;
+      assert.ok(F.swap(out, inn));
+      const a = F.act, b = a.blows[0], t = b.L - (grade === 'good' ? F.win.clean + 0.015 : 0);
+      if (grade !== 'miss') {
+        if (b.input === 'hold') F.press('act', b.open + 0.03);
+        F.press(b.input === 'hold' ? 'release' : fightWants(b), t);
+      }
+      while (F.t < 8 && F.phase !== 'menu' && !F.over) F.step();
+      const clean = grade === 'clean';
+      assert.equal(b.grade, grade);
+      assert.equal(F.turn, acting ? inn : hero);
+      assert.equal(F.canSwap(), false);
+      assert.equal(ciReady(F), false);
+      assert.equal(ciLeft(F), rare && clean ? 2 : 3);
+      const key = [lv, kind, acting, grade].join('/');
+      if (!rare) baseFocus[key] = inn.focus;
+      else assert.equal(inn.focus, baseFocus[key] + (lv && clean ? 1 : 0));
+      assert.equal(hero.ward?.n || 0, rare ? Math.ceil(out.hpMax * (lv ? 0.09 : 0.06)) : 0);
+      assert.equal(inn.ward?.n || 0, clean ? Math.ceil(inn.hpMax * 0.1) : 0);
+      assert.equal(a.target.fx?.vuln?.n || 0, clean ? 1 : 0);
+      assert.equal(hero.focus, 1 + (clean ? lv ? 2 : 1 : 0));
+      assert.equal(inn.od, clean ? lv ? 25 : 15 : 0);
+      const pops = F.events.filter(e => e.type === 'boon' && e.key.startsWith('entry'));
+      assert.equal(pops.length, clean ? (rare ? 5 : 4) : 0);
+      cases++;
+    }
+  }
+  // Play a clean entry, a plain swap while recharging and a miss in the same fight.
+  const def = withParty(FIGHTS.golem, [{ kind: 'archer' }, { kind: 'mage' }], [{ kind: 'duelist' }]);
+  const F = makeFight({ ...def, swapHit: true }, { seed: 1, mods: Run.mods() });
+  const [hero, out, other] = F.units, inn = F.bench[0];
+  const menu = () => {
+    const until = F.t + 12;
+    while (F.t < until && F.phase !== 'menu' && !F.over) F.step();
+    assert.equal(F.phase, 'menu');
+  };
+  const next = () => { assert.ok(F.choose({ cmd: 'brace' })); menu(); };
+  F.phase = 'menu'; F.turn = hero;
+  F.living('enemy')[0].next = 999;
+  other.ward = { n: 999, max: 999, by: -9 };
+  assert.ok(!F.swap(hero, inn));
+  assert.ok(!hero.ward);
+  assert.ok(F.swap(out, inn));
+  assert.equal(other.ward.n, 999);
+  assert.ok(hero.ward && !inn.ward);
+  const b = F.act.blows[0];
+  F.press(fightWants(b), b.L);
+  menu();
+  assert.equal(ciLeft(F), 2);
+  next();
+  assert.equal(ciLeft(F), 1);
+  hero.ward = other.ward = null;
+  assert.ok(F.swap(inn, out));
+  assert.ok(hero.ward && other.ward);
+  menu();
+  assert.equal(ciLeft(F), 1);
+  next();
+  assert.ok(ciReady(F));
+  hero.ward = other.ward = null;
+  assert.ok(F.swap(out, inn));
+  assert.equal(F.act.comeIn, 'swap');
+  assert.ok(!hero.ward && !other.ward);
+  menu();
+  assert.equal(ciLeft(F), 3);
+  for (const left of [2, 1, 0]) { next(); assert.equal(ciLeft(F), left); }
+  assert.ok(ciReady(F));
+  console.log('Camp lineup, reward filters and ' + cases + ' entry attacks passed.');
+}`, ctx);

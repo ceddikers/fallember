@@ -12,7 +12,7 @@ const ANY_BOONS = {
   luckyCharm: { tier: 1, name: 'Lucky Charm',     text: '+15% chance of a critical hit.', stat: { crit: 15 } },          // Darkest Dungeon's crit trinkets
   headStart:  { tier: 1, name: 'Head Start',      text: 'Their first turn in each fight comes half a turn sooner.', mod: { firstSoon: 0.5 } },          // FFX's First Strike
   payback:    { tier: 1, name: 'Payback',         text: 'After an enemy hurts them, their next attack deals 30% more.', mod: { payback: 0.3 } },          // Hades' Bad Blood, revenge boons
-  pennyPinch: { tier: 1, name: 'Penny Pincher',   text: 'Every third skill they use gives back the Focus it cost.', mod: { thrifty: 3 } },          // Slay the Spire's Ink Bottle, a count
+  pennyPinch: { tier: 1, name: 'Penny Pincher',   text: 'Every third paid skill refunds its Focus.', mod: { thrifty: 3 } },          // Slay the Spire's Ink Bottle, a count
   phoenix:    { tier: 1, name: 'Phoenix Feather', text: 'Once per fight, when someone else would be knocked out, they get back up with 25% HP.', mod: { phoenix: 0.25 } },          // FFX's Auto-Phoenix
   tightSpot:  { tier: 1, name: 'Tight Spot',      text: 'The first time they drop below half HP in a fight, they get Protect and Shell for 2 turns.', mod: { tightSpot: 2 } },          // FFX's SOS Protect and SOS Shell
   jumpSpark:  { tier: 1, name: 'Jumping Spark',   text: 'Every 4th hit they land, a spark jumps to another enemy for 50% of the damage (the same one, if it\'s alone).', mod: { jumpSpark: 4 } },          // Risk of Rain's Ukulele

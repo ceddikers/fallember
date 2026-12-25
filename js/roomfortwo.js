@@ -57,7 +57,7 @@ ROAD_SCENES.room = () => RoomTwo;
   const lost = {
     fx: s => { roomKeep('lost', { lent: roomBorrow(s) }); },
     get after() {
-      const P = roomPast() || {}, B = P.lent, L = [{ name: roomThem, text: Run.s && Run.s.roomOn ? "Is everyone all right? Sit down, sit down. I'll get the pot back out." : "Is everyone all right? Sit down, sit down. There's soup." }, { who: 'healer', mood: 'tired', text: "I can't feel my arm." }, { name: roomThem, text: "That's the pack. It comes back." }];
+      const P = roomPast() || {}, B = P.lent, L = [{ name: roomThem, text: Run.s && Run.s.roomOn ? "Is everyone all right? Sit down, sit down. I'll get the pot back out." : "Is everyone all right? Sit down, sit down. There's soup." }, { who: 'healer', mood: 'tired', text: "Could somebody check my arm? I can't tell if I'm still holding on to anything." }, { name: roomThem, text: "That's the pack. It comes back." }];
       if (B) L.push({ name: roomThem, text: `Can I borrow ${B.name}? You keep yours. I just want to see how it goes.` }, { who: 'archer', mood: 'surprised', text: "You're asking?" }, { name: roomThem, text: "Well, it's yours." });
       else L.push({ name: roomThem, text: "And I'll borrow... you haven't got any boons." }, { who: 'hero', mood: 'half', text: 'No.' }, { name: roomThem, text: "How did you get this far without any? That's amazing!" });
       L.push({ say: 'It is very good soup. Nobody talks until it is gone.' }); return L;

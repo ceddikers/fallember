@@ -26,7 +26,7 @@ const qayShake = (p, n = 2.2) => { const s = p.shk ? (hash2(p.tm, 3, 7) - 0.5) *
 {
   const p0 = View.poseOf; View.poseOf = function (v, t) {
     const r = p0.apply(this, arguments), a = this.F && this.F.act; if (!r || !r.p || v.u.side !== 'hero') return r; const f = a && a.sf && a.sf.carry, m = f ? f(v.u, t - a.t0, a.done ? t - a.lastL : -1, a) : null, o = v.u.qayAt && !v.u.down ? v.u.qayAt(v, t) : null;
-    v.qayOn = !!(m || o); for (const z of [m, o]) { if (!z) continue; r.dx = Math.round((r.dx || 0) + (z.dx || 0)); r.dy = Math.round((r.dy || 0) - (z.up || 0)); if (z.dy) r.dz = Math.round((r.dz || 0) - z.dy); const p = {}; if (z.roll != null) { p.roll = Math.round(z.roll / 5) * 5; p.piv = z.piv ?? 26; } if (z.fl != null) p.fl = z.fl; if (z.roll != null || z.fl != null) r.p = Object.assign({}, r.p, p); } return r;
+    for (const z of [m, o]) { if (!z) continue; r.dx = Math.round((r.dx || 0) + (z.dx || 0)); r.dy = Math.round((r.dy || 0) - (z.up || 0)); if (z.dy) r.dz = Math.round((r.dz || 0) - z.dy); const p = {}; if (z.roll != null) { p.roll = Math.round(z.roll / 5) * 5; p.piv = z.piv ?? 26; } if (z.fl != null) p.fl = z.fl; if (z.roll != null || z.fl != null) r.p = Object.assign({}, r.p, p); } return r;
   };
 }
 // ---------------------------------------------------------------- THE BOAT

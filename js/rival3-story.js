@@ -13,27 +13,27 @@ function rv3WayScene(s, again) {
 function rv3WayLines(s, again) {
   const has = k => rv2Has(s, k), L = [];
   if (again) return [
-    { id: 'again', who: 'rival', mood: 'quiet', text: 'Back again.' },
-    { id: 'yes', who: 'hero', mood: 'neutral', text: 'Yeah.' },
-    { id: 'way', who: 'rival', mood: 'serious', text: 'Then I\'m still in the way.' },
+    { id: 'again', who: 'rival', mood: 'quiet', text: 'Thought I talked you out of this.' },
+    { id: 'yes', who: 'hero', mood: 'neutral', text: "You didn't." },
+    { id: 'way', who: 'rival', mood: 'serious', text: 'Yeah. Didn\'t think so.' },
   ];
   if (has('duelist')) L.push({ id: 'pose', who: 'duelist', mood: 'neutral', text: 'He isn\'t posing.' });
   else if (has('mage')) L.push({ id: 'pose', who: 'mage', mood: 'worried', text: 'He isn\'t posing. Is he okay?' });
-  L.push({ id: 'time', who: 'rival', mood: 'quiet', text: 'You made good time.' });
-  L.push({ id: 'home', who: 'rival', mood: 'serious', text: L.length > 1 ? 'Go home. All of you.' : 'Go home, Matchstick.' });
+  L.push({ id: 'time', who: 'rival', mood: 'quiet', text: 'Hey, Matchstick. I was hoping I\'d missed you.' });
+  L.push({ id: 'home', who: 'rival', mood: 'serious', text: L.length > 1 ? 'Go home. All of you.' : 'Go home, okay?' });
   if (has('archer')) L.push({ id: 'why', who: 'archer', mood: 'neutral', text: 'Why? What\'s up there?' });
   else if (has('mage')) L.push({ id: 'why', who: 'mage', mood: 'worried', text: 'Why? What\'s up there?' });
-  L.push({ id: 'cold', who: 'rival', mood: 'quiet', text: has('archer') || has('mage') ? 'It\'s cold and there\'s no soup. Go home.' : 'It\'s cold up there and there\'s no soup.' });
-  L.push({ id: 'been', who: 'hero', mood: 'neutral', text: 'You\'ve been up.' });
-  L.push({ id: 'back', who: 'rival', mood: 'serious', text: '...Yeah. And I came back down. So can you.' });
-  L.push({ id: 'cant', who: 'hero', mood: 'neutral', text: 'I can\'t.' });
-  L.push({ id: 'way', who: 'rival', mood: 'quiet', text: 'No. I figured. Then I\'m in the way.' });
+  L.push({ id: 'cold', who: 'rival', mood: 'quiet', text: "You know how your sword gets warm? Mine went cold halfway across this bridge." });
+  L.push({ id: 'been', who: 'hero', mood: 'neutral', text: 'You made it back.' });
+  L.push({ id: 'back', who: 'rival', mood: 'serious', text: 'Yeah. I crawled. I kept talking to the stupid thing the whole way. What if yours quits too?' });
+  L.push({ id: 'cant', who: 'hero', mood: 'neutral', text: 'Then I\'ll walk home.' });
+  L.push({ id: 'way', who: 'rival', mood: 'quiet', text: 'You think I didn\'t try that? Come on, get your sword out.' });
   return L;
 }
 
 // ---------------------------------------------------------------- the scene, on the bridge
 // They come out onto the boards from the left. He's halfway over, looking up at the hole in the sky, and stays like
-// that. His head goes down at "Go home" and round a little at "I came back down"; his hand closes on the sword at the
+// that. His head goes down at "Go home" and round a little at "I crawled"; his hand closes on the sword at the
 // end, and his fire comes up. The fight opens on him exactly there, and that is when he turns.
 const R3W = {
   rival: [452, 285], hero0: [40, 286], hero: [222, 286],
@@ -111,7 +111,7 @@ function rv3Choose(s, e, kind, f0) {
   const go = solo => { s.rv3Solo = solo; f0.call(Run, Object.assign({}, e, { solo }), kind); };
   RunUI.event = {
     title: 'THE LAST BRIDGE',
-    lines: ['He won\'t let you across, and he won\'t say why.', 'The bridge is wide enough for everyone.'],
+    lines: ['He draws his sword and plants his feet in the middle of the bridge.', 'The bridge is wide enough for everyone.'],
     choices: [
       { label: 'Fight him alone', sub: 'One on one. Win: a relic, on top of the usual spoils', act: () => go(true) },
       { label: 'Fight him together', sub: 'The whole party. He has twice the health', act: () => go(false) },

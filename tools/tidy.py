@@ -38,6 +38,12 @@ os.makedirs(MINE, exist_ok=True)
 for d in os.listdir(ALL):
     if re.match(r"\d+-", d) and not runs(int(d.split("-")[0])):
         remove(os.path.join(ALL, d), 0)
+    elif d.startswith("warm-"):          # (see tidy.js)
+        try:
+            if time.time() - os.path.getmtime(os.path.join(ALL, d)) > 3600:
+                os.rename(os.path.join(ALL, d), os.path.join(MINE, d))
+        except OSError:
+            pass
 os.environ["HYUU_TEMP"] = KEEP
 os.environ["TEMP"] = os.environ["TMP"] = tempfile.tempdir = MINE
 atexit.register(remove, MINE, 20)

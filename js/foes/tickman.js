@@ -1,0 +1,42 @@
+'use strict';
+// THE CLOCKWORK (area 5 act 3, docs/plan/82 section 4; the kind is tickman), drawn. One of the Minutes (longshort.js: mnt...), broad and old: half its front has gone, there are brass ribs behind it, and there's a key in its back that never stops. Its moves: tickman-moves.js.
+const TCK_L = { t: 33, tl: 28, cl: 29, ua: 23, fa: 23, sw: 13, nk: 6.4, hr: 12.6, w: 1.24 }, TCK_R = 64, TCK_POSES = {}, TCK_B = Object.assign({}, MNT_B, { hy: -61, tip: 6, rx: 16, ry: -52, ka: 22, ff: 11, fb: -11, th: 0, ky: 0 });
+{
+  const P = TCK_POSES, W = (n, o, m) => { P[n] = Object.assign({}, TCK_B, m && P[m], o); };
+  W('idle', {}); W('guard', { hx: -3, cl: -5, hy: -58, rx: 12, ry: -66, ka: -64, ff: 13, fb: -14 }); W('hurt', { hx: -5, hy: -57, cl: -18, tip: -16, rx: 0, ry: -74, ka: -88, ff: 11, ffu: 5, fb: -12 }); W('daze', { hy: -52, cl: 26, tip: 30, rx: 24, ry: -34, ka: 60, ff: 12, fb: -13 }); W('on', { cl: 8, hy: -60, rx: 14, ry: -50, ka: 26 });
+  W('stp', { hy: -55, cl: 24, tip: 26, rx: 24, ry: -34, ka: 66, ff: 20, ffu: 5, fb: -14 });          // (half way through a step)
+  W('c1A', { hx: -3, hy: -58, cl: -10, rx: -6, ry: -92, ka: -124, ff: 13, fb: -14 }); W('c1A2', { hx: -5, cl: -14, rx: -10, ka: -136 }, 'c1A'); W('c1B', { hx: 4, hy: -54, cl: 20, rx: 27, ry: -52, ka: 26, ff: 20, fb: -17 });
+  W('c2A', { hx: 1, hy: -52, cl: 18, rx: -16, ry: -40, ka: 146, ff: 19, fb: -17 }); W('c2A2', { rx: -20, ka: 156, cl: 20 }, 'c2A'); W('c2B', { hx: 5, hy: -57, cl: 4, rx: 32, ry: -44, ka: 10, ff: 21, fb: -17 });
+  W('c3A', { hx: -4, hy: -54, cl: -4, rx: -20, ry: -62, ka: -172, ff: 17, fb: -18 }); W('c3A2', { hx: -6, rx: -24, cl: -7 }, 'c3A'); W('c3B', { hx: 6, hy: -53, cl: 18, rx: 32, ry: -48, ka: 19, ff: 23, fb: -18 });
+  W('c4A', { hx: -1, hy: -52, cl: 10, rx: -18, ry: -42, ka: 134, ff: 18, fb: -18 }); W('c4A2', { rx: -22, ka: 144 }, 'c4A'); W('c4B', { hx: 6, hy: -56, cl: 8, rx: 32, ry: -42, ka: 8, ff: 23, fb: -18 });
+  W('c5A', { hx: -6, hy: -56, cl: -18, tip: 10, rx: -12, ry: -94, ka: -134, ff: 16, fb: -20 }); W('c5A2', { hx: -9, cl: -23, rx: -17, ka: -148 }, 'c5A'); W('c5B', { hx: 9, hy: -46, cl: 32, tip: -8, rx: 34, ry: -45, ka: 24, ff: 29, fb: -23 });
+  W('qA', { hy: -51, cl: 6, rx: 26, ry: -48, ka: 6, ff: 10, fb: -10 });
+  W('h1', { rx: 24, ry: -62, ka: -12, cl: 2 }); W('h2', { rx: 20, ry: -78, ka: -42, cl: -2 }); W('h3', { rx: 12, ry: -92, ka: -68, cl: -5 }); W('h4', { hx: -3, hy: -62, rx: 4, ry: -104, ka: -90, cl: -8, tip: -4, ff: 13, fb: -14 }); W('h4b', { hx: -7, hy: -60, rx: -6, ry: -102, ka: -112, cl: -16, ff: 15, fb: -18 }, 'h4'); W('hB', { hx: 10, hy: -41, cl: 38, tip: -10, rx: 32, ry: -40, ka: 24, ff: 31, fb: -25 });
+  W('kA', { hy: -57, cl: 10, tip: 12, rx: -25, ry: -72, ka: 90, ff: 14, fb: -14 }); W('kB', { hy: -55, cl: 14, rx: -27, ry: -88, tip: 6 }, 'kA');
+}
+// the key: a shaft out of its back, and two loops on the end that turn. s: which side of it that is now
+function tckKey(G, ky, s = -1) { const o = G.u(TCK_L.t * 0.6, 0), a = { x: o.x + s * 8, y: o.y }, e = { x: o.x + s * 25, y: o.y - 1 }, c = Math.cos(ky), h = 9 * c, r = 5.4; prPart(); prCap(a, e, 2.2, 2, MNT.gd); prPart(); prCap(a, { x: a.x + s * 2, y: a.y }, 4, 3.6, MNT.gd); for (const m of [-1, 1]) { const q = { x: e.x + s * 1.5, y: e.y + m * h }, ry = Math.max(1.6, r * (0.35 + 0.65 * Math.abs(c))), pts = []; for (let i = 0; i < 12; i++) { const z = i / 12 * TAU; pts.push({ x: q.x + Math.cos(z) * r, y: q.y + Math.sin(z) * ry }); } a5Mass([['p', pts, 3, 0.8]], MNT.gd, { grain: 0, soft: 0, amb: 0.24 }); if (Math.abs(c) > 0.45) { prPart(); prNoRim(); prCap({ x: q.x - 0.6, y: q.y }, { x: q.x + 0.6, y: q.y }, r * 0.42, r * 0.42, MNT.bk); } } }
+function tckTorso(G) {
+  const { u } = G, t = TCK_L.t, w = TCK_L.sw; a5Mass([['p', a5Sp([u(t, -w * 0.8), u(t * 0.7, -w * 0.94), u(t * 0.36, -w * 0.62), u(t * 0.12, -w * 0.34), u(t * 0.12, w * 0.36), u(t * 0.36, w * 0.76), u(t * 0.7, w), u(t, w * 0.6)], 5), 6, 0.8]], MNT.bk, { grain: 0, soft: 0, amb: 0.12 });
+  // its ribs
+  for (let i = 0; i < 4; i++) { const k = t * (0.68 - i * 0.15), b = w * (0.9 - i * 0.13); prPart(); prNoRim(); prCap(u(k, -b), u(k - 2.6, 0), 1.2, 1.5, MNT.gd); prCap(u(k - 2.6, 0), u(k, b), 1.5, 1.2, MNT.gd); } prPart(); prNoRim(); prCap(u(t * 0.76, 1), u(t * 0.16, 0.6), 1.1, 1.3, MNT.gd);
+  // and what's left of the plate over them
+  a5Mass([['p', [u(t + 1, -w * 0.9), u(t * 0.8, -w * 1.06), u(t * 0.56, -w * 0.96), u(t * 0.4, -w * 0.66), u(t * 0.5, -w * 0.4), u(t * 0.62, -w * 0.5), u(t * 0.66, -w * 0.1), u(t * 0.78, w * 0.06), u(t * 0.7, w * 0.4), u(t * 0.8, w * 0.72), u(t * 0.74, w * 1.08), u(t * 0.92, w * 1.08), u(t + 1, w * 0.7)], 4, 0.9]], MNT.pl, { grain: 0, soft: 0, amb: 0.16 }); a5Ln([u(t * 0.98, -w * 0.2), u(t * 0.88, -w * 0.34), u(t * 0.8, -w * 0.16), u(t * 0.72, -w * 0.3)], MNT_BK); a5Ln([u(t * 0.96, w * 0.5), u(t * 0.86, w * 0.4), u(t * 0.8, w * 0.58)], MNT_BK);
+  a5Mass([['c', u(1.5, -4.4), u(1.5, 4.4), 4.8, 4.6], ['c', u(-2.4, 0), u(1, 0), 3.8, 5]], MNT.pl, { grain: 0, soft: 0, amb: 0.14 }); a5Ln([u(4, 1), u(1, 2.6), u(-2, 1.4)], MNT_BK);
+}
+const tckGo = (h, ex, ey, n = Math.hypot(ex, ey) || 1) => (d, o = 0) => ({ x: h.x + ex * d - ey / n * o, y: h.y + ey * d + ex / n * o });
+function tckDraw(p0) {
+  const p = mntWalk(p0, 30, 8), th = p.th * D2R, spin = Math.abs(p.th) > 0.5, C = Math.cos(th), S = Math.sin(th), cr = { cr: 1 }; let L = TCK_L, blade, o;
+  if (spin) { const sh = castAt({ x: p.hx, y: p.hy }, -90 + p.cl)(L.t), h = { x: sh.x + C * 27, y: sh.y + 27 + S * 6 }; p.rx = h.x; p.ry = h.y; p.lx = sh.x + C * 17 - S * 5; p.ly = h.y - 1 - S * 2; blade = tckGo(h, C * 0.9, S * 0.3 + C * 0.4 + 0.22 * Math.max(0, C) ** 6); L = Object.assign({}, TCK_L, { sw: TCK_L.sw * (Math.abs(S) > 0.6 ? 1.1 : 1) }); }
+  else { const u = castAt({ x: p.rx, y: p.ry }, p.ka); blade = u; const l = u(-12); if (p.ka < 89 || p.ka > 91) { p.lx = l.x; p.ly = l.y; } else { p.lx = 22; p.ly = -46; } }
+  const far = spin && S < -0.15, own = p.ka > 89 && p.ka < 91 && !spin, W = q => mntHand(q, TCK_R, 1.7, false, 15), e = blade(TCK_R + 4), z = blade(-22), sd = spin ? (C > 0 ? -1 : 1) * Math.max(0.35, Math.abs(C)) : -1;
+  prBegin(Math.min(-52, e.x - 7, z.x - 7), Math.min(-142, e.y - 7, z.y - 7), Math.max(56, e.x + 7, z.x + 7), Math.max(8, e.y + 7, z.y + 7));
+  mntBody(p, L, { gR: () => (spin ? 0 : p.ka), gL: () => (spin ? 0 : p.ka), under: G => { if (!(spin && S < 0)) tckKey(G, p.ky, sd); if (far) W(blade); if (own) W(castAt({ x: p.lx, y: p.ly }, 62)); }, body: G => tckTorso(G), over: G => { if (spin && S < 0) tckKey(G, p.ky, sd); }, hold: () => { if (!far && !own) W(blade); }, face: spin ? { cr: C > 0.2, sx: Math.max(0.3, Math.abs(C)), back: C < 0 } : cr });
+}
+// the way round it goes: hung back behind it, then all at once, and it's there when it's on you
+function tckTurnAt(S, s) { const [a, b] = S.T, K = [[0.1, 0], [0.34, -70], [a - 0.3, -96], [a - 0.09, -128], [a, 0], [a + 0.12, 60], [b - 0.1, 232], [b, 360], [b + 0.12, 424], [b + 0.44, 720]]; if (s <= K[0][0]) return 0; for (let i = 1; i < K.length; i++) if (s < K[i][0]) { const p = K[i - 1], q = K[i], k = clamp((s - p[0]) / Math.max(0.01, q[0] - p[0]), 0, 1); return lerp(p[1], q[1], i === 4 || i === 7 ? k * k : i === 9 ? 1 - Math.pow(1 - k, 2.4) : k); } return 0; }
+a5Art('tickman', TCK_POSES, tckDraw, { rim: '#f0f6ff', piv: 52, hitY: 56, hitX: 4, stride: 108, lamp: { k: 0.8 }, smooth: { hold: {} }, wants: v => tckIs(v.u) && v.u.tckW <= 0, wantPose: () => 'stp',
+  live(p, q, k, v) {          // the less there is in the spring, the slower it ticks. Up a notch, up a notch, and it drops
+    const T = mntTick(v.tckP || 0), m = T.n % 6, at = n => (n < 5 ? -9 * n : 0), a = lerp(at((m + 5) % 6), at(m), T.k) + 7 * T.j; p.ka += a * k; p.ry += a * 0.22 * k; p.tip += ((m === 4 ? 9 : 0) + 3 * T.j) * k; p.cl += (m === 5 ? 3 : 0) * T.k * k; },
+  state(v, p, t, a) { const w = v.u.tckW ?? 5, dt = clamp(t - (v.tckT ?? t), 0, 0.1), S = a && a.sf; v.tckT = t; v.tckP = (v.tckP || 0) + dt * (w <= 0 ? 0 : 0.5 + 0.17 * w); let ky = (v.tckP || 0) * 0.9; if (S) { const s = jgClock(v, a, t).s; if (a.id === 'tckQuart') p.th = tckTurnAt(S, s); if (S.wind) for (const h of S.hv) ky -= 1.5 * smooth(clamp((s - h) / 0.13, 0, 1)); } else p.th = 0; p.ky = ky; },
+  art: { tall: 120, camTall: 210, wide: 60, front: 22, mass: 1.5, face: { x: 2, y: -104 }, hurt: (h, p) => ({ cl: p.cl - 13, tip: p.tip - 15, rx: p.rx - 5, ry: p.ry - 4 }) } });

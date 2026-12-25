@@ -198,7 +198,7 @@ a5Art('modeller', MDL_POSES, mdlPaint, { rim: '#bcf0dc', piv: 40, hitY: 54, stri
   },
   state(v, p, t, a) {
     const F = View.F, u = v.u, S = a && a.sf; for (const n of ['it', 'gt', 'tw2']) { const x = p[n], r = Math.round(x), w = v['mdlr_' + n]; if (v['mdl_' + n] == null || (Math.abs(x - r) < 0.002 && w === x)) v['mdl_' + n] = r; v['mdlr_' + n] = x; p[n] = v['mdl_' + n]; } if (v.mdlF !== F) { v.mdlF = F; v.mdlCk = 0; v.mdlWas = null; } const w = View.mdlAt || 'shop';
-    if (w === 'in' && !F.mdlHalf) { for (const n in MDL_POSES.cork) if (typeof p[n] === 'number') p[n] = MDL_POSES.cork[n]; v.mdlCk += ((MDL_CORK - (F.mdlCork || 0)) * 13 - v.mdlCk) * 0.2; p.ckx = v.mdlCk; p.roll = 0; v.x = u.x; v.y = u.y; v.lift = 0; v.shK = 0.4; if (a && a.id === 'mdlShake') v.alpha = 0; }
+    if (w === 'in' && !F.mdlHalf) { for (const n in MDL_POSES.cork) if (typeof p[n] === 'number') p[n] = MDL_POSES.cork[n]; v.mdlCk += ((MDL_CORK - (F.mdlCork || 0)) * 13 - v.mdlCk) * 0.2; p.ckx = v.mdlCk; p.roll = 0; v.x = u.x; v.y = u.y; v.lift = 0; v.shK = 0.4; if (a && (a.id === 'mdlShake' || a.id === 'mdlShip')) v.alpha = 0; }
     else if (F.mdlHalf && !u.down) {
       if (S && S.grab && a.done && S.carry) { const g = F.units.find(h => h.id === S.grab), C = g && S.carry(g, t - a.t0, t - a.lastL, a); if (C && C.up) { v.lift = (v.lift || 0) - C.up; v.x -= C.dx || 0; } }
       if (p.gt < 0.5) { const G = MDL_POSES[v.mdlDown ? 'gTwH' : 'gTw']; for (const n in G) if (typeof p[n] === 'number') p[n] = G[n]; }

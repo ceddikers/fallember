@@ -89,14 +89,14 @@ function spwHorsePlan(F, a) {
 }
 Object.assign(MOVES, {
   spwHammer: spwMv('Hammer', spwHammerPlan, { delay: 1.1, camTall: 206 }),
-  spwNail: spwMv('Nail Down', spwNailPlan, { delay: 0.95, camTall: 212, noHop: () => true }),
+  spwNail: spwMv('Nail Down', spwNailPlan, { delay: 0.95, camTall: 212 }),
   spwPlane: Object.assign(spwMv('Plane', spwPlanePlan, { delay: 1.1 }), RFE_ROW),
   spwMeasure: spwMv('Measure Twice', spwMeasurePlan, {}),
   spwOffcuts: Object.assign(spwMv('Offcuts', spwOffcutsPlan, { delay: 1.05, camTall: 150 }), RFE_ROW),
-  spwFin: Object.assign(spwMv('The Launch', spwFinPlan, { delay: 1.5, tail: [[0.3, 'fold', 0], [0.4, 'jpA', 0.12, 'out'], [0.96, 'jpA', 0], [1.12, 'jpB', 0.08, 'in'], [1.34, 'lk', 0.2], [2.0, 'lk', 0], [2.24, 'up', 0.2], [2.8, 'up', 0], [3.04, 'idle', 0.22]], end: 3.06, camTall: 226, noHop: () => true }), RFE_ROW),
+  spwFin: Object.assign(spwMv('The Launch', spwFinPlan, { delay: 1.5, tail: [[0.3, 'fold', 0], [0.4, 'jpA', 0.12, 'out'], [0.96, 'jpA', 0], [1.12, 'jpB', 0.08, 'in'], [1.34, 'lk', 0.2], [2.0, 'lk', 0], [2.24, 'up', 0.2], [2.8, 'up', 0], [3.04, 'idle', 0.22]], end: 3.06, camTall: 226 }), RFE_ROW),
   spwSaw: Object.assign(spwMv('Swing', spwSawPlan, { who: 'spwork', tail: [[0.4, 'sa1', 0.3], [1.0, 'idle', 0.3]], end: 1.04 }), RFE_ROW),
   spwCata: Object.assign(spwMv('Everything Must Go', spwCataPlan, { who: 'spwork', delay: 1.2, tail: [[0.3, 'ca4', 0], [0.6, 'idle', 0.24]], end: 0.7, camTall: 170 }), RFE_ROW),
-  spwHorse: spwMv('Giddy-up', spwHorsePlan, { who: 'spwork', delay: 1.1, tail: [[0.34, 'ho1', 0.2], [0.6, 'ho2', 0.2], [0.84, 'ho1', 0.2], [1.06, 'idle', 0.2]], end: 1.1, noHop: () => true }),
+  spwHorse: spwMv('Giddy-up', spwHorsePlan, { who: 'spwork', delay: 1.1, tail: [[0.34, 'ho1', 0.2], [0.6, 'ho2', 0.2], [0.84, 'ho1', 0.2], [1.06, 'idle', 0.2]], end: 1.1 }),
 });
 KITS.shipwright = { name: 'The Shipwright', art: 'shipwright', elite: true, hp: 3600, stats: { str: 88, mag: 44, def: 28, res: 22, spd: 25, eva: 0 }, stagger: 68, weak: ['fire'], resist: ['earth'], pickY: 56, hvNo: true,
   moves: ['spwHammer', 'spwNail', 'spwPlane', 'spwMeasure', 'spwOffcuts', 'spwFin'],

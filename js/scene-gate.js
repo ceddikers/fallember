@@ -22,24 +22,24 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'closed', who: 'haru', text: "Good afternoon. The gate's closed. I'm very sorry." },
     { id: 'wall', who: 'archer', mood: 'neutral', text: "There's no wall, though." },
     { id: 'no', who: 'haru', text: 'No.' },
-    { id: 'round', who: 'archer', mood: 'half', text: 'So we can just walk round it.' },
+    { id: 'round', who: 'archer', mood: 'half', text: "So we could just walk round it? Simon, wait a minute." },
     { id: 'most', who: 'haru', text: 'You can. Most people are too polite to bring it up.' },
     { id: 'busy', who: 'haru', text: "We're closed!" },
     { id: 'side', who: 'duelist', mood: 'happy', text: "It's only me! I'm round the back!" },
     { id: 'come', who: 'haru', text: "Could you come back, please? We hadn't finished." },
-    { id: 'sorry', who: 'duelist', mood: 'embarrassed', text: 'Sorry. What did I miss?' },
+    { id: 'sorry', who: 'duelist', mood: 'embarrassed', text: "Sorry, I went to have a look. What did I miss?" },
     { id: 'match', who: 'haru', text: "Nobody's asked me for a match yet. If I lose, I have to open the gate." },
     { id: 'any1', who: 'hero', mood: 'neutral', text: 'Does anybody ask?' },
     { id: 'boy', who: 'haru', text: 'A boy did, on Tuesday. He shouted the name of every attack before he did it. I found that very helpful.' },
     { id: 'know', who: 'hero', mood: 'tired', text: '...I know him. Did he win?' },
     { id: 'went', who: 'haru', text: 'No. He went round. Then he put a note in my letterbox to say it was a draw.' },
-    { id: 'post', who: 'healer', mood: 'surprised', text: 'Are those all from him?' },
+    { id: 'post', who: 'healer', react: 'notice', mood: 'surprised', text: 'Are those all from him?' },
     { id: 'mum', who: 'haru', text: "No, the rest are from my mother. She can see this tree from her window. If it isn't pink, she worries." },
     { id: 'pink', who: 'mage', mood: 'worried', text: "It isn't pink." },
     { id: 'morn', who: 'haru', text: 'It was this morning. Very briefly.', pre: 0.4 },
     { id: 'say', who: 'mage', mood: 'neutral', text: 'So what do they say?' },
     { id: 'open', who: 'haru', text: "I don't know. I haven't opened them." },
-    { id: 'any2', who: 'archer', mood: 'surprised', text: 'Any of them?' },
+    { id: 'any2', who: 'archer', react: 'jump', mood: 'surprised', text: 'Any of them?' },
     { id: 'nine', who: 'haru', text: "This one's been on the bench for nine days. I'm working up to it.", hold: 0.5 },
     { id: 'now', who: 'haru', text: 'Anyway. Would you like a match, or are you going round?' },
   ],
@@ -82,7 +82,7 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   },
   EDGE: {
     hero: [{ id: 'e1', who: 'haru', text: 'When did you last sharpen that?' }, { id: 'e2', who: 'hero', mood: 'embarrassed', text: '...Sharpen it?' }, { id: 'e3', who: 'haru', text: 'I see.' }, { id: 'f1', who: 'haru', text: 'There. Be careful with it. It cuts now.' }, { id: 'f2', who: 'hero', mood: 'half', text: 'It cut before.' }, { id: 'f3', who: 'haru', text: 'No.' }],
-    duelist: [{ id: 'e1', who: 'duelist', mood: 'smirk', text: "Go easy on her. She's a very good sword." }, { id: 'e2', who: 'haru', text: "It's bent." }, { id: 'e3', who: 'duelist', mood: 'surprised', text: "It's supposed to bend!" }, { id: 'f1', who: 'haru', text: "There. It's sharp. It's still bent." }],
+    duelist: [{ id: 'e1', who: 'duelist', mood: 'smirk', text: "Be gentle with her, please. I've had that sword longer than I've had most of my friends." }, { id: 'e2', who: 'haru', text: "It's bent." }, { id: 'e3', who: 'duelist', mood: 'surprised', text: "It's supposed to bend!" }, { id: 'f1', who: 'haru', text: "There. It's sharp. It's still bent." }],
     archer: [{ id: 'e1', who: 'archer', mood: 'neutral', text: "It's a bow. You can't sharpen a bow." }, { id: 'e3', who: 'haru', text: 'May I see the arrows?' }, { id: 'f1', who: 'haru', text: 'There. All twenty-three. One of them was a stick.' }, { id: 'f2', who: 'archer', mood: 'embarrassed', text: "It's a good stick." }],
     mage: [{ id: 'e1', who: 'mage', mood: 'worried', text: 'Mine is a book, though.' }, { id: 'e3', who: 'haru', text: 'Yes. The corners are very blunt.' }, { id: 'f1', who: 'haru', text: 'There you are.' }, { id: 'f2', who: 'mage', mood: 'surprised', text: 'Thank y- ow!' }, { id: 'f3', who: 'haru', text: 'Mind the corners.' }],
     healer: [{ id: 'e1', who: 'healer', mood: 'worried', text: "It's only a lantern. I don't really hit people with it." }, { id: 'e2', who: 'haru', text: "There's a dent in it." }, { id: 'e3', who: 'healer', mood: 'embarrassed', text: 'That was one time.' }, { id: 'f1', who: 'haru', text: "There. It's a good deal brighter. I left the dent." }],
@@ -201,12 +201,14 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
       if (T.knock < 1e6) { k(T.knock - 1.1, ...ALL); k(T.knock - 0.1, ...GATE); k(this.En('side'), ...GATE); k(this.En('side') + 0.7, ...HIM); k(this.St('come') + 1.3, ...HIM); k(this.St('come') + 2.2, 262, 206, 1.95); k(this.En('sorry') - 0.3, 262, 206, 1.95); k(this.En('sorry') + 0.7, ...ALL); }
       k(this.St('boy') - 0.1, ...ALL); k(this.St('boy') + 1, ...HIM); k(this.En('went'), ...HIM); k(this.St('post') + 0.6, ...BOX); k(this.St('mum') + 0.5, ...BOX); k(this.St('mum') + 1.6, 510, 190, 1.6); k(this.En('mum'), 510, 180, 1.6); k(this.En('mum') + 0.8, ...ALL); k(this.St('nine') - 0.1, ...ALL); k(this.St('nine') + 0.8, ...HIM); k(this.En('nine') + 0.1, ...HIM); k(this.En('nine') + 1.1, ...ALL);
     }
-    k(T.choice0 || T.choice, ...ALL); k((T.choice0 || T.choice) + 0.9, ...W);
+    k((T.choice0 || T.choice) - 0.95, ...ALL); k((T.choice0 || T.choice) + 0.3, ...W);
     if (this.go) k(this.b0, ...W);
     if (this.go === 'fight') { k(this.b0 + 1, ...ALL); k(this.St('tea') + 0.9, ...HIM); k(this.En('tea') + 1.4, ...HIM); k(T.up + 0.4, ...ALL); k(this.out, 380, 230, 1.5); }
-    if (this.go === 'letter') { k(this.b0 + 1, ...ALL); k(T.take + 0.6, ...ALL); k(T.letter + 0.4, ...TREE); k(this.St('hat') - 0.3, ...TREE); k(this.St('hat') + 0.6, 512, 248, 2.6); k(this.En('hat') + 0.1, 512, 248, 2.6); k(this.En('hat') + 1.1, ...ALL); if (this.phase2 >= 1) { k(this.T.choice, ...ALL); k(this.T.choice + 0.8, ...W); } if (this.phase2 === 2) { k(T.b, ...W); k(T.b + 0.8, ...ALL); k(T.give, ...ALL); k(T.give + 0.9, 508, 250, 2.9); k(T.done, 508, 250, 2.9); k(T.done + 0.9, ...ALL); } }
+    if (this.go === 'letter') { k(this.b0 + 1, ...ALL); k(T.take + 0.6, ...ALL); k(T.letter + 0.4, ...TREE); k(this.St('hat') - 0.3, ...TREE); k(this.St('hat') + 0.6, 512, 248, 2.6); k(this.En('hat') + 0.1, 512, 248, 2.6); k(this.En('hat') + 1.1, ...ALL); k(T.choice - 0.95, ...ALL); k(T.choice + 0.3, ...W); if (this.phase2 === 2) { k(T.b, ...W); k(T.b + 0.8, ...ALL); k(T.give, ...ALL); k(T.give + 0.9, 508, 250, 2.9); k(T.done, 508, 250, 2.9); k(T.done + 0.9, ...ALL); } }
     if (this.go === 'pass') { k(this.b0 + 0.9, ...ALL); k(T.past + 0.6, ...ALL); k(T.past + 2.2, 330, 214, 1.55); k(this.St('none') - 0.3, 330, 214, 1.55); k(this.St('none') + 0.7, 486, 240, 2); }
-    const F = { x: lead + 60, y: 214, z: 1.5 }; if (t < K[0][0]) return F; K[0][1] = F; let i = K.length - 1; while (i > 0 && t < K[i][0]) i--; const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = a === b ? 1 : smooth(clamp((t - a[0]) / Math.max(0.01, b[0] - a[0]), 0, 1));
+    const F = { x: lead + 60, y: 214, z: 1.5 }; if (t < K[0][0]) return F; K[0][1] = F;
+    this.easePans(K);
+    let i = K.length - 1; while (i > 0 && t < K[i][0]) i--; const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = a === b ? 1 : smooth(clamp((t - a[0]) / Math.max(0.01, b[0] - a[0]), 0, 1));
     return { x: lerp(a[1].x, b[1].x, u), y: lerp(a[1].y, b[1].y, u), z: lerp(a[1].z, b[1].z, u) };
   },
   song() { return 'event'; },
@@ -240,17 +242,18 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     Cam.zoom = c.z; Cam.ox = SX - VW / 2 - (c.x * APX - VW / 2) * c.z; Cam.oy = SY - VH / 2 - (c.y * APX - VH / 2) * c.z; Stage.use('uppergate');
     const g = Lens.begin(); Stage.draw(g); Lens.chunky(q => ugNight(q, 0, t)); Light.build(App.wall, []); Light.apply(g); Lens.chunky(q => { this.drawTree(q); Fx.drawFloor(q, t); });
     const all = this.kinds.map(k => ({ k, at: this.P[k], st: sp[k] })).filter(s => s.st && s.st.w), hid = s => s.at.y < UG.base - 1, CL = f => { g.save(); g.beginPath(); g.rect(-50, -50, UG.L - 9 + 50, 500); g.rect(UG.R + 9, -50, 400, 500); g.clip(); f(); g.restore(); };          // (whoever is behind the gate isn't seen through it)
+    const beat = this.stageReaction(t, all);
     for (const s of all) { const L = Light.at(s.at.x), f = () => sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh); if (hid(s)) CL(f); else f(); }
-    const D = all.map(s => ({ y: s.at.y, f: () => { const A = Light.at(s.at.x), f = () => sprDraw(g, s.st, s.at.x, s.at.y, Object.assign({ shade: A.shade, rimL: A.rimL, rimR: A.rimR }, s.k === 'haru' ? { flip: this.v.p.fl > 0.5 } : {})); if (hid(s)) CL(f); else f(); } })); D.push({ y: GT_AT.bench[1], f: () => Lens.chunky(q => this.drawBench(q)) });
+    const D = all.map(s => ({ y: s.at.y, f: () => { const A = Light.at(s.at.x), f = () => sprDraw(g, s.st, s.at.x, s.yDraw ?? s.at.y, Object.assign({ shade: A.shade, rimL: A.rimL, rimR: A.rimR }, s.k === 'haru' ? { flip: this.v.p.fl > 0.5 } : {})); if (hid(s)) CL(f); else f(); } })); D.push({ y: GT_AT.bench[1], f: () => Lens.chunky(q => this.drawBench(q)) });
     D.sort((a, b) => a.y - b.y).forEach(d => d.f());
-    Lens.chunky(q => { this.drawHeld(q, t); this.drawPetals(q, t); Fx.draw(q, t); }); Stage.drawFront(g); Lens.end(ctx, { tilt: 0.85 }); Lens.focus = f0; uiBegin(); this.drawUI(t); uiEnd(ctx);
+    Lens.chunky(q => { this.drawHeld(q, t); this.drawPetals(q, t); Fx.draw(q, t); }); this.drawReaction(beat); Stage.drawFront(g); Lens.end(ctx, { tilt: 0.85 }); Lens.focus = f0; uiBegin(); this.drawUI(t); uiEnd(ctx);
   },
   drawPetals(q, t) { for (let i = 0; i < 7; i++) { const h = k => jgH(i, 71, k), k = (t / (7 + 4 * h(1)) + h(2)) % 1; hrPet(q, 420 + 200 * h(3) - 120 * k + 12 * Math.sin(t * (0.8 + h(4)) + i), lerp(120 + 40 * h(5), 300, k), t * 4 + i, 0.8 * Math.min(1, k * 8, (1 - k) * 8)); } q.globalAlpha = 1; },          // (a few left over from this morning)
   pick(i) { if (App.wall - this.chooseT < 0.35) return; if (!this.phase2) this.b0 = this.clock(); Crossroads.pick.call(this, i); },
   key(code) {
     if (this.phase === 'talk2') {          // (the second lot of talk before a choice: the same keys, stopping at it)
       const t = this.clock(), T = this.T; if (DODGE_KEYS.has(code)) { Sfx.play('uiBack'); this.t0 = App.wall - T.choice; return true; } if (!ACT_KEYS.has(code)) return true;
-      const N = this.lineAt(t); let to; if (N && N.n < N.L.text.length) to = this.S[N.i] + this.C[N.i][N.L.text.length - 1] + 0.05; else { const nx = this.S.find(x => x > t + 0.05); to = nx !== undefined ? nx : T.choice; } this.t0 = App.wall - Math.max(t, Math.min(to, T.choice)); Sfx.play('ui'); return true;
+      return this.readAhead(t, T.choice);
     } return Crossroads.key.call(this, code);
   },
   end() { Fx.list = this.fx0 || []; this.SF = []; Crossroads.end.call(this); },

@@ -92,7 +92,7 @@ ROAD_EVENTS.saintnight = {
           else L.push(
             { say: 'Her moon goes out. She sits down on the road, and then she yawns.' },
             { name: quietHer, text: "Oh, I know this feeling now. Will you stay till I fall asleep?" },
-            { who: 'mage', mood: 'happy', text: "Of course. Here, you can have my blanket." },
+            { who: 'mage', mood: 'happy', text: "Here, take my blanket. I can share if it gets cold." },
             { say: "She's asleep before anyone can say goodbye, so they go past her quietly." });
           L.push(s.quietLamp ? { say: 'A piece of her moon is still lying on the road. Celestia hangs her lantern inside it, and it fits.' } : { say: 'There are two stones where she was sitting, and they are still warm.' });
           return L;
@@ -107,7 +107,7 @@ ROAD_EVENTS.saintnight = {
             { who: 'healer', mood: 'hurt', text: 'Is everyone here? Can somebody count?' },
             { who: 'hero', mood: 'hurt', text: 'Five.' },
             { who: 'duelist', mood: 'bored', text: "I thought we won. I remember getting up and walking away." },
-            { who: 'archer', mood: 'hurt', text: "You were talking in your sleep. Keep it down, she's still up there." },
+            { who: 'archer', mood: 'hurt', text: "I know. You were giving a speech. Keep it down, she's still up there." },
           ];
         }, gain: 'Nothing gained. Everyone is left badly hurt' } },
     { label: 'Sit down for a minute', go: 'rest', after: [],

@@ -33,7 +33,7 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
   NAMES: castTags({ saint: 'THE SAINT' }),
   FIRST: [
     { id: 'yawn', who: 'mage', mood: 'worried', text: 'Sorry, I keep yawning. Is anyone else really tired?' },
-    { id: 'catch', who: 'duelist', mood: 'bored', text: "Don't do that. Now I'm doing it." },
+    { id: 'catch', who: 'duelist', mood: 'bored', text: "Sophie, please. Every time you do that I... Oh, there I go." },
     { id: 'fires', who: 'archer', or: 'duelist', mood: 'surprised', text: "Hey. Who's putting the fires out?" },
     { id: 'man', who: 'healer', or: 'mage', mood: 'worried', text: "There's somebody over there. I think he's asleep." },
     { id: 'pillow', who: 'duelist', mood: 'surprised', text: 'On a jackal?' },
@@ -59,7 +59,7 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
       { id: 'yawn', who: 'mage', mood: 'worried', text: "I'm yawning again. Nobody sit down." },
       { id: 'fires', who: 'archer', or: 'duelist', mood: 'neutral', text: 'There go the fires.' },
       { id: 'man', who: 'healer', or: 'mage', mood: 'worried', text: "There's more of them than last time." },
-      { id: 'pillow', who: 'duelist', mood: 'bored', text: 'I had that jackal on my legs all night.' },
+      { id: 'pillow', who: 'duelist', mood: 'bored', text: "I had that jackal on my legs all night. None of you thought to move him?" },
       { id: 'awake', who: 'saint', text: "You got up so early. I wasn't finished." },
       { id: 'long', who: 'hero', mood: 'determined', text: "We've got somewhere to be." },
       { id: 'room', who: 'saint', text: "It'll still be there in the morning. Sit down." },
@@ -85,13 +85,13 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
   ],
   HELD: [
     { id: 'up', who: 'hero', mood: 'determined', text: "Okay, that's a minute. Everybody up.", pre: 0.5 },
-    { id: 'rest', who: 'mage', mood: 'flustered', text: "I wasn't asleep! I was resting my eyes." },
+    { id: 'rest', who: 'mage', mood: 'flustered', text: "I wasn't asleep. I heard somebody say my name." },
     { id: 'gift', who: 'saint', text: "Then take a blanket with you. It's cold further up." },
   ],
   SLEPT: [
     { id: 'up', who: 'healer', or: 'mage', mood: 'surprised', text: "Get up! Everybody get up, we've been here for hours!", pre: 2.6 },
     { id: 'watch', who: 'archer', or: 'duelist', mood: 'angry', text: 'Who was supposed to stay awake?' },
-    { id: 'me', who: 'hero', mood: 'embarrassed', text: 'Me.' },
+    { id: 'me', who: 'hero', mood: 'embarrassed', text: "Me. I was going to wake you up and ask if I could lean on you for a minute." },
     { id: 'gift', who: 'saint', text: "You all looked so happy. I didn't want to say anything." },
   ],
   BACK: [
@@ -236,7 +236,7 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
     const T = this.T, lead = this.P.hero ? this.P.hero.x : 150, K = [], k = (at, x, y, z) => { if (at < 1e6) K.push([at, { x, y, z }]); }, W = [372, 214, 1.36], won = this.past && this.past.how === 'won', O = T.out;
     if (O.length) { k(O[0] - 0.6, 0, 0, 0); k(O[0] + 0.3, 300, 244, 1.5); k(O[3] + 0.2, 320, 240, 1.4); }
     const m = this.St('man'); if (m < 1e6) { k(m - 0.9, 320, 240, 1.42); k(m + 0.5, won ? 340 : 366, 266, won ? 1.7 : 2.3); k(T.up, won ? 350 : 370, 268, won ? 1.75 : 2.45); } else k(T.up, 320, 240, 1.42);
-    k(T.up + 1.7, 418, 112, 1.5); k(T.wane + 1.6, 418, 100, 1.64); k(T.wane + 2.6, 430, 104, 1.64); k(T.wane + 4.9, 448, 220, 1.9); k(this.En('awake') + 0.2, 448, 221, 1.95); k(this.En('awake') + 1.6, 386, 226, 1.56); k(T.choice - 0.6, 386, 225, 1.56); k(T.choice + 0.6, ...W);
+    k(T.up + 1.7, 418, 112, 1.5); k(T.wane + 1.6, 418, 100, 1.64); k(T.wane + 2.6, 430, 104, 1.64); k(T.wane + 4.9, 448, 220, 1.9); k(this.En('awake') + 0.2, 448, 221, 1.95); k(this.En('awake') + 1.6, 386, 226, 1.56); k(T.choice - 0.95, 386, 225, 1.56); k(T.choice + 0.3, ...W);
     if (this.go === 'fight') { k(T.b, ...W); k(T.rise - 0.2, 400, 228, 1.6); k(T.rise + 1.8, 410, 190, 1.5); k(T.rise + 3, 380, 214, 1.4); }
     if (this.go === 'rest') { const a = T.p[0]; k(T.b, ...W); k(T.sit + 1.2, 360, 238, 1.62); k(a - 1.2, 366, 238, 1.66); if (!this.game) k(T.p[3] + 1, 380, 236, 1.9); else { const g = this.game.at, u = clamp((g - a + 1.2) / (T.p[3] + 2.2 - a), 0, 1); k(Math.max(g, a), lerp(366, 380, u), 237, lerp(1.66, 1.9, u)); k(Math.max(g, a) + 1.4, 340, 230, 1.6); k(T.gift, 340, 230, 1.6); k(T.gift + 1.2, 372, 229, 1.56); } }
     if (this.go === 'back') { k(T.b, ...W); k(T.leave + 0.8, 380, 236, 1.6); k(T.leave + 4, 470, 236, 1.75); k(T.leave + 7, 480, 234, 1.8); }
@@ -337,8 +337,9 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
     const t = this.clock(), T = this.T, W = WINDOWS[Settings.windows] || WINDOWS.normal;
     if (this.phase === 'rest') { const i = this.got.length; if (!ACT_KEYS.has(code) || i >= T.p.length || this.doneAt) return true; const d = t - T.p[i]; if (d < -0.5) return true; this.count(d < -W.good ? 0 : Math.abs(d) <= W.clean ? 2 : 1); return true; }          // (nothing counts until it is on its way back)
     if (this.go === 'rest' && !this.game && (ACT_KEYS.has(code) || DODGE_KEYS.has(code))) {          // (skipping stops a moment before her moon is to be counted)
-      const stop = T.p[0] - 2.2, N = this.lineAt(t); let to = stop; if (!DODGE_KEYS.has(code)) { if (N && N.n < N.L.text.length) to = this.S[N.i] + this.C[N.i][N.L.text.length - 1] + 0.05; else { const nx = this.S.find(x => x > t + 0.05); if (nx !== undefined) to = nx; } }
-      this.t0 = App.wall - Math.max(t, Math.min(to, stop)); Sfx.play(DODGE_KEYS.has(code) ? 'uiBack' : 'ui'); return true;
+      const stop = T.p[0] - 2.2;
+      if (!DODGE_KEYS.has(code)) return this.readAhead(t, stop);
+      this.t0 = App.wall - Math.max(t, stop); Sfx.play('uiBack'); return true;
     }
     return Crossroads.key.call(this, code);
   },

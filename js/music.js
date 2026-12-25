@@ -11,7 +11,7 @@ const PACKS = 'a4b4c370';          // (2026-12-14) changes whenever tools/mkmusi
 SCORE.bust = '?v=' + VERSION + '-' + PACKS;   // (v0.24.0) retuned samples reach players who have the old packs cached
 
 // (plan 76) who has which song in area 5; the third is what a fighter carries once its second half has begun ('' : one song for the whole fight)
-const A5_BOSS_SONGS = [[['whaler', 'whale'], 'boss-whaler', 'whlHalf'], [['admiralred', 'admiralblue'], 'boss-admirals', 'admHalf'], [['keeper'], 'boss-keeper', 'kprHalf'], [['fair', 'foul'], 'boss-fairfoul', ''], [['modeller'], 'boss-modeller', 'mdlHalf'], [['lodger'], 'boss-lodger', 'ldgHalf'], [['rival4'], 'boss-rival4', '']];
+const A5_BOSS_SONGS = [[['whaler', 'whale'], 'boss-whaler', 'whlHalf'], [['admiralred', 'admiralblue'], 'boss-admirals', 'admHalf'], [['keeper'], 'boss-keeper', 'kprHalf'], [['fair', 'foul'], 'boss-fairfoul', ''], [['modeller'], 'boss-modeller', 'mdlHalf'], [['lodger'], 'boss-lodger', 'ldgHalf'], [['rival4'], 'boss-rival4', ''], [['brack'], 'boss-brack', 'brcHalf'], [['nell'], 'boss-nell', 'nllHalf'], [['odile'], 'boss-odile', 'odlHalf'], [['otto'], 'boss-otto', 'ottHalf'], [['hester'], 'boss-hester', 'hesHalf']];          // (plan 82) and the Small Hours
 const Music = {
   out: null, ac: null, preloading: false,
 
@@ -106,7 +106,6 @@ const Music = {
       if (bs.down || m.st === 3 || on === 'blkWake' || on === 'blkAnswer') return 'boss-blacksun-2';
       return m.dead ? 'boss-blacksun-dead' : m.st === 2 || on === 'blkSky' ? 'boss-blacksun-sky' : 'boss-blacksun';
     }
-    if ((App.runKind || App.yardKind) === 'boss' && !has('hunter')) return this.turned(F) ? 'boss-2' : 'boss';          // (v0.66.0: the hunter's nest plays her theme)
     // (v0.53.x) the Hunter dropping into a fight takes it over: "Wings at Dusk", "Into the Storm" from her half health
     const hu = has('hunter');
     if (hu) return hu.down || hu.hp <= hu.hpMax / 2 ? 'boss-duskwing-2' : 'boss-duskwing';
@@ -114,7 +113,8 @@ const Music = {
     for (const [k, half] of [['pilot', 'pltHalf'], ['host', 'hstHalf'], ['harbourmaster', 'hbmHalf'], ['tailor', '']]) { const u = has(k); if (u) return (half ? u[half] : u.hp <= u.hpMax / 2) || u.down ? 'boss-' + k + '-2' : 'boss-' + k; }
     // (plan 76) area 5's bosses, the three nobody told you about, and the rival's fourth duel (js/songs/area5.js)
     for (const [ks, id, half] of A5_BOSS_SONGS) { const us = F.units.filter(u => ks.includes(u.kind)); if (us.length) return id + (half && (us.some(u => half && u[half]) || us.reduce((a, u) => a + Math.max(0, u.hp), 0) <= us.reduce((a, u) => a + u.hpMax, 0) / 2) ? '-2' : ''); }
-    for (const k of ['octopus', 'rocketeer', 'theeight', 'firechief', 'shipwright', 'kitefighter', 'postman', 'shadowplayer', 'glassblower']) if (has(k)) return 'elite-' + k;
+    if ((App.runKind || App.yardKind) === 'boss' && !has('hunter')) return this.turned(F) ? 'boss-2' : 'boss';          // (v0.66.0: the hunter's nest plays her theme) (2026-12-25: after area 4's and 5's own, not before them. They all played this one)
+    for (const k of ['octopus', 'rocketeer', 'theeight', 'firechief', 'shipwright', 'kitefighter', 'postman', 'shadowplayer', 'glassblower', 'marit', 'whiterider', 'iris']) if (has(k)) return 'elite-' + k;
     if (F.units.some(u => /^band(fiddle|cello|drum)$/.test(u.kind))) return 'elite-band';          // (plan 75) and its elites
     for (const k of ['figurehead', 'captain', 'heron', 'nightclerk', 'bathhand', 'signalman', 'stevedore', 'swimmer']) if (has(k)) return 'elite-' + k;
     // (v0.64.1) each elite has its own theme (js/songs/elites.js); before the Abbey's bells, so the Wardens play theirs
@@ -135,14 +135,14 @@ const Music = {
     if (typeof Run !== 'undefined' && Run.s && Run.s.act === 8 && (App.runKind || App.yardKind) !== 'boss') return 'fight-edge';          // (plan 54) the torn edge, "Hold On to Something"
     if (typeof Run !== 'undefined' && Run.s && Run.s.act === 9 && (App.runKind || App.yardKind) !== 'boss') return 'fight-wound';          // (plan 54) inside the wound, "Nobody's Talking"
     if (typeof Run !== 'undefined' && Run.s && Run.s.act >= 10 && Run.s.act <= 12 && (App.runKind || App.yardKind) !== 'boss') return ['fight-shore', 'fight-town4', 'fight-pier'][Run.s.act - 10];          // (plan 75) "Low Tide", "Make Yourself at Home", "All Together, Pull"
-    if (typeof Run !== 'undefined' && Run.s && Run.s.act >= 13 && Run.s.act <= 15 && (App.runKind || App.yardKind) !== 'boss') return ['fight-sea', 'fight-raft', 'fight-tower'][Run.s.act - 13];          // (plan 76) "Downhill", "Swaps Only", "Mind the Step"
+    if (typeof Run !== 'undefined' && Run.s && Run.s.act >= 13 && Run.s.act <= 15 && (App.runKind || App.yardKind) !== 'boss') return ['fight-sea', 'fight-dark', 'fight-tower'][Run.s.act - 13];          // (plan 76) "Downhill", "Mind the Step"; (plan 82) "Lamps Out"
     if (field === 'mine') return 'fight-deep';
     if (field === 'mistpine' || field === 'mere') return 'fight-mist';
     return 'fight';
   },
   // (v0.53.x) a cutscene's song: the opening keeps "First Light"; a scene that comes off an event keeps the event's
   // music under it; the stranger has his own theme, the ember its own; the rest play the story theme
-  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember', strangerAbbey: 'lantern', strangerThanks: 'lantern', strangerSwords: 'lantern', area3Truth: 'truth', a4Edge: 'ember', a4Sea: 'title', a5Star: 'camp', a5Hum: 'camp', a5Turn: 'one-turn', a5Push: 'title', a5Dance: 'both-dance' },
+  SCENES: { intro: 'title', shrine: 'event', duelistMeet: 'event', rivalMeet: 'event', stranger: 'lantern', bearerAfter: 'lantern', ember: 'ember', strangerAbbey: 'lantern', strangerThanks: 'lantern', strangerSwords: 'lantern', area3Truth: 'truth', a4Edge: 'ember', a4Sea: 'title', a5Star: 'camp', a5Hum: 'camp', a5Turn: 'one-turn', a5Push: 'title', a5Dance: 'both-dance', hrTurn: 'one-turn', hrMeet: 'lantern', hrDark: 'camp', hrTwo: 'event', hrSize: 'event' },
   scene() { const id = typeof Cutscene !== 'undefined' && Cutscene.id; return (id && this.SCENES[id]) || 'story'; },
   // (v0.24.0) the run's map plays the road; each stop on it has its own song, and an opened chest its jingle
   stop() {
@@ -179,9 +179,10 @@ const Music = {
     'boss-juggler': ['boss-juggler-2', 'won', 'fallen', 'road'], 'boss-juggler-2': ['boss-juggler-3', 'won', 'fallen', 'road'], 'boss-juggler-3': ['won', 'fallen', 'road'], 'boss-climber': ['boss-climber-2', 'won', 'fallen', 'road'], 'boss-climber-2': ['won', 'fallen', 'road'],          // (plan 72)
     // (plan 76) area 5, an act at a time (js/songs/area5.js)
     'road-sea': ['fight-sea', 'won', 'fallen', 'event', 'rest', 'shop', 'treasure', 'elite-octopus', 'elite-rocketeer', 'elite-theeight', 'boss-whaler', 'boss-fairfoul', 'camp', 'story'],
-    'road-raft': ['fight-raft', 'won', 'fallen', 'event', 'rest', 'shop', 'treasure', 'elite-firechief', 'elite-shipwright', 'elite-kitefighter', 'boss-admirals', 'boss-rival4', 'boss-modeller', 'both-dance', 'camp', 'story'],
-    'road-tower': ['fight-tower', 'won', 'fallen', 'event', 'rest', 'shop', 'treasure', 'elite-postman', 'elite-shadowplayer', 'elite-glassblower', 'boss-keeper', 'boss-lodger', 'camp', 'story', 'one-turn'],
+    'road-raft': ['fight-dark', 'boss-brack', 'boss-odile', 'elite-marit', 'elite-whiterider', 'won', 'fallen', 'event', 'rest', 'shop', 'treasure', 'elite-firechief', 'elite-shipwright', 'elite-kitefighter', 'boss-admirals', 'boss-rival4', 'boss-modeller', 'both-dance', 'camp', 'story'],
+    'road-tower': ['fight-tower', 'boss-nell', 'boss-otto', 'elite-iris', 'won', 'fallen', 'event', 'rest', 'shop', 'treasure', 'elite-postman', 'elite-shadowplayer', 'elite-glassblower', 'boss-keeper', 'boss-lodger', 'camp', 'story', 'one-turn'],
     'boss-whaler': ['boss-whaler-2', 'won', 'fallen', 'road-sea'], 'boss-admirals': ['boss-admirals-2', 'won', 'fallen', 'road-raft'], 'boss-keeper': ['boss-keeper-2', 'won', 'fallen', 'one-turn'],
+    'boss-brack': ['boss-brack-2', 'won', 'fallen', 'road-raft'], 'boss-nell': ['boss-nell-2', 'won', 'fallen', 'one-turn'], 'boss-hester': ['boss-hester-2', 'won', 'fallen'], 'boss-odile': ['boss-odile-2', 'won', 'fallen', 'road-raft'], 'boss-otto': ['boss-otto-2', 'won', 'fallen', 'road-tower'], 'fight-dark': ['won', 'fallen', 'road-raft'], 'elite-marit': ['won', 'fallen'], 'elite-whiterider': ['won', 'fallen'], 'elite-iris': ['won', 'fallen'],          // (plan 82)
     'boss-modeller': ['boss-modeller-2', 'won', 'fallen', 'road-raft'], 'boss-lodger': ['boss-lodger-2', 'won', 'fallen', 'road-tower'], 'boss-fairfoul': ['won', 'fallen', 'road-sea'], 'boss-rival4': ['won', 'fallen', 'road-raft'],
     road4: ['fight-shore', 'fight-town4', 'fight-pier', 'elite-figurehead', 'elite-captain', 'elite-heron', 'elite-nightclerk', 'elite-bathhand', 'elite-band', 'elite-signalman', 'elite-stevedore', 'elite-swimmer', 'won', 'fallen', 'shop', 'rest', 'event', 'treasure', 'boss-pilot', 'boss-host', 'boss-harbourmaster', 'boss-tailor', 'camp', 'story', 'ember', 'boss-climber', 'boss-juggler'],
     'fight-shore': ['won', 'fallen', 'road'], 'fight-town4': ['won', 'fallen', 'road'], 'fight-pier': ['won', 'fallen', 'road'], 'elite-figurehead': ['won', 'fallen'], 'elite-captain': ['won', 'fallen'], 'elite-heron': ['won', 'fallen'], 'elite-nightclerk': ['won', 'fallen'], 'elite-bathhand': ['won', 'fallen'], 'elite-band': ['won', 'fallen'], 'elite-signalman': ['won', 'fallen'], 'elite-stevedore': ['won', 'fallen'], 'elite-swimmer': ['won', 'fallen'],

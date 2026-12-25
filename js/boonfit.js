@@ -17,9 +17,9 @@ const BOON_THEMES = {
   steady: 'heldBreath trueFlight calmBreath', shot: 'ricochet fullQuiver fireArrows huntingMark kHawkFeather',
   song: 'evensong warmLantern pitch harmony ringingNote bellToll longSong', heal: 'overflowingCup kMoonSheaf kPaintedLine coolHands lanternFire',
   streak: 'rhythm steadyHand', slip: 'rhythm cleanSlate', edge: 'wallBack lastLight tightSpot secondWind lastCard kSixCoin', hurt: 'payback wakeUp qnGive',
-  kill: 'reapersDue oilFlask encore spareChange bankShot mercyKnife mercy', swap: 'freshLegs tagOut glare runStart qnNap',
+  kill: 'reapersDue oilFlask encore spareChange bankShot mercyKnife mercy', swap: 'passingTorch safeLanding openSeam freshLegs tagOut glare runStart qnNap',
   ult: 'burningPact afterglow kBottledEmber', pair: 'twoByTwo twSay', kindle: 'longKindle brightProud',
-  first: 'firstLight steadyDraw headStart comesBack gambit', turn4: 'slowFuse qnFull', skill: 'pennyPinch doubleDown nbElse emberHeart', other: 'letter neverTwice nbElse',
+  first: 'firstLight steadyDraw headStart comesBack gambit', turn4: 'slowFuse qnFull', skill: 'pennyPinch doubleDown nbElse emberHeart', other: 'letter neverTwice nbElse changingTides improvisation', cast: 'passingTorch repeatPerformance improvisation pennyPinch doubleDown',
   gold: 'tithe purse goldTooth kFinders spareChange', goodBlock: 'steady ironWill', bad: 'longCurse rustyNail marbles glare oilFlask emberTongue',
 };
 // the same thing twice, or no help to each other, though they share a theme

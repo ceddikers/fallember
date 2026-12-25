@@ -69,7 +69,7 @@ function autoThreat(F, e) {
 // Damage a move does to one target, from its blows (every press in time; crits and spread left out)
 function autoDamage(F, u, m, t) {
   let phys = 0, mag = 0, n = 0, rend = 0;
-  const worth = t.marks ? markWorth(F, t) : 0, X = fxMul(u, t);
+  const worth = t.marks ? markWorth(F, spendableMarks(m, t)) : 0, X = fxMul(u, t);
   for (const b of m.blows || []) {
     if (!b.str && !b.mag) continue;
     const reap = b.reap && t.marks ? 1 + b.reap * worth : 1;
@@ -212,12 +212,16 @@ function autoValue(F, u, id, cmd, t, ctx) {
       // pushing a turn back is worth a share of that enemy's next blow (if it comes before ours)
       for (const b of m.blows || []) {
         const push = b.push ? b.push.clean : b.study && modsOf(F, u).upStudy ? modsOf(F, u).upStudy : b.pushAll || 0;
-        if (push && dmg < e.hp) v += threat * push * (before.includes(e) ? 1.2 : 0.6);
+        if (push && dmg < e.hp) v += threat * pushShare(e, push) * (before.includes(e) ? 1.2 : 0.6);
+        if (b.sunderBuffs && dmg < e.hp) {
+          for (const id of ['protect', 'shell']) if (fxHas(e, id)) v += autoBasic(F, u, e) * 0.45;
+          if (e.studied && !fxHas(e, 'weak') && !fxBlocked(e, 'weak')) v += 50 + threat * 0.3;
+        }
         // Sunder: the plates go for the whole party's blows to come
         if (b.sunder && e.plates > 0) v += Math.min(b.sunder, e.plates) * e.plateEach * 3 * DMG_K * (e.boss ? 2 : 1);
         // (v0.82.0, plan 29) slows: its turns come less often; ground: one out of reach is brought down for the swords
         if (b.slows && !e.slow && dmg < e.hp && !(KITS[e.kind].immune || []).includes('slow')) v += 40 + threat * 0.4 * (b.cleanOnly ? 0.7 : 1);
-        if (b.ground && dmg < e.hp) v += KITS[e.kind].aloft && !(e.grounded > 0) ? 160 + threat * 0.6 : threat * 0.35 * (before.includes(e) ? 1.2 : 0.6);
+        if (b.ground && dmg < e.hp) v += KITS[e.kind].aloft && !(e.grounded > 0) ? 160 + threat * 0.6 : threat * pushShare(e, 0.35) * (before.includes(e) ? 1.2 : 0.6);
         // (plan 27, her steppe lore) a copper arrow: worth it while someone here has storm moves to send at it; a Snatch:
         // what it takes off them and what she gets for it
         if (b.rod && !e.rodArrow && dmg < e.hp) v += heroes.some(q => (KITS[q.kind].skills || []).some(id => MOVES[id] && MOVES[id].el === 'storm')) ? 70 + Math.min(e.hp, autoBasic(F, u, e) * 3) * (ROD_MORE + 0.2) : 10;
@@ -262,7 +266,7 @@ function autoValue(F, u, id, cmd, t, ctx) {
       if (add && !u.bare) v += Math.min(add, u.markMax - t.marks) * bas * (per + (t.marks && per ? 0.1 : 0));
       if ((m.blows || []).some(b => b.reap || b.rend || b.expose)) {
         if (!t.marks) v -= 400;
-        else if (t.marks < 3 && !u.bare && !dmgKills(F, u, m, t)) v -= 150 * (3 - t.marks);
+        else if (!u.bare && !dmgKills(F, u, m, t)) v -= 150 * Math.max(0, (m.markLimit || 3) - t.marks);
         if ((m.blows || []).some(b => b.expose)) v += (t.st.eva || 0) >= EVA_HIGH ? 220 : (Math.min(100, (u.st.crit || 0) + EXPOSE_CRIT * markWorth(F, t)) - Math.min(100, u.st.crit || 0)) / 100 * (critMul(u) - 1) * EXPOSE_N * autoBasic(F, u, t) - 20;          // (what the surer crits on his next attacks add)
         if ((m.blows || []).some(b => b.rend) && (t.plates || t.st.plate)) v += 150;          // (bleeding goes through armour)
       }

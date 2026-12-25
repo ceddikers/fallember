@@ -127,10 +127,11 @@ const MOVES = {
   // heartfire": no stand-and-charge before a press. He runs straight into the thrust; its damage is the same.)
   heartfire: {
     name: 'Heartfire', who: 'hero', reach: 60, cost: 3, delay: 1.5, kind: 'press', el: 'fire',
-    hint: 'Deals massive damage to one enemy in 1 hit.',
+    hint: 'One massive hit. Ash takes longer to act again.',
+    note: 'A clean hit on a Burning enemy gives 1 extra ember of Heat.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
-      { at: 0.6, input: 'press', wt: 22, str: 5.76, mag: 1.92, wind: -0.24, sfx: 'windC', pierce: true,
+      { at: 0.6, input: 'press', wt: 22, str: 5.76, mag: 1.92, burnEmber: true, wind: -0.24, sfx: 'windC', pierce: true,
         keys: [[-0.14, 'hfCoil', 0.16], [0, 'hfThrust', 0.14, 'in'], [0.18, 'hfThrustF', 0.12, 'out']] },
     ],
     tail: [[0.36, 'settle', 0.16], [0.62, 'home', 0.22]], end: 0.66,
@@ -187,8 +188,8 @@ const MOVES = {
   // enemy, then a rising cut; each one sends fire out along the floor through every enemy standing (all:
   // the same blow lands on each). Weaker on one enemy than Rising Ember, far better on three.
   cinderWheel: {
-    name: 'Cinder Wheel', who: 'hero', reach: 56, cost: 3, delay: 1.4, kind: 'press', el: 'fire', all: true,
-    hint: 'Deals medium damage to every enemy in 2 hits.',
+    name: 'Cinder Wheel', who: 'hero', reach: 56, cost: 3, delay: 1.15, kind: 'press', el: 'fire', all: true,
+    hint: 'Hits every enemy twice. Short recovery for a group attack.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 6, str: 0.88, mag: 0.31, wind: -0.22, sfx: 'windB', wheel: 1,

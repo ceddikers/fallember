@@ -1,0 +1,46 @@
+'use strict';
+// THE MORAYS, drawn (area 5 act 3, docs/plan/82 section 4). Real giant morays: a body as thick as a leg and no fins but one long one down the back, brown, blotched all over with gold; a heavy humped head, a small pale eye set well forward,
+// two little tubes for a nose, and a dark round gill. A low shelf of black wet rock with holes in it, and three of them out of it. Names start with mry. Moves: morays-moves.js, effects: morays-fx.js
+const MRY = {
+  skin: a5R(['#0e0908', '#22140e', '#3e2514', '#5e3a1c', '#80562a', '#ac7e42']), fin: a5R(['#140c0a', '#341e10', '#64401c', '#a87830', '#e0b85c']), rock: a5R(['#06080e', '#10161e', '#1e2832', '#34424c', '#56686e', '#90a8a8']), hole: a5R(['#020306', '#04060a', '#080c12']), weed: a5R(['#0c1c18', '#1c3c28', '#3c6430', '#7c9440']), shell: a5R(['#4c5450', '#848c80', '#c4c8b4', '#f0f0e0']),
+  gold: PK('#ecc05c'), gold2: PK('#a87428'), dk: PK('#180e0c'), pale: PK('#e8dcb0'), ink: PK('#06060a'), lit: PK('#ffffff'), wet: PK('#b8dce0'),
+};
+// one of them. P: the way it goes, tail end first, its head's middle last; ha: the way it's looking; W: how thick; o.n0: which piece of it this is (so its marks stay put when it slides), o.tail: it ends in one
+function mryEel(P, ha, W = 5.6, o = {}) {
+  const K = MRY, S = a5Sp(P, 7, true), n = S.length - 1; if (n < 2) return; const w = u => W * (o.tail ? Math.min(1, 0.16 + u * 2.4) : 1) * (1 + 0.1 * Math.sin(Math.PI * clamp((u - 0.7) / 0.3, 0, 1)) + (o.br || 0)), N = i => { const a = S[Math.max(0, i - 1)], b = S[Math.min(n, i + 1)], L = Math.hypot(b.x - a.x, b.y - a.y) || 1, f = o.fl || 1; return { x: f * (b.y - a.y) / L, y: -f * (b.x - a.x) / L }; };
+  // the fin down its back
+  const F = []; for (let i = 0; i < n; i++) { const q = N(i), r = N(i + 1), h = w(i / n) + 1.4 + 0.8 * Math.sin((i + (o.n0 || 0)) * 1.1), g = w((i + 1) / n) + 1.4 + 0.8 * Math.sin((i + 1 + (o.n0 || 0)) * 1.1); F.push(['c', { x: S[i].x + q.x * h, y: S[i].y + q.y * h }, { x: S[i + 1].x + r.x * g, y: S[i + 1].y + r.y * g }, 1.7, 1.7]); } a5Mass(F, K.fin, { grain: 0.1, soft: 0 });
+  a5Mass(S.slice(0, -1).map((q, i) => ['c', q, S[i + 1], w(i / n), w((i + 1) / n)]), K.skin, { grain: 0.1, soft: 1, len: 3 });
+  // gold all over it, bigger on its back, and a paler underside
+  const spot = (x, y, r, c) => { for (let j = -1; j <= r; j++) for (let i = -1; i <= r; i++) if (Math.abs(i - 0.5) + Math.abs(j - 0.5) < r + 0.6) a5Dot(x + i, y + j, c); };
+  for (let i = 0; i <= n; i++) { const m = i + (o.n0 || 0), q = N(i), ww = w(i / n); for (let k = 0; k < 3; k++) { const h = z => hash2(m, k, z), l = (h(1) * 1.6 - 0.8) * ww; if (h(2) < 0.78) spot(S[i].x + q.x * l + h(3) * 2, S[i].y + q.y * l + h(4) * 2, h(5) < 0.45 ? 1 : 0, l > 0 ? K.gold : K.gold2); } a5Dot(S[i].x - q.x * ww * 0.78, S[i].y - q.y * ww * 0.78, K.pale); }
+  if (o.nohead) return S;
+  const c = S[n], h0 = castAt(c, ha), f = o.fl || 1, h = (x, y) => h0(x * W / 5.6, y * f * W / 5.6); a5Mass([['c', h(-9, -0.4), h(-1, -1), W * 1.04, W * 1.12], ['c', h(-1, -1), h(4, -0.2), W * 1.1, W * 0.84], ['c', h(4, 0.2), h(10.4, 1.4), W * 0.84, W * 0.55]], K.skin, { grain: 0.08, soft: 2 });
+  for (const [x, y, r] of [[-8, -4, 1], [-5, 1, 1], [-2, -5, 0], [-1, 2.4, 0], [1, -3, 0], [3, 2.2, 0], [7, -1, 0], [-10, 2.6, 0], [6, 3, 0], [-4, -2, 0]]) { const q = h(x, y); spot(q.x, q.y, r, (x + y) % 2 ? K.gold : K.gold2); }
+  { const g = h(-10.4, 1.4); for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1], [0, -1]]) a5Dot(g.x + x, g.y + y, K.ink); } { const e = h(4.4, -2.8); for (const [x, y] of [[-1, 0], [0, -1], [1, 0], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) a5Dot(e.x + x, e.y + y, x + y < 0 ? K.lit : K.pale); a5Dot(e.x, e.y, K.ink); a5Dot(e.x + 1, e.y, K.ink); a5cLine(h(2, -5), h(6.6, -4), K.dk); }
+  a5cLine(h(11.6, -0.8), h(14, -2.4), K.gold); a5cLine(h(9.6, -1.6), h(11.6, -3.8), K.gold2); return S;
+}
+// from a hole at b, up and over to a head at c looking ha: the way its neck goes. o: 0 all of it's in the hole, 1 out
+function mryNeck(b, c, ha, o = 1) { const d = castAt(c, ha), k = clamp(o, 0, 1), H = { x: lerp(b.x, c.x, k), y: lerp(b.y + 6, c.y, k) }, back = { x: lerp(b.x, d(-19).x, k), y: lerp(b.y + 8, d(-19).y, k) }; const up = { x: b.x + (c.x - b.x) * 0.05 - 8 * k, y: lerp(b.y + 8, (b.y * 0.55 + c.y * 0.45), k) }; return [{ x: b.x, y: b.y + 8 }, { x: b.x - 2 * k, y: b.y - 1 * k }, up, back, H]; }
+// ---------------------------------------------------------------- the rock
+const MRY_H = [[-32, -20], [2, -34], [34, -15]], mryLip = i => { const [x, y] = MRY_H[i]; a5Mass([0, 1, 2, 3, 4, 5].map(j => ['c', [x - 9 + j * 3.6, y + 4 + 2.4 * Math.sin(Math.PI * j / 5)], [x - 7 + j * 3.6, y + 5 + 2.4 * Math.sin(Math.PI * j / 5)], 2.8 + hash2(j, x, 2), 3]), MRY.rock, { grain: 0.3, len: 3, amb: 0.24 }); };
+function mryRock() {
+  const K = MRY; a5Mass([['p', [[-62, 3], [-60, -9], [-50, -14], [-47, -25], [-34, -28], [-22, -26], [-16, -39], [-2, -42], [14, -40], [21, -28], [30, -23], [46, -22], [52, -11], [61, -7], [62, 3]], 8, 0.8]], K.rock, { dir: (x, y) => 0.4 + hash2(x >> 4, y >> 3, 2), len: 6, wid: 2, grain: 0.3, amb: 0.06, folds: [{ p: [[-47, -24], [-40, -8], [-44, 3]], w: 3, d: 0.5 }, { p: [[-17, -36], [-14, -16], [-20, 2]], w: 3, d: 0.6 }, { p: [[21, -28], [18, -12], [22, 3]], w: 3, d: 0.6 }, { p: [[50, -14], [46, -4], [50, 3]], w: 2.4, d: 0.4 }] });
+  for (const [x, y, X] of [[-56, -10, -50], [-46, -25, -38], [-14, -39, -6], [6, -41, 13], [23, -26, 29], [38, -22, 45], [53, -10, 58], [-24, -12, -18], [8, -14, 13], [24, -4, 30]]) { const n = X - x; for (let i = 0; i <= n; i++) if (hash2(i, x, 3) < 0.7) a5Dot(x + i, y + Math.round(1.4 * Math.sin(i * 0.7)), K.wet); }
+  for (const [x, y] of MRY_H) a5Mass([['p', a5Sp([[x - 11, y + 5], [x - 10, y - 4], [x, y - 9], [x + 10, y - 4], [x + 11, y + 5], [x, y + 8]], 6), 2, 0.3]], K.hole, { grain: 0, amb: -0.2 });
+  for (const [x, y, n] of [[-55, -8, 5], [14, -25, 4], [44, -19, 5], [-12, -6, 4]]) for (let i = 0; i < n; i++) a5Mass([['c', [x + (i % 3) * 4 - 3, y + (i >> 1) * 3], [x + (i % 3) * 4 - 3, y + (i >> 1) * 3 - 1], 1.9, 1.2]], K.shell, { grain: 0, soft: 0, amb: 0.2 });
+  for (let i = 0; i < 9; i++) { const x = -50 + i * 12.4, h = hash2(i, 7, 5); a5Mass(a5Lock([[x, 1 - 5 * h], [x + 3 * (h - 0.5), 4], [x + 8 * (h - 0.5), 9]], 2, 0.6), K.weed, { grain: 0.2 }); }
+}
+// o0 o1 o2: how far out each one is; x y a: where its head is from its own hole and the way it's looking; ty: how thick just now (they breathe)
+const MRY_B = Object.assign({}, EDG_STAND, { o0: 1, x0: 14, y0: -40, a0: 12, o1: 1, x1: 20, y1: -46, a1: 4, o2: 1, x2: 34, y2: -20, a2: 8, rk: 0 }), MRY_POSES = {};
+{ const P = MRY_POSES, W = (n, o) => { P[n] = Object.assign({}, MRY_B, o); }; W('idle', {}); W('guard', { x0: 4, y0: -24, o1: 0.9, x1: 6, y1: -30, x2: 18, y2: -14 }); W('lk', { x0: 24, y0: -34, a0: 16, x1: 32, y1: -38, a1: 14, x2: 40, y2: -16, a2: 4 });
+  W('ga', { x0: -2, y0: -30, a0: 6, x1: 2, y1: -34, a1: 4, x2: 14, y2: -18, a2: 0 }); W('up', { x0: 6, y0: -52, a0: 20, x1: 14, y1: -58, a1: 18, x2: 26, y2: -38, a2: 14 }); W('dn', { o0: 0, o1: 0, o2: 0 }); W('hurt', { x0: -10, y0: -34, a0: -40, x1: -6, y1: -42, a1: -46, x2: 8, y2: -30, a2: -38, rk: 1 }); W('daze', { x0: 14, y0: -2, a0: 74, x1: 20, y1: -8, a1: 70, x2: 26, y2: 0, a2: 40 }); W('fa', { x0: 8, y0: 2, a0: 84, x1: 18, y1: 4, a1: 82, x2: 24, y2: 6, a2: 60 }); }
+function mryDraw(p, st) {
+  prBegin(-96, -116, 104, 18); const X = Math.round(p.rk * 1.5 * Math.sin((p.rkT || 0) * 60)), E = i => { const o = p['o' + i]; if (o < 0.08) return; const [bx, by] = MRY_H[i], b = { x: bx + X, y: by }, c = { x: b.x + p['x' + i], y: b.y + p['y' + i] }; mryEel(mryNeck(b, c, p['a' + i], o), lerp(-60, p['a' + i], clamp(o * 1.4 - 0.4, 0, 1)), i === 1 ? 6.4 : 5.5, { n0: 20 * i, br: p.br || 0 }); };
+  rfeKeep('mryrock', [-70, -50, 70, 14], mryRock, X, 0); for (const i of [1, 0, 2]) { E(i); rfeKeep('mrylip' + i, [-50, -40, 60, 14], () => mryLip(i), X, 0); } void st;
+}
+a5Art('morays', MRY_POSES, mryDraw, { rim: '#c8f0f0', piv: 30, hitY: 34, hitX: 0, stride: 30, lamp: { k: 0.8 }, smooth: { hold: {} },
+  live(p, q, k) {          // they never keep still, and they never do it together. They have to pump the water through, so their necks go in and out
+    for (let i = 0; i < 3; i++) { const z = q * [0.8, 0.62, 0.95][i] + i * 2.1; p['x' + i] += (6 * Math.sin(z) + 2 * Math.sin(z * 2.3)) * k; p['y' + i] += 3.4 * Math.sin(z * 1.3 + 1) * k; p['a' + i] += 9 * Math.sin(z - 0.7) * k; } p.br = 0.05 * Math.sin(q * 3.1); { const c = q % 8.4; if (c > 5.6) { const z = Math.sin(Math.PI * clamp((c - 5.6) / 2.2, 0, 1)) * k; p.x1 += 12 * z; p.y1 += 14 * z; p.a1 += 26 * z; } } },
+  state(v, p, t) { p.rkT = t; const K = v.mrK || (v.mrK = [1, 1, 1, t]), d = clamp(t - K[3], 0, 0.1) * 3.4, ko = v.u.mryKO || 0; K[3] = t; for (let i = 0; i < 3; i++) { const on = [2, 0, 1].indexOf(i) >= ko ? 1 : 0; K[i] += clamp(on - K[i], -d, d); p['o' + i] *= K[i]; } if (typeof mryBody === 'function') mryBody(v, p, t); },
+  art: { tall: 88, wide: 104, front: 56, mass: 2, face: { x: 24, y: -78 }, camTall: 186, hurt: (h, p) => ({ x0: p.x0 - 12, x1: p.x1 - 14, x2: p.x2 - 10, a0: p.a0 - 24, a1: p.a1 - 26, a2: p.a2 - 20, rk: 1 }) } });

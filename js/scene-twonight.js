@@ -17,7 +17,7 @@ const TwoNight = Object.create(LightsOut, Object.getOwnPropertyDescriptors({
   // us. The long night only starts once everyone is asleep at the same time, and the party are the last ones up. Every line answers the one before it.
   // ids the clock and the camera use: stop, both (the moon has shown them), met (her first line), know (the reply to it), ans (what he says).
   FIRST: [
-    { id: 'rain', who: 'archer', or: 'duelist', mood: 'neutral', text: "Great, now it's raining." },
+    { id: 'rain', who: 'archer', or: 'duelist', mood: 'neutral', text: "Here comes the rain. Anybody want to share a cloak?" },
     { id: 'stop', who: 'mage', mood: 'surprised', text: 'No it isn\'t. Look, it stopped halfway down!' },
     { id: 'his', who: 'duelist', mood: 'worried', text: 'It did that when we met the man with the sword.' },
     { id: 'hers', who: 'healer', or: 'mage', mood: 'worried', text: 'But the fires are going out too. That was the woman with the moon.' },
@@ -45,7 +45,7 @@ const TwoNight = Object.create(LightsOut, Object.getOwnPropertyDescriptors({
       { id: 'rain', who: 'archer', or: 'duelist', mood: 'worried', text: "It's raining again." },
       { id: 'stop', who: 'mage', mood: 'worried', text: "Look up. The drops are stuck again." },
       { id: 'both', who: 'hero', mood: 'determined', text: "I see them. They're both here." },
-      { id: 'ask', who: 'duelist', mood: 'angry', text: 'You made us sleep for two days!' },
+      { id: 'ask', who: 'duelist', mood: 'angry', text: "You put us to sleep for two days! I missed four meals!" },
       { id: 'met', who: 'saint', text: 'It was supposed to be longer. Then a dog barked, and somebody got up to see what it wanted.' },
       { id: 'know', who: 'healer', or: 'mage', mood: 'stern', text: 'And what if the dog barks again?' },
       { id: 'how', who: 'saint', text: "I put him to sleep first this time. There's only you left." },
@@ -70,7 +70,7 @@ const TwoNight = Object.create(LightsOut, Object.getOwnPropertyDescriptors({
   },
   FIGHT: [
     { id: 'go', who: 'hero', mood: 'determined', text: "We've got people waiting for us. We're going through.", pre: 0.3 },
-    { id: 'which', who: 'duelist', or: 'mage', mood: 'determined', text: "There's two of them. Who do we go for first?" },
+    { id: 'which', who: 'duelist', or: 'mage', mood: 'determined', text: "All right, I'm with you. Which one do we go for first?" },
     { id: 'be', who: 'saint', text: "You won't have to pick. There's only going to be" },
     { id: 'one', who: 'shroud', text: 'one.' },
   ],
@@ -152,7 +152,7 @@ const TwoNight = Object.create(LightsOut, Object.getOwnPropertyDescriptors({
   // ---------------------------------------------------------------- the camera
   camera(t) {
     const T = this.T, lead = this.P.hero ? this.P.hero.x : 150, K = [], k = (at, x, y, z) => { if (at < 1e6) K.push([at, { x, y, z }]); }, W = [372, 157, 1.3];
-    k(T.hush - 0.3, 0, 0, 0); k(T.hush + 1.6, 300, 236, 1.75); k(T.up - 0.3, 306, 236, 1.72); k(T.up + 2.6, 400, 150, 1.35); k(T.up + 5.2, 440, 190, 1.62); k(this.En('both'), 440, 191, 1.66); k(this.St('met') + 0.6, 448, 198, 1.8); k(this.En('met') + 0.1, 450, 197, 1.84); k(this.St('know') + 0.9, 376, 198, 1.4); k(this.St('ans') - 0.5, 380, 197, 1.42); k(this.St('ans') + 1.1, 452, 197, 1.8); k(T.choice - 0.2, 453, 197, 1.86); k(T.choice + 0.9, ...W);
+    k(T.hush - 0.3, 0, 0, 0); k(T.hush + 1.6, 300, 236, 1.75); k(T.up - 0.3, 306, 236, 1.72); k(T.up + 2.6, 400, 150, 1.35); k(T.up + 5.2, 440, 190, 1.62); k(this.En('both'), 440, 191, 1.66); k(this.St('met') + 0.6, 448, 198, 1.8); k(this.En('met') + 0.1, 450, 197, 1.84); k(this.St('know') + 0.9, 376, 198, 1.4); k(this.St('ans') - 0.5, 380, 197, 1.42); k(this.St('ans') + 1.1, 452, 197, 1.8); k(T.choice - 0.95, 453, 197, 1.86); k(T.choice + 0.3, ...W);
     if (this.go === 'fight') { k(T.b, ...W); k(T.arm + 0.8, 360, 206, 1.45); const b = this.St('be'); if (b < 1e6) { k(b - 0.3, 362, 206, 1.46); k(b + 1.8, 452, 196, 1.8); k(this.out + 0.8, 455, 196, 2.0); } }
     if (this.go === 'back') { k(T.b, ...W); k(T.leave + 0.8, 380, 226, 1.5); k(T.leave + 4.5, 452, 226, 1.6); k(T.leave + 8, 462, 210, 1.5); }
     const F = { x: lead + 46, y: 240, z: 1.7 }; if (t < K[0][0]) return F; K[0][1] = F; let i = K.length - 1; while (i > 0 && t < K[i][0]) i--; const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = a === b ? 1 : smooth(clamp((t - a[0]) / Math.max(0.01, b[0] - a[0]), 0, 1));

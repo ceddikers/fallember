@@ -42,6 +42,19 @@ const BOON_LETTER = {
 const BOON_MID = 'sgrbnvmaoI';
 
 const BOON_ICONS = {
+  changingTides: [
+    '.........iii...', '.......iiIIii..', '......iIII..i..', '.....iIII......', '...wiIII...ww..', '.wiIIIJ..wiIIw.', 'iIIIJJ.wiIIJ.ii', 'IJJ..wiIIJJ....', '...wiIIJJ....i.', '..iIIJJ....ii..', '..iJJ...iiiI...', '....iiiiII.....'],
+  improvisation: [
+    '.......y.......', '......ygy......', '.....ygggG.....', '......gGG......', '...i...G...v...', '..iIi.....vVv..', '.iIIIJ.y.vVVVX.', '..IJJ.ygy.VXX..', '...J.ygggG.X...', '......gGG......', '.......G.......'],
+  repeatPerformance: [
+    '..........g....', '..gggggggggg...', '.gyyyyyyyyygg..', '.yg.......gg...', '.yg.......g....', '...............', '....I.......iI.', '...II.......iI.', '..IiiiiiiiiiiI.', '...IIIIIIIIII..', '....I..........'],
+  passingTorch: [
+    '........y......', '.......yf......', '.....f.yff.....', '.....ffyfff....', '....fyywyffF...', '....FyyyyfF....', '....ggyyggg....', '.....GGgGG.....', '......cbB......', '......cbB......', '......bbB......', '......bBB......'],
+  safeLanding: [
+    '.......y.......', '.....yygyy.....', '..yyggiIiggyy..', '.ygIiiiiiiIIgG.', '.ygIiiiwiiiIgG.', '..gIiwwwiiIIG..', '..gIiiiwiiIIG..', '...gIiiiiIIG...', '....gIiiIIG....', '.....gIIIG.....', '......gIG......', '.......G.......'],
+  openSeam: [
+    '......g...y....', '...ggg...ygyyy.', '.gggrr..yrrrRG.', '.gRRr..yrrRRRG.', '.gRr..yrRRRRG..', '.gR..yyyyrRRG..', '..Grrrgy..RG...', '...GRgy..RG....', '....Gy..RG.....', '....y..RG......', '...y..G........'],
+
   // (polish, 2026-12-23) Sable's own three: they were empty slabs
   // Hour Lock: a clock in violet glass, its hands held by a gold lock
   hourLock: [

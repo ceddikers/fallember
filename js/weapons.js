@@ -13,6 +13,22 @@
 // Nothing here touches the page at load: tools/check.js loads it.
 
 const NEW_WEAPONS = {
+  // Five mid-run build choices. These blueprints use the usual elite pool.
+  cinderfang: { name: 'Cinderfang', slot: 'weapon', rar: 3, stat: { str: 19, mag: 7 },
+    fx: { heatPay: 2 }, text: 'Once per fight, pay 2 Heat per Focus for the first skill you can cover in full.',
+    needs: [['emberShard', 3], ['hookedTusk', 1], ['runedStone', 1]], embers: 220 },
+  prismCodex: { name: 'Prism Codex', slot: 'weapon', who: 'mage', rar: 3, stat: { mag: 21, res: 4 },
+    fx: { prism: 0.5 }, text: 'Cast 3 different elements. The next damaging spell deals 50% more, then start over.',
+    needs: [['stormGlass', 2], ['frostBloom', 2], ['emberShard', 1]], embers: 220 },
+  curtainCall: { name: 'Curtain Call', slot: 'weapon', who: 'duelist', rar: 3, bench: true, stat: { str: 19, spd: 2 },
+    fx: { arrivalMarks: 2 }, text: 'When he swaps in, put 2 Marks on the entry target, even while the free hit recharges.',
+    needs: [['redCrest', 1], ['duskFeather', 3], ['boarIvory', 1]], embers: 220 },
+  returningWind: { name: 'Returning Wind', slot: 'weapon', who: 'archer', rar: 3, bench: true, stat: { str: 20, crit: 3 },
+    fx: { arrivalAim: 1 }, text: 'She gains 1 Steady on swapping in, before her entry attack.',
+    needs: [['hookedTalon', 2], ['duskFeather', 3], ['stormGlass', 1]], embers: 220 },
+  hearthsong: { name: 'Hearthsong', slot: 'weapon', who: 'healer', rar: 3, bench: true, stat: { mag: 20, hp: 45 },
+    fx: { benchMend: 0.4 }, text: 'Her healing spells also give the most injured reserve 40% of the largest heal.',
+    needs: [['brineHeart', 1], ['emberShard', 2], ['shellScale', 2]], embers: 220 },
   // ---- the hero's swords: two more (he has eight and a relic)
   rimefang:    { name: 'Rimefang', slot: 'weapon', rar: 2, stat: { str: 11, mag: 6 },
     fx: { dodgeFocus: 1 }, text: 'A dodge in time gives him 1 Focus.', fx5: { dodgeFocus: 2 }, text5: 'A dodge in time gives him 2 Focus.',
@@ -43,8 +59,8 @@ const NEW_WEAPONS = {
     fx: { odRate: 0.3 }, text: 'Her ultimate ring fills 30% faster.', fx5: { odRate: 0.5 }, text5: 'Her ultimate ring fills 50% faster.',          // (v0.62.0: was less Focus)
     needs: [['lightMote', 2], ['bossTrophy', 1], ['heartstone', 1]], embers: 500 },
   starCanticle: { name: 'Starfall Canticle', slot: 'weapon', who: 'mage', rar: 5, stat: { mag: 36, res: 6, crit: 6 },
-    fx: { skillMul: 1.2, breakFocus: 2 }, text: 'Her skills and ultimate deal 20% more. When she breaks an enemy, she gets 2 Focus.',
-    fx5: { skillMul: 1.3, breakFocus: 3 }, text5: 'Her skills and ultimate deal 30% more. When she breaks an enemy, she gets 3 Focus.',
+    fx: { skillMul: 1.15 }, text: 'Her skills and ultimate deal 15% more.',
+    fx5: { skillMul: 1.2 }, text5: 'Her skills and ultimate deal 20% more.',
     needs: [['bossTrophy', 1], ['heartstone', 1], ['firstFlame', 1]], embers: 1000 },
 
   // ---- the duelist's rapiers
@@ -159,6 +175,37 @@ for (const id in NEW_WEAPONS) {
 // the pommel are his; drawn by the same code as the sword he had, gc/hunter.js hunterSword.)
 // Party: their own few numbers (each fighter's draw reads them).
 const WEAPON_LOOKS = {
+  cinderfang: {
+    blade: { half: [[0,1.2],[0.08,2.1],[0.33,1.9],[0.43,3.3,1],[0.48,1.6],[0.66,3.1,1.2],[0.69,1.4],[0.84,2.8,0.8],[1,0.1]], core: [0.08,0.81] },
+    steel: ['#1f1521','#592335','#ce4532','#ffd991'], guard: ['#552222','#a24c27','#f8b750'], grip: '#833631', soul: ['#aa1c0c','#ff7e16','#fff384'], x: ['tusks','spikes'] },
+  prismCodex: {
+    cover: ['#141337','#373381','#7460cc','#d3b1ff'], trim: ['#145071','#16afae','#6be7db','#edffff'],
+    page: ['#5a608f','#9097c9','#bae5ed','#ffffff'], corners: 'studs', shape: 'shard', emblem: 'gem', w: 1.16, h: 1.08, x: ['prisms'] },
+  curtainCall: {
+    len: 28, w: 0.9, blade: 'tri', guard: 'swept', steel: ['#23162f','#845883','#ffc9ba','#fff4da'],
+    guardC: ['#6d3310','#b67427','#f5ba51','#fffba1'], ribbon: ['#4a0522','#9d1237','#ea374b','#ffb281'] },
+  returningWind: {
+    wood: ['#132638','#1b6471','#4ca196','#a2ffd3'], tips: ['#344154','#7884ba','#b1d2e2','#e2fff5'],
+    grip: ['#431822','#965430','#eda74b','#ffeabc'], len: 14, bend: 3.6, flex: 1.35, x: ['fletch','blades'] },
+  hearthsong: {
+    wood: ['#2f1628','#964438','#d47b52','#ffdd92'], brass: ['#46223b','#ab6247','#f1bc73','#fff1b3'],
+    lamp: ['#d83d22','#ff9d36','#ffdd75','#ffffe2'], crook: 'crescent', cage: 'house', bells: 2 },
+  // The five first weapons keep a deliberately plain workshop silhouette.
+  base_hero_weapon: {
+    blade: { half: [[0, 1.3], [0.09, 2.2], [0.77, 2.2], [0.83, 1.65], [0.94, 1.65], [1, 1]], core: [0.16, 0.72] },
+    steel: ['#34231d','#835235','#d09859','#ffe7b9'], guard: ['#32272b','#61535c','#baaba1'], grip: '#773c27', soul: ['#563322','#9b603d','#e7be86'], x: ['wrap'] },
+  base_mage_weapon: {
+    cover: ['#261d27','#553036','#965449','#d18459'], trim: ['#573527','#ae6f3d','#e3b270','#ffe7ae'],
+    corners: 'studs', emblem: 'none', shape: 'thick', w: 1.06, h: 0.81, x: ['strap','tabs'], page: ['#86613c','#b18959','#dfbf8b','#fff3ce'] },
+  base_duelist_weapon: {
+    len: 24, w: 0.76, blade: 'needle', guard: 'swept', steel: ['#302438','#866c68','#c9b1a1','#ffefd1'],
+    guardC: ['#49291d','#975737','#ce8b52','#ffe1a0'] },
+  base_archer_weapon: {
+    wood: ['#301912','#75412b','#b57642','#ebc088'], tips: ['#292423','#695941','#aea077','#f2e0bf'],
+    grip: ['#261918','#663b29','#aa6840','#edc48e'], wraps: 3, len: 11.8, bend: 3.9, flex: 0.8, x: ['bindings'] },
+  base_healer_weapon: {
+    wood: ['#2e211d','#634333','#a4744e','#ebb371'], brass: ['#243032','#536565','#97a5a0','#d6e6dc'],
+    lamp: ['#a74d1c','#ea8f2c','#ffcf62','#fff6bd'], cage: 'tin', crook: 'ring', wrap: true, bells: 0 },
   // ---------------------------------------------------------------- swords
   // (none: his own straight blade with the ember core, GCH.pal)
   hideEdge:    { blade: { half: [[0, 1.0], [0.06, 1.7], [0.82, 1.7], [0.94, 1.2], [1, 0.3]], core: [0.14, 0.5] },
@@ -265,7 +312,7 @@ const LOOK_NONE = { mage: 'mageNone', duelist: 'duelNone', archer: 'archNone', h
 //   bows:     x: fletch, tusk, talon, wings, blades, plates, crest, heart, sun (lookBow)
 //   lanterns: crook (the staff's head) and cage (the lamp), drawn in lookLantern
 (function () {
-  const S = (id, o) => { const L = WEAPON_LOOKS[id]; if (o.blade) o.blade = Object.assign({}, L.blade, o.blade); Object.assign(L, o); };
+  const S = (id, o) => { const L = WEAPON_LOOKS[id]; if (o.blade && typeof o.blade === 'object') o.blade = Object.assign({}, L.blade, o.blade); Object.assign(L, o); };
   // ---- swords
   S('hideEdge',    { blade: { half: [[0, 1.0], [0.06, 1.5], [0.45, 1.8], [0.78, 2.6], [0.9, 2.6, 0.9], [1, 0.4, 0.2]] }, x: ['wrap'] });
   S('quillSabre',  { blade: { half: [[0, 0.9, 0.9], [0.05, 1.3, 1.3], [0.4, 1.8, 0.8], [0.72, 2.0, 0], [0.9, 1.4, -0.9], [1, 0.4, -1.6]] }, x: ['knuckle', 'tassel'] });
@@ -346,7 +393,14 @@ const Looks = {
   id(kind) {
     if (!WEAPON_NAME[kind]) return null;          // (monsters hold nothing)
     if (this.over[kind] !== undefined) return this.over[kind] || LOOK_NONE[kind] || null;
-    const p = typeof Bank !== 'undefined' && Bank.piece ? Bank.piece(Bank.wornOf(kind).weapon) : null;
+    // During a run the Gate's loadout may have been replaced at camp or by a loan.
+    const onRoad = typeof App !== 'undefined' && (App.screen === 'run' ||
+      (App.screen === 'fight' && App.fight === 'run') ||
+      (App.screen === 'town' && typeof G2 !== 'undefined' && G2.only === 'gear'));
+    const s = onRoad && typeof Run !== 'undefined' && !Run.s?.result && Run.s;
+    const member = s && (kind === 'hero' ? s : (s.party || []).find(q => q.kind === kind));
+    const p = member && member.gear ? member.gear.find(q => GEAR[q.id]?.slot === 'weapon')
+      : typeof Bank !== 'undefined' && Bank.piece ? Bank.piece(Bank.wornOf(kind).weapon) : null;
     return p && WEAPON_LOOKS[p.id] ? p.id : LOOK_NONE[kind] || null;
   },
   of(kind) { const id = this.id(kind); return id ? WEAPON_LOOKS[id] : null; },
@@ -551,6 +605,11 @@ function lookBookX(at, R, L, w, h, lit, open) {
   const T = R.gold, C = R.crystal, F = R.sash, Cv = R.cover, sp = open ? 0 : -w;
   for (const f of L.x || []) {
     prPart();
+    if (f === 'prisms') for (const s of [-1, 1]) {
+      const x = s * (w + 1.4);
+      prPoly([at(x - 1.7, 0), at(x, -3.3), at(x + 1.7, 0), at(x, 3.3)], T, 0.5);
+      prDot(at(x, -1), T.h);
+    }
     if (f === 'quill') { const a = open ? w - 1 : 1.6; prCap(at(a, -h + 0.4), at(a + (open ? 2.2 : 3.4), -h - 5.0), 1.2, 0.3, F, 0.6); prLine(at(a + 0.2, -h), at(a + (open ? 2.0 : 3.0), -h - 4.4), F.h, true); prDot(at(a, -h + 0.6), T.d); }
     else if (f === 'tabs' || f === 'tabs2') { const n = f === 'tabs2' ? 2 : 1; for (let i = 0; i < n; i++) { const a = (open ? -1.4 : -0.6) + i * 1.6; prCap(at(a, h), at(a + 0.6, h + 3.4 + i * 1.4), 0.6, 0.6, F, 0.6); prDot(at(a + 0.2, h + 3.8 + i * 1.4), F.l); prDot(at(a + 1.0, h + 3.8 + i * 1.4), F.m); } }
     else if (f === 'strap' && !open) { prCap(at(-w, 0.4), at(w + 0.6, 0.4), 0.7, 0.7, Cv, 0.6); prPart(); prPoly([at(w - 0.2, -0.8), at(w + 1.4, -0.8), at(w + 1.4, 1.6), at(w - 0.2, 1.6)], T, 0.3); prDot(at(w + 0.6, 0.4), T.d); }
@@ -592,6 +651,10 @@ function lookBow(G, B, R, p) {
   for (const f of X) for (const [m, tip, sd] of [[B.midA, B.tipA, -1], [B.midB, B.tipB, 1]]) {
     const d = { x: B.n.x * sd, y: B.n.y * sd };          // (along the limb, toward its tip)
     prPart();
+    if (f === 'bindings') for (const k of [0.18, 0.42]) {
+      const point = mid(m, tip, k);
+      prCap(add(point, [u, -1.4]), add(point, [u, 1.3]), 0.6, 0.6, T);
+    }
     if (f === 'fletch') { for (const j of [0, 1]) prCap(add(tip, [d, -0.6 - j * 1.4]), add(tip, [d, 0.6 - j * 1.4], [u, -2.6]), 0.9, 0.3, j ? H : T, 0.6); }
     else if (f === 'tusk') { const c = add(tip, [d, 1.2], [u, 1.4]); prCap(tip, c, 1.3, 0.9, T, 0.6); prCap(c, add(c, [u, 1.0], [d, -1.4]), 0.9, 0.3, T, 0.6); prDot(add(tip, [u, 0.6]), T.h); }
     else if (f === 'talon') { const c = add(tip, [d, 1.6]); prCap(tip, c, 0.9, 0.7, T, 0.6); prCap(c, add(c, [u, -1.8], [d, -0.4]), 0.7, 0.15, T, 0.6); prDot(c, T.h); }
@@ -647,7 +710,14 @@ function lookLantern(G, R, p) {
   const g = clamp(p.glow, 0, 1), LR = g > 0.25 ? lit : R.dim, Lp = G.lamp, cg = L.cage || 'round';
   prLine(hk, { x: Lp.x, y: Lp.y - (cg === 'tall' ? 4 : cg === 'censer' ? 3.6 : cg === 'house' ? 4.4 : 3) }, B.m);
   prPart();
-  if (cg === 'round') { prEll({ x: Lp.x, y: Lp.y - 2.4 }, 1.8, 0.9, B); prEll({ x: Lp.x, y: Lp.y + 2.6 }, 1.8, 0.8, B); prPart(); prEll(Lp, 1.9, 2.2, LR, 0.4); }
+  if (cg === 'tin') {
+    for (const s of [-1, 1]) {
+      prCap({ x: Lp.x - 2.6, y: Lp.y + s * 2.6 }, { x: Lp.x + 2.6, y: Lp.y + s * 2.6 }, 0.8, 0.8, B);
+      prLine({ x: Lp.x + s * 2, y: Lp.y - 2 }, { x: Lp.x + s * 2, y: Lp.y + 2 }, B.l);
+    }
+    prPart(); prEll(Lp, 1.3, 1.8, LR, 0.4);
+  }
+  else if (cg === 'round') { prEll({ x: Lp.x, y: Lp.y - 2.4 }, 1.8, 0.9, B); prEll({ x: Lp.x, y: Lp.y + 2.6 }, 1.8, 0.8, B); prPart(); prEll(Lp, 1.9, 2.2, LR, 0.4); }
   else if (cg === 'tall') { prEll({ x: Lp.x, y: Lp.y - 3.4 }, 1.6, 0.9, B); prEll({ x: Lp.x, y: Lp.y + 3.2 }, 1.8, 0.8, B); prPart(); prEll(Lp, 1.5, 2.9, LR, 0.4); prLine({ x: Lp.x - 1.6, y: Lp.y - 2.6 }, { x: Lp.x - 1.6, y: Lp.y + 2.6 }, B.d); prLine({ x: Lp.x + 1.6, y: Lp.y - 2.6 }, { x: Lp.x + 1.6, y: Lp.y + 2.6 }, B.d); }
   else if (cg === 'bell') { prPoly([{ x: Lp.x - 1, y: Lp.y - 3 }, { x: Lp.x + 1, y: Lp.y - 3 }, { x: Lp.x + 2.4, y: Lp.y + 2.4 }, { x: Lp.x - 2.4, y: Lp.y + 2.4 }], B, 0.4); prPart(); prEll({ x: Lp.x, y: Lp.y + 0.6 }, 1.4, 1.6, LR, 0.4); prLine({ x: Lp.x - 2.6, y: Lp.y + 2.8 }, { x: Lp.x + 2.6, y: Lp.y + 2.8 }, B.l); }
   else if (cg === 'star') { prEll({ x: Lp.x, y: Lp.y - 2.6 }, 1.2, 0.8, B); prPart(); prEll(Lp, 2.0, 2.0, LR, 0.4); for (const [a, b] of [[0, -3.4], [3, 0], [0, 3.2], [-3, 0], [2.1, -2.1], [-2.1, -2.1], [2.1, 2.1], [-2.1, 2.1]]) prDot({ x: Lp.x + a, y: Lp.y + b }, Math.abs(a) + Math.abs(b) > 3.5 ? B.m : B.l); }

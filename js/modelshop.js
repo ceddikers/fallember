@@ -46,14 +46,14 @@ a5Road('modeller', {
       add('hel', t, 'neutral', 'Hello? Is anybody he...');
       add('shh', 'modeller', 'x', 'Shh.');
       add('rig', 'modeller', 'x', 'Sorry. It\'s only that a loud voice can bring a mast down.');
-      add('lamp', 'sister', 'x', 'They\'ve all got their lamps on.', { pre: 0.5 });
+      add('lamp', 'sister', 'x', "Come down here and look! Even the little one's got a lamp on.", { pre: 0.5 });
       add('who', q, 'neutral', 'Who lights them all?');
       add('do', 'modeller', 'x', 'They do.', { hold: 0.6 });
       add('fnd', 'modeller', 'x', 'They were out there with their oil running down, and nobody was coming. I couldn\'t mend the lighthouse. I\'m good with small things.');
       add('name', 'hero', 'surprised', 'This one says {boat} on it.');
       add('saw', 'modeller', 'x', 'I saw you go past on Tuesday. All those people, and one lamp, and you\'ve got a stove on a wooden deck.');
       add('wor', 'modeller', 'x', 'I haven\'t slept.', { pre: 0.3 });
-      add('ok', 'hero', 'worried', 'We\'re all right. Really.');
+      add('ok', 'hero', 'worried', "We take turns watching it. I promise. Nobody goes to bed till the fire's out.");
       add('too', 'modeller', 'x', 'They all say that, dear. Hold it up to the light, if you like. There\'s plenty of room in there.', { pre: 0.5 });
     });
   },
@@ -97,7 +97,7 @@ A5_AFTER_AT.modeller = 'modelshop';
   ROAD_EVENTS.modeller = {
     title: 'SHIPS IN BOTTLES', act: MSP_ACT, scene: 'modeller', talk: [], when: s => RE.all5(s) && gateFar(s) && ART.modeller && makeRng((s.seed * 5903 + 17) >>> 0)() < 0.6,
     choices: [
-      { label: 'Pick up the one with your name on it', go: 'fight', fight: { name: 'The Model Maker', kinds: ['modeller'], kind: 'elite', field: 'modelshop', scale: { hp: 1.08, str: 1.12 } }, won, lost },
+      { label: 'Pick up the one with your name on it', go: 'fight', fight: { name: 'The Model Maker', kinds: ['modeller'], kind: 'elite', field: 'modelshop', scale: { hp: 1.08, str: 1.5 } }, won, lost },
       { label: 'Ask her to mend something', go: 'mend', fx: s => { RE.gold(s, -MSP_COST); RE.temper(s); const a = s.temperGot; s.n++; RE.temper(s); s.n--; s.a5Mend = a + '  ·  ' + s.temperGot; if (!a5Past('modeller').won) a5Keep('modeller', 'mended'); }, after: [], gain: s => `-${MSP_COST} gold  ·  ${s.a5Mend}` },
       { label: 'Tiptoe out', go: 'leave', fx: () => { if (!a5Past('modeller').won) a5Keep('modeller', 'left'); }, after: [], gain: 'Nothing gained, nothing lost' },
     ],

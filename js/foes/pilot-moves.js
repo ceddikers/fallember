@@ -18,7 +18,7 @@
 //   pltStilt   Stilts             up on the top of the pole, swaying, and down it comes with her on it (1)
 //   pltTide    High Water Mark    the sea, for a moment. Everyone but the one by the lantern
 
-const PLT_L = 108, PLT_HALF = 0.5, PLT_LAST = 0.15, PLT_WAIT = 2;          // (the pole's length; how many moves between the lantern and the tide)
+const PLT_L = 108, PLT_HALF = 0.58, PLT_LAST = 0.22, PLT_WAIT = 2;          // (the pole's length; how many moves between the lantern and the tide)
 const pltIs = u => !!u && u.kind === 'pilot';
 const PLT_LT = { wt: 5, str: 0.6 }, PLT_MD = { wt: 7, str: 0.85 }, PLT_HV = { wt: 11, str: 1.35, big: true };
 const PLT_BT = {

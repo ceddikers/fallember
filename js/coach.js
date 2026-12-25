@@ -74,7 +74,9 @@ const COACH = {
   ] },
   swap: { who: 'master', face: 'lesson', title: 'THE BENCH', pages: [
     { say: 'Someone is on the bench now. MORE, then SWAP, brings them in.', at: 'menu:more' },
-    'Swap out the one whose turn it is, and the one coming in takes that turn. You always stay in yourself.',
+    'You stay in. The others can trade places once a turn. If you call someone back on their turn, their friend takes it.',
+    'On the first swap, whoever comes in gets a free hit. Watch the Swap menu. It tells you how to time it.',
+    'You still get your turn. Three turns on our side and the hit is ready again. Swap in between if you need to.',
   ] },
   arts: { who: 'master', face: 'impressed', title: 'SKILLS', pages: [
     'There are more moves now than can be carried. At the Gate in town, SKILLS chooses which ones come along.',

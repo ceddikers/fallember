@@ -216,6 +216,51 @@ function a5Streak(t0, t1, P, o = {}) {
     if (t <= t1 && (!H.length || t > H[H.length - 1].t)) { const p = P(t); if (p) H.push({ t, x: p.x, y: p.y }); } while (H.length && t - H[0].t > len) H.shift(); a5Wake(q, H, t, o);
   });
 }
+// what a blade leaves: pts [x, y, depth] is where its edge went, first to last. The edge is bright and whole, and behind it, on the inside of the curve, it trails off in strands, darker the further back
+// o.side: 1 or -1, which side it trails on. o.col(z, h, l): a color of your own (z 1 at the edge, 0 at the back; h which strand; l 0-4 how light). o.bits: how many bits come off the outside. o.bit(q, x, y, a, i, h): how one's drawn
+function hrBlade(q, pts, T, fade, seed = 0, o = {}) {
+  const n0 = pts.length, sd = (seed | 0) + 6400; if (n0 < 2) return; let D = 0, turn = 0; const L = [0]; for (let i = 1; i < n0; i++) { D += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(D); if (i > 1) turn += (pts[i - 1][0] - pts[i - 2][0]) * (pts[i][1] - pts[i - 1][1]) - (pts[i - 1][1] - pts[i - 2][1]) * (pts[i][0] - pts[i - 1][0]); }
+  if (D < 5) return; const sg = o.side || (turn >= 0 ? 1 : -1), B = [];
+  for (let i = 1; i < n0; i++) {
+    const [x0, y0, w0] = pts[i - 1], [x1, y1, w1] = pts[i], G = L[i] - L[i - 1]; if (G < 0.01) continue; const nx = -(y1 - y0) / G * sg, ny = (x1 - x0) / G * sg, m = Math.ceil(G * 1.15);
+    for (let s = 0; s < m; s++) {
+      const z = s / m, d = L[i - 1] + G * z, k = d / D, dep = w0 + (w1 - w0) * z, x = x0 + (x1 - x0) * z, y = y0 + (y1 - y0) * z; if (dep < 0.4) continue;
+      if (hash2(d / 6 | 0, 1, sd) > fade + 0.12) fxPx(q, Math.round(x - nx), Math.round(y - ny), T[0]);
+      for (let j = 0; j <= dep; j++) {
+        const n = hash2(j >> 1, 3, sd), n2 = hash2(j, 4, sd), b = j / dep; if (b > 0.42 + 0.62 * n) continue;
+        if (j > 0 && 0.7 * hash2(Math.floor(d / (7 + 12 * n2) + 7 * n2), j, sd + 1) + 0.3 * hash2(d | 0, j, sd + 2) < fade * 1.15 + 0.62 * b * b + 0.3 * Math.max(0, 0.3 - k) / 0.3 * b) continue; if (j === 0 && hash2(d / 5 | 0, 5, sd) < fade * 0.9) continue;
+        const l = clamp(4.5 - 4.6 * Math.pow(b, 0.62) + 1.2 * (n - 0.5) - 1.1 * (1 - k) * (0.4 + b) - 1.1 * fade, 0, 4); fxPx(q, Math.round(x + nx * j), Math.round(y + ny * j), o.col ? o.col(1 - b, n, l, k) : T[Math.round(l)]);
+      } } }
+  if (o.bits) { let i = 1; for (let b = 0; b < o.bits; b++) { const h = m => hash2(b, m, sd + 5), d = D * (0.12 + 0.86 * (b + h(1)) / o.bits); while (i < n0 - 1 && L[i] < d) i++; const G = Math.max(0.01, L[i] - L[i - 1]), z = clamp((d - L[i - 1]) / G, 0, 1), ux = (pts[i][0] - pts[i - 1][0]) / G, uy = (pts[i][1] - pts[i - 1][1]) / G; if (h(2) < fade * 0.95) continue; const off = -(1 + (5 + 16 * h(3)) * (0.25 + 1.5 * fade)), x = lerp(pts[i - 1][0], pts[i][0], z) - uy * sg * off, y = lerp(pts[i - 1][1], pts[i][1], z) + ux * sg * off; if (o.bit) o.bit(q, x, y, Math.atan2(uy, ux), b, h, d / D); else { const l = 2 + 5 * h(4); for (let e = 0; e < l; e++) fxPx(q, Math.round(x + ux * e), Math.round(y + uy * e), T[h(5) > 0.5 ? 4 : 3]); } } }
+}
+// water thrown up along a line, as one bank with a broken skyline (never a row of teeth). PL: [x, half width, height, lean, how far gone 0-1]. dn: -1 it goes up from y, 1 it hangs down
+function hrSpray(q, PL, y, T, o = {}) {
+  const dn = o.dn || -1, sd = (o.seed | 0) + 6200; let x0 = 1e9, x1 = -1e9; for (const p of PL) { x0 = Math.min(x0, p[0] - p[1]); x1 = Math.max(x1, p[0] + p[1]); } x0 = Math.max(-24, Math.floor(x0 / 2) * 2); x1 = Math.min(AW + 24, x1);
+  const bar = (X, a, b, col) => { const A = Math.round(y + dn * a), B = Math.round(y + dn * b); q.fillStyle = col; q.fillRect(X, Math.min(A, B), 2, Math.max(1, Math.abs(B - A))); };
+  for (let x = x0; x <= x1; x += 2) {
+    let H = 0, ln = 0, u = 0; for (const p of PL) { const z = (x - p[0]) / p[1]; if (z <= -1 || z >= 1) continue; const h = p[2] * Math.pow(1 - z * z, 0.75); if (h > H) { H = h; ln = p[3]; u = p[4] || 0; } } if (H < 1.5) continue;
+    const c = x >> 1, r1 = hash2(c, 1, sd), r2 = hash2(c >> 1, 2, sd), h = H * (0.58 + 0.34 * r2 + 0.22 * r1), X = k => Math.round(x + ln * k * k); let k0 = 0;
+    for (let j = 0; j < 7; j++) { const k1 = j === 6 ? 1 : (j + 1) / 7 + 0.06 * (hash2(c >> 1, j, sd + 1) - 0.5); if (!(j > 0 && hash2(c >> 1, j, sd + 2) < u * 1.25 - 0.3 + 0.24 * k1 * k1)) { const l = clamp(Math.floor(0.5 + 3.3 * k1 + 1.1 * (hash2(c >> 1, 9, sd + 3) - 0.45) + 0.5 * (hash2(c, j, sd + 4) - 0.5) - 1.1 * u), 0, 4); bar(X((k0 + k1) / 2), h * k0, h * k1, T[l]); } k0 = k1; }
+    if (H > 10 && r1 < 0.34) bar(X(1.05), h * (1.08 + 0.5 * r2), h * (1.08 + 0.5 * r2) + 2, T[3 + (c & 1)]); if (H > 22 && r1 > 0.8) bar(X(1.2), h * (1.2 + 0.9 * r2), h * (1.2 + 0.9 * r2) + 1, T[4]);
+  }
+}
+// (2026-12-25, "make all visuals look better") the brush for the hits in the Small Hours fights. It's called the same way as bxStroke, and what it leaves is a torn one:
+// one hot edge, on the outside of the bend, long strands behind that, each with its own beginning and end, a dark line round the outside, and as it goes it lets go in dashes
+function hrStroke(q, pts, T, fade, seed = 0, light = 1) {
+  let wm = 0, D = 0, turn = 0; const n0 = pts.length, L = [0]; for (let i = 0; i < n0; i++) { if (pts[i][2] > wm) wm = pts[i][2]; if (i) { D += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(D); } if (i > 1) turn += (pts[i - 1][0] - pts[i - 2][0]) * (pts[i][1] - pts[i - 1][1]) - (pts[i - 1][1] - pts[i - 2][1]) * (pts[i][0] - pts[i - 1][0]); }
+  if (wm < 1.5 || D < 6) return bxStroke(q, pts, T, fade, seed, light); const out = turn > 0.01 ? -1 : 1, bend = Math.min(1, Math.abs(turn) / (D * 0.6 + 1)), hot = 0.62 * bend, sd = (seed | 0) + 4450;
+  for (let pass = 0; pass < 2; pass++) for (let i = 1; i < n0; i++) {
+    const [x0, y0, w0] = pts[i - 1], [x1, y1, w1] = pts[i], G = L[i] - L[i - 1]; if (G < 0.01) continue; const ux = (x1 - x0) / G, uy = (y1 - y0) / G, nx = -uy * out, ny = ux * out, n = Math.ceil(G * 1.4);
+    for (let s = 0; s < n; s++) {
+      const z = s / n, d = L[i - 1] + G * z, k = d / D, w = (w0 + (w1 - w0) * z) * 1.12, x = x0 + (x1 - x0) * z, y = y0 + (y1 - y0) * z; if (!pass) { if (w > 1.2 && k > 0.04 && k < 0.96 && hash2(d / 7 | 0, 1, sd) >= fade) { fxPx(q, Math.round(x + nx * (w + 1)), Math.round(y + ny * (w + 1)), T[0]); if (hash2(d / 11 | 0, 2, sd) < 0.55) fxPx(q, Math.round(x - nx * (w + 0.6)), Math.round(y - ny * (w + 0.6)), T[0]); } continue; }
+      const m = Math.max(1, Math.ceil(w * 1.3)); for (let j = -m; j <= m; j++) {
+        const f = j / m, st = Math.round(f * w * 0.8), h = hash2(st, 3, sd), h2 = hash2(st, 4, sd), g = Math.abs(f - hot), edge = g < 0.24 || wm < 2.6; // which strand, and how long it is
+        if (!edge && (k < 0.26 * h * Math.min(1, g) || k > 1 - 0.32 * h2 * Math.min(1, g))) continue; if (fade > 0 && hash2((d / (4 + 5 * h)) | 0, st, sd + 1) < fade * (edge ? 0.9 : 1.15)) continue; if (!edge && wm > 3 && hash2((d / (6 + 9 * h2)) | 0, st, sd + 2) < 0.1 + 0.2 * g) continue;
+        const l = (g < 0.2 * light && w > 1.1 ? 4.2 : 3.5 - 1.7 * g) + 1.1 * (h - 0.5) - 1.1 * Math.max(0, 0.16 - Math.min(k, 1 - k)) / 0.16 - fade * 1.3; fxPx(q, Math.round(x + nx * w * f), Math.round(y + ny * w * f), T[l > 3.7 ? 4 : l > 2.7 ? 3 : l > 1.7 ? 2 : 1]);
+      } } }
+  // and what comes off the outside of it
+  if (wm > 2.4) { const n = Math.min(12, D / 9 | 0); for (let i = 0; i < n; i++) { const h = hash2(i, 5, sd), h2 = hash2(i, 6, sd), d = D * (0.12 + 0.8 * (i + h) / n); let e = 1; while (e < n0 - 1 && L[e] < d) e++; const z = (d - L[e - 1]) / (L[e] - L[e - 1] || 1), A = pts[e - 1], B = pts[e], G = L[e] - L[e - 1] || 1, ux = (B[0] - A[0]) / G, uy = (B[1] - A[1]) / G, r = lerp(A[2], B[2], z) + 2 + (4 + 16 * h2) * (0.25 + fade), X = lerp(A[0], B[0], z) - uy * out * r, Y = lerp(A[1], B[1], z) + ux * out * r; if (fade > 0.55 + 0.45 * h) continue; fxPx(q, Math.round(X), Math.round(Y), T[h > 0.5 ? 4 : 3]); if (h2 > 0.35) fxPx(q, Math.round(X - ux * 1.4), Math.round(Y - uy * 1.4), T[2]); if (h2 > 0.7) fxPx(q, Math.round(X - ux * 2.8), Math.round(Y - uy * 2.8), T[2]); } }
+}
 // the same, for anybody who keeps the places themselves: H, [{t, x, y}], oldest first
 function a5Wake(q, H, t, o = {}) {
   const len = o.len || 0.2, W = o.w || 4, T = o.T || A5_TR.feather, seed = o.seed || 3, n = H.length - 1; if (n < 1) return;
@@ -223,8 +268,10 @@ function a5Wake(q, H, t, o = {}) {
   const L = [], at = (i, k) => { const b = H[i], c = H[i + 1], a = H[i - 1] || { x: 2 * b.x - c.x, y: 2 * b.y - c.y }, d = H[i + 2] || { x: 2 * c.x - b.x, y: 2 * c.y - b.y }, h = z => 0.5 * (2 * b[z] + (c[z] - a[z]) * k + (2 * a[z] - 5 * b[z] + 4 * c[z] - d[z]) * k * k + (3 * b[z] - a[z] - 3 * c[z] + d[z]) * k * k * k); return [h('x'), h('y')]; };
   for (let i = 0; i < n; i++) { const g = Math.hypot(H[i + 1].x - H[i].x, H[i + 1].y - H[i].y); if (g > 170) { L.length = 0; continue; } const m = Math.max(1, Math.round(g / 5)); for (let j = 0; j < m + (i === n - 1 ? 1 : 0); j++) { const k = j / m, [x, y] = at(i, k); L.push({ x, y, a: clamp((t - lerp(H[i].t, H[i + 1].t, k)) / len, 0, 1) }); } }
   for (let i = 1; i < L.length; i++) {
-    const p = L[i - 1], c = L[i], g = Math.hypot(c.x - p.x, c.y - p.y); if (g < 0.4) continue; const w = a => W * Math.pow(1 - a, 0.85) * (o.k0 ? clamp(a / o.k0, 0.25, 1) : 1), fade = clamp((c.a - 0.5) / 0.5, 0, 1) * 0.8, nx = -(c.y - p.y) / g, ny = (c.x - p.x) / g;
-    bxStroke(q, [[p.x, p.y, w(p.a)], [c.x, c.y, w(c.a)]], c.a > 0.55 ? [T[0], T[0], T[1], T[2], T[3]] : T, fade, seed, o.hot === 0 ? 0 : 1);
+    const p = L[i - 1], c = L[i], g = Math.hypot(c.x - p.x, c.y - p.y); if (g < 0.4) continue; const op = z => (BOOST ? 0.16 + 0.84 * Math.pow(clamp(z / (L.length - 1) / 0.6, 0, 1), 0.8) : 1), w = (a, z = i) => (BOOST ? 1.22 : 1) * op(z) * W * Math.pow(1 - a, 0.85) * (o.k0 ? clamp(a / o.k0, 0.25, 1) : 1), fade = clamp((c.a - 0.5) / 0.5, 0, 1) * 0.8, nx = -(c.y - p.y) / g, ny = (c.x - p.x) / g;
+    bxStroke(q, [[p.x, p.y, w(p.a, i - 1)], [c.x, c.y, w(c.a)]], !BOOST ? (c.a > 0.55 ? [T[0], T[0], T[1], T[2], T[3]] : T) : c.a > 0.62 ? [T[0], T[0], T[1], T[1], T[2]] : c.a > 0.36 ? [T[0], T[0], T[1], T[2], T[2]] : c.a > 0.16 ? [T[0], T[1], T[2], T[2], T[3]] : T, fade, seed, o.hot === 0 ? 0 : 1);
+    // (it's cut into strands, more of them the older it is, and bits come off the outside)
+    if (BOOST && W > 2.2) { const lw = w(c.a); for (let j = 0; j < g; j++) { const z = j / g, X = lerp(p.x, c.x, z), Y = lerp(p.y, c.y, z); for (const e of [-0.62, 0.5, 0.8]) { const h = hash2(Math.floor((i * 5 + j) / 9), Math.round(e * 10), seed); if (h < 0.35 + 0.5 * c.a) fxPx(q, Math.round(X + nx * lw * e), Math.round(Y + ny * lw * e), T[c.a > 0.4 ? 0 : 1]); } } if (i % 3 === 0 && c.a > 0.06) { const h = hash2(i, seed, 4431), sd = h > 0.5 ? 1 : -1, u = lw + 2 + 20 * c.a * hash2(i, seed, 4432), X = c.x + nx * u * sd, Y = c.y + ny * u * sd + 12 * c.a * c.a; fxPx(q, Math.round(X), Math.round(Y), T[c.a < 0.45 ? 4 : 3]); if (h > 0.25 && h < 0.75) fxPx(q, Math.round(X - (c.x - p.x) / g * 1.5), Math.round(Y - (c.y - p.y) / g * 1.5), T[2]); } }
     if (W > 2.6) for (const [k, u0, u1] of [[1.5, 0.1, 0.6], [-1.35, 0.3, 0.92]]) { if (p.a < u0 || p.a > u1 || c.a < u0) continue; const d = z => W * k * (1 - 0.35 * z) * Math.pow(Math.max(0, Math.sin(Math.PI * clamp((z - u0) / (u1 - u0), 0, 1))), 0.6), w1 = 0.5 + 0.4 * (1 - c.a); bxStroke(q, [[p.x + nx * d(p.a), p.y + ny * d(p.a), w1], [c.x + nx * d(c.a), c.y + ny * d(c.a), w1]], T, 0, seed + 1, 0); }
   }
 }

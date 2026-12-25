@@ -1,8 +1,8 @@
 'use strict';
 // The end of a run (polish, 2026-12-23): area cleared, home early, or fallen with nothing left to choose. The party's pictures used to stand
 // on top of the words, the button ran through them, and a long list of things to bring home slid under the lines below. Now the left
-// half counts up what the run was worth and deals out everything that comes home as pictures, rarest first; the right half is the
-// party's, with the morning light behind them when the area is cleared. The first Space finishes the counting, the next goes home.
+// half shows what the run was worth and deals out everything that comes home as pictures, rarest first; the right half is the
+// party's, with the morning light behind them when the area is cleared. The first Space finishes the reveal, the next goes home.
 
 const RunEnd = {
   X: 14, Y: 72, W: 322, PX: 18,
@@ -11,7 +11,7 @@ const RunEnd = {
   items() { const H = Run.s.home; return ((H && H.items) || []).slice().sort((a, b) => ITEMS[b[0]].rar - ITEMS[a[0]].rar); },
   // a name that fits its column: without its first word if need be (the picture shows it's a blueprint), then cut short
   fit(s, tail, w, bare) { if (bare || uiTextW(s + tail) > w) s = s.replace(/^(Blueprint|Relic): /, ''); if (uiTextW(s + tail) > w) { while (s.length > 4 && uiTextW(s + '..' + tail) > w) s = s.slice(0, -1); s = s.trimEnd() + '..'; } return s + tail; },
-  dealt: i => 1.25 + i * 0.045,
+  dealt: i => 0.45 + Math.min(i, 12) * 0.025,
   end() { return this.dealt(this.items().length) + 0.3; },
   stats() { const s = Run.s, H = s.home || {}; return [['FIGHTS WON', s.fights || 0], ['BOONS', s.boons.length], ['STOPS', s.n || 0], ['EMBERS', H.embers || 0]]; },
   // the area that has just been opened, the first time one is cleared: { n, name } (2026-12-23: nothing said there was more road)
@@ -27,9 +27,51 @@ const RunEnd = {
     if (!still && q < 0.7) for (let i = 0; i < 22; i++) { const h = j => hash2(i, j, 913), d = q - 0.1 - h(3) * 0.08; if (d < 0) continue; const v = 60 + 120 * h(1), an = Math.PI + (h(2) - 0.5) * 1.5; g.globalAlpha = clamp(1 - d / 0.5, 0, 1); g.fillStyle = i % 3 ? '#ffb45a' : '#fff0c0'; g.fillRect(Math.round(x + 8 + Math.cos(an) * v * d), Math.round(y + 20 + Math.sin(an) * v * d + 90 * d * d), i % 4 ? 1 : 2, i % 4 ? 1 : 2); }
     g.globalAlpha = 1;
   },
+  report(g, r) {
+    this.tip = null; this.cells = [];
+    r2Title('BATTLE RECORD', 99);
+    r2Panel(g, 14, 72, 297, 216, { lean: 12 });
+    r2Panel(g, 318, 72, 306, 216, { lean: 12 });
+    const right = { color: HY.cream, align: 'right' }, gold = { color: HOT[2], track: 1 };
+    const total = r.clean + r.good + r.miss + r.wrong;
+    uiText('TIMING', 32, 94, gold);
+    uiText(total + ' presses expected', 285, 94, right);
+    let x = 32;
+    for (const [n, col] of [[r.clean, '#80e7be'], [r.good, '#ffe08c'], [r.miss + r.wrong, '#ff8876']]) {
+      const w = Math.round(252 * n / (total || 1));
+      if (w) uiBox(x, 104, w, 5, col);
+      x += w;
+    }
+    const party = Object.entries(r.party);
+    for (const [i, [kind, p]] of [['Fighter', { clean: 'Clean', good: 'Good', missed: 'Miss' }], ...party].entries()) {
+      const y = 128 + i * 17;
+      uiText(i ? KITS[kind].name : kind, 32, y, { color: i ? HY.cream : HY.dim });
+      [p.clean, p.good, p.missed].forEach((v, j) => uiText(String(v), 183 + j * 50, y, { ...right, color: i ? ['#80e7be', '#ffe08c', '#ff8876'][j] : HY.dim }));
+    }
+    uiBox(32, 231, 252, 1, HY.hot[4]);
+    uiText('Longest clean streak', 32, 249, { color: HY.body }); uiText(String(r.row), 283, 249, right);
+    uiText('Clean blocks', 32, 268, { color: HY.body }); uiText(String(r.perfect), 283, 268, right);
+    uiText('COMBAT', 338, 94, gold);
+    uiText(r.battles + (r.battles === 1 ? ' battle' : ' battles'), 601, 94, right);
+    const rows = [['Damage dealt', r.dealt], ['Damage taken', r.taken], ['Critical hits', r.crits], ['Counters', r.counters], ['Dodges', r.dodges], ['Party swaps', r.swaps]];
+    rows.forEach(([label, n], i) => {
+      uiText(label, 338, 114 + i * 15, { color: HY.body });
+      uiText(String(n), 601, 114 + i * 15, right);
+    });
+    uiBox(338, 202, 263, 1, HY.hot[4]);
+    const [who, move] = r.bestBy || [], hurt = r.hurtBy && MOVES[r.hurtBy[0]];
+    const best = (who === 'party' ? 'Party' : KITS[who]?.name || '') + '  ' + (MOVES[move]?.name || (move === 'counter' ? 'Counter' : ''));
+    uiText('BIGGEST HIT', 338, 218, gold);
+    uiText(this.fit(best.trim() || 'Damage', '', 207, true), 338, 231, { color: HY.cream });
+    uiText(String(r.best || 0), 601, 231, right);
+    uiText('HARDEST ENEMY ATTACK', 338, 252, gold);
+    uiText(this.fit(hurt?.name || 'None', '', 207, true), 338, 265, { color: HY.cream });
+    uiText(String(r.hurt || 0), 601, 265, right);
+  },
   draw(t) {
     const s = Run.s, won = s.result === 'won', home = s.result === 'home', g = UI.g, open = uiMotion() ? this.age() : 99, w = uiMotion() ? UIA.now() : 0, title = won ? 'AREA CLEARED' : home ? 'HOME AGAIN' : 'THE RUN ENDS';
     r2Ground(won ? 'CLEARED' : home ? 'HOME' : 'RUN', open, { wordX: 230, wordY: 70 });
+    if (s.battleReport && this.reportN === RunUI.n) return this.report(g, s.battleReport);
     if (won) this.light(g, w, uiEase(open - 0.2, 0.9));
     this.party(g, open, won, home);
     r2Title(title, open); if (won) this.opened(g, open, s);
@@ -37,26 +79,24 @@ const RunEnd = {
     r2Panel(g, X, this.Y, this.W, 216, { lean: 12 });
     let y = this.Y + 18;
     uiText(won ? `Area ${areaOf(s)} is cleared${s.firstClear ? ' for the first time!' : '.'}` : home ? 'They head home with everything they found.' : s.fellTo || ((s.party || []).length ? 'The party falls. The run is over.' : 'He falls. The run is over.'), X + 18, y, { color: won || home ? '#ffe08c' : '#ff8a7a' });
-    // the four numbers, counted up one after another
+    // Totals are readable as soon as the panel arrives.
     this.stats().forEach(([name, n], i) => {
-      const q = uiEase(open - 0.35 - i * 0.18, 0.35), x = X + 20 + i * 74, v = Math.round(n * q), done = open - 0.7 - i * 0.18; if (q <= 0) return;
-      if (n && q < 1 && open < 9) { const tk = i * 100 + Math.floor(q * 8); if (tk !== this.tick) { this.tick = tk; Sfx.play('coin'); } }
-      const lift = done >= 0 && done < 0.18 ? Math.round(Math.sin(done / 0.18 * Math.PI) * 3) : 0; txt(g, String(v), x, y + 7 - lift, 2, done >= 0 && done < 0.18 ? '#ffffff' : i === 3 ? HOT[2] : HOT[1], { outline: INK });
+      const x = X + 20 + i * 74;
+      txt(g, String(n), x, y + 7, 2, i === 3 ? HOT[2] : HOT[1], { outline: INK });
       uiText(name, x, y + 40, { color: HY.dim });
     });
     // what comes home: dealt out as pictures, rarest first
     y += 60; const L = this.items(), named = L.length <= 12, per = named ? 2 : Math.floor((this.W - 40) / this.PX), px = named ? 146 : this.PX, py = named ? 17 : this.PX + 1, rows = Math.min(named ? 6 : 5, Math.ceil(L.length / per)), show = L.slice(0, rows * per); this.cells = []; const bare = named && L.some(([id, n]) => uiTextW(ITEMS[id].name + (n > 1 ? '  x' + n : '')) > 122);          // (a dozen kinds or fewer: with their names)
-    uiText('COMES HOME', X + 18, y, { color: HOT[2], track: 2 }); uiText(L.length ? `${L.length} kind${L.length > 1 ? 's' : ''}` : 'Only the embers', X + this.W - 22, y, { color: HY.dim, align: 'right' });
+    uiText('COMES HOME', X + 18, y, { color: HOT[2], track: 2 }); uiText(L.length ? `${L.length} kind${L.length > 1 ? 's' : ''}` : s.home?.embers ? 'Only the embers' : 'No items', X + this.W - 22, y, { color: HY.dim, align: 'right' });
     show.forEach(([id, n], i) => {
       const a = open - this.dealt(i); if (a <= 0) return; const x = X + 18 + (i % per) * px, yy = y + 6 + Math.floor(i / per) * py, R = ITEMS[id].rar || 1, dy = Math.round((1 - uiEase(a, 0.16)) * -10);
-      if (a < 0.05 && this.dealtN !== i && open < 90) { this.dealtN = i; Sfx.play(R >= 4 ? 'flare' : 'uiMove'); }
-      if (R >= 4) { g.save(); g.globalAlpha *= 0.35 + 0.3 * Math.sin(w * 4 + i); g.fillStyle = RARITY[R].col; g.fillRect(x - 2, yy - 2, 19, 19); g.restore(); }
-      g.drawImage(itemArt(id, true), x, yy + dy); if (a < 0.12) { g.save(); g.globalAlpha *= 0.8 * (1 - a / 0.12); g.fillStyle = '#ffffff'; g.fillRect(x, yy + dy, 15, 15); g.restore(); }
+      if (i === 0 && R >= 4 && a < 0.15 && this.rareAt !== RunUI.n) { this.rareAt = RunUI.n; Sfx.play('flare'); }
+      if (R >= 4) { g.save(); g.globalAlpha *= 0.32; g.fillStyle = RARITY[R].col; g.fillRect(x - 2, yy - 2, 19, 19); g.restore(); }
+      g.drawImage(itemArt(id, true), x, yy + dy);
       if (named) uiText(this.fit(ITEMS[id].name, n > 1 ? '  x' + n : '', 122, bare), x + 20, yy + dy + 11, { color: RARITY[R].col });
       else if (n > 1) uiText(String(n), x + 16, yy + dy + 16, { color: HY.cream, align: 'right', edge: '#0a0605' });
       this.cells.push({ id, x, y: yy });
     });
-    uiText(`At home now: ${Bank.embers} embers, ${itemCount(Bank.items)} items.  Runs ${Bank.runs}, cleared ${Bank.wins}`, X + 18, this.Y + 205, { color: HY.dim });
     g.restore();
   },
   // the party on the right, the hero in front
@@ -84,10 +124,15 @@ const RunEnd = {
     if (!RunEnd.on()) return dc.apply(this, arguments);
     RunEnd.draw(t); const L = this.layout(), rows = this.rows(), open = RunEnd.age(), ps = UIA.since('run.sel', this.n + ':' + this.sel);
     r2List(L, rows, 0, open - 0.4, ps, (r, i, x, y, w, h, on, p, at) => this.drawRow(r, x, y, w, h, on, ps, at));
-    r2Foot(Run.s.result === 'lost' ? 'What you learned comes home too.' : 'All of it is in the Storehouse.', [['SPACE', 'to town']]);
+    r2Foot(Run.s.result === 'lost' ? 'What you learned comes home too.' : 'All of it is in the Storehouse.', (Run.s.battleReport ? [['B', RunEnd.reportN === this.n ? 'loot' : 'battle record']] : []).concat([['SPACE', 'to town']]));
   };
   RunUI.layout = function () { const L = lo.apply(this, arguments); if (!RunEnd.on()) return L; const x = 24, w = 200, ys = [294]; return Object.assign(L, { X: x, W: w, ys, h: [22], rowAt: (mx, my) => (mx >= x && mx <= x + w && my >= 292 && my < 318 ? 0 : -1) }); };
-  RunUI.key = function (code) { if (RunEnd.on() && ACT_KEYS.has(code) && RunEnd.age() < RunEnd.end() && App.wall - this.t0 >= 0.3) { RunEnd.skip = this.n; Sfx.play('coin'); return true; } return ky.apply(this, arguments); };
+  RunUI.key = function (code) {
+    if (RunEnd.on() && Run.s.battleReport && code === 'KeyB') {
+      RunEnd.reportN = RunEnd.reportN === this.n ? null : this.n;
+      RunEnd.skip = this.n; Sfx.play('ui'); return true;
+    }
+    if (RunEnd.on() && ACT_KEYS.has(code) && RunEnd.age() < RunEnd.end() && App.wall - this.t0 >= 0.3) { RunEnd.skip = this.n; Sfx.play('coin'); return true; } return ky.apply(this, arguments); };
   RunUI.hover = function (x, y) { if (RunEnd.on()) { const c = (RunEnd.cells || []).find(q => x >= q.x - 1 && x < q.x + 17 && y >= q.y - 1 && y < q.y + 17); RunEnd.tip = c || null; } return hv.apply(this, arguments); };
   RunUI.draw = function () { const r = dr.apply(this, arguments); if (RunEnd.on() && RunEnd.tip) r2ItemTip(RunEnd.tip.id, RunEnd.tip.x, RunEnd.tip.y + 19); return r; };
 }

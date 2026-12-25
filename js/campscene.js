@@ -60,7 +60,7 @@ const CampScene = {
     { who: 'mage', mood: 'giggle', text: "I'll do the posters. Once I finish my book. Obviously. What about you?" },
     { who: 'hero', mood: 'neutral', text: '...', pre: 1.1, cps: 2.2, hold: 1.0 },
     { who: 'hero', mood: 'half', text: 'Soup\'s ready.', pre: 0.9 },
-    { who: 'duelist', mood: 'surprised', text: 'Huh.', hold: 0.4 },
+    { who: 'duelist', react: 'notice', mood: 'surprised', text: 'Huh.', hold: 0.4 },
     { who: 'archer', mood: 'neutral', text: 'It\'s bad.' },
     { who: 'duelist', mood: 'laughing', text: "I think I can finish it if there's bread." },
     { who: 'healer', mood: 'tired', text: 'Give me the spoon.', pre: 0.6, hold: 2.2 },
@@ -104,12 +104,203 @@ const CampScene = {
   },
   // when a word of a line is said
   at(i, word) { const k = this.LINES[i].text.indexOf(word); return this.S[i] + this.C[i][Math.max(0, k)]; },
+  // A reveal changes only the subtitle. A second press runs the intervening
+  // animation forward, with a short ramp at both ends. Never queue presses.
+  // A new timing sheet (S) also starts a new playback session.
+  readAhead(t, stop, fallback = stop) {
+    const p = this.readPace;
+    if (p && p.sheet === this.S && (p.to > t || App.wall - p.tap < 0.11)) return true;
+    const line = this.lineAt(t);
+    const state = this.readPace = { sheet: this.S, tap: App.wall, wall: App.wall, from: t, to: t, full: line ? line.i : -1 };
+    if (!line || line.n >= line.L.text.length) {
+      const next = this.S.find(x => x > t);
+      const target = Math.min(stop, next == null ? fallback : next);
+      if (!Number.isFinite(target) || target <= t) return true;
+      state.to = target;
+    }
+    Sfx.play('ui');
+    return true;
+  },
+  // Scenes with a handoff, a stunt or a timed input may add a nearer stop.
+  limitRead(at) {
+    const p = this.readPace;
+    if (p && p.sheet === this.S && at > p.from) p.to = Math.min(p.to, at);
+  },
+  // A reaction belongs to its line, even when the player reveals all
+  // the text at once. Only a few authored beats use a mark.
+  reactionAt(t) {
+    for (let i = 0; i < this.S.length; i++) {
+      const age = t - this.S[i];
+      if (age < -0.45) break;
+      const line = this.LINES[i];
+      if (age < 0.9 && line.react) return { line, age };
+    }
+    return null;
+  },
+  reactionLift(u, height) {
+    const flight = clamp((u - 0.07) / 0.29, 0, 1);
+    const bend = this.ev(u, 0, 0.07, 0.065, 0.04) + this.ev(u, 0.34, 0.39, 0.05, 0.07);
+    return height * 4 * flight * (1 - flight) - bend;
+  },
+  // Friends hear the end of the line (or a specified word) before
+  // responding. Only cast members named in the script join in.
+  replies(line, age) {
+    const out = [];
+    for (const [who, type] of Object.entries(line.friends)) {
+      if (who !== line.who && age >= 0 && age < 0.85) out.push({ who, type, age });
+      age -= 0.17;
+    }
+    return out;
+  },
+  listenersAt(t) {
+    if (!this.S || !this.LINES || !this.C) return [];
+    for (let i = 0; i < this.S.length && this.S[i] <= t; i++) {
+      const line = this.LINES[i];
+      if (!line?.friends || !this.C[i] || t > this.E[i] + 1.2) continue;
+      const j = line.cueWord ? line.text.indexOf(line.cueWord) : -1;
+      const cue = this.C[i][j < 0 ? line.text.length - 1 : j + line.cueWord.length - 1];
+      const age = t - this.S[i] - cue - 0.09;
+      if (age >= 0 && age < 1.2) return this.replies(line, age);
+    }
+    return [];
+  },
+  friendPose(p, beat) {
+    if (!beat) return p;
+    const { age, type } = beat;
+    const hold = this.ev(age, 0, 0.45, 0.17, 0.4);
+    // Two uneven chuckles, a chin tucked in embarrassment, or a quick
+    // look up. Use the actor's rig so the feet stay where they are.
+    const laugh = this.ev(age, 0, 0.12, 0.1, 0.16) + 0.7 * this.ev(age, 0.27, 0.4, 0.1, 0.2);
+    const lean = type === 'laugh' ? laugh : type === 'sweat' ? hold : -hold;
+    const q = { ...p };
+    if (Number.isFinite(q.tip)) q.tip += 8 * lean;
+    if (Number.isFinite(q.lean)) q.lean += 2 * lean;
+    if (Number.isFinite(q.drop)) q.drop += 1.7 * lean;
+    if (Number.isFinite(q.leanF)) q.leanF += 0.14 * lean;
+    if (Number.isFinite(q.stt)) q.stt -= 1.4 * lean;
+    return q;
+  },
+  friendMarks(beats, actors) {
+    const marks = [];
+    for (const beat of beats) {
+      const speaker = actors.find(s => s.k === beat.who);
+      if (speaker && beat.type !== 'look') marks.push({ ...beat, speaker });
+    }
+    return marks;
+  },
+  // Only offset the drawn sprite. Feet, shadows, sorting, paths and
+  // object handoffs keep their ground coordinates. Never stack jumps.
+  stageReaction(t, actors) {
+    const main = this.speakerReaction(t, actors);
+    const marks = this.friendMarks(this.listenersAt(t), actors);
+    return marks.length ? { ...main, marks } : main;
+  },
+  speakerReaction(t, actors) {
+    const beat = this.reactionAt(t);
+    if (!beat) return;
+    const { line, age } = beat, alert = line.react === 'alert';
+    const speaker = actors.find(s => s.k === line.who);
+    if (!speaker) return;
+    const hop = alert ? line.startle && actors.find(s => s.k === line.startle) : line.react === 'jump' ? speaker : null;
+    const u = age - (alert ? 0.06 : -0.08);
+    if (hop && !hop.at.lift && !hop.at.on && !hop.at.h?.walking && hop.yDraw == null && u >= 0 && u < 0.46) {
+      hop.yDraw = hop.at.y - this.reactionLift(u, alert ? 5 : 6);
+    }
+    const delay = line.reactDelay ?? (alert ? -0.32 : -0.04);
+    return { speaker, type: line.react, age: age - delay, side: line.markSide };
+  },
+  drawReaction(beat) {
+    if (!beat) return;
+    if (beat.marks) for (const mark of beat.marks) this.drawReaction(mark);
+    const { speaker: s, type, age } = beat;
+    if (!s || age < 0 || age >= 0.72) return;
+    const alpha = this.ev(age, 0, 0.52, 0.05, 0.2) * (s.a ?? 1);
+    const open = this.up(age, 0, 0.12), settle = this.up(age, 0.12, 0.15);
+    // Keep the accent over the speaker, even during a turn or in a crowd.
+    const side = beat.side ?? (s.k !== 'hero' && s.at.dir < 0 ? -1 : 1);
+    const close = type === 'notice' || type === 'jump' || type === 'laugh';
+    const x = s.at.x + side * ((close ? 3 : 11) + 3 * open);
+    const y = (s.yDraw ?? s.at.y) - (close ? 39 : 34) - 4 * open + 2 * settle;
+    Lens.chunky(q => {
+      q.save();
+      q.translate(Math.round(x), Math.round(y));
+      const size = 0.55 + 0.65 * open - 0.2 * settle;
+      q.scale(side * size, size);
+      // Ink around each stroke keeps it legible against snow and fire.
+      const shape = (points, color) => {
+        q.beginPath();
+        for (let i = 0; i < points.length; i += 2) q.lineTo(points[i], points[i + 1]);
+        q.closePath(); q.lineJoin = 'round'; q.lineWidth = 2;
+        q.strokeStyle = '#28142a'; q.stroke(); q.fillStyle = color; q.fill();
+      };
+      if (type === 'alert') {
+        shape([-2,-3, -1,-13, 4,-14, 1,-3], '#ffb333');
+        shape([-3,1, -1,-1, 1,1, -1,3], '#fff6c2');
+        shape([4,-2, 9,-8, 11,-5], '#fff0a0');
+        q.fillStyle = '#fffbd8'; q.fillRect(0,-12,2,4);
+      } else if (type === 'laugh') {
+        // A pair of curved, hand-inked laugh marks.
+        q.translate(2, -2 * Math.sin(age * 22));
+        shape([-3,-8, 0,-4, 4,-3, 3,-1, -1,-2, -5,-6], '#fff0ac');
+        if (age > 0.12) shape([2,-11, 5,-8, 9,-7, 8,-5, 4,-6, 0,-9], '#ffbe66');
+      } else if (type === 'sweat') {
+        // A late, sliding bead as she tries to be polite about the soup.
+        q.translate(-2, 9 * smooth((age - 0.12) / 0.55));
+        shape([0,-8, 4,-2, 4,1, 2,3, -1,3, -3,1, -3,-2], '#74c8ef');
+        q.fillStyle = '#ebfbff'; q.fillRect(-2,-1,2,2);
+      } else if (type === 'spark') {
+        for (const [dx, dy, h] of [[0,-6,6],[7,0,3]]) {
+          shape([dx,dy-h, dx+1,dy-1, dx+h-1,dy, dx+1,dy+1, dx,dy+h, dx-1,dy+1, dx-h+1,dy, dx-1,dy-1], '#fff59b');
+        }
+      } else {
+        shape([-4,-4, -7,-12, -3,-13], '#fff7ca');
+        shape([0,-3, 2,-13, 6,-11], '#ffbd4a');
+        shape([3,0, 9,-7, 11,-4], '#fff7ca');
+      }
+      q.restore();
+    }, 'source-over', alpha);
+  },
+  readStep(t, dt) {
+    const p = this.readPace;
+    if (!p || p.sheet !== this.S || t < p.from - 0.001 || t >= p.to || dt <= 0) return dt;
+    // Read through a held pose quickly, but leave room for a pause, a walk
+    // or a change of shot. Look ahead so we brake before the pan starts.
+    const line = this.lineAt(t);
+    const talking = line ? smooth((this.E[line.i] - t) / 0.48) : 0;
+    let rate = 1.35 + 1.65 * talking;
+    // Some scenes use position tracks instead of walk() for the actors.
+    if (Math.abs(t - p.walkAt) < 0.16 || Object.values(this.P || {}).some(actor => actor?.on > 0 || actor?.h?.walking)) rate = 1.35;
+    if (this.actingAt?.(t)) rate = Math.min(rate, 1.45);
+    if (this.reactionAt(t) || this.listenersAt(t).length) rate = Math.min(rate, 1.12);
+    if (this.camera) {
+      const a = this.camera(t), b = this.camera(t + 0.2);
+      const travel = Math.hypot(b.x - a.x, b.y - a.y) * a.z + 220 * Math.abs(Math.log(b.z / a.z));
+      rate = lerp(rate, 1, smooth((travel - 5) / 24));
+    }
+    const ramp = smooth(Math.min(t - p.from, p.to - t) / 0.55);
+    p.rate = Math.min((p.rate || 1) + dt * 5, lerp(1, rate, ramp));
+    return Math.min(p.to - t, 0.085, dt * p.rate);
+  },
+  // Crossroads and camp scenes measure elapsed time from an origin instead
+  // of ticking a local clock. Only adjust it once per displayed frame.
+  readClock(owner = this) {
+    const p = this.readPace, t = App.wall - owner.t0;
+    if (!p || p.sheet !== this.S || p.to <= p.from || p.wall >= App.wall) return t;
+    const dt = App.wall - p.wall, last = t - dt;
+    p.wall = App.wall;
+    if (last >= p.to || last < p.from - 0.001) return t;
+    const now = last + this.readStep(last, dt);
+    owner.t0 = App.wall - now;
+    if (now >= p.to - 0.00001) p.to = p.from;
+    return now;
+  },
   // the line on screen now, and how many of its letters
   lineAt(t) {
     for (let i = this.S.length - 1; i >= 0; i--) if (t >= this.S[i]) {
       const until = Math.min(i + 1 < this.S.length ? this.S[i + 1] : this.out, this.E[i] + 0.55);
       if (t > until + 0.25) return null;
       const at = this.C[i]; let n = 0; while (n < at.length && this.S[i] + at[n] <= t) n++;
+      if (this.readPace && this.readPace.sheet === this.S && this.readPace.full === i) n = at.length;
       const first = i === 0 || this.S[i] - this.E[i - 1] > 0.8;
       return { i, L: this.LINES[i], n, a: Math.min(first ? clamp((t - this.S[i]) / 0.22, 0, 1) : 1, 1 - clamp((t - until) / 0.25, 0, 1)) };
     }
@@ -126,6 +317,9 @@ const CampScene = {
     if (pts.length > 2) pts = this.smoothPath(pts);
     let D = 0; const seg = []; for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); D += d; }
     const ta = Math.min(0.4, D / v), T = D / v + ta, vm = D / Math.max(1e-6, T - ta), tt = clamp(t - t0, 0, T);
+    // Remember actual footwork rendered on the previous frame, including
+    // the lead-in to the first step. A new sheet starts with a fresh pace.
+    if (this.readPace && this.readPace.sheet === this.S && t >= t0 - 0.25 && t < t0 + T) this.readPace.walkAt = t;
     const gone = tt < ta ? vm * tt * tt / (2 * ta) : tt < T - ta ? vm * (ta / 2 + tt - ta) : D - vm * (T - tt) * (T - tt) / (2 * ta);
     const spd = t > t0 && tt < T ? vm * Math.min(1, tt / ta, (T - tt) / ta) : 0;
     let d = clamp(gone, 0, D), i = 0; while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
@@ -463,13 +657,37 @@ const CampScene = {
     return S.st;
   },
 
+  // Let just the person about to reply look up while the previous
+  // speaker finishes. Longer silences have their own blocking.
+  listening(kind, t) {
+    for (let i = 1; i < this.S.length; i++) {
+      const end = this.E[i - 1], start = this.S[i];
+      if (t < end - 0.6) break;
+      if (t > start + 0.45 || start - end > 1.6 || this.LINES[i].who !== kind) continue;
+      const other = this.LINES[i - 1].who;
+      if (!other || other === kind || !this.kinds?.includes(other)) continue;
+      return this.ev(t, end - 0.55, start, 0.5, 0.45);
+    }
+    return 0;
+  },
+  listeningPose(kind, t, p) {
+    if (!['mage', 'archer', 'duelist', 'healer'].includes(kind) || this.P[kind]?.on > 0 || !this.kinds) return p;
+    p = this.friendPose(p, this.listenersAt(t).find(b => b.who === kind));
+    const up = this.listening(kind, t);
+    if (!up || !Number.isFinite(p.tip)) return p;
+    // Some actors are using a shared idle pose. Never change the original.
+    const pose = { ...p, tip: p.tip - (kind === 'mage' ? 5 : 3) * up };
+    if (Number.isFinite(p.lean)) pose.lean += (kind === 'duelist' ? 2 : 1) * up;
+    return pose;
+  },
+
   // ---------------------------------------------------------------- the others' sprites
   sprite(kind, t) {
     if (kind === 'hero') return this.heroSprite(t);
     const S = this.seats[kind] = this.seats[kind] || { v: { x: 0, y: 0, lift: 0, art: ART[kind] }, st: {}, m: {} };
     const A = S.v.art, C = this.P[kind];
     S.v.x = C.x; S.v.y = C.y;          // (so the cloth trails behind a walk)
-    const p = this.pose(kind, t), cloth = View.clothOf(S.v, p, t);
+    const p = this.listeningPose(kind, t, this.pose(kind, t)), cloth = View.clothOf(S.v, p, t);
     S.p = p;
     const key = Object.values(p).map(n => Math.round(n * 4)).join() + (cloth ? '|' + cloth.key : '');
     if (key !== S.key) { A.draw(p, S.st, { cloth }); S.key = key; S.flip = null; }
@@ -484,7 +702,25 @@ const CampScene = {
     // the right as he takes the spoon over
     const open = smooth(t / 4.5), him = this.ev(t, this.at(9, 'What') + 0.2, T.stand + 0.4, 2.2, 1.6), end = this.up(t, T.walk2 - 0.4, 2.4);
     const z = lerp(2.28, CS.zoom, open) + 0.42 * him;
-    return { x: CS.at.x + (300 - CS.at.x) * him * 0.8 + 24 * end, y: CS.at.y + 6 * him + 6 * end, z };
+    // Frame the first sip clear of Simon's portrait, then follow the ladle.
+    const sip = this.ev(t, T.arr1 - 0.7, T.walk1, 1.8, T.walk1D);
+    return { x: CS.at.x + (300 - CS.at.x) * him * 0.8 - 18 * sip + 24 * end, y: CS.at.y + 6 * him + 6 * end, z };
+  },
+  // For a long pan with very little time between marks, borrow part of
+  // the adjacent holds. Keep deliberate cuts and the scene clock intact.
+  easePans(keys) {
+    for (let i = 1; i < keys.length; i++) {
+      const [start, a] = keys[i - 1], [end, b] = keys[i], span = end - start;
+      if (span < 0.04 || span >= 2.1) continue;
+      const travel = Math.hypot(b.x - a.x, b.y - a.y) * (a.z + b.z) / 2 + 220 * Math.abs(Math.log(b.z / a.z));
+      const extra = Math.min(2.1, travel / 225) - span;
+      if (extra <= 0) continue;
+      const before = i > 1 ? Math.max(0, start - keys[i - 2][0] - 0.1) * 0.4 : 0;
+      const after = i + 1 < keys.length ? Math.max(0, keys[i + 1][0] - end - 0.1) * 0.4 : 0;
+      const left = Math.min(before, Math.max(extra / 2, extra - after));
+      keys[i - 1] = [start - left, a];
+      keys[i] = [end + Math.min(after, extra - left), b];
+    }
   },
   // a place in the clearing, in the interface's own pixels (for what is drawn over the scene)
   toUI(x, y) { return { x: ((x * APX - VW / 2) * Cam.zoom + VW / 2 + Cam.ox) / APX, y: ((y * APX - VH / 2) * Cam.zoom + VH / 2 + Cam.oy) / APX }; },
@@ -534,6 +770,7 @@ const CampScene = {
     sit.filter(s => !behind(s)).forEach(drawOne);
     Lens.chunky(q => this.drawPour(q, t));
     Lens.chunky(q => this.drawHeld(q, 'healer', t));                 // (the spoon she holds up, in front of him)
+    this.drawReaction(this.stageReaction(t, sit));
     // fireflies, as at every camp
     const flies = [];
     for (let i = 0; i < 12; i++) {

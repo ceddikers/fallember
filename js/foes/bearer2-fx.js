@@ -670,12 +670,15 @@ FX_KINDS.fb2Heave = function (q, e, u, dt) {
 };
 // the reflection's blade come up through the ice under them: a spike of ice out of the floor, shattering
 FX_KINDS.fb2Spike = function (q, e, u, dt) {
-  const grow = clamp(dt / 0.06, 0, 1), H = Math.round(e.h * easeOut(grow)), brk = dt > 0.3;
+  // First a tooth of ice breaks the surface, then the full spike drives up.
+  const rise = e.rise || 0.06, k = clamp(dt / rise, 0, 1);
+  const grow = e.rise ? (k < 0.7 ? k * 0.2 : 0.14 + 0.86 * easeOut((k - 0.7) / 0.3)) : easeOut(k);
+  const H = Math.round(e.h * grow), brk = dt > rise + 0.24;
   if (!brk) for (let r = 0; r < H; r++) {
     const w = Math.max(1, Math.round(4 * (1 - r / e.h))), y = e.y - r;
     for (let c = -w; c <= w; c++) fxPx(q, e.x + c + Math.round(r * 0.15), y, r === H - 1 ? FB2_ICE[0] : c === -w ? FB2_ICE[1] : c === w ? FB2_ICE[3] : FB2_ICE[2]);
   } else {
-    const a = dt - 0.3;
+    const a = dt - rise - 0.24;
     for (let i = 0; i < 10; i++) { const vx = (hash2(i, 1, e.seed) - 0.5) * 80, vy = -40 - 60 * hash2(i, 2, e.seed), x = e.x + vx * a, y = e.y - e.h * hash2(i, 3, e.seed) + vy * a + 260 * a * a; if (y < e.y) fxPx(q, Math.round(x), Math.round(y), FB2_ICE[i % 3]); }
   }
 };
@@ -927,7 +930,7 @@ FB2_FX.fgMirror = function (V, a, t, due, dir) {
     const tv = fb2Tv(V, b.tgt);
     // the ripple on the ice where it'll come up: the tell
     if (due('rip' + i, b.L - 0.9)) { Fx.ring({ x: tv.x, y: b.tgt.y + 1, t0: b.L - 0.9, r0: 4, r1: 34, ry: 0.28, life: 0.45, tones: FB2_WATER }); Fx.ring({ x: tv.x, y: b.tgt.y + 1, t0: b.L - 0.55, r0: 4, r1: 30, ry: 0.28, life: 0.45, tones: FB2_WATER }); Sfx.play('fgUnder', b.L - 0.9 - t); }
-    if (due('up' + i, b.L - 0.04)) Fx.kind('fb2Spike', { x: tv.x + 4, y: b.tgt.y + 1, h: 46, t0: b.L - 0.04, life: 0.9, seed: 50 + i });
+    if (due('up' + i, b.L - 0.32)) Fx.kind('fb2Spike', { x: tv.x + 4, y: b.tgt.y + 1, h: 46, t0: b.L - 0.32, rise: 0.39, life: 1.2, seed: 50 + i });
     if (due('h' + i, b.L)) { fb2Hit(V, b, { n: 16 }); Fx.kind('fb2Slash', { x: tv.x, y: tv.y - 22, dir: -1, t0: b.L - 0.02, a0: -110, a1: 90, r: 34, w: 8, life: 0.36 }); Fx.kind('fb2Splash', { x: tv.x + 2, y: b.tgt.y + 1, t0: b.L - 0.03, life: 0.6, seed: 54 + i }); }
   });
 };

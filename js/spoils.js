@@ -18,8 +18,8 @@ const Spoils = {
       this.L.push({ type, id, rar, u, to: heroes[i % heroes.length], dx: a * (big ? 74 : 40) * (type === 'item' ? 0.8 : 1), up: 46 + Math.random() * 34 + (type === 'item' ? 12 : 0), gy: Math.random() * 16 - 5, at: i * 0.022, spin: Math.random() * 6, len: 0.5 + Math.random() * 0.12 });
     };
     // the rarest first out; then coins and embers among them
-    const items = []; for (const [id, n] of D.items) for (let j = 0; j < Math.min(n, 3); j++) items.push(id);
-    items.slice(0, 12).forEach(id => put('item', id, ITEMS[id].rar || 1)); for (let i = 0, n = big ? 18 : 9; i < n; i++) put('coin'); for (let i = 0, n = Math.min(big ? 14 : 8, D.embers || 0); i < n; i++) put('ember');
+    const items = []; for (const [id] of D.items) items.push(id);
+    items.slice(0, 4).forEach(id => put('item', id, ITEMS[id].rar || 1)); for (let i = 0, n = big ? 4 : 2; i < n; i++) put('coin'); for (let i = 0, n = Math.min(big ? 3 : 1, D.embers || 0); i < n; i++) put('ember');
     this.start = null; this.big = big;
   },
   draw() {

@@ -193,7 +193,7 @@ ROAD_EVENTS.painter = {
             { name: PAINTER_HER, text: "Best view I had all day. Here, take it by the edges. It's still wet." },
           ];
           if (s && s.painterBrush) L.push(
-            { who: 'mage', mood: 'surprised', text: "How'd you get a line that thin with that great big brush?" },
+            { who: 'mage', mood: 'surprised', text: "How'd you get a line that thin? Can you show me before we go?" },
             { name: PAINTER_HER, text: "Just the tip. Here, try it. Bit long for you, though." },
             { say: "She cuts the handle down to size and puts the brush in Sophie's hands." },
             { who: 'mage', mood: 'surprised', text: "Wait, I can keep it?" },
@@ -209,7 +209,7 @@ ROAD_EVENTS.painter = {
         get after() {
           painterKeep(Run.s, 'lost');
           return [
-            { who: 'hero', mood: 'hurt', text: "All right, you win. Sophie, can you get up?" },
+            { who: 'hero', mood: 'hurt', text: "All right, you win. Sophie, can you get up? Here, put your arm round my neck." },
             { who: 'mage', mood: 'hurt', text: "I think so. She's got her brush over me again." },
             { name: PAINTER_HER, text: "I'm only finishing the picture. Leave your arm there a moment." },
             { who: 'duelist', mood: 'hurt', text: "Could we have a look when you're done?" },

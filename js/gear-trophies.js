@@ -27,7 +27,7 @@ const TROPHY_GEAR = {
     fx: { phoenix: 0.3 }, text: 'Once per fight, when someone else would be knocked out, they get back up with 30% HP.', fx5: { phoenix: 0.6 }, text5: 'Once per fight, when someone else would be knocked out, they get back up with 60% HP.',
     needs: [['ashPelt', 2]], embers: 140 },
   painterBag:  { of: ['ashpainter'], name: "Painter's Satchel", slot: 'charm', rar: 3, stat: { mag: 10, res: 6 },
-    fx: { thrifty: 3 }, text: 'Every 3rd skill the wearer uses gives back the Focus it cost.', fx5: { thrifty: 2 }, text5: 'Every 2nd skill the wearer uses gives back the Focus it cost.',
+    fx: { thrifty: 3 }, text: 'Every 3rd paid skill refunds its Focus.', fx5: { thrifty: 2 }, text5: 'Every 2nd paid skill refunds its Focus.',
     needs: [['paintRag', 2]], embers: 140 },
   dancerBells: { of: ['stormdancer', 'stormdancerHalf'], name: "Dancer's Bells", slot: 'charm', rar: 3, stat: { spd: 4, crit: 4 },
     fx: { copyStep: 1 }, text: 'A clean dodge leaves a copy of the wearer behind. It takes the next hit for them. One copy per enemy attack.',

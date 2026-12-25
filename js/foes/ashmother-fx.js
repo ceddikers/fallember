@@ -322,8 +322,19 @@ function amTriCorners(a) {          // (where the three lines cross)
 // face, then kept. One peels off for each blow, over the ground at them, and is gone in a puff on them
 const AM_PACK = 12, amPackSt = {};
 function amPackSprite(g, w) {
-  const k = g + ',' + w; if (amPackSt[k]) return amPackSt[k]; const st = amPackSt[k] = {}; ART.jackal.draw(Object.assign({}, ART.jackal.poses.idle, { gal: 1, run: 1, rise: 1, lean: 4, neck: -14, head: 2, tail: 24, ear: 0.7, jaw: 0.5, gait: g / 8, yaw: w * 20, hyaw: 0, q: 1 }), st, {}); ajAshen(st);
-  if (st.c && st.w > 1) { const im = st.g.getImageData(0, 0, st.w * 4, st.h), D = im.data; for (let i = 0; i < D.length; i += 4) if (D[i + 3]) { const L = Math.max(0, D[i] - 62) / 209; D[i] = 26 + 130 * L; D[i + 1] = 25 + 120 * L; D[i + 2] = 30 + 110 * L; } st.g.putImageData(im, 0, 0); }          // (as dark as her own)
+  const k = g + ',' + w; if (amPackSt[k]) return amPackSt[k]; const st = amPackSt[k] = {}; ART.jackal.draw(Object.assign({}, ART.jackal.poses.idle, { gal: 1, run: 1, rise: 1, lean: 4, neck: -14, head: 2, tail: 24, ear: 0.7, jaw: 0.5, gait: g / 8, yaw: w * 20, hyaw: 0, q: 1 }), st, {});
+  // The pack draws only the base sprite. Fold the ash tint and darkening
+  // together, leaving the three unused rim/shade panels on the canvas.
+  if (st.c && st.w > 1) {
+    const im = st.g.getImageData(0, 0, st.w, st.h), D = im.data;
+    for (let i = 0; i < D.length; i += 4) if (D[i + 3]) {
+      const hot = D[i] > 200 && D[i + 1] > 90 && D[i + 2] < 120;
+      const ash = Math.min(193, Math.round((D[i] + D[i + 1] + D[i + 2]) / 3 * 0.82));
+      const L = hot ? 0 : ash / 209;
+      D[i] = 26 + 130 * L; D[i + 1] = 25 + 120 * L; D[i + 2] = 30 + 110 * L;
+    }
+    st.g.putImageData(im, 0, 0);
+  }
   return st;
 }
 function amPackPlanFx(a) {          // which of them goes at each blow
@@ -452,7 +463,14 @@ const AM_ACT = {
   },
   amPack({ a, av, K, due, B }) {
     const T0 = a.t0, C = amMid(View.F), n = B.length - 1, end = B[n].L, c = amTo(B[n]);
-    if (due('dr', T0 + 0.35)) { K.play('amDraw', T0 + 0.35); Fx.kind('amDrift', { x: av.x, fy: av.y + 2, w: 150, n: 90, t0: T0 + 0.3, life: 0.95, seed: 7 }); for (let g = 0; g < 8; g++) amPackSprite(g, 0); }
+    if (due('dr', T0 + 0.35)) { K.play('amDraw', T0 + 0.35); Fx.kind('amDrift', { x: av.x, fy: av.y + 2, w: 150, n: 90, t0: T0 + 0.3, life: 0.95, seed: 7 }); }
+    // Spread cache misses over the wind-up instead of building eight poses
+    // in a single frame or several new headings when the pack first appears.
+    if (!a.done && (a.amWarm || 0) < 56 && View.F.t < T0 + 1.15) {
+      const i = a.amWarm || 0;
+      amPackSprite(i % 8, [0, 1, -1, 2, -2, 3, -3][i >> 3]);
+      a.amWarm = i + 1;
+    }
     if (due('ho', T0 + 1)) { K.play('amHowl', T0 + 1, { i: 2 }); K.play('amAnswer', T0 + 1.5); const m = amPt(av, 'nose'); for (const d of [0, 0.22]) Fx.kind('amSong', { x: m.x, y: m.y, own: true, t0: T0 + 1.02 + d, life: 0.8 }); K.shake(T0 + 1.05, 1.6, 0.5); }
     if (due('ru', T0 + 1.15)) { for (const back of [true, false]) Fx.kind('amPackRun', { a, C, back, floor: back, t0: T0 + 1.15, life: end - T0 - 0.7 });          // (the far half of the ring behind the party, the near half in front)
       Fx.kind('amRound', { C, o: 4, t0: T0 + 1.1, life: end - T0 - 0.7 }); Fx.kind('amDrift', { x: C.x, fy: C.y, w: 170, n: 120, t0: T0 + 1.05, life: 1, seed: 11 }); }

@@ -452,68 +452,19 @@ ART.sableGC.drawBack = (q, v, t) => saVoidDraw(q, { v }, t, false);          // 
 FX_KINDS.saVoidF = (q, e, u, dt, t) => saVoidDraw(q, e, t, true);
 
 // ---------------------------------------------------------------- a swallowed spell, thrown back (plan 21)
-// The user: "throws back with the same animation but colored with more black and white flare". While a hero's spell is
-// cast at her, every effect it makes is recorded (SA_RECS, by the act's start). When she throws it back (saReturn,
-// js/foes/sable-moves.js), the same effects play again, mirrored about the middle between her and the caster so they fly
-// from her to her, on the same clock (shifted by her wind-up), and drawn through a black and white filter. Over them
-// her own flare: an orb brought round to her hand, and at each hit a white star with a black ring and black cracks.
-const SA_RECS = {};
+// The World still uses this filter for its single screen image. Void Return now
+// draws a bolt per impact in sable-fx.js, without recording or filtering the spell.
 const SA_BW_FILTER = 'grayscale(1) contrast(2.1) brightness(1.18)';
-const saSpellOn = (F, A) => A && A.actor && A.actor.side === 'hero' && A.target && KITS[A.target.kind] && KITS[A.target.kind].voidOrbs && fxSpell(A.move);
-{
-  const add0 = Fx.add;
-  Fx.add = function (o) {
-    const r = add0.call(this, o), F = typeof View !== 'undefined' && View.F, A = F && F.act;
-    if (!o.bw && saSpellOn(F, A)) {
-      const R = SA_RECS[A.t0] = SA_RECS[A.t0] || { t0: A.t0, list: [], cx: (View.of(A.actor) || A.actor).x, sx: (View.of(A.target) || A.target).x };
-      if (R.list.length < 400) R.list.push(o);
-      const ks = Object.keys(SA_RECS); if (ks.length > 4) delete SA_RECS[ks[0]];
-    }
-    return r;
-  };
-  // The thrown-back ones (e.bw = { sh, X }) are the spell's own effects, untouched: each replay is drawn on the spell's
-  // own clock (t - sh), so everything that follows the caster (her crystal, her lance growing a key at a time) is where
-  // it was then, with the canvas turned round about X (between her and her), and through the black and white filter.
-  const wrap = name => {
-    const d0 = Fx[name];
-    Fx[name] = function (q, t) {
-      if (!this.list.some(e => e.bw)) return d0.call(this, q, t);
-      const all = this.list, groups = new Map();
-      for (const e of all) if (e.bw) { if (!groups.has(e.bw)) groups.set(e.bw, []); groups.get(e.bw).push(e); }
-      this.list = all.filter(e => !e.bw); d0.call(this, q, t); let kept = this.list;
-      for (const [R, L] of groups) {
-        if (t < R.from) { kept = kept.concat(L); continue; }
-        this.list = L; q.save(); q.filter = SA_BW_FILTER; q.transform(-1, R.s || 0, 0, 1, 2 * R.X, -(R.s || 0) * R.X);  // mirror in x, sheared so it starts at her height and lands at the caster's
-        d0.call(this, q, t - R.sh); q.restore(); kept = kept.concat(this.list);
-      }
-      this.list = kept;
-    };
-  };
-  wrap('drawFloor'); wrap('draw');
-}
-// what her state shows besides the void: the swallowing, and the throw back starting
 {
   const st0 = ART.sableGC.state;
   ART.sableGC.state = function (v, p, t, a) {
     st0.call(this, v, p, t, a);
-    const F = View.F, A = F && F.act;
-    // a spell reaching her: at each hit an orb drinks it (saGulp), its light drawn in
-    if (saSpellOn(F, A) && A.target === v.u) for (const b of A.blows) if (b.swallowed && !b.saShown) {
-      b.saShown = true; const G = saRig(p), dir = v.flip ? -1 : 1;
-      Fx.kind('saGulp', { x: v.x - dir * 8, y: v.y - 30, t0: t, life: 0.55, bw: false, sx: v.x });
+    const A = View.F && View.F.act;
+    if (!A || A.target !== v.u || A.actor.side !== 'hero') return;
+    for (const b of A.blows) if (b.swallowed && !b.saShown) {
+      b.saShown = true;
+      Fx.kind('saGulp', { x: v.x - (v.flip ? -8 : 8), y: v.y - 30, t0: t, life: 0.55, sx: v.x });
       Sfx.play('rvSnap', 0);
-    }
-    // her throw back: once, as it starts
-    if (a && a.id === 'saReturn' && a.move.ret && v.saRet !== a.t0) {
-      v.saRet = a.t0;
-      const R = SA_RECS[a.move.ret.t0], by = F.units.find(q => q.id === a.move.ret.by), bv = by && View.of(by), dir = v.flip ? -1 : 1;
-      const back = v.saVoid ? v.saVoid.back : { x: v.x, y: v.y - 40 };
-      Fx.kind('saOrbFly', { x0: back.x, y0: back.y, x1: v.x + dir * 10, y1: v.y - 30, t0: t + 0.1, life: a.move.ret.lead - 0.1, bw: false });
-      if (R) {
-        const cx = bv ? bv.x : R.cx, cy = bv ? bv.y : v.y, G = { X: (cx + v.x) / 2, s: Math.abs(cx - v.x) > 8 ? 2 * (v.y - cy) / (cx - v.x) : 0, sh: a.t0 + a.move.ret.lead - R.t0, from: a.t0 + a.move.ret.lead };
-        for (const e of R.list) Fx.list.push(Object.assign({}, e, { bw: G }));
-      }
-      for (const b of a.blows) if (bv) Fx.kind('saFlare', { x: bv.x, y: bv.y - 24, t0: b.L - 0.02, life: 0.5, bw: false });
     }
   };
 }

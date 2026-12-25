@@ -2,21 +2,19 @@
 // (plan 41) The fighter's page at the Gate, after the user's notes: "Equipment should have specific menus for each,
 // listing the equipment and letting you scroll/hover over them. Abilities/Arts should be similar to that and have an
 // easy to understand loadout - left side is unequipped, right side is equipped. Support drag/drop movement/replacement."
-// And: "each char also has their own specific stylizations for their menus (color / slightly altered VFX) - even menu
-// position? (not combat)".
+// Every fighter uses the same layout and facing, with their own colours and effects.
 //
 // One page per fighter (Town mode 'kit'), with a tab for each kind of gear, one for skills and one for the ultimate's
 // charge. The old screens (pick, art, charge) open the matching tab here. Game rules are untouched: equipping goes
 // through Forge.wear, skills through the same Bank.arts record artsToggle writes.
 
-// each fighter's own colours (the five hot steps, light to dark), where their picture stands, which way their rows
-// lean, and the motes drifting behind their page
+// Each fighter's colours and the motes drifting behind their page.
 const THEMES = {
-  hero:    { hot: ['#fff2cc', '#ffc062', '#ff7a2a', '#c8401c', '#6a1c10'], side: 'L', lean: 1, mote: 'spark' },
-  mage:    { hot: ['#ffffff', '#ffdbe6', '#f294b2', '#b4506e', '#4e1e30'], side: 'R', lean: 1, mote: 'snow' },
-  duelist: { hot: ['#f6f2ff', '#d4c2ff', '#a274f2', '#6a3cb8', '#2e1a5a'], side: 'L', lean: -1, mote: 'cut' },
-  archer:  { hot: ['#f8f4d4', '#e8ce76', '#a8c658', '#5e8a30', '#24381a'], side: 'R', lean: 1, mote: 'leaf' },
-  healer:  { hot: ['#fffbea', '#ffeaa4', '#f5c84a', '#c08a22', '#5a3c10'], side: 'L', lean: 1, mote: 'ring' },
+  hero:    { hot: ['#fff2cc', '#ffc062', '#ff7a2a', '#c8401c', '#6a1c10'], mote: 'spark' },
+  mage:    { hot: ['#ffffff', '#ffdbe6', '#f294b2', '#b4506e', '#4e1e30'], mote: 'snow' },
+  duelist: { hot: ['#f6f2ff', '#d4c2ff', '#a274f2', '#6a3cb8', '#2e1a5a'], mote: 'cut' },
+  archer:  { hot: ['#f8f4d4', '#e8ce76', '#a8c658', '#5e8a30', '#24381a'], mote: 'leaf' },
+  healer:  { hot: ['#fffbea', '#ffeaa4', '#f5c84a', '#c08a22', '#5a3c10'], mote: 'ring' },
 };
 // draw with a fighter's colours: the shared hot steps are swapped for theirs while fn runs
 function withTheme(kind, fn) {
@@ -28,14 +26,108 @@ function withTheme(kind, fn) {
 // (plan 41) a menu sound of its own where sfx.js has one (named per action, told whose page it is), else the old one
 const snd2 = (n, fb) => Sfx.play(typeof SOUNDS !== 'undefined' && SOUNDS[n] ? n : fb, 0, Bank.who);
 
+// The run owns its copies. A smith's temper follows the piece, and a found relic
+// stays in the pack for the normal keep-or-lose decision when the run ends.
+const CampGear = {
+  member(kind) { return kind === 'hero' ? Run.s : Run.s.party.find(p => p.kind === kind); },
+  worn(kind) { return this.member(kind).gear; },
+  slots() { return Strap.has() ? SLOTS.concat('charm2') : SLOTS; },
+  wornPiece(slot, kind = Bank.who) { return this.worn(kind).find(p => p.slot === slot); },
+  wearer(uid) { return runKinds(Run.s).find(k => this.worn(k).some(p => p.uid === uid)); },
+  strap() { return runKinds(Run.s).find(k => this.wornPiece('charm2', k)); },
+  all() { return Run.s.spareGear.concat(...runKinds(Run.s).map(k => this.worn(k))); },
+  prepare() {
+    const s = Run.s;
+    s.spareGear ||= [];
+    // Starting gear (including older saves) only has an id and level. Recover
+    // the original slot and inventory identity, even for two matching charms.
+    const used = new Set(this.all().map(p => p.uid));
+    let latest = null;
+    for (const k of runKinds(s)) {
+      const W = Bank.wornAll[k] || {};
+      for (const [i, p] of this.worn(k).entries()) {
+        if (p.slot) continue;
+        const slot = this.slots().find(a => !used.has(W[a]) && Bank.piece(W[a])?.id === p.id);
+        p.slot = slot || GEAR[p.id].slot;
+        p.uid = slot ? W[slot] : 'start-' + k + '-' + i;
+        used.add(p.uid);
+      }
+    }
+    for (const { uid, id, lv } of Bank.gear) {
+      if (used.has(uid)) continue;
+      // A fighter joining later brings their own Gate loadout with them.
+      const owner = Bank.wearer(uid);
+      if (owner && !runKinds(s).includes(owner)) continue;
+      s.spareGear.push({ uid, id, lv });
+    }
+    for (const [key, count] of Object.entries(s.pack)) {
+      const item = ITEMS[key];
+      if (item?.kind !== 'relic') continue;
+      for (let i = 0; i < count; i++) {
+        const uid = key + '-' + i;
+        if (used.has(uid)) continue;
+        const p = { uid, id: item.gear, lv: 0, found: true };
+        s.spareGear.push(p);
+        if (runKinds(s).some(k => fitsWho(GEAR[p.id], k))) latest = p;
+      }
+    }
+    return latest;
+  },
+  owned(slot) {
+    return this.all().filter(p => GEAR[p.id].slot === slot).sort((a, b) =>
+      Number(!!b.found) - Number(!!a.found) || GEAR[b.id].rar - GEAR[a.id].rar || b.lv - a.lv ||
+      String(a.uid).localeCompare(String(b.uid)));
+  },
+  wear(slot, piece) {
+    const who = Bank.who, s = Run.s;
+    if (!this.slots().includes(slot)) return 'Slot unavailable';
+    if (piece && (!this.owned(slot === 'charm2' ? 'charm' : slot).includes(piece) || !fitsWho(GEAR[piece.id], who))) return 'Cannot equip that';
+    if (piece && slot === 'charm2' && this.wornPiece('charm')?.id === piece.id) return 'Already in the charm slot';
+    const kinds = runKinds(s), before = kinds.map(k => fighterWith(k, this.worn(k)).hp);
+    // A transfer frees its old slot. The entire party shares one Spare Strap.
+    for (const k of kinds) {
+      const gear = this.worn(k);
+      for (const p of gear.slice()) {
+        const duplicate = k === who && slot === 'charm' && p.slot === 'charm2' && piece?.id === p.id;
+        if (p !== piece && !duplicate && !(p.slot === slot && (k === who || slot === 'charm2'))) continue;
+        gear.splice(gear.indexOf(p), 1);
+        delete p.slot;
+        s.spareGear.push(p);
+      }
+    }
+    if (piece) {
+      s.spareGear.splice(s.spareGear.indexOf(piece), 1);
+      piece.slot = slot;
+      this.worn(who).push(piece);
+      this.worn(who).sort((a, b) => this.slots().indexOf(a.slot) - this.slots().indexOf(b.slot));
+    }
+    kinds.forEach((k, i) => {
+      const m = this.member(k), delta = fighterWith(k, m.gear).hp - before[i];
+      if (!delta) return;
+      // Preserve run bonuses and missing HP. Remember damage beyond the 1 HP
+      // floor so taking armor off and on cannot heal a badly hurt fighter.
+      if (m.gearStop !== s.n || m.hp !== 1) m.gearOverflow = 0;
+      m.gearStop = s.n;
+      m.hpMax += delta;
+      if (m.hp <= 0) return;
+      const hp = m.hp + delta - (m.gearOverflow || 0);
+      m.hp = Math.max(1, hp);
+      m.gearOverflow = m.hp - hp;
+    });
+  },
+};
+
 const G2 = {
   R: [], Rp: [], drag: null, flashes: {},
   rect(x, y, w, h, o) { this.R.push(Object.assign({ x, y, w, h }, o)); },
   at(x, y) { const L = this.R.length ? this.R : this.Rp; for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) return q; } return null; },
 
-  party() { return ['hero'].concat(partyOf()); },
-  only: null,          // (2026-12-13) one tab alone (a campfire's skills)
+  equipment() { return this.only === 'gear' ? CampGear : Bank; },
+  current(who) { return this.only === 'gear' ? CampGear.worn(who) : wornNowOf(who); },
+  party() { return this.only ? runKinds(Run.s) : ['hero'].concat(partyOf()); },
+  only: null,          // campfire section, either gear or skills
   tabs(who) {
+    if (this.only === 'gear') return CampGear.slots();
     if (this.only) return [this.only];
     const od = OD_KITS[who] && OD_KITS[who].filter(id => odKnown(who, id)).length > 1;
     return SLOTS.concat(typeof Strap !== 'undefined' && Strap.has() ? ['charm2'] : [], ARTS[who] ? ['skills'] : [], od ? ['charge'] : [], typeof Ups !== 'undefined' && UPS[who] && Levels.level(who) >= UP_LEVELS[0] ? ['upgrades'] : [], typeof Fits !== 'undefined' && Fits.owns(who) ? ['outfit'] : []);          // (plan 70: the level upgrades, from level 5)
@@ -50,7 +142,7 @@ const G2 = {
     const who = Bank.who, tab = T.tab || 'weapon';
     if (this.slot(tab)) {
       const L = T.owned(tab === 'charm2' ? 'charm' : tab).filter(p => fitsWho(GEAR[p.id], who)).map(p => ({ piece: p, act: () => this.wear(T, tab, p) }));
-      if (Bank.wornPiece(tab)) L.push({ off: true, act: () => this.wear(T, tab, null) });
+      if (this.equipment().wornPiece(tab)) L.push({ off: true, act: () => this.wear(T, tab, null) });
       return L;
     }
     if (tab === 'charge') return (OD_KITS[who] || []).filter(id => odKnown(who, id)).map(id => ({ odMode: id, act: () => {
@@ -84,9 +176,9 @@ const G2 = {
   },
 
   wear(T, slot, p) {
-    const was = Bank.wornPiece(slot);
+    const was = this.equipment().wornPiece(slot);
     if (p && was && was.uid === p.uid) { T.say('Already equipped.'); Sfx.play('uiMove'); return; }
-    const no = Forge.wear(slot, p ? p.uid : null); if (no) return T.no(no + '.');
+    const no = this.only === 'gear' ? CampGear.wear(slot, p) : Forge.wear(slot, p ? p.uid : null); if (no) return T.no(no + '.');
     snd2(p ? 'equip' : 'unequip', p ? 'brace' : 'uiBack');
     this.flash(p ? 'gear:' + p.uid : 'off');
     if (!p) T.sel = 0;
@@ -96,7 +188,7 @@ const G2 = {
   setArts(T, who, skills, ult, landed) {
     const A = ARTS[who];
     Bank.arts = Bank.arts || {};
-    Bank.arts[who] = { skills: A.skills.filter(x => skills.includes(x)), left: A.skills.filter(x => artsKnown(who, x) && !skills.includes(x)), ult, v: A.v || 1 };
+    Bank.arts[who] = { skills: A.skills.filter(x => skills.includes(x)), left: artsLeft(who, skills), ult, v: A.v || 1 };
     applyArts(); Bank.save();
     if (landed) { snd2('equip', 'brace'); this.flash('art:' + landed); }
     else snd2('unequip', 'uiBack');
@@ -141,7 +233,7 @@ const G2 = {
   enterTab(T) {
     T.col = 0; T.hold = null; T.gfirst = 0;
     const tab = T.tab;
-    if (this.slot(tab)) { const w = Bank.wornPiece(tab), i = T.rows().findIndex(r => r.piece && w && r.piece.uid === w.uid); T.sel = Math.max(0, i); }
+    if (this.slot(tab)) { const w = this.equipment().wornPiece(tab), i = T.rows().findIndex(r => r.piece && w && r.piece.uid === w.uid); T.sel = Math.max(0, i); }
     else if (tab === 'outfit') T.sel = Math.max(0, Fits.list(Bank.who).indexOf(Fits.now(Bank.who)));
     else if (tab === 'upgrades') { const ow = Ups.owed(Bank.who)[0], top = UP_LEVELS.filter(n => n <= Levels.level(Bank.who)).pop(); T.sel = Math.max(0, UP_LEVELS.indexOf(ow || top)); this.upSide(T); }
     else if (tab === 'charge') T.sel = Math.max(0, T.rows().findIndex(r => r.odMode === odModeOf(Bank.who)));
@@ -161,7 +253,7 @@ const G2 = {
   key(T, code) {
     if (code === 'Escape') { Options.open = true; Sfx.play('ui'); return true; }
     if (DODGE_KEYS.has(code) || code === 'Backspace') { if (T.hold) { T.hold = null; T.say('Swap cancelled.'); Sfx.play('uiBack'); return true; } T.back(); return true; }
-    if (this.only && (code === 'KeyQ' || code === 'KeyE')) return this.party().length > 1 ? this.whoStep(T, code === 'KeyE' ? 1 : -1) : true;
+    if (this.only === 'skills' && (code === 'KeyQ' || code === 'KeyE')) return this.party().length > 1 ? this.whoStep(T, code === 'KeyE' ? 1 : -1) : true;
     if (code === 'KeyQ' || code === 'KeyE') return this.tabStep(T, code === 'KeyE' ? 1 : -1);
     if (code === 'Tab') return this.whoStep(T, 1);
     const rows = T.rows(), n = rows.length, sk = T.tab === 'skills';
@@ -228,18 +320,18 @@ const G2 = {
   draw(T, t) {
     TK.start(); this.Rp = this.R; this.R = [];
     const g = UI.g, who = Bank.who, TH = THEMES[who] || THEMES.hero, open = UIA.since('town.screen', T.n);
-    const tabOpen = UIA.since('gear.tab', who + ':' + T.tab), name = KITS[who].name.toUpperCase(), L = TH.side === 'L';
-    TK.back(name, open, { dark: 0.8, lean: TH.lean });
+    const tabOpen = UIA.since('gear.tab', T.tab), name = KITS[who].name.toUpperCase();
+    TK.back(name, open, { dark: 0.8, lean: 1 });
     this.motes(TH);
-    const FX = L ? 14 : UW - 14 - 188, CX = L ? 214 : 14;
-    this.frame(T, who, FX, 52, 188, 268, open, L);
+    const FX = 14, CX = 214;
+    this.frame(T, who, FX, 52, 188, 268, open);
     this.tabsRow(T, who, CX, 54, open);
-    if (T.tab === 'skills') this.skills(T, who, CX, 84, tabOpen, TH);
-    else if (T.tab === 'upgrades') this.upgrades(T, who, CX, 84, tabOpen, TH);
-    else this.list(T, who, CX, 84, tabOpen, TH);
+    if (T.tab === 'skills') this.skills(T, who, CX, 84, tabOpen);
+    else if (T.tab === 'upgrades') this.upgrades(T, who, CX, 84, tabOpen);
+    else this.list(T, who, CX, 84, tabOpen);
     titleSlab(name, open, { n: 3 });
     if (!this.only) TK.embers();
-    if (this.burstKey) { const q = this.R.find(r => r.key === this.burstKey); if (q) Sparks.burst(q.x + q.w * 0.7, q.y + q.h / 2, 12, TH.lean, [HOT[0], HOT[1], HOT[2]]); this.burstKey = null; }
+    if (this.burstKey) { const q = this.R.find(r => r.key === this.burstKey); if (q) Sparks.burst(q.x + q.w * 0.7, q.y + q.h / 2, 12, 1, [HOT[0], HOT[1], HOT[2]]); this.burstKey = null; }
     TK.sparks();
     T.drawMsg();
     this.foot(T);
@@ -275,8 +367,8 @@ const G2 = {
   },
 
   // the fighter, centred in their own frame: the party's faces along its top (pointing at one changes fighter)
-  frame(T, who, x, y, w, h, open, L) {
-    const g = UI.g, k = back(open - 0.08, 0.3), dx = Math.round((1 - k) * (L ? -60 : 60)), X = x + dx;
+  frame(T, who, x, y, w, h, open) {
+    const g = UI.g, k = back(open - 0.08, 0.3), dx = Math.round((1 - k) * -60), X = x + dx;
     TK.card(X, y, w, h, { lean: 10 });
     // the faces
     const P = this.party(), fw = 32, gap = 2, fx0 = X + Math.round((w - (P.length * (fw + gap) - gap)) / 2) + 4;
@@ -293,9 +385,10 @@ const G2 = {
     // the picture: their full-length art at its own size, centred on the frame, feet on the name plate
     const nm = `full.${who}.stand`, im = pic(nm, 2);
     if (im) {
-      const fk = back(UIA.since('gear.who', who) - 0.05, 0.3), px = X + Math.round((w - im.width) / 2) + Math.round((1 - fk) * (L ? -24 : 24)), py = y + h - 12 - im.height;
-      g.save(); g.globalAlpha *= clamp(fk * 1.4, 0, 1); posed(g, nm, 2, px, py, { side: L ? 1 : -1 }); g.restore();
+      const fk = back(UIA.since('gear.who', who) - 0.05, 0.3), px = X + Math.round((w - im.width) / 2), py = y + h - 12 - im.height;
+      g.save(); g.globalAlpha *= clamp(fk * 1.4, 0, 1); posed(g, nm, 2, px, py, { side: 1 }); g.restore();
     }
+    if (T.tab === 'skills') this.nextSkill(who, X, y + h - 28, w);
     // the name plate: name and level
     const ny = y + h - 28;
     blade(g, X + 6, ny, w - 12, 24, 6, 8, steel);
@@ -305,29 +398,49 @@ const G2 = {
     uiText('LV ' + Levels.level(who), X + w - 22, ny + (who === 'hero' ? (X + 18 + bigText(KITS[who].name.toUpperCase(), 2, CREAM, {}).tw > X + w - 62 ? -4 : 15) : 20), { color: HOT[0], align: 'right', track: 1 });
   },
 
+  nextSkill(who, x, bottom, w) {
+    const I = Levels.intro(who), pending = I && I.pending[0], id = pending || Levels.upcoming(who);
+    if (!id) return;
+    const m = MOVES[id], lv = LEARN[who][id].lv, R = Levels.rec(who);
+    const lines = uiWrapLines(SkillPreview.tips[id] || m.hint, w - 28);
+    const y = bottom - 41 - lines.length * 10;
+    slab(UI.g, x + 6, y, w - 12, bottom - y, 4, '#120e16');
+    const n = pending && Math.max(1, I.next - I.wins);
+    uiText(pending ? 'PREVIEW IN ' + n + (n === 1 ? ' WIN' : ' WINS') : 'NEXT SKILL   /   LV ' + lv, x + 15, y + 12, { color: HOT[1], track: 1 });
+    uiText(m.name, x + 15, y + 25, { color: CREAM });
+    lines.forEach((l, i) => uiText(l, x + 15, y + 37 + i * 10, { color: HY.dim }));
+    const since = Math.max(1, ...Levels.order(who).map(key => LEARN[who][key].lv).filter(l => l <= R.lv));
+    const progress = pending ? 1 - n / (I.next === 2 ? 2 : 3) : (R.lv - since + R.xp / lvNeed(R.lv)) / (lv - since);
+    uiBox(x + 15, bottom - 8, w - 30, 2, HY.faint);
+    uiBox(x + 15, bottom - 8, Math.round((w - 30) * clamp(progress, 0, 1)), 2, HOT[1]);
+  },
+
   // the tabs: one leaning blade each, the open one heated steel
   tabsRow(T, who, x, y, open) {
     const g = UI.g, L = this.tabs(who), k = ease(open - 0.1, 0.25);
     let X = x + Math.round((1 - k) * 30);
-    if (!this.only) { const q = shownKey('Q'); uiText(q, X, y + 13, { color: HY.dim }); X += uiTextW(q) + 6; }
+    if (this.only !== 'skills') { const q = shownKey('Q'); uiText(q, X, y + 13, { color: HY.dim }); X += uiTextW(q) + 6; }
     // (plan 70) with every tab open they no longer fit the row: a shorter word and less room round each
-    const room = 392, wide = L.reduce((n, tab) => n + uiTextW(this.tabName(tab, who), { track: 1 }) + 26, 0) > room, nameOf = tab => (wide && tab === 'charge' ? 'CHARGE' : this.tabName(tab, who));
-    const pad = wide ? Math.max(8, Math.min(22, Math.floor((room - L.reduce((n, tab) => n + uiTextW(nameOf(tab), { track: 1 }) + 4, 0)) / L.length))) : 22;
+    const width = s => uiTextW(s, { track: 1 });
+    const weaponW = Math.max(...Object.values(WEAPON_NAME).map(n => width(n.toUpperCase())));
+    const textW = (tab, name) => tab === 'weapon' ? weaponW : width(name);
+    const room = 392, wide = L.reduce((n, tab) => n + textW(tab, this.tabName(tab, who)) + 26, 0) > room, nameOf = tab => (wide && tab === 'charge' ? 'CHARGE' : this.tabName(tab, who));
+    const pad = wide ? Math.max(8, Math.min(22, Math.floor((room - L.reduce((n, tab) => n + textW(tab, nameOf(tab)) + 4, 0)) / L.length))) : 22;
     for (const tab of L) {
-      const s = nameOf(tab), w = uiTextW(s, { track: 1 }) + pad, on = tab === T.tab, over = !on && mouseIn(X, y, w, 20);
+      const s = nameOf(tab), w = textW(tab, s) + pad, on = tab === T.tab, over = !on && mouseIn(X, y, w, 20);
       if (on) { slab(g, X + 3, y + 3, w, 20, 6, '#05040a'); blade(g, X, y, w, 20, 6, 0, steel); }
       else slab(g, X, y + 3, w, 17, 5, over ? '#2e2224' : '#1c1416');
-      uiText(s, X + Math.round(pad / 2) + 1, y + 14, { color: on ? HOT[0] : over ? CREAM : HY.dim, track: 1 });
+      uiText(s, X + Math.round((w - width(s)) / 2) + 1, y + 14, { color: on ? HOT[0] : over ? CREAM : HY.dim, track: 1 });
       if (tab === 'upgrades' && Ups.owed(who).length) uiBox(X + w - 6, y + 4, 3, 3, '#ffb84a');
       if (tab === 'skills' && Fresh.any('art.' + who + '.')) uiBox(X + w - 6, y + 4, 3, 3, '#ffb84a');
       this.rect(X, y, w, 20, { k: 'tab', tab });
       X += w + 4;
     }
-    if (!this.only) uiText(shownKey('E'), X + 2, y + 13, { color: HY.dim });
+    if (this.only !== 'skills') uiText(shownKey('E'), X + 2, y + 13, { color: HY.dim });
   },
 
   // (plan 70) the level upgrades: the levels down the side, and the lit level's two cards
-  upgrades(T, who, x, y, open, TH) {
+  upgrades(T, who, x, y, open) {
     const g = UI.g, lvl = Levels.level(who), w = 88, h = 33, gap = 6;          // (six rows: the level and what it says on the left, the picked one's picture on the right)
     UP_LEVELS.forEach((lv, i) => {
       const on = i === T.sel, id = Ups.pick(who, lv), shut = lvl < lv, k = back(open - 0.04 * i, 0.22), rx = x + Math.round((1 - k) * -40), ry = y + i * (h + gap), over = !on && mouseIn(rx, ry, w, h);
@@ -353,16 +466,17 @@ const G2 = {
   // (2026-12-23) are its stats better or worse than what they have equipped there: 1, -1, or 0 for much the same. How hard they would hit
   // times how much they could take; what a piece does besides is on its card. Thirty pieces in a list had nothing to tell them apart by
   versus(who, p, slot = GEAR[p.id].slot) {
-    const W = Bank.wornOf(who), key = who + ':' + Levels.level(who) + ':' + SLOTS.concat('charm2').map(s => { const q = Bank.piece(W[s]); return q ? q.id + q.lv : '-'; }).join() + '|' + slot + p.id + p.lv, C = this.vsC || (this.vsC = {}); if (key in C) return C[key];
-    const now = wornNowOf(who), worth = f => { const s = f.st; return Math.log(Math.max(s.str, s.mag) * (1 + Math.min(100, s.crit) / 100 * (0.5 + (s.cdmg || 0) / 100))) + Math.log(f.hp * (1 + (s.def + s.res) / 200)) + 0.5 * Math.log(s.spd); };
-    const a = worth(fighterWith(who, now)), b = worth(fighterWith(who, wearSlots(who).filter(s => s !== slot).map(s => Bank.piece(W[s])).filter(Boolean).concat({ id: p.id, lv: p.lv }))), d = b - a; return (C[key] = d > 0.01 ? 1 : d < -0.01 ? -1 : 0);
+    const pieceAt = slot => this.only === 'gear' ? CampGear.wornPiece(slot, who) : Bank.piece(Bank.wornOf(who)[slot]);
+    const key = who + ':' + Levels.level(who) + ':' + SLOTS.concat('charm2').map(s => { const q = pieceAt(s); return q ? q.id + q.lv : '-'; }).join() + '|' + slot + p.id + p.lv, C = this.vsC || (this.vsC = {}); if (key in C) return C[key];
+    const now = this.current(who), worth = f => { const s = f.st; return Math.log(Math.max(s.str, s.mag) * (1 + Math.min(100, s.crit) / 100 * (0.5 + (s.cdmg || 0) / 100))) + Math.log(f.hp * (1 + (s.def + s.res) / 200)) + 0.5 * Math.log(s.spd); };
+    const a = worth(fighterWith(who, now)), b = worth(fighterWith(who, SLOTS.concat('charm2').filter(s => s !== slot).map(pieceAt).filter(Boolean).concat({ id: p.id, lv: p.lv }))), d = b - a; return (C[key] = d > 0.01 ? 1 : d < -0.01 ? -1 : 0);
   },
-  list(T, who, x, y, open, TH) {
+  list(T, who, x, y, open) {
     const g = UI.g, rows = T.rows(), n = rows.length, rh = 18, gap = 3, W = 196, bot = 318, fit = Math.floor((bot - y + gap) / (rh + gap));
     let first = clamp(T.gfirst || 0, 0, Math.max(0, n - fit));
     if (T.sel < first) first = T.sel; else if (T.sel >= first + fit) first = T.sel - fit + 1;
     T.gfirst = first = clamp(first, 0, Math.max(0, n - fit));
-    const lean = 6 * TH.lean;
+    const lean = 6;
     if (!n) { TK.card(x, y, W, 44, { lean: 8 }); uiWrap(T.tab === 'charge' ? 'Only one way known so far.' : 'Nothing for this slot yet. Pieces are made at the Forge.', x + 16, y + 18, W - 30, { color: HY.dim }); }
     for (let i = first; i < Math.min(n, first + fit); i++) {
       const r = rows[i], on = i === T.sel, ry = y + (i - first) * (rh + gap), k = back(open - 0.04 * (i - first), 0.22), rx = x + Math.round((1 - k) * -40);
@@ -372,12 +486,14 @@ const G2 = {
       if (fl < 0.35) { g.save(); g.globalAlpha = 1 - fl / 0.35; slab(g, rx, ry, W + 8, rh, lean, HOT[0]); g.restore(); }
       const tx = rx + 12 + Math.max(0, lean), R = rx + W - 6;
       if (r.piece) {
-        const p = r.piece, G = GEAR[p.id], by = Bank.wearer(p.uid);
-        itemLabel(p.id, tx, ry + 12, { lv: p.lv, tile: true, col: on ? '#ffffff' : undefined, gems: !by });          // (2026-12-13: its picture; its gems are on its card too)
-        const at2 = by === who && (Bank.wornOf(who).charm2 === p.uid) !== (T.tab === 'charm2');          // (it's on them, in the other of the two places a charm can go)
+        const p = r.piece, G = GEAR[p.id], by = this.equipment().wearer(p.uid);
+        const at2 = by === who && (this.equipment().wornPiece('charm2')?.uid === p.uid) !== (T.tab === 'charm2');          // (it's on them, in the other of the two places a charm can go)
+        const space = at2 ? 82 : by === who ? 57 : by ? uiTextW('on ' + KITS[by].name) + 6 : p.found ? 44 : 12;
+        itemLabel(p.id, tx, ry + 12, { lv: p.lv, tile: true, col: on ? '#ffffff' : undefined, maxWidth: R - tx - space });
         if (at2) uiText(T.tab === 'charm2' ? 'in the charm slot' : 'on the strap', R, ry + 12, { color: HY.dim, align: 'right' });
         else if (by === who) uiText('EQUIPPED', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
         else if (by) uiText('on ' + KITS[by].name, R, ry + 12, { color: HY.dim, align: 'right' });
+        else if (p.found) uiText('IN PACK', R, ry + 12, { color: HY.gold, align: 'right' });
         else { const d = this.versus(who, p, T.tab); if (d) for (let q = 0; q < 4; q++) { g.fillStyle = d > 0 ? '#8fe07a' : '#d8654a'; g.fillRect(R - 4 - q, d > 0 ? ry + 6 + q : ry + 12 - q, 1 + q * 2, 1); } }
       } else if (r.odMode) {
         const use = odModeOf(who) === r.odMode;
@@ -403,16 +519,17 @@ const G2 = {
     const x = X + 20, tw = W - 34;
     let y = Y + 18;
     if (r && (r.piece || r.off)) {
-      const slot = T.tab, was = Bank.wornPiece(slot);
+      const slot = T.tab, was = this.equipment().wornPiece(slot);
       if (r.piece) {
         y = T.drawPiece(r.piece.id, r.piece.lv, x, y, tw, { who }) + 4;
-        const by = Bank.wearer(r.piece.uid), same = was && was.uid === r.piece.uid;
-        uiText(same ? 'Equipped now.' : by && by !== who ? 'On ' + KITS[by].name + ' now: equipping moves it here.' : by === who ? (slot === 'charm2' ? 'Already in the charm slot.' : 'On the strap: equipping moves it here.') : slot === 'charm2' && Strap.on() && Strap.on() !== who ? 'The strap is on ' + KITS[Strap.on()].name + '. Equip to move it.' : was ? 'Replaces ' + gearName(was) + '.' : 'Nothing equipped here now.', x, y, { color: same ? HY.gold : HY.dim }); y += 14;
+        const strap = slot === 'charm2' && (this.only === 'gear' ? CampGear.strap() : Strap.on());
+        const by = this.equipment().wearer(r.piece.uid), same = was && was.uid === r.piece.uid;
+        uiText(same ? 'Equipped now.' : by && by !== who ? 'On ' + KITS[by].name + ' now: equipping moves it here.' : by === who ? (slot === 'charm2' ? 'Already in the charm slot.' : 'On the strap: equipping moves it here.') : slot === 'charm2' && strap && strap !== who ? 'The strap is on ' + KITS[strap].name + '. Equip to move it.' : was ? 'Replaces ' + gearName(was) + '.' : 'Nothing equipped here now.', x, y, { color: same ? HY.gold : HY.dim }); y += 14;
       } else { uiText('Take off ' + gearName(was) + '.', x, y, { color: HY.body }); y += 14; }
       // the fighter as they would set out with it: every stat, the changes in green and red
-      const set = SLOTS.concat('charm2').map(s => (s === slot ? (r.piece || null) : r.piece && Bank.worn[s] === r.piece.uid ? null : Bank.wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv }));
+      const set = SLOTS.concat('charm2').map(s => (s === slot ? (r.piece || null) : r.piece && this.equipment().wornPiece(s)?.uid === r.piece.uid ? null : this.equipment().wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv }));
       TK.head(r.piece && was && was.uid === r.piece.uid ? 'STATS' : 'IF EQUIPPED', x, y); y += 12;
-      this.stats(x, y, tw, fighterWith(who, wornNow()), fighterWith(who, set), who);
+      this.stats(x, y, tw, fighterWith(who, this.current(who)), fighterWith(who, set), who, Y + H - 6);
     } else if (r && r.odMode) {
       TK.head(OD_MODES[r.odMode].name.toUpperCase(), x, y); y += 14;
       y = uiWrap(OD_MODES[r.odMode].short, x, y, tw, { color: HY.body }) + 8;
@@ -425,9 +542,14 @@ const G2 = {
     }
     g.restore();
   },
-  stats(x, y, w, cur, alt, who) {
+  stats(x, y, w, cur, alt, who, bottom = Infinity) {
     const val = (H, k) => (k === 'hp' ? H.hp : H.st[k]), fmt = (k, v) => (k === 'cdmg' ? 'x' + (CRIT_BASE + v / 100).toFixed(2) : v + (k === 'crit' ? '%' : ''));
-    for (const k of ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg']) if (lvUses(who, k)) {
+    const keys = ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg'].filter(k => lvUses(who, k));
+    // Long +5 descriptions need a compact grid for unchanged totals. Keep
+    // changed values on full rows so the delta and both numbers remain legible.
+    const changed = keys.filter(k => val(cur, k) !== val(alt, k));
+    const compact = y + (keys.length - 1) * 11 > bottom;
+    for (const k of compact ? changed : keys) {
       const a = val(cur, k), b = val(alt, k);
       uiText(STAT_NAME[k], x, y, { color: HY.dim });
       if (a !== b) {
@@ -437,11 +559,21 @@ const G2 = {
       } else uiText(fmt(k, a), x + w, y, { color: HY.cream, align: 'right' });
       y += 11;
     }
+    if (compact) {
+      const same = keys.filter(k => !changed.includes(k)), half = Math.floor(w / 2);
+      same.forEach((k, i) => {
+        const cx = x + (i % 2) * (half + 4), cy = y + Math.floor(i / 2) * 10;
+        if (cy > bottom) return;
+        uiText(STAT_NAME[k], cx, cy, { color: HY.dim });
+        uiText(fmt(k, val(cur, k)), cx + half - 4, cy, { color: HY.cream, align: 'right' });
+      });
+      y += Math.ceil(same.length / 2) * 10;
+    }
     return y;
   },
 
   // the skills tab: NOT EQUIPPED on the left, EQUIPPED on the right, and the chosen one in full underneath
-  skills(T, who, x, y, open, TH) {
+  skills(T, who, x, y, open) {
     const g = UI.g, [Lc, Rc] = this.cols(who), A = ARTS[who], W = 196, gap = 3, D = this.drag;
     const head = (s, hx, n) => { TK.head(s, hx, y + 6); if (n) uiText(n, hx + W - (hx === x + 8 ? 8 : 0), y + 6, { color: HY.dim, align: 'right' }); };
     head('NOT EQUIPPED', x + 8, Lc.length ? '' : 'none');
@@ -459,7 +591,7 @@ const G2 = {
       // (2026-12-23: the lit row last, on a blade as tall as it needs: with nine or more in the column its hot edge cut through its own name)
       C.map((e, i) => i).sort((p, q) => (T.col === col && T.sel === p) - (T.col === col && T.sel === q)).forEach(i => {
         const e = C[i], ry = top + i * (rh + gap) + (col === 1 && e.slot === 'ult' ? 10 : 0) + (col === 0 && e.ult ? 12 : 0), on = T.col === col && T.sel === i && !(D && D.moved);
-        const k = back(open - 0.035 * i - col * 0.05, 0.22), rx = cx + Math.round((1 - k) * (col ? 40 : -40)), lean = 6 * TH.lean;
+        const k = back(open - 0.035 * i - col * 0.05, 0.22), rx = cx + Math.round((1 - k) * (col ? 40 : -40)), lean = 6;
         const key = 'art:' + e.id, fl = UIA.now() - (this.flashes[key] || -9), lifted = D && D.moved && D.from === col && D.i === i;
         if (col === 1 && e.slot === 'ult') uiText('ULTIMATE', cx, ry - 3, { color: HOT[2], track: 2 });
         if (col === 0 && e.ult && !(C[i - 1] || {}).ult) uiText('ULTIMATES', cx + 8, ry - 3, { color: HOT[2], track: 2 });
@@ -535,9 +667,10 @@ const G2 = {
     else if (tab === 'charge') say = 'How their ultimate ring fills. Space: use this one.';
     else if (tab === 'outfit') say = 'Outfits change how they look and nothing else.';
     else if (tab === 'upgrades') { const lv = UP_LEVELS[T.sel]; say = Levels.level(Bank.who) < lv ? 'Unlocks at level ' + lv + '.' : Ups.pick(Bank.who, lv) ? 'Changing is free in town.' : 'Pick one to keep in every run.'; }
+    else if (this.only === 'gear') say = 'Gear changes last for this run only.';
     else say = r && r.off ? 'Take it off. The slot stays empty.' : 'An arrow up: its stats are better than what is equipped. Space or click: equip it.';
-    const verb = sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'take off') : tab === 'charge' ? 'use it' : tab === 'outfit' ? 'wear it' : tab === 'upgrades' ? 'pick' : 'equip';
-    const pairs = [['ARROWS', 'choose'], ['SPACE', verb]].concat(this.only ? [] : [['Q', ''], ['E', 'tabs']], many ? [['TAB', 'fighter']] : [], [['SHIFT', T.hold ? 'cancel' : 'back']]);
+    const verb = r && r.off ? 'take off' : sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'take off') : tab === 'charge' ? 'use it' : tab === 'outfit' ? 'wear it' : tab === 'upgrades' ? 'pick' : 'equip';
+    const pairs = [['ARROWS', 'choose'], ['SPACE', verb]].concat(this.only === 'skills' ? [] : [['Q', ''], ['E', 'tabs']], many ? [['TAB', 'fighter']] : [], [['SHIFT', T.hold ? 'cancel' : 'back']]);
     TK.foot(say, pairs, T.denyT);
   },
 };
@@ -564,25 +697,32 @@ if (typeof Town !== 'undefined') (function () {
   Town.draw = function (t) { return this.mode === 'kit' ? withTheme(Bank.who, () => G2.draw(this, t)) : tDraw.call(this, t); };
 })();
 
-// (2026-12-13) The Gate's skills page at a campfire. The user: "should we able to let players change abilities mid run at a
-// campfire?" A skill learned on the road had to wait for town when its fighter's skills were full. Gear stays at the Gate.
+// Camp shares the Gate's controls. Only skills are written to the town save.
 const CampSkills = {
   on: false, tab: 'skills', mode: 'kit', col: 0, sel: 0, hold: null, n: 0, t0: 0, msg: null, denyT: undefined, backDir: 0, gfirst: 0,
-  open() {
+  open(gear = false) {
+    const found = gear && CampGear.prepare();
     const P = runKinds(Run.s).filter(artsChoice);
-    this.on = true; this.n++; this.t0 = App.wall; this.msg = null; this.tab = 'skills'; G2.only = 'skills'; G2.drag = null;
-    Fresh.clear(); Bank.who = P.find(k => Fresh.any('art.' + k + '.')) || P[0] || 'hero';
-    G2.enterTab(this); UIA.v['town.screen'] = undefined; Sfx.play('ui');
+    this.on = true; this.n++; this.t0 = App.wall; this.msg = null; this.tab = gear ? 'weapon' : 'skills'; G2.only = gear ? 'gear' : 'skills'; G2.drag = null;
+    Fresh.clear(); Bank.who = gear ? 'hero' : P.find(k => Fresh.any('art.' + k + '.')) || P[0] || 'hero';
+    if (found) {
+      Bank.who = runKinds(Run.s).find(k => fitsWho(GEAR[found.id], k));
+      this.tab = GEAR[found.id].slot;
+    }
+    G2.enterTab(this);
+    if (found) this.sel = Math.max(0, this.rows().findIndex(r => r.piece === found));
+    UIA.v['town.screen'] = undefined; Sfx.play('ui');
   },
   shut() {
-    for (const k of runKinds(Run.s)) for (const id of ARTS[k] ? ARTS[k].skills.concat(ARTS[k].ults) : []) if (Fresh.is('art.' + k + '.' + id) && artsKnown(k, id)) Fresh.look('art.' + k + '.' + id);
+    if (G2.only === 'skills') for (const k of runKinds(Run.s)) for (const id of ARTS[k] ? ARTS[k].skills.concat(ARTS[k].ults) : []) if (Fresh.is('art.' + k + '.' + id) && artsKnown(k, id)) Fresh.look('art.' + k + '.' + id);
     Fresh.clear(); this.on = false; this.hold = null; G2.only = null; G2.drag = null; Bank.who = 'hero'; },
   back() { this.shut(); Sfx.play('uiBack'); UIA.v['run.screen'] = RunUI.n = (RunUI.n || 0) + 1; UIA.t['run.screen'] = UIA.now() - 0.1; return true; },
   say(text) { this.msg = { text, t0: App.wall }; },
   no(text) { this.say(text); this.denyT = UIA.now(); Sfx.play('deny'); },
   drawMsg() { const a = this.msg ? App.wall - this.msg.t0 : 9; if (a < 1.8) TK.msg(this.msg.text, a, 34); },
   rows() { return G2.rows(this); },
-  owned() { return []; },
+  owned(slot) { return CampGear.owned(slot); },
+  drawPiece(...args) { return Town.drawPiece(...args); },
 };
 if (typeof RunUI !== 'undefined') (function () {
   const C = CampSkills, b = { key: RunUI.key, hover: RunUI.hover, click: RunUI.click, draw: RunUI.draw, open: RunUI.open };

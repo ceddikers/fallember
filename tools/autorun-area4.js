@@ -1,7 +1,7 @@
 'use strict';
 // Area 4 for the full-run autopilot (tools/autorun.html?area=4&skill=0.6&n=8&tries=8), copied from autorun-area3.js (2026-12-24, plan 71).
 // A save that has just cleared area 3 (level 20, all five, Kindle, rare gear at +3) sets out for area 4, and after a lost run goes home to the Forge
-// and sets out again from the act it had reached, until the area is cleared or the tries run out. &from=1|2|3: start at that act. &lv=, &gear=base|rare|none.
+// and sets out again from Act 1, until the area is cleared or the tries run out. &from=1|2|3: start at that act. &lv=, &gear=base|rare|none.
 (() => {
   const Q = new URLSearchParams(location.search);
   if (Q.get('area') !== '4') return;
@@ -44,7 +44,7 @@
         if (Q.get('nob')) { const c = nobCall, L = (window.NOBCALLS = []); nobCall = function (s, way) { const r = c(s, way); L.push([way, s.act, s.n, r]); return r; }; }
         applyArts();
       } else this.made = forge();
-      this.n++; App.area = 4; App.pickAct = null; Bank.who = 'hero'; App.seed = seed + this.n * 7919;
+      this.n++; App.area = 4; Bank.who = 'hero'; App.seed = seed + this.n * 7919;
       Run.start(App.seed); this.from = Run.s.act;
       // (plan 72) &road=juggler: every stop of the act's fourth row is that one
       if (Q.get('road')) for (const n of Object.values(Run.s.map.nodes || {})) if (n.row === +(Q.get('row') || 4)) { n.type = 'event'; n.road = true; n.event = Q.get('road'); }

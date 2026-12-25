@@ -98,7 +98,7 @@ function rktPaint(p) {
   const fk = w % 3; a5eSpark(G.fz, 7 + fk); if (G.tp) a5eSpark(G.tp, 4 + (w & 1)); for (let i = 0; i < 9; i++) a5Sm(G.fz.x - 3 - 13 * hash2(i, w % 7, 3), G.fz.y - 6 + 18 * hash2(i, 2 + w % 5, 3), PK(i & 1 ? '#ffd860' : '#ff8c28'));
   if (p.lit > 0.5) for (let i = 0; i < 26; i++) { const k = hash2(i, w % 9, 8), a = 60 + 50 * hash2(i, w % 11, 9) + p.bA * 0.4, q = castAt(B, a)(4 + 30 * k); a5Sm(q.x, q.y, PK(k < 0.3 ? '#ffffff' : k < 0.6 ? '#ffe070' : '#ff8c28'), true); if (k < 0.5) a5Sm(q.x + 1, q.y, PK('#ffe070'), true); }
 }
-a5Art('rocketeer', RKT_POSES, rktPaint, { piv: 46, hitY: 46, hitX: 2, stride: 40, smooth: { hold: { tip: 0.6, cl: 0.4 } },
+const RKT_RS = -1; a5Art('rocketeer', RKT_POSES, rktPaint, { piv: 46, hitY: 46, hitX: 2, stride: 40, smooth: { hold: { tip: 0.6, cl: 0.4 } },
   live(p, q, k, v, t) {
     // she looks up. She always looks up. Now and then she lights a rocket that isn't there, or salutes somebody who isn't either
     p.hy += 0.9 * Math.sin(q * 1.7) * k; p.cy += 1.3 * Math.sin(q * 1.7 + 0.4) * k; p.tip += 3 * Math.sin(q * 0.7) * k; p.rx += 1.4 * Math.sin(q * 1.3) * k; p.ry += 1.6 * Math.sin(q * 1.9) * k;
@@ -106,9 +106,9 @@ a5Art('rocketeer', RKT_POSES, rktPaint, { piv: 46, hitY: 46, hitX: 2, stride: 40
     if (tap > 0) { p.mA += 7 * Math.sin(q * 9) * tap; p.tip += 10 * tap; } const bl = q % 3.7; if (bl < 0.15 && k > 0.4 && p.eye < 0.5) p.eye = 2; void v; void t;
   },
   state(v, p, t, a) {
-    p.gone = v.rktGone && t - v.rktGone.t < 1.4 && p.n < 5 ? v.rktGone.i : -1; p.rc = v.rktCol ?? 2; if (a && a.sf) { const C = jgClock(v, a, t), S = a.sf; if (C.w >= 0 && (S.up || S.low)) { const h = sfkWhere(v, a, C.s, C.w).home; if (h > 0 && h < 1) p.roll = -360 * smooth(h); } if (S.damp && S.damp.lit) p.rc = v.rktCol ?? 0; }
+    p.gone = v.rktGone && t - v.rktGone.t < 1.4 && p.n < 5 ? v.rktGone.i : -1; p.rc = v.rktCol ?? 2; if (a && a.sf) { const C = jgClock(v, a, t), S = a.sf; if (C.w >= 0 && (S.up || S.low)) { const h = sfkWhere(v, a, C.s, C.w).home; if (h > 0 && h < 1) p.roll = -360 * smooth(h); } if (S.ride && C.w < 0 && C.s > S.T1 - 0.98 && C.s < S.T2 + 0.78) { const A = S.ride(C.s - S.T1 - 0.02), B = S.ride(C.s - S.T1 + 0.02), X = B[0] - A[0], Y = (B[1] - B[2]) - (A[1] - A[2]); p.roll = Math.atan2(X, -Y) / D2R * RKT_RS; p.piv = 46; } if (S.damp && S.damp.lit) p.rc = v.rktCol ?? 0; }
     // HELP uses up the crate, and it stays empty. The mortar's down while she does it
-    if (a && a.sf && a.sf.low) { const z = t - a.t0, L = a.sf; if (z > L.TL[3] + 0.1) v.rktOut = View.F; if (z > 0.62 && p.hat > 0.5 && !(a.done && t > a.lastL + 1.98)) p.mo = 0; } if (v.rktOut && v.rktOut === View.F) p.crt = 2;
+    if (a && a.sf && a.sf.low) { const z = t - a.t0, L = a.sf; if (z > L.TL[3] + 0.1) v.rktOut = View.F; if (z > 0.62 && p.hat > 0.5 && !(a.done && t > a.lastL + 2.78)) p.mo = 0; } if (v.rktOut && v.rktOut === View.F) p.crt = 2;
     if (p.mo > 0.5) { const u = castAt(rktShoulder(p), p.mA), q = u(13, 5); p.lx = q.x; p.ly = q.y; } p.whA = t * 30; v.rktHat = p.hat; if (v.rktPst) v.rktPst(p, t);
   },
   art: { tall: 108, wide: 60, front: 24, mass: 1.05, face: { x: 0, y: -80 }, hurt: (q, p) => Object.assign({ lean: p.lean - 5 }, 'cl' in p ? { cl: p.cl - 7, tip: p.tip - 8 } : {}) } });

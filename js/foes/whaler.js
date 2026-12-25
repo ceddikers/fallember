@@ -175,7 +175,7 @@ function whlDoorOnly(tm) { const p = Object.assign({}, WHL_POSES.idle, { tm, da:
 const WHL_MIX = (p, P, k) => { if (k <= 0) return; for (const n in P) if (typeof P[n] === 'number' && typeof p[n] === 'number' && !['tm', 'fl', 'wk', 'wg', 'hid', 'roll', 'piv', 'dr'].includes(n)) p[n] = lerp(p[n], P[n], k); }, whlBump = (s, a, b, c, d) => smooth(clamp((s - a) / (b - a), 0, 1)) * (1 - smooth(clamp((s - c) / (d - c), 0, 1)));
 // is he on it, z seconds into what he's doing
 function whlAboard(u, a, z) {
-  const S = a && a.sf; if (!S) return !u.whlUp; const w = z - ((a.lastL || a.t0) - a.t0); if (a.id === 'whlMine') return z < S.off; if (a.id === 'whlCut') return !u.whlUp && (z < S.off || (a.done && w > 0.5 + 0.66 * 0.92)); if (a.id === 'whlBig') return S.up && z < 0.86 ? false : z < S.off + 0.02 || z >= S.gone + 0.36; return !u.whlUp;
+  const S = a && a.sf; if (!S) return !u.whlUp; const w = z - ((a.lastL || a.t0) - a.t0); if (a.id === 'whlMine') return z < S.off; if (a.id === 'whlCut') return !u.whlUp && (z < S.off || (a.done && w > 0.5 + 0.66 * 0.92)); if (a.id === 'whlBig') return S.up && z < 0.86 ? false : z < S.off + 0.02 || z >= S.up2 + 0.12; return !u.whlUp;
 }
 a5Art('whaler', WHL_POSES, whlPaint, { rim: '#bcdcff', piv: 62, hitY: 62, stride: 46, smooth: { hold: { wa: 0.5, tip: 0.8 } },
   // he rides it: up and down on the swell with his knees doing the work. Now and then his toes go over the front, or he has a look at the water
@@ -192,7 +192,7 @@ a5Art('whaler', WHL_POSES, whlPaint, { rim: '#bcdcff', piv: 62, hitY: 62, stride
     let gone = false; const w = S && a.done ? z - (a.lastL - a.t0) : -1; if (S) { if (a.id === 'whlMorning') gone = z >= S.go && w < 1.26; if (a.id === 'whlBack') gone = z >= S.go && z < S.ca; } const own = S && (a.id === 'whlOld' || (off && ['whlRope', 'whlSlack'].includes(a.id))) && !(a.id === 'whlOld' ? z < 0.24 || w > 1.42 : z < 0.14 || w > 1.2);
     if (gone) { p.hp = 0; p.two = 0; } else if (S && ['whlMorning', 'whlBack'].includes(a.id) && z > 0.1) p.hp = 1; if (off && p.pl > 0.5) { p.pl = 0; p.hp = 0; } if (own && !(p.old > 0.5)) p.hp = 0; v.whlPole = own ? { x: u.x + 26, y: u.y - 1 } : null;
     if (S && a.id === 'whlBig') {
-      if ((z >= S.hid[0] && z < S.hid[1]) || (z >= S.hid2[0] && z < S.hid2[1])) p.hid = 1; if (z > S.off + 0.24 && z < S.b + 0.6) v.clipY = osRail(clamp(v.x, 0, 640)) - 1; if (z > S.off && z < S.last) v.shK = 0;
+      if ((z >= S.hid[0] && z < S.hid[1]) || (z >= S.hid2[0] && z < S.hid2[1]) || (z >= S.hid3[0] && z < S.hid3[1])) p.hid = 1; if (z >= S.on2 && z < S.up2 + 0.14) { const q = whlOvHim(z - S.b2); p.roll = clamp(q.a / D2R, -44, 44); p.piv = 2; p.wg = Math.max(p.wg, 1); } if (z > S.off + 0.24 && z < S.b + 0.6) v.clipY = osRail(clamp(v.x, 0, 640)) - 1; if (z > S.off && z < S.last) v.shK = 0;
       if (z >= S.hid[1] && z < S.gone + 0.1) { const q = whlSpine(S.b, z, whlRun(S.b, z)); p.roll = clamp(q.a / D2R, -34, 40); p.piv = 2; p.wg = Math.max(p.wg, 1); p.wk = z * 3.1; v.sfW = true; } else if (z >= S.gone && z < S.hid2[0]) p.roll = -40 * (z - S.gone) / 0.36;
     }
     if (S && S.blow && z > S.blow.t0 && z < S.blow.t2) v.shK = 0; if (S && a.id === 'whlSlide' && z > S.sit && w < 0.42) { p.wg = 0; const y = p.fl; void y; p.roll = -14 * clamp((z - S.sit) / 0.12, 0, 1) * (1 - clamp((z - S.sit) / 0.7, 0, 1)); p.piv = 10; }

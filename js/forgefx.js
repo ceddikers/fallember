@@ -76,7 +76,7 @@ const ForgeShow = {
     for (const p of this.sparks) { p.a += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; if (p.y > py + 40 && p.vy > 0) { p.vy *= -0.35; p.y = py + 40; } const k = p.a / p.l; if (k >= 1) continue; g.fillStyle = k < 0.25 ? '#ffffff' : p.c || (k < 0.6 ? '#ffd27a' : '#f06a1c'); const s = k < 0.5 ? 2 : 1; g.fillRect(Math.round(p.x), Math.round(p.y), s, s); g.fillRect(Math.round(p.x - p.vx * 0.012), Math.round(p.y - p.vy * 0.012), s, s); }
     this.sparks = this.sparks.filter(p => p.a < p.l);
     if (S > 0) {
-      const k = uiEase(S - 0.1, 0.2), nm = o.G.name + (o.lv ? ' +' + o.lv : '');
+      const k = uiEase(S - 0.1, 0.2), nm = o.G.name + gearSuffix(o.lv);
       if (o.temper) { const y = 168 - Math.round(uiBack(S, 0.2) * 14); uiText(nm, px, y, { color: '#ffffff', edge: 'line', align: 'center' }); for (let i = 0; i < TEMPER_MAX; i++) uiBox(px - TEMPER_MAX * 6 + i * 12, y + 6, 9, 4, i < o.lv ? (i === o.lv - 1 && S < 0.25 ? '#ffffff' : HY.gold) : '#3a2a26'); }
       else if (k > 0) {
         g.save(); g.globalAlpha *= k; const T = bigText(nm.toUpperCase(), uiTextW(nm) > 130 ? 2 : 3, '#fff4dc', { outline: INK, ow: 2, shear: -0.05 }); drawT(g, T, Math.round(px - T.tw / 2), 30 - Math.round((1 - k) * 10)); uiGems(px + (o.G.rar - 1) * 2.5, 76 + (T.extra || 0), o.G.rar); const who = this.wearer();

@@ -46,7 +46,7 @@ const UPGRADES = {
   fifthEcho: { name: 'Fifth Echo', text: 'Sophie can hold 5 Echoes instead of 4.', mod: { upEchoMax: 1 } },
   kindWater: { name: 'Kind Water', text: 'Tidemend also cures 1 bad effect if no key is missed.', mod: { upKind: 1 }, on: ['mend'], says: 'also cures 1 bad effect if no key is missed.', need: 'mend' },
   echoStep: { name: 'Echo Step', text: 'When Sophie dodges an attack in time, she gets an Echo of the last element she used.', mod: { upEchoStep: 1 } },
-  safeInside: { name: 'Safe Inside', text: 'While Sophie has a ward, her spells deal 15% more damage.', mod: { upSafe: 0.15 } },
+  safeInside: { name: 'Safe Inside', text: "When Sophie's ward breaks, she recovers her last spent Echo. Once per turn.", mod: { upSafe: 1 } },
   leftovers: { name: 'Leftovers', text: 'After Spiral Weave, Sophie gets 2 of her Echoes back.', mod: { upLeft: 2 }, on: ['spiralWeave'], says: 'she gets 2 of her Echoes back after.' },
   wideWeave: { name: 'Wide Weave', text: 'Spiral Weave also hits every other enemy for half damage.', mod: { upWide: 0.5 }, on: ['spiralWeave'], says: 'also hits every other enemy for half damage.' },
   freeEcho: { name: 'Free Echo', text: "The first 2 Echoes Sophie uses in each fight aren't used up.", mod: { upFreeEcho: 2 } },
@@ -55,11 +55,11 @@ const UPGRADES = {
   windForAll: { name: 'Wind for All', text: 'Tailwind gives Haste to the whole party.', mod: { upWind: 2 }, on: ['tailwind'], says: 'the whole party gets Haste.', need: 'tailwind' },
   // ---- Simon
   sixthMark: { name: 'Sixth Mark', text: 'Enemies can hold 6 Marks instead of 5. His mask still comes off at 5.', mod: { upMarkMax: 1 } },
-  fastHands: { name: 'Fast Hands', text: 'Skills that cost 1 Focus are free for Simon.', mod: { upFree1: 1 } },
+  fastHands: { name: 'Fast Hands', text: "After spending Marks, Simon's next Mark-building skill costs 1 less Focus. Does not stack.", mod: { upFree1: 1 }, on: 'builder', says: 'costs 1 less Focus after spending Marks.' },
   deepCut: { name: 'Deep Cut', text: "Rend's bleed lasts 2 turns longer.", mod: { upBleed: 2 }, on: ['rend'], says: 'the bleed lasts 2 turns longer.', need: 'rend' },
   quickExit: { name: 'Quick Exit', text: "After a move that uses up Marks, Simon's next turn comes sooner.", mod: { upExit: 0.35 }, on: 'finisher', says: 'his next turn comes sooner.' },
   wornDown: { name: 'Worn Down', text: 'Enemies deal 5% less damage for each Mark on them.', mod: { upWorn: 0.05 } },
-  secondMask: { name: 'Second Mask', text: 'Once per fight, when an attack would knock Simon out, his mask breaks instead. He stays at 1 HP and becomes Unmasked.', mod: { upMask: 1 } },
+  secondMask: { name: 'Second Mask', text: "Bracing while Unmasked puts Simon's mask back on. All remaining Marks stay in place.", mod: { upMask: 1 } },
   curtainForAll: { name: 'Curtain for All', text: 'Last Curtain also hits every other enemy that has a Mark, for half damage.', mod: { upCurtain: 0.5 }, on: ['lastCurtain'], says: 'also hits every other enemy with a Mark for half damage.' },
   backOnStage: { name: 'Back on Stage', text: 'After Last Curtain, Simon takes another turn right away.', mod: { upStage: 1 }, on: ['lastCurtain'], says: 'he takes another turn right away.' },
   spreadTheMarks: { name: 'Spread the Marks', text: "When Simon's attack puts Marks on an enemy, every other enemy gets 1 Mark too.", mod: { upSpread: 1 }, on: 'marks', says: 'every other enemy gets 1 Mark too.' },
@@ -72,7 +72,7 @@ const UPGRADES = {
   lineThemUp: { name: 'Line Them Up', text: 'Heartseeker also hits another enemy for half damage.', mod: { upLine: 0.5 }, on: ['heartseeker'], says: 'also hits another enemy for half damage.', need: 'heartseeker' },
   knowYourPrey: { name: 'Know Your Prey', text: 'Tess deals 20% more damage to Studied enemies.', mod: { upPrey: 0.2 }, on: ['study'], says: 'she deals 20% more damage to Studied enemies.', need: 'study' },
   shootBack: { name: 'Shoot Back', text: "When Tess dodges an attack in time, she shoots the attacker for half of Loose's damage.", mod: { upShoot: 0.5 } },
-  stayLow: { name: 'Stay Low', text: 'While an ally is standing, enemies attack Tess half as often.', mod: { upLow: 0.5 } },
+  stayLow: { name: 'Stay Low', text: "A clean dodge lets Tess Study the attacker for the rest of the fight.", mod: { upLow: 1 } },
   crater: { name: 'Crater', text: "Falling Star fills half of the enemy's stagger bar. A boss's fills by a quarter.", mod: { upCrater: 0.5 }, on: ['fallingStar'], says: 'fills half of its stagger bar, or a quarter on a boss.' },
   starShower: { name: 'Star Shower', text: 'Falling Star also hits every other enemy for half damage.', mod: { upShower: 0.5 }, on: ['fallingStar'], says: 'also hits every other enemy for half damage.' },
   holdIt: { name: 'Hold It', text: 'When Tess shoots at full Steady, she only loses half of it.', mod: { upHold: 0.5 } },
@@ -85,12 +85,12 @@ const UPGRADES = {
   emergencySong: { name: 'Emergency Song', text: 'Mending Light costs no Resonance on an ally below 30% HP.', mod: { upEmergency: 0.3 }, on: ['mendLight'], says: 'free on an ally below 30% HP.', need: 'mendLight' },
   tooBright: { name: 'Too Bright', text: 'If every note is clean, Dazzle also Blinds every enemy for 1 turn.', mod: { upDazzle: 1 }, on: ['dazzle'], says: 'all clean, it also Blinds every enemy for 1 turn.', need: 'dazzle' },
   lanternShield: { name: 'Lantern Shield', text: 'When Celestia blocks clean, the ally with the least HP gets a ward worth 10% of their max HP.', mod: { upLantern: 0.1 } },
-  notDoneYet: { name: 'Not Done Yet', text: 'Once per fight, when an attack would knock Celestia out, she uses up all her Resonance and stays at 1 HP. Needs at least 1.', mod: { upNotYet: 1 } },
+  notDoneYet: { name: 'Not Done Yet', text: "Once per fight, spend 2 Resonance to keep another Blessed ally at 1 HP through a lethal attack.", mod: { upNotYet: 2 } },
   longMorning: { name: 'Long Morning', text: 'Daybreak also gives everyone Regen and Protect for 2 turns.', mod: { upMorning: 2 }, on: ['daybreak'], says: 'also gives everyone Regen and Protect for 2 turns.' },
   brightNoon: { name: 'Bright Noon', text: 'Daybreak deals massive damage instead of heavy, but no longer brings back fallen allies.', mod: { upNoon: 2.3 }, on: ['daybreak'], says: 'massive damage, but nobody is brought back.' },
   sharedBlessing: { name: 'Shared Blessing', text: "Lantern's Blessing goes on 2 allies.", mod: { upShare: 1 }, on: ['blessing'], says: 'also goes on a second ally.', need: 'blessing' },
   cantLookAway: { name: "Can't Look Away", text: 'If no note is missed, Dazzle also makes every enemy Vulnerable for 1 turn. They take 30% more damage.', mod: { upLook: 1 }, on: ['dazzle'], says: 'also makes every enemy Vulnerable for 1 turn if no note is missed.', need: 'dazzle' },
-  fullHearts: { name: 'Full Hearts', text: 'Everyone in the party deals 10% more damage while at full HP.', mod: { upFull: 0.1 } },
+  fullHearts: { name: 'Full Hearts', text: "Heal a Blessed ally already at full HP with no misses to extend Blessing by 1 attack. Once per Blessing.", mod: { upFull: 1 }, on: 'mend', says: 'at full HP, extend Blessing once if no notes miss.' },
   followTheLight: { name: 'Follow the Light', text: 'After Celestia hits an enemy, the next ally to hit it heals for 20% of the damage they deal.', mod: { upLight: 0.2 } },
 };
 for (const k in UPS) for (const lv of UP_LEVELS) UPS[k][lv].forEach((id, side) => Object.assign(UPGRADES[id], { id, kind: k, lv, side }));
@@ -112,7 +112,7 @@ const Ups = {
 };
 // the upgrade behind a mod, for the pop over their head
 const upOfMod = (key, kind) => Object.keys(UPGRADES).find(id => key in UPGRADES[id].mod && (!kind || UPGRADES[id].kind === kind)) || null;
-const upTouches = (U, id, m) => (U.on === 'ult' ? !!m.ult : U.on === 'finisher' ? upFinisher(m) : U.on === 'marks' ? !m.all && (m.blows || []).some(b => b.mark) : U.on === 'lore' ? upIsLore(U, m) : Array.isArray(U.on) && U.on.includes(id));
+const upTouches = (U, id, m) => (U.on === 'builder' ? m.markBuild && m.cost > 0 : U.on === 'mend' ? (m.blows || []).some(b => b.heal || b.healParty) : U.on === 'ult' ? !!m.ult : U.on === 'finisher' ? upFinisher(m) : U.on === 'marks' ? !m.all && (m.blows || []).some(b => b.mark) : U.on === 'lore' ? upIsLore(U, m) : Array.isArray(U.on) && U.on.includes(id));
 const upSaid = U => (U.name.endsWith('!') ? U.name + ' ' + U.says[0].toUpperCase() + U.says.slice(1) : U.name + ': ' + U.says);
 // the lines a move's card gets from what they picked: 'Hot Wheel: Burns every enemy...' (kind: whose card it is)
 function upLines(kind, m) {
@@ -122,7 +122,7 @@ function upLines(kind, m) {
 // ---- for the menu's forecast of damage, and for auto-battle
 function upPredict(F, u, t, m) {
   const M = modsOf(F, u); if (!M || m.ally) return 1;
-  return upTeam(F, u) * upOn(F, u, t) * (F.upPassed && F.upPassed.by !== u ? 1 + F.upPassed.k : 1) * (M.upNotes && u.chime > 0 ? 1 + M.upNotes * u.chime : 1) * (M.upSafe && u.ward && u.ward.n > 0 && fxSpell(m) ? 1 + M.upSafe : 1)
+  return upTeam(F, u) * upOn(F, u, t) * (F.upPassed && F.upPassed.by !== u ? 1 + F.upPassed.k : 1) * (M.upNotes && u.chime > 0 ? 1 + M.upNotes * u.chime : 1)
     * (M.upAllHeat && m.ult && u.heatMax ? 1 + M.upAllHeat * u.heat / 2 : 1) * (M.upNoon && m === MOVES.daybreak ? M.upNoon : 1);
 }
 function upAutoValue(F, u, id, m, t, v) {

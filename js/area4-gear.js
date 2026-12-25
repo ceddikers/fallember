@@ -36,7 +36,7 @@ const A4_MADE = {
     fx: { breakEvery: 5 }, text: 'Every 5th clean hit of his fills a quarter of the stagger bar.', fx5: { breakEvery: 4 }, text5: 'Every 4th clean hit of his fills a quarter of the stagger bar.',
     needs: [['driftglass', 5], ['saltIron', 4], ['wreckNail', 2]], embers: 420 },
   shipsLog: { name: "Ship's Log", slot: 'weapon', who: 'mage', rar: 4, stat: { mag: 40, res: 8 },
-    fx: { thirdSpell: 4 }, text: 'Every 4th spell she casts strikes twice.', fx5: { thirdSpell: 3 }, text5: 'Every 3rd spell she casts strikes twice.',
+    fx: { thirdSpell: 4 }, text: 'Every 4th paid attack spell hits twice. Free and refunded spells do not count.', fx5: { thirdSpell: 3 }, text5: 'Every 3rd paid attack spell hits twice. Free and refunded spells do not count.',
     needs: [['goodLinen', 5], ['lampOil', 4], ['wreckNail', 1]], embers: 420 },
   fishbone: { name: 'Fishbone', slot: 'weapon', who: 'duelist', rar: 4, stat: { str: 37, crit: 6, spd: 2 },
     fx: { grandFinish: 0.3 }, text: 'When every press of an attack is clean, he adds a free hit for 30% of its damage.', fx5: { grandFinish: 0.45 }, text5: 'When every press of an attack is clean, he adds a free hit for 45% of its damage.',
@@ -123,7 +123,12 @@ for (const id in A4_GIVEN) (A4_GIVES[A4_GIVEN[id].of] = A4_GIVES[A4_GIVEN[id].of
   // (the Diver's Suit: anything that calls it a push)
   const fp0 = fightPush; fightPush = function (F, u, p, kind) { const k = u && u.side === 'hero' && u.mods ? u.mods.holdFast || 0 : 0; if (k && p > 0) { p *= Math.max(0, 1 - k); fightBoon(F, u, 'holdFast'); } return fp0(F, u, p, kind); };
   const nt0 = fightNextTurn; fightNextTurn = function (F) {
-    const out = nt0.apply(this, arguments), u = F.turn; if (u && u.side === 'hero' && !u.down && u.mods && u.mods.watchBell) { fightGain(u, u.mods.watchBell); fightBoon(F, u, 'watchBell'); }
+    const out = nt0.apply(this, arguments), u = F.turn;
+    if (u && u.side === 'hero' && !u.down && u.mods && u.mods.watchBell) {
+      const to = u.focus < FOCUS_MAX ? u : F.living('hero').filter(h => !h.off && h.focus < FOCUS_MAX)
+        .sort((a, b) => a.focus - b.focus || a.id - b.id)[0];
+      if (to) { fightGain(to, u.mods.watchBell); fightBoon(F, u, 'watchBell'); }
+    }
     return out;
   };
   // the Pilot's Lantern: as her heal or song ends, the next of the others is brought nearer

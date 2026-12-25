@@ -36,62 +36,62 @@ function s3SwordsLines(has, how) {
     add('embers', who, who === 'mage' ? 'surprised' : 'neutral', 'Are those all embers?');
     add('all', 'stranger', 'lantern', 'All of them. You can touch one, if you\'re gentle.');
   }
-  add('said', 'hero', 'neutral', 'You said you\'d tell us everything.'.replace('us', who === 'hero' ? 'me' : 'us'));
-  add('will', 'stranger', 'smile', 'I will. Put your sword down and come and sit with me.');
-  add('use', 'hero', 'neutral', 'I came up here to use it.');
-  add('ask', 'stranger', 'sad', 'I know you did. I\'m asking you not to. Please, leave the wound open.');
-  add('why', 'hero', 'neutral', 'Why?');
-  add('stall', 'stranger', 'sad', 'You\'d think I was stalling.');
-  add('are', 'hero', 'deadpan', 'Are you?');
-  add('little', 'stranger', 'smile', 'A little.');
+  add('said', 'hero', 'neutral', "You promised you'd tell me what happens to the embers.");
+  add('will', 'stranger', 'smile', 'I did. Would you put your sword down first, please?');
+  add('use', 'hero', 'neutral', 'Last time I listened to you, you tried to stop me.');
+  add('ask', 'stranger', 'sad', 'I\'ll stop you again if I have to. If you close the wound, every one of these lights will go out.');
+  add('why', 'hero', 'neutral', 'And the monsters will stop coming down the mountain.');
+  add('stall', 'stranger', 'sad', 'Yes. But the ember in your sword will go out too. Have you thought about that?');
+  add('are', 'hero', 'deadpan', 'I can get home on foot.');
+  add('little', 'stranger', 'sad', "I know you can. I'm worried about who's carrying you.");
   if (has('healer')) {
-    add('dont', 'healer', 'worried', 'I don\'t want to fight you.');
-    add('big', 'stranger', 'sad', 'I don\'t want to either, Celestia. Do stand well back from the big one.');
-  } else add('big', 'stranger', 'sad', 'I\'m sorry about this. Do stand well back from the big one.');
+    add('dont', 'healer', 'worried', 'Please. Don\'t make me fight you again.');
+    add('big', 'stranger', 'sad', 'I\'m sorry, Celestia. Keep clear of the big one, will you?');
+  } else add('big', 'stranger', 'sad', 'Please keep clear of the big one.');
   add('what', first('archer', 'mage', 'duelist') || 'hero', 'surprised', 'The big what?');
-  add('carry', 'stranger', 'sad', 'I carried them all up here this morning. I don\'t want to have to carry yours.');
+  add('carry', 'stranger', 'sad', 'You remember the swords at the Abbey? I brought seven up with me. Please don\'t make me take an eighth back.');
   return L;
 }
 function s3TruthLines(has) {
   const { L, add, first, any } = s3Lines(has), E = (id, text) => L.push({ id, voice: 'ember', text });
-  add('how', 'stranger', 'sad', 'When you fall on this mountain, what takes you home?');
-  add('sword', 'hero', 'neutral', 'My sword does. There\'s an ember in it.');
-  add('where', 'stranger', 'asking', 'And before it was in there?');
-  add('fell', 'hero', 'neutral', 'It fell out of the sky, same as all of them.');
-  if (any) add('before', first('mage', 'healer', 'archer', 'duelist'), has('mage') ? 'surprised' : 'neutral', 'What was it before that, though?');
-  else { add('before', 'stranger', 'asking', 'And before that?'); add('dunno', 'hero', 'neutral', 'How would I know?'); }
-  add('people', 'stranger', 'sad', (any ? 'Somebody.' : 'It was somebody.') + ' When anyone dies on this mountain, the wound catches them. That\'s what an ember is.');
+  add('how', 'stranger', 'sad', 'Did you ever wonder why that ember brings you home?');
+  add('sword', 'hero', 'neutral', 'That\'s what a live ember does.');
+  add('where', 'stranger', 'asking', 'I\'m afraid it isn\'t. I\'ve seen hundreds fall. Most of them don\'t move again.');
+  add('fell', 'hero', 'neutral', 'Then why does mine?');
+  if (any) add('before', first('mage', 'healer', 'archer', 'duelist'), has('mage') ? 'surprised' : 'neutral', 'Wait. You said you were worried about WHO was carrying him.');
+  else { add('before', 'stranger', 'asking', "Who'd come all this way to bring you home?"); add('dunno', 'hero', 'neutral', "What do you mean, who?"); }
+  add('people', 'stranger', 'sad', "When someone dies on this mountain, the wound catches them. That's what an ember is. It's a person.");
   if (any) add('those', first('archer', 'duelist', 'healer', 'mage'), 'worried', 'All of those?');
-  add('out', 'stranger', 'sad', (any ? 'All of those. If' : 'If') + ' it closes, there\'s nothing to hold them, and they go out. The one in your sword too.');
-  add('no', 'hero', 'determined', 'No. You\'d say anything to keep it open.');
+  add('out', 'stranger', 'sad', (any ? 'Every one. ' : '') + "Close the wound and they'll be gone for good. Even the one in your sword.");
+  add('no', 'hero', 'determined', 'If that\'s true, why didn\'t you tell me at the Abbey? You\'d have said something.');
   if (any) add('look', first('mage', 'healer', 'duelist', 'archer'), 'worried', 'They\'re going out! {hero}, they\'re all going out!');
-  else add('look', 'stranger', 'sad', 'Look up. Please, look at them.');
-  add('works', 'hero', 'determined', 'It\'s working! It\'s nearly shut!');
+  else add('look', 'stranger', 'sad', 'Please, look up. They\'re going out.');
+  add('works', 'hero', 'determined', 'Wait, I can still stop it. I just have to...');
   E('letgo', '{hero}! Let go! I\'m IN here!');
-  add('say', 'hero', 'surprised', '...Say something else.');
-  E('elbow', 'Your elbow was out.');
+  add('say', 'hero', 'surprised', 'Wait. Say that again. Say anything.');
+  E('elbow', 'Your elbow\'s sticking out again.');
   if (any) {
     // (they have heard it say one word, at the nest: js/nest-story.js)
     add('talk', first('mage', 'duelist', 'archer', 'healer'), 'surprised', typeof Bank !== 'undefined' && Bank.story && Bank.story.nestWord ? 'That\'s the voice we heard in the storm!' : 'Did your sword just talk?');
     add('sis', 'hero', 'half', 'That\'s my sister.');
-    E('hi', 'Hi. He never told you about me, did he?');
-    add('didnt', 'hero', 'deadpan', 'It didn\'t come up.');
+    E('hi', 'Hi. I think I scared him.');
+    add('didnt', 'hero', 'worried', "I thought I'd forgotten what you sounded like.");
   } else {
-    add('talk', 'stranger', 'asking', 'Who is that?');
+    add('talk', 'stranger', 'asking', 'Do you know her?');
     add('sis', 'hero', 'half', 'My sister.');
   }
   add('long', 'hero', 'worried', 'How long have you been in there?');
-  E('woke', 'Longer than you\'ve had it. I slept through most of that, but you kept falling on your face and waking me up.');
+  E('woke', typeof Bank !== 'undefined' && Bank.falls && Bank.falls() ? "Since I died. I kept waking up on the way home with you." : "Since I died. I slept a lot. Sometimes I could hear you.");
   add('shut', 'hero', 'worried', 'And if I\'d shut it just now?');
   E('gone', 'I\'d be gone, and so would they. He was telling you the truth.');
-  add('sorry', 'hero', 'worried', 'Sorry. I thought you were lying.');
-  add('same', 'stranger', 'smile', 'I know. I\'d have wanted me to be lying, too.');
+  add('sorry', 'hero', 'worried', 'I nearly did it. You told me and I nearly did it anyway.');
+  add('same', 'stranger', 'smile', 'I should have told you at the Abbey. I\'m sorry I let you get this close.');
   add('mon', first('archer', 'duelist', 'healer', 'mage') || 'hero', any ? 'worried' : 'neutral', 'But the monsters come out of it too. If it stays open, they keep coming.');
-  add('way', 'stranger', 'sad', 'They do. I\'ve never found a way around that, and I\'ve been looking for a long time.');
-  add('old', 'hero', 'neutral', 'Does the old man know about this?');
-  E('knows', 'He\'s known for years. Watch his ears when you ask him.');
+  add('way', 'stranger', 'sad', 'I know. I\'ve spent years trying to get these people out first. I haven\'t managed it yet.');
+  add('old', 'hero', 'neutral', 'Did the old man know it was you?');
+  E('knows', 'He used to talk to me. Watch his ears when you ask him.');
   add('carry', 'hero', 'determined', any ? 'Then let\'s go and ask him. Can you carry all of us?' : 'Then I\'m going to go and ask him. Can you get me home from up here?');
-  E('grab', any ? 'I\'ve only ever carried you. Everybody grab on to him. Not the scarf!' : 'What do you think I\'ve been doing all this time?');
+  E('grab', any ? 'I\'ve only ever carried you. Everybody grab on to him. Not the scarf!' : 'Of course I can. Hang on to your scarf.');
   add('you', 'hero', 'neutral', 'Are you coming?');
   add('stay', 'stranger', 'smile', 'No, somebody has to stand these up again. Go home' + (any ? ', all of you.' : '.'));
   E('hold', 'Hold on tight!');
@@ -464,7 +464,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     // the space bar goes on to the next line, but not over the end of the pull and everything lighting again
     key(code) {
       const T = this.T, t0 = this.tc; if (ACT_KEYS.has(code) && t0 >= T.h3 && t0 < T.let + 2.2) return true;
-      const r = Rv2Base.key.call(this, code); if (ACT_KEYS.has(code)) for (const at of [T.raise, T.h3]) if (t0 < at && this.tc > at) this.tc = at;
+      const r = Rv2Base.key.call(this, code); if (ACT_KEYS.has(code)) for (const at of [T.raise, T.h3]) if (t0 < at) this.limitRead(at);
       return r;
     },
     // his theme while he tells it; nothing while Ash pulls; hers once she has spoken

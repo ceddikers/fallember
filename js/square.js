@@ -47,7 +47,7 @@ ROAD_EVENTS.juggler = {
           squareKeep('lost');
           return [
             { name: squareHer, text: "Is anyone bleeding? I'm so sorry. I did say." },
-            { who: 'healer', mood: 'tired', text: 'Everyone is bleeding.' },
+            { who: 'healer', mood: 'tired', text: "Before anybody asks for an encore, you're all bleeding." },
             { name: squareHer, text: "It was the best one I've ever done, though. Did you hear them?" },
             { say: 'She goes round all five of you with a wet cloth, and says sorry to each of you by name. She gets two of the names right.' },
           ];

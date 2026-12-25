@@ -17,6 +17,7 @@ const FIGHT_ORDER = ['golem', 'tuskers', 'pack', 'shell'];          // (v0.25.0:
 // (2026-12-13) how much later the telegraph of a row of keys sets out (engine.js readRoom), by the player's setting
 function readTime() { return Settings.prep === 'off' ? 0 : Settings.prep === 'short' ? 0.4 : 0.75; }
 function newFight() {
+  if (App.fight === 'drill') return YardDrill.retry();
   App.runKind = null;
   const def = FIGHTS[App.fight];          // (a spar with one of the roster: that one stands with him)
   const P = def.with ? [def.with] : partyOf().slice(0, PARTY_MAX), bench = def.with ? [] : ROSTER.filter(k => rosterOpen(k) && !P.includes(k));          // (v0.50.0: everyone joined goes; two on the stage)          // (v0.38.0) the rest wait on the bench
@@ -26,12 +27,14 @@ function newFight() {
 }
 // A fight of the run: its hero carries the run's health; the run's boons change it.
 function startRunFight(def, seed, mods, kind) {
+  if (kind === 'elite' || kind === 'boss') def = { ...def, encounterTier: kind };
   FIGHTS.run = def; App.fight = 'run'; App.runKind = kind;
   beginFight(def, seed, mods);
 }
 function beginFight(def, seed, mods) {
   const snap = introSnap();          // (v0.34.0) the screen it came from, before the fight draws over it
   if (typeof fieldFor === 'function') Stage.use(!App.runKind && App.fieldPick ? App.fieldPick : fieldFor(def, App.runKind));          // (v0.36.0) where it happens (v0.39.0: practice can pick one)
+  if (def.bench && def.bench.length && App.runKind !== 'lesson') def = { ...def, swapHit: true };
   App.F = makeFight(def, { seed, windows: Settings.windows, hold: Math.max(0, Settings.offset) / 1000, mods, readT: readTime() });
   App.F.firstTry = (kind, id) => !App.auto && App.runKind !== 'lesson' && !(Bank.story.tried && Bank.story.tried[kind + ':' + id]);          // (v0.59.1) a move's first try is forgiving
   App.acc = 0; App.overAt = 0; App.screen = 'fight'; App.lvGiven = false; LevelShow.on = false;
@@ -335,16 +338,18 @@ const FF_TALK = 0.18;
 function talkTick() {
   const cut = App.screen === 'cutscene' && Cutscene.P, camp = App.screen === 'run' && RunUI.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on;
   if (!cut && !camp || Options.open || Glossary.open) return;
+  // Auto text and a held advance button must leave bond answers to the player.
+  if (camp && CampTalk.kind === 'talk' && CampTalk.lines[CampTalk.i]?.ask) return;
   const press = () => { App.talkAt = App.wall; if (cut) Cutscene.key('Space'); else CampTalk.key('Space'); };
   if (App.actHeld && App.wall - (App.actDownAt || 0) > 0.4) { if (App.wall - (App.talkAt || 0) > FF_TALK) press(); return; }
   if (!Settings.autoText) return;
   const L = cut ? Cutscene.line() : CampTalk.kind === 'talk' ? CampTalk.lines[CampTalk.i] : null;
   if (!L) return;
-  const lt0 = cut ? Cutscene.lt0 : CampTalk.lt0, cps = cut ? Cutscene.CPS : CampTalk.CPS, done = lt0 + L.text.length / cps;
+  const lt0 = cut ? Cutscene.lt0 : CampTalk.lt0, cps = cut ? Cutscene.CPS : CampTalk.CPS, done = cut && Cutscene.revealed ? Cutscene.revealAt : lt0 + L.text.length / cps;
   if (App.wall > done + 1.1 + L.text.length * 0.03 && App.wall - (App.talkAt || 0) > 0.5) press();
 }
 function fastForward(F) {
-  if (!App.actHeld || !F || Menu.mode || LevelShow.on || Options.open || Tutorial.on()) return false;
+  if (!App.actHeld || !F || F.drill || Menu.mode || LevelShow.on || Options.open || Tutorial.on()) return false;
   return !pressesDue(F);
 }
 // an attack is under way that still has a press (or a block) to come
@@ -392,6 +397,7 @@ function frameBody(now) {
   while (App.acc >= STEP) { F.step(); App.acc -= STEP; }
   App.sync.real = now; App.sync.fight = F.t + App.acc; App.sync.rate = View.rate(App.sync.fight) * (fastForward(F) ? FF_RATE : 1);
   const t = F.t + App.acc;
+  if (F.drill) return YardDrill.update(F, t);
   if (F.over && !App.overAt) {
     App.overAt = App.wall;
     // (v0.62.0) what they did toward new ways to fill the ultimate; a way learned just now is said over their head
@@ -513,7 +519,7 @@ function drawHud(t) {
   const offTop = -Math.round(hide * 54), offBot = Math.round(hide * 76);
   G.save(); G.translate(0, offBot);
   uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
-  uiKeys(App.runKind === 'lesson' ? [['ESC', 'options'], ['P', 'timings'], ['M', 'sound']] : App.runKind ? [['ESC', 'options'], ['G', 'glossary'], ['P', 'timings'], ['M', 'sound']] : [['ESC', 'options'], ['G', 'glossary'], ['P', 'timings'], ['M', 'sound']], 8, AH - 5, 'left');          // (v0.83.0: fights, restart and town moved to Options, Practice)
+  uiKeys(F.drill ? [['ESC', 'options'], ['R', 'retry'], ['T', 'attacks'], ['P', 'timings']] : App.runKind === 'lesson' ? [['ESC', 'options'], ['P', 'timings'], ['M', 'sound']] : App.runKind ? [['ESC', 'options'], ['G', 'glossary'], ['P', 'timings'], ['M', 'sound']] : [['ESC', 'options'], ['G', 'glossary'], ['P', 'timings'], ['M', 'sound']], 8, AH - 5, 'left');          // (v0.83.0: fights, restart and town moved to Options, Practice)
   G.restore();
   G.save(); G.translate(0, offTop);
   {          // (v0.86.0, plan 34) the fight's name is dropped when it would run under the turn strip's TURNS label
@@ -525,7 +531,7 @@ function drawHud(t) {
   // at one says what it does (as on the map)
   if (typeof BoonPop !== 'undefined') { const more = -Math.round(hide * 24); G.translate(0, more); BoonPop.row(offTop + more); G.translate(0, -more); }          // (two rows: they have further to go)
   if (typeof CleanRow !== 'undefined') { G.translate(0, -offTop); CleanRow.draw(hide); G.translate(0, offTop); }
-  drawStrip(t);
+  if (F.drill) YardDrill.draw(F); else drawStrip(t);
   G.restore();
   { const h = App.fightTip && (App.fightBoonHits || []).find(q => q.id === App.fightTip); if (h && !hide) r2BoonTip(h.id, h.x + 26, h.y); }
   // (v0.25.0) a boss is announced: its name as the fight opens, and the name of its great move when it begins
@@ -535,8 +541,8 @@ function drawHud(t) {
     const boss = F.units.find(u => u.side === 'enemy' && KITS[u.kind].boss), a = F.act;
     let text = null, k = 0, sub = null, hot = false;
     const bt = F.t - (F.intro ? F.intro.end - 0.2 : 0);          // (v0.34.0) after the opening
-    if (boss && bt >= 0 && bt < 2.6) { const act = typeof ACTS !== 'undefined' && typeof Run !== 'undefined' && Run.s && ACTS[Run.s.act]; text = (KITS[boss.kind].title || boss.name).toUpperCase(); k = bt / 2.6; sub = act && act.name ? 'AREA ' + (act.area || 1) + ' · ' + act.name.toUpperCase() : null; }
-    else if (a && a.move.banner && F.t - (a.up0 ?? a.t0) < 2.4 && F.t - (a.up0 ?? a.t0) > 0.5) {
+    if (boss && !F.drill && !a && bt >= 0 && bt < 2.6) { const act = typeof ACTS !== 'undefined' && typeof Run !== 'undefined' && Run.s && ACTS[Run.s.act]; text = (KITS[boss.kind].title || boss.name).toUpperCase(); k = bt / 2.6; sub = typeof HRS !== 'undefined' && HRS[boss.kind] ? HRS_WORD[HRS[boss.kind].h] : act && act.name ? 'AREA ' + (act.area || 1) + ' · ' + act.name.toUpperCase() : null; }
+    else if (a && a.move.banner && a.actor.side !== 'enemy' && F.t - (a.up0 ?? a.t0) < 2.4 && F.t - (a.up0 ?? a.t0) > 0.5) {
       text = a.move.name.toUpperCase(); k = (F.t - (a.up0 ?? a.t0) - 0.5) / 1.9; hot = true;
       if (a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function') sub = foeTell(a);          // (2026-12-10) its line of words
     }
@@ -567,7 +573,7 @@ function drawHud(t) {
     const les = typeof Tutorial !== 'undefined' && Tutorial.on(); let MX = les ? 482 : AW / 2;
     const lie = a && a.rv2call && a.rv2call.lie, called = a && typeof a.move.call === 'string';
     const tell = a && a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function' ? foeTell(a, lie || a.id) : null, hold = tell ? 2.3 : 1.5;
-    if (a && a.actor.side === 'enemy' && !a.move.banner && !a.move.noName && a.move.name && (tell || !called) && q < hold && !F.over && cutK <= 0) {
+    if (a && a.actor.side === 'enemy' && !a.move.noName && a.move.name && (tell || !called) && q < hold && !F.over && cutK <= 0) {
       const boss = KITS[a.actor.kind].boss || KITS[a.actor.kind].topBar || a.actor.aso /* (2026-12-23: the Two as One: their bars cut its name off) */, y = (boss || F.rv3 || les ? 84 : 60) + offTop, al = Math.min(1, Math.floor(q / 0.12 * 3) / 3, q > hold - 0.2 ? Math.ceil((hold - q) / 0.2 * 3) / 3 : 1);
       const txt = called && tell ? '' : a.move.name.toUpperCase(), lines = tell ? uiWrapLines(tell, 330) : [];
       const w = Math.max(txt ? uiTextW(txt, { track: 1 }) : 0, ...lines.map(l => uiTextW(l))) + 18, h = (txt ? 13 : 2) + lines.length * 11, ly = txt ? y + 11 : y;
@@ -591,7 +597,7 @@ function drawHud(t) {
       if (v.alpha <= 0 || cutK > 0 || !v.tag || (v.qsGone && t >= v.qsGone) || (v.art.noTag && v.art.noTag(v, t)) || tagAside(v, t)) continue;          // (qsGone: the Quickscale has run off the stage)
       // name and health over each enemy's head: they follow it when it walks or flies over (v0.8.5 left
       // them at home), and stay on the screen
-      const tg = View.toUI(v.tag.x, v.tag.y), top0 = v.art.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), cx0 = typeof tagClear === 'function' ? tagClear(F, u, clamp(tg.x, 36, AW - 36), top0) : clamp(tg.x, 36, AW - 36), top = top0 + (typeof cardClear === 'function' ? cardClear(u, cx0, top0) : 0), cx = cx0 + (typeof tagSide === 'function' && !(KITS[u.kind].boss || u.aso || KITS[u.kind].topBar) ? tagSide(u, cx0, top) : 0), x = cx - 28, aimed = Menu.aims(u);
+      const tg = View.toUI(v.tag.x, v.tag.y), top0 = v.art.tagFoot || u.tagFoot ? View.toUI(v.x, u.y + 11).y : Math.max(58, tg.y), cx0 = typeof tagClear === 'function' ? tagClear(F, u, clamp(tg.x, 36, AW - 36), top0) : clamp(tg.x, 36, AW - 36), top = top0 + (typeof cardClear === 'function' ? cardClear(u, cx0, top0) : 0), cx = cx0 + (typeof tagSide === 'function' && !(KITS[u.kind].boss || u.aso || KITS[u.kind].topBar) ? tagSide(u, cx0, top) : 0), x = cx - 28, aimed = Menu.aims(u);
       if (KITS[u.kind].boss || u.aso || KITS[u.kind].topBar) {          // (plan 56: topBar, an optional boss who rides about too much for a tag over her head)
         // (v0.25.0) a boss: its name, health, stagger and plates in one long bar under the turn strip, where
         // they can be read at a glance (it slides away with the strip when a cutscene takes the camera)
@@ -714,7 +720,25 @@ function drawHud(t) {
   const ks = View.kinSay;
   // (plan 18, stranger) what an enemy says out loud: over it, in its colour, for a while (View.sayLines)
   if (typeof inkBenchDraw === 'function') inkBenchDraw(View, t);          // (plan 44) the Seal's blow to the bench
-  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const uy = s.plain && s.u.side === 'hero' ? View.of(s.u).y : s.u.y /* (2026-12-23: a fighter out at an enemy had the note across them: it was written where they stand at home) */, p = View.toUI(View.of(s.u).x, uy - (ART[artOf(s.u.kind)].sayTall || ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172 && !s.free /* (area 5: a scene's own camera, with no name of a move in the middle of it) */) || (s.plain && p.y <= 100 && p.x < 170 && View.of(s.u).y - s.u.y > -20) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, uy + 12).y) : 174) : p.y < (hide > 0.5 ? 12 : 46) ? (hide > 0.5 ? 20 : 60) /* (area 5: a close camera puts the top of a tall one over the edge, and the line with it) */ : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, foot = View.toUI(View.of(s.u).x, uy + 12).y, side = s.plain && s.u.side === 'hero' && foot > AH - 46; if (side) { p.x += p.x - hw * 2 - 22 > (Menu.mode && !F.over ? 196 : 0) ? -hw - 22 : hw + 22; } /* (2026-12-23: the front fighter's feet are at the foot of the picture, and over their head it ran across the one behind: beside them) */ const up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */ uiText(q, Math.max(Menu.mode && !F.over && sy > 140 ? 196 + hw : hw, Math.min(AW - hw, p.x)), offCard(Math.min(AW - hw, p.x), hw, Math.min(AH - 40, (side ? foot - 14 : sy) - up * 11 + (typeof BoonPop !== 'undefined' ? BoonPop.clear(p.x, sy - up * 11, hw, t) : 0))), { color: s.color || HY.cream, edge: 'line', align: 'center' }); }          // (v0.59.1: plain, an Echo's line)
+  for (const s of View.sayLines || []) if (t >= s.t0 && t < s.t0 + s.life && View.of(s.u)) { const uy = s.plain && s.u.side === 'hero' ? View.of(s.u).y : s.u.y /* (2026-12-23: a fighter out at an enemy had the note across them: it was written where they stand at home) */, p = View.toUI(View.of(s.u).x, uy - (ART[artOf(s.u.kind)].sayTall || ART[artOf(s.u.kind)].tall || 60) - 8), sy = s.under || (p.y > 100 && p.y < 172 && !s.free /* (area 5: a scene's own camera, with no name of a move in the middle of it) */) || (s.plain && p.y <= 100 && p.x < 170 && View.of(s.u).y - s.u.y > -20) ? (s.plain || s.under ? Math.min(AH - 46, View.toUI(View.of(s.u).x, uy + 12).y) : 174) : p.y < (hide > 0.5 ? 12 : 46) ? (hide > 0.5 ? 20 : 60) /* (area 5: a close camera puts the top of a tall one over the edge, and the line with it) */ : p.y;          /* (2026-12-12: her Echo's line goes under her feet; at 174 it ran across her face) */ const q = s.plain ? s.text : '"' + s.text + '"', hw = Math.ceil(uiTextW(q) / 2) + 6, foot = View.toUI(View.of(s.u).x, uy + 12).y, side = s.plain && s.u.side === 'hero' && foot > AH - 46; if (side) { p.x += p.x - hw * 2 - 22 > (Menu.mode && !F.over ? 196 : 0) ? -hw - 22 : hw + 22; } /* (2026-12-23: the front fighter's feet are at the foot of the picture, and over their head it ran across the one behind: beside them) */ const up = View.sayLines.slice(0, View.sayLines.indexOf(s)).filter(o => o.u === s.u && t >= o.t0 && t < o.t0 + o.life).length; /* (2026-12-13: two at once stand one over the other, they were printed on the same spot) */
+    // Keep enemy speech beside the action once the speaker reaches the party.
+    // Stick to that spot for the rest of the line so it never flickers between positions.
+    let x = Math.max(Menu.mode && !F.over && sy > 140 ? 196 + hw : hw, Math.min(AW - hw, p.x));
+    let y = offCard(x, hw, Math.min(AH - 40, (side ? foot - 14 : sy) - up * 11 + (typeof BoonPop !== 'undefined' ? BoonPop.clear(p.x, sy - up * 11, hw, t) : 0)));
+    if (!s.plain && !s.free && s.u.side === 'enemy') {
+      if (!s.caption) s.caption = F.units.some(u => {
+        const v = View.of(u);
+        if (!v || u.down || u.off) return false;
+        const feet = View.toUI(v.x, v.y), head = View.toUI(v.x, v.y - (ART[artOf(u.kind)].tall || 60));
+        return Math.abs(feet.x - x) < hw + 30 && y > head.y - 20 && y < feet.y + 12;
+      });
+      if (s.caption) {
+        x = Math.min(AW - hw - 8, 465); y = AH - 55 - up * 13;
+        uiBox(x - hw, y - 10, 2 * hw, 13, 'rgba(14,10,11,0.85)');
+      }
+    }
+    uiText(q, x, y, { color: s.color || HY.cream, edge: 'line', align: 'center' });
+  }
   if (ks && t >= ks.t0 && t < ks.t0 + 2.2) { const p = View.toUI(View.of(ks.u).x, ks.u.y - (KIN_WORD[ks.u.kind] && KIN_WORD[ks.u.kind].cut ? 37 : 40)), T = KINDLE[ks.u.kind].tones; uiText('"' + ks.text + '"', p.x, p.y, { color: T[1], edge: 'line', align: 'center' }); }
   lowHpEdge(t);
   if (Menu.mode && !F.over) Menu.draw(t);
@@ -737,10 +761,9 @@ function drawHud(t) {
       if (won && typeof WinPlaque !== 'undefined') WinPlaque.draw(F, age);          // (2026-12-23: js/winplaque.js) who was beaten
       if (!won && typeof HowClose !== 'undefined') HowClose.draw(F, age);          // (2026-12-23: js/howclose.js) how much it had left
       if (won && typeof GoodLoot !== 'undefined') GoodLoot.draw(F, age, 143);          // (2026-12-23: js/goodloot.js) what they did that makes the drops better
-      if (won && typeof NewBest !== 'undefined') NewBest.draw(F, age, GoodLoot.get(F).length ? 172 : 144);          // (2026-12-23: js/newbest.js) a record beaten
     } else
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
-    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : App.backTo === 'town' ? 'back to the Yard' : 'back to the map']].concat(!App.runKind && !F.qsAwayEnd ? [['R', won ? 'fight it again' : 'try again']] : [], !won && typeof HowClose !== 'undefined' && HowClose.offer() ? [['R', 'easier timing']] : []), AW / 2, typeof UI2 === 'undefined' ? 144 : won && typeof GoodLoot !== 'undefined' && GoodLoot.get(F).length ? (F.loreNew && F.loreNew.length ? 294 : 184 + (typeof NewBest !== 'undefined' && NewBest.get(F) ? 28 : 0)) : 156 + (won && typeof NewBest !== 'undefined' && NewBest.get(F) ? 28 : 0));
+    uiKeys([['SPACE', App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : App.backTo === 'town' ? 'back to the Yard' : 'back to the map']].concat(!App.runKind && !F.qsAwayEnd ? [['R', won ? 'fight it again' : 'try again']] : [], !won && typeof HowClose !== 'undefined' && HowClose.offer() ? [['R', 'easier timing']] : []), AW / 2, typeof UI2 === 'undefined' ? 144 : won && F.loreNew && F.loreNew.length ? 294 : won && typeof GoodLoot !== 'undefined' && GoodLoot.get(F).length ? 171 : 156);
     if (!won && typeof HowClose !== 'undefined' && HowClose.tookLine()) uiText(HowClose.tookLine(), AW / 2, 174, { color: HY.gold, edge: 'line', align: 'center' });
     // (v0.44.0) lore the archer learned in this fight: its name in her green, and what she makes of it
     if (won && F.loreNew && F.loreNew.length) LoreShow.draw(F);          // (2026-12-23: js/loreshow.js)
@@ -752,7 +775,7 @@ function drawHud(t) {
   let line = F.over ? '' : Menu.mode ? (Menu.mode === 'target' || Menu.mode === 'analyze' ? Menu.prompt() : '')
     : !a && View.kinSay && View.kinSay.u.kindled && t >= View.kinSay.t0 && t < View.kinSay.t0 + 2.2 ? `Kindled for ${KINDLE_TURNS} turns: ${KINDLE_DOES[View.kinSay.u.kind] || 'stronger'}`          // (2026-12-23) only a quote said it, never what it does
     : a && !enemyTurn && typeof a.move.prompt === 'function' ? a.move.prompt(a, F)          // (plan 17, Ricochet) a move's own words for its presses
-    : kind === 'hold' ? (KITS[a.actor.kind].steady ? 'Hold Space or the left button as she draws · let go as the arrowhead flares' : 'Hold Space or the left button · let go as the blade flares')
+    : kind === 'hold' || kind === 'press' && !a.move.pair && a.blows[0].input === 'hold' ? (KITS[a.actor.kind].steady ? 'Hold Space or the left button as she draws · let go as the arrowhead flares' : 'Hold Space or the left button · let go as the blade flares')
     : a && a.call ? (F.t < a.answer0 - 0.3 ? 'Listen to the bell, then answer it' : 'Ring it back from memory: Space or the left button on each note')
     : kind === 'toll' ? 'Press as each toll rings'
     : kind === 'ult' ? ''
@@ -1514,10 +1537,12 @@ const Menu = {
       if (b.pushAll) all += b.pushAll;
       if (echo === 'water' && b.lance && b.input === 'auto') one += ECHO_FREEZE;
     }
-    if (!one && !all) return undefined;
-    const t = F.units[this.targetId()], out = F.living('enemy').map(e => [e, all]);
-    if (one && t && t.side === 'enemy') { const q = out.find(r => r[0] === t); if (q) q[1] += one; }
-    return out.filter(r => r[1] > 0);
+    const t = F.units[this.targetId()], M = modsOf(F, u);
+    if (M.sigPin && m === MOVES.pinShot) one += sigLv(SIG.pin, M.sigPin);
+    const tie = t && M.tieUp && (u.a5Tied?.[t.id] || 0) < M.tieUp && m.blows.some(b => !b.beat && (b.str || b.mag));
+    if (!one && !all && !tie) return undefined;
+    return F.living('enemy').map(e => [e, all + (e === t ? one : 0), e === t && !!tie])
+      .filter(r => r[1] > 0 || r[2]);
   },
   // what can be aimed at: the enemies, or the party for a move that aims at allies (a mend)
   foes() { if (this.pick && this.pick.item && this.mode === 'target') return App.F.units.filter(u => u.side === 'hero' && pouchFits(this.pick.item, u)).sort((a, b) => a.x - b.x || a.y - b.y); return App.F.living(this.pick && this.pick.move && this.pick.move.ally && this.mode === 'target' ? 'hero' : 'enemy').slice().filter(h => !(this.mode === 'target' && this.pick && this.pick.move && this.pick.move.resCost && App.F.turn && h.side === 'hero' && !this.pick.move.party && App.F.turn.chime < App.F.resOf(this.pick.move, App.F.turn, h))).sort((a, b) => a.x - b.x || a.y - b.y); },          // (plan 70, Emergency Song: with too little Resonance, only those it is free on)
@@ -1661,7 +1686,7 @@ const Menu = {
     const F = App.F, acting = F.turn === out;
     if (!F.swap(out, this.swapIn)) { Sfx.play('deny'); this.denyT = UIA.now(); return; }
     Sfx.play('ui'); this.swapIn = null;
-    if (acting) this.mode = null; else { this.mode = 'main'; }
+    if (acting || F.act?.comeIn) this.mode = null; else { this.mode = 'main'; }
   },
   back() {
     if (this.mode === 'swapOut') { this.mode = 'swap'; Sfx.play('uiBack'); return true; }
@@ -1796,7 +1821,7 @@ const Menu = {
     const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.self ? 'SELF' : m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : ''].filter(Boolean).join('  ·  ');
     // (2026-12-12) her Echoes get a line each under the note (magefx.js echoLines), lit when she holds the one it consumes
     const u = App.F && App.F.turn;
-    return { scale, tags, up: u && typeof upLines === 'function' ? upLines(u.kind, m) : [], note: m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.` : m.note || '', echo: echoLines(m, (u && u.echoes) || []) };
+    return { scale, tags, up: u && typeof upLines === 'function' ? upLines(u.kind, m) : [], note: m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.${u && u.bare && u.mods?.upMask ? ' Remask and keep your Marks.' : ''}` : m.note || '', echo: echoLines(m, (u && u.echoes) || []) };
   },
   // (v0.83.0) the card also carries the chosen row's description (hint), which used to sit bottom-centre, far from
   // the menu being read; a row with no move (Items, More, Back) gets a card with its description alone
@@ -2417,7 +2442,7 @@ if (typeof RunUI !== 'undefined') {
 }
 
 // A practice fight is left: back to the Yard, or to the run's map if it was started from there.
-function leavePractice() { if (App.backTo === 'town' || !Run.s || Run.s.result) Town.open('yard', true); else RunUI.open('map'); }
+function leavePractice() { if (App.fight === 'drill') return YardDrill.exit(); if (App.backTo === 'town' || !Run.s || Run.s.result) Town.open('yard', true); else RunUI.open('map'); }
 
 function gamePress(key, ts) {
   const F = App.F;
@@ -2491,6 +2516,8 @@ function boot() {
       else RunUI.key(e.code);
       return;
     }
+    if (App.F.drill && e.code === 'KeyR') return YardDrill.retry();
+    if (App.F.drill && e.code === 'KeyT') return YardDrill.exit();
     if (Coach.key(e.code)) return;          // (v0.59.0) a lesson up: Space reads on
     if (Tutorial.key(e.code)) return;
     if (LevelShow.on) { LevelShow.key(e.code); return; }          // (v0.41.0) a level being shown

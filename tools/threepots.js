@@ -266,19 +266,22 @@ const TP = (() => {
   const RULES = { knacks: true, firstExtra: 0, raise: 1, stuck: true };
   // MANA (2026-12-24, the user: "should we have a mana system? can we balance it around that?", "like start at 3, go up each turn", then "build the mana system"). Plan 80.
   //   start, up   what you have on your first turn, and how much more on each turn after it. What is left at the end of a turn is gone
-  //   turns       how many turns each side has. After the last one the pots are counted. (It took the place of standing)
-  //   first       how much more whoever goes first has each turn. The other side has the last turn, which is the biggest: without this, going first won 20 games in 100
-  //   chips       what whoever goes first has won before the game begins, for the same reason. With the mana alone they won 36 in 100, with these too 48
+  //   max         the refill cap. A match can run for as many turns as the table needs.
+  //   chips       first-player compensation for balance tests. Standard games start tied at zero.
   //   move        what it costs to move a Leaf
   // A card's price is measured by the lab, like its strength (threepots-costs.js). Folding is free, but a card that comes back has to be paid for again.
-  // How these were chosen, out of 28 versions and thousands of games: tools/threepots-mana/ and docs/plan/80-three-pots-mana.md
-  const MANA = { start: 4, up: 1, turns: 4, first: 1, chips: 3, move: 1 };
-  const manaAt = (n, first) => MANA.start + MANA.up * (n - 1) + (first ? MANA.first : 0);
+  const MANA = { start: 1, up: 1, max: 7, chips: 0, move: 1 };
+  const manaAt = n => Math.min(MANA.max, MANA.start + MANA.up * (n - 1));
+  const canBoost = (S, pl) => S.extra === pl && S.turn === pl && !S.ask && !S.opening && !S.over && !S.pass && !S.stood[pl] && S.mana[pl] < MANA.max;
+  function boost(S, pl) {
+    if (!canBoost(S, pl)) return false;
+    S.extra = null;
+    S.mana[pl]++;
+    return true;
+  }
   const priceOf = id => { const n = TPCosts.cost[DEFS[id].from || id]; return n == null ? Math.max(1, DEFS[id].val - 1) : n; };
-  // all the mana a side still has to come, this turn's included
-  const manaLeft = (S, pl) => { let s = S.turn === pl ? S.mana[pl] : 0; for (let n = S.tn[pl] + 1; n <= MANA.turns; n++) s += manaAt(n, pl === S.first); return s; };
   // a new table's mana: whoever goes first is on their first turn. (tn: which turn each side is on. pass: the turn is being ended. mana is null in a table trick: there you count moves)
-  const manaOn = S => { S.mana = [0, 0]; S.tn = [0, 0]; S.pass = false; S.tn[S.first] = 1; S.mana[S.first] = manaAt(1, true); S.won[S.first] += MANA.chips; return S; };
+  const manaOn = S => { S.mana = [0, 0]; S.tn = [0, 0]; S.pass = S.acted = S.passed = false; S.tn[S.first] = 1; S.mana[S.first] = manaAt(1); S.extra = 1 - S.first; S.won[S.first] += MANA.chips; return S; };
   // A knack: the one small thing a plain card does beyond its suit. Small cards get the strong ones; the biggest of a suit gets a drawback.
   // (2026-12-21, the user: "these should be keywords if we plan to have multiple cards use them", and "really take a minute and study the rules
   // of the game before you make these keywords to make sure that they make sense and fit what we have already established and add to the game
@@ -345,7 +348,7 @@ const TP = (() => {
     xBearer: { k: 'pin', text: "When played: freeze your opponent's highest card here. It can't move or go up." },
     xSun: { k: 'eclipse', text: "When played: cut all other cards here by 1 instead, even yours." },
     xHands: { k: 'cover', text: "Your other cards here can't be cut." },
-    xHunter: { k: 'snatch', text: "When this moves: return your opponent's lowest card there to their hand." },          // (she carries one of you off)
+    xHunter: { k: 'snatch', text: "Once per card, on move: return the lowest enemy card there to their hand." },          // (she carries one of you off)
     xStranger: { k: 'keep', text: "If you lose this pot at the end, you still get 2 of its chips." },
     // the ones off the road
     xInk: { k: 'seal', text: "No cut when played. At the end: cut all your opponent's cards here by 1." },
@@ -378,10 +381,10 @@ const TP = (() => {
     xCook: { k: 'feed', text: "When played: also give the lowest card in your hand +2." },          // (he feeds his own side)
     xBell: { k: 'again', text: "When played: +2 mana this turn." },          // (he rings, and somebody goes straight away)
     // (the ones that work with a deck)
-    xQuick: { k: 'bolt', text: "When this moves: shuffle this into your deck, then draw 2 cards with +1 each." },          // (you never get to keep it, only what it drops)
+    xQuick: { k: 'bolt', text: "On move, if your deck has cards: shuffle this in, then draw 2 with +1 each." },          // (you never get to keep it, only what it drops)
     xBead: { k: 'beads', text: "When played: +1 for each card in your deck." },          // (she has counted them)
     xChain: { k: 'link', text: "When played: draw a Stone." },          // (pull one, and the next one comes too)
-    xTicket: { k: 'ticket', text: "When played: shuffle your opponent's highest card here into their deck instead." },          // (no ticket, no seat)
+    xTicket: { k: 'ticket', text: "Once per card, on play: shuffle the highest enemy card here into their deck instead." },          // (no ticket, no seat)
     xPorter: { k: 'fetch', text: "When played: draw the highest card in your deck." },          // (he goes and gets the big one)
     xGull: { k: 'steal', text: "When this moves: draw the highest card in your opponent's deck." },          // (it was looking at your chips the whole time)
     xWash: { k: 'wash', text: "When played: shuffle your hand into your deck, then draw that many cards with +1 each." },
@@ -459,17 +462,31 @@ const TP = (() => {
   const total = (P, pl) => { let s = 0; for (const c of P.sides[pl]) s += c.v; return s; };
   // A copy of the table, to try a move on. (By hand and not with JSON: the people in town play whole games in their heads, and this is four times as fast. A new field on a
   // card or a pot must be added here; tools/threepots-lab.js check plays the same games both ways. quiet: nobody reads what happens on a copy, so it is not put in words)
-  const cc = c => ({ id: c.id, v: c.v, uid: c.uid, cut: c.cut, moved: c.moved, pin: c.pin, woke: c.woke, ash: c.ash, full: c.full, up: c.up, jug: c.jug, thrown: c.thrown, hook: c.hook, fuse: c.fuse, foul: c.foul, beam: c.beam, age: c.age, glass: c.glass, got: c.got, mix: c.mix, ki: c.ki, kk: c.kk });
-  const clone = S => ({ pots: S.pots.map(P => ({ chips: P.chips, open: P.open, winner: P.winner, folded: P.folded, took: P.took, kept: P.kept, sealed: P.sealed, raised: P.raised, locked: [P.locked[0], P.locked[1]], sides: [P.sides[0].map(cc), P.sides[1].map(cc)], beacon: [P.beacon[0], P.beacon[1]] })), hands: [S.hands[0].map(cc), S.hands[1].map(cc)], won: [S.won[0], S.won[1]], stood: [S.stood[0], S.stood[1]], turn: S.turn, first: S.first, raise: [S.raise[0], S.raise[1]], ask: S.ask && { p: S.ask.p, by: S.ask.by }, next: S.next, house: S.house, over: S.over, hits: [], did: [], last: S.last, lastV: S.lastV && [S.lastV[0], S.lastV[1]], note: '', quiet: true, mana: S.mana && [S.mana[0], S.mana[1]], tn: S.tn && [S.tn[0], S.tn[1]], pass: S.pass, decks: S.decks && [S.decks[0], S.decks[1]] });          // (decks: a deck is never changed in place, only put in another's stead, so a copy can hold the same one)
+  const cc = c => ({ id: c.id, v: c.v, uid: c.uid, cut: c.cut, moved: c.moved, pin: c.pin, woke: c.woke, ash: c.ash, full: c.full, up: c.up, jug: c.jug, thrown: c.thrown, sent: c.sent, hook: c.hook, fuse: c.fuse, foul: c.foul, beam: c.beam, age: c.age, glass: c.glass, got: c.got, mix: c.mix, ki: c.ki, kk: c.kk });
+  const clone = S => ({ pots: S.pots.map(P => ({ chips: P.chips, open: P.open, winner: P.winner, folded: P.folded, took: P.took, kept: P.kept, sealed: P.sealed, raised: P.raised, locked: [P.locked[0], P.locked[1]], sides: [P.sides[0].map(cc), P.sides[1].map(cc)], beacon: [P.beacon[0], P.beacon[1]] })), hands: [S.hands[0].map(cc), S.hands[1].map(cc)], won: [S.won[0], S.won[1]], stood: [S.stood[0], S.stood[1]], turn: S.turn, first: S.first, raise: [S.raise[0], S.raise[1]], ask: S.ask && { p: S.ask.p, by: S.ask.by }, next: S.next, house: S.house, over: S.over, hits: [], did: [], last: S.last, lastV: S.lastV && [S.lastV[0], S.lastV[1]], note: '', quiet: true, mana: S.mana && [S.mana[0], S.mana[1]], tn: S.tn && [S.tn[0], S.tn[1]], pass: S.pass, acted: S.acted, passed: S.passed, extra: S.extra, opening: S.opening, decks: S.decks && [S.decks[0], S.decks[1]] });          // (decks: a deck is never changed in place, only put in another's stead, so a copy can hold the same one)
   // (whoever plays first held one card more: with even hands the first player won 34 games in 100, with the extra card 53. The rules have
   // changed since, and on 2026-12-22 the extra card had the first player winning 59 in 100 and even hands 46, so hands are even again.)
   // the empty table: three pots, by this house's rule
   const potsFor = house => [0, 1, 2].map(p => { const P = { chips: house && house.id === 'rich' && p === 1 ? RICH : ANTE, open: true, winner: null, folded: null, raised: false, sides: [[], []], beacon: [0, 0], locked: [0, 0] }; if (house && house.id === 'sealed' && p === 1) P.sealed = true; return P; });
-  function newGame(deck0, deck1, first, house = null) {
+  function newGame(deck0, deck1, first, house = null, opening = false) {
     const n = pl => DRAW.hand + (pl === first ? RULES.firstExtra : 0), D = [deck0, deck1].map(L => shuffle(L).map(id => instIn({ house }, id)));
     const S = manaOn({ pots: potsFor(house), house, decks: D.map((L, w) => L.slice(n(w))),
       hands: D.map((L, w) => L.slice(0, n(w))), won: [0, 0], stood: [false, false], turn: first, first, raise: [RULES.raise, RULES.raise], ask: null, next: null, over: false, hits: [], last: 0 });
-    dawn(S, first); return S;
+    if (opening) S.opening = true;
+    else dawn(S, first);
+    return S;
+  }
+  // Set aside the unwanted cards until all replacements have been dealt. This is still the deal,
+  // so a replacement doesn't trigger draw effects or count as drawn this turn.
+  function redraw(S, indices) {
+    if (!S.opening || indices.length > 2 || new Set(indices).size !== indices.length ||
+        indices.length > S.decks[0].length || indices.some(i => !Number.isInteger(i) || !S.hands[0][i])) return false;
+    const hand = S.hands[0], deck = S.decks[0].slice(), back = indices.map(i => hand[i]);
+    for (const i of indices) hand[i] = deck.pop();
+    if (back.length) S.decks[0] = shuffle(deck.concat(back));
+    delete S.opening;
+    dawn(S, S.first);
+    return true;
   }
   // ---------------------------------------------------------------- your deck, and drawing from it
   // Nobody knows the order of a deck, not even whose it is, so which end is the top does not matter: it is the last one. A deck is never changed in place (see clone).
@@ -489,11 +506,16 @@ const TP = (() => {
   const isLeaf = c => is(c.id, 'leaf'), isStone = c => is(c.id, 'stone');
   const led = (c, S) => { for (const P of S.pots) if (P.open && !P.sealed) for (const side of P.sides) if (side.includes(c)) return side.some(x => x !== c && has(x, 'guide')); return false; };          // (does it lie beside the Pilot?)
   const movesLeft = (c, S) => (c.pin || !(isLeaf(c) || (S && (houseIs(S, 'feet') || led(c, S)))) ? 0 : (has(c, 'string') ? 5 : has(c, 'gust') || has(c, 'pawn') ? 2 : has(c, 'race') ? 3 : 1) - (c.moved || 0));
-  const blocked = (S, pl, p) => !S.pots[p].sealed && (S.pots[p].locked[pl] > 0 || S.pots[p].sides[1 - pl].some(x => has(x, 'block')));          // (a Block card of theirs holds this pot's Leaves where they are. locked: for how many more of each side's turns the Magistrate keeps them out. It was the whole game for both sides at first, and the lab put a fair cost at 9: play it last on a pot you lead, and the pot is yours)
+  const blocked = (S, pl, p, ignoreLock = false) => !S.pots[p].sealed && ((!ignoreLock && S.pots[p].locked[pl] > 0) || S.pots[p].sides[1 - pl].some(x => has(x, 'block')));          // (a Block card of theirs holds this pot's Leaves where they are. locked: for how many more of each side's turns the Magistrate keeps them out. It was the whole game for both sides at first, and the lab put a fair cost at 9: play it last on a pot you lead, and the pot is yours)
   // (the Night Clerk has two rooms for them; the Harbour Master won't let them fold)
   // (the Thing on the Roof hangs over the pot and takes no place in it, so its side holds one more. In a face-down pot it is a card like any other)
   const capOf = (S, pl, p) => slotsOf(S) + (S.pots[p].sealed ? 0 : S.pots[p].sides[pl].filter(x => has(x, 'hang')).length);
-  const roomFor = (S, pl, p) => { const P = S.pots[p], n = P.sides[pl].length; return n < capOf(S, pl, p) && !(n >= 2 && !P.sealed && P.sides[1 - pl].some(x => has(x, 'vacancy'))); };
+  const spaces = (S, pl, p) => {
+    const P = S.pots[p], cap = capOf(S, pl, p);
+    const limit = !P.sealed && P.sides[1 - pl].some(x => has(x, 'vacancy')) ? Math.min(cap, 2) : cap;
+    return Math.max(0, limit - P.sides[pl].length);
+  };
+  const roomFor = (S, pl, p) => spaces(S, pl, p) > 0;
   // (why a side can't fold a pot: 'moor', the Harbour Master across from them. 'anchor', their own Anchor Man)
   const moored = (S, pl, p) => { const P = S.pots[p]; return P.sealed ? null : P.sides[1 - pl].some(x => has(x, 'moor')) ? 'moor' : P.sides[pl].some(x => has(x, 'anchor')) ? 'anchor' : null; };
   const hushed = (P, c) => !P.sealed && P.sides.some(L => L.some(x => x !== c && has(x, 'hush')));          // (the Quiet is in this pot: what is played into it does nothing)
@@ -506,12 +528,16 @@ const TP = (() => {
   const brim = (S, p) => S.pots[p].sides.every((L, w) => L.length >= capOf(S, w, p));
   const canRaise = (S, pl, p) => { const P = S.pots[p]; return S.raise[pl] > 0 && !S.ask && !S.stood[1 - pl] && P.open && !P.raised && P.sides[0].length > 0 && P.sides[1].length > 0 && !brim(S, p); };
   // every move a player may make now. { t: 'play', i, p } · { t: 'move', p, i, to } · { t: 'fold', p } · { t: 'raise', p } · { t: 'end' }, and to answer a raise only { t: 'fold', p } and { t: 'stay', p }
+  // Search can spend the bonus as part of a move. Mark those moves so the UI can
+  // keep them separate until the player actually presses the button.
   function legal(S, pl) {
     if (S.ask) { const p = S.ask.p; return pl === S.ask.by ? [] : [{ t: 'fold', p }, { t: 'stay', p }]; }
+    const mana = S.mana ? S.mana[pl] : Infinity, budget = mana + (canBoost(S, pl) ? 1 : 0);
     const L = [], noFold = houseIs(S, 'nofold'), room = p => S.pots[p].open && !S.pots[p].locked[pl] && roomFor(S, pl, p);
-    S.hands[pl].forEach((c, i) => { if (S.mana && priceOf(c.id) > S.mana[pl]) return; for (let p = 0; p < 3; p++) if (room(p)) L.push({ t: 'play', i, p }); });
+    S.hands[pl].forEach((c, i) => { const cost = priceOf(c.id); if (cost > budget) return;
+      for (let p = 0; p < 3; p++) if (room(p)) L.push(cost > mana ? { t: 'play', i, p, extra: true } : { t: 'play', i, p }); });
     S.pots.forEach((P, p) => { if (!P.open) return;
-      if (!P.sealed) P.sides[pl].forEach((c, i) => { if (movesLeft(c, S) > 0 && !(S.mana && MANA.move > S.mana[pl]) && !blocked(S, pl, p)) for (let to = 0; to < 3; to++) if (to !== p && room(to) && !blocked(S, pl, to)) L.push({ t: 'move', p, i, to }); });
+      if (!P.sealed) P.sides[pl].forEach((c, i) => { if (movesLeft(c, S) > 0 && MANA.move <= budget && !blocked(S, pl, p)) for (let to = 0; to < 3; to++) if (to !== p && room(to) && !blocked(S, pl, to)) L.push(MANA.move > mana ? { t: 'move', p, i, to, extra: true } : { t: 'move', p, i, to }); });
       if (P.sides[pl].length && !noFold && !(RULES.stuck && P.raised) && !moored(S, pl, p)) L.push({ t: 'fold', p }); if (canRaise(S, pl, p)) L.push({ t: 'raise', p }); });
     L.push({ t: 'end' });
     return L;
@@ -539,6 +565,8 @@ const TP = (() => {
   }
   const lift = (x, n) => { if (!x.pin) x.v += n; };          // (a frozen card's number can't go up)
   const strongest = L => L.reduce((a, b) => (b.v > a.v ? b : a)), weakest = L => L.reduce((a, b) => (b.v < a.v ? b : a));
+  // Replaying a card resets its movement, but not one-use returns (sent, thrown).
+  // Otherwise two Ticket Men or Hunters can send each other back forever.
   const wipe = c => { c.id = DEFS[c.id].from || c.id; c.v = baseOf(c.id) + (c.up || 0); c.moved = 0; c.cut = 0; c.pin = false; c.woke = false; c.ash = 0; c.full = false; c.jug = 0; c.hook = null; c.fuse = 0; c.foul = false; c.beam = 0; c.age = 0; c.glass = false; };          // (back in a hand, a card is as it was dealt)
   const onTable = (S, pl, suit, but) => S.pots.reduce((n, Q) => n + (Q.open && !Q.sealed ? Q.sides[pl].filter(x => x !== but && is(x.id, suit)).length : 0), 0);
   // (after a card has come into a pot, by hand or by a move: is there a Hollow Mail whose side is now full?)
@@ -548,6 +576,250 @@ const TP = (() => {
   const ashes = (S, pl, P) => { for (const Q of S.pots) if (Q !== P && Q.open && !Q.sealed) for (const x of Q.sides[pl]) if (has(x, 'ash') && (x.ash || 0) < 3) { x.ash = (x.ash || 0) + 1; lift(x, 1); } };
   // (the Juggler: what she has in the air is your hand, so her number goes up and down with it. jug: how many cards that was when it was last looked at)
   const juggle = S => { for (const P of S.pots) if (P.open && !P.sealed) for (const w of [0, 1]) for (const x of P.sides[w]) if (has(x, 'juggle')) { const n = S.hands[w].length, d = n - (x.jug || 0); x.jug = n; if (d > 0) lift(x, d); else if (d) x.v = Math.max(0, x.v + d); } };
+  // A green badge means the condition is met. Gold describes a future or fixed
+  // effect, and red warns about a cost or a counter. Never sample a draw to find out.
+  const bonus = label => ({ label, tone: 'bonus' }), note = label => ({ label, tone: 'note' }), risk = label => ({ label, tone: 'risk' });
+  const plus = n => n > 0 ? bonus('+' + n) : null;
+  const cutBy = (T, c, side) => T.did.reduce((sum, [, uid, n, by]) =>
+    sum + (by === c.uid && side.some(x => x.uid === uid) ? n : 0), 0);
+  const cutLabel = n => n > 0 ? bonus('CUT ' + n) : null;
+
+  // Preserve public counts but remove hidden identities, even from the temporary
+  // state. With no decks, make() cannot draw, shuffle, or allocate a new card.
+  function visibleTable(S) {
+    const pots = S.pots.map(P => P.sealed ? { ...P, sides: P.sides.map(L => L.map(() => ({}))) } : P);
+    return clone({ ...S, pots, hands: [S.hands[0], []], decks: null });
+  }
+
+  function countedWinner(S, p) {
+    const end = clone(S);
+    settle(end);
+    return end.pots[p].winner;
+  }
+  // Effects of cards already on the table. Also used after a proposed play, so
+  // protection, ties and the Rival use the new positions, including the new card.
+  function tableEffect(S, p, w, c) {
+    const P = S.pots[p], mine = P.sides[w], foe = P.sides[1 - w], k = kindOf(c.id);
+    if (!P.open || P.sealed) return null;
+    const ally = mine.filter(x => x !== c);
+    switch (k) {
+      case 'duel': return duels(P) === w ? bonus('DUEL') : null;
+      case 'weight': {
+        const end = clone(S); settle(end);
+        const Q = end.pots[p];
+        return total(Q, w) === total(Q, 1 - w) && Q.winner === w ? bonus('TIE WIN') : null;
+      }
+      case 'glean': return countedWinner(S, p) === w ? bonus('+1 CHIP') : null;
+      case 'keep': return countedWinner(S, p) === 1 - w && P.chips ? bonus('KEEP ' + Math.min(P.chips, 2)) : null;
+      case 'climb': return !houseIs(S, 'nofold') && !(RULES.stuck && P.raised) && !moored(S, w, p) ? note('FOLD +3') : null;
+      case 'guard': case 'cover': {
+        const bare = { ...P, sides: P.sides.map((L, i) => i === w ? ally : L) };
+        return cuttable(bare, w).some(x => !cuttable(P, w).includes(x)) ? bonus('GUARD') : null;
+      }
+      case 'decoy': return ally.length ? bonus('SAFE') : null;
+      case 'under': return !c.moved ? note('SAFE') : null;
+      case 'guide': return ally.some(x => !isLeaf(x) && !houseIs(S, 'feet') && movesLeft(x, S) > 0 && !blocked(S, w, p)) ? bonus('GUIDE') : null;
+      case 'block': return foe.some(x => movesLeft(x, S) > 0) ? bonus('BLOCK') : null;
+      case 'plant': return ally.some(x => is(x.id, 'blade')) ? note('CUT +1') : null;
+      case 'hang': return mine.length >= slotsOf(S) ? bonus('+1 SLOT') : null;
+      case 'vacancy': return foe.length === 2 ? bonus('FULL') : null;
+      case 'seal': case 'wait': case 'bill':
+        return cuttable(P, 1 - w).length ? note('END -' + (k === 'seal' ? 1 : k === 'wait' ? 4 : 3)) : null;
+      case 'fill': case 'crew': case 'broad':
+        return !c.full && mine.length < SLOTS && !(mine.length === 2 && foe.some(x => has(x, 'vacancy'))) ? note((SLOTS - mine.length) + ' MORE') : null;
+      case 'fuse': return c.fuse > 0 ? note('IN ' + c.fuse) : null;
+      case 'pawn': return c.moved === 1 && !c.pin ? note('NEXT +7') : null;
+      case 'hook': return c.hook != null && S.pots.some(Q => Q.open && cuttable(Q, 1 - w).some(x => x.uid === c.hook)) ? note('HOOK -1') : null;
+      case 'weather': return c.pin ? null : c.foul ? note('NEXT +4') : risk('NEXT -4');
+      case 'beam': {
+        for (let n = 0; n < 3; n++) {
+          const to = ((c.beam || 0) + n) % 3;
+          if (S.pots[to].open) return note(['LEFT', 'MID', 'RIGHT'][to] + ' +1');
+        }
+        return null;
+      }
+      case 'ash': return !c.pin && (c.ash || 0) < 3 ? note((c.ash || 0) + '/3') : null;
+      case 'wake': return !c.woke && !c.pin ? note('WAKE +3') : null;
+      case 'beacon': return P.beacon[w] ? note('NEXT +2') : null;
+      case 'lock': return P.locked[1 - w] ? note('LOCK') : null;
+      case 'juggle': return c.jug ? note('HAND ' + c.jug) : null;
+      case 'bottle': return c.glass ? note('GLASS') : null;
+      case 'anchor': return risk('NO FOLD');
+      case 'moor': return foe.length && !houseIs(S, 'nofold') ? note('NO FOLD') : null;
+      case 'hush': return note('QUIET');
+      case 'rod': return !c.pin ? note('CUT +1') : null;
+      case 'stilts': return c.v > 1 ? risk('TO 1') : null;
+      case 'shard': return c.v ? note('SHATTER') : null;
+      case 'mine': return cuttable(P, w).length ? note('REFLECT') : null;
+      case 'spar': return !c.pin && cuttable(P, w).some(x => x !== c) ? note('CUT +1') : null;
+      case 'shut': return note('PLAY -1');
+      case 'fallin': return cuttable(P, 1 - w).length ? note('BLADE -2') : null;
+      case 'plates': return !c.pin ? note('STONE +1') : null;
+      case 'herd': return !c.pin ? note('MOVE +2') : null;
+      case 'beat': return note('CHIP +1');
+      case 'wave': return roomFor(S, w, p) ? note('MOVE +2') : null;
+      case 'molt': return !c.pin ? note('DRAW +1') : null;
+    }
+    return null;
+  }
+  function statusAt(S, p, w, i) {
+    if (!S.pots[p]?.open || S.pots[p].sealed || S.over) return null;
+    const T = visibleTable(S), c = T.pots[p].sides[w][i];
+    return c ? tableEffect(T, p, w, c) : null;
+  }
+  function playEffect(S, T, p, c, k, mine, foe) {
+    const P = T.pots[p], deck = S.decks?.[0], n = deck?.length || 0;
+    const targets = P.sides[1], friends = mine.filter(x => !x.pin);
+    const cut = cutBy(T, c, foe), all = T.pots.filter(Q => Q.open && !Q.sealed);
+    const others = all.filter(Q => Q !== P).flatMap(Q => Q.sides[0]);
+    const base = S.hands[0].find(x => x.uid === c.uid).v + (S.pots[p].beacon[0] ? 2 : 0);
+    switch (k) {
+      case 'cold': case 'swoop': case 'giant': case 'heat': case 'drop':
+        if (T.bonus && cut) return cutLabel(cut);
+        return k === 'drop' && fresh1(S, 0, c) && !foe.length ? note('FRESH') : null;
+      case 'twin': return T.bonus && (friends.length ? bonus(T.bonus) : bonus('+2'));
+      case 'pick': case 'echo': case 'plunge': case 'tune': return T.bonus && bonus(T.bonus);
+      case 'pack': case 'lamps': case 'stack': case 'suits': case 'arms': case 'measure': case 'hoard':
+        return plus(T.gain);
+      case 'juggle': return plus(c.jug);
+      case 'beads': return plus(n);
+      case 'mend': return friends.some(x => x.cut) ? bonus('MEND') : null;
+      case 'warm': return friends.some(x => x.v <= 3) ? bonus('LOW +2') : null;
+      case 'tame': return friends.some(isLeaf) ? bonus('LEAF +2') : null;
+      case 'saint': case 'wicks': return others.some(x => !x.pin) ? bonus('AWAY +1') : null;
+      case 'feed': return T.hands[0].length && !weakest(T.hands[0]).pin ? bonus('HAND +2') : null;
+      case 'eat': return mine.length && weakest(mine).v ? bonus('EAT +' + weakest(mine).v) : null;
+      case 'sew': return cut && mine.length && !weakest(mine).pin ? bonus('GIVE ' + cut) : null;
+      case 'pin': return foe.length && !strongest(foe).pin ? bonus('FREEZE') : null;
+      case 'haul': return P.sides[0].length > mine.length + 1 ? bonus('PULL') : null;
+      case 'post': return targets.length < foe.length ? bonus('SEND') : null;
+      case 'ticket': return c.sent ? note('USED') : foe.length && S.decks ? bonus('RETURN') : null;
+      case 'reel': {
+        const taken = P.chips - S.pots[p].chips - 1;
+        return taken > 0 ? bonus('PULL ' + taken) : null;
+      }
+      case 'agree': return S.pots.some(Q => Q.open && !Q.sealed && Q.sides[0].some(x => !x.pin && x.v < base)) ? bonus('MATCH ' + base) : null;
+      case 'wind': return S.pots.some(Q => Q.open && !Q.sealed && Q.sides[0].some(x => isLeaf(x) && x.moved)) ? bonus('RESET') : null;
+      case 'shade': return S.lastV?.[1] == null ? null : (S.lastV[1] < base ? risk : bonus)('COPY ' + S.lastV[1]);
+      case 'trim': case 'sweep': case 'reap': case 'six': case 'douse': return cutLabel(cut);
+      case 'rift': return cutLabel(cutBy(T, c, all.flatMap(Q => Q.sides[1])));
+      case 'eclipse': return cutBy(T, c, mine) ? risk('BOTH -1') : cutLabel(cut);
+      case 'line': return cutBy(T, c, all.filter(Q => Q !== P).flatMap(Q => Q.sides[1])) ? bonus('AWAY -1') : null;
+      case 'skewer': return T.did.filter(q => q[3] === c.uid).length > 1 ? bonus('2 CUTS') : null;
+      case 'twice': return T.did.filter(q => q[3] === c.uid).length > 1 ? bonus('2 CUTS') : friends.length ? bonus('TEAM +2') : null;
+      case 'yoyo': return T.home === c.uid ? bonus('RETURNS') : null;
+      case 'bottle': return foe.some(x => !x.glass) || mine.some(x => !x.glass) ? note('FREEZE') : null;
+      case 'draw': return n ? bonus('DRAW 1') : null;
+      case 'roost': return n ? bonus('DECK +1') : null;
+      case 'fetch': return n ? bonus('BEST') : null;
+      case 'link': return deck?.some(isStone) ? bonus('STONE') : null;
+      case 'wash': return deck && T.hands[0].length ? bonus('WASH ' + T.hands[0].length) : null;
+      case 'iai': return n ? note('DRAW + ?') : null;
+      case 'bench': return S.hands[1].length ? note('HAND ?') : null;
+      case 'flock': return deck ? note('COPY +3') : null;
+      case 'season': return c.age ? note('+' + c.age + '/4') : null;
+      case 'again': return S.mana ? note('MANA +2') : null;
+      case 'burn': return S.pots[p].chips ? risk('CHIP -1') : null;
+      case 'chips': return note('+3 CHIPS');
+      case 'load': return note('+2 CHIPS');
+      case 'miser': return note('NO CHIP');
+    }
+    return tableEffect(T, p, 0, c);
+  }
+
+  function moveEffect(S, T, a, c, k, mine, foe) {
+    const P = T.pots[a.to], Q = S.pots[a.p], cut = cutBy(T, c, foe);
+    switch (k) {
+      case 'pawn': return c.moved === 2 ? bonus('+7') : note('1/2');
+      case 'charged': return plus(mine.length + foe.length);
+      case 'hatch': return bonus('GROW');
+      case 'gust': return bonus('+2');
+      case 'carry': return Q.chips ? bonus('+1 CHIP') : null;
+      case 'snatch': return P.sides[1].length < foe.length ? bonus('RETURN') : c.sent ? note('USED') : null;
+      case 'drag': return P.sides[1].length > foe.length ? bonus('PULL') : null;
+      case 'ram': return P.sides[1].length < foe.length ? bonus('PUSH') : null;
+      case 'trade': return P.sides[0].length < mine.length + 1 ? bonus('SWAP') : null;
+      case 'ferry': return P.sides[0].length > mine.length + 1 ? bonus('RIDE +2') : null;
+      case 'splash': return mine.some(x => !x.pin) ? bonus('TEAM +2') : null;
+      case 'race': case 'charge': case 'breath': return cutLabel(cut);
+      case 'boom': return cutBy(T, c, mine) ? risk('BOTH -2') : cutLabel(cut);
+      case 'string': return risk('-1');
+      case 'allin': return bonus('CHIPS X2');
+      case 'bolt': return S.decks && S.decks[0].length ? bonus('DRAW 2') : null;
+      case 'steal': return S.decks?.[1].length ? bonus('STEAL') : null;
+    }
+    return tableEffect(T, a.to, 0, c);
+  }
+  // Other cards can trigger when this one lands, even when the incoming card
+  // has no effect of its own. Show those interactions at the destination.
+  function reactions(S, T, a, c, p, mine, foe) {
+    const moving = a.t === 'move', result = [], P = T.pots[p];
+    const board = T.pots.filter(Q => Q.open && !Q.sealed);
+    const linked = label => result.push({ ...bonus(label), linked: true });
+    for (const Q of board) for (const x of Q.sides[0]) {
+      if (x === c) continue;
+      if (!moving && is(c.id, 'blade') && has(x, 'fallin')) {
+        const n = cutBy(T, x, Q.sides[1]);
+        if (n) linked('BLADE -' + n);
+      }
+      if (moving && isLeaf(c) && has(x, 'herd') && !x.pin) linked('HERD +2');
+      if (moving && isLeaf(c) && has(x, 'beat')) linked('+1 CHIP');
+      if (!moving && Q !== P && has(x, 'ash') && !x.pin) {
+        const was = S.pots[T.pots.indexOf(Q)].sides[0].find(y => y.uid === x.uid);
+        if (was && x.ash > (was.ash || 0)) linked('ASH +1');
+      }
+      if (has(x, 'fuse') && x.fuse === 1 && cuttable(Q, 1).length) linked('FUSE');
+    }
+    if (T.hands[0].some(x => has(x, 'season') && (x.age || 0) < 4)) linked('OAK +1');
+    if (!moving && S.pots[p].beacon[0]) result.push(bonus('NEXT +2'));
+    if (moving && mine.some(x => kindOf(x.id) === 'wave')) result.push(bonus('WAVE +2'));
+    if (!moving && isStone(c) && mine.some(x => !x.pin && kindOf(x.id) === 'plates')) result.push(bonus('STONE +1'));
+    if (!moving && foe.some(x => kindOf(x.id) === 'wake' && !x.woke && !x.pin)) result.push(risk('FOE +3'));
+    if (!moving && foe.some(x => kindOf(x.id) === 'shut') && T.did.some(q => foe.some(x => x.uid === q[3]))) result.push(risk('TRAP'));
+    for (const x of P.sides[0]) {
+      if (!x.full || mine.some(y => y.uid === x.uid && y.full)) continue;
+      if (has(x, 'fill') && !x.pin) result.push({ ...bonus('MAIL +2'), direct: x === c });
+      if (has(x, 'crew') && P.sides[0].some(y => !y.pin)) result.push({ ...bonus('TEAM +2'), direct: x === c });
+      if (has(x, 'broad')) {
+        const n = cutBy(T, x, foe);
+        if (n) result.push({ ...cutLabel(n), direct: x === c });
+      }
+    }
+    return result;
+  }
+
+  // One calculation per legal destination, shared by the hand and the drag labels.
+  function effectsAt(S, a) {
+    const moving = a.t === 'move', p = moving ? a.to : a.p, P = S.pots[p];
+    if (S.turn || S.over || S.ask || S.opening || !P?.open || P.sealed || P.locked[0] || (!moving && a.t !== 'play')) return [];
+    const T = visibleTable(S), src = T.pots[a.p];
+    const c = moving ? src?.sides[0][a.i] : T.hands[0][a.i];
+    if (!c || !roomFor(T, 0, p) || (T.mana && (moving ? MANA.move : priceOf(c.id)) > T.mana[0])) return [];
+    if (moving && (p === a.p || !src.open || src.sealed || movesLeft(c, T) <= 0 || blocked(T, 0, p) || blocked(T, 0, a.p))) return [];
+    if (!moving && hushed(T.pots[p], c)) return [risk('QUIET')];
+    const [mine, foe] = P.sides, k = kindOf(c.id);
+    T.checkBonus = true;
+    make(T, 0, a);
+    const main = moving ? moveEffect(S, T, a, c, k, mine, foe) : playEffect(S, T, p, c, k, mine, foe);
+    const list = reactions(S, T, a, c, p, mine, foe);
+    // A bonus supplied by a pot belongs on that pot, not on every card in hand.
+    if (main) list.unshift({ ...main, direct: true });
+    if (moving && houseIs(S, 'nofold')) list.push(risk('MOVE -2'));
+    if (T.fed.some(q => q[3] === c.uid)) list.push(risk('FED'));
+    const countered = k => T.did.some(q => T.pots.some(Q => Q.open && !Q.sealed &&
+      Q.sides[1].some(x => x.uid === q[3] && has(x, k))));
+    if (countered('mine')) list.push(risk('REFLECT'));
+    if (countered('shard')) list.push(risk('SHARDS'));
+    return list.sort((a, b) => Number(!!a.linked) - Number(!!b.linked));
+  }
+  function bonusAt(S, i, p, from = null) {
+    const a = from == null ? { t: 'play', i, p } : { t: 'move', p: from, i, to: p };
+    return effectsAt(S, a).find(q => q.tone === 'bonus')?.label || '';
+  }
+  function gainOnPlay(S, c, amount) {
+    c.v += amount;
+    if (S.checkBonus) S.gain = amount;
+  }
   // what a card does as it is played into a pot. Order: a Beacon waiting for it, its suit's work, its keywords, what it alone does
   function enter(S, pl, P, c) {
     const D = DEFS[c.id], o = 1 - pl, foe = P.sides[o], mine = P.sides[pl].filter(x => x !== c), mute = hushed(P, c), does = mute ? () => false : has; let hit = null;          // (does: what this card does as it comes in. Nothing, beside the Quiet)
@@ -555,14 +827,14 @@ const TP = (() => {
     if (P.beacon[pl]) { c.v += 2; P.beacon[pl] = 0; }
     if (isStone(c)) for (const x of mine) if (has(x, 'plates')) lift(x, 1);
     ashes(S, pl, P); if (has(c, 'juggle')) juggle(S);
-    if (does(c, 'pick') && foe.some(x => x.cut > 0)) c.v += 2;          // (before its own cut, or it would always be true)
+    if (does(c, 'pick') && foe.some(x => x.cut > 0)) { c.v += 2; if (S.checkBonus) S.bonus = '+2'; }          // (before its own cut, or it would always be true)
     S.cutter = c;
     if (!mute && is(c.id, 'blade') && !does(c, 'seal') && !does(c, 'shut') && !does(c, 'wait') && !does(c, 'fuse')) {
       const can = cuttable(P, o), out = does(c, 'iai') ? drawCard(S, pl) : null;          // (out: the card Lord Haru drew with his sword. With an empty deck he cuts like anyone else)
       if (out && !S.quiet && !pl) S.note += ` You draw ${DEFS[out.id].name}, a ${out.v}.`;
       // (the Ring Walker reaches past the table, to the hand)
       if (does(c, 'bench')) { const L = S.hands[o].filter(x => !isStone(x) && x.v > 0); if (L.length) { const x = strongest(L), n = Math.min(x.v, 2 + mine.filter(g => has(g, 'plant')).length), was = x.v; if (has(x, 'rod')) lift(x, 1); else { x.v = has(x, 'stilts') ? 1 : x.v - n; if (x.v < was) x.cut = (x.cut || 0) + was - x.v; } S.bench = { uid: x.uid, n: was - x.v }; if (was > x.v) { S.hits.push(x.uid); (S.did = S.did || []).push([x.id, x.uid, was - x.v, c.uid]); } S.note += ` Reaches into ${pl ? 'your' : "your opponent's"} hand.`; } }
-      else if (does(c, 'ticket')) { if (foe.length && S.decks) { const x = strongest(foe); S.note += ` ${DEFS[x.id].name} is shuffled into ${pl ? 'your' : "your opponent's"} deck.`; const i = foe.indexOf(x); foe.splice(i, 1); sink(S, o, x, { p: S.pots.indexOf(P), side: o, i }); } }
+      else if (does(c, 'ticket')) { if (!c.sent && foe.length && S.decks) { c.sent = true; const x = strongest(foe); S.note += ` ${DEFS[x.id].name} is shuffled into ${pl ? 'your' : "your opponent's"} deck.`; const i = foe.indexOf(x); foe.splice(i, 1); sink(S, o, x, { p: S.pots.indexOf(P), side: o, i }); } }
       else if (does(c, 'trim')) { if (can.length) { const x = strongest(can), n = x.v - weakest(foe).v; if (n > 0) cutCard(S, P, o, x, n); } }
       else if (does(c, 'rift')) { let at = null; for (const Q of S.pots) if (Q.open) { const cq = cuttable(Q, o); if (cq.length) { const x = strongest(cq); if (!at || x.v > at[1].v) at = [Q, x]; } } if (at) cutCard(S, at[0], o, at[1], 2); }
       else if (does(c, 'eclipse')) { for (const x of can) cutCard(S, P, o, x, 1); for (const x of cuttable(P, pl)) if (x !== c) cutCard(S, P, pl, x, 1, pl); }
@@ -570,7 +842,9 @@ const TP = (() => {
       else if (does(c, 'sweep')) for (const x of can) cutCard(S, P, o, x, 1);
       else if (does(c, 'six')) { for (let k = 0; k < 6; k++) { const now = cuttable(P, o); if (!now.length) break; cutCard(S, P, o, strongest(now), 1); } }
       else if (can.length) { hit = strongest(can); const heat = does(c, 'heat') ? onTable(S, pl, 'blade', c) : 0, was = hit.v;
-        cutCard(S, P, o, hit, does(c, 'cold') && hit.cut > 0 ? 4 : does(c, 'drop') && fresh1(S, pl, c) ? 4 : out ? out.v : ((does(c, 'swoop') && foe.length === 1) || (does(c, 'giant') && hit.v >= 5) ? 3 : does(c, 'yoyo') || does(c, 'hook') ? 1 : 2) + heat); if (does(c, 'hook')) c.hook = hit.uid;
+        const cut = does(c, 'cold') && hit.cut > 0 ? 4 : does(c, 'drop') && fresh1(S, pl, c) ? 4 : out ? out.v : ((does(c, 'swoop') && foe.length === 1) || (does(c, 'giant') && hit.v >= 5) ? 3 : does(c, 'yoyo') || does(c, 'hook') ? 1 : 2) + heat;
+        if (S.checkBonus && cut > 2) S.bonus = 'CUT ' + cut;
+        cutCard(S, P, o, hit, cut); if (does(c, 'hook')) c.hook = hit.uid;
         if (does(c, 'sew') && mine.length && was > hit.v) lift(weakest(mine), was - hit.v);          // (what comes off one goes onto the other)
         if (does(c, 'twice')) { const again = cuttable(P, o); if (again.length) cutCard(S, P, o, strongest(again), 2); }
         if (does(c, 'skewer')) { const rest = cuttable(P, o).filter(x => x !== hit); if (rest.length) cutCard(S, P, o, strongest(rest), 1); } }
@@ -589,26 +863,26 @@ const TP = (() => {
       if (does(c, 'feed') && S.hands[pl].length) { const x = weakest(S.hands[pl]); lift(x, 2); S.note += pl ? '' : ` ${DEFS[x.id].name} in your hand gets +2.`; }
     }
     if (does(c, 'load')) P.chips++;
-    if (does(c, 'pack')) c.v += mine.filter(x => is(x.id, D.suit)).length;
-    if (does(c, 'lamps') || does(c, 'stack')) c.v += onTable(S, pl, D.suit, c);
+    if (does(c, 'pack')) gainOnPlay(S, c, mine.filter(x => is(x.id, D.suit)).length);
+    if (does(c, 'lamps') || does(c, 'stack')) gainOnPlay(S, c, onTable(S, pl, D.suit, c));
     if (does(c, 'lock')) P.locked[1 - pl] = 1;
     if (does(c, 'pin') && foe.length) { const x = strongest(foe); x.pin = true; S.note += ` ${DEFS[x.id].name} is frozen.`; }
     if (does(c, 'haul') && roomFor(S, pl, S.pots.indexOf(P))) {          // (a card held in place stays there: frozen, behind the Magistrate's bars, or a Leaf the Road Ogre won't let by)
       const no = Q => Q !== P && blocked(S, pl, S.pots.indexOf(Q)), here = blocked(S, pl, S.pots.indexOf(P)); let at = null;
       for (const Q of S.pots) if (Q !== P && Q.open && !Q.sealed && !no(Q)) for (const x of Q.sides[pl]) if (!x.pin && !(here && isLeaf(x)) && (!at || x.v > at[1].v)) at = [Q, x];
       if (at) { const [Q, x] = at; Q.sides[pl].splice(Q.sides[pl].indexOf(x), 1); P.sides[pl].push(x); if (!has(x, 'miser')) P.chips++; waved(P, pl, x); S.note += ` ${DEFS[x.id].name} is carried here.`; } }
-    if (does(c, 'tune')) { const L = S.pots.filter(Q => Q.open).map(Q => Q.sides[pl].length); if (L.every(n => n === L[0])) c.v += 3; }
-    if (does(c, 'suits')) c.v += new Set(mine.flatMap(x => suitsOf(x.id)).filter(s => s !== D.suit)).size;
-    if (does(c, 'plunge') && total(P, o) > total(P, pl) - c.v) c.v += 2;
-    if (does(c, 'hoard')) c.v += Math.floor(P.chips / 3);
+    if (does(c, 'tune')) { const L = S.pots.filter(Q => Q.open).map(Q => Q.sides[pl].length); if (L.every(n => n === L[0])) { c.v += 3; if (S.checkBonus) S.bonus = '+3'; } }
+    if (does(c, 'suits')) gainOnPlay(S, c, new Set(mine.flatMap(x => suitsOf(x.id)).filter(s => s !== D.suit)).size);
+    if (does(c, 'plunge') && total(P, o) > total(P, pl) - c.v) { c.v += 2; if (S.checkBonus) S.bonus = '+2'; }
+    if (does(c, 'hoard')) gainOnPlay(S, c, Math.floor(P.chips / 3));
     if (does(c, 'reel')) for (const Q of S.pots) if (Q !== P && Q.open && Q.chips > 0) { Q.chips--; P.chips++; }
-    if (does(c, 'measure')) c.v += Math.max(0, capOf(S, o, S.pots.indexOf(P)) - foe.length);
-    if (does(c, 'twin') && mine.length === 1) { c.v += 2; lift(mine[0], 2); }
-    if (does(c, 'echo') && foe.length) c.v = Math.max(c.v, strongest(foe).v);
+    if (does(c, 'measure')) gainOnPlay(S, c, Math.max(0, capOf(S, o, S.pots.indexOf(P)) - foe.length));
+    if (does(c, 'twin') && mine.length === 1) { c.v += 2; lift(mine[0], 2); if (S.checkBonus) S.bonus = 'BOTH +2'; }
+    if (does(c, 'echo') && foe.length && strongest(foe).v > c.v) { c.v = strongest(foe).v; if (S.checkBonus) S.bonus = 'COPY ' + c.v; }
     if (does(c, 'wind')) for (const Q of S.pots) if (!Q.sealed) for (const x of Q.sides[pl]) if (x !== c && isLeaf(x) && x.moved) { x.moved--; lift(x, 2); }
     if (does(c, 'again') && S.mana) S.mana[pl] += 2;
     if (does(c, 'fuse')) c.fuse = 2;
-    if (does(c, 'arms')) c.v += S.pots.reduce((n, Q) => n + (Q.open ? Q.sides[pl].filter(x => x !== c).length : 0), 0);
+    if (does(c, 'arms')) gainOnPlay(S, c, S.pots.reduce((n, Q) => n + (Q.open ? Q.sides[pl].filter(x => x !== c).length : 0), 0));
     if (does(c, 'shade') && S.lastV && S.lastV[o] != null) c.v = S.lastV[o];
     if (does(c, 'agree')) { let at = null; for (const Q of S.pots) if (Q.open && !Q.sealed) for (const x of Q.sides[pl]) if (x !== c && !x.pin && (!at || x.v < at.v)) at = x; if (at && at.v < c.v) lift(at, c.v - at.v); }
     if (does(c, 'douse')) for (const x of foe) { const n = x.v - baseOf(x.id); if (n > 0 && !x.glass) { x.v -= n; S.hits.push(x.uid); (S.did = S.did || []).push([x.id, x.uid, n, c.uid]); } }
@@ -638,7 +912,7 @@ const TP = (() => {
   // (the Sackhead: thrown, and pulled back. He lies there until everything his coming did is done, and then he goes home. hold: the screen holds him on the table until it has been seen. Returns who went, and from where)
   function goHome(S) { const u = S.home; if (u == null) return null; S.home = null; for (let p = 0; p < 3; p++) for (const w of [0, 1]) { const L = S.pots[p].sides[w], i = L.findIndex(c => c.uid === u); if (i >= 0) { const c = L.splice(i, 1)[0], as = Object.assign({}, c), off = S.off; S.off = false; if (off) { sink(S, w, c, { p, side: w, i }); for (let k = 0; k < 2; k++) { const x = drawCard(S, w); if (x) { x.up = (x.up || 0) + 1; x.v++; } } } else { wipe(c); S.hands[w].push(c); } return { p, w, i, uid: u, as, off }; } } return null; }
   // make a move; returns what happened, in words
-  function apply(S, pl, a) { if (S.mana) S.mana[pl] -= a.t === 'play' ? priceOf(S.hands[pl][a.i].id) : a.t === 'move' ? MANA.move : 0; const said = make(S, pl, a) + after(S, pl, a); if (!S.hold) goHome(S); juggle(S); return said; }
+  function apply(S, pl, a) { if (a.extra && !boost(S, pl)) return; if (S.mana) S.mana[pl] -= a.t === 'play' ? priceOf(S.hands[pl][a.i].id) : a.t === 'move' ? MANA.move : 0; const said = make(S, pl, a) + after(S, pl, a); if (!S.hold) goHome(S); juggle(S); return said; }
   // what waits for its owner to play or move: the Whaler's rope, the Rocketeer's fuse, the weather, the Keeper's light, and the oak in the Shipwright's hand. (Not for a fold, and not for standing: the weather
   // would turn just as you were happy with it)
   function after(S, pl, a) {
@@ -652,6 +926,7 @@ const TP = (() => {
     return out;
   }
   function make(S, pl, a) {
+    if (S.mana && a.t !== 'end') { S.acted = true; S.passed = false; }
     const o = 1 - pl; S.hits = []; S.did = []; S.drew = []; S.sunk = []; S.note = ''; S.bench = null; S.fed = [];          // (fed: a cut that only made its card stronger. bench: a card cut in a hand. Both are for the screen)
     if (a.t === 'raise') { const P = S.pots[a.p]; S.raise[pl]--; if (houseIs(S, 'nofold') || moored(S, o, a.p)) { P.chips *= 2; P.raised = true; S.next = pl; return `Raises the ${POTNAME[a.p]} pot. ${houseIs(S, 'nofold') ? 'Nobody' : pl ? 'You' : 'Your opponent'} can${houseIs(S, 'nofold') ? '' : "'t"} fold here, so it has ${P.chips} chips now.`; } S.ask = { p: a.p, by: pl }; return `Raises the ${POTNAME[a.p]} pot from ${P.chips} chips to ${P.chips * 2}.`; }
     if (S.ask) { S.next = S.ask.by; S.ask = null; } if (a.t === 'stay') { const P = S.pots[a.p]; P.chips *= 2; P.raised = true; return `Stays in the ${POTNAME[a.p]} pot. It has ${P.chips} chips now.`; }
@@ -673,7 +948,7 @@ const TP = (() => {
       if (has(c, 'drag') && Q.open && !Q.sealed) { const L = Q.sides[o].filter(x => !x.pin); if (L.length && roomFor(S, o, a.to)) { const x = weakest(L); Q.sides[o].splice(Q.sides[o].indexOf(x), 1); P.sides[o].push(x); if (!has(x, 'miser')) P.chips++; S.note += ` ${DEFS[x.id].name} is pulled along.`; filled(S, o); } }
       if (has(c, 'trade') && Q.open && !Q.sealed && !Q.locked[pl] && roomFor(S, pl, a.p)) { const L = P.sides[pl].filter(x => x !== c && !x.pin); if (L.length) { const x = strongest(L); P.sides[pl].splice(P.sides[pl].indexOf(x), 1); Q.sides[pl].push(x); tired(x); waved(Q, pl, x); if (!has(x, 'miser')) Q.chips++; if (isLeaf(x)) herd(x); S.note += ` ${DEFS[x.id].name} goes to the ${POTNAME[a.p]} pot.`; } }
       if (has(c, 'charged')) lift(c, P.sides[0].length + P.sides[1].length - 1);
-      if (has(c, 'snatch') && P.sides[o].length) { const x = weakest(P.sides[o]); P.sides[o].splice(P.sides[o].indexOf(x), 1); S.note += ` ${DEFS[x.id].name} goes back to ${pl ? 'your' : "your opponent's"} hand.`; wipe(x); S.hands[o].push(x); }
+      if (has(c, 'snatch') && !c.sent && P.sides[o].length) { c.sent = true; const x = weakest(P.sides[o]); P.sides[o].splice(P.sides[o].indexOf(x), 1); S.note += ` ${DEFS[x.id].name} goes back to ${pl ? 'your' : "your opponent's"} hand.`; wipe(x); S.hands[o].push(x); }
       const ride = has(c, 'ferry') ? Q.sides[pl].filter(x => !x.pin) : [];          // (a frozen card can't move, not even by boat)
       if (ride.length && roomFor(S, pl, a.to)) { const x = weakest(ride); Q.sides[pl].splice(Q.sides[pl].indexOf(x), 1); P.sides[pl].push(x); tired(x); lift(x, 2); waved(P, pl, x); if (!has(x, 'miser')) P.chips++; S.note += ` ${DEFS[x.id].name} goes with it.`; }
       herd(c); if (ride.length && isLeaf(P.sides[pl][P.sides[pl].length - 1]) && P.sides[pl][P.sides[pl].length - 1] !== c) herd(P.sides[pl][P.sides[pl].length - 1]);
@@ -684,7 +959,7 @@ const TP = (() => {
       if (has(c, 'breath')) for (const x of cuttable(P, o)) cutCard(S, P, o, x, 1);
       if (has(c, 'boom')) { for (const x of cuttable(P, o)) cutCard(S, P, o, x, 2); for (const x of cuttable(P, pl)) if (x !== c) cutCard(S, P, pl, x, 2, pl); }
       if (has(c, 'hatch')) { const into = FX[c.id].into; c.v += DEFS[into].val - baseOf(c.id); c.id = into; }          // (the same card, grown: what was done to it stays done)
-      if (S.decks) { if (has(c, 'steal')) { const d = drawCard(S, pl, { from: o, best: true }); if (d && !S.quiet) S.note += pl ? ' It takes a card from your deck.' : ` You take ${DEFS[d.id].name}.`; } if (has(c, 'bolt')) { S.home = c.uid; S.off = true; if (!S.quiet) S.note += ` It runs back into ${pl ? 'their' : 'your'} deck, and draws 2 cards.`; } }
+      if (S.decks) { if (has(c, 'steal')) { const d = drawCard(S, pl, { from: o, best: true }); if (d && !S.quiet) S.note += pl ? ' It takes a card from your deck.' : ` You take ${DEFS[d.id].name}.`; } if (has(c, 'bolt') && S.decks[pl].length) { S.home = c.uid; S.off = true; if (!S.quiet) S.note += ` It runs back into ${pl ? 'their' : 'your'} deck, and draws 2 cards.`; } }
       return `${was} moves from the ${POTNAME[a.p]} pot to the ${POTNAME[a.to]} pot${DEFS[c.id].from ? ' and grows into ' + DEFS[c.id].name : ''}.${houseIs(S, 'nofold') ? ` It is now ${c.v}.` : ''}${S.note}${cutsSaid(S)}`; }
     if (a.t === 'fold') { const P = S.pots[a.p], n = P.sides[pl].length, take = P.chips + gleans(P, o); for (const c of P.sides[pl]) { if (houseIs(S, 'forge')) c.up = (c.up || 0) + 1; if (!P.sealed && has(c, 'climb')) c.up = (c.up || 0) + 3; wipe(c); S.hands[pl].push(c); } P.sides[pl] = []; S.won[o] += take; P.open = false; P.winner = o; P.folded = pl; P.took = take; return `Folds the ${POTNAME[a.p]} pot: ${n} card${n > 1 ? 's go' : ' goes'} back to ${pl ? 'their' : 'your'} hand, and ${pl ? 'you get' : 'your opponent gets'} ${take} chip${take === 1 ? '' : 's'}.`; }
     S.pass = true; return 'Ends the turn.';
@@ -707,19 +982,49 @@ const TP = (() => {
       if (w < 0) { const h = Math.floor(P.chips / 2); S.won[0] += h; S.won[1] += h; P.took = h; } else { const kept = !P.sealed && P.sides[1 - w].some(x => has(x, 'keep')) ? Math.min(2, P.chips) : 0; P.kept = kept; P.took = P.chips - kept + gleans(P, w); S.won[w] += P.took; S.won[1 - w] += kept; } }
     S.over = true;
   }
-  // whose turn it is after a move: still theirs, until they end it or nothing is left that they could do. Returns whose turns ended by themselves. (seen: a game on the screen. There a turn with cards in the hand never ends by itself, not even when none can be paid for. stood: has had the last turn. A trick is one long turn)
+  // A refill, a draw or an expiring lock can make a move legal again. Only
+  // permanent blockers count here. A raise or a fold alone can't keep play alive.
+  function hasFutureMove(S, w) {
+    const cards = S.hands[w].length || (S.decks && S.decks[w].length);
+    for (let to = 0; to < S.pots.length; to++) {
+      if (!S.pots[to].open || !roomFor(S, w, to)) continue;
+      if (cards) return true; // every card costs at most the mana cap
+      if (blocked(S, w, to, true)) continue;
+      for (let p = 0; p < S.pots.length; p++) {
+        const P = S.pots[p];
+        if (p !== to && P.open && !P.sealed && !blocked(S, w, p, true) && P.sides[w].some(c => movesLeft(c, S) > 0)) return true;
+      }
+    }
+    return false;
+  }
+  // Passing after making a move isn't declining a whole turn. Neither is
+  // waiting for more mana, a card, or a locked pot to open.
+  const quietPass = (S, w) => !S.acted && manaAt(S.tn[w]) === MANA.max &&
+    !(S.decks && S.decks[w].length) && !S.pots.some(P => P.open && P.locked[w]);
+  const countsOnPass = S => !!(S.mana && S.passed && quietPass(S, S.turn));
   function advance(S) {
     const notes = [];
-    for (;;) {
-      if (S.pots.every(P => !P.open)) S.stood = [true, true];
-      if (S.stood[0] && S.stood[1]) { settle(S); return notes; }
-      if (S.ask) { S.turn = 1 - S.ask.by; return notes; }
+    while (!S.over) {
+      if (S.ask) { S.turn = 1 - S.ask.by; break; }
       if (S.next != null) { S.turn = S.next; S.next = null; }
-      const w = S.turn, nx = 1 - w; if (!S.pass) { if (legal(S, w).length > 1 || (S.seen && S.hands[w].length)) return notes; notes.push(w); }
-      S.pass = false; for (const P of S.pots) if (P.locked[w]) P.locked[w]--;
-      if (!S.mana || S.tn[w] >= MANA.turns) S.stood[w] = true; if (S.stood[nx]) continue;
-      S.turn = nx; S.tn[nx]++; S.mana[nx] = manaAt(S.tn[nx], nx === S.first); dawn(S, nx);
+      const w = S.turn, nx = 1 - w;
+      // Table tricks still use their own move budget and one long turn.
+      const future = S.mana && hasFutureMove(S, w);
+      if (S.mana ? !future && !hasFutureMove(S, nx) : S.pots.every(P => !P.open)) {
+        S.stood = [true, true]; settle(S); break;
+      }
+      if (!S.pass) {
+        if ((future || S.acted || !S.mana) && (legal(S, w).length > 1 || (S.seen && S.hands[w].length))) break;
+        notes.push(w);
+      }
+      S.pass = false;
+      if (!S.mana || countsOnPass(S)) { S.stood = [true, true]; settle(S); break; }
+      S.passed = !future || quietPass(S, w);
+      S.acted = false;
+      for (const P of S.pots) if (P.locked[w]) P.locked[w]--;
+      S.turn = nx; S.tn[nx]++; S.mana[nx] = manaAt(S.tn[nx]); dawn(S, nx);
     }
+    return notes;
   }
 
   // ---------------------------------------------------------------- how they think
@@ -732,13 +1037,18 @@ const TP = (() => {
     for (const P of S.pots) if (P.open) { if (!P.sides[0].length && !P.sides[1].length) continue;
       let d = total(P, pl) - total(P, o); if (!d) { const w = leader(P); d = w < 0 ? 0 : w === pl ? 0.6 : -0.6; } const q = duels(P); if (q >= 0) d = q === pl ? Math.max(d, 2.5) : Math.min(d, -2.5);
       if (!S.stood[pl] && !S.stood[o]) { d += 0.6 * (P.beacon[pl] - P.beacon[o]); for (const side of [pl, o]) for (const c of P.sides[side]) if (has(c, 'hatch') && !c.moved) d += side === pl ? 0.7 : -0.7; }
-      s += (P.chips + (d > 0 ? gleans(P, pl) : d < 0 ? gleans(P, o) : 0)) * (S.stood[o] || (P.locked[o] && S.mana && S.tn[o] >= MANA.turns - 1) ? Math.sign(d) : Math.tanh(d / 3)); }
-    // (a card in the hand is worth something only as far as there will be mana for it)
-    const part = (w, cost) => (S.mana ? Math.min(1, manaLeft(S, w) / Math.max(1, cost)) : 1); if (!S.stood[pl]) s += S.hands[pl].reduce((t, c) => t + cardWorth(c), 0) * part(pl, S.hands[pl].reduce((t, c) => t + priceOf(c.id), 0));
+      s += (P.chips + (d > 0 ? gleans(P, pl) : d < 0 ? gleans(P, o) : 0)) * (S.stood[o] ? Math.sign(d) : Math.tanh(d / 3)); }
+    // Room limits how many of the cards in hand can still be played.
+    const room = [0, 0];
+    S.pots.forEach((P, p) => {
+      if (P.open) for (const w of [0, 1]) room[w] += spaces(S, w, p);
+    });
+    const part = w => Math.min(1, room[w] / Math.max(1, S.hands[w].length));
+    if (!S.stood[pl]) s += S.hands[pl].reduce((t, c) => t + cardWorth(c), 0) * part(pl);
     // (their hand is face down: the brain knows how many cards they hold, not which, so each counts as an average card. 2026-12-22)
-    if (!S.stood[o]) s -= S.hands[o].length * cardWorth({ v: 3.4 }) * part(o, S.hands[o].length * 3.1);
+    if (!S.stood[o]) s -= S.hands[o].length * cardWorth({ v: 3.4 }) * part(o);
     // (what is still to come out of a deck: only how much stronger its cards have become, since both sides draw as many)
-    if (S.decks) for (const w of [pl, o]) if (!S.stood[w] && S.decks[w].length) { let u = 0; for (const x of S.decks[w]) u += x.up || 0; if (u) s += (w === pl ? 1 : -1) * 0.2 * u / S.decks[w].length * Math.min(S.decks[w].length, MANA.turns - S.tn[w]); }
+    if (S.decks) for (const w of [pl, o]) if (!S.stood[w] && S.decks[w].length) { let u = 0; for (const x of S.decks[w]) u += x.up || 0; if (u) s += (w === pl ? 1 : -1) * 0.2 * u / S.decks[w].length * Math.min(S.decks[w].length, room[w]); }
     return s;
   }
   function choose(S, pl, who) {
@@ -829,6 +1139,6 @@ const TP = (() => {
   // how loud, and how fast they play (the options, threepots-menus.js). sound, music: 0 to 10, 8 is how loud it was made. speed: 0 slow, 1 as it was, 2 fast
   const opt = () => SAVE.opt || (SAVE.opt = { sound: 8, music: 8, on: true, speed: 1 }), loud = n => (HOST ? n / 10 : Math.pow(n / 8, 1.6)), flipMusic = () => { const O = opt(); O.on = !O.on; if (O.on && !O.music) O.music = 8; keep(); };
   if (HOST) Object.assign(opt(), HOST.opt);          // (as loud as the game is set. Changed here, it changes there)
-  return { host: HOST, sim, RULES, KNACK, FX, TRICKS, FOES, BOSS, DEFS, save: SAVE, reset, opt, loud, flipMusic, get music() { return opt().on && opt().music > 0; }, song: 'cards', HOUSE, core: { manaOn, newGame, trickGame, potsFor, apply, advance, inst, instIn, total, leader, cuttable, movesLeft, legal, canRaise, brim, settle, clone, drawCard, sink, dawn },
-    parts: { capOf, hushed, home: S => { S.hold = false; const r = goHome(S); juggle(S); return r; }, moored, roomFor, SUIT, NICK, START, START_DECK, DECK_N, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, foeAt, bossOpen, AREA, stage, known, foeDeck, stakeSeen, faceOf, tricksNow, houseIs, slotsOf, houseGame, houseName, houseText, nightOffer, sayMove, HELD, choose, is, suitsOf, prizeFrom, blocked, gleans, textOf, knackOf, worthOf, MANA, DRAW, fresh1, manaAt, priceOf, baseOf, duels, hush: v => { hush = !!v; }, judge, shuffle, keep, deckOk, duel, unowned, seated } };
+  return { host: HOST, sim, RULES, KNACK, FX, TRICKS, FOES, BOSS, DEFS, save: SAVE, reset, opt, loud, flipMusic, get music() { return opt().on && opt().music > 0; }, song: 'cards', HOUSE, core: { manaOn, countsOnPass, canBoost, boost, newGame, redraw, trickGame, potsFor, apply, advance, inst, instIn, total, leader, cuttable, movesLeft, legal, canRaise, brim, settle, clone, drawCard, sink, dawn },
+    parts: { capOf, hushed, home: S => { S.hold = false; const r = goHome(S); juggle(S); return r; }, moored, roomFor, SUIT, NICK, START, START_DECK, DECK_N, SLOTS, TALK, TALK_END, TALK_OPEN, clockWords, POTNAME, NIGHT_LOSS, NIGHT_PAY, foeAt, bossOpen, AREA, stage, known, foeDeck, stakeSeen, faceOf, tricksNow, houseIs, slotsOf, houseGame, houseName, houseText, nightOffer, sayMove, HELD, choose, is, suitsOf, prizeFrom, blocked, gleans, textOf, knackOf, worthOf, MANA, DRAW, fresh1, bonusAt, effectsAt, statusAt, manaAt, priceOf, baseOf, duels, hush: v => { hush = !!v; }, judge, shuffle, keep, deckOk, duel, unowned, seated } };
 })();

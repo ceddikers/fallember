@@ -88,11 +88,11 @@ const lvAvgGain = (kind, k, lv) => { const G = LV_GROWTH[kind] || LV_GROWTH.hero
 const lvWheel = (kind, k) => { const R = Levels.rec(kind); return R.lv > 1 && (R.gain[k] || 0) >= lvAvgGain(kind, k, R.lv) ? LV_WHEEL_HIGH : LV_WHEEL; };
 // When each move is learned: a level, or a story moment (a boss beaten). Moves not named here are known from the start.
 const LEARN = {
-  hero:    { cinderWheel: { lv: 3 }, heartfire: { lv: 5 }, searBrand: { lv: 8 }, twinEmbers: { story: 'beatShell', says: 'Beat the Shell Beast' } },
-  mage:    { stoneWard: { lv: 2 }, tailwind: { lv: 4 }, stormLattice: { lv: 6 } },
-  duelist: { rend: { lv: 2 }, expose: { lv: 4 }, feint: { lv: 6 }, estoc: { lv: 8 }, waltz: { lv: 10 } },
-  archer:  { heartseeker: { lv: 3 }, arrowRain: { lv: 5 } },
-  healer:  { blessing: { lv: 3 }, benediction: { lv: 5 }, dazzle: { lv: 7 } },
+  hero:    { cinderWheel: { lv: 3 }, heartfire: { lv: 6, was: 5 }, searBrand: { lv: 9, was: 8 }, twinEmbers: { story: 'beatShell', says: 'Beat the Shell Beast' } },
+  mage:    { stoneWard: { lv: 2 }, tailwind: { lv: 7, was: 4 }, stormLattice: { lv: 11, was: 6 } },
+  duelist: { rend: { lv: 4, was: 2 }, expose: { lv: 8, was: 4 }, feint: { lv: 11, was: 6 }, estoc: { lv: 13, was: 8 }, waltz: { lv: 16, was: 10 } },
+  archer:  { heartseeker: { lv: 6, was: 3 }, arrowRain: { lv: 9, was: 5 } },
+  healer:  { blessing: { lv: 4, was: 3 }, benediction: { lv: 7, was: 5 }, dazzle: { lv: 9, was: 7 } },
 };
 
 const Levels = {
@@ -113,17 +113,55 @@ const Levels = {
   own(kind) { const B = Bank; B.lv = B.lv || {}; return B.lv[kind] || (B.lv[kind] = this.rec(kind)); },
   level(kind) { return this.rec(kind).lv; },
   gains(kind) { return this.rec(kind).gain; },
+  // Save only the previous unlocks a player had earned before the curve changed.
+  migrateSkills() {
+    const keep = Bank.story.earlySkills = {};
+    for (const k in LEARN) {
+      if (k !== 'hero' && !Bank.lv[k] && !Bank.arts[k] && !Bank.story['met' + k[0].toUpperCase() + k.slice(1)]) continue;
+      const lv = this.level(k);
+      for (const [id, r] of Object.entries(LEARN[k])) if (r.was <= lv && lv < r.lv) keep[id] = true;
+    }
+  },
+  order(k) { return Object.keys(LEARN[k]).filter(id => LEARN[k][id].lv).sort((a, b) => LEARN[k][a].lv - LEARN[k][b].lv); },
+  upcoming(k) { return this.order(k).find(id => !this.knows(k, id)); },
+  // An introduction controls automatic placement only. Every earned move is usable in Skills.
+  recruit(k) {
+    const st = Bank.story;
+    if (!LEARN[k] || k === 'hero' || st['met' + k[0].toUpperCase() + k.slice(1)] || Bank.lv[k] || Bank.arts[k]) return;
+    this.own(k);
+    const intros = st.skillIntros || (st.skillIntros = {});
+    intros[k] = { wins: 0, next: 2, pending: this.order(k).filter(id => this.knows(k, id)) };
+  },
+  intro(k) { return typeof Bank !== 'undefined' && Bank.story && Bank.story.skillIntros && Bank.story.skillIntros[k]; },
+  waiting(k, id) { const I = this.intro(k); return !!I && I.pending.includes(id); },
+  introduce(k, won, out, start) {
+    const I = this.intro(k);
+    if (!I) return;
+    for (const E of out.slice(start)) { I.pending.push(...E.learned); E.learned = []; }
+    if (won) I.wins++;
+    if (!won || I.wins < I.next) return;
+    if (I.pending.length) {
+      const id = I.pending.shift(), lv = this.level(k);
+      // No extra stat roll or upgrade when the introduction falls between levels.
+      const last = out.length > start && out[out.length - 1];
+      if (last && last.to % 5) last.learned.push(id);
+      else out.push({ kind: k, from: lv, to: lv, ups: {}, tier: 0, learned: [id], introOnly: true });
+      I.next = I.wins + 3;
+    }
+    if (!I.pending.length && I.wins >= 5) delete Bank.story.skillIntros[k];
+  },
   // can this fighter use this move yet? (and, if not, what it waits for: 'Level 5' or the story's words)
   knows(kind, id) {
     const R = (LEARN[kind] || {})[id];
     if (!R) return true;
-    if (R.lv) return this.level(kind) >= R.lv;
+    if (R.lv) return this.level(kind) >= R.lv || this.kept(id);
     if (R.story) return !!(typeof Bank !== 'undefined' && Bank.story && Bank.story[R.story]);
     return true;
   },
   waits(kind, id) { const R = (LEARN[kind] || {})[id]; return !R ? '' : R.lv ? 'Level ' + R.lv : R.story === 'beatShell' && !metKind('shellbeast') ? 'Later' : R.says || ''          /* (v0.56.0: no boss named before it is met) */; },
+  kept(id) { return !!(typeof Bank !== 'undefined' && Bank.story && Bank.story.earlySkills && Bank.story.earlySkills[id]); },
   // what learning this level brings (move ids)
-  learnedAt(kind, lv) { const T = LEARN[kind] || {}; return Object.keys(T).filter(id => T[id].lv === lv); },
+  learnedAt(kind, lv) { const T = LEARN[kind] || {}; return Object.keys(T).filter(id => T[id].lv === lv && !this.kept(id)); },
 
   // The experience a won fight gives each of its fighters: { kind: xp }.
   xpOf(F, fightKind) {
@@ -171,10 +209,12 @@ const Levels = {
     const order = F.units.filter(u => u.side === 'hero').map(u => u.kind).concat((F.bench || []).map(u => u.kind));
     for (const kind of order) {
       if (!got[kind] || !LV_GROWTH[kind]) continue;
-      const R = this.own(kind);
+      const R = this.own(kind), start = out.length;
       R.xp += got[kind];
       while (R.lv < LV_MAX && R.xp >= lvNeed(R.lv)) { R.xp -= lvNeed(R.lv); const E = this.roll(kind, r); E.bench = !F.units.some(u => u.side === 'hero' && u.kind === kind); out.push(E); }
       if (R.lv >= LV_MAX) R.xp = 0;
+      const played = F.units.some(u => u.side === 'hero' && u.kind === kind) || (F.bench || []).some(u => u.kind === kind && u.fought);
+      this.introduce(kind, F.over === 'won' && played, out, start);
     }
     if (typeof Bank !== 'undefined' && Bank.save) Bank.save();
     return out;
@@ -369,13 +409,14 @@ const LevelShow = {
     this.parts = []; this.jolt = null; this.artHit = -9; this.selT = App.wall; this.wheel = null; this.skillI = -1;
     this.second = false; this.secT = -9;
     this.risked = this.kept = false; this.riskT = this.swapT = 0; this.had = 0; this.swap = null;
-    this.upLv = typeof Ups !== 'undefined' && Ups.owed(E.kind, E.to).includes(E.to) ? E.to : 0; this.upT = this.upAt = 0; this.upSel = 0; this.upHas = null;          // (plan 70) this level's upgrade, still to pick
+    this.upLv = !E.introOnly && typeof Ups !== 'undefined' && Ups.owed(E.kind, E.to).includes(E.to) ? E.to : 0; this.upT = this.upAt = 0; this.upSel = 0; this.upHas = null;          // (plan 70) this level's upgrade, still to pick
     // the close-up first (shorter for a second level of the same fighter, and for the bench); their victory as it starts
     const prev = this.i > 0 && this.q[this.i - 1].kind === E.kind;
     this.s0 = E.bench ? LV_T.bench : prev ? LV_T.again : LV_T.intro;
     if (!E.bench && !prev) this.again = App.wall;
     // the ladder: when the strike reaches each stat, and how long it stays
     let t = this.s0 + LV_T.ladder; this.rungs = this.S.map(k => { const d = E.ups[k] ? LV_T.rise : LV_T.skip, R = { t, d }; t += d; return R; }); this.ladEnd = t;
+    if (E.introOnly) { this.again = null; this.onward(); }
   },
   rowsEnd() { return this.ladEnd; },
   tierAt() { return this.ladEnd + LV_T.tier; },
@@ -469,6 +510,14 @@ const LevelShow = {
   key(code) {
     // up to now first (a page that isn't drawing, like the test bot's, has only its keys to move this on)
     const was = this.phase; this.update(); if (!this.on || this.phase !== was || (typeof Coach !== 'undefined' && Coach.on)) return;
+    if (this.phase === 'skill') {
+      const k = this.E.kind, id = this.E.learned[this.skillI], L = artsOf(k);
+      if (!this.swap && (code === 'KeyK' || code === 'KeyE') && App.wall - this.skillT > 0.35) {
+        const equipped = L.skills.includes(id) || L.ult === id;
+        if (equipped === (code === 'KeyK')) artsToggle(k, id);
+        return this.onward();
+      }
+    }
     if (DODGE_KEYS.has(code)) { if (this.q.length > 1 && !this.fast) { this.fast = true; Sfx.play('ui'); } return; }
     const up = code === 'ArrowUp' || code === 'KeyW', dn = code === 'ArrowDown' || code === 'KeyS', go = ACT_KEYS.has(code), q = App.wall - this.t0;
     if (this.phase === 'show') { if (go) { if (q < this.tierAt() + 0.6) { this.t0 = App.wall - this.tierAt() - 0.6; this.settle(); } else this.toPick(); } return; }
@@ -517,6 +566,9 @@ const LevelShow = {
   },
   click(x, y, button) {
     if (button !== 0) return;
+    if (this.phase === 'skill' && !this.swap && x >= 23 && x <= 274 && y >= 283 && y <= 311) {
+      return this.key(x < 148 ? 'KeyE' : 'KeyK');
+    }
     if (this.phase === 'risk') { const i = this.boxAt(this.riskBoxes(), x, y); if (i < 0) return; this.riskSel = i; }
     if (this.phase === 'skill' && this.swap && !this.swap.out) { const i = this.boxAt(this.swapBoxes(), x, y); if (i < 0) return; this.swap.sel = i; }
     if (this.phase === 'up' && !this.upHas) { const i = this.boxAt(this.upBoxes(), x, y); if (i < 0) return; this.upSel = i; }
@@ -669,7 +721,7 @@ const LevelShow = {
     this.drawIntro(g, E, q, v);
     if (show && qs < 0) return;
     this.drawGround(g, E, qs, out);
-    this.drawArt(g, E, qs, out);
+    if (P !== 'skill') this.drawArt(g, E, qs, out);
     this.drawHead(g, E, qs, out);
     const lt = P === 'land' ? App.wall - this.landT : P === 'risk' ? LV_RISK.at : 0, cards = P === 'up' || (P === 'out' && !!this.upHas), taught = P === 'skill' || (P === 'out' && this.skillI >= 0 && !cards);
     // the stats: there until the wheel comes, and back once it has stopped
@@ -677,6 +729,7 @@ const LevelShow = {
     if (away < 1) { this.drawTier(g, E, q, show, away + out); this.drawRows(g, E, q, qs, away + out, lt); }
     if (P === 'wheel' || P === 'brake' || P === 'risk' || (P === 'land' && lt < 0.95)) this.drawStone(g, E, lt);
     if (P === 'risk') this.drawRisk(g);
+    if (P === 'skill') SkillPreview.draw(g, E, App.wall - this.skillT);
     if (taught) this.drawSkill(g, E, P === 'skill' ? App.wall - this.skillT : 9, out);
     if (cards) this.drawUps(g, E, App.wall - this.upT, out);
     this.drawParts(g);
@@ -691,6 +744,7 @@ const LevelShow = {
       : P === 'risk' ? [this.riskSel ? 'One more spin, on a harder wheel. The new number counts, even if it is 0.' : 'Keep the number you have.', [['LEFT RIGHT', 'choose'], ['SPACE', this.riskSel ? 'risk it' : 'keep it']]]
       : P === 'up' ? (this.upHas ? [KITS[E.kind].name + ' has this in every run. You can change it for free in town.', [['SPACE', this.i < this.q.length - 1 ? 'next' : 'go on']]] : ['Pick one to keep in every run. You can change it for free in town.', [['LEFT RIGHT', 'choose'], ['SPACE', 'pick']]])
       : P === 'skill' && this.swap && !this.swap.out ? ['', [['ARROWS', 'choose'], ['SPACE', this.swap.sel < this.swap.list.length ? 'swap it out' : 'not now']]]
+      : P === 'skill' && !this.swap ? ['Change skills later at camp or the Gate.', [['SPACE', MOVES[E.learned[this.skillI]].ult ? 'keep current' : 'equip']]]
       : (P === 'land' && lt > 1.35) || P === 'skill' ? ['', [['SPACE', more ? 'next' : 'go on']]] : ['', []];
     g.save(); g.translate(0, Math.round((1 - ease(qs, 0.2) + out) * 36)); g.fillStyle = COAL[0]; g.fillRect(-12, 346, AW + 24, 60); r2Foot(this.fast && !K[0] ? 'Skipping ahead. It stops for anything you need to choose.' : K[0], show && !this.fast && this.q.length - this.i > 1 ? K[1].concat([['SHIFT', 'skip']]) : K[1]); g.restore();
   },
@@ -738,11 +792,12 @@ const LevelShow = {
     // their name on a blade, top left
     const T = bigText(KITS[E.kind].name.toUpperCase(), 3, CREAM, { outline: INK, ow: 2, shear: -0.06 });
     slab(g, dx - 4, 14, T.tw + 58, 42, 14, '#05040a', 14); blade(g, dx - 10, 10, T.tw + 58, 42, 14, 14, steel); drawT(g, T, dx + 18, 12);
-    uiText(E.bench ? 'FROM THE BENCH' : 'LEVEL UP', dx + 16, 67, { color: HOT[1], track: 2, edge: 'line' });
+    uiText(E.introOnly ? 'NEW TECHNIQUE' : E.bench ? 'FROM THE BENCH' : 'LEVEL UP', dx + 16, 67, { color: HOT[1], track: 2, edge: 'line' });
     // the number, in their own lettering
     const cut = t - LV_T.cut, pq = t - LV_T.level, lq = pq - LV_FALL, landed = lq >= 0, cx = G.nx + rx, base = 88, sk = NUM_STYLE[E.kind] ? E.kind : 'plain';
     const put = (A, y) => g.drawImage(A.c, Math.round(cx - A.c.width / 2), Math.round(y - A.base));
     txt(g, 'LEVEL', G.bx + rx, 12, 3, CREAM, { outline: INK, ow: 2, shear: -0.05 });
+    if (E.introOnly) { put(numArt(String(E.to), sk, 6), base); return; }
     const O = numArt(String(E.from), sk, 6);
     if (cut < 0) put(O, base);
     else if (cut < 0.55) lvCutDraw(g, O.c, cx - O.c.width / 2, base - O.base, cut, { life: 0.55, fall: 90, slide: 18 });

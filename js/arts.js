@@ -56,10 +56,10 @@ Object.assign(MOVES, {
     markBuild: true,
     name: 'Estoc', who: 'duelist', reach: 46, cost: 2, delay: 1, power: 1.87, kind: 'press',
     hint: 'Deals heavy damage to one enemy. Ignores 60% of its Plate.',
-    note: 'A clean hit adds 1 Mark.',
+    note: 'A clean hit adds 1 Mark, or 2 if the enemy is bleeding.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
-      { at: 0.78, input: 'press', wt: 8, str: 2.8, mark: 1, plateCut: 0.6, wind: -0.3, sfx: 'windC', thrust: true, lunge: true,
+      { at: 0.78, input: 'press', wt: 8, str: 2.8, mark: 1, bleedMark: true, plateCut: 0.6, wind: -0.3, sfx: 'windC', thrust: true, lunge: true,
         keys: [[-0.3, 'coupG', 0.12], [0, 'coup', 0.045, 'in'], [0.14, 'coupF', 0.1, 'out']] },
     ],
     tail: [[0.26, 'settle', 0.1], [0.48, 'home', 0.2]], end: 0.5,
@@ -86,7 +86,11 @@ const artsKnown = (kind, id) => typeof Levels === 'undefined' || Levels.knows(ki
 
 // (v0.86.0, plan 34) is there a choice to make: more skills learned than they can carry, or a second ultimate. The
 // Gate shows its Arts row only then.
-function artsChoice(kind) { const A = ARTS[kind]; return !!A && (A.skills.filter(id => artsKnown(kind, id)).length > A.max || A.ults.filter(id => artsKnown(kind, id)).length > 1); }
+function artsChoice(kind) {
+  const A = ARTS[kind]; if (!A) return false;
+  const carried = artsOf(kind).skills;
+  return A.skills.some(id => !carried.includes(id) && artsKnown(kind, id)) || A.ults.some(id => id !== ARTS_BASE[kind].ult && artsKnown(kind, id));
+}
 // (2026-12-13) The user, on changing skills at a campfire: yes. The fire shows its Skills tile once someone on the run
 // has that choice (it opens CampSkills, js/ui2-gear.js), and runArtsNew marks one nobody has looked at yet.
 const runKinds = s => ['hero'].concat((s.party || []).map(p => p.kind));
@@ -98,10 +102,11 @@ function artsOf(kind) {
   const A = ARTS[kind], B = ARTS_BASE[kind], L0 = (typeof Bank !== 'undefined' && Bank.arts && Bank.arts[kind]) || null, L = L0 && (L0.v || 1) === (A ? A.v || 1 : 1) ? L0 : null;
   if (!A) return { skills: KITS[kind].skills || [], ult: KITS[kind].ult };
   const know = id => artsKnown(kind, id);
+  const auto = id => know(id) && !(typeof Levels !== 'undefined' && Levels.waiting(kind, id));
   let sk = L && Array.isArray(L.skills) ? A.skills.filter(id => L.skills.includes(id) && know(id)).slice(0, A.max) : [];
-  if (!sk.length) sk = B.skills.filter(know);
+  if (!sk.length) sk = B.skills.filter(auto);
   const left = L && Array.isArray(L.left) ? L.left : [];
-  for (const id of A.skills) if (sk.length < A.max && know(id) && !sk.includes(id) && !left.includes(id)) sk.push(id);
+  for (const id of A.skills) if (sk.length < A.max && auto(id) && !sk.includes(id) && !left.includes(id)) sk.push(id);
   sk = A.skills.filter(id => sk.includes(id));
   const ult = L && A.ults.includes(L.ult) && know(L.ult) ? L.ult : know(B.ult) ? B.ult : A.ults.find(know);
   return { skills: sk, ult };
@@ -115,6 +120,12 @@ function applyArts() {
     for (const r in ARTS_ROLES[k]) KITS[k][r] = L.skills.includes(ARTS_ROLES[k][r]) ? ARTS_ROLES[k][r] : null;
   }
 }
+// Taking a move early skips its introduction, without opting out of later ones.
+function artsLeft(kind, skills) {
+  const I = typeof Levels !== 'undefined' && Levels.intro(kind);
+  if (I) I.pending = I.pending.filter(id => !skills.includes(id));
+  return ARTS[kind].skills.filter(id => artsKnown(kind, id) && !skills.includes(id) && !(I && I.pending.includes(id)));
+}
 // one skill out, another in its place
 function artsSwap(kind, out, id) { if (!artsToggle(kind, out)) return false; return artsOf(kind).skills.includes(id) || artsToggle(kind, id); }
 // take a skill along or leave it (false: no room, it would leave none, or it isn't learned yet); an ultimate replaces the other
@@ -125,7 +136,7 @@ function artsToggle(kind, id) {
   else if (L.skills.includes(id)) { if (L.skills.length <= 1) return false; L.skills = L.skills.filter(x => x !== id); }
   else { if (L.skills.length >= A.max) return false; L.skills.push(id); }
   // (left: what was put down on purpose, so a learned skill doesn't refill that place by itself)
-  Bank.arts = Bank.arts || {}; Bank.arts[kind] = { skills: A.skills.filter(x => L.skills.includes(x)), left: A.skills.filter(x => artsKnown(kind, x) && !L.skills.includes(x)), ult: L.ult, v: A.v || 1 };
+  Bank.arts = Bank.arts || {}; Bank.arts[kind] = { skills: A.skills.filter(x => L.skills.includes(x)), left: artsLeft(kind, L.skills), ult: L.ult, v: A.v || 1 };
   applyArts(); Bank.save();
   return true;
 }

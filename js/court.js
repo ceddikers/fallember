@@ -59,7 +59,7 @@ ROAD_EVENTS.magistrate = {
           { name: courtHim, text: 'That will do. Not guilty.' },
           { who: 'hero', mood: 'tired', text: "Does that mean we can keep the forty gold?" },
           { name: courtHim, text: "Yes. The charge of arriving late has been dismissed." },
-          { who: 'duelist', mood: 'surprised', text: "Even after all those other laws we had to follow?" },
+          { who: 'duelist', mood: 'surprised', text: "Wait, he gets to keep it? I want to hear that law again." },
           { name: courtHim, text: "Those were the rules of the hearing. The charge was lateness." },
           ...(s && s.courtScales ? [
             { name: courtHim, text: "Before you go, would you take the scales? Your lantern will fit the empty pan." },
@@ -74,7 +74,7 @@ ROAD_EVENTS.magistrate = {
           courtKeep('lost');
           return [
             { name: courtHim, text: 'Guilty.' },
-            { who: 'mage', mood: 'hurt', text: 'Okay. What happens now? Is there a jail?' },
+            { who: 'mage', mood: 'hurt', text: "Is there a jail? Do we all have to go, or just the person who was carrying the money?" },
             { name: courtHim, text: 'It fell off.' },
             { who: 'healer', mood: 'worried', text: 'Then can we go?' },
             { name: courtHim, text: 'Once everyone can walk. Take your time. I have it down as a recess.' },

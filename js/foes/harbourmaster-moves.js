@@ -19,7 +19,7 @@
 //   hbmRope   Cast Off                three chops, and a rope as thick as she is goes across everybody (the one row sweep)
 //   hbmMine   In My Harbour?          three quick ones with the chart rolled up (3)
 
-const HBM_HALF = 0.5, HBM_LAST = 0.15, HBM_ROUND = 2, HBM_HAUL = 0.12;
+const HBM_HALF = 0.58, HBM_LAST = 0.22, HBM_ROUND = 2, HBM_HAUL = 0.12;
 const hbmIs = u => !!u && u.kind === 'harbourmaster';
 const HBM_LT = { wt: 5, str: 0.6 }, HBM_MD = { wt: 7, str: 0.85 }, HBM_HV = { wt: 11, str: 1.35, big: true };
 const HBM_BT = {

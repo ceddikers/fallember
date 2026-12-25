@@ -6,13 +6,13 @@
 // two that build Marks use his plain sweep (a needle crossing the middle, Q on each crossing, as Remise and Tierce),
 // and the one that spends them a key string typed in time (as Coup, Rend and Expose). No other kinds of press.
 //
-//   Arabesque (level 12): his sweep, three crossings. A glide up into an arabesque, a camel spin, a split leap. A Mark
+//   Arabesque (level 19): his sweep, three crossings. A glide up into an arabesque, a camel spin, a split leap. A Mark
 //     for each clean Q; all three clean: Haste.
-//   Fleche (level 14): his sweep, one crossing. "Make the fleche look more natural": a real fencing fleche on ice. The
+//   Fleche (level 22): his sweep, one crossing. "Make the fleche look more natural": a real fencing fleche on ice. The
 //     weight sinks into the back leg, the sword arm goes out first, the back leg drives and he falls forward past his
 //     balance into a running glide, the arm and blade level, the body following the point; through, a glide on past
-//     it, a turn on the edge, a light stop, and he blinks home. Clean: 2 Marks and its turn pushed back; gold: 3.
-//   Death Spiral (level 16): a finisher. He glides out to the middle of the stage and types the string there (more keys
+//     it, a turn on the edge, a light stop, and he blinks home. Clean: 2 Marks. Gold: 3.
+//   Death Spiral (level 26): a finisher. He glides out to the middle of the stage and types the string there (more keys
 //     the more Marks it spends, as Coup); on the last key he spins up hard, stops dead, coils, blinks round the enemy, a
 //     cut from every side, lands behind it and salutes with his back to it as every cut closes in and bursts. Spends
 //     every Mark (it works with none, weaker); the whole string in time: Vulnerable.
@@ -36,8 +36,8 @@ Object.assign(MOVES, {
   // front; down into a camel spin (the arabesque, turning) and out in a flat cut; a split leap and a cut as he lands.
   // A Mark for each clean Q; every Q clean: Haste.
   arabesque: {
-    name: 'Arabesque', who: 'duelist', reach: 44, cost: 2, delay: 1, kind: 'press', sweep: true, markBuild: true, perfectK: 0.4,
-    hint: 'Deals heavy damage to one enemy in 3 hits.',
+    name: 'Arabesque', who: 'duelist', reach: 44, cost: 2, delay: 1, kind: 'press', sweep: true, markBuild: true, perfectK: 0.3, power: 0.85,
+    hint: 'Deals medium damage to one enemy in 3 hits.',
     note: 'Each clean hit adds 1 Mark. If every hit is clean, he gets Haste for 1 turn.',
     lead: [[0.08, 'ready', 0.07], [0.3, 'abIn', 0.2, 'out']],
     blows: [
@@ -61,10 +61,10 @@ Object.assign(MOVES, {
   fleche: {
     name: 'Fleche', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', sweep: true, markBuild: true, perfectK: 0.45, dashAt: -2, blink: 1.16,
     hint: 'Deals medium damage to one enemy.',
-    note: "A clean hit adds 2 Marks (3 in the gold zone) and delays the enemy's next turn.",
+    note: "A good hit adds 1 Mark, a clean hit 2 and a gold hit 3.",
     lead: [[0.12, 'ready', 0.12], [0.46, 'fcLoad', 0.3, 'out'], [0.66, 'fcArm', 0.18, 'out']],
     blows: [
-      { at: 1.12, input: 'q', wt: 7, str: 1.76, mark: 2, goldMore: 1, push: { clean: 0.8 },          // (v0.87.3: was 0.4)
+      { at: 1.12, input: 'q', wt: 7, str: 1.76, mark: 2, goldMore: 1,
       wind: -0.14, sfx: 'windC', thrust: true, lunge: true, fleche: true,
         keys: [[-0.4, 'fcDrive', 0.06, 'in'], [-0.24, 'fcStride', 0.16, 'lin'], [-0.1, 'fcGlide', 0.14, 'lin'], [0, 'fcHit', 0.1, 'lin'],
           [0.16, 'fcThru', 0.16, 'lin'], [0.32, 'fcPast', 0.16, 'out'], [0.42, 'fcCarve', 0.1, 'out'],
@@ -101,7 +101,7 @@ Object.assign(MOVES, {
   },
 });
 ARTS.duelist.skills.push('arabesque', 'fleche', 'deathSpiral');
-Object.assign(LEARN.duelist, { arabesque: { lv: 12 }, fleche: { lv: 14 }, deathSpiral: { lv: 16 } });
+Object.assign(LEARN.duelist, { arabesque: { lv: 19, was: 12 }, fleche: { lv: 22, was: 14 }, deathSpiral: { lv: 26, was: 16 } });
 
 // ---------------------------------------------------------------- the poses (page only)
 if (typeof DUEL_POSES !== 'undefined') {

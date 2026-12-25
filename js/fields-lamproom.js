@@ -43,7 +43,7 @@ function lrGroundPx(c, m, lift, x, y) {
     else {          // the compass in the middle: eight long points, half of each in shadow
       let hit = 0; for (const [n, L, off, i0] of [[4, 0.6, 0, 0.13], [4, 0.42, Math.PI / 4, 0.13]]) { if (hit) continue; const st = TAU / n, la = ((a - off) % st + st * 1.5) % st - st / 2, bt = Math.PI / 4, nx = i0 * Math.cos(bt), ny = i0 * Math.sin(bt), X1 = r * Math.cos(la), Y1 = Math.abs(r * Math.sin(la)); if ((nx - L) * Y1 - ny * (X1 - L) >= 0 === false) continue; if (Math.abs(la) > bt) continue; hit = la > 0 ? 1 : 2; if (n === 4 && off) hit += 2; }
       const q = Math.floor(a / TAU * 16), w = Math.floor(r * 9); if (hit) { R = hit === 1 ? BR : hit === 2 ? DRK : hit === 3 ? STN : GRN; b = hit === 1 ? -1.5 : hit === 3 ? 0.7 : -0.1; } else { R = hash2(q, w, 5417) < 0.5 ? STN : STN2; b = (hash2(q, w, 5419) - 0.5) * 0.6 - ((r * 9) % 1 < 0.05 || ((a / TAU * 16) % 1 + 1) % 1 < 0.02 / Math.max(0.1, r) * 0.5 ? 1 : 0); } }
-    FL.px(x, y, R, [0, 1, 0.3], { flat: true, noMark: true, bias: -0.55 + b + (flbNoise(x / 17, y / 6, 5421) - 0.5) * 0.9 }); if (flbNoise(x / 46, y / 11, 5423) > 0.6) fieldShade(c, x, y, 0.12, [190, 226, 214]);
+    FL.px(x, y, R, [0, 1, 0.3], { flat: true, noMark: true, bias: -1.35 + b - 0.75 * smooth((r - 0.3) / 0.6) + 0.9 * Math.exp(-(Math.pow((Math.abs(x - 320) - 208) / 70, 2) + Math.pow((y - 226) / 16, 2))) + (flbNoise(x / 17, y / 6, 5421) - 0.5) * 0.9 }); if (flbNoise(x / 46, y / 11, 5423) > 0.6) fieldShade(c, x, y, 0.12, [190, 226, 214]);
   }
 }
 
@@ -81,7 +81,7 @@ function lrPaint(S) {
   F.lens = Array.from({ length: LRM.N }, (_, i) => lrLens(i / LRM.N));
   for (let y = -c.M; y < AH + c.M; y++) xs(x => { const d = Math.hypot((x - 320) / 420, (y - 210) / 260), a = clamp((d - 0.68) * 0.9, 0, 0.5); if (a > 0.03) fieldShade(c, x, y, a, [5, 6, 18]); });
   flToStage(F); F.lanterns = []; F.feet = [];
-  F.lights = LRM.lamps.map(([x, y]) => ({ x, y, r: 150, col: [255, 196, 124], a: 0.5 })).concat([{ x: 320, y: 100, r: 190, col: [176, 236, 208], a: 0.42 }, { x: 320, y: 256, r: 330, ry: 0.4, col: [232, 236, 214], a: 0.36 }]);
+  F.lights = LRM.lamps.map(([x, y]) => ({ x, y, r: 150, col: [255, 196, 124], a: 0.5 })).concat([{ x: 320, y: 100, r: 190, col: [176, 236, 208], a: 0.42 }, { x: 320, y: 256, r: 270, ry: 0.34, col: [214, 236, 220], a: 0.2 }]);
   S.bg = c.done(); S.front = fieldCanvas().done();
 }
 FIELDS.lamproom = {

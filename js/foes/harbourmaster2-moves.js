@@ -2,11 +2,11 @@
 // THE HARBOUR MASTER, the second half (docs/plan/75-area-4-enemies.md 6.3): she tells it to look, and the hill turns round. It has a face. From here on it joins in: she
 // rides on its hand, and it plays with the boats. The first half and her rule, ORDERS: harbourmaster-moves.js. How this looks: harbourmaster2-fx.js.
 //
-//   hbmLook    Look                    the fog comes in over everything; two lights in it; and it's looking at you (once, at half)
+//   hbmLook    Look                    the fog comes in over everything; two lights in it; and it's looking at you (once, at 58%)
 //   hbmRide    All Aboard              she comes past standing on its fingers; it throws her; and it rakes them home (3)
 //   hbmToy     Toy Boat                it puts a boat down and spins it. She keeps it going with the whistle (4)
 //   hbmPoke    It Only Wants to See    one finger, very gently. It doesn't know how big it is (2)
-//   hbmBring   BRING THEM IN           under 15%, once: every boat in the harbour comes up over the pier, she runs across the tops of them, and then it stands up (10)
+//   hbmBring   BRING THEM IN           under 22%, once: every boat in the harbour comes up over the pier, she runs across the tops of them, and then it stands up (10)
 
 const HBM2_BT = {
   hbmRide: [[1.0, 0.8], [0.86, 1.15], [1.2, 0.7]], hbmToy: [[0.62, 0.62, 0.86], [0.5, 0.84, 0.5], [0.86, 0.46, 0.7]], hbmPoke: [[1.9, 1.5], [2.4, 1.05], [1.6, 1.95]],

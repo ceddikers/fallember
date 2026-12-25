@@ -75,7 +75,7 @@ Object.assign(MOVES, {
   },
 });
 ARTS.healer.skills.push('lullaby', 'sanctuary', 'lanternComet');
-Object.assign(LEARN.healer, { lullaby: { lv: 9 }, sanctuary: { lv: 11 }, lanternComet: { lv: 13 } });
+Object.assign(LEARN.healer, { lullaby: { lv: 13, was: 9 }, sanctuary: { lv: 18, was: 11 }, lanternComet: { lv: 23, was: 13 } });
 
 // ---------------------------------------------------------------- poses, effects and sounds (page only)
 if (typeof document !== 'undefined' && typeof HEAL_POSES !== 'undefined') (function () {

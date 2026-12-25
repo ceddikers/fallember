@@ -74,12 +74,12 @@ function rv2BowlScene(s, won, caught, give) {
     L.push({ who: 'rival', mood: 'serious', text: `That was close. Closer than ${rv2Num(him)} to ${rv2Num(you)} makes it sound.` });
   }
   L.push({ who: 'rival', mood: 'grin', text: 'Where are you all going anyway? Up? Everyone goes up. I went up once. There was a bird the size of a house. I came back down. Not scared. The bird just had a lot going on.' });
-  L.push({ text: 'He stops talking for a bit. Nobody says anything.' });
+  L.push({ text: 'For a while the only sound is his spoon scraping the bowl.' });
   L.push({ text: 'He looks at {hero}\'s sword, and then at his own.' });
   L.push({ who: 'rival', mood: 'quiet', text: 'Does yours ever say anything?' });
-  L.push({ who: 'hero', mood: 'neutral', text: 'No.' });
-  L.push({ who: 'rival', mood: 'serious', text: 'Right. Mine neither. I just think sometimes, the way they run warm, that the embers might be...' });
-  L.push({ who: 'rival', mood: 'quiet', text: 'Never mind. Is there more of this?' });
+  L.push({ who: 'hero', mood: 'neutral', text: 'Why? Does yours?' });
+  L.push({ who: 'rival', mood: 'serious', text: 'Sometimes I run my hand along here and it gets warm. Do you think the embers can hear us?' });
+  L.push({ who: 'rival', mood: 'quiet', text: 'I mean, I talk to mine. Gets pretty quiet up there. Is there any more soup?' });
   L.push({ text: won && give ? 'He eats two more bowls. In the morning he\'s gone. The bowl is washed and left by the fire, with a whetstone in it.'
     : 'In the morning he\'s gone. The bowl is washed and left by the fire.' });
   return [{ pic: 'rival-bowl', rv2: { scene: 'bowl', won, caught, give }, desc: won

@@ -1,7 +1,7 @@
 'use strict';
 // THE WALRUS (area 5 act 1, plan 77), his effects and sounds. First one more thing the act's five share: somebody in the party being moved by what's happening to the deck.
 
-// f(v, t) gives { x, y, up } for a fighter who isn't standing where they stand just now, or null. The last word on where they're drawn (js/view.js posHook, as js/giveway.js has it)
+// f(v, t) gives { x, y, up } for a fighter who isn't standing where they stand just now, or null. The last word on where they're drawn (js/view.js posHook)
 const SE5_POS = [];
 {
   const hook = () => { const h0 = View.posHook; if (h0 && h0.se5) return; const h = function (v, t) { const o = h0 ? h0.call(this, v, t) : null; if (v.u.side !== 'hero' || v.u.down) return o; for (const f of SE5_POS) { const m = f(v, t, o); if (m) return Object.assign({ x: v.x, y: v.y, up: 0, flip: null, roll: 0 }, o || {}, m); } return o; }; if (h0) for (const k in h0) h[k] = h0[k]; h.se5 = true; View.posHook = h; };

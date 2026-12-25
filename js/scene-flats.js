@@ -22,12 +22,12 @@ const Flats = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   FIRST: [
     { id: 'see', who: 'mage', mood: 'neutral', text: "That rider's been up on the hill next to us since breakfast." },
     { id: 'stop', who: 'hero', mood: 'neutral', text: "Yeah, and every time we stop, she stops. Look." },
-    { id: 'dont', who: 'duelist', mood: 'neutral', text: "Don't wave. She might think we need help." },
+    { id: 'dont', who: 'duelist', mood: 'neutral', text: "Don't wave, Tess. She'll think we need help." },
     { id: 'wave', who: 'archer', mood: 'surprised', text: 'Oh. I already did.' },
     { id: 'come', who: 'mage', mood: 'flustered', text: "She's coming down here!" },
     { id: 'hi', who: 'outrider', text: "Hi! Which of you was it running up that hill? He couldn't keep up with you." },
     { id: 'me', who: 'archer', mood: 'happy', text: "That was me.", pre: 0.9 },
-    { who: 'duelist', mood: 'smirk', text: 'You had a head start.' },
+    { who: 'duelist', mood: 'smirk', text: "Well, you could've warned me we were racing." },
     { who: 'hero', mood: 'half', text: 'Were you following us?' },
     { id: 'five', who: 'outrider', text: "Trying to catch up! I had to keep stopping so he could get his breath back. Now he wants another go." },
     { id: 'ask', who: 'hero', mood: 'neutral', text: "Against all of us?" },
@@ -74,13 +74,13 @@ const Flats = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   RACE: [
     { id: 'fine', who: 'hero', mood: 'determined', text: "Fine, we'll race you.", pre: 0.2 },
     { id: 'start', who: 'outrider', text: "All five of you, against him? You'd better have a head start. Go back a bit, I'll count to ten." },
-    { id: 'legs', who: 'duelist', mood: 'smirk', text: "Get up here beside me. I'll try to keep pace with him." },
+    { id: 'legs', who: 'duelist', mood: 'smirk', text: "Come on, up here beside me. If I start too fast, pull me back." },
     { id: 'add', who: 'mage', mood: 'worried', text: "She's already counting! Come on!" },
     { id: 'ready', who: 'outrider', text: 'Ready? Go!', hold: -0.6 },
   ],
   END0: [
     { id: 'got', who: 'outrider', text: "You made it! I gave him an apple while we were waiting." },
-    { who: 'duelist', mood: 'hurt', text: "I think... I'm going to be sick." },
+    { who: 'duelist', mood: 'hurt', text: "Could you all look the other way for a minute? I think I'm going to be sick." },
     { id: 'drink', who: 'outrider', text: "Not near him, please. Here, have some water. That's one for us on the stone!" },
   ],
   END1: [
@@ -225,7 +225,7 @@ const Flats = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   // ---------------------------------------------------------------- the camera
   camera(t) {
     const T = this.T, R = this.R, lead = this.P.hero ? this.P.hero.x : 150, K = [], k = (at, x, y, z) => { if (at < 1e6) K.push([at, { x, y, z }]); }, W = [350, 236, 1.35];
-    k(T.arrive - 2.6, 0, 0, 0); k(T.arrive - 1.0, 340, 232, 1.7); k(T.arrive + 0.6, 350, 224, 1.85); k(T.come - 0.2, 350, 224, 1.85); k(T.come + 1.5, 400, 236, 1.35); k(T.come + T.in + 0.2, 376, 250, 1.7); k(T.choice - 0.3, 372, 250, 1.75); k(T.choice + 0.8, ...W);
+    k(T.arrive - 2.6, 0, 0, 0); k(T.arrive - 1.0, 340, 232, 1.7); k(T.arrive + 0.6, 350, 224, 1.85); k(T.come - 0.2, 350, 224, 1.85); k(T.come + 1.5, 400, 236, 1.35); k(T.come + T.in + 0.2, 376, 250, 1.7); k(T.choice - 0.95, 372, 250, 1.75); k(T.choice + 0.3, ...W);
     if (this.go) k(T.b, ...W);
     if (this.go === 'fight') { k(T.b + 0.8, 372, 250, 1.8); k(T.leave - 0.2, 372, 250, 1.8); k(T.leave + 1.4, 420, 240, 1.4); }
     if (this.go === 'race') { k(T.b + 0.8, 372, 250, 1.75); k(T.line, 372, 250, 1.7); k(T.line + 3.2, 230, 244, 1.45); if (!R) k(T.race, 225, 244, 1.45); }

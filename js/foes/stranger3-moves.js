@@ -49,6 +49,7 @@
 //                         anything less, or no press at all (Brace), and they are shaken (Weak, two turns)
 // Every blow is guarded (input 'guard'), at least 0.45 s apart.
 
+const CW_PHASE = 0.56; // Arm Every One of Them on his next natural turn.
 const CW_IDS = ['frost', 'long', 'pair', 'hook', 'heavy'], CW_COLD = 2, CW_OPEN = 1.5, CW_GAP = 0.45;
 const cwBoss = F => F.units.find(u => u.kind === 'strangerII');
 const cwOn = F => !!(F && F.units && cwBoss(F));
@@ -296,7 +297,7 @@ function cwPick(F, u) {
   const called = m.prev === 'cwSwap' || m.cwRode === 'cwSwap';
   if (cwCan(F, 'cwSong') && (m.n || 0) - (m.cwSongN == null ? -9 : m.cwSongN) >= 3 && F.rng() < (called ? 0.8 : 0.35)) { m.cwSongN = (m.n || 0) + 1; cwLight(F, u, 'cwSong'); return cwRide(F, u); }
   // the half: Every One of Them next, whatever else
-  if (u.hp <= u.hpMax / 2 && !m.cwHalf) { m.cwHalf = true; return cwLight(F, u, 'cwAll'); }
+  if (u.hp <= u.hpMax * CW_PHASE && !m.cwHalf) { m.cwHalf = true; return cwLight(F, u, 'cwAll'); }
   // after it, his own cut: not twice in three turns
   if (cwCan(F, 'cwCut') && m.prev !== 'cwAll' && (m.n || 0) - (m.cwCutN == null ? -9 : m.cwCutN) >= 2 && F.rng() < 0.4) { m.cwCutN = (m.n || 0) + 1; return cwLight(F, u, 'cwCut'); }
   const pool = ['cwGuard', 'cwFront', 'cwHere', 'cwRound', 'cwRest', 'cwTwo'].filter(id => cwCan(F, id) && id !== m.prev && id !== m.prev2);
@@ -315,7 +316,7 @@ function cwLight(F, u, id) {
 function cwAi(F, u) {
   const m = u.mem; m.n = (m.n || 0) + 1;
   const pick = id => { m.prev2 = m.prev; m.prev = id; return id; };
-  if (u.hp <= u.hpMax / 2 && !m.cwHalf) { m.cwHalf = true; cwLight(F, u, 'cwAll'); }
+  if (u.hp <= u.hpMax * CW_PHASE && !m.cwHalf) { m.cwHalf = true; cwLight(F, u, 'cwAll'); }
   if (m.cwNext !== 'cwAll' && CW_IDS.filter(id => !cwUp(F, id)).length >= 4) { for (const s of F.units) s.cwLit = false; m.cwSw = []; return pick('cwRaise'); }
   let id = m.cwNext || 'cwTwo';
   if (!cwCan(F, id)) { id = 'cwTwo'; cwLight(F, u, id); }
@@ -326,7 +327,7 @@ function cwAi(F, u) {
 }
 
 // ---------------------------------------------------------------- his kit, the swords', the fight
-KITS.strangerII = { name: 'The Stranger', art: 'stranger', boss: true, hp: 42000,
+KITS.strangerII = { name: 'The Stranger', art: 'stranger', boss: true, hp: 35000,
   stats: { str: 84, mag: 80, def: 28, res: 30, spd: 42 }, stagger: 80,
   weak: ['storm'], resist: ['frost'], yields: 1e-9, immune: ['burn'], wound: true,          // (wound: act 3's embers rule is on)
   moves: ['cwTwo', 'cwGuard', 'cwFront', 'cwHere', 'cwRound', 'cwRest', 'cwSong', 'cwAll', 'cwCut', 'cwRaise', 'cwSleep', 'cwKeep', 'cwSwap', 'cwAsk'], ai: cwAi };

@@ -406,7 +406,7 @@ FX_KINDS.sixWindGrit = function (q, e, u, dt) {
     const v = V.of(a.actor), U = a.actor, id = a.id, at = (key, T, f) => { if (due(key, T)) f(Math.max(0, T - t), T); }, L = k => a.blows[k].L, who = k => a.blows[k].tgt || a.target;
     const pose = k => { const p = Object.assign({}, poseAt(actionKeys(a), SIX_POSES, 'idle', k)), G = sixRig(p), bx = U.x + dir * (p.slx || 0); return { p, G, at: q => ({ x: bx + dir * q.x, y: U.y + q.y }) }; };
     const ping = (c, k, d, n, hi) => { Sfx.play(hi ? 'sixPing2' : 'sixPing', d); Fx.sparks({ x: c.x, y: c.y, dx: dir, dy: -0.3, n, speed: 115, t0: k, tones: SIX_BR }); V.lights.push({ x: c.x, y: c.y, r: 30, col: [255, 224, 150], a: 0.3, t0: k, life: 0.15 }); };
-    const drop = (c, H, k, d) => { Sfx.play('sixDrop', d); Fx.kind('sixTrace', { x0: c.x, y0: c.y, x1: H.x, y1: H.y, w: 1.4, fly: 0.07, t0: k, life: 0.45 }); };
+    const drop = (c, H, k, d, fly = 0.07) => { Sfx.play('sixDrop', d); Fx.kind('sixTrace', { x0: c.x, y0: c.y, x1: H.x, y1: H.y, w: 1.4, fly, ricochet: id === 'sxChange', t0: k, life: 0.45 }); };
     if (id === 'sxBow') {
       const s = a.shots[0]; at('off', a.t0 + 0.42, d => Sfx.play('sixHat', d)); at('bow', a.t0 + 0.75, d => Sfx.play('sixCloth', d));
       at('tell', s.fire - SX_BOWTELL, d => Sfx.play('sixRustle', d));
@@ -439,7 +439,9 @@ FX_KINDS.sixWindGrit = function (q, e, u, dt) {
         const T = { x: c.x, y: c.y - c.h }, H = sixHitAt(V, who(i));
         at('hop' + i, c.up, (d, k) => { Sfx.play('sixFlick', d + 0.02 * i); Fx.kind('sixHop', { c, t0: k, life: 6 }); });
         if (i) at('to' + i, c.hit - 0.06, (d, k) => { const A = sixHitAt(V, who(i - 1)); Fx.kind('sixTrace', { x0: A.x, y0: A.y, x1: T.x, y1: T.y, w: 1.2, fly: 0.06, t0: k, life: 0.4 }); });
-        at('ping' + i, c.hit, (d, k) => ping(T, k, d, 9, i % 2)); at('in' + i, L(i) - 0.08, (d, k) => drop(T, H, k, d));
+        // Pick out the next coin, then follow the ricochet all the way to contact.
+        at('glint' + i, c.hit - 0.24, (d, k) => Fx.kind('sixGlint', { x0: T.x - 5, y0: T.y + 3, x1: T.x, y1: T.y, t0: k, life: 0.24 }));
+        at('ping' + i, c.hit, (d, k) => { ping(T, k, d, 9, i % 2); drop(T, H, k, d, L(i) - k); });
         at('hit' + i, L(i), (d, k) => sixHitFx(V, who(i), H.x - T.x, H.y - T.y, i === C.length - 1 ? 1.4 : 1.05, k));
       });
     }

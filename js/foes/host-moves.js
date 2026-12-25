@@ -19,7 +19,7 @@
 //   hstCork    Corkscrew                  on one toe, the point coming round and round; then he has to get it out again (4)
 //   hstToast   On the House               a cork for one of you, and the bottle for everybody
 
-const HST_HALF = 0.5, HST_LAST = 0.15, HST_ROUND = 3, HST_NAP = 2, HST_HEAL = 0.3;
+const HST_HALF = 0.58, HST_LAST = 0.22, HST_ROUND = 3, HST_NAP = 2, HST_HEAL = 0.3;
 const hstIs = u => !!u && u.kind === 'host';
 const HST_LT = { wt: 5, str: 0.6 }, HST_MD = { wt: 7, str: 0.85 }, HST_HV = { wt: 11, str: 1.35, big: true };
 const HST_BT = {

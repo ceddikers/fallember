@@ -5,9 +5,6 @@
 const TWN_ON = typeof document !== 'undefined';
 const twnPut = (T, o) => { if (T) Object.assign(T, o); };
 if (typeof EnPaint !== 'undefined') for (const f of TWN_SHAPES) f();
-// (js/giveway.js: whoever an enemy walks through on its way to somebody else hops back. When one of these has come for one fighter only, that fighter stays put:
-// it was hopping away from the very hand that had come to pick it up)
-if (TWN_ON && typeof View !== 'undefined') { const G = () => { if (typeof GiveWay === 'undefined' || GiveWay.twn) return; GiveWay.twn = true; const g0 = GiveWay.taken; GiveWay.taken = function (V, a, v, t) { if (v.u.lndPeg || a.tw && a.blows.length && a.blows.every(b => b.twFor === v.u) || a.tw && a.move.carryAll) return false; return g0.apply(this, arguments); }; }; const r0 = View.reset; View.reset = function () { G(); return r0.apply(this, arguments); }; }
 if (typeof FOE_TONES !== 'undefined') twnPut(FOE_TONES, { nightclerk: ["#4e3008", "#8a5414", "#d09030", "#f0c058", "#fff2b0"] });
 
 // ---------------------------------------------------------------- the Night Clerk

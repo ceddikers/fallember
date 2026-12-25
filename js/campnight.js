@@ -36,7 +36,7 @@ const CampNight = Object.assign(Object.create(CampScene), {
     { who: 'hero', mood: 'smirk', text: "Here. Try a little first." },
     { who: 'mage', mood: 'happy', text: 'Oh. Thank you. It\'s... hot.' },
     { who: 'hero', mood: 'half', text: 'Good?' },
-    { who: 'mage', mood: 'flustered', text: 'Yes! Good. It\'s very... thick.' },
+    { who: 'mage', react: 'sweat', mood: 'flustered', text: 'Yes! Good. It\'s very... thick.' },
     { who: 'mage', mood: 'neutral', text: "I should get this down before I forget. First day. Met a swordsman on his way up.", cps: 18 },
     { who: 'hero', mood: 'deadpan', text: 'You\'re writing about me.', pre: 0.5 },
     { who: 'mage', mood: 'flustered', text: "Just a little bit! Don't look yet. I haven't got your face right." },
@@ -248,6 +248,7 @@ const CampNight = Object.assign(Object.create(CampScene), {
       if (s.k === 'mage') Lens.chunky(q => this.drawHeld(q, 'mage', t));
     }
     Lens.chunky(q => this.drawPour(q, t));
+    this.drawReaction(this.stageReaction(t, sit));
     const flies = [];
     for (let i = 0; i < 12; i++) {
       const cx = [214, 230, 434, 420, 200, 446, 250, 400, 380, 270, 226, 440][i], cy = [200, 222, 204, 226, 230, 236, 206, 210, 196, 200, 250, 254][i];

@@ -2,10 +2,10 @@
 // (plan 27 step 8) Around the nest: the Kindle lesson as stage 2 starts, "What's in the nest" after she falls (scene
 // 12), "You all heard that" at the camp between acts 2 and 3 (scene 13), and the Hunter's ambush going for good once the
 // nest is won (plan 27 scope 8). The fight and its fall: js/foes/nest-moves.js; drawn: js/foes/nest.js.
-// Lines follow docs/plan/14-writing-style.md: the hero says four words or fewer and counts things; the archer five or
-// fewer; the healer gives orders; the mage changes direction halfway; the duelist doesn't put anyone down.
+// The camp is for the full party. The animated nest adjusts who lifts the wing for smaller groups.
+// The ember remembers a little more on each trip.
 // Answers (plan 27 section 3): the ember's word at the nest is "Brother."; in scene 13 he tells them the first word it
-// ever said ("Up.", plan 12), not this one. The eggs are kept: nobody takes an ember from the nest.
+// he heard on the way home, if anything. Nobody takes an ember from the nest.
 
 // ---------------------------------------------------------------- the Kindle lesson (plan 27 section 7)
 if (typeof COACH !== 'undefined') {
@@ -25,14 +25,14 @@ function nestEggsScene() {
       { who: 'healer', mood: 'worried', text: 'Wait. Something\'s under her wing.' },
     ] },
     { pic: 'nest-eggs', desc: 'Close on the nest under the lifted edge of a torn wing: four large dark speckled eggs, and under them a bed of glowing orange embers, the light coming up between the shells.', lines: [
-      { text: 'Under the wing there are eggs. Under the eggs, the whole nest is lined with embers, still glowing.' },
+      { text: 'Four speckled eggs sit in a hollow lined with glowing embers.' },
       { who: 'hero', mood: 'neutral', text: 'Four.' },
-      { who: 'mage', mood: 'surprised', text: "Why would she need embers? They're warm, and... oh." },
-      { who: 'duelist', mood: 'neutral', text: "That's a lot of embers. The smith would pay double." },
-      { who: 'healer', mood: 'stern', text: 'No.' },
+      { who: 'mage', mood: 'surprised', text: 'Oh, she was keeping them warm. All that time we thought she was coming after us.' },
+      { who: 'duelist', mood: 'neutral', text: 'Here, I\'ll move these over. That little one\'s right on the edge.' },
+      { who: 'healer', mood: 'stern', text: 'Wait. You might crack it.' },
       { text: 'Celestia pulls the wing back down over the nest and tucks the edge in.' },
-      { who: 'healer', mood: 'stern', text: 'Leave them. All of them.' },
-      { who: 'duelist', mood: 'neutral', text: 'I was only saying.' },
+      { who: 'healer', mood: 'stern', text: 'There. Feel how warm it is under her wing.' },
+      { who: 'duelist', mood: 'neutral', text: 'Oh. Even the little one.' },
     ] },
     { pic: 'nest-clear', desc: 'The storm around the crag thinning and pulling apart into rags of cloud. Through the gap, the burning wound in the night sky. The party of five climbing down the rocks, small, the nest behind them.', lines: [
       { text: 'Nobody takes one. On the way down, the storm thins out and drifts off.' },
@@ -47,38 +47,40 @@ function nestEggsScene() {
 // then it had corrected his elbow every time he fell.
 function swordTalk() {
   const said = (typeof Bank !== 'undefined' && Bank.story && Bank.story.emberSaid) || {}, ids = Object.keys(said);
-  const fell = ids.some(i => i.startsWith('f-')), nags = ['f-elbow', 'f-feet', 'f-guard'].some(i => said[i]);
+  const fell = ids.some(i => i.startsWith('f-')), nags = ['f-elbow', 's-elbow', 'f-feet', 'f-guard', 's-left'].some(i => said[i]);
   if (!ids.length) return [
-    { who: 'hero', mood: 'neutral', text: 'That was the first time.' },
-    { who: 'healer', mood: 'worried', text: 'It\'s never said anything before?' },
-    { who: 'hero', mood: 'half', text: 'It gets warm. That\'s all.' },
-    { who: 'mage', mood: 'worried', text: "So it waited until we were all on the floor, and then it talked. That's nice? Is that nice?" },
+    { who: 'hero', mood: 'neutral', text: 'I kept waiting for it to say something else.' },
+    { who: 'healer', mood: 'worried', text: 'Has it ever done that before?' },
+    { who: 'hero', mood: 'half', text: 'No. It gets warm sometimes, that\'s all.' },
+    { who: 'mage', mood: 'worried', text: typeof Bank !== 'undefined' && Bank.story && Bank.story.rival2Bowl ? "That's what he said about his, too. The boy with the bowl." : "I thought I heard you say it at first. Then I saw your face." },
   ];
   return [
-    { who: 'hero', mood: 'neutral', text: fell ? 'It talks sometimes. When I fall.' : 'It talks sometimes. When we set out.' },
+    { who: 'hero', mood: 'neutral', text: fell ? 'Sometimes I hear it on the way home. After I fall.' : 'Sometimes I hear it just as I\'m leaving the yard.' },
     { who: 'healer', mood: 'worried', text: 'What does it say?' },
-    { who: 'hero', mood: 'half', text: nags ? '"Up." And then it fixes my stance.' : '"Up." That\'s about it.' },
-    { who: 'mage', mood: 'surprised', text: nags ? "It fixes your stance?" : "I heard that part too. I thought it was you telling us to get up." },
-    { who: 'archer', mood: 'neutral', text: 'Did it ever say "brother" before?' },
-    { who: 'hero', mood: 'neutral', text: 'No.' },
+    { who: 'hero', mood: 'half', text: nags ? "Mostly it tells me how to hold my sword." : said['f-up'] ? 'First time, it just said "Up."' : "It checks if I'm ready to go." },
+    { who: 'mage', mood: 'surprised', text: nags ? "Wait, you get lessons from the sword too?" : "And all this time I thought you were waiting for me to pack up." },
+    { who: 'archer', mood: 'neutral', text: 'Has it called you "brother" before?' },
+    { who: 'hero', mood: 'neutral', text: "No. I would've remembered that." },
   ];
 }
 if (typeof CAMP_SCENES !== 'undefined') CAMP_SCENES[5] = { needs: ['mage', 'duelist', 'archer', 'healer'], get lines() { return [
-  { who: 'mage', mood: 'worried', text: 'So, um. Are we going to talk about the sword?' },
-  { who: 'duelist', mood: 'smirk', text: 'The talking one? I was hoping someone would ask.' },
-  { who: 'hero', mood: 'deadpan', text: 'It was the wind.' },
-  { who: 'duelist', mood: 'laughing', text: 'The wind called you brother?' },
-  { who: 'hero', mood: 'neutral', text: 'Windy place.' },
-  { who: 'archer', mood: 'neutral', text: 'You went white. I saw.' },
-  { who: 'hero', mood: 'neutral', text: '...' },
+  { who: 'mage', mood: 'worried', text: '{hero}, can I ask you something about your sword?' },
+  { who: 'duelist', mood: 'smirk', text: 'Oh, good. I thought we were all going to pretend we didn\'t hear it.' },
+  { who: 'hero', mood: 'deadpan', text: 'What did you hear?' },
+  { who: 'duelist', mood: 'laughing', text: typeof Bank !== 'undefined' && Bank.story && Bank.story.campAct4 ? 'See? He did it again. I heard "brother." You?' : '"Brother." Clear as anything. Why, what did you hear?' },
+  { who: 'hero', mood: 'neutral', text: 'I wanted to see if you heard it the same way I did.' },
+  { who: 'archer', mood: 'neutral', text: 'You knew the voice, didn\'t you?' },
+  { who: 'hero', mood: 'neutral', text: "I thought I did." },
   ...swordTalk(),
   // (her page from the camp before: js/area2-story.js, "It's not finished!")
   ...(typeof Bank !== 'undefined' && Bank.story && Bank.story.campAct4 ? [
-    { who: 'mage', mood: 'worried', text: "Can I write that down? It kind of goes with the other thing I'm working on." },
-    { who: 'duelist', mood: 'neutral', text: 'The thing you won\'t show us?' },
-    { who: 'mage', mood: 'flustered', text: 'It\'s still not finished.' },
+    { who: 'mage', mood: 'worried', text: 'Should I leave this part out? I can tear out the page.' },
+    { who: 'duelist', mood: 'neutral', text: 'Is that what you\'ve been writing? About us?' },
+    { who: 'mage', mood: 'flustered', text: 'Some of it. I haven\'t shown anybody.' },
+    { who: 'hero', mood: 'half', text: "Keep it. Can I read it sometime?" },
+    { who: 'mage', mood: 'happy', text: "Yeah. You can read it now, if you like." },
   ] : []),
-  { who: 'healer', mood: 'stern', text: 'Okay. Nobody outside this fire hears about the sword. Now everyone lie down.' },
+  { who: 'healer', mood: 'stern', text: typeof Bank !== 'undefined' && Bank.story && Bank.story.campAct4 ? "In the morning, you two. I want that lamp out." : "All right. That's enough questions for one night. Get some sleep." },
 ]; } };
 
 // ---------------------------------------------------------------- after the fight

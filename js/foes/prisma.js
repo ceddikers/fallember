@@ -1,0 +1,102 @@
+'use strict';
+// IRIS (area 5 act 3's elite, docs/plan/82 section 5): how she's drawn, and the seven of her (prsPic: the same drawing in one color). Her moves: prisma-moves.js. Everything on the stage: prisma-fx.js. Names start with prs.
+// White robes in layers and white hair to the waist. Her sword's a long three-sided piece off the edge of the great lens: the only color anywhere near her is a thin line along its back, where the light gets out.
+const PRS = {
+  skin: a5R(['#5c6478', '#9ca4b8', '#d0d6e4', '#eef2fa', '#ffffff']), hair: a5R(['#5c6684', '#949eb8', '#c8d0e2', '#eef2fa', '#ffffff']), robe: a5R(['#48526c', '#7c86a2', '#aeb8ce', '#d8deec', '#f2f5fb', '#ffffff']), under: a5R(['#28324c', '#46526e', '#6c7a98', '#98a6c0', '#c4cede', '#eef2fa']), back: a5R(['#343e5a', '#5c6886', '#8c98b4', '#bcc6da', '#e8edf6']),
+  sash: a5R(['#0c101e', '#1e2438', '#38425c', '#606c88', '#a0acc4']), foot: a5R(['#343c50', '#788298', '#b8c0d0', '#e8ecf4']), grip: a5R(['#141926', '#3c465c', '#848ea4', '#dce2ee']),
+};
+const PRS_RB = ['#ff4848', '#ff9838', '#ffe64c', '#58e468', '#48a8ff', '#6c68f4', '#c468f8'];
+// each color from its shadows to its white
+const PRS_T = [['#3c0410', '#a01020', '#f43c3c', '#ff9c84', '#fff4ec'], ['#441804', '#a8480c', '#ff8c28', '#ffc880', '#fff8e8'], ['#443404', '#a88408', '#ffd828', '#fff090', '#fffff0'], ['#04301c', '#0c7c38', '#3cdc5c', '#a4f8a8', '#f4fff0'], ['#04203c', '#0c5cac', '#3ca4ff', '#a0dcff', '#f4fcff'], ['#100c44', '#3430ac', '#605cf4', '#b0b4ff', '#f8f8ff'], ['#2c0444', '#7c1cac', '#c058f8', '#e8b4ff', '#fff8ff']], PRS_W5 = ['#5c6884', '#a4b0c8', '#dce4f0', '#ffffff', '#ffffff'];
+// sm: the sword's in her near hand. sa: which way it points. pw: how the cloth blows in a picture of one of the seven
+const PRS_B = { fl: 1, lean: 0, drop: 0, jy: 0, go: 0, gait: 0, sw: 0, hx: 0, hy: -43, cx: 0, cy: -62.4, cl: 0, ff: 5, ffu: 0, fb: -5, fbu: 0, tip: 4, rx: -9, ry: -44, lx: 9, ly: -50, er: 1, el: 1, eye: 1, bt: 0, sm: 1, sa: 146, shk: 0, pw: 0, pc: 0 }, PRS_POSES = { idle: Object.assign({}, PRS_B) };
+{
+  const W = (n, o, b) => (PRS_POSES[n] = Object.assign({}, b ? PRS_POSES[b] : PRS_B, o));
+  W('guard', { hx: -4, hy: -41, cx: -7, cy: -59.6, cl: -8, ff: 13, fb: -13, tip: 8, rx: 13, ry: -56, lx: 9, ly: -48, sa: -62, eye: 4 }); W('hurt', { hx: -8, hy: -41, cx: -17, cy: -58, cl: -26, ff: 11, ffu: 5, fb: -13, tip: -28, rx: -30, ry: -66, er: -1, lx: 2, ly: -84, el: -1, sa: 200, eye: 2, pw: -6 }); W('daze', { hx: -2, hy: -24, cx: 6, cy: -41, cl: 30, ff: 14, fb: -16, tip: 34, rx: 20, ry: -46, lx: 19, ly: -41, sa: 84, eye: 2, stk: 1 });
+  // before her face; laid flat; drawn down, and there's seven of her
+  W('spA', { hy: -44, cy: -63.6, cx: -1, cl: -3, ff: 3, fb: -4, tip: 2, rx: 12, ry: -56, lx: 11, ly: -49, sa: -90, eye: 2 }); W('spB', { cx: -3, cl: -6, rx: 6, ry: -78, lx: 24, ly: -74, el: -1, sa: -6, eye: 1, tip: -4 }, 'spA'); W('spC', { hx: 2, hy: -38, cx: 7, cy: -55, cl: 18, ff: 17, fb: -14, tip: 12, rx: 26, ry: -36, lx: -18, ly: -62, el: -1, sa: 48, eye: 4 });
+  W('wlk', { cx: 1, cl: 3, rx: -10, ry: -45, lx: 8, ly: -47, sa: 150, eye: 1 }); W('rnA', { hx: 2, hy: -38, cx: 13, cy: -54, cl: 28, ff: 21, ffu: 4, fb: -20, fbu: 9, tip: -14, rx: -22, ry: -50, er: -1, lx: 20, ly: -52, sa: 168, eye: 4, pw: 9, bt: 16 });
+  // (running, the other three parts of a stride)
+  W('rnB', { hy: -42, cx: 11, cy: -58, cl: 24, ff: 6, ffu: 2, fb: -8, fbu: 13, rx: -18, ry: -52, lx: 14, ly: -53, sa: 172, pw: 11, pc: 4 }, 'rnA'); W('rnC', { hy: -38, cx: 13, cy: -54, cl: 29, ff: 17, ffu: 9, fb: -23, fbu: 3, rx: -25, ry: -47, lx: 22, ly: -50, sa: 164, pw: 8, pc: -3 }, 'rnA'); W('rnD', { hy: -41, cx: 12, cy: -57, cl: 25, ff: 3, ffu: 11, fb: -11, fbu: 2, rx: -20, ry: -50, lx: 16, ly: -54, sa: 171, pw: 12, pc: 3 }, 'rnA');
+  // red: straight through. orange: up from the floor. yellow: once round. green: from up there, point first. blue: under, along the floor. indigo: over in the air. violet: from the top
+  W('lnP', { hx: -9, hy: -36, cx: -13, cy: -54, cl: -8, ff: 14, fb: -20, tip: 6, rx: -29, ry: -58, er: -1, lx: 20, ly: -62, sa: 2, eye: 4 }); W('lnB', { hx: 10, hy: -31, cx: 21, cy: -46, cl: 32, ff: 31, fb: -28, fbu: 3, tip: -14, rx: 48, ry: -34, lx: -14, ly: -56, el: -1, sa: 7, eye: 4, pw: 10 });
+  W('rsP', { hx: -5, hy: -31, cx: 2, cy: -47, cl: 28, ff: 16, fb: -20, tip: -10, rx: -21, ry: -31, er: -1, lx: 17, ly: -43, sa: 152, eye: 4, pw: 4 }); W('rsB', { hx: 6, hy: -37, cx: 11, cy: -54, cl: 12, ff: 22, fb: -19, fbu: 4, tip: -4, rx: 41, ry: -30, lx: -17, ly: -48, el: -1, sa: 6, eye: 4, pw: 9, bt: 14 }); W('rsF', { hx: 5, hy: -43, cx: 3, cy: -62, cl: -10, ff: 17, fb: -17, fbu: 7, tip: -14, rx: 27, ry: -84, lx: -20, ly: -50, el: -1, sa: -52, eye: 4, pw: 5, bt: 14 });
+  W('snP', { hx: -4, hy: -37, cx: -9, cy: -55, cl: -14, ff: 14, fb: -15, tip: 8, rx: -30, ry: -60, er: -1, lx: 14, ly: -66, sa: 186, eye: 4, pw: -5 }); W('snB', { hx: 7, hy: -35, cx: 13, cy: -52, cl: 20, ff: 26, fb: -20, tip: -8, rx: 43, ry: -39, lx: -22, ly: -56, el: -1, sa: 10, eye: 4, pw: 9 });
+  W('jmA', { hx: 0, hy: -46, cx: 4, cy: -64, cl: 12, ff: 13, ffu: 22, fb: -15, fbu: 5, tip: -8, rx: -16, ry: -78, er: -1, lx: 19, ly: -70, sa: 196, eye: 4, bt: 24, pc: 7, pw: 3 });
+  W('dvP', { hx: -3, hy: -48, cx: 1, cy: -66, cl: 10, ff: 10, ffu: 22, fb: -8, fbu: 14, tip: 22, rx: 16, ry: -92, lx: 12, ly: -88, sa: 62, eye: 4, bt: 24, pc: -6 }, 'jmA'); W('dvB', { hx: 0, hy: -22, cx: 8, cy: -38, cl: 30, ff: 18, fb: -20, tip: 16, rx: 30, ry: -52, lx: 26, ly: -48, sa: 72, eye: 4, pc: -10, pw: 2, stk: 1 });
+  W('slP', { hx: -6, hy: -23, cx: -10, cy: -40, cl: -14, ff: 28, fb: -17, tip: 8, rx: -28, ry: -34, er: -1, lx: 12, ly: -34, sa: 170, eye: 4, pw: 8 }); W('slB', { hx: 0, hy: -21, cx: 6, cy: -36, cl: 22, ff: 31, fb: -21, tip: -8, rx: 36, ry: -26, lx: -19, ly: -31, el: -1, sa: -4, eye: 4, pw: 11 });
+  W('flB', { hx: 0, hy: -45, cx: 9, cy: -58, cl: 46, ff: 16, ffu: 26, fb: 8, fbu: 25, tip: 18, rx: 36, ry: -50, lx: 30, ly: -44, sa: 6, eye: 4, bt: 20, pc: 6 });
+  W('drP', { hx: 2, hy: -47, cx: -5, cy: -66, cl: -24, ff: 15, ffu: 24, fb: -5, fbu: 21, tip: 16, rx: -17, ry: -94, er: -1, lx: -11, ly: -96, el: -1, sa: 214, eye: 4, bt: 24, pc: 6 }); W('drB', { hx: 2, hy: -27, cx: 14, cy: -41, cl: 42, ff: 25, fb: -22, tip: -6, rx: 41, ry: -36, lx: 36, ly: -31, sa: 18, eye: 4, pc: -10, pw: 4 });
+  // WHITE: nothing, nothing, and then she's over there
+  W('iaA', { hx: -4, hy: -32, cx: 1, cy: -49, cl: 24, ff: 18, fb: -20, tip: 2, rx: -8, ry: -40, lx: -2, ly: -44, sa: 162, eye: 2 }); W('iaP', { hx: -8, hy: -30, cx: -3, cy: -46, cl: 26, rx: -14, ry: -37, lx: -8, ly: -42, eye: 4, shk: 1 }, 'iaA'); W('iaB', { hx: 9, hy: -30, cx: 22, cy: -44, cl: 44, ff: 32, fb: -32, fbu: 5, tip: -22, rx: 47, ry: -27, lx: -20, ly: -46, el: -1, sa: 2, eye: 4, pw: 14 }); W('iaC', { hx: 2, hy: -34, cx: 6, cy: -51, cl: 16, ff: 20, fb: -19, tip: 14, rx: 30, ry: -40, lx: -15, ly: -46, el: -1, sa: 30, eye: 2 });
+  // NOTHING LEFT: she doesn't hurry. Then she holds it up and has a look at what she got
+  W('nlA', { hx: -1, hy: -42, cx: 0, cy: -61, cl: 2, ff: 8, fb: -8, tip: 2, rx: -13, ry: -43, er: -1, lx: 9, ly: -48, sa: 140, eye: 1 }); W('nlH', { hx: 0, hy: -43, cx: -2, cy: -62, cl: -6, ff: 9, fb: -9, tip: -10, rx: 21, ry: -66, lx: 5, ly: -50, sa: -58, eye: 1 }); W('nlF', { hx: 2, hy: -41, cx: 4, cy: -60, cl: 10, ff: 12, fb: -12, tip: 8, rx: 27, ry: -38, lx: -13, ly: -48, el: -1, sa: 42, eye: 2 });
+  // SEVEN: up over her head, flat, for the light to go into
+  W('fnA', { hx: -1, hy: -43, cx: -3, cy: -63, cl: -8, ff: 8, fb: -9, tip: -14, rx: -9, ry: -99, er: -1, lx: 22, ly: -97, el: -1, sa: -2, eye: 2 }); W('fnB', { hx: 2, hy: -43, cx: -7, cy: -62, cl: -20, ff: 12, fb: -10, tip: -26, rx: -13, ry: -99, lx: 19, ly: -101, eye: 0 }, 'fnA');
+  W('fa1', { hx: -2, hy: -23, cx: 3, cy: -41, cl: 18, ff: 14, fb: -19, tip: 16, rx: 23, ry: -52, lx: 20, ly: -46, sa: 88, eye: 2, stk: 1 }); W('fa2', { cx: 0, cy: -42, cl: 4, tip: -26, eye: 2, lx: 10, ly: -34 }, 'fa1');
+  W('arA', { hx: -4, hy: -43, cx: -3, cy: -62, cl: 2, ff: 4, fb: -9, tip: 20, rx: 15, ry: -66, lx: 11, ly: -61, sa: 89, eye: 2, stk: 1 });
+  for (const n in PRS_POSES) { const p = PRS_POSES[n]; for (const c of ['wk', 'wg', 'hid', 'roll', 'cu', 'stk']) if (p[c] == null) p[c] = 0; if (p.piv == null) p.piv = 46; }
+}
+const PRS_RIG = { sw: 7.6, sy: -8.6, ua: 15, fa: 14.6, th: 21.4, ca: 21, hw: 2.6, nk: -13, hd: -8 }, PRS_LN = 76;
+// the sword: from her hand C, pointing A. Three sides: one's white, one's grey and one you can see through. The light gets out along its back
+function prsSword(C, A, o = {}) {
+  const u = castAt(a5P(C), A), stk = o.stk > 0.5, up = -Math.cos(A * D2R) < 0 ? -1 : 1, L = PRS_LN, W = x => (x < L - 13 ? 3.5 - x * 0.008 : 3 * (L - x) / 13), M = ['#4c566e', '#8c98b0', '#c4cede', '#eef3fa', '#ffffff'].map(PK), RB = PRS_RB.map(PK), sh = o.sh || 0;
+  a5Mass([['c', u(-12), u(5), 1.9, 1.7]], PRS.grip, { dir: A * D2R + 1.2, len: 3, wid: 1.2, grain: 0.5, amb: 0.2 }); prPart(); for (let x = 5; x < L; x += 0.5) { const w = W(x); for (let y = -w; y <= w; y += 0.5) { if (stk && u(x, y).y > 0.5 + 1.5 * hash2(Math.round(u(x, y).x), 4, 9)) continue; const q = y * up, r = q / Math.max(0.6, w), g = ((x - sh * L) / 9), li = Math.exp(-g * g), t = r < -0.3 ? 4 : r < 0.36 ? 2 + (hash2(Math.floor(x / 7), 2, 5) > 0.6 ? 1 : 0) + li * 2 : 0.6 + li * 1.6 + (hash2(Math.floor(x / 5), 3, 5) > 0.7 ? 1 : 0); prDot(u(x, y), M[clamp(Math.round(t), 0, 4)]); } if (!stk || u(x, w * up).y < 1) prDot(u(x, w * up), RB[clamp(Math.floor((x - 5) / (L - 5) * 7), 0, 6)]); }
+  a5Mass([['c', u(5, -3.8), u(5, 3.8), 1.6, 1.6]], PRS.sash, { grain: 0.1, amb: 0.3 }); if (!stk) prLine(u(9, -1.2 * up), u(L - 6, -1 * up), M[4], true);
+}
+function prsHair(a) { const f = clbFrame({ x: 0, y: 0 }, a), H = PRS.hair; a5Mass([['c', f(-3.4, -3), f(-0.4, -4.6), 7.4, 6.8]], H, { dir: 2.2, len: 10, wid: 1.1, grain: 0.26, amb: 0.2 }); }
+function prsFringe(a) { const f = clbFrame({ x: 0, y: 0 }, a), H = PRS.hair; a5Mass([...a5Lock([f(-1, -9.6), f(4.6, -10), f(8.6, -5.6), f(8.4, 3.4)], 2.6, 0.5), ...a5Lock([f(-1, -9.6), f(3, -7.6), f(4.6, -3.6)], 2.4, 0.5), ...a5Lock([f(-2, -9.4), f(-6.4, -5), f(-7, 4), f(-5, 13)], 3.2, 0.5)], H, { dir: 1.4, len: 10, wid: 1.1, grain: 0.24, amb: 0.3 }); }
+function prsPaint(p) {
+  prBegin(-112, -142, 112, 24); const G = a5eRig(p, PRS_RIG), R = PRS, { C, h } = G, sw = clamp(p.sw || 0, -16, 16), cu = clamp(p.cu || 0, -12, 12), tn = Math.round(p.tip / 6) * 6, f = clbFrame(G.hd, tn), S = (q, k, x = 0, y = 0) => { q = a5P(q); return { x: q.x + x - sw * k, y: Math.min(q.y + y - cu * k, 0) }; };
+  // hair to her waist, behind everything
+  const hb = (x, y, L, w, k) => a5Lock([f(x, y), S(f(x - 3, y + 9), 0.35 * k), S(f(x - 4, y + 9 + L * 0.42), 1.0 * k, 0, 0), S(f(x - 5, y + 9 + L), 2.0 * k, 0, -Math.abs(sw) * 0.5 * k)], w, 0.6, 7); a5Mass([...hb(-5, -4, 40, 5, 1), ...hb(-2, -2, 34, 4.4, 0.8), ...hb(-7, -3, 30, 3.8, 1.25)], R.back, { dir: 1.6, len: 13, wid: 1.2, grain: 0.24, amb: 0.16 });
+  // a wide sleeve, open at the wrist and hanging from it
+  const arm = (s, e, hd, far) => {
+    const m = clbMix(e, hd, 0.8), A5 = { amb: far ? -0.04 : 0.14 }, dr = [S(m, 0.5, -1, 15), S(clbMix(e, hd, 0.3), 0.7, -2, 14)];
+    a5Mass([['p', a5Sp([e, clbMix(e, hd, 0.5), m, S(m, 0.3, 1.4, 7), dr[0], S(clbMix(e, hd, 0.55), 0.7, -1, 13), dr[1], S(e, 0.3, -1.5, 6)].map(q => a5ePt(q)), 5), 5, 0.8]], far ? R.robe : R.under, { dir: 1.5, len: 9, wid: 1.6, grain: 0.14, amb: far ? -0.06 : 0.1, folds: [{ p: [clbMix(e, hd, 0.5), S(clbMix(e, hd, 0.4), 0.6, -1, 12)], w: 2.4, d: 0.3 }] });
+    a5Mass([['c', s, e, far ? 4.6 : 5.2, far ? 4.4 : 5], ['c', e, m, far ? 4.4 : 5, far ? 4.2 : 4.8]], R.robe, Object.assign({ dir: Math.atan2(e.y - s.y, e.x - s.x), len: 8, wid: 1.6, grain: 0.14, folds: [{ p: [clbOff(clbMix(s, e, 0.8), -4, 0), clbOff(e, 3, 1)], w: 2.6, d: 0.28, sp: false }] }, A5));
+    const an = Math.atan2(hd.y - e.y, hd.x - e.x) / D2R; if (!far && p.sm > 0.5) { a5Palm(hd, p.sa, R.skin, 0.8, 1); a5Grip(hd, p.sa, R.skin, 0.8, 1, 1); } else a5Hand(hd, an, R.skin, 0.78);
+  };
+  arm(G.sL, G.eL, G.hL, 1);
+  // three layers of robe, to the floor. The feet only just show
+  const fy = u => -1 - u * 0.9, lo = Math.min(p.fb, p.hx - 4), hi = Math.max(p.ff, p.hx + 4), lu = p.fb <= p.ff ? p.fbu : p.ffu, ru = p.fb <= p.ff ? p.ffu : p.fbu, x0 = lo - 10, x1 = hi + 9, y0 = fy(lu), y1 = fy(ru), my = (p.hy + 0) * 0.45;
+  for (const [a, u, fr] of [[G.aF, p.ffu, 0], [G.aB, p.fbu, 1]]) a5eBoot(a, R.foot, { s: 0.78, h: 6, t: u > 6 ? p.bt || 0 : 0, m: { amb: fr ? 0.1 : -0.04 } });
+  const P = L => ['p', a5Sp(L.map(q => { const e = a5ePt(q); e[1] = Math.min(e[1], 1); return e; }), 6), 8, 0.85], wv = i => 1.4 * Math.sin(i * 2.1 + sw * 0.4);
+  a5Mass([P([h(-7, -3), S({ x: (x0 + p.hx - 7) / 2 - 2, y: my + y0 * 0.4 }, 0.6), S({ x: x0 - 1, y: y0 + wv(1) }, 1.5), S({ x: lerp(x0, x1, 0.3), y: lerp(y0, y1, 0.3) + 1.5 }, 1.25), S({ x: lerp(x0, x1, 0.62), y: lerp(y0, y1, 0.62) + wv(2) }, 1.05), S({ x: x1, y: y1 }, 0.8), S({ x: (x1 + p.hx + 7) / 2 + 1, y: my + y1 * 0.4 }, 0.4), h(7, -3)])], R.under, { dir: 1.5, len: 18, wid: 1.9, grain: 0.05, amb: 0.06, folds: [0.24, 0.5, 0.76].map((k, i) => ({ p: [h(-5 + 10 * k, 2), S({ x: lerp(p.hx, lerp(x0, x1, k), 0.6), y: my + 2 }, 0.6), S({ x: lerp(x0, x1, k), y: lerp(y0, y1, k) }, 1.2)], w: 2.8, d: 0.26 + 0.05 * i })) });
+  a5Mass([P([h(3, -4), h(-8, -4), S({ x: (x0 + p.hx - 8) / 2 - 5, y: my + y0 * 0.36 }, 0.9), S({ x: x0 - 6, y: y0 - 9 + wv(3) }, 2.0), S({ x: lerp(x0, x1, 0.2), y: lerp(y0, y1, 0.2) - 5 }, 1.7), S({ x: lerp(x0, x1, 0.46), y: lerp(y0, y1, 0.46) - 12 }, 1.2), S({ x: p.hx + 2, y: my }, 0.5)])], R.robe, { dir: 1.6, len: 16, wid: 1.9, grain: 0.06, amb: 0.12, folds: [0.2, 0.6].map(k => ({ p: [h(-6 + 7 * k, 0), S({ x: lerp(p.hx - 6, lerp(x0, x1, k * 0.6), 0.6), y: my }, 0.8), S({ x: lerp(x0 - 5, x1, k * 0.55), y: lerp(y0, y1, k * 0.5) - 9 }, 1.7)], w: 3, d: 0.32 })) });
+  a5Mass([P([h(2, -4), h(8, -4), S({ x: (x1 + p.hx + 8) / 2 + 2, y: my + y1 * 0.3 }, 0.5), S({ x: x1 + 2, y: y1 - 17 }, 0.9), S({ x: lerp(p.hx + 5, x1, 0.4), y: lerp(my, y1, 0.42) }, 0.6)])], R.robe, { dir: 1.4, len: 14, wid: 1.8, grain: 0.05, amb: 0.2 });
+  // the top of her: crossed over at the front, wide at the shoulder
+  a5Mass([['p', a5Sp([a5ePt(C(-3, -13)), a5ePt(C(-9, -9.6)), a5ePt(C(-8.4, -1)), a5ePt(C(-6, 7)), a5ePt(h(-7, -1)), a5ePt(h(7, -1)), a5ePt(C(5.6, 6)), a5ePt(C(8.2, -1)), a5ePt(C(8.4, -9.6)), a5ePt(C(3.4, -13))], 6), 8, 0.85]], R.robe, { dir: 1.2, len: 9, wid: 1.8, grain: 0.12, amb: 0.16, folds: [{ p: [C(6, -9), C(1, 0), h(-5, -5)], w: 2.8, d: 0.34 }, { p: [C(-7, -7), C(-5, 3)], w: 2.4, d: 0.22 }] });
+  a5Mass([...a5Lock([C(4.6, -12.6), C(2.4, -5), C(-3, 3)], 1.6, 1), ...a5Lock([C(-2.6, -12.8), C(3, -7), C(6, 0)], 1.5, 1)], R.hair, { grain: 0.06, amb: 0.36 });
+  a5Mass([['c', h(-6.6, -4), h(6.6, -4.4), 3.7, 3.7]], R.sash, { dir: 0, len: 6, grain: 0.18, amb: 0.12 }); a5Mass([...a5Lock([h(-5, -4), S(h(-9, 8), 0.7), S(h(-11, 24), 1.7)], 1.9, 1.2), ...a5Lock([h(-4, -3), S(h(-5, 8), 0.6), S(h(-5, 17), 1.4)], 1.6, 1)], R.sash, { dir: 1.6, len: 8, wid: 1.4, grain: 0.18, amb: 0.02 });
+  a5Mass([['c', G.n, clbOff(G.hd, -0.4, 4), 2.6, 2.4]], R.skin, { grain: 0, amb: 0 });
+  const at = (k, box, fn) => rfeKeep(k + tn, box, () => fn(tn), G.hd.x, G.hd.y); at('prsHr', [-22, -22, 22, 26], prsHair); a5eFace(G.hd, a5Pal({ a: '#6c7690', s: '#a8b0c4', S: '#e0e5f0', T: '#ffffff', b: '#a8b2c8', k: '#0e1424', i: '#7c98d0', w: '#ffffff', q: '#ccd2e2' }), ['open', 'calm', 'shut', 'happy', 'hard'][Math.round(p.eye)] || 'calm', tn); at('prsFg', [-22, -22, 22, 26], prsFringe);
+  if (p.sm > 0.5) prsSword(G.hR, p.sa, { sh: p.sh, stk: p.stk }); arm(G.sR, G.eR, G.hR, 0);
+}
+// ================================================================ the seven of her. One pose between A and B, k of the way (thirds), in one color. Painted once and kept
+const PRS_KEPT = new Map();
+const prsMix = (p, n, k) => { const Q = PRS_POSES[n]; if (k <= 0 || !Q) return p; for (const c in Q) if (typeof Q[c] === 'number' && typeof p[c] === 'number' && !['fl', 'wk', 'wg', 'roll', 'piv', 'hid', 'sm'].includes(c)) p[c] = lerp(p[c], Q[c], k); return p; };
+function prsPic(A, B, k, c) {
+  k = Math.round(clamp(k, 0, 1) * 3) / 3; if (k === 0 || A === B) { B = A; k = 0; } if (k === 1) { A = B; k = 0; } const key = A + '|' + B + '|' + k + '|' + c; let r = PRS_KEPT.get(key); if (r) return r;
+  const wk = A + '|' + B + '|' + k + '|w'; let w = PRS_KEPT.get(wk); if (!w) { const p = prsMix(Object.assign({}, PRS_POSES[A]), B, k); p.sw = p.pw || 0; p.cu = p.pc || 0; prsPaint(p); w = sprKeep({}, true, null, '#ffffff'); w = { c: w.c, w: w.w, h: w.h, ox: w.ox, oy: w.oy, sc: w.sc || 1 }; PRS_KEPT.set(wk, w); } if (c < 0) return w;
+  const cv = document.createElement('canvas'), g = (cv.width = w.w, cv.height = w.h, cv.getContext('2d', { willReadFrequently: true })); g.drawImage(w.c, 0, 0, w.w, w.h, 0, 0, w.w, w.h); const I = g.getImageData(0, 0, w.w, w.h), D = I.data, T = PRS_T[c].map(q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16)));
+  for (let i = 0; i < D.length; i += 4) { if (!D[i + 3]) continue; const L = (D[i] * 0.3 + D[i + 1] * 0.59 + D[i + 2] * 0.11) / 255, z = clamp(L * L * 1.02, 0, 0.999) * 4, j = Math.floor(z), e = z - j, a = T[j], b = T[j + 1]; for (let m = 0; m < 3; m++) D[i + m] = a[m] + (b[m] - a[m]) * e; }
+  g.putImageData(I, 0, 0); r = { c: cv, w: w.w, h: w.h, ox: w.ox, oy: w.oy, sc: w.sc || 1 }; PRS_KEPT.set(key, r); return r;
+}
+// x y her feet, fl 1: facing left. roll as the bodies have it (over her own middle)
+function prsShow(q, S, x, y, o = {}) {
+  const a0 = q.globalAlpha, al = o.al ?? 1; if (al <= 0.01) return; q.save(); q.imageSmoothingEnabled = false; q.globalAlpha = a0 * al; const pv = 46; q.translate(Math.round(x), Math.round(y - pv)); if (o.fl > 0.5) q.scale(-1, 1); if (o.roll) q.rotate(o.roll * D2R); if (o.sx) q.scale(o.sx, 1); q.drawImage(S.c, 0, 0, S.w, S.h, S.ox, S.oy + pv, S.w * S.sc, S.h * S.sc); q.restore(); q.globalAlpha = a0;
+}
+a5Art('iris', PRS_POSES, prsPaint, { piv: 46, hitY: 46, hitX: 0, stride: 44, dark: true, rim: '#ffffff', smooth: { hold: { tip: 0.6, cl: 0.4 } },
+  live(p, q, k, v, t) {
+    // she stands so still that you look twice. Her hair moves. Once in a while she turns the sword a little, and the light in it goes round
+    const s = Math.sin(q * 1.15), tu = rfeIn(q % 9, 3.2, 5.4, 0.6) * k, lk = rfeIn(q % 9, 6.6, 7.8, 0.35) * k; p.cy += 0.6 * s * k; p.ry += 0.5 * Math.sin(q * 1.15 - 0.5) * k; p.ly += 0.6 * Math.sin(q * 1.15 - 0.8) * k;
+    if (tu > 0) { p.sa += lerp(0, 40, tu) * -1; p.rx += 9 * tu; p.ry -= 4 * tu; p.tip += 12 * tu; } if (lk > 0) { p.tip -= 14 * lk; p.cl -= 2 * lk; } if (q % 5.1 < 0.12 && k > 0.4) p.eye = 2;
+  },
+  state(v, p, t, a) {
+    const F = View.F, S = v.prsSw && v.prsSw.F === F ? v.prsSw : (v.prsSw = { F, t, x: v.x, y: v.y + (v.lift || 0), a: 0, b: 0, va: 0, vb: 0 }), dt = clamp(t - S.t, 0, 0.06), D = p.fl > 0.5 ? -1 : 1; if (dt > 0) { const y = v.y + (v.lift || 0), vx = clamp((v.x - S.x) / dt * D, -480, 480), vy = clamp((y - S.y) / dt, -420, 420), A = 1.6 * Math.sin(t * 1.1) + 1.2 * Math.sin(t * 2.3) + 1.4 + vx * 0.034, B = vy * 0.036; S.va += ((A - S.a) * 130 - S.va * 12) * dt; S.vb += ((B - S.b) * 130 - S.vb * 12) * dt; S.a += S.va * dt; S.b += S.vb * dt; S.x = v.x; S.y = y; } S.t = t; p.sw = clamp(S.a, -16, 16); p.cu = clamp(S.b, -12, 12);
+    const s = a ? jgClock(v, a, t).s : 0; rfeWalk(p, 40, 9, 1.2); if (p.shk > 0.3) { p.cx += Math.sin(t * 90) * 0.8 * p.shk; p.rx += Math.sin(t * 84) * 1.0 * p.shk; }
+    const H = v.prsHd || (v.prsHd = {}); for (const n of ['eye', 'er', 'el', 'sm', 'stk']) { const r = Math.round(p[n] || 0) || (n === 'er' || n === 'el' ? 1 : 0); if (H[n] == null || Math.abs((p[n] || 0) - r) < 0.02) H[n] = r; p[n] = H[n]; } if (a && a.sf && a.sf.hid) for (const [x, y] of a.sf.hid) if (s >= x && s < y) v.alpha = 0;
+    if (v.prsOff) v.alpha = 0; p.sa = Math.round(p.sa / 3) * 3; p.sh = ((t * 0.32) % 1.6) - 0.2; p.bt = Math.round((p.bt || 0) / 8) * 8; const G = a5eRig(p, PRS_RIG); v.prsHR = jgWorld(v, p, G.hR); v.prsTp = jgWorld(v, p, castAt(G.hR, p.sa)(PRS_LN)); v.prsHd2 = jgWorld(v, p, G.hd); v.prsP = p; if (typeof prsEach === 'function' && F) prsEach(v, F, t);
+  },
+  art: { tall: 94, wide: 46, front: 24, mass: 0.8, camTall: 150, face: { x: 4, y: -84 }, hurt: (q, p) => Object.assign({ lean: p.lean - 6 }, 'cl' in p ? { cl: p.cl - 8, tip: p.tip - 8 } : {}) } });

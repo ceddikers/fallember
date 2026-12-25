@@ -139,11 +139,11 @@ ROAD_EVENTS.gunman = {
           gunKeep('lost'); const S = gunScore();
           return [
             { name: gunHim, text: "And down you go! No, stay there a minute, you'll only fall over again." },
-            { who: 'mage', mood: 'hurt', text: "Why's he coming over here? We didn't bet any money, did we?" },
+            { who: 'mage', mood: 'hurt', text: "He's coming over here. We didn't bet anything, did we? I spent most of mine on food." },
             { name: gunHim, text: "No, no. Just bringing you some water. Sit a bit while I mark that one down." },
             { say: S.lost > 1 ? `He cuts another notch on his side of the post. That makes ${S.lost}.` : 'He takes out a knife and cuts a notch in the right side of the fence post.' },
             { who: 'hero', mood: 'tired', text: 'What did he just carve?' },
-            { who: 'archer', mood: 'hurt', text: "The score. He's winning." },
+            { who: 'archer', mood: 'hurt', text: "The score. He's winning. You don't have to look so pleased about it." },
           ];
         }, gain: 'Nothing gained. Everyone is left badly hurt' } },
     { label: 'Shoot the cups instead', go: 'cups',

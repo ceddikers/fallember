@@ -759,14 +759,14 @@ const NestScene = Object.assign(Object.create(SceneC), {
     { id: 'down', text: 'She comes down beside the nest. She folds one wing over it and lays her head on the rock.' },
     { id: 'off', who: 'archer', mood: 'neutral', text: 'She\'s not getting up.', alt: ['duelist', 'mage', 'hero'] },
     { id: 'wing', who: 'healer', mood: 'worried', text: 'Wait. Something\'s under her wing.', alt: ['archer', 'mage', 'duelist'] },
-    { id: 'eggs', text: 'Under the wing there are eggs. Under the eggs, the whole nest is lined with embers, still glowing.' },
+    { id: 'eggs', text: 'Four speckled eggs sit in a hollow lined with glowing embers.' },
     { id: 'four', who: 'hero', mood: 'neutral', text: 'Four.' },
-    { id: 'why', who: 'mage', mood: 'surprised', text: "Why would she need embers? They're warm, and... oh." },
-    { id: 'pay', who: 'duelist', mood: 'neutral', text: "That's a lot of embers. The smith would pay double." },
-    { id: 'no', who: 'healer', mood: 'stern', text: 'No.', need: ['healer', 'duelist'] },
+    { id: 'why', who: 'mage', mood: 'surprised', text: 'Oh, she was keeping them warm. All that time we thought she was coming after us.' },
+    { id: 'pay', who: 'duelist', mood: 'neutral', text: 'Here, I\'ll move these over. That little one\'s right on the edge.' },
+    { id: 'no', who: 'healer', mood: 'stern', text: 'Wait. You might crack it.', need: ['healer', 'duelist'] },
     { id: 'tuck', text: 'Celestia pulls the wing back down over the nest and tucks the edge in.' },
-    { id: 'leave', who: 'healer', mood: 'stern', text: 'Leave them. All of them.' },
-    { id: 'only', who: 'duelist', mood: 'neutral', text: 'I was only saying.', need: ['duelist', 'healer'] },
+    { id: 'leave', who: 'healer', mood: 'stern', text: 'There. Feel how warm it is under her wing.' },
+    { id: 'only', who: 'duelist', mood: 'neutral', text: 'Oh. Even the little one.', need: ['duelist', 'healer'] },
     { id: 'none', text: 'Nobody takes one. On the way down, the storm thins out and drifts off.' },
     { id: 'wound', text: 'Through the gap, the wound is still there. It looks closer from up here.' },
   ],
@@ -809,7 +809,7 @@ const NestScene = Object.assign(Object.create(SceneC), {
     const T = this.T, slow = 0.35 * this.kinds.indexOf(k) + (k === 'hero' ? 0.15 : 0);
     if (t > T.go + slow) { const w = this.walk(t, T.go + slow, this.goPath(k), SCC.V); return this.at0([w.x, w.y], -1, w); }
     if (k === this.lifter) {
-      if (t > T.back) { const w = this.walk(t, T.back, this.backPath(), 75); return this.at0([w.x, w.y], w.gone > 0 && w.on > 0.1 ? -1 : 1, w); }
+      if (t > T.back) { const w = this.walk(t, T.back, this.backPath(), 75); return this.at0([w.x, w.y], w.done ? 1 : -1, w); }
       if (t > T.walk) { const w = this.walk(t, T.walk, this.liftPath(), 75); return this.at0([w.x, w.y], t > T.there ? -1 : 1, w); }
     }
     return this.at0(NSP[k], 1);

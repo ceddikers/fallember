@@ -49,7 +49,7 @@ const Toll = Object.assign(Object.create(Painter), {
   FIRST: [
     { id: 'see', who: 'mage', mood: 'neutral', text: "There's a man sitting in the middle of the road." },
     { who: 'archer', mood: 'neutral', text: "There's no way round him. It's rock on both sides." },
-    { id: 'know', who: 'duelist', mood: 'surprised', text: 'That sword with the gold cup. I trained with the man who owned that.' },
+    { id: 'know', who: 'duelist', mood: 'surprised', text: "I know that sword. See the gold cup? I used to practise with the man who owned it." },
     { id: 'hi', who: 'collector', text: "He had a lovely lunge. Good evening. I'm afraid there's a toll on this road." },
     { who: 'healer', mood: 'neutral', text: 'How much?' },
     { id: 'ask', who: 'collector', text: "I'd like you to show me a move I haven't seen before. You can use any weapon you like." },
@@ -103,7 +103,7 @@ const Toll = Object.assign(Object.create(Painter), {
     { id: 'bye', who: 'collector', text: 'Yes, as soon as you beat me. I hope you come and try.' },
     { id: 'wait', who: 'collector', text: "Wait, do you want to see the rest of the collection? I've got the spoons just here." },
     { who: 'mage', mood: 'surprised', text: 'You collect spoons too?' },
-    { who: 'hero', mood: 'embarrassed', text: "Don't ask him about it. Keep walking." },
+    { who: 'hero', mood: 'embarrassed', text: "Sophie, you've got that look. We haven't got time to see every spoon." },
     { id: 'forty', who: 'collector', text: "There's only forty of them! It won't take long!" },
   ],
   FREE: [
@@ -113,7 +113,7 @@ const Toll = Object.assign(Object.create(Painter), {
     { id: 'bye', who: 'collector', text: 'Nothing. Go on past, and mind the loose stones.' },
     { id: 'wait', who: 'collector', text: "Unless you've time to stay and look at the rest of my collection? I've just sorted the spoons." },
     { who: 'mage', mood: 'surprised', text: 'You collect spoons too?' },
-    { who: 'hero', mood: 'embarrassed', text: "Don't ask him about it. Keep walking." },
+    { who: 'hero', mood: 'embarrassed', text: "If you let him start we'll be here all night. Come on, Sophie." },
     { id: 'forty', who: 'collector', text: "There's only forty of them! It won't take long!" },
   ],
   WOOD: [
@@ -273,11 +273,12 @@ const Toll = Object.assign(Object.create(Painter), {
     K(T.eye - 0.5, ...(iK >= 0 ? [520, 240, 2.1] : wide)); K(T.eye + 0.5, 446, 218, 2.5);
     const iH = this.li('hi'); K(this.E[iH] - 0.1, 444, 220, 2.45); K(this.E[iH] + 1, ...talk);
     for (const id of ['ask', 'them']) { const i = this.li(id); if (i >= 0) { K(this.S[i] - 0.1, ...talk); K(this.S[i] + 1, ...him); K(this.E[i] - 0.1, ...him); K(this.E[i] + 0.9, ...talk); } }
-    K(T.choice - 0.4, ...talk); K(T.choice + 0.8, ...menu);
-    if (this.go === 'wood' || T.back) { const b = T.wb || T.b; K(b, ...menu); K(b + 1, ...talk); const i = this.li('rail'); K(this.S[i] - 0.1, ...talk); K(this.S[i] + 1.1, 470, 196, 2.5); K(this.E[i], 470, 196, 2.5); K(this.E[i] + 1, ...talk); const f = this.li('foot'); K(this.S[f], ...talk); K(this.S[f] + 1, ...him); K(T.back - 0.3, ...him); K(T.back + 0.8, ...menu); }
+    K(T.choice - 0.95, ...talk); K(T.choice + 0.3, ...menu);
+    if (this.go === 'wood' || T.back) { const b = T.wb || T.b; K(b, ...menu); K(b + 1, ...talk); const i = this.li('rail'); K(this.S[i] - 0.1, ...talk); K(this.S[i] + 1.1, 470, 196, 2.5); K(this.E[i], 470, 196, 2.5); K(this.E[i] + 1, ...talk); const f = this.li('foot'); K(this.S[f], ...talk); K(this.S[f] + 1, ...him); K(T.back - 0.95, ...him); K(T.back + 0.3, ...menu); }
     if (this.go === 'fight') { K(T.b, ...menu); K(T.b + 1, ...talk); K(this.St('eight') + 0.1, ...talk); K(this.St('eight') + 1.2, 440, 214, 2.1); if (T.said) { K(T.said, 440, 214, 2.1); K(this.St('first') + 1, ...talk); K(T.shut - 0.2, ...talk); K(T.shut + 1.2, 440, 222, 2.3); } }
     if (this.go === 'pay') { K(T.b, ...menu); K(T.b + 1.2, 400, 234, 1.95); K(this.St('take'), 400, 234, 1.95); K(this.St('take') + 1, 430, 232, 2.2); K(T.go - 0.2, 430, 232, 2.2); K(T.go + 2, 470, 222, 1.6); }
     keys.sort((a, b) => a[0] - b[0]);
+    this.easePans(keys);
     const F0 = { x: lead + 110, y: 212, z: 1.25 };
     let i = keys.length - 1; while (i > 0 && t < keys[i][0]) i--;
     if (t < keys[0][0]) return F0;
@@ -399,9 +400,8 @@ const Toll = Object.assign(Object.create(Painter), {
     // (on the way to the eight, or back to the choice, the scene has no end yet: a skip goes there, not past it)
     const stop = this.phase === 'branch' ? (this.go === 'fight' && !T.said ? T.pick : this.go === 'wood' ? T.back : null) : null;
     if (stop != null && DODGE_KEYS.has(code)) { Sfx.play('uiBack'); this.t0 = App.wall - stop; return true; }
-    const t0 = this.t0, r = Crossroads.key.call(this, code);
-    if (stop != null && (!isFinite(this.t0) || App.wall - this.t0 > stop)) this.t0 = Math.min(t0, App.wall - stop);
-    return r;
+    if (stop != null && ACT_KEYS.has(code)) return this.readAhead(this.clock(), stop);
+    return Crossroads.key.call(this, code);
   },
   hover(x, y) {
     if (this.phase !== 'pick') { Crossroads.hover.call(this, x, y); return; }

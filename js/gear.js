@@ -11,8 +11,8 @@
 //  - A recipe is a blueprint, materials and embers. What comes out is always the same: the luck is in
 //    finding the materials, never in the forge. The smith knows the Common pieces from the start; every
 //    other blueprint has to be found (items.js).
-//  - Tempering takes a piece from +1 to +5: about 8% more of its stats a step, and at +5 its effect
-//    improves once. Breaking a piece down returns half its materials.
+//  - Tempering takes a piece from +1 to +5: about 8% more of its stats a step. Rare and better
+//    pieces also improve their effect at +5. Breaking a piece down returns half its materials.
 //  - Relics are finished Legendary pieces found whole, each with an effect no recipe makes.
 // Nothing here touches the page: tools/check.js loads it.
 
@@ -116,8 +116,8 @@ const GEAR = {
   kingsMantle:  { name: "Old King's Mantle", slot: 'armor', rar: 4, relic: true, stat: { hp: 120, def: 12, res: 12 },
     fx: { braceHeal: 0.18 }, text: 'Bracing heals the wearer for 18% of their max HP.', fx5: { braceHeal: 0.3 }, text5: 'Bracing heals the wearer for 30% of their max HP.', embers: 200 },
   gamblersDie:  { name: "Gambler's Die", slot: 'charm', rar: 4, relic: true, stat: { crit: 6 },
-    fx: { cleanFocus: 1, missFocus: 1 }, text: 'A clean press of a skill gives the wearer 1 Focus. A missed press takes 1 away.',
-    fx5: { cleanFocus: 1 }, text5: 'A clean press of a skill gives the wearer 1 Focus.', embers: 200 },
+    fx: { cleanFocus: 1, missFocus: 1 }, text: 'The first clean hit refunds 1 Focus on paid skills. Spells still cost at least 1. Each missed press costs 1 Focus.',
+    fx5: { cleanFocus: 1 }, text5: 'The first clean hit refunds 1 Focus on paid skills. Spells still cost at least 1.', embers: 200 },
   // (plan 35) relics that change how something plays, not a number: the user, 2026-12-09, "some more unique selections of
   // relics". Their rules are in js/engine.js (sigAfter and the rest), their moments on screen in js/sigfx.js. Four more,
   // each a weapon for one of the party, are in js/weapons.js.
@@ -130,6 +130,27 @@ const GEAR = {
   cinderReliquary: { name: 'Cinder Reliquary', slot: 'armor', rar: 4, relic: true, stat: { hp: 100, def: 10, res: 8 },
     fx: { cinderBurst: 1 }, text: 'The first time the wearer drops below half HP in a fight, they burst into flame: every enemy gets Burn.',
     fx5: { cinderBurst: 2 }, text5: 'The first time the wearer drops below half HP in a fight, they burst into flame: every enemy gets 2 Burn.', embers: 200 },
+  rallyCoat:    { name: 'Rally Coat', slot: 'armor', rar: 4, relic: true, bench: true, stat: { hp: 80, def: 9, res: 7 },
+    fx: { entryFocus: 1 }, text: 'When anyone lands a clean swap attack, the other fighters on the field each gain 1 Focus.',
+    fx5: { entryFocus: 2 }, text5: 'When anyone lands a clean swap attack, the other fighters on the field each gain 2 Focus.', embers: 200 },
+  dawnChime:    { name: 'Dawn Chime', slot: 'charm', rar: 4, relic: true, bench: true, stat: { spd: 2, hp: 50 },
+    fx: { entryCharge: 15 }, text: 'A clean swap attack by anyone fills 15% of that fighter’s ultimate ring.',
+    fx5: { entryCharge: 25 }, text5: 'A clean swap attack by anyone fills 25% of that fighter’s ultimate ring.', embers: 200 },
+  tempoDial:    { name: 'Tempo Dial', slot: 'charm', rar: 4, relic: true, bench: true, relicWeight: 0.5, stat: { spd: 3, crit: 2 },
+    fx: { entryHaste: 1 }, text: 'A clean swap attack cuts the wait for the next one from 3 party turns to 2.',
+    fx5: { entryHaste: 1, entryRefund: 1 }, text5: 'A clean swap attack recharges in 2 party turns instead of 3. The attacker also gains 1 Focus.', embers: 200 },
+  partingMantle: { name: 'Parting Mantle', slot: 'armor', rar: 4, relic: true, bench: true, relicWeight: 0.5, stat: { hp: 90, def: 8, res: 8 },
+    fx: { partingWard: 0.06 }, text: 'The first time each fighter swaps out in battle, allies who stay gain a shield worth 6% of that fighter’s max HP. No stacking.',
+    fx5: { partingWard: 0.09 }, text5: 'The first time each fighter swaps out in battle, allies who stay gain a shield worth 9% of that fighter’s max HP. No stacking.', embers: 200 },
+  relayFlint:   { name: 'Relay Flint', slot: 'charm', rar: 4, relic: true, stat: { spd: 3, hp: 45 },
+    fx: { relayFocus: 2 }, text: 'The first time the wearer swaps in or out each fight, the fighter coming in gains 2 Focus.',
+    fx5: { relayFocus: 4 }, text5: 'The first time the wearer swaps in or out each fight, the fighter coming in gains 4 Focus.', embers: 200 },
+  windHem:      { name: 'Windwoven Cloak', slot: 'armor', rar: 4, relic: true, stat: { hp: 75, def: 8, res: 9 },
+    fx: { slipEdge: 0.25 }, text: 'After a clean dodge, the wearer deals 25% more damage on their next action.',
+    fx5: { slipEdge: 0.4 }, text5: 'After a clean dodge, the wearer deals 40% more damage on their next action.', embers: 200 },
+  kilnHeart:    { name: 'Kiln Heart', slot: 'charm', rar: 4, relic: true, stat: { hp: 60, def: 5 },
+    fx: { bankedGuard: 2 }, text: 'Every third clean block in a fight gives the wearer 2 extra Focus.',
+    fx5: { bankedGuard: 3 }, text5: 'Every third clean block in a fight gives the wearer 3 extra Focus.', embers: 200 },
   mirrorpane:   { name: 'Mirrorpane Mail', slot: 'armor', rar: 4, relic: true, stat: { hp: 90, def: 8, res: 16 },
     fx: { mirrorSpell: 1 }, text: 'The first magic hit aimed at the wearer in each fight is caught and thrown back at the enemy. They take none of it.',
     fx5: { mirrorSpell: 2 }, text5: 'The first two magic hits aimed at the wearer in each fight are caught and thrown back at the enemy. They take none of them.', embers: 200 },
@@ -173,18 +194,24 @@ for (const id in GEAR) {
 // The blueprints an enemy of this tier can still drop: Rare ones from normal enemies, Rare and Epic from
 // elites, and from a boss the rarest kinds first (Epic and up; anything left when those are all found).
 function printPool(tier, have = {}) {
-  const left = Object.keys(GEAR).filter(id => !GEAR[id].known && !GEAR[id].relic && !GEAR[id].base && !have[id] && (!GEAR[id].who || GEAR[id].who === 'hero' || typeof rosterOpen !== 'function' || rosterOpen(GEAR[id].who)));          // (2026-12-23) a bow's came before the archer had joined, and the Forge had no page for it
+  const bench = typeof Run !== 'undefined' && Run.s && (Run.s.party || []).length > PARTY_MAX;
+  const left = Object.keys(GEAR).filter(id => (!GEAR[id].bench || bench) && !GEAR[id].known && !GEAR[id].relic && !GEAR[id].base && !have[id] && (!GEAR[id].who || GEAR[id].who === 'hero' || typeof rosterOpen !== 'function' || rosterOpen(GEAR[id].who)));          // (2026-12-23) a bow's came before the archer had joined, and the Forge had no page for it
   if (tier === 'boss') { const top = left.filter(id => GEAR[id].rar >= 3); return top.length ? top : left; }
   return left.filter(id => GEAR[id].rar === 2 || (tier === 'elite' && GEAR[id].rar === 3));
 }
 // A relic not yet owned (x: a number from 0 to 1), or null when all are.
 function relicPick(x, have = {}) {
   // (v0.86.1) only one someone in the party can wear: a member's own relic waits until they have joined
-  const left = Object.keys(GEAR).filter(id => GEAR[id].relic && !GEAR[id].sable && !GEAR[id].own && !have[id] && (!GEAR[id].who || GEAR[id].who === 'hero' || typeof rosterOpen !== 'function' || rosterOpen(GEAR[id].who)));
+  const bench = typeof Run !== 'undefined' && Run.s && (Run.s.party || []).length > PARTY_MAX;
+  const left = Object.keys(GEAR).filter(id => (!GEAR[id].bench || bench) && GEAR[id].relic && !GEAR[id].sable && !GEAR[id].own && !have[id] && (!GEAR[id].who || GEAR[id].who === 'hero' || typeof rosterOpen !== 'function' || rosterOpen(GEAR[id].who)));
   // (2026-12-15, the user: when Simon joined, "his relic options dont appear ... only ash and sophie relics appear": his one
   // relic was one of nine) the own relic of each fighter on this run, Ash's too, comes up three times as often as one for anyone
   const run = typeof Run !== 'undefined' && Run.s ? ['hero'].concat((Run.s.party || []).map(p => p.kind)) : null;
-  const wt = id => (run && GEAR[id].who !== undefined ? (run.includes(GEAR[id].who) ? 3 : 1) : run && GEAR[id].slot === 'weapon' ? 3 : 1);
+  return relicRoll(x, left, run);
+}
+// Borrowing uses the same rarity weights without the bonus for a fighter's own gear.
+function relicRoll(x, left, run = null) {
+  const wt = id => (GEAR[id].relicWeight || 1) * (run && GEAR[id].who !== undefined ? (run.includes(GEAR[id].who) ? 3 : 1) : run && GEAR[id].slot === 'weapon' ? 3 : 1);
   if (!left.length) return null;
   let sum = left.reduce((n, id) => n + wt(id), 0), at = x * sum;
   for (const id of left) { at -= wt(id); if (at < 0) return id; }
@@ -195,14 +222,46 @@ function relicPick(x, have = {}) {
 
 // Its stats at a temper level. Each step adds about 8% of the stat; the piece's first stat always
 // gains at least 1 a step, so no step is empty.
+// Levels 0..5 are temper. Later steps are permanent ascensions, carried by the
+// same piece through Bank, the run snapshot, camp transfers and the Collector.
+const ASCEND = [
+  { name: 'I',   embers: 125, power: 24, hp: 155, guard: 14 },
+  { name: 'II',  embers: 250, power: 36, hp: 245, guard: 21 },
+  { name: 'III', embers: 400, power: 48, hp: 340, guard: 29 },
+  { name: 'IV',  embers: 600, power: 60, hp: 440, guard: 37 },
+];
+const gearLimit = G => TEMPER_MAX + (G.slot === 'weapon' || G.slot === 'armor' ? ASCEND.length : 0);
+function gearSuffix(lv) {
+  const rank = ASCEND[lv - TEMPER_MAX - 1];
+  return !lv ? '' : rank ? ' +' + TEMPER_MAX + ' ' + rank.name : ' +' + lv;
+}
+function nextAscension(p) {
+  const G = GEAR[p.id], rank = p.lv - TEMPER_MAX + 1;
+  if (!G || rank < 1 || p.lv >= gearLimit(G)) return null;
+  const step = ASCEND[rank - 1];
+  return { ...step, rank, locked: !Bank.story['cleared' + rank] };
+}
 function gearStat(G, lv = 0) {
+  const rank = Math.max(0, Math.min(lv, gearLimit(G)) - TEMPER_MAX);
+  lv = Math.min(lv, TEMPER_MAX);
   const out = {};
   Object.keys(G.stat).forEach((k, i) => { out[k] = G.stat[k] + Math.max(Math.round(G.stat[k] * TEMPER_STEP * lv), i === 0 ? lv : 0); });
+  if (rank) {
+    // Narrow the gap without erasing differences. Only scale the main weapon
+    // stat or existing armor defenses. Speed, crit and all perks stay intact.
+    const t = ASCEND[rank - 1];
+    const lift = (key, target, step) => {
+      const v = out[key];
+      if (v) out[key] = v + rank * step + Math.ceil(Math.max(0, target - v - rank * step) * 0.88);
+    };
+    if (G.slot === 'weapon') lift(['mage', 'healer'].includes(G.who) ? 'mag' : 'str', t.power, 1);
+    else { lift('hp', t.hp, 10); lift('def', t.guard, 1); lift('res', t.guard, 1); }
+  }
   return out;
 }
 const gearFx = (G, lv = 0) => (lv >= TEMPER_MAX && G.fx5 ? G.fx5 : G.fx) || null;
 const gearText = (G, lv = 0) => (lv >= TEMPER_MAX && G.text5 ? G.text5 : G.text) || '';
-const gearName = p => GEAR[p.id].name + (p.lv ? ' +' + p.lv : '');
+const gearName = p => GEAR[p.id].name + gearSuffix(p.lv);
 // "STR +14  ·  CRIT DMG +10%"
 const statText = (k, v) => STAT_NAME[k] + ' +' + v + (k === 'crit' || k === 'cdmg' ? '%' : '');
 
@@ -260,6 +319,17 @@ const Forge = {
     const C = temperCost(GEAR[p.id], p.lv), no = this.short(C.needs, C.embers);
     if (no) return no;
     this.pay(C.needs, C.embers);
+    p.lv++;
+    Bank.save();
+    return null;
+  },
+  ascend(uid, rank) {
+    const p = Bank.piece(uid), a = p && nextAscension(p);
+    if (!a || a.rank !== rank) return 'No ascension available';
+    if (a.locked) return 'Clear Area ' + a.rank + ' to ascend this piece';
+    const no = this.short([], a.embers);
+    if (no) return no;
+    this.pay([], a.embers);
     p.lv++;
     Bank.save();
     return null;

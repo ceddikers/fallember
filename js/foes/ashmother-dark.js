@@ -58,19 +58,27 @@ const AD_TU = [[-0.845, 0.045, 0.014, -0.3], [-0.81, 0.055, 0.015, -0.2], [-0.71
 const AD_TL = [[-0.755, 0.035, 0.012, -0.2], [-0.725, 0.042, 0.013, -0.2], [-0.655, 0.17, 0.026, -0.12], [-0.55, 0.045, 0.018, 0], [-0.49, 0.058, 0.021, 0], [-0.42, 0.066, 0.024, 0.04], [-0.34, 0.085, 0.031, 0.06], [-0.255, 0.06, 0.027, 0.08]];
 const adCvs = {};
 function adCanvas(k) { if (!adCvs[k]) { const c = document.createElement('canvas'); c.width = 760; c.height = 440; adCvs[k] = c; } return adCvs[k]; }
+const AD_EARS = [[0.06, -0.5, 0.36, -0.8, -0.12, 0], [0.2, -0.44, 0.62, -0.64, 0.12, 1]];
+// Bound the capsules once. Include the maximum fur displacement before
+// rejecting a sample. This is also used when the jaw opens and closes.
+for (const c of [...AD_UP, ...AD_LO]) {
+  const r = Math.max(c[2], c[5]) * 1.4;
+  c.minX = Math.min(c[0], c[3]) - r; c.maxX = Math.max(c[0], c[3]) + r;
+  c.minY = Math.min(c[1], c[4]) - r; c.maxY = Math.max(c[1], c[4]) + r;
+}
 function adCap(c, x, y) { const dx = c[3] - c[0], dy = c[4] - c[1], t = clamp(((x - c[0]) * dx + (y - c[1]) * dy) / (dx * dx + dy * dy), 0, 1), r = c[2] + (c[5] - c[2]) * t, ex = x - c[0] - dx * t, ey = y - c[1] - dy * t; return 1 - (ex * ex + ey * ey) / (r * r); }
 const adTurns = o => { const u = o.tilt + 0.5 * o.m, l = o.tilt - 0.56 * o.m; return [Math.cos(u), Math.sin(u), Math.cos(l), Math.sin(l)]; };
 // the outside of it (front), or what shows between the jaws (the far side of her mouth, and the fire)
-function adHead(q, cx, cy, s, o, front) {
-  const x0 = Math.max(-40, Math.floor(cx - 1.02 * s)) & ~1, x1 = Math.min(AW + 40, Math.ceil(cx + (front ? 1.15 : 0.1) * s)), y0 = Math.max(-36, Math.floor(cy - 1.2 * s)) & ~1, y1 = Math.min(AH + 30, Math.ceil(cy + 0.95 * s)), w = (x1 - x0) >> 1, h = (y1 - y0) >> 1; if (w < 4 || h < 4) return;
+function adHead(q, cx, cy, s, o, front, step = 2) {
+  const x0 = Math.max(-40, Math.floor(cx - 1.02 * s)) & ~1, x1 = Math.min(AW + 40, Math.ceil(cx + (front ? 1.15 : 0.1) * s)), y0 = Math.max(-36, Math.floor(cy - 1.2 * s)) & ~1, y1 = Math.min(AH + 30, Math.ceil(cy + 0.95 * s)), w = Math.floor((x1 - x0) / step), h = Math.floor((y1 - y0) / step); if (w < 4 || h < 4) return;
   const n = w * h, H = adHead, t = o.t, [uc, us, lc, ls] = adTurns(o); if (!H.Z || H.Z.length < n) { H.Z = new Float32Array(n); H.M = new Uint8Array(n); H.X = new Float32Array(n); H.Y = new Float32Array(n); } const Z = H.Z, K = H.M, LX = H.X, LY = H.Y;
-  const PW = w * 2, PH = h * 2, cv = adCanvas(front ? 'f' : 'b'), g2 = cv.getContext('2d'), im = g2.createImageData(PW, PH), px = new Uint32Array(im.data.buffer);
-  const put = (i, j, R, c) => { c = clamp(c, 0, 7); const b = Math.floor(c), r = c - b, X = i * 2, Y = j * 2; for (let e = 0; e < 4; e++) { const xx = X + (e & 1), yy = Y + (e >> 1); px[yy * PW + xx] = R[Math.min(7, b + (r > bayer(xx, yy) ? 1 : 0))]; } };
+  const PW = w * step, PH = h * step, cv = adCanvas(front ? 'f' : 'b'), g2 = cv.getContext('2d'), im = g2.createImageData(PW, PH), px = new Uint32Array(im.data.buffer);
+  const put = (i, j, R, c) => { c = clamp(c, 0, 7); const b = Math.floor(c), r = c - b, X = i * step, Y = j * step; for (let yy = Y; yy < Y + step; yy++) for (let xx = X; xx < X + step; xx++) { px[yy * PW + xx] = R[Math.min(7, b + (r > bayer(xx, yy) ? 1 : 0))]; } };
   const gone = (x, y) => (o.cut > 0 ? adNoise(x * s * 1.7 + 40, y * s * 2.1 + 9) * 0.75 + adNoise(x * s * 0.35, y * s * 0.5) * 0.4 - o.cut * 1.5 + 0.22 * (y + 0.5) + 0.14 : 9);
   if (!front) {
     if (o.m < 0.02) return;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const dx = (x0 + i * 2 - cx) / s, dy = (y0 + j * 2 - cy) / s, ux = dx * uc + dy * us, uy = dy * uc - dx * us, lx = dx * lc + dy * ls, ly = dy * lc - dx * ls, r = Math.hypot(dx, dy); if (dx > 0 || ux < -0.8 || lx < -0.73 || uy < adLipU(ux) - 0.02 || ly > adLipL(lx) + 0.02 || r > 0.9) continue; if (gone(dx, dy) < 0) continue;
+      const dx = (x0 + i * step - cx) / s, dy = (y0 + j * step - cy) / s, ux = dx * uc + dy * us, uy = dy * uc - dx * us, lx = dx * lc + dy * ls, ly = dy * lc - dx * ls, r = Math.hypot(dx, dy); if (dx > 0 || ux < -0.8 || lx < -0.73 || uy < adLipU(ux) - 0.02 || ly > adLipL(lx) + 0.02 || r > 0.9) continue; if (gone(dx, dy) < 0) continue;
       // the roof of it, ribbed; the tongue; and between them the way down
       const pal = 0.085 * smooth(clamp((ux + 0.84) / 0.2, 0, 1)), tg = 0.075 * smooth(clamp((lx + 0.72) / 0.16, 0, 1)) + 0.012 * Math.sin(lx * 14 - t * 3), f = bzNoise(r * 13 - t * 5.5, Math.atan2(dy, -dx) * 5, 5), fire = o.thr * (7.6 * Math.pow(Math.max(0, 1 - r / 0.74), 1.25) + (f - 0.5) * 3.4 * Math.max(0, 1 - r / 0.85));
       if (uy < pal) { const e = uy / Math.max(0.01, pal); put(i, j, AD_THR, 0.8 + o.thr * (1.4 + 2.6 * Math.max(0, 1 - r / 0.8)) * (0.4 + 0.6 * e) + 1.1 * Math.max(0, Math.sin(ux * 62)) * o.thr); continue; }
@@ -81,24 +89,28 @@ function adHead(q, cx, cy, s, o, front) {
     g2.putImageData(im, 0, 0); q.drawImage(cv, 0, 0, PW, PH, x0, y0, PW, PH); return;
   }
   for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) {
-    const dx = (x0 + i * 2 - cx) / s, dy = (y0 + j * 2 - cy) / s, ux = dx * uc + dy * us, uy = dy * uc - dx * us, lx = dx * lc + dy * ls, ly = dy * lc - dx * ls; let z = -9, mat = 0, X = ux, Y = uy;
+    const dx = (x0 + i * step - cx) / s, dy = (y0 + j * step - cy) / s, ux = dx * uc + dy * us, uy = dy * uc - dx * us, lx = dx * lc + dy * ls, ly = dy * lc - dx * ls; let z = -9, mat = 0, X = ux, Y = uy;
+    // Skip the empty corners of the head before evaluating the fur noise.
+    if ((uy < -0.96 || uy > 0.45 || ux < -1.02) && (ly < -0.2 || ly > 0.43 || lx > 0.3 || lx < -1)) {
+      Z[k] = -9; continue;
+    }
     // (fur: long points of it, streaming back off her)
     const ang = Math.atan2(uy + 0.12, ux + 0.75), rr = Math.hypot(ux + 0.75, uy + 0.12), st = adNoise(ang * 66 + 130, rr * 46), tuft = (st - 0.5) * 1.1 + (adNoise(ang * 170 + 60, rr * 70) - 0.5) * 0.5, back = clamp((ux - 0.3) / 0.6, 0, 1);
     const r = Math.hypot(dx, dy), web = r < AD_CORNER + 0.02 * Math.sin(Math.atan2(dy, dx) * 7), inU = uy < adLipU(ux) || ux > -0.02 || web, inL = ly > adLipL(lx) || lx > -0.02 || web;
-    if (inU) for (const c of AD_UP) { if (ux < Math.min(c[0] - c[2], c[3] - c[5]) - 0.12 || ux > Math.max(c[0] + c[2], c[3] + c[5]) + 0.12) continue; const d = adCap(c, ux, uy) + (c[8] ? 0.04 * tuft : tuft * (0.35 + 0.7 * back) - back * back * (0.5 + 0.75 * (1 - st))); if (d <= 0) continue; const q0 = c[6] + c[7] * Math.sqrt(Math.min(1, d)); if (q0 > z) { z = q0; mat = c[8]; } }
-    if (inL && lx < 0.3) for (const c of AD_LO) { const d = adCap(c, lx, ly) + (c[8] ? 0.05 * tuft : tuft * 0.55 * (ly > 0.05 ? 1 : 0.2)); if (d <= 0) continue; const q0 = c[6] + c[7] * Math.sqrt(Math.min(1, d)); if (q0 > z) { z = q0; mat = c[8]; X = lx; Y = ly; } }
+    if (inU) for (const c of AD_UP) { if (uy < c.minY || uy > c.maxY || ux < Math.min(c[0] - c[2], c[3] - c[5]) - 0.12 || ux > Math.max(c[0] + c[2], c[3] + c[5]) + 0.12) continue; const d = adCap(c, ux, uy) + (c[8] ? 0.04 * tuft : tuft * (0.35 + 0.7 * back) - back * back * (0.5 + 0.75 * (1 - st))); if (d <= 0) continue; const q0 = c[6] + c[7] * Math.sqrt(Math.min(1, d)); if (q0 > z) { z = q0; mat = c[8]; } }
+    if (inL && lx < 0.3) for (const c of AD_LO) { if (ly < c.minY || ly > c.maxY || lx < c.minX || lx > c.maxX) continue; const d = adCap(c, lx, ly) + (c[8] ? 0.05 * tuft : tuft * 0.55 * (ly > 0.05 ? 1 : 0.2)); if (d <= 0) continue; const q0 = c[6] + c[7] * Math.sqrt(Math.min(1, d)); if (q0 > z) { z = q0; mat = c[8]; X = lx; Y = ly; } }
     if (z < -8 && web && uy > -0.1 && dx < 0.02) { z = 0.1; mat = 0; }
     // (her ears, laid flat back: the far one, and the torn one over it)
-    for (const [bx, by, tx, ty, zz, torn] of [[0.06, -0.5, 0.36, -0.8, -0.12, 0], [0.2, -0.44, 0.62, -0.64, 0.12, 1]]) { const ex = tx - bx, ey = ty - by, L2 = ex * ex + ey * ey, f = ((ux - bx) * ex + (uy - by) * ey) / L2, e = ((uy - by) * ex - (ux - bx) * ey) / L2; if (f < -0.15 || f > 1) continue; const hw = 0.23 * Math.pow(1 - Math.max(0, f), 0.75) * (f < 0 ? 1 + f * 2 : 1); if (Math.abs(e) > hw * (1 + tuft * 0.2)) continue; if (torn && f > 0.5 && e > 0.02 + 0.1 * Math.abs(Math.sin(f * 21)) - 0.06) continue; let q0 = zz + 0.16 * Math.sqrt(Math.max(0, 1 - Math.pow(e / hw, 2))); const inner = torn && f > 0.06 && Math.abs(e - 0.02) < hw * 0.55; if (inner) q0 -= 0.1; if (q0 > z || (torn && f > 0.05)) { z = q0; mat = inner ? 3 : 0; X = ux; Y = uy; } }
+    if (ux > -0.12 && ux < 0.75 && uy < -0.23 && uy > -0.95) for (const [bx, by, tx, ty, zz, torn] of AD_EARS) { const ex = tx - bx, ey = ty - by, L2 = ex * ex + ey * ey, f = ((ux - bx) * ex + (uy - by) * ey) / L2, e = ((uy - by) * ex - (ux - bx) * ey) / L2; if (f < -0.15 || f > 1) continue; const hw = 0.23 * Math.pow(1 - Math.max(0, f), 0.75) * (f < 0 ? 1 + f * 2 : 1); if (Math.abs(e) > hw * (1 + tuft * 0.2)) continue; if (torn && f > 0.5 && e > 0.02 + 0.1 * Math.abs(Math.sin(f * 21)) - 0.06) continue; let q0 = zz + 0.16 * Math.sqrt(Math.max(0, 1 - Math.pow(e / hw, 2))); const inner = torn && f > 0.06 && Math.abs(e - 0.02) < hw * 0.55; if (inner) q0 -= 0.1; if (q0 > z || (torn && f > 0.05)) { z = q0; mat = inner ? 3 : 0; X = ux; Y = uy; } }
     if (z > -8 && X === ux) {
       const a = ux - AD_EYE[0], b = uy - AD_EYE[1] + a * 0.45, d = 1 - a * a / 0.0085 - b * b / 0.0032; if (d > 0) { z -= 0.16 * d; if (d > 0.35) mat = 0; }          // (the socket)
       if (mat === 1 && ux > -0.78 && ux < -0.24 && uy > -0.17) z += 0.011 * Math.sin(ux * 88 + uy * 60) * smooth(clamp((uy + 0.17) / 0.1, 0, 1)) * (0.5 + 0.5 * o.m);          // (her lip drawn back)
     }
     Z[k] = z; K[k] = mat; LX[k] = X; LY[k] = Y;
   }
-  const g = s / 26;
+  const g = s / (13 * step);
   for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) {
-    const k = j * w + i, z = Z[k]; if (z < -8) continue; const ux = LX[k], uy = LY[k], mat = K[k], dx = (x0 + i * 2 - cx) / s, dy = (y0 + j * 2 - cy) / s, e = gone(dx, dy); if (e < 0) continue;
+    const k = j * w + i, z = Z[k]; if (z < -8) continue; const ux = LX[k], uy = LY[k], mat = K[k], dx = (x0 + i * step - cx) / s, dy = (y0 + j * step - cy) / s, e = gone(dx, dy); if (e < 0) continue;
     const fx = b => (b < -4 ? z - 0.1 : b), zu = Z[k - w], zd = Z[k + w], zl = Z[k - 1], zr = Z[k + 1], nx = (fx(zl) - fx(zr)) * g, ny = (fx(zu) - fx(zd)) * g, l = Math.sqrt(nx * nx + ny * ny + 1), Nx = nx / l, Ny = ny / l;
     const ex = ux - AD_EYE[0], ey = uy - AD_EYE[1], ed = Math.exp(-(ex * ex + ey * ey) / 0.016) * 0.85, toEye = Math.max(0, 0.42 - (Nx * ex + Ny * ey) * 4), lo = dy > 0 && ux === LX[k] && Z[k] > -8 && uy > -0.02, r = Math.hypot(dx, dy);
     const lip = Math.exp(-Math.abs(uy) / 0.055) * Math.exp(-Math.max(0, r - 0.5) * 2.2), warm = o.eye * ed * (0.2 + 1.1 * toEye) + o.thr * (0.2 + 0.8 * o.m) * (lip * 0.85 * (0.4 + 0.6 * Math.max(0, lo ? -Ny : Ny)) + 0.05), cool = o.see * (0.13 + 0.95 * Math.pow(Math.max(0, -Ny * 0.85 - Nx * 0.35), 1.4));
@@ -153,7 +165,19 @@ FX_KINDS.adGrain = (q, e, u, dt) => {
   }
 };
 FX_KINDS.adHead = (q, e, u, dt, t) => { const o = adHeadAt(e.a, amS(e.a, t)); if (o) adHead(q, o.x, o.y, o.s, o, false); };
-FX_KINDS.adTeeth = (q, e, u, dt, t) => { const o = adHeadAt(e.a, amS(e.a, t)); if (o) adHead(q, o.x, o.y, o.s, o, true); };
+// If shading the huge head alone repeatedly takes more than a frame, coarsen
+// only its lighting grid for the rest of this cast. Teeth, eyes, mouth interior
+// and strike timing keep their original resolution. Ignore a single cold frame.
+FX_KINDS.adTeeth = (q, e, u, dt, t) => {
+  const o = adHeadAt(e.a, amS(e.a, t));
+  if (!o) return;
+  const start = performance.now();
+  adHead(q, o.x, o.y, o.s, o, true, e.grid || 2);
+  if (e.grid) return;
+  const cost = performance.now() - start;
+  if (cost > 17 && e.previousCost > 17) e.grid = Math.min(cost, e.previousCost) > 32 ? 4 : 3;
+  e.previousCost = cost;
+};
 // its breath: sparks blown out of its throat past them while it is open
 FX_KINDS.adBreath = (q, e, u, dt, t) => {
   const o = adHeadAt(e.a, amS(e.a, t)); if (!o || o.cut > 0) return;

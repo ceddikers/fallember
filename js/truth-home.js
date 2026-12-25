@@ -34,38 +34,38 @@ function homeLines(has) {
     if (has('mage')) { add('quest', 'mage', 'pout', 'But I\'ve got so many questions!'); add('so', 'healer', 'stern', 'So has he. Inside.'); }
   } else if (n > 2) add('in', first('archer', 'duelist'), 'neutral', 'Come on. Leave them to it.');
   else if (any) add('in', kin[0], 'neutral', 'I\'ll be inside.');
-  add('gave', 'hero', 'angry', 'You gave me her sword, and you never said whose it was.');
-  add('didnt', 'master', 'neutral', 'No. I didn\'t.');
-  add('why', 'hero', 'angry', 'Why not?');
-  add('small', 'master', 'sigh', 'You were too small when it came back. Then you weren\'t, and I still hadn\'t.');
-  add('came', 'hero', 'neutral', 'Came back how?');
-  add('own', 'master', 'neutral', 'On its own. I came out one morning and it was stuck in the ground right where you\'re standing. It was lit, and there was nobody holding it.');
-  add('knew', 'hero', 'worried', 'And you knew it was hers.');
-  add('best', 'master', 'sigh', 'She was the best I ever taught. I\'d stood out here and told her she was ready.');
-  E('again', 'The best? Say that again.');
+  add('gave', 'hero', 'angry', 'How many times did I ask you what happened to her? You could\'ve just pointed at my sword.');
+  add('didnt', 'master', 'neutral', 'I could have.');
+  add('why', 'hero', 'angry', 'Then why didn\'t you?');
+  add('small', 'master', 'sigh', 'For a long time I hoped I was wrong. You were so little when the sword came back.');
+  add('came', 'hero', 'neutral', 'Who brought it back?');
+  add('own', 'master', 'neutral', 'Nobody. I opened the gate one morning and there it was, stuck in the dirt. Still lit.');
+  add('knew', 'hero', 'worried', 'And you were sure it was hers?');
+  add('best', 'master', 'sigh', 'I knew every nick in that blade. Best pupil I ever had. I stood right here and told her she was ready.');
+  E('again', 'Best pupil? Sorry, could you say that part again?');
   add('no', 'master', 'neutral', 'No.');
-  E('pack', 'I was going anyway, you know. I\'d already packed.');
-  add('bag', 'master', 'neutral', 'I know you had. I saw the bag.');
-  add('give', 'hero', 'worried', 'So why give it to me?');
-  add('look', 'master', 'neutral', 'You were going up there whatever I said. I thought she\'d look after you.');
+  E('pack', 'I\'d already packed, you know. If you\'d said no, I\'d have gone anyway.');
+  add('bag', 'master', 'neutral', 'I know. You left your bag by the gate.');
+  add('give', 'hero', 'worried', 'I had a perfectly good sword. Why give me hers?');
+  add('look', 'master', 'neutral', 'You left your bag in the same spot she did. I wanted somebody up there looking after you.');
   E('falls', homeFalls());
-  add('shut', 'hero', 'worried', 'If I close the wound, she\'s gone. Did you know that too?');
-  add('thought', 'master', 'sigh', 'I thought she might be. That\'s what I was going to tell you, the morning you left.');
+  add('shut', 'hero', 'worried', 'Were you going to let me close the wound? Even if it meant losing her?');
+  add('thought', 'master', 'sigh', 'I came out to tell you that morning. I had it all worked out.');
   add('keep', 'hero', 'deadpan', 'You said it\'d keep.');
-  add('did', 'master', 'sigh', 'I did say that.');
-  E('ask', 'Is either of you going to ask me what I want?');
+  add('did', 'master', 'sigh', 'I did. I thought if I told you, you\'d never pick up that sword again. I\'m sorry, lad.');
+  E('ask', 'Can I have a say in this? It\'s my sword.');
   add('want', 'hero', 'embarrassed', 'Sorry. What do you want?');
-  E('bits', 'I don\'t know yet. I\'ve only got bits of it back, and there\'s a bit more every time we go up.');
-  E('take', 'So take me back up there, and ask me again.');
+  E('bits', 'I don\'t know. I remember being on the mountain, and then I was on my way somewhere.');
+  E('take', 'It\'s easier to remember up there. Take me back and ask me again.');
   add('okay', 'hero', 'determined', 'Okay. We\'ll go tomorrow.');
   add('stay', 'master', 'neutral', 'Leave her here with me tonight, then.');
   add('sleeps', 'hero', 'half', 'She sleeps a lot. Don\'t take it personally.');
   E('old', 'You got old.');
   add('short', 'master', 'neutral', 'You got short.');
-  add('used', 'master', 'sigh', 'I used to talk to you, you know. Every night, till I gave you to him.');
-  E('miss', 'I was asleep. What did I miss?');
-  add('well', 'master', 'neutral', 'Well. Your brother fell off the roof that first winter.');
-  E('roof', 'Off the ROOF?');
+  add('used', 'master', 'sigh', 'Did you hear any of it, all those nights I sat out here talking to you?');
+  E('miss', 'I knew it was you. I couldn\'t make out the words. What did I miss?');
+  add('well', 'master', 'neutral', 'Well, your brother fell off the roof that first winter.');
+  E('roof', 'I told him to wait till I got back!');
   return L;
 }
 const homeScene = s => [{ pic: 'intro-yard', desc: 'The Yard at sunset. The old sword master stands by the rail with a sword that is on fire, and Ash is walking away from him with an empty scabbard.', lines: homeLines(k => rv2Has(s, k)).map(l => ({ who: l.who, voice: l.voice, mood: l.mood, text: l.text })) }];
@@ -339,7 +339,7 @@ if (typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES.area3Truth) {
     // the space bar goes on to the next line, but it can't skip the fire coming down or his sword hitting the stones
     key(code) {
       const T = this.T, t0 = this.tc, r = Base.key.call(this, code);
-      if (ACT_KEYS.has(code)) for (const at of [T.land, T.drop, T.give]) if (t0 < at && this.tc > at) this.tc = Math.max(t0, at - 0.05);
+      if (ACT_KEYS.has(code)) for (const at of [T.land, T.drop, T.give]) if (t0 < at) this.limitRead(at);
       return r;
     },
     // nothing playing while they land and he counts; her theme from when she says it

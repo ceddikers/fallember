@@ -57,7 +57,7 @@ const FN_HEARD = ['Heard that one!', 'And another!', 'Oh, very nice!', "That's t
 const Fence = Object.assign(Object.create(Painter), {
   NAMES: castTags({ sixshot: 'SIX-SHOT' }),
   FIRST: [
-    { id: 'quiet', who: 'mage', mood: 'neutral', text: "It's really quiet out here." },
+    { id: 'quiet', who: 'mage', mood: 'neutral', text: "Why'd you stop talking? I liked that story." },
     { id: 'what', who: 'hero', mood: 'surprised', text: 'Was that a shot?' },
     { id: 'him', who: 'archer', mood: 'neutral', text: "That man on the fence. He's not even looking." },
     { id: 'four', who: 'sixshot', text: 'Four left! Good morning!' },
@@ -66,7 +66,7 @@ const Fence = Object.assign(Object.create(Painter), {
     { id: 'no', who: 'sixshot', text: "No, no, at the cups! I've been on this road a month looking for somebody faster than me, and cups is all there is." },
     { who: 'duelist', mood: 'smirk', text: 'Faster at what?' },
     { id: 'bet', who: 'sixshot', text: 'Anything you like! First one to make the other sit down wins.' },
-    { who: 'archer', mood: 'neutral', text: 'I could hit those cups.' },
+    { who: 'archer', mood: 'neutral', text: "I could hit those cups. Hold my bag, will you?" },
     { id: 'cold', who: 'sixshot', text: "Could you? Well, there's four left and I've got all day." },
   ],
   AGAIN: {
@@ -93,7 +93,7 @@ const Fence = Object.assign(Object.create(Painter), {
     cupsLost: [
       { id: 'quiet', who: 'mage', mood: 'happy', text: "It's the man with the cups!" },
       { id: 'four', who: 'sixshot', text: "There's my archer! Same bet as last time?" },
-      { who: 'archer', mood: 'neutral', text: "Only if I get to stand on the other side. I had the sun in my eyes." },
+      { who: 'archer', mood: 'neutral', text: "Can I stand on the other side? I'm tired of hearing how I had the sun in my eyes." },
       { id: 'cold', who: 'sixshot', text: "Pick your spot. Or we could have that duel. I'd still like a go at you." },
     ],
     walked: [
@@ -135,7 +135,7 @@ const Fence = Object.assign(Object.create(Painter), {
     { who: 'sixshot', text: "They are! I've never fixed them, they get everybody." },
   ],
   WALK: [
-    { id: 'no', who: 'hero', mood: 'neutral', text: "Not today. We've got a long way to go.", pre: 0.2 },
+    { id: 'no', who: 'hero', mood: 'neutral', text: "We'll pass, thanks. I want to get to the end of that story.", pre: 0.2 },
     { id: 'fine', who: 'sixshot', text: "Hey, wait, where are you going? We haven't even started!" },
     { id: 'hey', who: 'hero', mood: 'surprised', text: 'Hey! That was my water bottle!' },
     { id: 'stop', who: 'sixshot', text: 'It was empty, I could hear it! And look, you stopped!' },
@@ -396,7 +396,7 @@ const Fence = Object.assign(Object.create(Painter), {
     const iF = this.li('four'); K(this.E[iF] - 0.1, 388, 238, 2.35); K(this.E[iF] + 1.0, 356, 240, 1.95);
     const iP = this.li('post'); if (iP >= 0) { K(this.S[iP] + 0.2, 356, 240, 1.95); K(this.S[iP] + 1.1, 400, 236, 2.8); K(this.E[iP] - 0.1, 400, 236, 2.8); K(this.E[iP] + 0.8, 350, 240, 1.95); }
     const iB = this.li('bet'); if (iB >= 0) { K(this.S[iB] - 0.2, 356, 240, 1.95); K(this.S[iB] + 0.8, 384, 238, 2.3); K(this.E[iB], 384, 238, 2.3); K(this.E[iB] + 0.9, 360, 240, 1.95); }
-    K(T.choice - 0.4, 356, 240, 1.95); K(T.choice + 0.8, 362, 182, 1.5);
+    K(T.choice - 0.95, 356, 240, 1.95); K(T.choice + 0.3, 362, 182, 1.5);
     if (this.go === 'fight') { K(T.b, 362, 182, 1.5); K(this.St('rule'), 366, 242, 1.9); K(this.St('rule') + 1.2, 388, 238, 2.3); K(T.down - 0.4, 388, 238, 2.3); K(T.down + 1, 376, 242, 1.9); }
     if (this.go === 'walk') { K(T.b, 362, 182, 1.5); K(T.go + 0.8, 362, 242, 1.8); K(T.bang - 0.6, 452, 243, 1.9); K(T.bang + 0.12, 454, 245, 2.02); K(T.go2, 454, 243, 1.9); K(T.go2 + 2, 462, 238, 1.65); }
     if (this.go === 'cups') {
@@ -558,10 +558,8 @@ const Fence = Object.assign(Object.create(Painter), {
   key(code) {
     if (this.phase === 'cups') { if (ACT_KEYS.has(code)) this.draw1(); return true; }
     if (DODGE_KEYS.has(code) && this.phase === 'branch' && this.go === 'cups' && !this.T.said) { Sfx.play('uiBack'); this.t0 = App.wall - this.T.game; return true; }          // (skipping goes to the cups, not past them)
-    const t0 = this.t0, r = Crossroads.key.call(this, code);
-    // (on the way to the cups the scene has no end yet: a press after the last line before them goes to the cups)
-    if (this.phase === 'branch' && this.go === 'cups' && !this.T.said && (!isFinite(this.t0) || App.wall - this.t0 > this.T.game)) this.t0 = Math.min(t0, App.wall - this.T.game);
-    return r;
+    if (this.phase === 'branch' && this.go === 'cups' && !this.T.said && ACT_KEYS.has(code)) return this.readAhead(this.clock(), this.T.game);
+    return Crossroads.key.call(this, code);
   },
   pick(i) { if (App.wall - this.chooseT < 0.35) return; if (this.CHOICES[i].dim) { Sfx.play('deny'); return; } Crossroads.pick.call(this, i); },
   click(x, y, button) { if (this.phase === 'cups') { if (button !== 2) this.draw1(); return; } Crossroads.click.call(this, x, y, button); },

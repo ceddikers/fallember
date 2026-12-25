@@ -60,7 +60,7 @@ ROAD_EVENTS.drumman = {
     ];
     return [
       { say: 'A man stands by the road with his back to you, hitting one small drum. There are four more in a ring behind his head.' },
-      { who: 'mage', mood: 'surprised', text: "Watch his hand. The lightning comes down just as he hits the drum." },
+      { who: 'mage', mood: 'surprised', text: "Watch his hand. See? Right when he hits it. I want to try that." },
       { name: thdHim, text: "You've got a good eye. Think you could do it with me?" },
       { who: 'hero', mood: 'tired', text: "Maybe. What's the occasion?" },
       { name: thdHim, text: "The hill festival. They stopped holding it years ago, but every spring I get the drums out." },
@@ -79,7 +79,7 @@ ROAD_EVENTS.drumman = {
             { who: 'mage', mood: 'happy', text: "Oh! Were we supposed to let you finish?" },
             { name: thdHim, text: "No, you played it right. I'd forgotten how the quiet ending goes. That's worth another stone." });
           else L.push({ name: thdHim, text: "That's the whole piece. Give me a minute. I haven't played it that fast in years." },
-            { who: 'mage', mood: 'hurt', text: "Is that high ringing sound part of it? I can still hear it." },
+            { who: 'mage', mood: 'hurt', text: "Is that high ringing sound part of it? Can somebody else hear it too?" },
             { name: thdHim, text: "That's in our ears. It'll go away." });
           if (s && s.thdSword) L.push({ name: thdHim, text: "Here, hold this sword by the grip. Feel that? It's been humming ever since a bolt struck it." },
             { who: 'hero', mood: 'surprised', text: "Yeah. It's warm, too. How long ago was that?" },
@@ -104,7 +104,7 @@ ROAD_EVENTS.drumman = {
         { who: 'hero', mood: 'tired', text: "Not today. We've got a long road." },
         { name: thdHim, text: 'Then walk in time, at least. Left foot on the one.' },
         { say: 'He plays you down the road. You are half a mile off before anyone notices you are all in step.' },
-        { who: 'archer', mood: 'surprised', text: 'Stop it. Everybody stop it.' },
+        { who: 'archer', mood: 'surprised', text: "Stop it. All of you. I just got that tune out of my head." },
       ],
       gain: 'Nothing gained, nothing lost' },
   ],

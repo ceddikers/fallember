@@ -196,6 +196,7 @@ const TPUI = (() => {
   // the large one, 136 x 192, as it is now. o: still (no arrival), rot (leaning, for the title), bare (the picture alone), art (it can be opened to see the picture alone), h (how tall: less than 192 where there is less room. The picture ends sooner and the words are as large as ever)
   // how far down each picture its face is, in hundredths, for a card that is cut shorter: what is left of the picture is the part with the face in it
   const FACE = {
+    bCrawl: 59, cOwl: 27, lSwarm: 31, sShell: 61, xQuick: 62, xBead: 24, xChain: 34, xTicket: 20, xPorter: 60, xGull: 15, xWash: 22, xHaru: 26,
     b1: 38, b2: 42, b3: 48, b4: 28, bCold: 40, bPick: 32, c1: 25, c2: 44, c3: 42, c4: 45, cFire: 40, cLamp: 25, l2: 32, l3: 36, l4: 42, l5: 24, lRam: 32, lToad: 30, s3: 38, s4: 45, s5: 38, s6: 40,
     sCairn: 25, sMail: 30, xAllIn: 28, xAnchor: 30, xAsOne: 27, xAshMother: 45, xBand: 45, xBarber: 33, xBath: 47, xBearer: 22, xBell: 35, xCaptain: 38, xClerk: 42, xClimber: 30, xCollector: 35, xCook: 35,
     xDancer: 46, xDealer: 28, xDiver: 30, xDrake: 30, xDrummer: 40, xEel: 38, xFell: 30, xFigure: 38, xGlutton: 20, xGrinder: 30, xHands: 38, xHarbour: 42, xHeron: 26, xHoard: 35, xHost: 30, xHunter: 42,

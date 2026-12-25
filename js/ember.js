@@ -3,9 +3,9 @@
 // "A voice from the sword as it carries him home." One line each time it carries him home, and one at the start
 // of each run once it has spoken. It doesn't know who it was. It wakes a little each time it carries him home.
 //
-//   stage 1  one word                                 "Up."
+//   stage 1  waking up                                 "Up."
 //   stage 2  corrections, like an old habit           "Elbow. Your elbow's out."
-//   stage 3  it knows things and doesn't know why     "You always drop your left. ...How do I know that?"
+//   stage 3  it knows things and doesn't know why     "You still drop your left when you're tired."
 //   stage 4  teasing, like family                     "Thirty-one falls. I'm counting too. Don't look so proud."
 //   stage 5  it knows ("You got tall.")               after the twist, area 3: not here yet
 //
@@ -33,34 +33,34 @@ const EMBER_LINES = {
   fall: {
     1: [
       { id: 'f-up', text: 'Up.', reply: { mood: 'surprised', text: '...Who\'s there?' } },
-      { id: 'f-home', text: 'Home.' },
-      { id: 'f-again', text: 'Again.' },
+      { id: 'f-home', text: "We're home." },
+      { id: 'f-again', text: 'Oh, no. Again?' },
     ],
     2: [
       { id: 'f-elbow', text: 'Elbow. Your elbow\'s out.', reply: { mood: 'worried', text: '...' } },
-      { id: 'f-feet', text: 'Feet wider. You know that.' },
-      { id: 'f-early', text: 'Too early. Wait for it.' },
-      { id: 'f-breathe', text: 'You stopped breathing again.' },
-      { id: 'f-guard', text: 'Guard up. Higher.' },
+      { id: 'f-feet', text: 'Spread your feet a bit. That\'s better.' },
+      { id: 'f-early', text: 'You went early. Wait for the swing.' },
+      { id: 'f-breathe', text: 'You can breathe now.' },
+      { id: 'f-guard', text: 'Keep that guard up. Even when you\'re tired.' },
     ],
     3: [
-      { id: 'f-left', text: 'You always drop your left. ...How do I know that?' },
-      { id: 'f-count', text: 'You count out loud when it goes bad. You always did.' },
-      { id: 'f-rush', text: 'You rush the last cut. Every time. ...Every time?' },
-      { id: 'f-oldman', text: 'He taught you that cut. The old man. ...Which old man?' },
+      { id: 'f-left', text: 'You still drop your left when you\'re tired.' },
+      { id: 'f-count', text: 'You were counting out loud again. I used to do that with you.' },
+      { id: 'f-rush', text: 'I was going to tell you to duck. How do I get you to hear me sooner?' },
+      { id: 'f-oldman', text: 'Oh, I know that cut! The old man showed me. When was that?' },
     ],
     4: [
       { id: 'f-falls', text: c => inWords(c.falls).replace(/^./, m => m.toUpperCase()) + ' falls. I\'m counting too. Don\'t look so proud.' },
       { id: 'f-heavy', text: 'You\'re heavier than last time. Good. Someone\'s feeding you.' },
-      { id: 'f-nearly', text: 'Don\'t sulk. That was nearly good.' },
-      { id: 'f-cook', text: 'You never could cook. Let someone else do it.' },
+      { id: 'f-nearly', text: 'You nearly had it. Hey, you did. I was right there.' },
+      { id: 'f-cook', text: 'I used to have to carry you to bed. You\'d pretend you were asleep.' },
     ],
   },
   start: {
-    1: [{ id: 's-go', text: 'Go.' }, { id: 's-up', text: 'Up.' }],
-    2: [{ id: 's-elbow', text: 'Elbow.' }, { id: 's-left', text: 'Left foot first.' }, { id: 's-out', text: 'Breathe out. Then go.' }],
-    3: [{ id: 's-road', text: 'This road. ...I know this road.' }, { id: 's-slow', text: 'Slower at the start. You always go too fast.' }],
-    4: [{ id: 's-walk', text: 'Try not to fall. It\'s a long walk home for me too.' }, { id: 's-eat', text: 'Did you eat? You never eat first.' }, { id: 's-carry', text: 'Go on. I\'ll carry you if it goes bad.' }],
+    1: [{ id: 's-go', text: 'Ready?' }, { id: 's-up', text: 'Up you get.' }],
+    2: [{ id: 's-elbow', text: 'Mind that elbow.' }, { id: 's-left', text: 'Left foot first.' }, { id: 's-out', text: 'You\'re holding your breath again.' }],
+    3: [{ id: 's-road', text: 'We used to run down this hill. I think I won.' }, { id: 's-slow', text: 'Slow down a bit. We\'ve got all day.' }],
+    4: [{ id: 's-walk', text: 'Try not to fall. It\'s a long walk home for me too.' }, { id: 's-eat', text: 'Did you eat? You never eat first.' }, { id: 's-carry', text: 'Go on. I\'ve got you.' }],
   },
 };
 

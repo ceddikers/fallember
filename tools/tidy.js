@@ -16,7 +16,11 @@ const remove = (dir, tries) => { for (let i = 0; ; i++) try { fs.rmSync(dir, { r
 const runs = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code !== 'ESRCH'; } };
 
 fs.mkdirSync(mine, { recursive: true });
-for (const d of fs.readdirSync(all)) if (/^\d+-/.test(d) && !runs(parseInt(d, 10))) remove(path.join(all, d), 0);
+for (const d of fs.readdirSync(all)) {
+  if (/^\d+-/.test(d) && !runs(parseInt(d, 10))) remove(path.join(all, d), 0);
+  // the flower girl's and the hair project's picture tools keep a few browser folders for speed: they go after an hour unused (moved first, so that only one tool clears it, and never one in use)
+  else if (d.startsWith('warm-')) try { if (Date.now() - fs.statSync(path.join(all, d)).mtimeMs > 36e5) fs.renameSync(path.join(all, d), path.join(mine, d)); } catch (e) {}
+}
 process.env.HYUU_TEMP = keep; process.env.TEMP = process.env.TMP = mine;
 process.on('exit', () => remove(mine, 20));
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) process.on(s, () => process.exit(130));

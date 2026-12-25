@@ -123,8 +123,8 @@ ROAD_EVENTS.twonight = {
             { say: "It stays dark for a long time. Then a dog starts barking down the hill, somebody gets up to see what it wants, and the sun comes up." },
             { who: 'healer', mood: 'worried', text: 'How long were we asleep?' },
             { who: 'archer', mood: 'neutral', text: "Two days, the man with the dog says." },
-            { who: 'duelist', mood: 'surprised', text: "Two days? That explains why I'm so hungry." },
-            { who: 'hero', mood: 'neutral', text: "Come on, we'll eat on the road. I want to be out of here before they wake up." },
+            { who: 'duelist', mood: 'surprised', text: "Two days? Have you got any of that bread left?" },
+            { who: 'hero', mood: 'neutral', text: "Here, we'll split it on the way. I'd like to get off this hill before they wake up." },
           ];
         }, gain: 'Nothing gained, but everyone slept. Back to full HP' } },
     { label: 'Walk on', go: 'back', fx: () => twoKeep('back'), after: [], gain: 'Nothing gained, nothing lost' },

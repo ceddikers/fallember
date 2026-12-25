@@ -46,6 +46,15 @@ FX_KINDS.krFlight = (q, e, u, dt, t) => {
     let a = null; for (let i = 13; i >= 0; i--) { const g = e.P(t - i * 0.016); if (!g || g.fl == null || g.n !== p.n) { a = null; continue; } const b = krFuseEnd(g.x, g.y, g.ang, g.fl); if (a) { const k = 1 - i / 13; A1FX.ln(q, a.x, a.y, b.x, b.y, k > 0.7 ? '#ffffff' : k > 0.4 ? '#ffe08a' : '#ff8c28', 1, k > 0.6 ? 2 : 1); } a = b; }
   }
   krDrawKeg(q, p.x, p.y, p.ang, t, p.fl);
+  // Only the keg about to burst grows a white-hot fuse.
+  if (e.hit && t > e.hit - 0.39 && t < e.hit) {
+    const tip = krFuseEnd(p.x, p.y, p.ang, p.fl), k = 1 - (e.hit - t) / 0.39;
+    const r = Settings.motion === 'reduced' ? 6 : Math.round(2 + 7 * k);
+    const x = Math.round(tip.x), y = Math.round(tip.y);
+    q.save(); q.globalAlpha = 0.45 + 0.55 * k; q.fillStyle = '#ff9428';
+    q.fillRect(x - r, y - 1, r * 2 + 1, 3); q.fillRect(x - 1, y - r, 3, r * 2 + 1);
+    q.fillStyle = '#fffbe0'; q.fillRect(x - r, y, 2 * r + 1, 1); q.fillRect(x, y - r, 1, 2 * r + 1); q.restore();
+  }
 };
 // the ball of fire. e.r how big; e.s seed. One body: hottest in its middle, its edge torn, going up as it goes black
 const krVn = (x, y, s) => { const X = Math.floor(x), Y = Math.floor(y), fx = smooth(x - X), fy = smooth(y - Y), h = (i, j) => hash2(X + i & 255, Y + j & 255, s); return lerp(lerp(h(0, 0), h(1, 0), fx), lerp(h(0, 1), h(1, 1), fx), fy); };
@@ -215,7 +224,7 @@ ART.kegrunner.actFx = function (V, a, t, due, dir) {
       const T = T0 + KR_BOWL[r.i], b = r.b; if (!due('r' + r.i, T)) continue; const P0 = krAt(a, T, G => G.held), go = 1.25;
       play('krRoll', T + 0.1); play('krFizz', T, { d: 1.2 });
       const P = s => { if (s < T || (s >= b.L && (b.grade || s > b.L + 0.2))) return null; const u = r.u || (r.u = b.tgt || a.target), w = b.tgt && b.tgt !== u ? (r.w = r.w || { u: b.tgt, t: s }) : r.w, g = w ? smooth(clamp((s - w.t) / 0.35, 0, 1)) : 0, X = lerp(u.x, w ? w.u.x : 0, g) - dir * (13 + r.off), uy = lerp(u.y, w ? w.u.y : 0, g), k = clamp((s - T) / go, 0, 1), e = 1 - Math.pow(1 - k, 1.9), dr = clamp((s - T) / 0.09, 0, 1), fy = lerp(av.u.y, uy + (r.off ? 5 : 1), e), x = lerp(P0.x, X, e); return { x, y: lerp(P0.y, fy - 6, dr * dr), fy: fy + 1, ang: -90 + dir * 360 * Math.max(1, Math.round(Math.abs(X - P0.x) / 60)) * e, fl: clamp((b.L - s) / 1.9, 0.05, 1.8), n: 0, calm: k >= 1 }; };
-      (V.props || (V.props = [])).push({ F: V.F, t0: T, t1: b.L + 0.4, y: s => (P(s) || { fy: 0 }).fy + 1, draw: (q, s) => FX_KINDS.krFlight(q, { P }, 0, s - T, s) });
+      (V.props || (V.props = [])).push({ F: V.F, t0: T, t1: b.L + 0.4, y: s => (P(s) || { fy: 0 }).fy + 1, draw: (q, s) => FX_KINDS.krFlight(q, { P, hit: b.L }, 0, s - T, s) });
       Fx.dust({ x: P0.x, y: av.u.y, dir: -dir, n: 4, t0: T + 0.05 });
     }
     for (const j of [0, 1, 2]) take(+(KR_BOWL[j] - 0.3).toFixed(2));

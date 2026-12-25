@@ -22,7 +22,7 @@ const Court = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   NAMES: castTags({ magistrate: 'THE MAGISTRATE' }),
   FIRST: [
     { id: 'see', who: 'mage', mood: 'neutral', text: "Is that a courtroom? What's it doing up here?" },
-    { id: 'half', who: 'duelist', mood: 'neutral', text: "Watch where you're walking. Half the floor's gone." },
+    { id: 'half', who: 'duelist', mood: 'neutral', text: "Look where you're putting your feet. Here, take my arm." },
     { id: 'hi', who: 'magistrate', text: "You're late." },
     { id: 'what', who: 'hero', mood: 'surprised', text: 'Late for what?' },
     { id: 'list', who: 'magistrate', text: "Your hearing. {hero}, Sophie, Simon, Tess, Celestia. All present now." },
@@ -42,8 +42,8 @@ const Court = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   ],
   PAY: [
     { id: 'just', who: 'hero', mood: 'half', text: "We'll just pay it. Simon?", pre: 0.2 },
-    { id: 'carry', who: 'duelist', mood: 'tired', text: 'Why am I always the one carrying the money?' },
-    { id: 'allow', who: 'archer', mood: 'happy', text: "Because you said I couldn't." },
+    { id: 'carry', who: 'duelist', mood: 'tired', text: "Remind me how I ended up looking after the money." },
+    { id: 'allow', who: 'archer', mood: 'happy', text: "You said you didn't trust me with it. You want to change your mind?" },
     { id: 'count', who: 'magistrate', text: 'Thirty-eight. Thirty-nine. Forty. Thank you.' },
     { id: 'write', who: 'magistrate', text: 'Received, forty gold, for being late. Paid in full.' },
     { id: 'do', who: 'duelist', mood: 'neutral', text: 'What does this do?', pre: 1.2 },
@@ -54,9 +54,9 @@ const Court = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   LEAVE: [
     { id: 'go', who: 'hero', mood: 'half', text: 'I think we might just go, actually.', pre: 0.2 },
     { id: 'left', who: 'magistrate', text: 'Left the room, ten past four.' },
-    { id: 'time', who: 'archer', mood: 'surprised', text: 'Is it ten past four already?' },
+    { id: 'time', who: 'archer', react: 'jump', mood: 'surprised', text: 'Is it ten past four already?' },
     { id: 'ask', who: 'magistrate', text: 'Came back to ask the time, eleven past four.' },
-    { id: 'stop', who: 'mage', mood: 'flustered', text: "Tess, stop talking to him! He's writing it all down!" },
+    { id: 'stop', who: 'mage', mood: 'flustered', text: "Tess, please stop helping. He's writing it all down!" },
     { id: 'told', who: 'magistrate', text: 'All of it, yes. Eleven past four.', pre: 0.3 },
   ],
   // met before: how it went, read back out of the book
@@ -155,7 +155,7 @@ const Court = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     k(T.arrive - 2.4, 0, 0, 0); k(T.arrive + 0.4, ...ALL);
     if (this.first) { k(this.St('list') - 0.4, ...ALL); k(this.St('list') + 0.8, ...HIM); k(this.En('list') - 0.2, 438, 250, 2.45); k(this.St('why') + 0.5, ...THEM); k(this.En('did') - 0.2, ...THEM); k(this.St('find') + 0.6, ...HIM); k(this.En('find') - 0.2, ...HIM); k(this.St('for') + 0.6, ...ALL); }
     else if (this.li('r0') >= 0) { k(this.St('r0') - 0.4, ...ALL); k(this.St('r0') + 0.8, ...HIM); k(this.St('verd') - 0.3, ...HIM); k(this.St('verd') + 0.7, ...ALL); }
-    k(T.choice - 0.2, ...ALL); k(T.choice + 0.8, ...W); if (this.go) k(T.b, ...W);
+    k(T.choice - 0.95, ...ALL); k(T.choice + 0.3, ...W); if (this.go) k(T.b, ...W);
     if (this.go === 'fight') { k(T.b + 0.8, ...ALL); k(this.St('never') - 0.3, ...ALL); k(this.St('never') + 0.6, ...HIM); k(this.En('never'), ...HIM); k(this.St('tire') + 0.5, ...ALL); k(this.St('page'), ...ALL); k(this.out + 0.4, 418, 250, 1.95); }
     if (this.go === 'pay') { k(T.b + 0.8, ...ALL); k(T.go + 0.8, ...ALL); k(T.up - 0.2, 432, 252, 2.4); k(this.out, 432, 252, 2.5); }
     if (this.go === 'walk') { k(T.b + 0.8, ...ALL); k(T.leave, ...ALL); k(T.leave + 1.8, 318, 246, 1.6); k(T.run + 0.4, 318, 246, 1.6); k(T.run + 2.2, 372, 248, 1.8); }
@@ -191,10 +191,11 @@ const Court = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     const g = Lens.begin();          // (after the camera: the lens reads Cam when it begins)
     Stage.draw(g); Light.build(App.wall, []); Light.apply(g); Lens.chunky(q => Fx.drawFloor(q, t));
     const all = this.kinds.map(k => ({ k, at: this.P[k], st: sp[k] })).filter(s => s.st && s.st.w).sort((a, b) => a.at.y - b.at.y);
+    const beat = this.stageReaction(t, all);
     for (const s of all) { const L = Light.at(s.at.x); sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh); }
-    for (const s of all) { const A = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.at.y, { shade: A.shade, rimL: A.rimL, rimR: A.rimR }); }
+    for (const s of all) { const A = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.yDraw ?? s.at.y, { shade: A.shade, rimL: A.rimL, rimR: A.rimR }); }
     Lens.chunky(q => { this.drawHanded(q, t); Fx.draw(q, t); });
-    Stage.drawFront(g); Lens.end(ctx, { tilt: 0.85 }); Lens.focus = f0; uiBegin(); this.drawUI(t); uiEnd(ctx);
+    this.drawReaction(beat); Stage.drawFront(g); Lens.end(ctx, { tilt: 0.85 }); Lens.focus = f0; uiBegin(); this.drawUI(t); uiEnd(ctx);
   },
   pick(i) { if (App.wall - this.chooseT < 0.35) return; if (this.CHOICES[i].dim) { Sfx.play('deny'); return; } Crossroads.pick.call(this, i); },
   end() { Fx.list = this.fx0 || []; Crossroads.end.call(this); },

@@ -610,7 +610,7 @@ ART.beetle.actFx = function (V, a, t, due, dir) {
       Fx.kind('cbPyre', { x: tv.x, y: floorY, dir, floor: true, t0: b2.L - 0.03, life: 0.55, seed: 19 });
       V.shake = { t0: b2.L, amp: 5, dir: 0, down: true, len: 0.34 };
       V.lights.push({ x: a.target.x, y: floorY - 20, r: 80, col: [255, 150, 70], a: 0.5, t0: b2.L, life: 0.35 });
-      Sfx.play('cbRoar', b2.L - t);
+      Sfx.play('cbRoar', b2.L - t, { detonation: true });
     }
     // the cases close on a cooled shell: a hiss of steam
     if (b2 && due('cool', b2.L + 0.3)) Sfx.play('cbHiss', b2.L + 0.3 - t);

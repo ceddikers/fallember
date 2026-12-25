@@ -25,7 +25,7 @@ const BoonPop = {
       if (!u || !who || who === u.kind) return e;
     }
     // (polish, 2026-12-23) or something they have equipped: gear with the same effect used to do its work without a sign of it
-    const s = Run.s, own = !u ? null : u.kind === 'hero' ? s.gear : ((s.party || []).find(p => p.kind === u.kind) || {}).gear;
+    const s = Run.s, own = !u ? (PARTY_MODS.includes(key) ? [s, ...(s.party || [])].flatMap(p => p.gear || []) : null) : u.kind === 'hero' ? s.gear : ((s.party || []).find(p => p.kind === u.kind) || {}).gear;
     for (const p of own || []) { const fx = p && GEAR[p.id] && gearFx(GEAR[p.id], p.lv || 0); if (fx && key in fx) return 'gear.' + p.id; }
     return null;
   },
@@ -178,13 +178,13 @@ const BoonPop = {
         Fx.ring({ x: c.x, y: c.y, t0: t + 0.32, r0: 4, r1: 22, life: 0.35, tones: [T[4], T[3], T[2]] });
         V.lights.push({ x: c.x, y: c.y, r: 40, col: [255, 220, 140], a: 0.35, t0: t + 0.32, life: 0.35 });
         V.num(u, null, 0, '+' + e.heal, 'heal', t + 0.34); Sfx.play('mend', d(0.28));
-      } else if (e.kind === 'upMask' || e.kind === 'upNotYet') {
-        // (plan 70, Second Mask, Not Done Yet) still up, at 1 HP: a hard flash and a ring in their own colour
-        const T = e.kind === 'upMask' ? ['#5a1420', '#c03048', '#ff7a8a', '#ffffff'] : ['#6a4a10', '#d8a030', '#ffe08a', '#ffffff'];
+      } else if (e.kind === 'upNotYet') {
+        // Not Done Yet lights up the protected ally.
+        const T = ['#6a4a10', '#d8a030', '#ffe08a', '#ffffff'];
         Fx.ring({ x: c.x, y: c.y, t0: t, r0: 4, r1: 46, life: 0.45, tones: [T[3], T[2], T[1]] });
         Fx.ring({ x: c.x, y: c.y, t0: t + 0.08, r0: 2, r1: 28, life: 0.4, tones: [T[3], T[1], T[0]] });
-        V.lights.push({ x: c.x, y: c.y, r: 70, col: e.kind === 'upMask' ? [255, 110, 130] : [255, 220, 130], a: 0.5, t0: t, life: 0.5 });
-        const B = (Run.s || BoonPop.own || {}).boonFired || {}; if ((B[e.kind === 'upMask' ? 'up.secondMask' : 'up.notDoneYet'] || 0) >= 3) V.num(u, null, 0, 'STILL UP', 'word', t + 0.1);          // (while the upgrade still shows its name there, that says it)
+        V.lights.push({ x: c.x, y: c.y, r: 70, col: [255, 220, 130], a: 0.5, t0: t, life: 0.5 });
+        const B = (Run.s || BoonPop.own || {}).boonFired || {}; if ((B['up.notDoneYet'] || 0) >= 3) V.num(u, null, 0, 'STILL UP', 'word', t + 0.1);          // (while the upgrade still shows its name there, that says it)
         Sfx.play('bellHit', d(0));
       }
       return;

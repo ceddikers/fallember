@@ -1,0 +1,88 @@
+'use strict';
+// THE MINUTES (area 5 acts 2 and 3, docs/plan/82 section 4), drawn: first what the four of them are made of (names start with mnt), then LONG AND SHORT (lsh). Its moves: longshort-moves.js.
+// White plates over black joints, thin as a rail and taller than you. Where the face would be there's a clock face with nothing on it: a gold rim, and the hole the hands went in. The hands are what they're holding.
+// They stand on (0,0), looking right.
+const MNT = {
+  pl: a5R(['#28304a', '#7c86a0', '#c6ccd8', '#f0f2f2', '#ffffff', '#ffffff']), plF: a5R(['#161c30', '#48526c', '#7e88a0', '#aeb6c4', '#d8dce0']), bk: a5R(['#05060c', '#0c0e18', '#191d2c', '#2e3448', '#565e78']),
+  gd: a5R(['#2c1c0c', '#6c4418', '#b07c2c', '#e8b858', '#ffe8a8', '#fffcec']), gdF: a5R(['#4c3014', '#a07830', '#cca450', '#ecd088', '#fff0c0']), hd: a5R(['#7c5018', '#e0b048', '#ffdc88', '#fff4c8', '#ffffff']), fc: a5R(['#98a2b8', '#e4e8ee', '#ffffff', '#ffffff', '#ffffff']), th: a5R(['#5c6478', '#a4acb8', '#dcdcd8', '#ffffff', '#ffffff']),
+}, MNT_BK = PK('#05060c'), MNT_T5 = ['#4c2c0c', '#b07c2c', '#ffdc88', '#fffae0', '#ffffff'];
+// how big one is: t from its hips to its shoulders, tl cl thigh and shin, ua fa its arms, sw half its shoulders, nk its neck, hr its face; w how thick
+const MNT_L = { t: 31, tl: 29.5, cl: 29.5, ua: 20.5, fa: 20.5, sw: 9.4, nk: 8.6, hr: 11.4, w: 1 };
+// a second hand: it jumps, goes a little too far, and stands dead still. q: seconds. It gives back how many seconds have gone, and the shiver of the last one
+const mntTick = q => { const n = Math.floor(q), f = q - n; return { n, k: f < 0.05 ? f / 0.05 : 1, j: f < 0.4 ? Math.exp(-f * 15) * Math.sin(f * 55) : 0 }; };
+function mntRig(p, L = MNT_L) {
+  const H = { x: p.hx, y: p.hy }, a = -90 + p.cl + p.lean, u = castAt(H, a), S = u(L.t), G = { H, S, u, L, a }, n = castAt(S, a + (p.tip || 0) * 0.4)(L.nk); G.n = n; G.hd = castAt(n, a + (p.tip || 0) * 0.6)(L.hr * 0.72); G.ha = p.cl * 0.6 + p.lean * 0.6 + (p.tip || 0);
+  G.sR = u(L.t - 2, -L.sw); G.sL = u(L.t - 2.6, L.sw * 0.8); G.hF = { x: H.x + 3, y: H.y + 2 }; G.hB = { x: H.x - 3, y: H.y + 2 };
+  [G.kF, G.aF] = a5Ik(G.hF, [p.ff, -5 - p.ffu], L.tl, L.cl, -1); [G.kB, G.aB] = a5Ik(G.hB, [p.fb, -5 - p.fbu], L.tl, L.cl, -1); [G.eR, G.hR] = a5Ik(G.sR, [p.rx, p.ry], L.ua, L.fa, p.er || 1); [G.eL, G.hL] = a5Ik(G.sL, [p.lx, p.ly], L.ua, L.fa, p.el || 1); return G;
+}
+// one piece of white between two joints: fat at the top, thin at the bottom, and black showing at both ends
+function mntBone(a, b, r0, r1, R, amb = 0.16) { prPart(); prCap(a, b, r1 * 0.62, r1 * 0.62, MNT.bk); a5Mass([['c', clbMix(a, b, 0.14), clbMix(a, b, 0.42), r0 * 0.86, r0], ['c', clbMix(a, b, 0.42), clbMix(a, b, 0.86), r0, r1]], R, { grain: 0, soft: 0, amb }); }
+const mntBall = (c, r) => { prPart(); prCap(c, c, r, r, MNT.bk); };
+function mntLeg(h, k, a, w, far) {
+  const R = far ? MNT.plF : MNT.pl, d = castAt(a, Math.atan2(a.y - k.y, a.x - k.x) / D2R), up = a.y < -7; mntBone(h, k, 3.9 * w, 2.4 * w, R, far ? 0.1 : 0.16); mntBall(k, 2.3 * w); mntBone(k, a, 3.2 * w, 1.5 * w, R, far ? 0.12 : 0.2); const t = up ? castAt(a, 40)(7) : { x: a.x + 6.6, y: a.y + 4.4 };
+  prPart(); prPoly([d(-1, 1.5), { x: a.x + 1.8, y: a.y - 0.4 }, t, { x: a.x - 1.6, y: a.y + (up ? 4 : 4.8) }], R, 0.5); void far;
+}
+const mntArm = (s, e, h, w, far) => { const R = far ? MNT.plF : MNT.pl; mntBone(s, e, 3 * w, 1.9 * w, R, far ? 0.1 : 0.18); mntBall(e, 1.9 * w); mntBone(e, h, 2.6 * w, 1.4 * w, R, far ? 0.12 : 0.22); };
+// a hand: four long black fingers round something that lies along ang
+const mntGrip = (h, ang, s = 1) => { const u = castAt(h, ang); prPart(); prCap(u(-1.6 * s), u(1.8 * s), 1.9 * s, 1.9 * s, MNT.bk); for (let i = 0; i < 3; i++) prLine(u((i - 1) * 1.5 * s, -2), u((i - 1) * 1.5 * s + 0.4, 2), MNT.bk.t[3], true); };
+// the face. a: how far it's tipped, k 1 as it is, cr: how cracked
+function mntFace(c, a, r, o = {}) {
+  const sx = o.sx ?? 1, f0 = clbFrame(c, a), f = (x, y) => f0(x * sx, y), E = (rx, ry, dx = 0) => { const P = []; for (let i = 0; i < 26; i++) { const z = i / 26 * TAU; P.push(f(dx + Math.cos(z) * rx, Math.sin(z) * ry)); } return P; }; a5Mass([['p', E(r * 0.86, r * 0.96, -2.6), 3, 0.7]], MNT.bk, { grain: 0, amb: 0.12, soft: 0 }); a5Mass([['p', E(r * 0.92, r * 1.06), 2.4, 0.8]], o.gd || MNT.gd, { grain: 0, soft: 0, amb: 0.22 });
+  if (o.back) { a5Mass([['p', E(r * 0.76, r * 0.9), 3, 0.7]], MNT.bk, { grain: 0, soft: 0, amb: 0.2 }); return; } prPart(); prNoRim(); { const P = E(r * 0.72, r * 0.86, 0.3), y0 = Math.min(...P.map(q => q.y)), y1 = Math.max(...P.map(q => q.y)); prPoly(P, MNT.fc, 0.12); void y0; void y1; } for (let i = 0; i < 12; i++) { const z = i / 12 * TAU, C = Math.cos(z), S = Math.sin(z), e = f(0.3 + C * r * 0.62, S * r * 0.75), d = f(0.3 + C * r * 0.5, S * r * 0.62); if (i % 3) a5Dot(e.x, e.y, MNT.pl.t[1]); else prLine(e, d, MNT_BK, true); } const m = f(0.4, 0); prPart(); prNoRim(); prCap(m, m, 1.7, 1.7, MNT.bk); if (o.cr) { a5Ln([f(1, -1), f(3.4, -3.4), f(2.6, -6), f(4.6, -8.6)], MNT_BK); a5Ln([f(-1, 1), f(-3.4, 4), f(-2.8, 7.4)], MNT_BK); }
+}
+// a hand off a clock: thin, with an open eye two thirds of the way out, and a point like a leaf. R how long, w how thick
+function mntHand(u, R, w = 1, far, tail = 7) {
+  const T = far ? MNT.gdF : MNT.hd, k = R * 0.6, e = 3.4 * w; prPart(); prNoRim(); prCap(u(-tail), u(k), 1.5 * w, 1.1 * w, T); prPart(); prNoRim(); prCap(u(-tail - 1.6 * w), u(-tail), 2.3 * w, 2 * w, T); prPart(); prNoRim(); for (const s of [-1, 1]) { prCap(u(k - 1), u(k + e * 1.1, s * e), 1, 1, T); prCap(u(k + e * 1.1, s * e), u(k + e * 2.4), 1, 1, T); }
+  prPart(); prNoRim(); prPoly([u(k + e * 2.2, -1.7 * w), u(k + e * 2.2 + (R - k) * 0.24, -2.5 * w), u(R), u(k + e * 2.2 + (R - k) * 0.24, 2.5 * w), u(k + e * 2.2, 1.7 * w)], T, 0.5); prLine(u(k + e * 2.6), u(R - 2), T.t[T.t.length - 1], true);
+}
+// the whole of one. o: under(G) before anything, mid(G) between its body and its near arm, hold(G) before its near hand shuts, last(G). gR gL: which way what's in its hands points; body: draws the body instead
+function mntBody(p, L, o = {}) {
+  const G = mntRig(p, L), w = L.w; if (o.under) o.under(G); mntArm(G.sL, G.eL, G.hL, w * 0.94, true); if (o.far) o.far(G); mntGrip(G.hL, o.gL ? o.gL(G) : 60, 0.94); mntBall(G.hB, 2.6 * w); mntLeg(G.hB, G.kB, G.aB, w * 0.96, true);
+  const { u, S } = G, t = L.t, sw = L.sw; mntBall(clbMix(G.H, S, 0.24), 3.2 * w); prPart(); prCap(u(1), u(t * 0.5), 2.2 * w, 2.4 * w, MNT.bk); prPart(); prCap(S, castAt(S, G.a + (p.tip || 0) * 0.4)(L.nk), 1.9 * w, 1.7 * w, MNT.bk);
+  if (o.body) o.body(G); else { a5Mass([['p', a5Sp([u(t + 0.6, -sw + 1), u(t - 5, -sw * 1.02), u(t * 0.6, -sw * 0.78), u(t * 0.3, -sw * 0.46), u(t * 0.3, sw * 0.5), u(t * 0.6, sw * 0.96), u(t - 6, sw * 1.12), u(t + 0.4, sw * 0.6)], 5), 6, 0.9]], MNT.pl, { grain: 0, amb: 0.14, folds: [{ p: [u(t - 1, 0.6), u(t * 0.6, 1.6), u(t * 0.32, 0.6)], w: 2, d: 0.34 }] }); a5Ln([u(t * 0.62, -sw * 0.8), u(t * 0.52, 1), u(t * 0.62, sw * 0.9)], MNT.pl.t[1]); a5Mass([['c', u(1.5, -3.4 * w), u(1.5, 3.4 * w), 3.6 * w, 3.4 * w], ['c', u(-2, 0), u(1, 0), 3 * w, 4 * w]], MNT.pl, { grain: 0, soft: 0, amb: 0.14 }); }
+  mntBall(G.hF, 2.6 * w); mntLeg(G.hF, G.kF, G.aF, w, false); if (o.mid) o.mid(G); mntFace(G.hd, G.ha, L.hr, o.face); if (o.over) o.over(G); if (o.noR) return G; mntBall(G.sR, 3 * w); if (o.hold) o.hold(G); mntArm(G.sR, G.eR, G.hR, w, false); a5Mass([['c', clbOff(G.sR, -0.6, -0.6), clbOff(G.sR, 0.4, 0.6), 4 * w, 3.8 * w]], MNT.pl, { grain: 0, soft: 0, amb: 0.2 }); mntGrip(G.hR, o.gR ? o.gR(G) : 60); if (o.last) o.last(G); return G;
+}
+const MNT_B = Object.assign({}, EDG_STAND, { hx: 0, hy: -58.4, cl: 0, tip: 0, rx: 10, ry: -58, lx: 14, ly: -62, ff: 8, ffu: 0, fb: -8, fbu: 0, er: 1, el: 1, lean: 0, drop: 0 });
+// it walks one tick at a time: legs, and nothing above them moves
+const mntWalk = (p, S = 30, up = 9) => { const g = p.wg || 0; if (g < 0.02) return p; p = Object.assign({}, p); const f = clbStep(p.wk, S, up), b = clbStep(p.wk + 0.5, S, up); p.ff = lerp(p.ff, f[0] + 2, g); p.ffu = lerp(p.ffu, f[1], g); p.fb = lerp(p.fb, b[0] - 2, g); p.fbu = lerp(p.fbu, b[1], g); return p; };
+// ---------------------------------------------------------------- it stops, and then it falls to bits. st: the picture of it, X Y: where its feet are, seeds: a point in each piece of it (as it's drawn, looking right). o: hv how heavy, face: which one's the face (it rolls), keep: how long they lie there
+function mntCut(st, seeds) {
+  const w = st.w, h = st.h, S = st.g.getImageData(0, 0, w, h).data, n = seeds.length, B = seeds.map(() => ({ x0: 1e9, y0: 1e9, x1: -1, y1: -1, L: [] })); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (S[i + 3] < 100) continue; const X = x + st.ox, Y = y + st.oy; let b = 0, d = 1e9; for (let k = 0; k < n; k++) { const q = seeds[k], e = q.b ? clbMix(q.a, q.b, clamp(((X - q.a.x) * (q.b.x - q.a.x) + (Y - q.a.y) * (q.b.y - q.a.y)) / ((q.b.x - q.a.x) ** 2 + (q.b.y - q.a.y) ** 2 || 1), 0, 1)) : q.a, z = Math.hypot(X - e.x, Y - e.y) - (q.r || 0); if (z < d) { d = z; b = k; } } const c = B[b]; c.L.push(x, y, i); c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y); }
+  return B.map((b, k) => { if (!b.L.length) return null; const W = b.x1 - b.x0 + 1, H = b.y1 - b.y0 + 1, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), D = g.createImageData(W, H); for (let i = 0; i < b.L.length; i += 3) { const o = ((b.L[i + 1] - b.y0) * W + b.L[i] - b.x0) * 4, s = b.L[i + 2]; D.data[o] = S[s] * 0.74; D.data[o + 1] = S[s + 1] * 0.76; D.data[o + 2] = S[s + 2] * 0.84; D.data[o + 3] = 255; } g.putImageData(D, 0, 0); return { c, x: b.x0 + W / 2 + st.ox, y: b.y0 + H / 2 + st.oy, W, H, k }; }).filter(Boolean);
+}
+function mntBits(st, X, Y, flip, t0, seeds, o = {}) {
+  if (!st || !st.c || !st.w) return; const L = mntCut(st, seeds), sg = flip ? -1 : 1, keep = o.keep || 1.5; let snd = 0;
+  L.forEach((b, i) => {
+    const s = seeds[b.k], h = j => hash2(i + (o.seed || 0), j, 17), hgt = -b.y, wait = (o.wait ?? 0.02) + (s.d || 0) + (s.f ? 0.16 : 0.12 * (1 - Math.min(1, hgt / 110)) * h(1)), r = Math.min(b.W, b.H) / 2 * 0.8, long = Math.max(b.W, b.H) / Math.max(1, Math.min(b.W, b.H)) > 1.5, base = b.W >= b.H ? 0 : Math.PI / 2, fy = Y + (h(2) - 0.35) * 20, drop = Math.max(2, fy - r - (Y + b.y)), T1 = Math.sqrt(2 * drop / 760), v1 = 760 * T1, vb = v1 * (0.26 + 0.1 * h(3)), T2 = 2 * vb / 760, vx = (h(4) - 0.5) * (o.sp || 150) + (s.f ? 70 : 0), spin = (h(5) - 0.5) * 9, a1 = spin * T1, a2 = long ? Math.round((a1 + spin * T2 * 0.6 - base) / Math.PI) * Math.PI + base + (h(6) - 0.5) * 0.24 : a1 + spin * 0.4, end = wait + T1 + T2 + keep + 0.5 * h(7);
+    if (snd++ < 7) Sfx.play('mntFall', t0 - View.F.t + wait + T1, { k: 0.8 + 0.6 * h(8), g: s.f ? 1 : 0.6 });
+    sfkStand(t0, end, fy + 1, (q, e) => { const z = e - wait; let x, y, a; if (z <= 0) { x = b.x; y = b.y; a = 0; } else if (z < T1) { x = b.x + vx * z * 0.5; y = b.y + 380 * z * z; a = spin * z; } else if (z < T1 + T2) { const g = z - T1; x = b.x + vx * (T1 * 0.5 + g * 0.6); y = fy - Y - r - vb * g + 380 * g * g; a = lerp(a1, a2, smooth(g / T2)); } else { const g = z - T1 - T2, k = s.f ? 1 - Math.exp(-g * 1.6) : 0; x = b.x + vx * (T1 * 0.5 + T2 * 0.6) + 46 * k; y = fy - Y - r; a = s.f ? a2 + 46 * k / Math.max(3, r) : a2; }
+      const al = clamp((end - e) / 0.5, 0, 1); q.save(); q.globalAlpha *= al; q.translate(Math.round(X + sg * x), Math.round(Y + y)); q.scale(sg, 1); q.rotate(a); q.imageSmoothingEnabled = false; q.drawImage(b.c, -b.W / 2, -b.H / 2); q.restore(); });
+  });
+}
+// the pieces of a rig, for that
+const mntSeeds = (G, more = []) => [{ a: G.hd, f: 1, r: 5 }, { a: clbMix(G.H, G.S, 0.55), b: G.S, r: 3 }, { a: G.H, r: 2 }, { a: clbMix(G.sR, G.eR, 0.2), b: clbMix(G.sR, G.eR, 0.8) }, { a: clbMix(G.eR, G.hR, 0.2), b: clbMix(G.eR, G.hR, 0.8) }, { a: clbMix(G.sL, G.eL, 0.3), b: clbMix(G.sL, G.eL, 0.8) }, { a: clbMix(G.eL, G.hL, 0.2), b: clbMix(G.eL, G.hL, 0.8) }, { a: clbMix(G.hF, G.kF, 0.25), b: clbMix(G.hF, G.kF, 0.8) }, { a: clbMix(G.kF, G.aF, 0.2), b: G.aF }, { a: clbMix(G.hB, G.kB, 0.25), b: clbMix(G.hB, G.kB, 0.8) }, { a: clbMix(G.kB, G.aB, 0.2), b: G.aB }].concat(more);
+
+// ================================================================ LONG AND SHORT
+// ka which way the long one points (near hand), kb the short one (far hand)
+const LSH_LONG = 62, LSH_SHORT = 35, LSH_B = Object.assign({}, MNT_B, { rx: 13, ry: -54, ka: -74, lx: 18, ly: -66, kb: -8 }), LSH_POSES = {};
+{
+  const P = LSH_POSES, W = (n, o, m) => { P[n] = Object.assign({}, LSH_B, m && P[m], o); };
+  W('idle', {}); W('guard', { hx: -3, cl: -4, rx: 12, ry: -70, ka: -52, lx: 17, ly: -60, kb: -30, ff: 10, fb: -11 }); W('hurt', { hx: -5, hy: -55, cl: -20, tip: -18, rx: -6, ry: -82, ka: -120, lx: 6, ly: -90, kb: -70, ff: 9, ffu: 6, fb: -9 }); W('daze', { hy: -50, cl: 26, tip: 30, rx: 20, ry: -36, ka: 74, lx: 26, ly: -40, kb: 80, ff: 9, fb: -10 }); W('on', { cl: 6, rx: 8, ry: -52, ka: -28, lx: 20, ly: -62, kb: -18, hy: -57.6 });
+  // the long one straight up in front of its face, and then straight at you
+  W('saA', { hy: -58, cl: -3, rx: 10, ry: -76, ka: -90, lx: -10, ly: -46, kb: 130, ff: 3, fb: -4 }); W('saB', { cl: 4, rx: 33, ry: -76, ka: 0, lx: -12, ly: -48, kb: 140, ff: 5, fb: -5, hy: -57 }); W('pnA', { hx: -6, hy: -50, cl: -8, rx: -12, ry: -62, ka: 4, lx: 20, ly: -66, kb: -40, ff: 14, fb: -16, tip: 6 }); W('pnA2', { hx: -9, rx: -18, cl: -12 }, 'pnA'); W('pnB', { hx: 8, hy: -44, cl: 30, rx: 48, ry: -43, ka: 17, lx: -14, ly: -58, kb: 170, ff: 34, fb: -22, tip: -8 });
+  // over the top with the long one. Under it with the short one
+  W('loA', { hx: -2, hy: -55, cl: -14, rx: -8, ry: -98, ka: -118, lx: 16, ly: -52, kb: 14, ff: 9, fb: -10, tip: 4 }); W('loA2', { hx: -4, cl: -18, rx: -12, ka: -134 }, 'loA'); W('loB', { hx: 5, hy: -48, cl: 24, rx: 28, ry: -56, ka: 32, lx: -6, ly: -38, kb: 60, ff: 21, fb: -16, tip: -4 }); W('shA', { lx: -10, ly: -34, kb: 66, cl: 30, hy: -45, rx: 27, ry: -60 }, 'loB'); W('shA2', { lx: -14, ly: -36, kb: 80 }, 'shA'); W('shB', { hx: 9, hy: -46, cl: 26, rx: 12, ry: -84, ka: -60, lx: 34, ly: -40, kb: 26, ff: 25, fb: -18, tip: -4 });
+  // through you. It doesn't look round
+  W('psA', { hx: -7, hy: -48, cl: 16, rx: -16, ry: -50, ka: 166, lx: -4, ly: -46, kb: 150, ff: 16, fb: -18, tip: 6 }); W('psB', { hx: 0, hy: -53, cl: 4, rx: 18, ry: -46, ka: 40, lx: 16, ly: -52, kb: 166, ff: 11, fb: -13, tip: 4 }); W('psC', { cl: 10, lx: 22, ly: -54, kb: 172, hx: 2 }, 'psB'); W('psD', { hx: -4, hy: -50, cl: -8, lx: -15, ly: -36, kb: 162, rx: 20, ry: -44, ka: 52, ff: 10, fb: -18, tip: 4 }); W('jmp', { hx: 0, hy: -56, cl: 24, rx: 6, ry: -62, ka: 120, lx: 14, ly: -58, kb: 110, ff: 6, ffu: 20, fb: -8, fbu: 26 }); W('lnd', { hy: -45, cl: 20, rx: 10, ry: -46, ka: -20, lx: 24, ly: -46, kb: -10, ff: 13, fb: -14 });
+  // five of them. It puts its hands where they'd be at five past first
+  W('fvR', { hy: -57, rx: 4, ry: -94, ka: -90, lx: 12, ly: -88, kb: -60, ff: 4, fb: -5, cl: 0 }); W('f1A', { hx: -2, cl: -12, rx: -10, ry: -92, ka: -130, lx: 18, ly: -54, kb: 0, hy: -53, ff: 11, fb: -12 }); W('f1B', { hx: 2, hy: -49, cl: 18, rx: 16, ry: -57, ka: 32, lx: 0, ly: -48, kb: 80, ff: 17, fb: -15 });
+  W('f2A', { lx: -8, ly: -42, kb: 120, cl: 12 }, 'f1B'); W('f2B', { hx: 6, hy: -48, cl: 22, rx: 2, ry: -52, ka: 100, lx: 34, ly: -44, kb: 22, ff: 21, fb: -16 }); W('f3A', { rx: -14, ry: -46, ka: 156, cl: 6, lx: 26, ly: -56, kb: -40 }, 'f2B'); W('f3B', { hx: 3, hy: -49, cl: 16, rx: 17, ry: -40, ka: 12, lx: 8, ly: -64, kb: -80, ff: 18, fb: -16 }); W('f4A', { lx: 2, ly: -88, kb: -130, cl: 2, rx: 10, ry: -50, ka: 60 }, 'f3B'); W('f4B', { hx: 6, hy: -47, cl: 24, lx: 34, ly: -46, kb: 26, rx: -6, ry: -58, ka: 140, ff: 21, fb: -16 });
+  W('f5A', { hx: -5, hy: -51, cl: -16, rx: -12, ry: -94, ka: -140, lx: 0, ly: -96, kb: -126, ff: 13, fb: -16, tip: 6 }); W('f5B', { hx: 9, hy: -41, cl: 34, rx: 20, ry: -43, ka: 22, lx: 35, ly: -40, kb: 28, ff: 27, fb: -20, tip: -8 });
+}
+for (const n in LSH_POSES) { LSH_POSES[n].hy -= 7; LSH_POSES[n].tip += 5; }
+const LSH_O = p => ({ gR: () => p.ka, gL: () => p.kb, far: G => mntHand(castAt(G.hL, p.kb), LSH_SHORT, 1.1, true, 6), hold: G => mntHand(castAt(G.hR, p.ka), LSH_LONG, 1, false, 9) });
+function lshDraw(p0) { const p = mntWalk(p0), e = castAt({ x: p.rx, y: p.ry }, p.ka)(66), z = castAt({ x: p.lx, y: p.ly }, p.kb)(40); prBegin(Math.min(-44, e.x - 5, z.x - 5), Math.min(-134, e.y - 5, z.y - 5), Math.max(48, e.x + 5, z.x + 5), Math.max(6, e.y + 5, z.y + 5)); mntBody(p, MNT_L, LSH_O(p)); }
+a5Art('longshort', LSH_POSES, lshDraw, { rim: '#f0f6ff', piv: 50, hitY: 54, hitX: 3, stride: 104, lamp: { k: 0.8 }, smooth: { hold: {} },
+  live(p, q, k) {          // it's keeping time. The long one goes round a tick at a time, from straight up to straight at you, and jumps back. Nothing else moves
+    const T = mntTick(q), m = T.n % 8, at = n => (n < 6 ? -84 + 15 * n : n === 6 ? 4 : -84), was = at((m + 7) % 8), now = at(m), a = lerp(was, now, T.k) + 9 * T.j; p.ka = lerp(p.ka, a, k); p.ry += (a > -40 ? (a + 40) * -0.16 : 0) * k; p.rx += (a > -40 ? (a + 40) * 0.26 : 0) * k; p.tip += (3.4 * T.j + (T.n % 6 === 4 ? 12 : 0)) * k; p.kb += ((T.n % 2 ? 8 : -4) + 5 * T.j) * k; p.lx += 0.8 * T.j * k; },
+  art: { tall: 106, camTall: 190, wide: 48, front: 18, mass: 1.1, face: { x: 2, y: -94 }, hurt: (h, p) => ({ cl: p.cl - 14, tip: p.tip - 16, rx: p.rx - 5, ry: p.ry - 4, lx: p.lx - 4 }) } });

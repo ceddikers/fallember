@@ -346,7 +346,11 @@ const Camp = {
       if (U > 9 && U < 11.6) { const k = Math.sin(Math.PI * clamp((U - 9) / 2.6, 0, 1)); p.tip = 10 - 14 * k; p.look = k > 0.5 ? 1 : 0; }
       p.glow = 0.3 + 0.08 * Math.sin(t * 1.7);
       // (v0.45.0) saying her piece at the fire (js/camptalk.js): her head up from the book
-      if (typeof CampTalk !== 'undefined' && CampTalk.speaker() === 'mage') { p.tip = -2; p.look = 1; }
+      if (typeof CampTalk !== 'undefined') {
+        const up = CampTalk.attention('mage');
+        p.tip = lerp(p.tip, -2, up);
+        if (up > 0.25) p.look = 1;
+      }
       return p;
     }
     return null;
@@ -355,8 +359,9 @@ const Camp = {
   // a member's sprite now (kept, and redrawn only when its frame changes), facing the way the seat faces
   sprite(kind, t) {
     const S = this.seats[kind] = this.seats[kind] || { v: { x: 0, y: 0, lift: 0, art: ART[kind === 'hero' ? 'heroGC' : kind] }, st: {}, m: {} };
-    const p = this.pose(kind, t); if (!p) return null;
-    if (kind !== 'hero' && kind !== 'mage' && typeof CampTalk !== 'undefined' && CampTalk.speaker() === kind) p.tip = (p.tip || 0) - 2;          // (v0.49.0) whoever talks lifts their head
+    let p = this.pose(kind, t); if (!p) return null;
+    if (this.replies?.length) p = CampScene.friendPose(p, this.replies.find(b => b.who === kind));
+    if (kind !== 'hero' && kind !== 'mage' && typeof CampTalk !== 'undefined') p.tip = (p.tip || 0) - 2 * CampTalk.attention(kind);          // (v0.49.0) whoever talks lifts their head
     const A = S.v.art;
     let key;
     if (A.live) {
@@ -364,7 +369,7 @@ const Camp = {
       // his sword is set down against the log; every 11 s or so he glances across at her for a moment (the head a
       // step round, held), then back into the fire
       live.f.sheathed = 'down';
-      const T = t % 11.3, glance = (T > 6 && T < 7.9) || (typeof CampTalk !== 'undefined' && CampTalk.speaker() === 'hero');          // (v0.45.0: and when he says his piece)
+      const T = t % 11.3, glance = (T > 6 && T < 7.9) || (typeof CampTalk !== 'undefined' && CampTalk.attention('hero') > 0.4);          // (v0.45.0: and when he says his piece)
       live.f.dH = glance ? (live.f.dB + 7) % 8 : live.f.dB;
       key = live.key + (glance ? 'g' : '');
       // drawn with darker eyes: the fire's warm light pushed his red irises into a red smear (the user: "fix hero's
@@ -402,6 +407,7 @@ const Camp = {
     this.light(g, t, I);
     // who sits round the fire, and their sprites
     const kinds = ['hero'].concat(typeof Run !== 'undefined' && Run.s ? (Run.s.party || []).map(p => p.kind) : []).filter(k => this.SEATS[k]);
+    this.replies = typeof CampTalk === 'undefined' ? [] : CampTalk.listenerBeats();
     const sit = kinds.map(k => ({ k, seat: this.SEATS[k], st: this.sprite(k, t) })).filter(s => s.st).sort((a, b) => a.seat.y - b.seat.y);
     // their shadows, thrown away from the fire across the grass, swaying with it
     for (const s of sit) {
@@ -411,6 +417,10 @@ const Camp = {
     // the lantern, the fire with its kettle and smoke, then the party
     Lens.chunky(q => { this.drawStars(q, t); this.drawLantern(q, t); this.drawFire(q, t, I); this.drawKettle(q, t, I); this.drawFish(q, t, I); this.drawCandle(q, t); });
     for (const s of sit) campSprite(g, s.st, s.seat.x, s.seat.y, I);
+    if (this.replies.length) {
+      const actors = sit.map(s => ({ k: s.k, at: s.seat }));
+      for (const mark of CampScene.friendMarks(this.replies, actors)) CampScene.drawReaction(mark);
+    }
     // fireflies drifting by the trees and over the grass, glowing and going dark
     const flies = [];
     for (let i = 0; i < 12 && !this.away; i++) {          // (away: a camp out of the woods, js/camp4.js)

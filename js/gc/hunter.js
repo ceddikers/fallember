@@ -1755,6 +1755,7 @@ function hunterHead(view, flip, roll, nod, maps = HUNTER_HEAD) {
 // run; or pose: the action's own, from J.st), gait (0..7), back (running backwards), rest (0..1: the sword going up onto his shoulder),
 // hot (fighting), dead, tick, blink }
 function hunterFrame(st, J, P, f, opts) {
+  st.scarfTip = null;
   SHEATHED = f.sheathed || false;
   const ch = hunterChars(P), chars = f.blink ? ch.shut : ch.open, S = ART_S, z = J.z || 0, R = P.R;
   prBegin(-62, -78, 62, 40);
@@ -1974,6 +1975,8 @@ function hunterFrame(st, J, P, f, opts) {
       prChain(P2, [w * 0.8, w, w * 1.25, w * 1.4, w * 1.2], R.scarf, 0.8);
       // a fold down its length, and a torn, forked end
       const e = P2[4], d = P2[3], ux = e.x - d.x, uy = e.y - d.y, L = Math.hypot(ux, uy) || 1;
+      // Keep the projected end of the cloth with the frame, like st.edge.
+      st.scarfTip = e;
       for (const q of [-1, 1]) {
         const m = 2 + (q > 0 ? 1.2 : 0);
         prCap({ x: e.x - uy / L * q * w * 0.7, y: e.y + ux / L * q * w * 0.7 }, { x: e.x + ux / L * m - uy / L * q * w * 1.1, y: e.y + uy / L * m + ux / L * q * w * 1.1 }, 0.7, 0.5, R.scarf, 0.8);

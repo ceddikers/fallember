@@ -68,7 +68,7 @@ function tnsWindPlan(F, a) {
 }
 const tnsM = (name, prep, o) => Object.assign({ name, who: 'tinsailor', ranged: true, delay: 1, camTall: 96, prep, lead: [], blows: [{ at: 2, input: 'guard', wt: 6, str: 0.7, big: true, keys: [] }], tail: [], end: 1.2 }, o);
 Object.assign(MOVES, {
-  tnsPipe: tnsM('Hornpipe', tnsPipePlan, { spread: 'row', mix: true, wild: true, walks: true }), tnsSalute: tnsM('Salute', tnsSalutePlan, { walks: true }), tnsTop: tnsM('Topspin', tnsTopPlan, { spread: 'row', mix: true, delay: 1.1, noHop: () => true }),
+  tnsPipe: tnsM('Hornpipe', tnsPipePlan, { spread: 'row', mix: true, wild: true, walks: true }), tnsSalute: tnsM('Salute', tnsSalutePlan, { walks: true }), tnsTop: tnsM('Topspin', tnsTopPlan, { spread: 'row', mix: true, delay: 1.1 }),
   tnsWrong: tnsM('Wrong Way', tnsWrongPlan, { bare: true, blows: [], end: 3, delay: 0.9 }), tnsOver: tnsM('Over He Goes', tnsOverPlan, { bare: true, blows: [], end: 3, delay: 0.6 }),
 });
 KITS.tinsailor = { name: 'Tin Sailor', art: 'tinsailor', hp: 1560, stats: { str: 74, mag: 16, def: 24, res: 12, spd: 33, eva: 0 }, stagger: 38, weak: ['storm'], resist: ['earth'], pickY: 40, moves: ['tnsPipe', 'tnsSalute', 'tnsTop', 'tnsWrong', 'tnsOver'],

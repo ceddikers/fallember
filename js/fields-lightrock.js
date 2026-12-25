@@ -8,8 +8,8 @@ const lkFl = y => clamp((y - 206) / 154, 0, 1.2), lkSc = y => 0.62 + 1.1 * lkFl(
 const lkAt = (X, Z) => { const fl = (Math.exp(Z / LK5.K) - 0.5) / 1.35, s = 0.62 + 1.1 * fl; return [320 + X * s, 206 + fl * 154, s]; };
 const lkTowerW = y => 52 + 0.13 * (y + 40) + 16 * Math.pow(clamp((y - 120) / 78, 0, 1), 2.4);
 
-function lkPaint(S) {
-  const F = FIELDS.lightrock, c = fieldCanvas(), { put } = c, HZ = LK5.hz; flMats(); FL.begin(c, F.lit);
+function lkPaint(S, bare) {
+  const F = bare ? FIELDS.rockfoot : FIELDS.lightrock, c = fieldCanvas(), { put } = c, HZ = LK5.hz; flMats(); FL.begin(c, F.lit);
   const N = (n, b, q = {}) => matGet('lk5' + n, b, q), xs = f => { for (let x = -c.M; x < AW + c.M; x++) f(x); }, SKY = ['#04050c', '#070a15', '#0b1020', '#11182c', '#18223a', '#212e48', '#2e3e58', '#40526a'].map(PK), SEA = ['#03060e', '#060b17', '#0a1322', '#101d30', '#192c42', '#264058', '#3a5a72', '#6c8c9c', '#b4cad2'].map(PK);
   // ---- a low sky, all cloud, moving fast
   for (let y = -c.M; y < 214; y++) xs(x => { const n = 0.55 * flbNoise(x / 90 + y / 60, y / 15, 5703) + 0.3 * flbNoise(x / 34 + y / 40, y / 8, 5705) + 0.15 * flbNoise(x / 12, y / 4, 5707), k = clamp((y + c.M) / (HZ + c.M), 0, 1), gl = 1.6 * Math.exp(-Math.pow((x - 300) / 190, 2) - Math.pow((y - 104) / 46, 2)); put(x, y, SKY[clamp(Math.round(0.4 + 2.2 * k + (n - 0.42) * 7.5 + gl + (bayer(x, y) - 0.5) * 0.95), 0, 7)]); });
@@ -32,6 +32,7 @@ function lkPaint(S) {
       for (let y = b + 1; y <= b + sd; y++) { if (y < -c.M || y >= AH + c.M || x < -c.M || x >= AW + c.M) continue; const i = (y + c.M) * c.W + x + c.M, d = y - b, tall = sd > 14; FL.px(x, y, !tall || d < sd - 5 || hash2(x >> 1, o.id, 5725) < 0.5 ? SID : WEED, [fc, 0.1, 0.7], { bias: (d < 2 ? 0.3 : -0.4) - (tall ? 0 : 0.8) + (Math.abs(u - 0.27) < 0.03 || Math.abs(u - 0.73) < 0.03 ? 0.9 : 0) }); cracks[i] = d <= Math.max(2, 2.4 * sc) ? 1 : tall ? 2 : 1; }
     } }
 
+  if (bare) { lkBare(c, S, F, before, cracks, NH, xs); return; }
   // ================ the tower: white once, built of blocks as big as a cart, and it does not stop
   const WHT = N('White', '#a4aab6', { light: '#f4f8ff', shadow: '#1c2238' }), WHT2 = N('White2', '#9298a8', { light: '#eef4ff', shadow: '#1a2036' }), RED = N('Red', '#7c343a', { light: '#ffb8a0', shadow: '#1c1024' }), BRS = N('Brass', '#a88444', { light: '#fff0b8', glow: 0.4 }), WD = N('Wood', '#7c5438'), WD2 = N('Wood2', '#644430'), WD3 = N('Wood3', '#94684a'), BLU = N('Hull', '#2f5f86', { cold: true }), CRM = N('Cream', '#cfc0a0'), ROPE = N('Rope', '#ab9062', { light: '#fff0cc' }), SAIL = N('Sail', '#b4a68a', { light: '#fff2d4' });
   const TX = LK5.tower; for (let y = -c.M; y < 212; y++) { const w = lkTowerW(y); for (let x = Math.floor(TX - w); x <= TX + w; x++) { const u = (x - TX) / w, lon = Math.asin(clamp(u, -1, 1)), row = Math.floor((y + 60) / 13), jy = (y + 60) % 13, col = lon / 0.36 + (row & 1) * 0.5, jx = col - Math.floor(col), id = hash2(Math.floor(col), row, 5727), jn = jy < 1 || jx < 0.045 / Math.max(0.3, Math.cos(lon)), st = flbNoise(x / 6, y / 60, 5729), band = (y > -34 && y < 22) || (y > 96 && y < 134); FL.px(x, y, band ? RED : id < 0.5 ? WHT : WHT2, [u * 0.96, 0.08, Math.sqrt(1 - u * u * 0.9)], { depth: 0.12, bias: (jn ? -1.5 : jy < 2 ? 0.7 : 0) + (id - 0.5) * 0.9 - (st > 0.6 ? (st - 0.6) * 4 : 0) - (y > 180 ? (y - 180) * 0.05 : 0) - 0.2 }); } }
@@ -68,6 +69,28 @@ FIELDS.lightrock = {
   lit: { key: { dir: [-0.5, 0.7, 0.55], col: [176, 200, 240], k: 0.5 }, sky: [104, 128, 172], ground: [50, 56, 84], amb: 0.68, tint: 0.55, haze: [34, 46, 72], shadowCol: [6, 8, 20], shadowA: 0.45, shadowFrom: [118, 100],
     points: [{ x: 118, y: 122, fy: 238, r: 230, col: [255, 178, 98], k: 1.3, z: 26 }] },
 };
+// ================ the same rock with nothing on it (Nell's got it: js/foes/nell2-fx.js). Where the lighthouse stood there's a round hole with its edge broken, and out past that there's every
+// boat there is, with its lamp lit
+const LKB = { hole: [476, 222, 46, 11] };
+function lkBare(c, S, F, before, cracks, NH, xs) {
+  const { put } = c, [hx, hy, rx, ry] = LKB.hole, ST = matGet('lk5Stump', '#8c93a4', { light: '#f4f8ff', shadow: '#1c2238' }); for (let j = -ry - 9; j <= ry + 6; j++) for (let i = -rx - 8; i <= rx + 8; i++) { const a = Math.atan2(j / ry, i / rx), d = Math.hypot(i / rx, j / ry), n = Math.floor((a / TAU + 0.5) * 17), e = 0.86 + 0.2 * hash2(n, 1, 5761), up = 7 * hash2(n, 2, 5761) * (j < 0 ? 1 : 0.4); if (d < e) { put(hx + i, hy + j, PK(d > e - 0.14 && j < 0 ? '#2c3448' : bayer(i + 99, j + 99) < 0.3 ? '#0a0d18' : '#05070e')); continue; } if (d < e + 0.17) for (let k = 0; k <= up; k++) FL.px(hx + i, hy + j - k, ST, [i / rx * 0.6, k > up - 1.4 ? 1 : 0.1, 0.6], { bias: (hash2(n, k >> 2, 5763) - 0.5) + (k > up - 1.4 ? 0.8 : -0.5) }); }
+  for (let y = 206; y < AH + c.M; y++) xs(x => { const d = Math.hypot((x - 320) / 440, (y - 224) / 250), a = clamp((d - 0.66) * 0.95, 0, 0.55); if (a > 0.03) fieldShade(c, x, y, a, [4, 6, 14]); });
+  F.cracks = []; for (let y = 206; y < AH; y += 6) { const cv = document.createElement('canvas'); cv.width = c.W; cv.height = 6; const g = cv.getContext('2d'); for (let j = 0; j < 6; j++) for (let x = 0; x < c.W; x++) if (cracks[(y + j + c.M) * c.W + x] === 1 && hash2(x, y + j, 5743) < 0.82) { g.fillStyle = hash2(x >> 1, y + j, 5745) < 0.4 ? '#f0fafc' : '#9cc0cc'; g.fillRect(x, j, 1, 1); } F.cracks.push([y, cv]); }
+  flToStage(F); F.lanterns = []; F.feet = []; { const cv = document.createElement('canvas'); cv.width = c.W; cv.height = NH + c.M; const g = cv.getContext('2d'), im = g.createImageData(cv.width, cv.height), Z = new Uint32Array(im.data.buffer); for (let i = 0; i < Z.length; i++) if (c.P[i] !== before[i]) Z[i] = c.P[i]; g.putImageData(im, 0, 0); F.near = cv; }
+  F.lights = [{ x: 320, y: 262, r: 420, ry: 0.42, col: [176, 204, 244], a: 0.5 }, { x: 240, y: 236, r: 260, ry: 0.5, col: [255, 222, 176], a: 0.3 }]; S.bg = c.done(); S.front = fieldCanvas().done();
+}
+FIELDS.rockfoot = Object.assign({}, FIELDS.lightrock, { name: 'The Rock', amb: [0.66, 0.72, 0.88], paint: S => lkPaint(S, true), lit: Object.assign({}, FIELDS.lightrock.lit, { points: [{ x: 250, y: 140, fy: 236, r: 330, col: [255, 214, 160], k: 0.8, z: 60 }] }) });
+if (typeof FIELD_DETAIL !== 'undefined') FIELD_DETAIL.rockfoot = null;
+if (typeof FIELD_ANIM !== 'undefined') FIELD_ANIM.rockfoot = {
+  back(q, t) {
+    const F = FIELDS.rockfoot; if (!F.near) return; q.drawImage(F.far, -Stage.M, -Stage.M);
+    // every boat there is
+    for (let i = 0; i < 74; i++) { const h = k => hash2(i, k, 5771), d = Math.pow(h(1), 1.6), x = Math.round(h(2) * AW), y = Math.round(LK5.hz + 1 + 40 * d + (0.6 + 1.6 * d) * Math.sin(t * (0.8 + 0.5 * h(3)) + i)), w = 1 + Math.round(5 * d), on = h(4) > 0.2 || Math.sin(t * 5 + i) > 0; q.fillStyle = '#05070f'; q.fillRect(x - w, y, w * 2 + 1, 1 + Math.round(2 * d)); q.fillRect(x, y - 2 - Math.round(9 * d), 1, 2 + Math.round(9 * d)); if (!on) continue; q.fillStyle = h(5) > 0.8 ? '#ff9a6c' : '#ffd890'; q.fillRect(x + 1, y - 2 - Math.round(3 * d), d > 0.5 ? 2 : 1, d > 0.5 ? 2 : 1); q.fillStyle = '#a4703c'; for (let j = 0; j < 3 + 5 * d; j += 2) if (Math.sin(t * 3 + i + j) > -0.3) q.fillRect(x + (j & 2 ? 1 : 0), y + 3 + j, 1 + (j & 1), 1); }
+    q.drawImage(F.near, -Stage.M, -Stage.M); const T = lkWave(t); if (F.cracks) for (const [y, cv] of F.cracks) { const d = (y - 206) / 154, t0 = 1.2 + d * 1.5, a = T < t0 ? 0 : T < t0 + 0.25 ? (T - t0) / 0.25 : Math.max(0, 1 - (T - t0 - 0.25) / (3.2 - d)); if (a <= 0.02) continue; q.globalAlpha = 0.6 * a * (1 - 0.35 * d); q.drawImage(cv, -Stage.M, y); } q.globalAlpha = 1;
+    for (let i = 0; i < 50; i++) { const v = 300 + 160 * hash2(i, 1, 5755), x = ((hash2(i, 2, 5755) * 760 - t * v) % 760 + 760) % 760 - 60, y = ((hash2(i, 3, 5755) * 420 + t * v * 0.62) % 420) - 30; q.globalAlpha = 0.22; q.fillStyle = '#9cb8cc'; for (let j = 0; j < 5; j++) q.fillRect(Math.round(x + j * 1.6), Math.round(y - j), 2, 1); } q.globalAlpha = 1;
+  },
+  glow(g, t) { const b = lkBolt(t); if (b > 0.01) faBlob(g, 250, 60, 330, [120, 150, 210], 0.3 * b); for (let i = 0; i < 9; i++) faBlob(g, 40 + 70 * i, LK5.hz + 14, 50, [255, 200, 130], 0.07); },
+};
 if (typeof FIELD_DETAIL !== 'undefined') FIELD_DETAIL.lightrock = null;
 // lightning, far off, once every eleven seconds: up at once, down slowly, a second small one after it
 const lkBolt = t => { const T = ((t % 11) + 11) % 11 - 7.4; return T < 0 || T > 1.5 ? 0 : T < 0.07 ? T / 0.07 : T < 0.5 ? Math.max(0.12, 1 - (T - 0.07) / 0.3) : T < 0.58 ? 0.12 + (T - 0.5) / 0.08 * 0.5 : 0.62 * (1 - (T - 0.58) / 0.92); };
@@ -77,12 +100,15 @@ if (typeof FIELD_ANIM !== 'undefined') FIELD_ANIM.lightrock = {
     const T = lkWave(t), up = T < 1.1 ? Math.pow(T / 1.1, 2) : Math.max(0, 1 - (T - 1.1) / 1.5);
     // the wave against the back of the rock: it stands up, white, and falls over
     const F = FIELDS.lightrock; if (!F.near) return; q.drawImage(F.far, -Stage.M, -Stage.M);
-    if (up > 0.02) for (let x = -8; x < AW + 6; x += 2) { const n = flbNoise(x / 16, 3, 5751 + Math.floor(t / 7)), m = flbNoise(x / 5, t * 3, 5753), h = up * (26 + 92 * n * n) * (0.75 + 0.5 * m); for (let j = 0; j < h; j += 2) { const k = j / h; if (hash2(x, j >> 1, Math.floor(t * 14)) < k * 0.75) continue; q.fillStyle = k > 0.55 ? '#dceef2' : k > 0.25 ? '#a4c4d0' : '#6a90a4'; q.fillRect(x, Math.round(192 - j + 10 * (1 - up)), 2, 2); } }
+    if (up > 0.02) { const wn = Math.floor(t / 7), PL = [], TB = ['#34566e', '#5c8298', '#94b4c0', '#ccdfe4', '#f0f8fa']; for (let i = 0; i < 12; i++) { const h = j => hash2(i, j + wn * 7, 5751), e = clamp(up * 1.35 - 0.35 * h(4), 0, 1); PL.push([-10 + 58 * i + 34 * h(1), 13 + 24 * h(2), (24 + 96 * h(3) * h(3)) * e, (h(5) - 0.5) * 26]); }
+      for (let x = -24; x < AW + 24; x += 2) { let H = 0, ln = 0; for (const [px, w, hh, l] of PL) { const u = (x - px) / w; if (u <= -1 || u >= 1) continue; const h = hh * Math.pow(1 - u * u, 0.8) * (0.66 + 0.5 * hash2(x >> 1, 7, 5753 + wn)); if (h > H) { H = h; ln = l; } } H = Math.max(H, up * 9 * (0.5 + flbNoise(x / 9, wn, 5754))); const sh = hash2(x >> 2, 9, 5756 + wn), b0 = 196 + 10 * (1 - up); let k0 = 0; for (let j = 0; j < 5; j++) { const k1 = j === 4 ? 1 : [0.2, 0.46, 0.7, 0.88][j] + 0.16 * (sh - 0.5), y1 = Math.round(b0 - H * k1), y0 = Math.round(b0 - H * k0), X = Math.round(x + ln * k1 * k1); q.fillStyle = TB[j]; if (y0 > y1) q.fillRect(X, y1, 2, y0 - y1); k0 = k1; }
+        if (H > 20) for (let j = 0; j < 2; j++) { const r = hash2(x, j, 5758 + wn); if (r < 0.5) q.fillRect(Math.round(x + ln * 1.2 + 8 * (r - 0.25)), Math.round(b0 - H * (1.06 + 0.7 * r) - 5 * j), 1 + (j & 1), 2); } } }
     q.drawImage(F.near, -Stage.M, -Stage.M);
     // then it's all over the stones, and then it's only in the cracks
     if (LK5.cracks) for (const [y, cv] of LK5.cracks) { const d = (y - 206) / 154, t0 = 1.2 + d * 1.5, a = T < t0 ? 0 : T < t0 + 0.25 ? (T - t0) / 0.25 : Math.max(0, 1 - (T - t0 - 0.25) / (3.2 - d)); if (a <= 0.02) continue; q.globalAlpha = 0.85 * a * (1 - 0.35 * d); q.drawImage(cv, -Stage.M, y); }
     q.globalAlpha = 1;
-    { const u = (T - 1.2) / 1.7; if (u > 0 && u < 1.15) for (let x = -10; x < AW + 10; x += 2) { const y = 206 + 150 * u + 9 * Math.sin(x * 0.021 + 2) + 6 * Math.sin(x * 0.067 + t), f = 1 - u * 0.6; if (y < 236 && x < 206) continue; for (let j = 0; j < 22; j++) if (hash2(x >> 1, j, Math.floor(t * 10)) < (j < 5 ? 0.92 : 0.5 * (1 - j / 22)) * f) { q.fillStyle = j < 2 ? '#f4fcfe' : j < 5 ? '#b8d4dc' : j < 11 ? '#6f96a8' : '#3e5e78'; q.fillRect(x, Math.round(y - j * 1.3), 2 + (j & 3), 1); } } }
+    { const u = (T - 1.2) / 1.7, wn = Math.floor(t / 7); if (u > 0 && u < 1.15) for (let x = -10; x < AW + 10; x += 2) { // the front of it runs in tongues, white only where it's been turned over; behind it there's a sheet with holes in, going the same way
+      const tn = flbNoise(x / 46, wn, 5761), y = 200 + (138 + 44 * tn) * u + 7 * Math.sin(x * 0.021 + 2) + 4 * flbNoise(x / 9, t * 1.4, 5762), f = 1 - u * 0.62; if (y < 236 && x < 206) continue; const br = flbNoise(x / 13, u * 2 + wn, 5763), th = Math.max(0, br - 0.4) * 15 * f, L = (20 + 26 * tn) * f; for (let j = 0; j < L; j += 2) { const w = j < th, n = w ? 1 : flbNoise(x / 6 + wn, j / 5 + 2, 5764) - 0.3 * j / L; if (!w && n < 0.42) continue; q.fillStyle = w ? (j < 2 && br > 0.62 ? '#dceef2' : j < 5 ? '#a4c2cc' : '#6f96a8') : n > 0.6 ? '#5c8296' : '#36566e'; q.fillRect(x, Math.round(y - j * 0.8), 2, w ? 2 : 1); } } }
     // spray and rain, both sideways
     for (let i = 0; i < 70; i++) { const v = 300 + 160 * hash2(i, 1, 5755), x = ((hash2(i, 2, 5755) * 760 - t * v) % 760 + 760) % 760 - 60, y = ((hash2(i, 3, 5755) * 420 + t * v * 0.62) % 420) - 30; q.globalAlpha = 0.28; q.fillStyle = '#9cb8cc'; for (let j = 0; j < 5; j++) q.fillRect(Math.round(x + j * 1.6), Math.round(y - j), 2, 1); } q.globalAlpha = 1;
     // water running down the tower's side when it's lit

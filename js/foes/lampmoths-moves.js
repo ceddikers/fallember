@@ -58,7 +58,7 @@ function lmoMobPlan(F, a) {
 }
 const lmoM = (name, prep, o) => Object.assign({ name, who: 'lampmoths', ranged: true, delay: 1, camTall: 112, prep, lead: [], blows: [{ at: 2, input: 'guard', wt: 6, str: 0.7, big: true, keys: [] }], tail: [], end: 1.2 }, o);
 Object.assign(MOVES, {
-  lmoSettle: lmoM('Settle', lmoSettlePlan, {}), lmoDust: lmoM('Dust', lmoDustPlan, { spread: 'row', mix: true, all: true, delay: 1.1 }), lmoDark: lmoM('Eclipse', lmoDarkPlan, { spread: 'row', mix: true, wild: true }), lmoCloak: lmoM('The Cloak', lmoCloakPlan, { walks: true, noHop: () => true }),
+  lmoSettle: lmoM('Settle', lmoSettlePlan, {}), lmoDust: lmoM('Dust', lmoDustPlan, { spread: 'row', mix: true, all: true, delay: 1.1 }), lmoDark: lmoM('Eclipse', lmoDarkPlan, { spread: 'row', mix: true, wild: true }), lmoCloak: lmoM('The Cloak', lmoCloakPlan, { walks: true }),
   lmoBlown: lmoM('Blown Off Course', lmoBlownPlan, { spread: 'row', mix: true, wild: true, delay: 0.5 }), lmoRound: lmoM('Round and Round', lmoRoundPlan, { bare: true, blows: [], end: 3.5, delay: 0.9 }), lmoMob: lmoM('Wrong One', lmoMobPlan, { bare: true, blows: [], end: 3.9, delay: 0.9 }),
 });
 KITS.lampmoths = { name: 'Lamp Moths', art: 'lampmoths', hp: 1480, stats: { str: 74, mag: 30, def: 14, res: 20, spd: 35, eva: 0 }, stagger: 36, weak: ['fire'], resist: ['wind'], pickY: 60, moves: ['lmoSettle', 'lmoDust', 'lmoDark', 'lmoCloak', 'lmoBlown', 'lmoRound', 'lmoMob'],

@@ -14,11 +14,14 @@
 //   r4Sail   Down the Sail       both of them sliding down the canvas, trading
 //   r4Cross  Same as Last Time   Lightning Cross. He waits for the lightning
 //   r4Foot   Your Left Foot      a cut, and then he kicks it
-//   r4Pie    Pie                 a pie
-//   r4Sit    An Apple            no attack
+//   r4Hilt   Hilt First          the pommel, the elbow, and the cut on his way out  (2026-12-25, plan 82, section 5.2: from here down)
+//   r4Bind   Bind                the swords lock. Face to face, pushing, and then his shoulder
+//   r4Elb    Elbow               his sister's move. He's been watching her teach it
+//   r4Sit    Waiting for You     no attack
+//   r4Pie    (out. Still here, and he never does it)
 //   r4One    One Cut             (once, at a quarter) the top of the tallest mast in the town, on one foot each. One press
 const R4_AT = [396, 452, 494, 534], R4_TAKE = [1.3, 0.8, 0.55, 0.55], R4_Q = 0.25, R4_RUN = 1.05, R4_SLOPE = 0.4, r4Is = u => !!u && u.kind === 'rival4', r4M = u => u.mem.r4 || (u.mem.r4 = { gap: 1, i: 0 });
-const R4_BT = { r4Gap: [0, 0.45, 0.85], r4Wash: [[0, 0, 0], [0.4, 0.3, -0.15], [0.15, 0.6, 0.3], [0.6, -0.15, 0.5]], r4Sail: [[0.62, 0.62, 0.95], [0.95, 0.5, 0.62], [0.5, 0.95, 0.5], [0.55, 0.5, 1.2]], r4Cross: [[0, 0, 0], [0.35, -0.1, 0.4], [0.1, 0.45, 0.1]], r4Foot: [[0, 0], [0.35, 0.5], [0.15, 0.95]], r4Pie: [0, 0.42, 0.84], r4One: [0, 0.4, 0.95] };
+const R4_BT = { r4Gap: [0, 0.45, 0.85], r4Wash: [[0, 0, 0], [0.4, 0.3, -0.15], [0.15, 0.6, 0.3], [0.6, -0.15, 0.5]], r4Sail: [[0.62, 0.62, 0.95], [0.95, 0.5, 0.62], [0.5, 0.95, 0.5], [0.55, 0.5, 1.2]], r4Cross: [[0, 0, 0], [0.35, -0.1, 0.4], [0.1, 0.45, 0.1]], r4Foot: [[0, 0], [0.35, 0.5], [0.15, 0.95]], r4Pie: [0, 0.42, 0.84], r4Hilt: [[0, 0, 0], [0.35, 0.2, -0.12], [0.12, 0.5, 0.4], [0.2, 0, 0.62]], r4Bind: [[0, 0], [0.3, 0.6], [0.12, -0.35], [0.45, 0.25]], r4Elb: [0, 0.4, 0.75], r4One: [0, 0.4, 0.95] };
 // WHERE THEY ARE (2026-12-24, the user: "the rival fight feels a little weird skipping around so much"). m.i: which roof. m.on: whether the gap between two roofs is between them
 // or behind them both. They stay on a roof and fight on it: after a round he only stands closer or further off. The roofs go by when Ash catches him up across a gap, when he
 // runs for the next gap (Mind the Gap), and on Down the Sail, which goes right across the town. He doesn't run twice in a row (m.n: his turns since the last time).
@@ -48,10 +51,10 @@ function r4SailPlan(F, a) {
   T.forEach((t, i) => { const [A, B, C] = S[i]; K.push([t - 0.15, A, i ? Math.min(0.15, G[i - 1] - 0.34) : 0.2], [t, B, 0.05, 'in'], [t + 0.11, C, 0.09, 'out']); if (i < 3 && G[i] > 0.55) K.push([t + 0.32, 'rnSlide', 0.15]); const X = g.x + 40, far = i ? 44 + 22 * (G[i - 1] - 0.5) : 90; P.push([t - 0.17, X + far * 0.55, y(X + far * 0.55), 'walk'], [t, X, y(X), 'in'], [t + 0.12, X + 4, y(X + 4)]); if (i < 3) P.push([t + G[i] * 0.52, X + 30 + 34 * G[i], y(X + 30 + 34 * G[i]), 'out']); }); K.sort((p, q) => p[0] - q[0]);
   sfkSet(F, a, K, T.map((t, i) => sfkB(a, t, g, { wt: i === 3 ? 10 : 6, str: i === 3 ? 0.85 : 0.5, big: i === 3, r4S: i })), { P, fl: [[0, 0], [R + 0.06, 1]], run: [0.12, R - 0.1], sail: { on: R - 0.34, foot: R + 0.02 }, home: { at: 0.5, dur: 0.55, hop: 18, fly: true } });
 }
-// ---------------------------------------------------------------- the sword up. He waits for it. Nothing. So he does it anyway
+// ---------------------------------------------------------------- the sword up, as if there was lightning to come. There isn't. He goes anyway
 function r4CrossPlan(F, a) {
-  const u = a.actor, g = sfkOne(a), [w1, w2, w3] = jgBeat(F, a, R4_BT.r4Cross), T1 = 2.3 + w1, T2 = T1 + 0.72 + w2, T3 = T2 + 1.02 + w3;
-  sfkSet(F, a, [[0.26, 'r4Up', 0.22, 'out'], [0.95, 'r4Up', 0], [1.2, 'r4Up2', 0.2], [1.5, 'r4Huh', 0.2], [T1 - 0.52, 'r4Huh', 0], [T1 - 0.34, 'xsG', 0.16], [T1, 'xs', 0.05, 'in'], [T1 + 0.09, 'xsF', 0.06, 'out'], [T2 - 0.3, 'xsG', 0.14], [T2, 'xs2', 0.05, 'in'], [T2 + 0.09, 'xsF2', 0.06, 'out'], [T2 + 0.32, 'xBack', 0.14], [T2 + 0.44, 'xBackF', 0.04, 'in'], [T2 + 0.62, 'xBackF', 0], [T3 - 0.16, 'swG', 0.16], [T3, 'sw', 0.05, 'in'], [T3 + 0.12, 'swF', 0.1, 'out']],
+  const u = a.actor, g = sfkOne(a), [w1, w2, w3] = jgBeat(F, a, R4_BT.r4Cross), T1 = 1.5 + w1, T2 = T1 + 0.72 + w2, T3 = T2 + 1.02 + w3;
+  sfkSet(F, a, [[0.26, 'r4Up', 0.22, 'out'], [0.62, 'r4Up', 0], [0.86, 'r4Up2', 0.2], [T1 - 0.52, 'r4Up2', 0], [T1 - 0.34, 'xsG', 0.16], [T1, 'xs', 0.05, 'in'], [T1 + 0.09, 'xsF', 0.06, 'out'], [T2 - 0.3, 'xsG', 0.14], [T2, 'xs2', 0.05, 'in'], [T2 + 0.09, 'xsF2', 0.06, 'out'], [T2 + 0.32, 'xBack', 0.14], [T2 + 0.44, 'xBackF', 0.04, 'in'], [T2 + 0.62, 'xBackF', 0], [T3 - 0.16, 'swG', 0.16], [T3, 'sw', 0.05, 'in'], [T3 + 0.12, 'swF', 0.1, 'out']],
     [sfkB(a, T1, g, { wt: 6, str: 0.6, r4X: 0 }), sfkB(a, T2, g, { wt: 6, str: 0.6, r4X: 1 }), sfkB(a, T3, g, { wt: 10, str: 0.95, big: true, r4X: 2 })],
     { P: [[0, u.x, 0], [T1 - 0.18, u.x, 0], [T1, g.x + 20, 3, 'in'], [T1 + 0.1, g.x - 62, 4, 'out'], [T2 - 0.16, g.x - 62, 4], [T2, g.x - 14, 3, 'in'], [T2 + 0.1, g.x + 48, 2, 'out'], [T3 - 0.12, g.x + 52, 2], [T3, g.x + 40, 1, 'in']], fl: [[0, 1], [T1 + 0.2, 0], [T3 - 0.24, 1]], up: 0.26, home: R4_HOP });
 }
@@ -66,7 +69,27 @@ function r4PiePlan(F, a) {
   const u = a.actor, g = sfkOne(a), w = jgBeat(F, a, R4_BT.r4Pie), R = R4_HERE, r = R + 0.98 + w, T = r + 0.36, K = R4_STAY.concat([[R + 0.1, 'r4Reach', 0.16, 'out'], [R + 0.34, 'r4Pie', 0.18]]), toss = []; for (let z = R + 0.46; z + 0.4 < r - 0.12; z += 0.42) { toss.push(z); K.push([z + 0.08, 'r4PieT', 0.08, 'out'], [z + 0.3, 'r4PieT', 0], [z + 0.4, 'r4Pie', 0.1]); } K.push([r - 0.1, 'r4PieG', 0.14], [r, 'r4Throw', 0.06, 'in'], [r + 0.16, 'r4ThrowF', 0.12, 'out']); K.sort((p, q) => p[0] - q[0]);
   sfkSet(F, a, K, [sfkB(a, T, g, { wt: 7, str: 0.9, ranged: true, r4P: true, inflict: { id: 'blind', n: 1 } })], { P: r4Stay(u).concat([[R, u.x + 4, 0, 'step'], [r - 0.12, u.x + 6, 0], [r, u.x - 10, 0, 'in'], [T, u.x - 10, 0]]), fl: [[0, 1]], pie: { at: R + 0.16, r, T, toss }, home: { at: 0.4, dur: 0.4, steps: 1 } });
 }
-function r4SitPlan(F, a) { const u = a.actor, K = [[0.3, 'ready', 0.2], [0.62, 'r4Sit', 0.24, 'in'], [1.1, 'r4Bite', 0.2], [1.3, 'r4Bite', 0], [1.5, 'r4Sit', 0.16], [1.9, 'r4Bite', 0.18], [2.1, 'r4Bite', 0], [2.3, 'r4Wave', 0.2], [2.9, 'r4Wave', 0], [3.2, 'idle', 0.24]]; a.sf = { P: [[0, u.x, 0], [4, u.x, 0]], K, fl: [[0, 1]], sit: [0.62, 2.9] }; jgLead(a, K); }
+function r4SitPlan(F, a) { const u = a.actor, K = [[0.3, 'ready', 0.2], [0.6, 'r4Wait', 0.24, 'out'], [1.3, 'r4Wait', 0], [1.5, 'r4Come', 0.16, 'out'], [1.62, 'r4Come2', 0.1], [1.76, 'r4Come', 0.1], [2.0, 'r4Come', 0], [2.3, 'idle', 0.24]]; a.sf = { P: [[0, u.x, 0], [4, u.x, 0]], K, fl: [[0, 1]], wait: 1.5 }; jgLead(a, K); }
+// ---------------------------------------------------------------- too close for a sword, so he uses the other end of it. The cut's for on his way out
+function r4HiltPlan(F, a) {
+  const u = a.actor, g = sfkOne(a), [w1, w2, w3] = jgBeat(F, a, R4_BT.r4Hilt), T1 = 1.0 + w1, T2 = T1 + 0.54 + w2, T3 = T2 + 0.74 + w3;
+  sfkSet(F, a, [[0.18, 'ready', 0.16], [0.36, 'dash', 0.12], [T1 - 0.34, 'dash', 0], [T1 - 0.12, 'r4HiltG', 0.16], [T1, 'r4Hilt', 0.05, 'in'], [T1 + 0.14, 'r4Hilt', 0], [T2 - 0.12, 'r4ElbG', 0.16], [T2, 'r4Elb', 0.05, 'in'], [T2 + 0.16, 'r4Elb', 0], [T3 - 0.16, 'xsG', 0.18], [T3, 'xs', 0.05, 'in'], [T3 + 0.1, 'xsF', 0.07, 'out']],
+    [sfkB(a, T1, g, { wt: 6, str: 0.55, r4H: 0 }), sfkB(a, T2, g, { wt: 7, str: 0.6, r4H: 1 }), sfkB(a, T3, g, { wt: 10, str: 0.95, big: true, r4H: 2 })],
+    { P: [[0, u.x, 0], [0.24, u.x, 0], [T1 - 0.26, g.x + 62, 1, 'step'], [T1, g.x + 24, 1, 'in'], [T1 + 0.18, g.x + 27, 1], [T2 - 0.1, g.x + 32, 1], [T2, g.x + 19, 1, 'in'], [T2 + 0.2, g.x + 22, 1], [T3 - 0.14, g.x + 40, 3, 'out'], [T3, g.x + 18, 3, 'in'], [T3 + 0.1, g.x - 58, 4, 'out']], fl: [[0, 1]], home: R4_HOP, past: true });
+}
+// ---------------------------------------------------------------- the two swords meet and stay met. r4bd: from when to when. The point where they cross slides down to the guards
+function r4BindPlan(F, a) {
+  const u = a.actor, g = sfkOne(a), [w1, w2] = jgBeat(F, a, R4_BT.r4Bind), T1 = 1.02 + w1, T2 = T1 + 1.45 + w2, X = g.x + 37, K = [[0.18, 'ready', 0.16], [0.36, 'rnOhG', 0.14], [T1 - 0.16, 'rnOhG', 0], [T1, 'r4Bind', 0.06, 'in']], P = [[0, u.x, 0], [0.26, u.x, 0], [T1 - 0.2, g.x + 84, 1, 'step'], [T1, X, 1, 'in']];
+  for (let z = T1 + 0.26, i = 0; z < T2 - 0.34; z += 0.3, i++) { K.push([z, i % 2 ? 'r4Bind' : 'r4Bind2', 0.24]); P.push([z, X - 5 - 3 * i + (i % 2 ? 4 : 0), 1, 'walk']); }
+  const x1 = P[P.length - 1][1]; K.push([T2 - 0.1, 'r4ShovG', 0.18], [T2, 'r4Shove', 0.05, 'in'], [T2 + 0.16, 'r4Shove', 0]); P.push([T2 - 0.1, x1 + 5, 1], [T2, x1 - 9, 1, 'in'], [T2 + 0.2, x1 - 8, 1]);
+  sfkSet(F, a, K, [sfkB(a, T1, g, { wt: 8, str: 0.75, r4B: 0 }), sfkB(a, T2, g, { wt: 10, str: 1.0, big: true, r4B: 1 })], { P, fl: [[0, 1]], bind: [T1, T2 - 0.06], home: R4_HOP,
+    carry: (h, s, k) => { if (h !== g || s < T1) return null; const d = clamp((s - T1) / (T2 - T1), 0, 1), b = k < 0 ? 0 : smooth(clamp((k - 0.3) / 0.4, 0, 1)); return b >= 1 ? null : { dx: -(12 * d + (k > 0 ? 10 * Math.min(1, k / 0.1) : 0)) * (1 - b) }; } });
+}
+// ---------------------------------------------------------------- one step, half a turn, and it's the point of his elbow
+function r4ElbPlan(F, a) {
+  const u = a.actor, g = sfkOne(a), w = jgBeat(F, a, R4_BT.r4Elb), T = 0.98 + w;
+  sfkSet(F, a, [[0.16, 'ready', 0.14], [0.36, 'dash', 0.12], [T - 0.36, 'dash', 0], [T - 0.12, 'r4ElbG', 0.18], [T, 'r4Elb', 0.05, 'in'], [T + 0.2, 'r4Elb', 0]], [sfkB(a, T, g, { wt: 9, str: 1.1, big: true, r4H: 1 })], { P: [[0, u.x, 0], [0.22, u.x, 0], [T - 0.2, g.x + 50, 1, 'step'], [T, g.x + 18, 1, 'in'], [T + 0.24, g.x + 21, 1]], fl: [[0, 1]], home: R4_HOP });
+}
 // ---------------------------------------------------------------- THE TALLEST MAST IN THE TOWN. up: when they're on it
 const R4_MAST = { up: 1.5, hx: 288, rx: 356 };
 function r4OnePlan(F, a) {
@@ -82,14 +105,17 @@ Object.assign(MOVES, {
   r4Cross: { name: 'Same as Last Time', call: 'SAME AS LAST TIME.', who: 'rival4', ranged: true, delay: 1.1, prep: r4CrossPlan, lead: [], blows: r4B, tail: r4T([[0.22, 'swF', 0], [0.42, 'lkUp', 0.14]]), end: 1.0 },
   r4Foot: { name: 'Your Left Foot', call: 'YOUR LEFT FOOT.', who: 'rival4', ranged: true, delay: 1.0, prep: r4FootPlan, lead: [], blows: r4B, tail: r4T([[0.24, 'r4KickF', 0], [0.42, 'lkUp', 0.14]]), end: 1.0 },
   r4Pie: { name: 'Pie', call: 'PIE.', who: 'rival4', ranged: true, delay: 0.9, prep: r4PiePlan, lead: [], blows: r4B, tail: [[0.3, 'r4ThrowF', 0], [0.6, 'r4Shrug', 0.2], [1.1, 'r4Shrug', 0], [1.36, 'idle', 0.24]], end: 1.4 },
-  r4Sit: { name: 'An Apple', who: 'rival4', ranged: true, bare: true, delay: 0.7, prep: r4SitPlan, lead: [], blows: [], tail: [], end: 3.3 },
+  r4Hilt: { name: 'Hilt First', call: 'HILT FIRST.', who: 'rival4', ranged: true, delay: 1.0, prep: r4HiltPlan, lead: [], blows: r4B, tail: r4T([[0.22, 'xsF', 0], [0.42, 'lkUp', 0.14]]), end: 1.0 },
+  r4Bind: { name: 'Bind', call: 'BIND.', who: 'rival4', ranged: true, delay: 1.1, prep: r4BindPlan, lead: [], blows: r4B, tail: r4T([[0.26, 'r4Shove', 0], [0.44, 'lkUp', 0.14]]), end: 1.0 },
+  r4Elb: { name: 'Elbow', call: 'ELBOW.', who: 'rival4', ranged: true, delay: 0.85, prep: r4ElbPlan, lead: [], blows: r4B, tail: r4T([[0.26, 'r4Elb', 0], [0.44, 'lkUp', 0.14]]), end: 1.0 },
+  r4Sit: { name: 'Waiting for You', who: 'rival4', ranged: true, bare: true, delay: 0.7, prep: r4SitPlan, lead: [], blows: [], tail: [], end: 2.4 },
   r4One: { name: 'One Cut', call: 'ONE CUT.', who: 'rival4', ranged: true, delay: 1.0, prep: r4OnePlan, lead: [], blows: r4B, tail: [[0.62, 'r4MastC', 0], [0.9, 'r4Teeter', 0.2], [1.2, 'r4Teeter2', 0.22], [1.44, 'r4Teeter', 0.18], [1.66, 'r4Drop', 0.14], [1.96, 'r4Land', 0.1, 'in'], [2.3, 'idle', 0.3]], end: 2.4, camTall: 150 },
 });
 KITS.rival4 = { name: 'The Rival', art: 'rival4', bossy: true, immune: ['stun'], hp: 9000, stats: { str: 74, mag: 14, def: 24, res: 16, spd: 30, eva: 0 }, stagger: 60, weak: [], resist: [], hvNo: true,
-  moves: ['r4Gap', 'r4Wash', 'r4Sail', 'r4Cross', 'r4Foot', 'r4Pie', 'r4Sit', 'r4One'],
+  moves: ['r4Gap', 'r4Wash', 'r4Sail', 'r4Cross', 'r4Foot', 'r4Hilt', 'r4Bind', 'r4Elb', 'r4Sit', 'r4One'],
   ai: (F, u) => {
     const m = r4M(u); if (u.hp <= u.hpMax * R4_Q + 1 && !m.one) { m.one = true; return sfkSay(u, 'r4One'); } if (m.gap >= 3) return sfkSay(u, 'r4Sit'); if (!u.mem.n) return sfkSay(u, 'r4Gap'); const w = m.n = (m.n || 0) + 1;
-    return sfkPick(F, u, [['r4Gap', m.on !== false ? 1.1 : w < 2 ? 0 : 1], ['r4Wash', 1.1], ['r4Sail', w < 3 ? 0 : w < 4 ? 1.4 : 2.4], ['r4Cross', 1], ['r4Foot', 0.9], ['r4Pie', u.mem.n < 3 ? 0.2 : 0.7]]);
+    return sfkPick(F, u, [['r4Gap', m.on !== false ? 1.1 : w < 2 ? 0 : 1], ['r4Wash', 1.1], ['r4Sail', w < 3 ? 0 : w < 4 ? 1.4 : 2.4], ['r4Cross', 0.9], ['r4Foot', 0.7], ['r4Hilt', 1.2], ['r4Bind', u.mem.n < 2 ? 0.4 : 1.2], ['r4Elb', 0.8]]);
   } };
 {
   // how far ahead he is, and where that puts him. After the last blow of each of his moves
@@ -113,7 +139,7 @@ KITS.rival4 = { name: 'The Rival', art: 'rival4', bossy: true, immune: ['stun'],
   FIGHTS.rival4 = { name: 'The Rival, over the roofs', area: 5, field: 'rooftops5', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'rival4', x: R4_AT[1], y: FIGHT_Y }] }; FIGHTS.rival4Low = Object.assign({}, FIGHTS.rival4, { sfkLow: 0.27 });
   SFK_STAT.push((F, u, add) => { if (r4Is(u)) { const n = r4M(u).gap; add(n ? 'r4Ahead' : 'r4Level', n || undefined); } });
   sfkGloss([
-    { id: 'r4Ahead', name: 'Ahead', icon: 'r4Ahead', short: 'How far ahead he is. The further he gets, the less your hits do. Block a whole attack CLEAN to catch up.', full: 'This is how far ahead of you the rival is, from one to three. At one, your hits do 20% less. At two or three, they do 45% less. Block every hit of one of his attacks CLEAN and you catch up. Miss one and he gets further ahead. At three he sits down and waits for you.' },
+    { id: 'r4Ahead', name: 'Ahead', icon: 'r4Ahead', short: 'How far ahead he is. The further he gets, the less your hits do. Block a whole attack CLEAN to catch up.', full: 'This is how far ahead of you the rival is, from one to three. At one, your hits do 20% less. At two or three, they do 45% less. Block every hit of one of his attacks CLEAN and you catch up. Miss one and he gets further ahead. At three he stops and waits for you.' },
     { id: 'r4Level', name: 'Caught Up', icon: 'r4Level', short: 'You caught up with him. Your hits do 30% more.', full: 'You have caught up with the rival. Your hits do 30% more until his next attack.' },
   ]);
 }

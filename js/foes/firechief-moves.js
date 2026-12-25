@@ -92,12 +92,12 @@ function frcFinPlan(F, a) {
 }
 Object.assign(MOVES, {
   frcLadder: frcMv('Ladder', frcLadderPlan, Object.assign({ delay: 1.1, tail: [[0.4, 'ldG', 0.18], [0.66, 'idle', 0.2]], end: 1.08 }, RFE_ROW)),
-  frcPole: frcMv('Down the Pole', frcPolePlan, { delay: 1.1, tail: [[0.18, 'slB', 0], [0.34, 'jpA', 0.12, 'out'], [0.6, 'jpA', 0], [0.9, 'jpB', 0.1, 'in'], [1.16, 'idle', 0.22]], end: 1.18, camTall: 206, noHop: () => true }),
+  frcPole: frcMv('Down the Pole', frcPolePlan, { delay: 1.1, tail: [[0.18, 'slB', 0], [0.34, 'jpA', 0.12, 'out'], [0.6, 'jpA', 0], [0.9, 'jpB', 0.1, 'in'], [1.16, 'idle', 0.22]], end: 1.18, camTall: 206 }),
   frcAxe: frcMv('Open Up', frcAxePlan, { tail: [[0.34, 'axR', 0.18], [0.86, 'axR', 0], [1.04, 'idle', 0.2]], end: 1.06 }),
-  frcJet: frcMv('Full Pressure', frcJetPlan, { delay: 1.1, tail: [[0.3, 'jtF', 0.2], [0.46, 'idle', 0.2]], end: 1.02, camTall: 150, noHop: () => true }),
-  frcChain: frcMv('Bucket Chain', frcChainPlan, { delay: 1.05, tail: [[0.36, 'ptC', 0], [0.7, 'idle', 0.26]], end: 1.1, noHop: () => true }),
+  frcJet: frcMv('Full Pressure', frcJetPlan, { delay: 1.1, tail: [[0.3, 'jtF', 0.2], [0.46, 'idle', 0.2]], end: 1.02, camTall: 150 }),
+  frcChain: frcMv('Bucket Chain', frcChainPlan, { delay: 1.05, tail: [[0.36, 'ptC', 0], [0.7, 'idle', 0.26]], end: 1.1 }),
   frcDouse: { name: 'Cold Shower', who: 'firechief', ranged: true, bare: true, delay: 0.95, prep: frcDousePlan, lead: [[0.24, 'dsA', 0.2], [0.56, 'dsB', 0.2], [0.7, 'dsC', 0.08, 'out'], [1.0, 'dsC2', 0.2], [1.3, 'dsC', 0.2], [1.5, 'dsD', 0.14], [1.7, 'dsE', 0.12], [1.84, 'dsD', 0.1], [2.1, 'idle', 0.2]], blows: [], tail: [], end: 2.14, camTall: 150 },
-  frcFin: Object.assign(frcMv('Everybody Out', frcFinPlan, { delay: 1.5, tail: [[0.6, 'slB', 0], [1.0, 'fnA', 0.3], [1.46, 'fnA', 0], [1.6, 'jpA', 0.12, 'out'], [2.1, 'jpA', 0], [2.28, 'jpB', 0.08, 'in'], [2.54, 'idle', 0.24]], end: 2.56, camTall: 262, noHop: () => true }), RFE_ROW),
+  frcFin: Object.assign(frcMv('Everybody Out', frcFinPlan, { delay: 1.5, tail: [[0.6, 'slB', 0], [1.0, 'fnA', 0.3], [1.46, 'fnA', 0], [1.6, 'jpA', 0.12, 'out'], [2.1, 'jpA', 0], [2.28, 'jpB', 0.08, 'in'], [2.54, 'idle', 0.24]], end: 2.56, camTall: 262 }), RFE_ROW),
 });
 KITS.firechief = { name: 'The Fire Chief', art: 'firechief', elite: true, hp: 3600, stats: { str: 90, mag: 48, def: 26, res: 26, spd: 26, eva: 0 }, stagger: 66, weak: ['storm'], resist: ['water'], pickY: 56, hvNo: true, trFav: 'fx',
   moves: ['frcLadder', 'frcPole', 'frcAxe', 'frcJet', 'frcChain', 'frcDouse', 'frcFin'],

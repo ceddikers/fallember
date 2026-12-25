@@ -26,13 +26,24 @@ const a5RoadBase = typeof A5S !== 'undefined' && A5S.Base ? Object.assign(Object
   tick() { A5S.Base.tick.call(this); if (this.phase && !this.go && this.phase !== 'choose' && this.tc >= this.T.choice) { this.phase = 'choose'; this.chooseT = App.wall; Sfx.play('uiMove'); } },
   // the choice taken: its lines on the end of the ones already said, timed from now
   branch(go) {
+    // Replanning can change even the shot immediately before the choice.
+    // Keep the view that was actually on screen when the player answered.
+    this.menuView = this.camera(this.tc);
     const n = this.LINES.length, L = this.cast(this.fill(this.more ? this.more(go, k => this.here(k), (...k) => this.one(...k), this.s) : [])); this.go = this.gone = go; this.goAt = this.tc; this.phase = 'play';
     if (L.length) { this.WAIT[L[0].id] = this.tc - this.E[n - 1] - 0.3 + (this.AFTER || 0.35); this.LINES = this.LINES.concat(L); this.plan(); } else { this.plan(); this.out = this.tc + 0.15; this.len = this.out + 1.2; }
+  },
+  camera(t) {
+    const c = A5S.Base.camera.call(this, t);
+    if (this.goAt == null || !this.menuView || t >= this.goAt + 1.5) return c;
+    const a = this.menuView, u = smooth((t - this.goAt) / 1.5);
+    return { x: lerp(a.x, c.x, u), y: lerp(a.y, c.y, u), z: lerp(a.z, c.z, u) };
   },
   key(code) {
     if (this.phase === 'choose') { const n = this.ROWS.length, up = ['ArrowUp', 'KeyW', 'ArrowLeft', 'KeyA'].includes(code), dn = ['ArrowDown', 'KeyS', 'ArrowRight', 'KeyD'].includes(code); if (up || dn) { this.sel = (this.sel + (up ? n - 1 : 1)) % n; Sfx.play('uiMove'); } else if (ACT_KEYS.has(code)) this.pick(this.sel); return true; }
     if (DODGE_KEYS.has(code)) { Sfx.play('uiBack'); this.tc = this.go ? Math.max(this.tc, this.out) : this.T.choice; return true; }
-    A5S.Base.key.call(this, code); if (!this.go) this.tc = Math.min(this.tc, this.T.choice); return true;
+    if (!ACT_KEYS.has(code)) return true;
+    if (!this.go) return this.readAhead(this.tc, this.T.choice);
+    return A5S.Base.key.call(this, code);
   },
   // (three rows, low enough to leave their faces alone; the picture goes on behind them)
   rowsXY() { return this.ROWS.map((c, i) => ({ x: 96, y: 330 - (this.ROWS.length - i) * 40, w: 448, h: 35 })); },
@@ -105,10 +116,10 @@ a5Road('fairfoul', {
       add('mor', 'fair', 'x', 'Good morning! Isn\'t it glorious!');
       add('nit', 'hero', 'neutral', 'It\'s the middle of the night.');
       add('glo', 'fair', 'x', 'It\'s a glorious one! You\'ll be seeing my wife, I expect. Would you tell her I\'ve found the blue cup?');
-      add('cant', 'sister', 'x', 'Can\'t you tell her?');
+      add('cant', 'sister', 'x', "Why don't you tell her? My brother always gets my messages wrong.");
       add('beam', 'fair', 'x', 'Oh, I\'ve never seen her. We\'re on the same beam. Whenever she comes out, I go...');
       add('in', 'foul', 'x', 'In. He goes in. What did he want?');
-      add('cup', 'hero', 'surprised', 'He\'s found the blue cup.');
+      add('cup', 'hero', 'surprised', "He found the blue cup. That was it, right?");
       add('hasnt', 'foul', 'x', 'He hasn\'t.', { pre: 0.5 });
       add('boot', 'foul', 'x', 'I broke the blue cup. I\'ve been walking round on the bits of it since spring so he wouldn\'t find them.');
       add('what', t, 'worried', 'What do you want us to tell him?');

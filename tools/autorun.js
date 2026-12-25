@@ -9,6 +9,13 @@
 (() => {
   const Q = new URLSearchParams(location.search);
   const SKILL = +(Q.get('skill') || 0.6), N = +(Q.get('n') || 33), TAG = Q.get('tag') || String(SKILL), KEY = 'autorun.' + TAG;
+  // Optional test fixture: explicitly jump to an act in this harness only.
+  // A normal run (including a retry) uses the same Act 1 start as the Gate.
+  const from = Number(Q.get('from') || (Q.has('nob') ? 2 : 1));
+  if (from === 2 || from === 3) {
+    const first = actStart;
+    actStart = () => first() + from - 1;
+  }
   const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
   const done = store();
   window.autorunReport = () => store();
@@ -30,6 +37,22 @@
   const vOn = View.on; View.on = function (e) { try { return vOn.call(this, e); } catch (err) { const m = 'view: ' + err.message + ' @' + String(err.stack).split('\n').slice(1, 3).map(q => q.replace(/^.*\/js\//, '').replace(/[()]/g, '')).join(' < ') + (e.act && e.act.actor ? ' ' + e.act.id + ' by ' + e.act.actor.kind : '') + ' on ' + e.type + (e.unit ? ' ' + e.unit.kind + '#' + e.unit.id + '/' + (App.F ? App.F.units.length : '?') + ' ' + (App.F && App.F.def ? App.F.def.name : '') : ''); if (!R.errs.includes(m)) R.errs.push(m); } };
   let state = '', since = 0, lastKey = 0, BF = null, B = null, fightAt = 0, ended = false;
 
+  // &turns=1 records moves that actually start, separately from skipped turns.
+  // Group by actor so a summon or escort can't hide a boss that never acted.
+  const counts = new WeakMap();
+  if (Q.has('turns')) {
+    const emit = fightEmit;
+    fightEmit = function (F, type, data) {
+      const u = type === 'act' ? data.act.actor : type === 'lost' ? data.unit : null;
+      if (u && F === App.F && Run.s) {
+        if (!counts.has(F)) counts.set(F, { boons: Run.s.boons.slice(), actors: {} });
+        const actors = counts.get(F).actors, id = u.side + '/' + u.kind + '/' + u.id;
+        const row = actors[id] || (actors[id] = { moves: 0, lost: 0 });
+        if (type === 'act') row.moves++; else row.lost++;
+      }
+      return emit.apply(this, arguments);
+    };
+  }
   const CAMP = window.AUTORUN_CAMP || null;          // (&area=2: tools/autorun-area2.js, several runs to a record)
   function finish(why) {
     if (ended) return;
@@ -74,7 +97,7 @@
       }
       if (!F.logged) {
         F.logged = 1;
-        R.fights.push({ name: F.def && F.def.name, over: F.over, t: Math.round(F.t - fightAt), lv: Levels.level('hero'), duel: F.def && F.def.name === 'The Rival, round two' ? R.duel : undefined, act: (Run.s && Run.s.act) || 1, sis: F.sisUsed ? 1 : undefined,
+        R.fights.push({ name: F.def && F.def.name, turns: counts.get(F), kind: App.runKind, over: F.over, t: Math.round(F.t - fightAt), lv: Levels.level('hero'), duel: F.def && F.def.name === 'The Rival, round two' ? R.duel : undefined, act: (Run.s && Run.s.act) || 1, sis: F.sisUsed ? 1 : undefined,
           hp: F.units.filter(u => u.side === 'hero').map(u => Math.max(0, u.hp) + '/' + u.hpMax).join(' '),
           foe: F.units.filter(u => u.side === 'enemy').map(u => Math.round(100 * Math.max(0, u.hp) / u.hpMax)).join(' ') });
       }

@@ -21,9 +21,9 @@ const A5_LINES = {
     add('wed', 'sister', 'x', 'I\'m having Wednesday today.');
     add('chart', 'harbourmaster', 'x', 'You. You look like you can read a chart.');
     add('blank', t, 'neutral', 'There\'s nothing on it.', { pre: 0.4 });
-    add('drew', 'harbourmaster', 'x', 'No. We drew a new one every night, off the light. That one\'s for the night it went out. I never got to start it.');
+    add('drew', 'harbourmaster', 'x', 'I used to draw a new one every night. I\'d mark the light first, right here. Then one night I looked up and it was gone.');
     add('way', t, 'worried', 'So which way do we go?');
-    add('out', 'harbourmaster', 'x', 'Out.');
+    add('out', 'harbourmaster', 'x', 'I was rather hoping you\'d know.');
     add('left', 'pilot', 'x', 'It\'s easy, my darlings! You keep the light on your left the whole way over, and you can\'t go...');
     add('oh', 'pilot', 'x', 'Oh.', { pre: 0.4, hold: 0.9 });
     add('best', 'pilot', 'x', 'Well. Do your best.');
@@ -76,25 +76,25 @@ const A5_LINES = {
     if (!t) {
       add('same', 'sister', 'x', 'That\'s the same star.', { pre: 0.6 });
       add('lots', 'hero', 'neutral', 'There\'s a lot of stars.');
-      add('dog', 'sister', 'x', 'That one\'s got a little one next to it that looks like a dog. It\'s been past three times.');
-      add('dots', 'hero', 'half', '...', { pre: 0.5, hold: 0.6 });
+      add('dog', 'sister', 'x', 'See that little one by it? We used to call it the dog. That\'s the third time it\'s gone past.');
+      add('dots', 'hero', 'half', 'I know.', { pre: 0.5, hold: 0.6 });
     } else {
       add('same', t, 'neutral', 'That\'s the same star.', { pre: 0.6 });
-      add('lots', 'hero', 'neutral', 'There\'s a lot of stars.');
-      add('dog', t, 'neutral', 'That one\'s got a little one next to it. It looks like a dog.');
-      add('three', t, 'neutral', 'It\'s been past three times.', { pre: 0.6 });
-      add('dots', 'hero', 'half', '...', { pre: 0.5, hold: 0.8 });
-      add('late', t, 'neutral', 'I\'ll take the late watch. If you want.', { pre: 1.3 });
+      add('lots', 'hero', 'neutral', 'How can you tell?');
+      add('dog', t, 'neutral', ({ archer: 'Little one next to it. Looks like a dog.', healer: "See the little one next to it? The one that looks like a dog?", mage: "Because I drew it. See? And there's the little one that looks like a dog.", duelist: "I'd know that little dog anywhere. There, just to the left." })[t]);
+      add('three', t, 'neutral', 'We\'ve gone round three times.', { pre: 0.6 });
+      add('dots', 'hero', 'half', 'She wanted to see the sunrise out here.', { pre: 0.5, hold: 0.8 });
+      add('late', t, 'neutral', ({ archer: "All right. I'll take the late watch.", healer: "Then let her sleep a bit longer. I'll take the late watch.", mage: "Oh. I'd like to see it too. I'll take the late watch.", duelist: "I'll take the late watch. If anybody asks, I got us lost." })[t], { pre: 1.3 });
       add('thx', 'hero', 'half', 'Thanks.');
     }
     add('budge', 'sister', 'x', 'Budge up. My turn.', { pre: 1.9 });
-    add('long', 'hero', 'surprised', 'How long were you up there?');
-    add('ages', 'sister', 'x', 'Ages.', { pre: 0.5 });
+    add('long', 'hero', 'surprised', t ? 'How long were you up there?' : 'How long have you known?');
+    add('ages', 'sister', 'x', t ? 'Since about the second lap. When did I say I wanted to see the sunrise?' : 'Since the second time.', { pre: 0.5 });
     add('bed', 'sister', 'x', 'You always did this at bedtime.', { pre: 3.6 });
     add('did', 'hero', 'neutral', 'Did what?');
-    add('one', 'sister', 'x', 'One more story. One more glass of water.');
+    add('one', 'sister', 'x', 'Another story. Then a drink of water. Then you\'d ask me if I wanted a drink of water.');
     add('thirst', 'hero', 'half', 'I was thirsty.', { pre: 0.4 });
-    add('four', 'sister', 'x', 'You had FOUR glasses of water.', { hold: 1.2 });
+    add('four', 'sister', 'x', 'You drank mine too. I stayed anyway, didn\'t I?', { hold: 1.2 });
   }),
   a5Eye: a5Write((add, h, one) => {
     add('green', one('mage', 'healer', 'duelist') || 'sister', 'neutral', 'Is the water meant to be green?');
@@ -146,22 +146,22 @@ const A5_LINES = {
     add('its', d, 'neutral', 'It\'s only a deck lamp. I\'m sorry. It\'s just us.', { pre: 1.6, hold: 1.4 });
     add('dots', 'raft1', 'x', '...', { pre: 0.8, hold: 0.8 });
     add('many', 'raft1', 'x', 'How many of you are there?', { pre: 0.5 });
-    add('seven', d, 'neutral', h('duelist') && h('mage') && h('archer') && h('healer') ? 'Seven.' : 'Just this many.');
+    add('seven', d, 'neutral', ['Three.', 'Four.', 'Five.', 'Six.', 'Seven.'][['duelist', 'mage', 'archer', 'healer'].filter(k => h(k)).length]);
     add('eat', 'raft3', 'x', 'Have you eaten?', { pre: 0.5, hold: 0.6 });
   }),
   a5Cough: a5Write((add, h, one) => {
     const c = one('healer', 'mage', 'archer', 'duelist') || 'hero';
     add('turn', c, 'neutral', 'Is it all right if I sit here?');
-    add('sure', 'oarsman', 'x', 'It\'s my turn to look out, so there\'s nothing to see. You\'re welcome to it.');
+    add('sure', 'oarsman', 'x', 'Of course. Give us a nudge if you see the light. It\'s supposed to be my watch.');
     add('row', c, 'neutral', 'Did you use to row people over?');
     add('last', 'oarsman', 'x', 'Thirty years. The last one I took was a lady with a cough, the night before it went dark. She paid me with a button.');
     add('across', c, 'worried', 'Did she get there?');
     add('walk', 'oarsman', 'x', 'Walked up the beach on her own two feet. She didn\'t cough once.');
     add('foll', 'oarsman', 'x', 'She asked me if somebody could follow her over. I said any night he likes.', { pre: 0.6 });
     add('dots', c, 'sad', '...', { pre: 0.8, hold: 1.2 });
-    add('like', c, 'worried', 'What did she look like?', { pre: 0.4 });
-    add('think', 'oarsman', 'x', 'Well, now. She had this long blue coat, and she...');
-    add('no', c, 'sad', 'No. Don\'t. Don\'t tell me.');
+    add('like', c, 'worried', h('healer') ? 'What did she look like?' : 'Did he ever come looking for her?', { pre: 0.4 });
+    add('think', 'oarsman', 'x', h('healer') ? "Well, now. She had this long blue coat, and she..." : "He might have. I've been stuck out here ever since.");
+    add('no', c, 'sad', h('healer') ? "No. Don't. Please don't tell me." : "He could still be waiting on the pier.");
     add('ok', 'oarsman', 'x', 'You all right, love?', { pre: 1.0 });
     add('min', c, 'half', 'Can I just sit here for a bit?', { pre: 0.8 });
     add('long', 'oarsman', 'x', 'Sit as long as you like. Nobody\'s going anywhere.', { hold: 1.4 });
@@ -179,7 +179,7 @@ const A5_LINES = {
       add('glov', 'archer', 'deadpan', 'You swapped the gloves.');
       add('this', 'healer', 'thankful', 'For something for Sophie. Hold out your hand.');
       add('pin', 'mage', 'happy', 'A hairpin! It\'s just like my...', { pre: 0.8 });
-      add('mine', 'mage', 'surprised', 'This IS my hairpin.', { pre: 0.9, hold: 0.8 });
+      add('mine', 'mage', 'surprised', 'This IS my hairpin.', { react: 'spark', pre: 0.9, hold: 0.8 });
     } else {
       add('eyes', 'sister', 'x', 'I got you something! Everybody here just swaps things. It\'s a cloth, for your boots.');
       add('sweet', 'hero', 'neutral', 'I got you something too.', { pre: 0.5 });
@@ -273,7 +273,7 @@ const A5_LINES = {
   a5Dusting: a5Write((add, h, one) => {
     const m = one('mage', 'healer', 'archer', 'duelist') || 'sister', chess = typeof Bank !== 'undefined' && Bank.story && Bank.story.a4Chess && h('mage');
     add('vis', 'keeper', 'x', 'Visitors! Are you visitors? Come in, come in! Foot, please.');
-    add('foot', one('duelist', 'mage', 'archer', 'healer') || 'hero', 'surprised', 'He\'s wiping my boots.');
+    add('foot', one('duelist', 'mage', 'archer', 'healer') || 'hero', 'surprised', 'He\'s wiping my boots.', { react: 'notice' });
     add('oth', 'keeper', 'x', 'And the other one. Lovely.');
     add('clean', 'sister', 'x', 'Everything\'s so shiny!');
     add('day', 'keeper', 'x', 'You have to do the brass every day, or it goes. There\'s tea! I\'ve only got the one cup out, so we\'ll have to take turns.');
@@ -305,10 +305,10 @@ const A5_LINES = {
     add('par', 'keeper', 'x', 'Pardon?');
     add('down', c, 'neutral', 'It goes down, and then it goes up again.', { hold: 2.4 });
     add('how', 'keeper', 'x', 'How do you know that?', { pre: 0.9 });
-    add('sleep', c, 'sad', h('healer') ? 'I used to go to sleep by it.' : 'We\'ve heard it. There\'s a man on our mountain with a lantern.', { pre: 0.7 });
+    add('sleep', c, 'sad', h('healer') ? 'I used to fall asleep listening to it. At the Abbey.' : 'We\'ve heard it before. In the Abbey on our mountain.', { pre: 0.7 });
     add('oh', 'hero', 'surprised', 'It\'s the Stranger\'s lantern.', { pre: 1.1 });
-    add('whole', one('mage', 'archer', 'duelist') || 'sister', 'surprised', 'He\'s had it the WHOLE TIME?');
-    add('dont', one('archer', 'healer', 'mage', 'duelist') || 'sister', 'neutral', 'He doesn\'t know what it is.');
+    add('whole', one('mage', 'archer', 'duelist') || 'sister', 'surprised', 'How did it get all the way up there?');
+    add('dont', 'hero', 'neutral', 'Must\'ve gone down the hole with the water.');
     add('dry', 'keeper', 'x', 'Is it all right? Does he keep it dry?', { pre: 0.7 });
     add('coat', c, 'half', 'He puts it under his coat when it rains.', { pre: 0.4 });
     add('good', 'keeper', 'x', 'Good. Good. That\'s what I\'d do.', { pre: 0.6, hold: 1.2 });
@@ -318,38 +318,38 @@ const A5_LINES = {
     add('goes', 'sister', 'x', 'What goes in the middle?');
     add('did', 'keeper', 'x', 'The lamp did.');
     add('fits', 'sister', 'x', 'It\'s my size!', { pre: 2.0 });
-    add('pose', one('duelist', 'mage') || 'hero', 'smirk', 'You need a pose. Lighthouses are all about the pose.');
+    add('pose', one('duelist', 'mage') || 'hero', 'smirk', h('duelist') ? 'Chin up. Give the boats something to look at.' : h('mage') ? "Hold your arms out. I want to see what happens." : 'Go on, give us a wave.');
     add('like', 'sister', 'x', 'Like this?', { pre: 0.3 });
     add('again', one('mage', 'duelist', 'healer') || 'hero', 'happy', 'Do it again! The other arm!', { pre: 2.6 });
-    add('bright', a, 'neutral', 'That\'s really bright.', { pre: 2.6, hold: 1.2 });
-    add('eleven', 'keeper', 'x', 'There are eleven hundred boats out there.', { pre: 1.4 });
-    add('would', 'keeper', 'x', 'I wouldn\'t ask. Only there\'s eleven hundred of them.', { pre: 0.5 });
-    add('ok', 'sister', 'x', 'Okay.', { pre: 0.5 });
-    add('no', 'hero', 'determined', 'No.', { pre: 0.2 });
-    add('stand', 'sister', 'x', 'It\'s only standing still. I can stand still.');
-    add('no2', 'hero', 'determined', 'Get down.');
-    add('hurt', 'keeper', 'x', 'It wouldn\'t hurt her. I\'d look after her. I\'d do every pane, every day.');
-    add('come', 'hero', 'determined', 'She\'s not a lamp.', { pre: 0.3 });
-    add('sorry', 'keeper', 'x', 'I know. I\'m sorry. I really am very sorry.', { pre: 0.6 });
+    add('bright', a, 'neutral', 'You can see all the way down to the rocks.', { pre: 2.6, hold: 1.2 });
+    add('eleven', 'keeper', 'x', 'Eleven hundred boats. They could all see you from here.', { pre: 1.4 });
+    add('would', 'keeper', 'x', 'Would you stay up there tonight? Just till I get them in?', { pre: 0.5 });
+    add('ok', 'sister', 'x', 'Sure. Wake me up if I start to nod off.', { pre: 0.5 });
+    add('no', 'hero', 'determined', 'And tomorrow night?', { pre: 0.2 });
+    add('stand', 'sister', 'x', '{hero}, I can manage one night.');
+    add('no2', 'hero', 'determined', 'I know you can. I\'m asking him.');
+    add('hurt', 'keeper', 'x', 'Well, the boats will have to get back again. I\'d be here with you, of course.');
+    add('come', 'hero', 'determined', 'She wants to go across too. Who\'s going to light the way for her?', { pre: 0.3 });
+    add('sorry', 'keeper', 'x', 'Oh. I didn\'t think to ask where you were going. I\'m sorry, love.', { pre: 0.6 });
     add('wind', one('archer', 'mage', 'duelist', 'healer') || 'sister', 'worried', 'What\'s he winding?', { pre: 1.6 });
   }),
   a5Turn: a5Write((add, h, one) => {
     const c = one('healer', 'archer', 'mage', 'duelist') || 'hero', m = one('mage', 'duelist', 'healer', 'archer') || 'hero', t = one('archer', 'mage', 'duelist') || 'hero';
-    add('watch', 'sister', 'x', 'Hey. Watch this.', { pre: 1.0 });
+    add('watch', 'sister', 'x', 'I can show them the way once, can\'t I? Give it a turn.', { pre: 1.0 });
     // (one press, and the light goes round once)
     add('beach', t, 'surprised', 'That\'s a beach.', { pre: 12.6, hold: 0.8 });
-    add('there', m, 'surprised', 'There\'s a boat out there already. Look. Way out in front.', { pre: 1.0 });
-    add('row', t, 'neutral', 'He\'s got a lamp.', { pre: 1.6 });
-    add('him', c, 'sad', '...', { pre: 1.0, hold: 1.8 });
-    add('huh', 'sister', 'x', 'Huh.', { pre: 4.4, hold: 0.6 });
+    add('there', m, 'surprised', 'There\'s somebody out ahead of us. In that little boat, look!', { pre: 1.0 });
+    add('row', t, 'neutral', 'He\'s holding a lamp over his head.', { pre: 1.6 });
+    add('him', c, 'sad', h('healer') ? "I know how heavy that is. He used to let me carry it." : "That's him. That's the man from the Abbey.", { pre: 1.0, hold: 1.8 });
+    add('huh', 'sister', 'x', '{hero}? Look at my hand.', { pre: 4.4, hold: 0.6 });
     add('hurt', 'hero', 'worried', 'Does it hurt?', { pre: 0.5 });
-    add('no', 'sister', 'x', 'No. I can see you through it.', { hold: 0.9 });
-    add('not', 'keeper', 'x', 'Not that one.', { pre: 1.6 });
-    add('did', 'keeper', 'x', 'I did that once. I took it out of the tower to go and look for somebody.', { pre: 0.5 });
-    add('find', 'hero', 'neutral', 'Did you find her?');
-    add('cold', 'keeper', 'x', 'She was at home. She had a cold.', { pre: 0.7, hold: 0.8 });
-    add('go', 'keeper', 'x', 'Go and get mine back. Take my boat. I painted her in the spring.', { pre: 0.5 });
-    add('way', t, 'neutral', 'Which way?', { pre: 2.6 });
-    add('str', 'hero', 'determined', 'Straight.', { pre: 0.6, hold: 2.4 });
+    add('no', 'sister', 'x', 'No. It\'s funny. I can see your face right through it.', { hold: 0.9 });
+    add('not', 'keeper', 'x', 'No more turns, love. Come and sit down.', { pre: 1.6 });
+    add('did', 'keeper', 'x', 'The night the light went out, I took the lamp with me. The Harbour Master missed a move. I thought she\'d fallen in.', { pre: 0.5 });
+    add('find', 'hero', 'neutral', 'You went looking for her?');
+    add('cold', 'keeper', 'x', 'I did. Then the sea went down the hole and took the lamp off my boat. She was home in bed with a cold.', { pre: 0.7, hold: 0.8 });
+    add('go', 'keeper', 'x', 'Take my boat. Bring the lamp back, and I\'ll see you across myself.', { pre: 0.5 });
+    add('way', t, 'neutral', t === 'hero' ? "I know the way this time." : "Which way, Captain?", { pre: 2.6 });
+    add('str', 'hero', 'determined', 'Straight ahead.', { pre: 0.6, hold: 2.4 });
   }),
 };

@@ -128,7 +128,7 @@ ROAD_EVENTS.moonmaid = {
             { who: 'mage', mood: 'worried', text: "Should we have left you some? I thought we were supposed to cut it." },
             { name: mrpHer, text: "You did just fine. I used to pay extra for hands that quick. Here, have another stone." });
           else L.push({ name: mrpHer, text: "That's enough for one night. Give me a hand up, would you?" },
-            { who: 'archer', mood: 'hurt', text: "Hang on. There's something growing inside my boot." },
+            { who: 'archer', mood: 'hurt', text: "Hang on. Would somebody hold my bow? There's something growing inside my boot." },
             { name: mrpHer, text: "Pull it out by the roots or it'll come right back." });
           if (s && s.mrpStaff) L.push({ name: mrpHer, text: "That lantern of yours would fit on my mother's sickle. She used to hang hers here when we worked after dark. Would you take it?" },
             { who: 'healer', mood: 'surprised', text: "I can't take your mother's sickle." },
@@ -152,7 +152,7 @@ ROAD_EVENTS.moonmaid = {
         }, gain: 'Nothing gained. Everyone is left badly hurt' } },
     { label: "Say you're not ready", fx: s => mrpKeep('walked'),
       after: [
-        { who: 'hero', mood: 'tired', text: "I think we'll pass. We've still got a long walk and I'd rather do it on my own legs." },
+        { who: 'hero', mood: 'tired', text: "We'll pass, thanks. It's a long walk and my friends will have to carry me if this goes wrong." },
         { name: mrpHer, text: "All right. Let me have a look at you before you go, though." },
         { say: 'She walks along with you for a mile, looking each of you over.' },
         { name: mrpHer, text: 'The one in the mask is nearly there. The one with the bow needs rain.' },

@@ -35,8 +35,8 @@ const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'who', who: 'archer', mood: 'neutral', text: "Who's she talking to?" },
     { id: 'chairs', who: 'duelist', mood: 'neutral', text: 'The chairs, I think.' },
     { id: 'kind', who: 'juggler', text: "THANK YOU! THANK YOU! YOU'RE VERY KIND!", cps: 26 },
-    { id: 'bowed', who: 'mage', mood: 'worried', text: 'She bowed. There was nobody there and she still bowed.' },
-    { id: 'good', who: 'duelist', mood: 'neutral', text: 'It was a good bow.' },
+    { id: 'bowed', who: 'mage', mood: 'worried', text: "She still bowed. I'd feel awful doing that to a row of empty chairs." },
+    { id: 'good', who: 'duelist', mood: 'neutral', text: "When I was starting out I'd put my coat in a chair. It helped." },
   ],
   SIT: [
     { id: 'feet', who: 'healer', mood: 'tired', text: "Well, there are chairs, and my feet hurt.", pre: 0.2 },
@@ -63,7 +63,7 @@ const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'fine', who: 'juggler', text: "That's all right, then. The start's not very good." },
     { id: 'you', who: 'juggler', text: 'You, with the scarf. Come here and put your hands out.' },
     { id: 'look', who: 'juggler', text: "I throw it, you catch it just as it gets to you, and you throw it back. They don't all fall the same way." },
-    { id: 'me', who: 'hero', mood: 'worried', text: 'Why is it me?' },
+    { id: 'me', who: 'hero', mood: 'worried', text: "Hang on, she asked for the lesson! Why me?" },
     { id: 'near', who: 'juggler', text: "You're nearest!" },
   ],
   WALK: [
@@ -79,7 +79,7 @@ const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   END: [
     [30, n => [{ id: 'r0', who: 'juggler', text: `${n}! Do you want a job? I mean it. I've got a spare costume.` }, { id: 'r1', who: 'hero', mood: 'half', text: 'What colour is it?' }, { id: 'r2', who: 'juggler', text: 'All of them!' }]],
     [15, n => [{ id: 'r0', who: 'juggler', text: `${n}! You've done this before.` }, { id: 'r1', who: 'hero', mood: 'half', text: 'People throw a lot of things at me.' }]],
-    [5, n => [{ id: 'r0', who: 'juggler', text: `${n}! I dropped the first one for a month.` }, { id: 'r1', who: 'mage', mood: 'happy', text: "You did it! I'd have run away from the plate." }]],
+    [5, n => [{ id: 'r0', who: 'juggler', text: `${n}! I dropped the first one for a month.` }, { id: 'r1', who: 'mage', mood: 'happy', text: "You did it! I shut my eyes when she threw the plate." }]],
     [1, n => [{ id: 'r0', who: 'juggler', text: `That's ${n} more than most people.` }, { id: 'r1', who: 'hero', mood: 'tired', text: 'How many do most people do?' }, { id: 'r2', who: 'juggler', text: 'They leave.' }]],
     [0, () => [{ id: 'r0', who: 'juggler', text: 'Well, you kept your hands out the whole time. A lot of people forget.' }, { id: 'r1', who: 'duelist', mood: 'laughing', text: 'He did! They were right out there.' }]],
   ],
@@ -292,7 +292,7 @@ const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     k(T.arrive - 2.4, 0, 0, 0); k(T.arrive - 0.2, 392, 218, 1.42);
     if (this.first) { k(this.St('part') - 0.3, 400, 216, 1.45); k(this.St('part') + 0.9, ...HER); k(this.En('part') - 0.5, ...BACK); k(this.St('who') + 0.3, 402, 214, 1.44); k(this.St('kind') - 1.4, 402, 214, 1.44); k(this.St('kind') - 0.5, ...HER); k(this.En('kind') - 0.6, ...HER); k(this.St('bowed') + 0.4, ...THEM); k(this.En('good') - 0.3, ...THEM); }
     else { k(this.St('hi') - 0.3, 400, 216, 1.45); k(this.St('hi') + 0.6, ...HER); k(this.En('hi') - 0.2, ...HER); k(this.En('hi') + 0.6, ...ALL); const c = Math.min(this.St('came'), this.past.how === 'lesson' ? this.St('rec') : Infinity); if (c < 1e6) { k(c + 0.6, ...ALL); k(c + 1.5, 352, 200, 2.6); k(Math.min(this.En('came'), this.En('rec')) - 0.1, 352, 200, 2.6); } }
-    k(T.choice - 0.2, ...(this.first ? THEM : ALL)); k(T.choice + 0.8, ...W); if (this.go) k(T.b, ...W);
+    k(T.choice - 0.95, ...(this.first ? THEM : ALL)); k(T.choice + 0.3, ...W); if (this.go) k(T.b, ...W);
     if (this.go === 'fight') { k(T.sit + 0.8, ...THEM); k(T.saw - 0.5, ...THEM); k(T.saw + 0.25, ...HER); k(this.St('again') + 0.2, ...HER); k(this.St('again') + 0.9, ...ALL); k(T.show, ...ALL); k(T.show + 1.2, 432, 206, 1.42); k(T.showE - 1.7, 432, 206, 1.42); k(T.showE - 0.3, 452, 232, 1.95); k(T.clap - 0.1, 452, 232, 2.0); k(T.clap + 0.7, ...THEM); k(this.St('now') - 0.1, ...THEM); k(this.St('now') + 0.7, ...ALL); k(this.St('more') + 0.2, ...ALL); k(this.St('more') + 1, ...HER); k(this.En('more'), ...HER); k(this.St('what') + 0.7, ...ALL); k(this.St('tonight') - 0.8, ...ALL); k(this.St('tonight') + 0.2, 450, 228, 1.8); k(this.out, 450, 224, 1.9); }
     if (this.go === 'lesson') { k(T.b + 0.8, ...ALL); k(T.learn, ...ALL); k(T.learn + 2, 398, 214, 1.44); if (isFinite(this.out)) { k(this.G.over + 0.5, 398, 214, 1.44); k(this.G.over + 1.6, ...ALL); } }
     if (this.go === 'walk') { k(T.b + 0.8, ...ALL); k(T.past, ...ALL); k(T.stop - 0.2, 388, 236, 1.62); k(T.stop + 0.5, 420, 232, 1.62); k(T.run, 420, 232, 1.62); k(T.run + 2.4, 452, 226, 1.7); }

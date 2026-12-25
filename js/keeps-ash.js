@@ -112,18 +112,7 @@ function paintPair(F) {
     }
     return r;
   };
-  const fs0 = fightStart;
-  fightStart = function (F, actor, moveId, target) {
-    const m = MOVES[moveId];
-    if (actor && actor.breathFree && m && m.cost && !m.ult) { actor.breathFree = false; actor.breathN = 0; }
-    return fs0(F, actor, moveId, target);
-  };
-  const mf0 = makeFight;
-  makeFight = function (def, o) {
-    const F = mf0(def, o), cost0 = F.costOf;
-    F.costOf = (m, u = F.turn) => (u && u.breathFree && m && m.cost && !m.ult ? 0 : cost0(m, u));
-    return F;
-  };
+  // The shared cost check in engine.js spends Three Breaths on an accepted skill.
 }
 // Finders Keepers: paid with the fight's gold (js/run.js asks hkPurse for what a fight itself put in their hands)
 {

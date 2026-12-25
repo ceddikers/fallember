@@ -53,7 +53,7 @@ ROAD_SCENES.gate = () => UpperGate;
   const lost = {
     fx: () => gateKeep('lost'),
     get after() {
-      const n = (gatePast() || {}).lost || 0, L = [H("I'm so sorry. Is anybody badly hurt?"), { who: 'healer', mood: 'tired', text: "We'll live." }, H("Good. Please go round. I won't tell anyone.")];
+      const n = (gatePast() || {}).lost || 0, L = [H("I'm so sorry. Is anybody badly hurt?"), { who: 'healer', mood: 'tired', text: "We'll live. I'd like a word with whoever suggested this, though." }, H("Good. Please go round. I won't tell anyone.")];
       return n < 2 ? L.concat([{ who: 'archer', mood: 'surprised', text: "We could've done that an hour ago." }, H('You did ask for a match.')]) : L;
     }, gain: 'Nothing gained. Everyone is left badly hurt',
   };

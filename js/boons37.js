@@ -37,7 +37,7 @@ if (BOONS.kTempered) BOONS.kTempered.text = "{hero}'s attacks hit 10% harder aft
 Object.assign(BOONS, {
   tenthBlade:  { party: true, tier: 2, set: true, count: true, name: 'Tenth Blade', text: 'Every 10th hit your party lands deals double damage.', mod: { tenth: 10 } },
   drumbeat:    { party: true, tier: 1, set: true, count: true, name: 'Drumbeat',    text: 'Every 4th clean block in a fight gives everyone 1 Focus.', mod: { drum: 4 } },
-  thirdSpell:  { for: 'mage',    tier: 2, set: true, count: true, name: 'Third Spell', text: 'Every 3rd spell Sophie casts in a fight strikes twice.', mod: { thirdSpell: 3 } },
+  thirdSpell:  { for: 'mage',    tier: 2, set: true, count: true, name: 'Third Spell', text: 'Every third paid attack spell hits twice. Free and refunded spells do not count.', mod: { thirdSpell: 3 } },
   fullQuiver:  { for: 'archer',  tier: 2, set: true, count: true, name: 'Full Quiver', text: 'Every 4th shot Tess takes hits every enemy.', mod: { quiver: 4 } },
   longSong:    { for: 'healer',  tier: 2, set: true, count: true, name: 'Long Song',   text: 'Every 3rd song Celestia sings brings back a fallen fighter with 40% of their HP (once a fight).', mod: { longSong: 3 } },
 });
@@ -246,7 +246,7 @@ Object.assign(RE, {
     const hurt = m.ally ? 0 : (m.blows || []).reduce((s, b) => s + (b.str || 0) + (b.mag || 0), 0);
     const ready = k => M[k] && (C[k] || 0) === M[k] - 1;          // the next one sets it off
     // Third Spell: the cast that strikes twice should be a big one
-    if (u.kind === 'mage' && m.kind === 'cast' && hurt > 0 && ready('thirdSpell')) v += fightDamage(u, tt, { mag: hurt }, null, 1, F.K) * 0.7;
+    if (u.kind === 'mage' && m.kind === 'cast' && !m.ult && hurt > 0 && ready('thirdSpell') && !ready('thrifty') && F.costOf(m, u) > 0) v += fightDamage(u, tt, { mag: hurt }, null, 1, F.K) * 0.7;
     // Full Quiver: the shot that hits everyone is worth more with more of them
     if (u.kind === 'archer' && hurt > 0 && !m.all && ready('quiver')) v += (foes.length - 1) * fightDamage(u, tt, { str: hurt }, null, 1, F.K) * 0.6;
     // Long Song: the song that brings someone back, when someone is down

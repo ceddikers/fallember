@@ -130,7 +130,7 @@ Object.assign(MOVES, {
   ]));
 }
 ARTS.mage.skills.push('hailbloom', 'riptide', 'chainSpark', 'fireLark');
-Object.assign(LEARN.mage, { hailbloom: { lv: 8 }, riptide: { lv: 10 }, chainSpark: { lv: 12 }, fireLark: { lv: 14 } });
+Object.assign(LEARN.mage, { hailbloom: { lv: 14, was: 8 }, riptide: { lv: 17, was: 10 }, chainSpark: { lv: 21, was: 12 }, fireLark: { lv: 24, was: 14 } });
 
 // ---------------------------------------------------------------- poses (page only)
 // One more channel on all her poses: surf (1: the open grimoire lies under her feet, not in her hands; Riptide's ride,
@@ -1214,7 +1214,7 @@ if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
     if (!m || !m.blows) continue;
     const tracks = [];
     if (m.who === 'mage') {
-      const T = [], end = m.blows[m.blows.length - 1].at || 0;
+      const T = [], end = m.blows[m.blows.length - 1]?.at || 0;
       for (const [i, k] of (m.lead || []).entries()) T.push({ t: k[0], A: m.lead, i });
       for (const b of m.blows) for (const [i, k] of (b.keys || []).entries()) T.push({ t: (b.at || 0) + k[0], A: b.keys, i });
       for (const [i, k] of (m.tail || []).entries()) T.push({ t: end + k[0], A: m.tail, i });

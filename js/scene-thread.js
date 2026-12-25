@@ -27,7 +27,7 @@ const LooseThread = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'in', who: 'mage', mood: 'surprised', text: "There's a room in here!" },
     { id: 'walls', who: 'archer', mood: 'neutral', text: 'No walls.' },
     { id: 'sea', who: 'duelist', mood: 'surprised', text: "That's the sea. Somebody's hung up the sea." },
-    { id: 'wet', who: 'mage', mood: 'happy', text: "It's wet! Feel it!" },
+    { id: 'wet', who: 'mage', mood: 'happy', text: "Here, feel my sleeve. It's wet!" },
     { id: 'touch', who: 'tailor', text: "Please don't touch the stock.", pre: 0.3 },
     { id: 'sorry', who: 'mage', mood: 'embarrassed', text: 'Sorry.' },
     { id: 'loose', who: 'tailor', text: 'The young man at the front has a thread loose.' },
@@ -85,9 +85,9 @@ const LooseThread = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'inwh', who: 'duelist', mood: 'surprised', text: 'Taken in where?' },
     { id: 'waist', who: 'tailor', text: 'At the waist.' },
     { id: 'thr', who: 'tailor', text: 'I would like that thread, though. For the collar. I have looked everywhere for that colour.', pre: 0.5 },
-    { id: 'her', who: 'duelist', mood: 'worried', text: '{hero}. They mean your sister.' },
-    { id: 'tell', who: 'sister', text: 'Tell them no.' },
-    { id: 'no', who: 'hero', mood: 'determined', text: 'No.' },
+    { id: 'her', who: 'duelist', mood: 'worried', text: "{hero}, get her behind us. They're talking about your sister." },
+    { id: 'tell', who: 'sister', text: "I heard. Tell them no." },
+    { id: 'no', who: 'hero', mood: 'determined', text: "You heard her. Leave my sister alone." },
     { id: 'hold', who: 'tailor', text: "Then I'll need you all to stand very still.", pre: 0.4 },
   ],
   SKYB: [
@@ -102,7 +102,7 @@ const LooseThread = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'close', who: 'tailor', text: 'Thank you. Would you close it behind you?' },
     { id: 'how', who: 'mage', mood: 'worried', text: 'How do you close it?' },
     { id: 'pull', who: 'archer', mood: 'neutral', text: 'Pull that side.' },
-    { id: 'am', who: 'duelist', mood: 'neutral', text: 'I am pulling that side.' },
+    { id: 'am', who: 'duelist', mood: 'neutral', text: "I am! Somebody take my end. I can't get my sleeve out." },
     { id: 'spr', who: 'mage', mood: 'surprised', text: "It's come open again!" },
     { id: 'button', who: 'duelist', mood: 'neutral', text: 'Is there a button?' },
     { id: 'none', who: 'tailor', text: 'There is not.' },
@@ -248,7 +248,7 @@ const LooseThread = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
       k(0, 170, 226, 1.9); k(1.6, 180, 226, 1.9); k(this.St('walls', -0.2), 250, 206, 1.35); k(this.St('sea', -0.6), 250, 206, 1.35); k(this.St('sea', 0.5), ...RAILS); k(this.En('wet', -0.5), RAILS[0] + 20, RAILS[1], RAILS[2]); k(this.St('touch', 0.5), ...THEM); k(this.St('sorry', 1), ...THEM);
       k(this.St('me', 0.1), ...HE); k(this.En('has', -0.2), ...HE); k(this.St('make', 0.2), ...ALL); k(this.En('make', -0.3), ...ALL); k(this.St('tues', 0.4), 478, 142, 2.6); k(this.En('tues', 0.2), 478, 142, 2.6); k(this.St('skirt', -0.1), ...ALL); k(this.En('skirt', 0), 480, 230, 2.75); k(this.En('piece', -0.4), 480, 230, 2.75); k(T.up - 0.1, 482, 216, 2.7); k(this.En('col', -0.3), 482, 216, 2.7); k(this.St('like', 0.4), 350, 238, 2.3); k(this.En('like', 0), 350, 238, 2.3); k(this.St('can', 0.5), ...ALL);
     }
-    k(T.choice - 0.1, ...ALL); k(T.choice + 0.8, ...W); if (this.go) { k(T.b, ...W); k(T.b + 0.9, ...ALL); }
+    k(T.choice - 0.95, ...ALL); k(T.choice + 0.3, ...W); if (this.go) { k(T.b, ...W); k(T.b + 0.9, ...ALL); }
     if (this.go === 'mend') { k(T.mW + 0.4, ...ALL); k(T.mM, 374, 228, 2.15); k(T.mS, 374, 228, 2.15); k(T.mS + 0.7, 372, 234, 2.5); k(T.mE, 372, 234, 2.5); k(T.mE + 0.9, 350, 230, 1.85); k(this.St('his', 0), 350, 230, 1.85); k(this.St('next', -0.4), 386, 220, 2.2); k(this.out, 386, 220, 2.35); }
     if (this.go === 'sky') { k(this.St('idid', 0), ...ALL); k(this.St('idid', 1), ...THEM); k(this.En('idid', -0.3), ...THEM); k(this.St('under', 0.6), ...ALL); k(T.up2 - 0.2, ...ALL); k(T.up2 + 0.8, 480, 214, 2.5); k(this.En('thr', -0.3), 480, 214, 2.5); k(this.St('her', 0.5), 344, 238, 2.1); k(this.En('no', 0), 344, 238, 2.1); k(this.St('hold', 0.4), ...ALL); k(this.out, 390, 224, 1.5); }
     if (this.go === 'leave') { k(T.go, ...ALL); k(T.go + 1.7, 190, 222, 1.7); k(T.sigh - 0.6, 190, 222, 1.7); k(T.sigh + 0.1, 480, 218, 2.1); k(T.tw, 480, 218, 2.1); k(T.shut - 0.5, 156, 226, 2.1); k(T.shut + 1.1, 156, 226, 2.1); k(this.out, 240, 218, 1.6); }

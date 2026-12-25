@@ -317,14 +317,37 @@ FX_KINDS.esSlag = (q, e, u, dt) => {
 // Masterwork's cut: one wide sheet of heat swept round him through the row. Each of them has their own stroke of it,
 // each wider than the last, falling on their beat (pts[j].L) and torn away behind the edge; on the floor below, the
 // line it burned stays red (esGroove)
+// Masterwork's overlapping ribbons can cover the same pixel many times.
+// Batch the opaque strokes in art coordinates and composite once per frame.
+function esCutLayer(e) {
+  const r = Math.ceil(Math.max(...e.pts.map(p => p.r)) * 1.15) + 2;
+  const x = Math.floor(e.cx - r), y = Math.floor(e.cy - r * e.ry) - 16;
+  const c = document.createElement('canvas'), w = c.width = 2 * r + 2;
+  c.height = Math.ceil(2 * r * e.ry) + 28;
+  const g = c.getContext('2d'), im = g.createImageData(w, c.height);
+  const px = new Uint32Array(im.data.buffer);
+  const palettes = ES_SWP.map(row => row.map(col => packRGB(...hexRGB(col))));
+  return { x, y, c, g, im, px, palettes, fillStyle: 0,
+    fillRect(X, Y) { px[(Y - y) * w + X - x] = this.fillStyle; } };
+}
 FX_KINDS.esCut = (q, e, u, dt) => {
+  const layer = e.layer || (e.layer = esCutLayer(e));
+  layer.px.fill(0);
+  let painted = false;
   const T = e.t0 + dt, P = e.pts;
   for (let j = 1; j < P.length; j++) {
     const B = P[j], g = clamp((T - (B.L - 0.09)) / 0.11, 0, 1), out = clamp((T - B.L - 0.06) / 0.3, 0, 1); if (g <= 0 || out >= 1) continue;
     const a0 = B.th - e.sg * (1.0 + 0.1 * j), a1 = B.th + e.sg * (0.45 + 0.08 * j), n = 34, O = [], I = [], r0 = B.r;
     const from = Math.round(n * 0.6 * out), to = Math.round(n * easeOut(g));
     for (let i = from; i <= to; i++) { const f = i / n, th = lerp(a0, a1, f), r = lerp(r0 * 0.94, r0 * 1.14, f), c = Math.cos(th), s = Math.sin(th) * e.ry, w = 0.27 + 0.035 * j; O.push({ x: e.cx + c * r, y: e.cy + s * r + 8 }); I.push({ x: e.cx + c * r * (1 - w), y: e.cy + s * r * (1 - w) - 14 }); }
-    if (O.length > 3) efBlade(q, O, I, T < B.L + 0.05 ? ES_SWP[2] : ES_SWP[1], e.seed + j, { out });
+    if (O.length > 3) {
+      efBlade(layer, O, I, layer.palettes[T < B.L + 0.05 ? 2 : 1], e.seed + j, { out });
+      painted = true;
+    }
+  }
+  if (painted) {
+    layer.g.putImageData(layer.im, 0, 0);
+    q.drawImage(layer.c, layer.x, layer.y);
   }
 };
 // what Masterwork draws in before the cut: heat off the anvil and the ground, long curling strands sucked into the blade

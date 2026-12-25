@@ -25,6 +25,8 @@ const Sfx = {
     this.out = ac.createGain(); this.out.gain.value = 0.55;
     this.out.connect(comp); comp.connect(dest || ac.destination);
     if (typeof AbilityAudio !== 'undefined') AbilityAudio.prepare(ac);
+    if (typeof CombatAccents !== 'undefined') CombatAccents.prepare(ac);
+    if (typeof EffectAudio !== 'undefined') EffectAudio.prepare(ac);
     // two seconds of noise from a fixed sequence, shared by every noisy sound (each play starts it somewhere new)
     this.buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = this.buf.getChannelData(0), r = makeRng(1234);
@@ -38,18 +40,25 @@ const Sfx = {
     this.air.connect(hp); hp.connect(wet); wet.connect(this.out);
   },
 
+  // Add detail only once at the public cue boundary. Some original effects
+  // reuse other SOUNDS internally to build several parts of one sound.
+  emit(name, t, arg, source = this) {
+    SOUNDS[name](source, t, arg);
+    if (typeof CombatAccents !== 'undefined') CombatAccents.detail(source, name, t, arg);
+  },
+
   // Plays a sound `delay` seconds from now.
   play(name, delay = 0, arg) {
     if (!this.ac || !Settings.sound || !SOUNDS[name]) return;
     // (v0.56.0) in a fight, a delay is fight time: at a slower battle speed it lasts longer in real time
     if (delay > 0 && typeof App !== 'undefined' && App.screen === 'fight' && typeof fightPace === 'function') delay /= fightPace();
-    SOUNDS[name](this, this.ac.currentTime + Math.max(0, delay), arg);
+    this.emit(name, this.ac.currentTime + Math.max(0, delay), arg);
   },
   // (v0.56.1) Plays a sound `delay` REAL seconds from now: for times already worked out against the fight clock's rate
   // (a counter's slow motion, View.realAfter, which has the battle speed in it). play() would slow them a second time.
   real(name, delay = 0, arg) {
     if (!this.ac || !Settings.sound || !SOUNDS[name]) return;
-    SOUNDS[name](this, this.ac.currentTime + Math.max(0, delay), arg);
+    this.emit(name, this.ac.currentTime + Math.max(0, delay), arg);
   },
   // (v0.56.1) A wind-up's sound (a move's blow sfx, played `wind` before its landing). At a slower battle speed the
   // wind-up it goes with is drawn out, so the sound is too: every part of it starts and lasts 1/pace as long (the
@@ -59,7 +68,7 @@ const Sfx = {
     if (k < 1.01) return this.play(name, delay, arg);
     if (!this.ac || !Settings.sound || !SOUNDS[name]) return;
     const t0 = this.ac.currentTime + Math.max(0, delay * k);
-    SOUNDS[name](this.stretched(t0, k), t0, arg);
+    this.emit(name, t0, arg, this.stretched(t0, k));
   },
   // (2026-12-16) A sound with a length (a charge that lasts until a spell's release): `dur` is fight time, and at a slower
   // battle speed it lasts longer in real time, as the delay does.

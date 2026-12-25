@@ -557,7 +557,7 @@ const HERO2_SPECS = {
   // Backdraft: the fire is drawn into his blade as he dashes in (no stop to charge: "anything like heartfire", 2026-12-19). A spinning level cut opens it up; then one rising backhand right through it that
   // takes him off the floor, and the stored fire blasts out through it as a column. The slow-down comes in on the blast.
   // A clean blast Stuns.
-  backdraft: { name: 'Backdraft', who: 'hero', el: 'fire', size: 'skill', seed: 3, cost: 2, reach: 50,
+  backdraft: { name: 'Backdraft', who: 'hero', el: 'fire', size: 'skill', seed: 3, cost: 3, reach: 50,
     hint: 'Deals heavy damage to one enemy in 2 hits.',
     note: 'If no press is missed, a clean second hit Stuns the enemy: it loses its next turn.',
     beats: [
@@ -688,10 +688,10 @@ const HERO2_SPECS = {
 for (const id in HERO2_SPECS) { const B = HERO2_SPECS[id].beats; if (B) B.sort((p, q) => p.at - q.at); AnimGen.build(id, HERO2_SPECS[id]); }
 ARTS.hero.skills.push('backdraft', 'wildfire', 'hearthguard');
 ARTS.hero.ults.push('furnace');
-LEARN.hero.backdraft = { lv: 16 };
-LEARN.hero.wildfire = { lv: 18 };
-LEARN.hero.hearthguard = { lv: 20 };
-LEARN.hero.furnace = { lv: 22 };
+LEARN.hero.backdraft = { lv: 19, was: 16 };
+LEARN.hero.wildfire = { lv: 22, was: 18 };
+LEARN.hero.hearthguard = { lv: 26, was: 20 };
+LEARN.hero.furnace = { lv: 24, was: 22 };
 // (the VFX generator's page shows the same descriptions)
 if (typeof VG_MOVES !== 'undefined') for (const id in HERO2_SPECS) VG_MOVES['hero.' + id] = HERO2_SPECS[id];
 

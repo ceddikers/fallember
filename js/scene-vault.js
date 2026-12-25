@@ -7,10 +7,10 @@
 //   - he lays the cloth back down, and the room goes back to one candle.
 const VaultScene = Object.assign(Object.create(SceneC), {
   LINES0: [
-    { id: 'came', who: 'stranger', mood: 'smile', text: 'They came all the way up tonight. All five of them. Nobody has done that in a very long time.' },
-    { id: 'boy', who: 'stranger', mood: 'sad', text: 'The boy holds his sword the way you used to. I don\'t think he knows that.' },
-    { id: 'red', text: 'He lifted the cloth. The lantern under it burned a deep, steady red. It wasn\'t the colour of anyone who had been in the hall that night.' },
-    { id: 'yet', who: 'stranger', mood: 'lantern', text: 'Not yet. They aren\'t ready, and I don\'t think I am either. Rest now. I\'ll keep the light on.' },
+    { id: 'came', who: 'stranger', mood: 'smile', text: 'You\'d have liked the boy. Came all the way up here and asked me for directions, just as polite as you please.' },
+    { id: 'boy', who: 'stranger', mood: 'sad', text: 'He holds his sword the way you used to. Elbow sticking right out. I nearly corrected him.' },
+    { id: 'red', text: 'He lifts the cloth. The lantern underneath is still burning a deep, steady red.' },
+    { id: 'yet', who: 'stranger', mood: 'lantern', text: 'I promised him I\'d tell him everything. I do wish you\'d wake up and help me with that.' },
   ],
   NAMES: castTags({ stranger: 'THE STRANGER' }), RIGHT: { stranger: true },
   prep2() { const h = this.here; this.here = k => k === 'stranger' || h(k); this.SCRIPT = this.cast(this.LINES0); },

@@ -43,7 +43,7 @@ const Store2 = {
       if (on) { const k = 0.6 + 0.4 * Math.sin(t * 6); g.fillStyle = `rgba(255,154,74,${0.35 + 0.35 * k})`; g.fillRect(x - 2, y - 2, 19, 19); }
       if (none) { g.save(); g.globalAlpha = 0.35; } g.drawImage(itemArt(c.kind === 'print' ? 'bp_' + c.id : c.id, true), x, y); if (none) g.restore();
       // how many, and what is equipped or tempered, on its corner
-      const tag = c.kind === 'mat' ? (c.n > 1 ? String(c.n) : '') : c.kind === 'gear' && c.p.lv ? '+' + c.p.lv : '';
+      const tag = c.kind === 'mat' ? (c.n > 1 ? String(c.n) : '') : c.kind === 'gear' && c.p.lv ? (c.p.lv > TEMPER_MAX ? 'A' + (c.p.lv - TEMPER_MAX) : '+' + c.p.lv) : '';
       if (tag) uiText(tag, x + 16, y + 16, { color: HY.cream, align: 'right', edge: '#0a0605' });
       if (c.kind === 'gear' && Town.isWorn(c.p)) { g.fillStyle = '#0a0605'; g.fillRect(x - 1, y - 1, 5, 5); g.fillStyle = '#ffb04a'; g.fillRect(x, y, 3, 3); }
     });
@@ -54,7 +54,7 @@ const Store2 = {
     g.imageSmoothingEnabled = false; g.drawImage(itemArt(c.kind === 'print' ? 'bp_' + c.id : c.id, true, 3), px, y); y += 58;
     if (c.kind === 'mat') {
       const I = ITEMS[c.id]; uiText(c.n ? 'x' + c.n : 'None left', px + 54, y - 34, { color: c.n ? HY.cream : HY.faint });
-      uiText(I.name, px, y, { color: RARITY[I.rar].col }); uiGems(px + uiTextW(I.name) + 8 + (I.rar - 1) * 5, y - 6, I.rar); y += 14;
+      uiText(I.name, px, y, { color: HY.cream }); uiText(RARITY[I.rar].name, px + 54, y - 21, { color: itemTierInk(I.rar) }); y += 14;
       uiWrap(itemInfo(c.id), px, y, pw, { color: HY.body });
     } else if (c.kind === 'gear') {
       const who = Bank.wearer(c.p.uid); uiText(who ? 'Equipped by' : 'Not equipped', px + 54, y - 40, { color: HY.dim }); if (who) uiText(typeof who === 'string' && KITS[who] ? KITS[who].name : '', px + 54, y - 28, { color: HY.cream });

@@ -76,8 +76,8 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   soup(first, T) {
     const L = first ? [
       { id: 'sit', who: 'climber', text: "Sit anywhere! Not there. That's wet.", pre: 0.2 },
-      { id: 'wet', who: 'duelist', mood: 'embarrassed', text: 'Yes. It is.' },
-      { id: 'nice', who: 'mage', mood: 'happy', text: 'This is really good!' },
+      { id: 'wet', who: 'duelist', mood: 'embarrassed', text: "Ah. Could somebody lend me a dry coat?" },
+      { id: 'nice', who: 'mage', mood: 'happy', text: "Oh, try this. What's in the soup?" },
       { id: 'weed', who: 'climber', text: "It's the seaweed. There's loads of it, and nobody else wants it." },
       { id: 'on', who: 'duelist', mood: 'half', text: "I'm sitting on some." },
       { id: 'beds', who: 'mage', mood: 'neutral', text: 'Why are there two beds?' },
@@ -86,7 +86,7 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
       { id: 'bowls', who: 'climber', text: "No, no. That's fine. I've only got the six bowls." },
     ] : [
       { id: 'sit', who: 'climber', text: "Sit anywhere! Not there, that's still wet.", pre: 0.2 },
-      { id: 'wet', who: 'duelist', mood: 'embarrassed', text: 'I forgot.' },
+      { id: 'wet', who: 'duelist', mood: 'embarrassed', text: "I know, I know. Same place I sat last time." },
       { id: 'nice', who: 'mage', mood: 'happy', text: "What's in it this time?" },
       { id: 'weed', who: 'climber', text: 'Seaweed!' },
     ];
@@ -101,7 +101,7 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
       { id: 'go', who: 'hero', mood: 'half', text: 'We should keep going.', pre: 0.2 },
       { id: 'luck', who: 'climber', text: "Oh, that's fine! Good luck up there!" },
       { id: 'did', who: 'archer', mood: 'surprised', text: 'Did they just pack a tent?' },
-      { id: 'pot', who: 'mage', mood: 'surprised', text: 'And the pot!' },
+      { id: 'pot', who: 'mage', react: 'jump', mood: 'surprised', text: 'And the pot!' },
     ];
   },
   walk2(n) {
@@ -122,7 +122,7 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'no', who: 'hero', mood: 'half', text: "We're going to keep walking.", pre: 0.2 },
     { id: 'next', who: 'climber', text: 'See you at the next one!' },
     { id: 'too', who: 'mage', mood: 'worried', text: "They're going to be at the next one too, aren't they?" },
-    { id: 'yeah', who: 'hero', mood: 'tired', text: 'Yeah.' },
+    { id: 'yeah', who: 'hero', mood: 'tired', text: "Yeah. Want me to save you a place by the fire?" },
   ],
   again(P, n, N) {
     const L = [], say = (id, text, o) => L.push(Object.assign({ id, who: 'climber', text }, o)), talk = (id, who, mood, text) => L.push({ id, who, mood, text }), cards = (P.cards || []).length, times = (P.won || 0) + (P.lost || 0) + (P.soup || 0) + (P.walked || 0);
@@ -293,11 +293,11 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   // ---------------------------------------------------------------- the camera
   camera(t) {
     const T = this.T, two = this.two, lead = this.P.hero ? this.P.hero.x : 150, K = [], k = (at, x, y, z) => { if (at < 1e6 && (at > 0 || !K.length)) K.push([at, { x, y, z }]); }, W = [446, 214, 1.4], ALL = [440, 226, 1.6], HIM = [540, 224, 2.05], THEM = [352, 254, 2.05], HULL = [508, 150, 1.78];
-    if (two) { const a = T.walk; K.push([a, { x: 0, y: 0, z: 0 }]); k(T.arrive - 1.6, 420, 220, 1.42); k(T.arrive - 0.2, ...ALL); k(T.choice, ...ALL); k(T.choice + 0.8, ...W); if (this.go) { k(T.b, ...W); k(T.b + 0.8, ...ALL); if (this.go === 'pass2') { k(T.past + 0.4, ...ALL); k(this.out, 470, 232, 1.62); } if (this.go === 'fight2') this.camHeads(k, ALL, 1); } }
+    if (two) { const a = T.walk; K.push([a, { x: 0, y: 0, z: 0 }]); k(T.arrive - 1.6, 420, 220, 1.42); k(T.arrive - 0.2, ...ALL); k(T.choice - 0.95, ...ALL); k(T.choice + 0.3, ...W); if (this.go) { k(T.b, ...W); k(T.b + 0.8, ...ALL); if (this.go === 'pass2') { k(T.past + 0.4, ...ALL); k(this.out, 470, 232, 1.62); } if (this.go === 'fight2') this.camHeads(k, ALL, 1); } }
     else {
       k(T.arrive - 3, 0, 0, 0); k(T.arrive - 0.8, ...W); const g = this.St('good'); k(g - 0.1, ...W); k(g + 0.7, ...HIM);
       if (this.first) { k(this.St('rope') + 0.5, ...HIM); k(T.trip - 0.3, ...THEM); k(this.En('found') - 0.2, ...THEM); k(this.En('found') + 0.7, ...ALL); k(this.St('runs') + 0.2, ...ALL); k(this.St('runs') + 1.1, ...HULL); k(this.En('runs') + 0.1, ...HULL); k(this.En('runs') + 0.9, ...ALL); } else { k(this.En('good'), ...HIM); k(this.En('good') + 0.7, ...ALL); k(this.St('runs') - 0.1, ...ALL); k(this.St('runs') + 0.7, ...HULL); k(this.En('runs'), ...HULL); k(this.En('runs') + 0.7, ...ALL); }
-      k(T.choice - 0.2, ...ALL); k(T.choice + 0.8, ...W); if (this.go) k(T.b, ...W);
+      k(T.choice - 0.95, ...ALL); k(T.choice + 0.3, ...W); if (this.go) k(T.b, ...W);
       if (this.go === 'fight') { k(T.b + 0.9, ...ALL); this.camHeads(k, ALL); }
       if (this.go === 'soup') { const R = [470, 218, 1.9], M = [548, 218, 2.15]; k(T.sit + 0.4, ...W); k(T.sit + 2.6, ...R); k(this.St('map') + 0.2, ...R); k(this.St('map') + 1.2, ...M); k(this.St('mark') + 0.6, ...M); k(this.En('mark') + 0.4, ...R); k(this.out, 480, 214, 1.7); }
       if (this.go === 'walk') { k(T.b + 0.8, ...ALL); k(T.past + 0.6, ...ALL); k(T.past + 2.4, 506, 214, 1.56); k(this.out, 524, 218, 1.6); }
@@ -344,11 +344,12 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     if (this.two && SeaCamp.has.fire) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; SeaCamp.glow(g, App.wall); g.restore(); g.imageSmoothingEnabled = false; }
     Lens.chunky(q => { Fx.drawFloor(q, t); if (t > T.himSat) { q.fillStyle = 'rgba(5,4,10,0.45)'; q.fillRect(RM_AT.pack[0] - 26, 268, 62, 3); q.fillRect(RM_AT.pack[0] - 18, 271, 44, 1); } if (!PK0.gone) { q.fillStyle = 'rgba(5,4,10,0.4)'; q.fillRect(Math.round(PK0.x) - 16, 268, 34, 2); } });
     const all = this.kinds.map(k => ({ k, at: this.P[k], st: sp[k] })).filter(s => s.st && s.st.w), up = clamp(1 + v.lift / 60, 0.3, 1);
+    const beat = this.stageReaction(t, all);
     for (const s of all) { const L = Light.at(s.at.x); if (s.k !== 'climber') sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh); else { g.save(); g.globalAlpha = 0.45 * up; g.fillStyle = '#0a0618'; g.beginPath(); g.ellipse(v.x, v.y + 1, 15 * up, 3, 0, 0, TAU); g.fill(); g.restore(); } }
-    const D = all.map(s => ({ y: s.at.y, f: () => { const A = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.at.y + (s.k === 'climber' ? v.lift : 0), Object.assign({ shade: A.shade, rimL: A.rimL, rimR: A.rimR }, s.k === 'climber' ? { flip: v.p.fl > 0.5 } : {})); } }));
+    const D = all.map(s => ({ y: s.at.y, f: () => { const A = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, (s.yDraw ?? s.at.y) + (s.k === 'climber' ? v.lift : 0), Object.assign({ shade: A.shade, rimL: A.rimL, rimR: A.rimR }, s.k === 'climber' ? { flip: v.p.fl > 0.5 } : {})); } }));
     if (!PK0.gone) D.push({ y: t > T.himSat ? 260 : 267, f: () => Lens.chunky(q => clPackShow(q, PK0.x, PK0.y, PK0.a + (PK0.jolt || 0), (PK0.jolt || 0) * 4 + 2 * Math.sin(t * 1.3), 1)) }); if (!this.two) D.push({ y: 301, f: () => Lens.chunky(q => this.drawRope(q, t)) });
     D.sort((a, b) => a.y - b.y).forEach(d => d.f());
-    Lens.chunky(q => { for (const f of this.FL) if (f.d && t >= f.t && t < f.t + f.d) SeaCamp.fly(q, f.id, (t - f.t) / f.d, f.x, f.y); this.drawPuff(q, t); this.drawHeld(q, t); Fx.draw(q, t); }); Stage.drawFront(g); Lens.end(ctx, { tilt: 0.85 }); Lens.focus = f0; uiBegin(); this.drawUI(t); uiEnd(ctx);
+    Lens.chunky(q => { for (const f of this.FL) if (f.d && t >= f.t && t < f.t + f.d) SeaCamp.fly(q, f.id, (t - f.t) / f.d, f.x, f.y); this.drawPuff(q, t); this.drawHeld(q, t); Fx.draw(q, t); }); this.drawReaction(beat); Stage.drawFront(g); Lens.end(ctx, { tilt: 0.85 }); Lens.focus = f0; uiBegin(); this.drawUI(t); uiEnd(ctx);
   },
   drawPuff(q, t) {          // (the fire going out; the sand kicked up as they set off)
     for (const f of this.FL) if (f.id === 'fire' && t >= f.t && t < f.t + 1.1) { const u = (t - f.t) / 1.1; for (let i = 0; i < 16; i++) { const r = 3.5 * (1 - u) + 1, x = SEA_FIRE[0] + (hash2(i, 1, 3201) - 0.5) * 34 * Math.sqrt(u), y = SEA_FIRE[1] - 30 * u * hash2(i, 2, 3201) - 3; q.globalAlpha = 0.6 * (1 - u); q.fillStyle = i % 3 ? '#9aa8a0' : '#d8e4d0'; q.fillRect(Math.round(x - r), Math.round(y - r * 0.6), Math.round(r * 2), Math.round(r * 1.2)); } }

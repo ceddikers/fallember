@@ -28,20 +28,20 @@ const A4S = {
 const A4_LINES = {
   a4Ask(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); }, E = (id, text, o) => L.push(Object.assign({ id, voice: 'ember', text }, o || {}));
-    add('here', 'hero', 'neutral', 'Okay. We\'re back up here, so I\'m asking you again. What do you want?');
-    E('think', 'I\'ve been thinking about it all the way up. I want to go through.');
+    add('here', 'hero', 'neutral', 'Well? You said to ask you again when we got here.');
+    E('think', 'I want to go through. Will you come with me?');
     add('thru', 'hero', 'worried', 'Through the wound?');
-    E('was', 'I was going somewhere, before I got stuck. We all were. I want to see where it was.');
-    add('arm', 'stranger', 'asking', 'I\'ve put my arm in, right up to the shoulder. It\'s cold, and there\'s nothing in there to hold on to.');
-    add('hand', one('archer', 'mage', 'duelist', 'healer') || 'hero', 'worried', 'Then what\'s that holding on to it?');
-    add('big', one('mage', 'healer', 'duelist') || 'stranger', 'surprised', 'Is that a hand? It\'s as big as a house!', { hold: 0.3 });
-    E('stop', 'It\'s been there the whole time. I think that\'s why it won\'t shut. Something\'s got hold of both sides.');
-    add('ask', 'hero', 'determined', 'So we go up there, I take you wherever it is, and on the way we ask that to let go.');
-    if (h('duelist')) { add('ask2', 'duelist', 'smirk', 'We\'re going to ask it.'); add('nice', 'hero', 'deadpan', 'Nicely.'); }
-    add('if', 'stranger', 'sad', '{hero}. If it does let go, the wound will close, and everybody in here with it. You know I can\'t let that happen.');
-    add('know', 'hero', 'neutral', 'I know. You could come with us.');
-    add('stay', 'stranger', 'smile', 'Somebody has to stay with them. Go on. I\'ll keep the light up as long as I can see you.');
-    E('ready', 'Everybody hold on to somebody! I\'ve never done this either!');
+    E('was', 'I remember trying to get to the other side. There were people ahead of me. Then we all got stuck.');
+    add('arm', 'stranger', 'asking', 'I\'ve tried reaching through. I couldn\'t feel anything. Just cold water, right up to my shoulder.');
+    add('hand', one('archer', 'mage', 'duelist', 'healer') || 'hero', 'worried', 'What about that hand?');
+    add('big', one('mage', 'healer', 'duelist') || 'stranger', 'surprised', 'I can see it from here! It\'s still got hold of the edge.', { hold: 0.3 });
+    E('stop', 'I wonder if he can hear us. I\'ve been yelling at him to let go for years.');
+    add('ask', 'hero', 'determined', 'Maybe we\'d have better luck talking to him from the other side.');
+    if (h('duelist')) { add('ask2', 'duelist', 'smirk', 'You\'re doing the talking. He nearly took my head off.'); add('nice', 'hero', 'deadpan', 'He missed.'); }
+    add('if', 'stranger', 'sad', 'And if he does let go? The wound will close. I can\'t get all these people out in time.');
+    add('know', 'hero', 'neutral', 'Could you hold it open? Just long enough for us to find a way to get them through?');
+    add('stay', 'stranger', 'smile', 'I can try. Give me a shout before he lets go, would you?');
+    E('ready', 'All right, hang on to me. Actually, hang on to him. Here we go!');
     return L;
   },
   a4Up(h, one) {
@@ -98,9 +98,9 @@ const A4_LINES = {
     add('yeah', 'hero', 'deadpan', 'Yeah?');
     add('allb', 'pilot', 'x', h('mage') || h('archer') || h('healer') || h('duelist') ? 'You\'re ALL breathing! Not you, my darling, you\'re lovely, you go on in. But them? Oh, no. No, no, no.' : 'Not you, my darling, you\'re lovely, you go on in. But him? Oh, no. No, no, no.');
     add('what', one('archer', 'duelist', 'mage', 'healer') || 'hero', 'worried', 'What\'s wrong with breathing?');
-    add('early', 'pilot', 'x', 'You\'re EARLY! You\'re years early! You can\'t come in like that, they\'ll have my lamp off me!');
-    add('take', 'hero', 'neutral', 'I\'m only taking her to where she\'s going. Then we\'ll go home.');
-    add('home', 'pilot', 'x', 'You\'ll go home now. I\'ll put you back down that hole myself, one under each arm. I\'m sorry! I feel awful about this!');
+    add('early', 'pilot', 'x', 'Love, once you go in, you might not get back out. How am I supposed to explain that to your families?');
+    add('take', 'hero', 'neutral', 'She\'s my family. I\'m going with her.');
+    add('home', 'pilot', 'x', 'Oh, sweetheart. I\'m sorry. You\'ll have to get past me first.');
     return L;
   },
   a4Lamp(h, one) {
@@ -108,13 +108,13 @@ const A4_LINES = {
     add('allr', 'pilot', 'x', 'All right. All right, I\'m done. My knees are done.');
     add('ok', 'sister', 'x', 'Are you okay?');
     add('hit', 'pilot', 'x', 'First people in all this time, and I hit them with the lamp.');
-    add('nob', one('healer', 'mage', 'archer', 'duelist') || 'hero', 'worried', 'Why does nobody come any more?');
-    add('boats', 'pilot', 'x', 'The boats used to go and get them. Then one night all the water ran out, and that was the end of the boats.');
-    add('hole', 'hero', 'neutral', 'It ran out down the hole we came up. There\'s something in there, holding it open.');
-    add('him', 'pilot', 'x', 'Oh, that\'s only him, off the pier. He got tired of waiting for boats, so he\'s been trying to pull people up by hand.');
-    add('him2', one('archer', 'duelist', 'mage', 'healer') || 'hero', 'surprised', 'That\'s what he was doing?');
-    add('let', 'hero', 'neutral', 'Would he let go if we asked him?');
-    add('she', 'pilot', 'x', 'Not for you, love. He only listens to the Harbour Master. Straight through the town and out the other side.');
+    add('nob', one('healer', 'mage', 'archer', 'duelist') || 'hero', 'worried', 'How long have you been out here waiting?');
+    add('boats', 'pilot', 'x', 'Nine years. We used to send boats out every night. Then one night the whole sea just ran away.');
+    add('hole', 'hero', 'neutral', 'Down the hole we came through? There\'s a man with both hands in it.');
+    add('him', 'pilot', 'x', 'Oh, bless him. When the boats couldn\'t go out, he got down on his knees and started fishing people out himself.');
+    add('him2', one('archer', 'duelist', 'mage', 'healer') || 'hero', 'surprised', 'He was trying to HELP?');
+    add('let', 'hero', 'neutral', 'I need to talk to him. Can you get me up there?');
+    add('she', 'pilot', 'x', 'You want the Harbour Master, love. She\'s on the pier, straight through town.');
     if (h('healer')) { add('lamp', 'pilot', 'x', 'Here, you have this, you\'ve got the hands for it. I know the way in the dark.'); add('sure', 'healer', 'thankful', 'Are you sure? What if someone comes?'); add('shout', 'pilot', 'x', 'Then I\'ll shout.'); }
     else add('wipe', 'pilot', 'x', 'Go on, before I change my mind.');
     add('feet', 'pilot', 'x', 'And wipe your feet! They\'ve only just done the floors!');
@@ -139,7 +139,7 @@ const A4_LINES = {
   a4Laid(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); };
     add('forty', one('archer', 'duelist', 'mage', 'healer') || 'hero', 'neutral', 'There are forty made beds on this street, and we\'re sleeping on the road.');
-    add('you', 'hero', 'neutral', 'You can have one.');
+    add('you', 'hero', 'neutral', one('archer', 'duelist', 'mage', 'healer') ? 'You can have one.' : "You sure you don't want yours?");
     add('nope', one('archer', 'duelist', 'mage', 'healer') || 'sister', 'neutral', 'I\'m good.');
     if (h('duelist')) {
       add('home', 'duelist', 'neutral', 'First thing I do when we\'re home, I\'m putting on a show. All of us in it.');
@@ -153,12 +153,12 @@ const A4_LINES = {
       add('part', 'sister', 'x', 'I\'m going to go and see that goat! And I\'m going to sit on the roof, and...');
       add('when', 'hero', 'neutral', 'And what?', { pre: 0.7 });
     }
-    add('soup', 'sister', 'x', 'There was a table in there, you know. In my room. It was laid for one, and the soup was hot.');
-    add('today', 'hero', 'worried', 'Hot?');
-    add('every', 'sister', 'x', 'I think they do it fresh every night.', { hold: 0.5 });
-    add('sit', 'hero', 'neutral', 'You could have sat down.');
-    add('did', 'sister', 'x', 'I did, for a second. It was a really comfy chair.', { pre: 0.5 });
-    add('bread', 'sister', 'x', 'I took the bread, though. Does anyone want some?', { pre: 0.9 });
+    add('soup', 'sister', 'x', 'I keep doing that. Making plans for when we get home.');
+    add('today', 'hero', 'worried', 'I do too.');
+    add('every', 'sister', 'x', 'I went back to my room. They\'d laid the table for one. There was even a bowl of soup.', { hold: 0.5 });
+    add('sit', 'hero', 'neutral', 'Did you sit down?');
+    add('did', 'sister', 'x', 'Just for a minute. It was nice and warm in there. Then I heard you outside.', { pre: 0.5 });
+    add('bread', 'sister', 'x', 'I brought the bread out with me. Want half?', { pre: 0.9 });
     return L;
   },
   a4Dinner(h, one) {
@@ -193,7 +193,7 @@ const A4_LINES = {
   },
   a4Back(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); }, t = one('archer', 'healer', 'mage', 'duelist') || 'hero', far = typeof Bank !== 'undefined' && Bank.story && Bank.story.a4Stone;
-    add('whoa', one('duelist', 'mage', 'healer', 'archer') || 'sister', 'surprised', 'Whoa! Is it supposed to do that?');
+    add('whoa', one('duelist', 'mage', 'healer', 'archer') || 'sister', 'surprised', 'Whoa! Is it supposed to do that?', { react: 'notice' });
     add('hold', 'hero', 'determined', 'Hold on to the rail!');
     add('stop', one('mage', 'healer', 'archer') || 'sister', 'worried', 'It\'s stopped. What was that?');
     add('rope', 'sister', 'x', 'It\'s the ropes. Somebody\'s pulling on them. Look, they go all the way out to that hill.');
@@ -203,7 +203,7 @@ const A4_LINES = {
     add('five', t, 'neutral', 'Five.', { pre: 1.0 });
     add('fwhat', t === 'hero' ? 'sister' : 'hero', 'neutral', 'Five what?');
     add('fing', t, 'neutral', far ? 'Fingers. The one that grabbed us only had four. And that long stone on the sand, with the line across the end. That was a fingernail.' : 'Fingers. The hand that grabbed us only had four, I counted. The other one\'s got five.');
-    add('ew', far ? one('mage', 'duelist', 'healer') || 'sister' : null, 'surprised', 'I sat on it!');
+    add('ew', far ? one('mage', 'duelist', 'healer') || 'sister' : null, 'surprised', 'I sat on it!', { react: 'jump' });
     add('knees', 'sister', 'x', 'He\'s on his knees. He\'s got both arms down that hole, right up to here.');
     add('long', 'hero', 'neutral', 'How long do you think he\'s been like that?');
     add('dunno', 'sister', 'x', 'I don\'t know. My arms hurt just looking at him.');
@@ -216,13 +216,13 @@ const A4_LINES = {
     add('are', 'sister', 'x', 'You are. You stopped to look at a bucket.');
     add('buck', 'hero', 'deadpan', 'It was a good bucket.', { pre: 0.4 });
     add('dots', 'sister', 'x', '...', { pre: 0.5 });
-    add('when', 'hero', 'neutral', 'When we get there. Wherever it is.', { pre: 0.9 });
+    add('when', 'hero', 'neutral', 'Can I ask you something?', { pre: 0.9 });
     add('mm', 'sister', 'x', 'Mm?');
-    add('stay', 'hero', 'neutral', 'You\'re staying, aren\'t you.', { hold: 0.7 });
+    add('stay', 'hero', 'neutral', 'When we get to the other side, you\'re staying, aren\'t you?', { hold: 0.7 });
     add('yeah', 'sister', 'x', 'Yeah. I think so.', { pre: 1.1, hold: 0.6 });
     add('ok', 'hero', 'neutral', 'Okay.', { pre: 1.0 });
     add('mad', 'sister', 'x', 'Are you mad?');
-    add('no', 'hero', 'neutral', 'No. I just only got you back on Tuesday.', { pre: 0.5 });
+    add('no', 'hero', 'neutral', 'No. I only just got you back on Tuesday.', { pre: 0.5 });
     add('is', 'sister', 'x', 'Is it Tuesday?');
     add('idk', 'hero', 'half', 'I don\'t know.');
     add('ex', 'sister', 'x', 'Tomorrow we can walk slowly. I\'ll look at the buckets with you.', { pre: 0.8 });
@@ -232,38 +232,38 @@ const A4_LINES = {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); };
     add('list', 'harbourmaster', 'x', 'Names.');
     add('hero', 'hero', 'neutral', '{hero}. Are you the Harbour Master?');
-    add('noton', 'harbourmaster', 'x', 'You\'re not on the list. Nobody is on the list. There has been nobody on the list for a very long time.');
-    add('let', 'hero', 'neutral', 'We need him to let go of the hole.');
-    add('know', 'harbourmaster', 'x', 'Do you know how many people are in that hole? Because I do. I\'ve got it written down.');
-    add('nine', 'harbourmaster', 'x', 'He gets one of them up about every nine years.');
+    add('noton', 'harbourmaster', 'x', 'You\'re not down here. Hang on. Did you come up by yourselves?');
+    add('let', 'hero', 'neutral', 'Yeah. We need your help getting the others out. Can you get him to let go?');
+    add('know', 'harbourmaster', 'x', 'You do know what he\'s doing down there? I keep a list of everyone he brings up.');
+    add('nine', 'harbourmaster', 'x', 'It\'s been nine years. I\'ve crossed off one name.');
     add('one', 'sister', 'x', 'Every nine years? ONE?');
-    add('best', 'harbourmaster', 'x', 'He\'s doing his best! He\'s got very big fingers!', { hold: 0.4 });
-    add('sea', 'hero', 'neutral', 'If he lets go, the hole shuts, and the sea stays up here. Then you\'ve got boats again.');
-    add('and', 'harbourmaster', 'x', 'And everyone who\'s still down there?', { pre: 0.3 });
-    add('dots', 'hero', 'worried', '...', { pre: 0.6 });
-    add('what', 'harbourmaster', 'x', 'That\'s what I thought. One every nine years is what I\'ve got, and I\'m not swapping it for a maybe. Off my pier.');
+    add('best', 'harbourmaster', 'x', 'You try picking up an ember with fingers that size! He\'s terrified he\'ll crush somebody.', { hold: 0.4 });
+    add('sea', 'hero', 'neutral', 'If he lets go, the sea can fill back up. You could send the boats out again.');
+    add('and', 'harbourmaster', 'x', 'And what\'s going to keep that hole from closing on everybody down there?', { pre: 0.3 });
+    add('dots', 'hero', 'worried', "A friend of mine. He said he'd try.", { pre: 0.6 });
+    add('what', 'harbourmaster', 'x', 'Try? Which name would you like me to cross off if he can\'t do it? Get off my pier.');
     return L;
   },
   a4Sea(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); }, t = one('archer', 'mage', 'healer', 'duelist') || 'hero';
-    add('tell', 'harbourmaster', 'x', 'Fine. You tell him, then. He\'s never once stopped because I asked him to.');
-    add('hand', t, 'neutral', 'His hand. Did he lose the other finger?');
+    add('tell', 'harbourmaster', 'x', 'All right, you can talk to him. Good luck. I\'ve been trying to get his attention for nine years.');
+    add('hand', t, 'neutral', 'Wait a second. What happened to his finger?');
     add('years', 'harbourmaster', 'x', 'Down on the sand, the night the water went. He\'s never let go long enough to look for it.');
     add('stone', t, 'surprised', 'It\'s by the boats. It\'s that long grey stone, we walked right past it!');
     add('hey', t, 'shout', 'HEY! I know where your finger is!', { pre: 0.5 });
-    add('arms', 'sister', 'x', 'He\'s letting go. Look, he\'s letting go!', { pre: 1.6, hold: 1.6 });
+    add('arms', 'sister', 'x', 'Wait! We haven\'t told him to let go yet!', { pre: 1.6, hold: 1.6 });
     add('back', one('mage', 'healer', 'duelist') || 'sister', 'happy', 'It still fits!', { pre: 3.4, hold: 0.5 });
-    add('shut', 'hero', 'worried', 'The hole\'s closing! There are still people in there!', { pre: 0.9 });
-    add('stop', 'sister', 'x', 'It stopped. Why did it stop?', { pre: 1.8 });
-    add('swords', 'hero', 'surprised', 'Those are his swords. He\'s got them wedged in it.');
-    add('got', 'stranger', 'lantern', 'I\'ve got it! I don\'t know how long for! Whatever you\'re going to do up there, please do it quickly!');
+    add('shut', 'hero', 'worried', 'HEY! Can you hear me down there? It\'s closing!', { pre: 0.9 });
+    add('stop', 'sister', 'x', 'It stopped! What\'s that in the gap?', { pre: 1.8 });
+    add('swords', 'hero', 'surprised', 'The swords from the Abbey. He\'s wedged them in.');
+    add('got', 'stranger', 'lantern', 'A little more warning next time, please! I don\'t know how long these will hold!');
     add('listen', 'harbourmaster', 'x', 'Be quiet, all of you. Listen.', { pre: 0.6, hold: 1.0 });
     add('water', 'sister', 'x', 'Is that water?', { pre: 1.6, hold: 2.2 });
     add('float', 'harbourmaster', 'x', 'They float. Would you look at that. They all still float.', { pre: 2.2 });
-    add('so', 'hero', 'neutral', 'So the boats can go and get people again.');
-    add('dark', 'harbourmaster', 'x', 'Go where? There used to be a light out there to steer by. It went out the same night. Nobody\'s ever found the other side in the dark.');
-    add('far', 'hero', 'neutral', 'How far is it to the light?');
-    add('sail', 'sister', 'x', 'Wait. {hero}. Can any of you sail?', { pre: 0.5 });
+    add('so', 'hero', 'neutral', 'How soon can you get the boats out?');
+    add('dark', 'harbourmaster', 'x', 'We can\'t. The lighthouse went dark the night we lost the water. Without it, I can\'t get a single boat across.');
+    add('far', 'hero', 'neutral', 'Then we\'ll go and get it lit. Which way?');
+    add('sail', 'sister', 'x', one('duelist', 'mage', 'archer', 'healer') ? 'Hold on, {hero}. Can any of you sail?' : 'Hang on, {hero}. Can you sail?', { pre: 0.5 });
     add('played', one('duelist', 'mage', 'archer', 'healer') || 'hero', 'neutral', h('duelist') ? 'I\'ve played a sailor.' : 'No.');
     add('do', 'sister', 'x', h('duelist') ? 'That\'ll do!' : 'Me neither! Come on!');
     return L;
@@ -287,7 +287,9 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     // the first of these lines that is said
     any(...ids) { return ids.find(id => this.li(id) >= 0); },
     plan() {
-      this.S = []; this.E = []; this.C = []; this.T = {}; const W = this.WAIT || {};
+      this.S = []; this.E = []; this.C = []; this.T = {}; const W = Object.assign({}, this.WAIT);
+      // Waiting on an input belongs to this performance, never the next one.
+      if (this.HOLD && this.waited) W[this.HOLD.id] = (W[this.HOLD.id] || 0) + this.waited;
       this.wait = (i, t) => { const id = this.LINES[i].id; return i === 0 ? Math.max(t, this.FIRST == null ? 2.4 : this.FIRST) : t + (W[id] || 0); };
       this.times(0, 0); const n = this.LINES.length - 1; this.out = this.E[n] + (this.TAIL == null ? 1.0 : this.TAIL); this.len = this.out + 1.2;
       const at = Object.assign({}, A4S.at, this.AT), go = A4S.walkIn; this.W = {};
@@ -296,6 +298,21 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       for (const k in this.W) { const L = this.W[k]; let d = 0; L[0].d = 0; for (let i = 1; i < L.length; i++) { d += Math.hypot(L[i][1] - L[i - 1][1], L[i][2] - L[i - 1][2]); L[i].d = d; } }
       this.K = this.acts ? this.acts() : {}; for (const k in this.K) this.K[k] = this.K[k].filter(q => isFinite(q[0])).sort((a, b) => a[0] - b[0]);
       this.CAM = this.shots ? this.shots().filter(q => isFinite(q[0])) : null;
+    },
+    // Start slowing just before a staged move. The actor can still be
+    // perfectly still in the last rendered frame before a short step.
+    actingAt(t) {
+      for (const k of this.kinds) {
+        const path = this.W[k], poses = this.K[k];
+        if (path) for (let i = 1; i < path.length; i++) {
+          const a = path[i - 1], b = path[i];
+          if (t >= a[0] - 0.14 && t < b[0] && b.d - a.d >= 2) return true;
+        }
+        if (poses) for (const [at, , blend] of poses) {
+          if (blend > 0 && t >= at - blend - 0.14 && t < at + 0.1) return true;
+        }
+      }
+      return false;
     },
     // where somebody is: along their way, eased out of and into each stop; dir: the way they are going, or facing
     where(k, t) {
@@ -321,12 +338,34 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     },
     // whoever is talking leans in to it, and what they do with their hands (hands: { line id: [who, what is different, when from the start of it, how long] })
     lines(p, k, t) {
-      const L0 = this.LINES; for (let i = 0; i < L0.length; i++) { const L = L0[i]; if (L.who !== k) continue; const a = this.S[i] - 0.15, b = this.E[i] - 0.3; if (t < a - 0.3 || t > b + 0.6) continue; const w = this.ev(t, a, b, 0.25, 0.4), q = t - a, bob = Math.max(0, Math.sin(q * 7.5)) * (q < (this.C[i][L.text.length - 1] || 0) ? 1 : 0); if ('tip' in p) p.tip += (3 + 2.2 * bob) * w; if ('lean' in p) p.lean += 1.2 * w; }
+      // A small intake of breath, then one accent. A continuous head
+      // bob looked especially frantic while advancing a long sentence.
+      for (let i = 0; i < this.LINES.length; i++) {
+        const L = this.LINES[i], a = this.S[i], b = this.E[i];
+        if (L.who !== k || t < a - 0.12 || t > b + 0.4 || /^\.+$/.test(L.text)) continue;
+        const w = this.ev(t, a - 0.12, b - 0.2, 0.4, 0.55);
+        const accent = this.ev(t, a + 0.08, a + 0.45, 0.35, 0.5);
+        if ('tip' in p) p.tip += (1.5 + 3 * accent) * w;
+        if ('lean' in p) p.lean += (L.mood === 'worried' ? -1 : 1.2) * w;
+      }
       const H = this.hands; if (H) for (const id in H) for (const h of Array.isArray(H[id][0]) ? H[id] : [H[id]]) { const [who, o, d0 = 0, len = 0] = h; if (who !== k && !(who === 'all' && k !== 'hero')) continue; const a = this.sAt(id, d0); if (!isFinite(a)) continue; const w = this.ev(t, a, len ? a + len : this.eAt(id, 0.1), 0.25, 0.45); if (w > 0) for (const c in o) if (c in p && typeof o[c] === 'number') p[c] += (o[c] - p[c]) * w; }
     },
     heroAt(t) {
       const w = this.where('hero', t); let { p, S } = this.heroStand(t, { gone: w.gone, on: w.on });
-      const L0 = this.LINES; for (let i = 0; i < L0.length; i++) if (L0[i].who === 'hero') { const k = this.ev(t, this.S[i] - 0.1, this.E[i] - 0.3, 0.25, 0.4); if (k > 0) p = poseMix(p, this.heroFlat(S.st, { f: 8, s: 5, u: 60 }, this.SIDE_L, 0.09), 0.7 * k); }
+      if (w.on < 1) {
+        // Keep the stride under him and his hands free during a walk.
+        const listen = this.listening('hero', t) * (1 - w.on);
+        p.leanF += 0.065 * listen;
+        p.stt += 0.5 * listen;
+        for (let i = 0; i < this.S.length; i++) {
+          const L = this.LINES[i], a = this.S[i];
+          if (L.who !== 'hero' || t < a - 0.1 || t > this.E[i] + 0.4 || /^\.+$/.test(L.text)) continue;
+          const k = this.ev(t, a - 0.1, Math.min(this.E[i] - 0.2, a + 1.05), 0.42, 0.65) * (1 - w.on);
+          if (L.mood === 'deadpan' || L.text.length < 12) { p.stt -= 0.65 * k; continue; }
+          const hand = L.mood === 'worried' ? { f: 4, s: 2, u: 72 } : { f: 10, s: 5, u: 60 };
+          p = poseMix(p, this.heroFlat(S.st, hand, this.SIDE_L, 0.11), 0.7 * k);
+        }
+      }
       if (this.heroDo) p = this.heroDo(p, S, t) || p;
       return { x: w.x, y: w.y, ang: w.dir < 0 ? Math.PI : 0, p, walking: w.on > 0.01, ladle: null, glance: false };
     },
@@ -335,7 +374,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       const A = ART[kind]; if (kind !== 'sister' || !A || !A.live) return Rv2Base.sprite.call(this, kind, t);
       const C = this.P.sister, S = this.seats.sister = this.seats.sister || { v: { x: 0, y: 0, lift: 0, u: { id: 9, side: 'hero', kind: 'sister' } }, st: {}, m: {} }, v = S.v, p = this.pose('sister', t);
       if (S.t != null && t < S.t) v.gc = null; S.t = t; v.x = C.x; v.y = C.y; v.lift = C.lift || 0; v.flip = C.dir < 0; S.p = p; const live = A.live(v, p, t, null, null); if (this.solid) live.solid = this.solid(t); if (this.grow) live.grow = this.grow(t);
-      const key = live.key + '|' + (live.solid || 0) + '|' + (live.grow == null ? 1 : live.grow.toFixed(2)); if (key !== S.key) { S.key = key; A.draw(p, S.st, { live }); S.flip = null; }
+      const key = live.key + '|' + (live.solid || 0) + '|' + (live.grow == null ? 1 : live.grow.toFixed(2)); if (key !== S.key) { S.key = key; A.draw(p, S.st, { live, noBlade: this.ID === 'a4Edge' }); S.flip = null; }
       if (C.dir < 0) { if (!S.flip) S.flip = sprFlip(S.st, S.m); return S.m; } return S.st;
     },
     afterOf(k) { return k === 'rival' && this.OTHERS.includes('rival') ? Rv2Base.afterOf.call(this, k) : null; },
@@ -485,7 +524,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     touch(p, k, t) { const w = this.tilt(t); if (w <= 0 || !('lean' in p)) return; p.lean -= 7 * w; p.tip -= 6 * w; if ('drop' in p) p.drop += 3 * w; },
     place(k, t) { const C = this.where(k, t); C.x += 16 * this.tilt(t) * (k === 'duelist' ? 1.5 : 1); return C; },
     heroDo(p, S, t) { const w = clamp(this.tilt(t), 0, 1); return w > 0 ? poseMix(p, this.heroFlat(S.st, { f: 15, s: 6, u: 40 }, { f: 12, s: -8, u: 38 }, -0.18), w) : p; },
-    shots() { const h = this.sAt('hill', -0.3); return [[0, 250, 232, 1.4], [2.6, 268, 242, 1.6], [h, 300, 236, 1.5], [h + 1.4, 400, 142, 1.12], [this.sAt('moved', -0.3), 410, 138, 1.16], [this.sAt('five', -0.6), 416, 134, 1.24], [this.sAt('five', 0.8), 240, 246, 1.9], [this.sAt('knees', -0.2), 330, 210, 1.35], [this.eAt('knees'), 350, 196, 1.3], [this.sAt('long'), 270, 244, 1.8]]; },
+    shots() { const h = this.sAt('hill', -0.3); return [[0, 250, 232, 1.4], [2.6, 224, 242, 1.6], [h, 300, 236, 1.5], [h + 1.4, 400, 142, 1.12], [this.sAt('moved', -0.3), 410, 138, 1.16], [this.sAt('five', -0.6), 416, 134, 1.24], [this.sAt('five', 0.8), 240, 246, 1.9], [this.sAt('knees', -0.2), 330, 210, 1.35], [this.eAt('knees'), 350, 196, 1.3], [this.sAt('long'), 270, 244, 1.8]]; },
     // the hill moves: everything roosting on it goes up at once, and grit runs off it into the fog
     under(q, t) {
       const m = this.sAt('moved', -0.8), T = t - m, w = this.tilt(t); if (T > 0 && T < 7) { for (let i = 0; i < 26; i++) { const H = j => hash2(i, j, 1201), d = 0.5 * H(1), u = T - d; if (u <= 0) continue; const x = 285 + 330 * H(2) - (60 + 90 * H(3)) * u, y = 62 + 40 * H(4) - (34 + 30 * H(5)) * u, f = Math.sin(t * 16 + i * 2) > 0; px(q, x, y, 2, 1, '#e8f0f0'); px(q, x - 3, y + (f ? -2 : 1), 3, 1, '#c8d4dc'); px(q, x + 2, y + (f ? -2 : 1), 3, 1, '#c8d4dc'); } for (let i = 0; i < 60; i++) { const H = j => hash2(i, j, 1301), u = T - H(1) * 1.4; if (u <= 0 || u > 1.5) continue; const x = 300 + 300 * H(2), y = 70 + 40 * H(3) + 70 * u * u; q.globalAlpha = 0.7 * (1 - u / 1.5); px(q, x, y, 1 + 2 * H(4), 2, '#8a94a0'); } q.globalAlpha = 1; }
@@ -524,7 +563,30 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
   scene('a4Laid', camp({ FIELD: 'harbourtown', WAIT: { soup: 0.5, sit: 0.2 }, more(q, t) { const C = this.P.sister; if (!C || t < this.sAt('bread', -0.2)) return; const x = C.x - 10, y = C.y - 16; px(q, x - 6, y, 12, 4, '#d8b078'); px(q, x - 6, y, 12, 1, '#fff0c8'); px(q, x - 7, y + 3, 14, 3, '#e8e4f4'); px(q, x - 7, y + 5, 14, 1, '#a8a0c0'); } }));
   // the end of the planks: just the two of them, their legs over the side, no sea under them
   scene('a4Edge', { FIELD: 'longpier', FROM: 'stand', FIRST: 2.6, FOCUS: 300, Z: 2.1, TAIL: 2.4, AT: { hero: [292, 296], sister: [326, 296], mage: [60, 280], duelist: [76, 262], archer: [40, 270], healer: [30, 290] }, face(k) { return k === 'sister' ? 1 : null; },
-    sits(k) { return 1; }, acts() { return { sister: [[0, 'kneel', 0]] }; }, heroDo(p, S, t) { return a4Sit(t); }, under(q) { const h = this.P.hero || { x: 292, y: 296 }; a4Seat(q, h.x - 3, h.y); },
+    sits(k) { return 1; }, acts() { return { sister: [[0, 'kneel', 0]] }; },
+    // Side by side at first. She turns on his question and stays with
+    // him through the awkward pause, then looks out over the water again.
+    touch(p, k, t) {
+      if (k !== 'sister') return;
+      const turn = this.ev(t, this.eAt('when', -0.6), this.sAt('ex', 0.6), 0.95, 1.25);
+      const nod = this.ev(t, this.sAt('yeah', -0.28), this.sAt('yeah', 0.25), 0.46, 0.65);
+      const close = this.ev(t, this.sAt('mad', -0.4), this.eAt('no'), 0.7, 0.9);
+      p.hd = Math.PI * 0.6 * turn;
+      p.leanF += 0.12 * close + 0.1 * nod;
+      p.stt -= 1.6 * nod;
+      p.hRf += 3 * close;
+    },
+    heroDo(p, S, t) {
+      const q = a4Sit(t);
+      const fold = this.ev(t, this.sAt('stay', 0.4), this.sAt('no'), 1.6, 0.9);
+      const shrug = this.ev(t, this.sAt('buck'), this.sAt('buck', 0.5), 0.45, 0.6);
+      q.leanF += 0.14 * fold;
+      q.stt -= fold;
+      q.hRf += 4 * shrug;
+      q.hRu += 9 * shrug - 4 * fold;
+      return q;
+    },
+    under(q) { const h = this.P.hero || { x: 292, y: 296 }; a4Seat(q, h.x - 3, h.y); },
     camera(t) { const n = this.sAt('stay'), k = smooth(clamp((t - n + 3) / 8, 0, 1)), e = smooth(clamp((t - this.eAt('ex', -2)) / 5, 0, 1)); return { x: 312 + 3 * Math.sin(t * 0.25), y: 254 - 24 * e, z: 1.8 + 0.4 * k - 0.6 * e }; },
     over(q, t) { lamp(q, 356, 262, 46, t); px(q, 354, 262, 5, 7, '#ffe8a8'); px(q, 353, 260, 7, 2, '#8a6420'); px(q, 353, 269, 7, 2, '#8a6420'); px(q, 356, 271, 1, 20, '#3a3040'); }, glows() { return [{ x: 356, y: 264, r: 130, soft: 70, col: [255, 214, 140], a: 0.45 }]; } });
 

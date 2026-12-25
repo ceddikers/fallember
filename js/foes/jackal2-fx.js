@@ -467,13 +467,15 @@ FX_KINDS.ajWheel = (q, e, u, dt, t) => {
   if (!e.drawn) { e.drawn = true; const p = Object.assign({}, AJ_P.ajWhBall); ART.jackal.draw(p, e.st, {}); ajAshen(e.st, 'wheel'); }
   const roll = -dirx * w.d / R;
   if (sq > 0.45) sprDraw(q, e.st, Math.round(cx), Math.round(cy + R - 2 + 14), { alpha: on * clamp((sq - 0.45) / 0.3, 0, 1), flip: dirx > 0, roll, piv: 14 });
-  // the hoop
+  // Brighten the leading edge as each pass bears down on the party.
+  const next = a.blows.find(b => b.L > t);
+  const charge = next ? clamp(1 - (next.L - t) / 0.34, 0, 1) : 0;
   const rx = R * sq, len = 12, x0 = Math.round(cx - R - 14), y0 = Math.round(cy - R - len - 8), Wb = 2 * R + 28, Hb = 2 * R + len + 14;
   skBlaze(q, x0, y0, Wb, Hb, (x, y) => {
     const ly = (cy - y) / R, dx = (x - cx - wob * ly) / Math.max(2, rx), r = Math.hypot(dx, ly), d = Math.abs(r - 1) * Math.min(R, rx * 1.2 + 4);
     if (d > 3) return 0;
     const ang = Math.atan2(ly, dx), trail = 0.75 + 0.35 * Math.cos(ang - (dirx > 0 ? Math.PI : 0)) * 0.5 + 0.25 * ajNoise(ang * 2 + w.d * 0.1, s * 4, 3);
-    return on * (1 - d / 3) * trail;
+    return on * (1 - d / 3) * (trail + charge * Math.max(0, dirx * dx));
   }, { len, wind: -dirx * 0.28, seed: 61 + e.sd, t });
 };
 FX_KINDS.ajScorch = (q, e, u, dt, t) => {

@@ -2,11 +2,11 @@
 // THE HOST, the second half (docs/plan/75-area-4-enemies.md 6.2): the wall slides away and it's the ballroom. A hundred chairs, and nobody in any of them. He opens
 // his eyes and sees it, and takes his gloves off. The first half: host-moves.js. How this looks: host2-fx.js. His rule goes on.
 //
-//   hstBall    The Ballroom             the next room comes in; he looks; the tray goes down on the floor; the gloves (once, at half)
+//   hstBall    The Ballroom             the next room comes in; he looks; the tray goes down on the floor; the gloves (once, at 58%)
 //   hstWaltz   May I Have This Dance?   round and round one of you in three-time. He only ever hits on the one (4)
 //   hstCarve   Carving                  a knife and a fork, and he has sharpened the knife (5)
 //   hstSwing   The Big Light            across the room on it, and back, and off (3)
-//   hstFeast   Dinner Is Served         under 15%, once: soup, fish, the roast, and pudding (10)
+//   hstFeast   Dinner Is Served         under 22%, once: soup, fish, the roast, and pudding (10)
 
 const HSG_TY = 238;          // (where the long table stands)
 const HST2_BT = {

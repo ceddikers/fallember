@@ -1,7 +1,7 @@
 'use strict';
 // Who you beat (polish, 2026-12-23). VICTORY said the same for a boss as for two jackals. When a boss or an elite is beaten its face is struck onto the
 // banner beside the word, with its name and FIRST WIN the first time, or how many times it has been beaten; across from it, how long
-// the fight took, and whether that is your fastest against it. The times are kept in the save (story.fast), from runs only.
+// the fight took, and any new Yard record. The times are kept in the save (story.fast), from runs only.
 
 // the same enemy in another form (an older look, half of a pair) is one; the Stranger of area 1 and of area 3 share a name and are two
 const sameFoe = k => k.replace(/(Old|Half)$/, '').replace(/^nobody\d$/, 'nobody');
@@ -42,7 +42,7 @@ const WinPlaque = {
     uiText(P.name, tx + slide, y + 13, { font: 'M', color: HY.cream, edge: 'line' });
     if (P.first) uiText('FIRST WIN' + (P.tries ? '  ·  TRY ' + (P.tries + 1) : ''), tx + slide, y + 28, { color: '#ffe08c', track: 1, edge: 'line' }); else if (P.n > 1) uiText('Beaten ' + P.n + ' times', tx + slide, y + 28, { color: '#c8b8b0', edge: 'line' });
     uiText(this.clock(P.secs), AW - 22 - slide, y + 13, { font: 'M', color: HY.cream, edge: 'line', align: 'right' });
-    if (P.fast) uiText(P.yard ? 'NEW YARD RECORD' : 'YOUR FASTEST', AW - 22 - slide, y + 28, { color: '#ffe08c', track: 1, edge: 'line', align: 'right' }); else if (P.best) uiText('Fastest ' + this.clock(P.best), AW - 22 - slide, y + 28, { color: '#c8b8b0', edge: 'line', align: 'right' });
+    if (P.yard && P.fast) uiText('NEW YARD RECORD', AW - 22 - slide, y + 28, { color: '#ffe08c', track: 1, edge: 'line', align: 'right' });
     g.restore();
   },
 };

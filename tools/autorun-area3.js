@@ -3,7 +3,7 @@
 // A save that has just cleared area 2 (level 14, all five, Kindle, rare gear at +2) sets out for area 3.
 // One record is one save's way through area 2: it starts as a save that has just cleared area 1 (level 8, all five, rare
 // gear at +2), sets out, and after a lost run goes home, makes and tempers what it can pay for at the Forge, and sets out
-// again from the act it had reached, as a player would, until the area is cleared or the tries run out.
+// again from Act 1, as a player would, until the area is cleared or the tries run out.
 // Each run is in R.runs: { from, to, lost, lv, foe (who beat them), gear }. &lv=8 and &gear=base|rare|none change the start.
 (() => {
   const Q = new URLSearchParams(location.search);
@@ -47,7 +47,7 @@
         if (Q.get('nob')) { const c = nobCall, L = (window.NOBCALLS = []); nobCall = function (s, way) { const r = c(s, way); L.push([way, s.act, s.n, r]); return r; }; }
         applyArts();
       } else this.made = forge();
-      this.n++; App.area = 3; App.pickAct = Q.get('nob') ? 6 + +(Q.get('from') || 2) : null; Bank.who = 'hero'; App.seed = seed + this.n * 7919;
+      this.n++; App.area = 3; Bank.who = 'hero'; App.seed = seed + this.n * 7919;
       Run.start(App.seed); this.from = Run.s.act;
       // (plan 72) &road=juggler: every stop of the act's fourth row is that one
       if (Q.get('road')) for (const n of Object.values(Run.s.map.nodes || {})) if (n.row === +(Q.get('row') || 4)) { n.type = 'event'; n.road = true; n.event = Q.get('road'); }

@@ -48,7 +48,7 @@ ROAD_EVENTS.dealer = {
           { name: tableHim, text: "That's the game. Nicely played, both of you." },
           { who: 'hero', mood: 'tired', text: 'Does that mean we get the pot?' },
           { name: tableHim, text: "It does. Take what the chair won off me as well. It won't mind." },
-          { who: 'mage', mood: 'happy', text: 'Will you teach me the rules properly next time?' },
+          { who: 'mage', mood: 'happy', text: "Can I come back for a lesson? I've got somebody to play with if I can learn the rules." },
           { name: tableHim, text: 'Next time. Bring more coins.' },
           { say: 'He takes out a little knife and cuts a notch in the edge of his table.' },
         ], gain: s => 'The Deck  ·  ' + (s.tableAce ? 'The Ace  ·  +1 Heartstone' : '+2 Heartstones') },
@@ -57,7 +57,7 @@ ROAD_EVENTS.dealer = {
           tableKeep('lost');
           return [
             { name: tableHim, text: "That's the game. You played it well. The cards just went my way." },
-            { who: 'mage', mood: 'hurt', text: 'Every single card went your way!' },
+            { who: 'mage', mood: 'hurt', text: "You got every good card in the pack! I was watching your hands the whole time!" },
             { name: tableHim, text: 'Not every card. Sit a minute before you go.' },
             { say: 'He stacks your chips on his side of the table, and passes you his water.' },
           ];

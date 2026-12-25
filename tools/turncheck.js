@@ -4,9 +4,10 @@
 // Mismatches print with the events between; some are expected: someone falls mid-action, a push the preview here
 // doesn't pass in (the menu does), the Rival's counters, the Stalker waking.
 // node tools/turncheck.js [N=3 seeds] [only]          (only: part of a fight's name, or 1/4 for the first quarter of them: run the four at once)
+// FIVE=1: all five on the stage at once (js/fivestage.js, plan 78)
 const fs = require('fs'), vm = require('vm'), path = require('path'); const root = path.join(__dirname, '..');
 const ctx = { console, Math, process, ART: new Proxy({}, { get: () => ({}) }), EVENTS: {}, D2R: Math.PI / 180 }; vm.createContext(ctx);
-for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto', 'acts']) { try { vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx); } catch (e) { console.log('load', f, e.message); } }
+for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js')).map(n => 'foes/' + n.slice(0, -3)), 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto', 'acts', 'fivestage']) { try { vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx); } catch (e) { console.log('load', f, e.message); } }
 ctx.N = +process.argv[2] || 3; ctx.ONLY = process.argv[3] || '';
 vm.runInContext(`
 const nextOf = (F, f) => { const acting = F.turn && f[0] === F.turn && (F.phase === 'menu' || (F.act && F.act.actor === F.turn)) || (f[0] && f[0].ember && F.act && F.act.ember); const q = acting ? f[1] : f[0]; return q && q.ember ? Object.getPrototypeOf(q) : q; };
@@ -22,7 +23,7 @@ let fights = 0;
 for (const id of Object.keys(FIGHTS)) {
   if (/^\\d+\\/\\d+$/.test(ONLY) ? Object.keys(FIGHTS).indexOf(id) % ONLY.split('/')[1] !== ONLY.split('/')[0] - 1 : ONLY && !id.includes(ONLY)) continue;
   for (let s = 1; s <= N; s++) {
-    let def; try { def = withParty(FIGHTS[id], [at('mage', 6), at('duelist', 6)], [at('archer', 6), at('healer', 6)]); } catch (e) { def = FIGHTS[id]; }
+    let def; try { def = process.env.FIVE ? withFive(FIGHTS[id], ['mage', 'duelist', 'archer', 'healer'].map(k => at(k, 6))) : withParty(FIGHTS[id], [at('mage', 6), at('duelist', 6)], [at('archer', 6), at('healer', 6)]); } catch (e) { def = FIGHTS[id]; }
     let F, B; try { F = makeFight(def, { seed: s, windows: 'normal' }); B = botMake(F, { seed: s, skill: 0.7, auto: true }); } catch (e) { note('setup fail', id + ' ' + e.message); break; }
     fights++; turns = [];
     let pend = [];          // predictions waiting for the next turn: { who, why, tag, evs }

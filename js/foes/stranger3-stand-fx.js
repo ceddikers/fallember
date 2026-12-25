@@ -70,7 +70,10 @@ function cwLastPath(a) {
   if (a.cwLastP) return a.cwLastP;
   const T = a.cwLast, S = [], u = a.actor, bs = a.blows.filter(b => b.def.cwLastN != null); let at = { x: u.x, y: u.y }, free = T.lit + 0.25, face = 1;
   bs.slice(0, 6).forEach((b, i) => {
-    const d = CW_STEPS[i], h = b.tgt, s = d.side, A = { x: h.x + s * CW_LAST_REACH, y: h.y + 1 }, R = { x: A.x + s * d.run, y: A.y }, snap = d.drag ? 0.2 : 0.13, ready = b.L - snap - (d.drag ? 0.3 : 0.1);
+    const d = CW_STEPS[i], h = b.tgt, s = d.side, A = { x: h.x + s * CW_LAST_REACH, y: h.y + 1 }, R = { x: A.x + s * d.run, y: A.y }, snap = d.drag ? 0.2 : 0.16;
+    // Hold the loaded pose in reach of the target. Leave room to travel
+    // after the long pass-through, even on the shortest turnaround.
+    const ready = Math.max(free + 0.12, b.L - (d.drag ? 0.5 : 0.36));
     S.push({ i, d, b, from: at, t0: free, ready, R, A, snap, L: b.L, face0: face, face: s, E: d.thru ? { x: h.x - s * 46, y: A.y } : { x: A.x - s * 5, y: A.y } });
     at = S[i].E; free = b.L + (d.thru ? 0.2 : 0.1); face = s;
   });
@@ -289,7 +292,7 @@ CW_FX.cwLast = function (V, a, t, due) {
     if (due('go' + s.i, s.t0)) { Fx.dust({ x: s.from.x, y: s.from.y, dir: Math.sign(s.from.x - s.R.x) || 1, n: s.d.leap ? 8 : 5, t0: s.t0 }); Sfx.play('cwWhoosh', s.t0 - t); }
     if (s.d.leap && due('ld' + s.i, s.ready)) { Fx.dust({ x: s.R.x, y: s.R.y, dir: 1, n: 5, t0: s.ready }); Fx.dust({ x: s.R.x, y: s.R.y, dir: -1, n: 5, t0: s.ready }); }
     if (s.d.drag && t > s.t0 + 0.2 && t < s.L - 0.04) { const H = held(); if (H) Fx.sparks({ x: H.tip.x, y: v.y, dx: s.face, dy: -0.7, n: 2, speed: 120, t0: t, tones: ['#ffffff', CW_EMB[1], CW_EMB[2]] }); if (due('dg' + s.i, s.t0 + 0.2)) Sfx.play('cwDragS', 0); }          // (its point cuts a line of sparks along the floor)
-    if (due('sw' + s.i, s.L - s.snap)) Sfx.play('cwWhoosh', Math.max(0, s.L - s.snap - t));
+    if (due('sw' + s.i, s.ready)) Sfx.play('cwWhoosh', Math.max(0, s.ready - t));
   }
   const J = T.L - 1.45;
   if (due('jump', J)) { Fx.dust({ x: v.x, y: v.y, dir: 1, n: 10, t0: J }); Fx.dust({ x: v.x, y: v.y, dir: -1, n: 10, t0: J }); cwKnock(V, v.x, v.y, J, true); Sfx.play('cwWhoosh', 0); V.shake = { t0: J, amp: 4, down: true, len: 0.25 }; }

@@ -1,7 +1,8 @@
 'use strict';
 // OVER THE ROOFS, on the road (docs/plan/76-area-5.md section 8, docs/plan/77-area-5-enemies.md section 7; 2026-12-24). The rival's fourth duel, in area 5's second act.
-// It's a festival, nobody's angry, and he's found a way across the whole town without touching the deck. Ash alone against him.
-//   SAME RULES      the duel.
+// It's the night of the dance. He's noticed that his friend's sister has less light in her than she had, he knows whose fire is in Ash's sword, and he doesn't say so.
+// He asks him to put it out (2026-12-25, docs/plan/82-area-5-acts-2-and-3.md section 5.2). Ash alone against him, and both of the swords are only swords (js/coldfire.js).
+//   PUT IT OUT      the duel.
 //   JUST RACE HIM   no fight. Ash's ultimate is ready for the next one.
 //   SIT DOWN        free.
 // Bank.story.rival4 = { how, won, lost, raced, sat }. The fight: js/foes/rival4*.js. The place: FIELDS.rooftops5 (js/fields-a5secret.js). The road part of it: js/weatherhouse.js.
@@ -15,10 +16,11 @@ a5Road('rival4', {
   start(s, then) { this.M = this.mode(); this.x0 = RT5.x; RT5.x = 0; a5RoadBase.start.call(this, Object.assign(Object.create(s || {}), { party: [] }), then); this.s = s; },
   say() {
     if (this.M === 'won') return a5Say(add => {
-      add('wax', 'rival', 'neutral', 'I waxed my boots.');
-      add('slip', 'hero', 'neutral', 'Doesn\'t that make them slip more?');
-      add('oh3', 'rival', 'surprised', '...', { hold: 0.5 });
-      add('min', 'rival', 'annoyed', 'Give me a minute.', { pre: 0.4 });
+      add('ag', 'rival', 'neutral', 'Again.');
+      add('mid', 'hero', 'neutral', 'It\'s the middle of the night.');
+      add('out', 'rival', 'neutral', 'You\'ve put it out already.', { pre: 0.5 });
+      add('ask', 'hero', 'half', '...I thought you\'d ask.');
+      add('as', 'rival', 'grin', 'So I\'m asking.', { pre: 0.3 });
     });
     if (this.M === 'lost') return a5Say(add => {
       add('lf', 'rival', 'neutral', 'It\'s your left foot.');
@@ -31,26 +33,33 @@ a5Road('rival4', {
       add('up', 'rival', 'neutral', 'You took your time.');
       add('hen', 'hero', 'neutral', 'There was a chicken on the ladder.');
       add('yes', 'rival', 'neutral', 'She does that.', { pre: 0.3 });
-      add('rul', 'rival', 'neutral', 'Same rules?', { pre: 0.5 });
+      add('rul', 'rival', 'neutral', 'Your sword\'s still lit.', { pre: 0.5 });
     });
     return a5Say(add => {
       add('who', 'hero', 'neutral', 'Everybody\'s looking for you.');
       add('no', 'rival', 'neutral', 'No, they\'re not.');
       add('me', 'hero', 'half', 'Okay. I am.');
-      add('yel', 'rival', 'neutral', 'See the yellow sail? Right at the other end. You can get there from here without touching the deck.', { pre: 0.5 });
-      add('did', 'hero', 'surprised', 'Did you do it?');
-      add('four', 'rival', 'neutral', 'Four times.');
-      add('wet', 'hero', 'neutral', 'You\'re all wet.');
-      add('three', 'rival', 'annoyed', 'Three times.', { pre: 0.6 });
-      add('rul', 'rival', 'neutral', 'Same rules?', { pre: 0.7 });
-      add('nev', 'hero', 'half', 'We\'ve never had any rules.');
-      add('same', 'rival', 'neutral', 'So they\'re the same.');
+      add('yel', 'rival', 'neutral', 'How is she?', { pre: 0.4 });
+      add('did', 'hero', 'half', 'Dancing. She\'s worn out nine people.');
+      add('sat', 'rival', 'neutral', 'She sat down twice.', { pre: 0.5 });
+      add('shoe', 'hero', 'neutral', "She had something in her shoe. I went over and asked.");
+      add('tw', 'rival', 'neutral', "Twice? ...You did go and ask her, though?", { pre: 0.6, hold: 0.9 });
+      add('three', 'rival', 'neutral', 'Put it out.', { pre: 0.8 });
+      add('wh', 'hero', 'neutral', 'What?');
+      add('sw', 'rival', 'neutral', 'The sword. Put it out.');
+      add('nev', 'hero', 'annoyed', 'You used to throw LIGHTNING at me.');
+      add('rul', 'rival', 'neutral', "And you said it wasn't fair. So I stopped.", { pre: 0.3 });
+      add('same', 'rival', 'neutral', "I'd like to know which of us would win, just once. Wouldn't you?", { pre: 0.5 });
     });
   },
-  CHOICES() { return [{ label: 'Same rules', sub: '{hero} fights him alone. You keep going whether you win or lose', go: 'fight' }, { label: 'Just race him', sub: '{hero}\'s ultimate is ready at the start of the next fight', go: 'race' }, { label: 'Sit down for a bit', sub: 'Nothing gained, nothing lost', go: 'sit' }].map(c => Object.assign(c, { sub: c.sub.replace('{hero}', typeof KITS !== 'undefined' ? KITS.hero.name : 'Ash') })); },
+  CHOICES() { return [{ label: 'Put it out', sub: '{hero} fights him alone, with no fire. You keep going whether you win or lose', go: 'fight' }, { label: 'Just race him', sub: '{hero}\'s ultimate is ready at the start of the next fight', go: 'race' }, { label: 'Sit down for a bit', sub: 'Nothing gained, nothing lost', go: 'sit' }].map(c => Object.assign(c, { sub: c.sub.replace('{hero}', typeof KITS !== 'undefined' ? KITS.hero.name : 'Ash') })); },
   more(go) {
-    if (go === 'fight') return a5Say(add => { add('f1', 'hero', 'determined', 'First one to the yellow sail.'); add('f2', 'rival', 'grin', 'You\'re already behind.'); });
-    if (go === 'race') return a5Say(add => { add('r1', 'hero', 'half', 'I just want to see the yellow one.'); add('r2', 'rival', 'neutral', 'Mind the chicken.', { pre: 0.3 }); });
+    if (go === 'fight') return a5Say(add => {
+      add('f0', 'hero', 'neutral', '...', { pre: 0.5, hold: 1.3 });
+      if (this.M === 'first' || this.M === 'met') { add('f1', 'rival', 'neutral', 'See the yellow sail? First one there.', { pre: 0.4 }); add('f3', 'hero', 'neutral', 'That\'s a race.'); add('f2', 'rival', 'grin', 'Not if I stop you.'); }
+      else add('f2', 'rival', 'grin', 'You\'re already behind.');
+    });
+    if (go === 'race') return a5Say(add => { add('r1', 'hero', 'half', 'I\'ll race you instead. To the yellow sail.'); add('r2', 'rival', 'neutral', 'Mind the chicken.', { pre: 0.3 }); });
     return a5Say(add => { add('s1', 'hero', 'tired', 'I\'ve just walked up nine ladders.'); add('s2', 'rival', 'neutral', 'There\'s a rope on the other side.', { pre: 0.5 }); add('s3', 'hero', 'surprised', 'There\'s a rope?', { pre: 0.3, hold: 1.4 }); });
   },
   // off the far side of the picture when they go, and the roofs start to move
@@ -61,9 +70,12 @@ a5Road('rival4', {
   },
   face(k, t) { const o = this.off(); if (k === 'rival') return t > o || t < (this.any('who') ? this.sAt('no', -0.2) : 1.4) ? 1 : (this.any('yel') && t > this.sAt('yel', 0.3) && t < this.sAt('did', 0.2)) ? 1 : -1; return 1; },
   shots() { const o = this.off(), L = [[0, 320, 180, 1.0], [2.0, 340, 196, 1.3], [this.sAt('no', -0.3), 372, 214, 1.7], [this.sAt('yel', -0.2), 440, 160, 1.25], [this.sAt('did', -0.2), 344, 206, 1.7], [this.sAt('three', -0.3), 384, 212, 2.0], [this.sAt('rul', -0.4), 360, 208, 1.7], [(this.T.choice || this.E[this.LINES.length - 1] + 0.2), 346, 186, 1.25]]; if (isFinite(o)) L.push([o - 0.1, 380, 196, 1.3], [o + 0.8, 430, 180, 1.05]); return L; },
+  cuesOf() { return [['po', this.sAt('f0', 0.5), 'hrsOut']]; },
   under(q, t) { const o = this.off(), u = t - o - 0.3; RT5.x = u > 0 ? 150 * u * u : 0; },
   after() { RT5.x = this.x0 || 0; },
 });
+// what's in his hand up here is the plain sword he sharpens himself (js/foes/rival4.js), not the one with the lightning in it
+if (typeof A5_ROAD !== 'undefined' && A5_ROAD.rival4) { const Z = A5_ROAD.rival4, d0 = Z.sprite; if (typeof d0 === 'function') Z.sprite = function (k) { if (typeof R4_STEEL === 'undefined' || k !== 'rival') return d0.apply(this, arguments); R4_STEEL = true; try { return d0.apply(this, arguments); } finally { R4_STEEL = false; } }; }
 // the roofs are the whole of the way there and back
 if (typeof A5_AFTER_AT !== 'undefined') A5_AFTER_AT.rival4 = 'rooftops5';
 {
@@ -72,16 +84,16 @@ if (typeof A5_AFTER_AT !== 'undefined') A5_AFTER_AT.rival4 = 'rooftops5';
     fx: s => { a5Spoils(s, 'rival4', 'YOU BEAT HIM', ['ashWhetstone']); for (const k of FOUR) if (RE.has(s, k)) RE.bond(s, 'hero', k, 1); },
     get after() {
       const n = a5Past('rival4').won || 0, s = Run.s || {}, g = s.a5Got && s.a5Got.g, L = [];
-      if (n < 2) L.push({ say: 'They\'re both lying on somebody\'s roof. A window opens underneath them, and a broom comes out and hits the tiles twice.' }, R('neutral', 'It was slippery.'), A('half', 'It hasn\'t rained.'), R('annoyed', 'It was slippery where I was.'), { say: 'He holds a hand out. It takes two goes, because they both pull.' });
-      else L.push(R('annoyed', 'Don\'t say it.'), A('neutral', 'I didn\'t say anything.'), R('annoyed', 'You were going to say it was the wax.'));
+      if (n < 2) L.push({ say: 'They\'re both lying on somebody\'s roof. A window opens underneath them, and a broom comes out and hits the tiles twice.' }, { say: 'He holds a hand out. It takes two goes, because they both pull.' }, R('neutral', 'Works fine without it.'), A('neutral', '...'), { say: 'Then it lights again, all by itself. Down on the deck, somebody\'s waving at them with both arms.' });
+      else L.push(R('annoyed', 'Don\'t say it.'), A('neutral', 'I didn\'t say anything.'), R('annoyed', 'You were going to say it was my left foot.'));
       if (g) L.push(R('neutral', 'Here. This is yours.'), A('surprised', 'That\'s my whetstone! You said it fell in the lake!'), R('neutral', 'It was in the lake. For a bit.')); return L;
     }, gain: s => a5GainText(s, 'their boons').replace('  ·  one of their boons', '') + '  ·  bond with everyone who watched',
   };
-  const lost = { fx: () => a5Keep('rival4', 'lost'), get after() { const n = a5Past('rival4').lost || 0; return n < 2 ? [R('neutral', 'It was slippery.'), A('tired', 'No, it wasn\'t.'), { say: 'He pulls him up by the wrist and picks a bit of pastry off his collar.' }, R('sulking', '...Sorry about the pie.'), A('neutral', 'What was in it?'), R('neutral', 'Eel.')] : [R('neutral', 'It was nearly the right foot.'), A('tired', 'It was the left one.'), R('neutral', 'I know which one it was.')]; }, gain: `Nothing gained. ${typeof KITS !== 'undefined' ? KITS.hero.name : 'Ash'} is left badly hurt` };
+  const lost = { fx: () => a5Keep('rival4', 'lost'), get after() { const n = a5Past('rival4').lost || 0; return n < 2 ? [{ say: 'He pulls him up by the wrist.' }, R('neutral', 'Works fine without it.'), A('tired', 'I lost.'), R('neutral', 'That was you. The sword was fine.'), { say: 'Then it lights again, all by itself. Down on the deck, somebody\'s waving at them with both arms.' }] : [R('neutral', 'It was nearly the right foot.'), A('tired', 'It was the left one.'), R('neutral', 'I know which one it was.')]; }, gain: `Nothing gained. ${typeof KITS !== 'undefined' ? KITS.hero.name : 'Ash'} is left badly hurt` };
   ROAD_EVENTS.rival4 = {
     title: 'OVER THE ROOFS', act: RTP_ACT, scene: 'rival4', talk: [], when: s => RE.all5(s) && gateFar(s) && ART.rival4 && !!Bank.story.rival3Met && !s.rivalAway && makeRng((s.seed * 7793 + 11) >>> 0)() < 0.6,
     choices: [
-      { label: 'Same rules', go: 'fight', fight: { name: 'The Rival, over the roofs', kinds: ['rival4'], kind: 'elite', field: 'rooftops5', solo: true, scale: { hp: 5.2, str: 1.2 } }, won, lost },
+      { label: 'Put it out', go: 'fight', fight: { name: 'The Rival, over the roofs', kinds: ['rival4'], kind: 'elite', field: 'rooftops5', solo: true, scale: { hp: 5.2, str: 1.2 } }, won, lost },
       { label: 'Just race him', go: 'race', fx: s => { RE.ring(s, 'hero'); if (!a5Past('rival4').won) a5Keep('rival4', 'raced'); }, after: [], gain: '{hero}\'s ultimate is ready' },
       { label: 'Sit down for a bit', go: 'sit', fx: () => { if (!a5Past('rival4').won) a5Keep('rival4', 'sat'); }, after: [], gain: 'Nothing gained, nothing lost' },
     ],

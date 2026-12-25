@@ -85,7 +85,7 @@ const shcFaces = (F, u) => { const g = F.units.find(q => q.id === u.gooSt); retu
 const shcDozePlan = (F, a) => { const D = shcFrom(F, a.actor); shcBide(F, a, D.on ? [[0.3, 'curl', 0.2], [0.5, 'curT', 0.16], [0.72, 'curl', 0.2]] : [[0.24, 'wsA', 0.2], [0.38, 'wsB', 0.13], [0.52, 'wsA', 0.13], [0.8, 'idle', 0.2]]); };
 const shcStarePlan = (F, a) => shcBide(F, a, [[0.4, 'gz', 0.34], [1.5, 'gz', 0]]);
 function shcLeavePlan(F, a) { const D = shcFrom(F, a.actor), S = [[0.24, 'wake', 0.22], [0.5, 'cr', 0.2], [0.8, 'sbA', 0.26], [1.16, 'sbA', 0], [1.42, 'sbB', 0.22], [1.7, 'sbB', 0]]; shcBide(F, a, S); a.sf.D = D; se5Due(F, a.t0 + 1.72, () => shcGone(F, a.actor, 'bored')); }
-const shcB1 = [{ at: 2, input: 'guard', wt: 3, shcFix: 0, keys: [] }], shcM = (name, prep, o) => Object.assign({ name, who: 'shipscat', ranged: true, noCounter: true, noHop: () => true /* nobody hops back out of a cat's way: js/giveway.js */, delay: 1, camTall: 64, prep, lead: [], blows: shcB1, tail: [], end: 1.2 }, o);
+const shcB1 = [{ at: 2, input: 'guard', wt: 3, shcFix: 0, keys: [] }], shcM = (name, prep, o) => Object.assign({ name, who: 'shipscat', ranged: true, noCounter: true, delay: 1, camTall: 64, prep, lead: [], blows: shcB1, tail: [], end: 1.2 }, o);
 Object.assign(MOVES, {
   shcSit: shcM('Comfortable', shcSitPlan, { aimAt: (F, u) => shcWho(F, u) }), shcNo: shcM('No', shcNoPlan, { aimAt: (F, u) => shcHas(F, u) || shcWho(F, u) }),
   shcDash: shcM('For No Reason', shcDashPlan, { spread: 'row', mix: true, wild: true }),

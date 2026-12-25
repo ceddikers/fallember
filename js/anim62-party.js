@@ -318,7 +318,7 @@ if (typeof ANIM62 !== 'undefined' && ANIM62) (() => {
     R(P, 'settle62', 'settle', { drop: 3.5, tip: 4, lHy: 2, lEy: 1, wa: 8 }); castWeigh(P, A, 0.45, ['settle62']);
     // (lower than she shot from, when she shot from low: a shot from a crouch or a knee is its own low point, held, and
     // she comes up out of it, so those keep the plain dip)
-    for (const id in MOVES) { const m = MOVES[id]; if (!solo(id) || m.who !== 'archer' || SKIP.test(id) || !m.tail) continue;
+    for (const id in MOVES) { const m = MOVES[id]; if (!solo(id) || m.who !== 'archer' || SKIP.test(id) || !m.tail || !m.blows?.length) continue;
       const lb = m.blows[m.blows.length - 1], hk = lb.keys.find(k => k[0] === 0), hd = hk && P[hk[1]] ? P[hk[1]].drop || 0 : 0;
       let st = 'settle62';
       if (hd > 1 && hd + 1.5 <= 5.5) { st = 'settle62' + id; R(P, st, 'settle62', { drop: hd + 1.5 - P.settle62.drop }); }

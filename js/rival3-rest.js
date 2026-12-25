@@ -9,7 +9,7 @@
 
 const R3N = n => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] || String(n);
 function rv3RestLines(s) {
-  const has = k => rv2Has(s, k), L = [], add = (id, who, mood, text) => L.push({ id, who, mood, text, hold: -0.45 });          // (quick talk: each line goes a little sooner than in the other scenes)
+  const has = k => rv2Has(s, k), L = [], add = (id, who, mood, text, react) => L.push({ id, who, mood, text, react, hold: -0.45 });          // (quick talk: each line goes a little sooner than in the other scenes)
   const any = ['archer', 'mage', 'healer', 'duelist'].some(has), sc = rv2Score(), him = sc.him, you = sc.you;
   add('okay', 'rival', 'laughing', 'Okay, okay, I\'m done! You got me!');
   add('score', 'rival', 'grin', him > you ? `So that's ${R3N(him)} to ${R3N(you)}. I'm still up, by the way.` : him === you ? `That's ${R3N(you)} all. So technically nobody won.` : `That's ${R3N(you)} to ${R3N(him)}, you. It was really close, though.`);
@@ -34,14 +34,14 @@ function rv3RestLines(s) {
   else if (has('mage')) add('again', 'mage', 'happy', 'That was so cool! Do it again! Wait, no, don\'t.');
   else if (has('healer')) add('dont', 'healer', 'worried', 'Please never do that again.');
   add('here', 'hero', 'neutral', 'Here, you want it back?');
-  add('keep', 'rival', 'quiet', 'Nah, you hang on to it. You saw it, it won\'t even turn on for me.');
-  add('sick', 'rival', 'quiet', 'It\'s had to carry me home like five times. I think it\'s sick of me.');
-  add('once', 'hero', 'half', any ? 'You told us you went up once.' : 'You told me you went up once.');
-  add('lots', 'rival', 'annoyed', 'I say a lot of things!');
-  add('loan', 'rival', 'serious', 'But it\'s a loan, okay? So you have to come back down and give it to me.');
+  add('keep', 'rival', 'quiet', 'Keep it a bit, would you? Look at it. Soon as you touch it, it lights right up.');
+  add('sick', 'rival', 'quiet', 'I\'ve made it carry me home five times. I think it\'s sick of me.');
+  add('once', 'hero', 'half', typeof Bank !== 'undefined' && Bank.story && Bank.story.rival2Bowl ? (any ? 'You told us you went up once.' : 'You told me you went up once.') : 'You kept coming back up here?');
+  add('lots', 'rival', 'annoyed', typeof Bank !== 'undefined' && Bank.story && Bank.story.rival2Bowl ? 'Well, once sounds a lot better than five!' : "Yeah, well, look who's talking!");
+  add('loan', 'rival', 'serious', 'Hey. It\'s a loan, okay? You\'ve got to come back and give it to me.');
   add('deal', 'hero', 'neutral', 'Okay. Deal.');
   add('scarf', 'rival', 'grin', 'Cool. Also your scarf\'s on fire.');
-  add('where', 'hero', 'surprised', 'What? Where?');
+  add('where', 'hero', 'surprised', 'What? Where?', 'notice');
   return L;
 }
 function rv3RestScene(s) {
@@ -180,8 +180,14 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
         const LOW = st({ f: 15, s: 8, u: 70 }, 0.04, { bPitch: -0.45 }), LOOK = st({ f: 17, s: 5, u: 88 }, 0.02, { bPitch: 1.15 }), OUT = st({ f: 27, s: 3, u: 78 }, 0.16, { bPitch: 1.2 });
         p = poseMix(p, LOW, up(t, T.rise + 0.2, 0.5)); p = poseMix(p, LOOK, ev(t, this.sAt('threw', -0.4), this.eAt('threw', 0.4), 0.4, 0.5)); p = poseMix(p, OUT, ev(t, T.offer, T.push + 0.5, 0.4, 0.5));
         p = poseMix(p, LOOK, ev(t, this.sAt('deal', -0.3), this.sAt('scarf', 0.6), 0.4, 0.3));
-        // round one way, round the other, trying to see his own back
-        const q = t - this.sAt('where', 0.15); if (q > 0) { const a = [0, 1, 0, 1, 0], i = Math.min(3, Math.floor(q / 0.34)), k = smooth(clamp((q - i * 0.34) / 0.2, 0, 1)); ang = Math.PI * lerp(a[i], a[i + 1], k); }
+        // A startled glance over his shoulder, a beat to check the scarf,
+        // then one turn back to the rival.
+        // The sword and burning scarf share the hero's lift.
+        lift += this.reactionLift(t - this.sAt('where', -0.08), 6);
+        const check = ev(t, this.sAt('where', 0.26), this.sAt('where', 0.96), 0.32, 0.34);
+        ang = Math.PI * check;
+        p.leanF += 0.16 * check;
+        p.hLu += 10 * check;
       }
       return { x, y: y + this.dy(x), lift, ang, p, sheathed: t < T.catch, walking: w.on > 0.01, ladle: null, glance: false };
     },
@@ -206,9 +212,11 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
         const C = this.P.hero, S = this.seats.hero, lift = C.lift || 0;
         // his scarf, smouldering since he landed; it gets going about when somebody tells him
         const f = this.up(t, T.land + 0.8, 1) * 0.45 + 0.55 * this.up(t, this.sAt('scarf', -0.6), 0.8);
-        if (f > 0.02) {
-          const x = C.x - 19 * C.dir, y = C.y - 14, w = 3 + 4 * f;
-          skBlaze(q, Math.floor(x) - 16, Math.floor(y) - 32, 32, 38, (px, py) => { const d = Math.hypot((px - x) / w, (py - y) / 2.6); return d > 1 ? 0 : (1.05 - d * d * 0.6) * (0.75 + 0.5 * f); }, { len: 7 + 9 * f, wind: -0.3 * C.dir, wisp: 0.7, seed: 9, t, c01: FIRE_C01 });
+        const tip = S.st.scarfTip;
+        if (f > 0.02 && tip) {
+          const facing = Math.cos(C.h.ang);
+          const x = C.x + tip.x, y = C.y - lift + tip.y, w = 3 + 4 * f;
+          skBlaze(q, Math.floor(x) - 16, Math.floor(y) - 32, 32, 38, (px, py) => { const d = Math.hypot((px - x) / w, (py - y) / 2.6); return d > 1 ? 0 : (1.05 - d * d * 0.6) * (0.75 + 0.5 * f); }, { len: 7 + 9 * f, wind: -0.3 * facing, wisp: 0.7, seed: 9, t, c01: FIRE_C01 });
         }
         const E = S && S.st && S.st.edge; if (t < T.lit || !E) return;
         const w = t < T.cut + 0.4 ? 1 : 0.15 + 0.85 * (1 - this.up(t, T.land + 0.2, 1.4)), P = e => [C.x + e.x, C.y - lift + e.y];
@@ -316,7 +324,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     // the space bar goes to the next line, but never over the top of the two big moments
     key(code) {
       const T = this.T, t0 = this.tc; if (ACT_KEYS.has(code) && t0 >= T.wind && t0 < T.land + 0.4) return true;
-      const r = Rv2Base.key.call(this, code); if (ACT_KEYS.has(code)) for (const at of [T.boom - 0.4, T.wind]) if (t0 < at && this.tc > at) this.tc = at;
+      const r = Rv2Base.key.call(this, code); if (ACT_KEYS.has(code)) for (const at of [T.boom - 0.4, T.wind]) if (t0 < at) this.limitRead(at);
       return r;
     },
     // nothing but the wind until it lights; both tunes at once for the cut; the piano once things calm down

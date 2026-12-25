@@ -2,7 +2,8 @@
 
   python tools/card-art.py refs     writes docs/look/cards/: ref-1 to ref-7 (what to draw, laid out as the finished sheet should be) and PROMPTS.md. From sheet 3 on they show the game's own
                                     sprites (docs/look/cards/sprites), and every description was written from those: the old card paintings had drifted from them (a wolf for the hare, a man for the old woman)
-  python tools/card-art.py in       cuts every finished sheet-1 to sheet-7 there (png, webp or jpg) into cards and puts them in the game. Run it again at any time
+  python tools/card-art.py in       imports all finished sheets (png, webp or jpg) into the game
+  python tools/card-art.py in 14    imports only sheet 14, leaving other artwork untouched
 
 One card can also have a picture of its own, docs/look/cards/<id>.png. The newest picture of a card is the one used. Cards without a drawn picture keep the one painted by code (tools/bake-cards.js leaves the drawn ones alone).
 """
@@ -235,9 +236,13 @@ SMALL = {'xFell': (0, 0, 420), 'xJuggler': (40, 96, 410), 'b2': (0, 24, 430), 'b
          'l2': (20, 20, 472), 'l4': (100, 50, 412), 'l5': (40, 20, 440), 'l5x': (70, 0, 430), 'lRam': (0, 30, 512), 'lToad': (20, 0, 472), 's3': (14, 0, 498), 's4': (80, 30, 420), 's5': (30, 60, 440), 's6': (30, 40, 460), 'sCairn': (30, 0, 470), 'cLamp': (0, 0, 512),
          'sMail': (30, 10, 450), 'xAllIn': (84, 10, 428), 'xBearer': (40, 10, 430), 'xDiver': (10, 10, 490), 'xDrake': (20, 10, 430), 'xEel': (80, 30, 432), 'xGlutton': (60, 0, 440), 'xGrinder': (90, 20, 422),
          'xHands': (80, 20, 432), 'xHoard': (10, 20, 450), 'xKnight': (70, 0, 410), 'xLancer': (50, 0, 430), 'xMagistrate': (80, 10, 432), 'xMason': (56, 110, 400), 'xNobody': (112, 0, 380), 'xRoped': (40, 10, 440),
-         'xShroud': (96, 20, 416), 'xSkiff': (0, 0, 480), 'xSleeper': (92, 20, 420)}
+         'xShroud': (96, 20, 416), 'xSkiff': (0, 0, 480), 'xSleeper': (92, 20, 420),
+         'bCrawl': (100, 190, 410), 'cOwl': (100, 0, 412), 'lSwarm': (0, 24, 476), 'sShell': (0, 184, 420),
+         'xQuick': (50, 98, 462), 'xBead': (42, 0, 470), 'xChain': (0, 0, 512), 'xTicket': (50, 0, 440),
+         'xPorter': (72, 182, 440), 'xGull': (74, 0, 438), 'xWash': (42, 0, 470), 'xHaru': (64, 0, 448)}
 # a picture is a little wider than the card. Which side to keep, where something reaches an edge (0 the left, 1 the right; the middle if it is not here)
-SIDE = {'bCold': 1, 'cLamp': 0.6, 'c2': 1, 'cFire': 0.3, 's3': 0.7, 'sCairn': 0.3, 'xSleeper': 1, 'xGrinder': 0.8}
+SIDE = {'bCold': 1, 'cLamp': 0.6, 'c2': 1, 'cFire': 0.3, 's3': 0.7, 'sCairn': 0.3, 'xSleeper': 1, 'xGrinder': 0.8,
+        'sShell': 0, 'xQuick': 1, 'xPorter': 1}
 # for a sheet that comes out bolder than the others: put its number in SOFTEN. The first sheet 7 needed it (colours a third stronger, four times as much black; the user, shown both: "yes soften"), its remake does not
 SOFTEN = set()
 def soften(im):
@@ -246,9 +251,10 @@ def soften(im):
 def put(id, im):
     big = cover(im, CARD, 0, SIDE.get(id, 0.5)); big.save(os.path.join(PICS, id + '.webp'), quality=92, method=6); x, y, w = SMALL.get(id, (56, 34, 400))
     big.crop((x, y, x + w, y + w * LITTLE[1] // LITTLE[0])).resize(LITTLE, Image.LANCZOS).save(os.path.join(PICS, id + '-s.webp'), quality=94, method=6)
-def bring():
+def bring(sheet=None):
     D = index(); done = []; small = []
     for n, (c, r, cards) in enumerate(SHEETS, 1):
+        if sheet is not None and n != sheet: continue
         p = find(f'sheet-{n}'); S = Image.open(p).convert('RGB') if p else None; X, Y = (cuts(S, c, 0), cuts(S, r, 1)) if S else (0, 0)
         for i, (id, _) in enumerate(cards):
             own = find(id)          # the newest picture of a card wins
@@ -257,6 +263,12 @@ def bring():
             elif S: im = trim(S.crop((X[i % c], Y[i // c], X[i % c + 1], Y[i // c + 1]))); im = soften(im) if n in SOFTEN else im
             else: continue
             put(id, im); done.append(id); im.width < 380 and small.append(id)
+    if sheet is not None and not done: sys.exit(f'No artwork found for sheet {sheet}')
     D['drawn'] = sorted(set(D.get('drawn', [])) | set(done)); D['over'] = [i for i in D['over'] if i not in D['drawn']]; D['ids'] = sorted(set(D['ids']) | set(done)); D['v'] = int(time.time() * 1000)
-    open(IDX, 'w', encoding='utf-8', newline='\n').write("// made by tools/bake-cards.js and tools/card-art.py: which cards have a picture here (over: those with something that stands out past the card's edge. drawn: those with a drawn picture, from docs/look/cards)\nconst CARD_PICS = " + json.dumps(D, separators=(',', ':')) + ';\n'); print(len(done), 'cards:', ' '.join(done)); small and print('a little small, may look soft up close:', ' '.join(small))
-if __name__ == '__main__': {'refs': refs, 'in': bring}[sys.argv[1] if len(sys.argv) > 1 else 'in']()
+    D['stand'] = [i for i in D.get('stand', []) if i not in D['drawn']]
+    open(IDX, 'w', encoding='utf-8', newline='\n').write("// made by tools/bake-cards.js and tools/card-art.py: which cards have a picture here (over: those with something that stands out past the card's edge. drawn: those with a drawn picture, from docs/look/cards. stand: a stand-in made from the game's own sprite, until it is drawn)\nconst CARD_PICS = " + json.dumps(D, separators=(',', ':')) + ';\n'); print(len(done), 'cards:', ' '.join(done)); small and print('a little small, may look soft up close:', ' '.join(small))
+if __name__ == '__main__':
+    if sys.argv[1:] == ['refs']: refs()
+    elif len(sys.argv) == 1 or sys.argv[1:] == ['in']: bring()
+    elif len(sys.argv) == 3 and sys.argv[1] == 'in' and sys.argv[2].isdigit(): bring(int(sys.argv[2]))
+    else: sys.exit('Usage: card-art.py refs | in [sheet number]')

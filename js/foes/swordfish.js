@@ -86,4 +86,5 @@ a5Art('swordfish', SWF_POSES, swfDraw, { rim: '#bcdcff', piv: 24, hitY: 24, stri
     if (S && S.stick && a.done) { const w = t - a.lastL - (S.stick - (a.lastL - a.t0)); if (w > 0 && w < 0.7) { const q = Math.exp(-w * 5) * Math.sin(w * 60); p.b2 += 34 * q; p.tl += 26 * q; } }
     if (v.alpha > 0) { v.swfTp = jgWorld(v, p, swfRig(p).tip); v.swfMd = jgWorld(v, p, swfRig(p).mid); v.swfTl = jgWorld(v, p, swfRig(p).T3); }
   },
-  art: { tall: 60, wide: 70, front: 26, mass: 1, camTall: 96, face: { x: 10, y: -24 }, hitX: 0, hurt: (h, p) => ({ a: p.a - 18, b1: p.b1 - 14, b2: p.b2 + 24, x: p.x - 5, ey: 2, df: 0.3 }) } });
+  // (2026-12-25, "swordfish is blocked by the names") its name is under it, on the planks: over its head it lay right across it each time it looked over the rail, and slid onto a Boarder next to it
+  art: { tagFoot: true, tall: 60, wide: 70, front: 26, mass: 1, camTall: 96, face: { x: 10, y: -24 }, hitX: 0, hurt: (h, p) => ({ a: p.a - 18, b1: p.b1 - 14, b2: p.b2 + 24, x: p.x - 5, ey: 2, df: 0.3 }) } });

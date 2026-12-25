@@ -59,7 +59,7 @@ Object.assign(SceneA, {
   },
   tick() {
     const dt = clamp(App.wall - this.w0, 0, 0.1); this.w0 = App.wall;
-    this.tc += dt * this.rate();
+    this.tc += this.readStep(this.tc, dt * this.rate());
     if (this.phase === 'intro' && this.CHOICES && this.tc >= this.T.choice) { this.phase = 'choose'; this.chooseT = App.wall; Sfx.play('uiMove'); }
     if ((this.phase === 'branch' || (this.phase === 'intro' && !this.CHOICES)) && this.tc >= this.len) this.end();
   },
@@ -104,13 +104,7 @@ Object.assign(SceneA, {
       return true;
     }
     if (!ACT_KEYS.has(code)) return true;
-    // Space: the rest of the line at once; or on to the next line (never past the choice's moment)
-    const N = this.lineAt(t); let to;
-    if (N && N.n < N.L.text.length) to = this.S[N.i] + this.C[N.i][N.L.text.length - 1] + 0.05;
-    else { const nx = this.S.find(x => x > t + 0.05); to = nx !== undefined ? nx : gate; }
-    this.tc = Math.max(t, Math.min(to, this.phase === 'intro' && this.CHOICES ? this.T.dangerAt : Infinity));
-    Sfx.play('ui');
-    return true;
+    return this.readAhead(t, this.phase === 'intro' && this.CHOICES ? this.T.dangerAt : Infinity, gate);
   },
 
   // ---------------------------------------------------------------- the hero
@@ -248,6 +242,7 @@ Object.assign(SceneA, {
     Light.build(App.wall, this.lights ? this.lights(t) : []);
     Light.apply(g);
     const all = this.actors(t).filter(s => s && s.st && s.st.w && s.a > 0.01);
+    const beat = this.stageReaction(t, all);
     all.sort((a, b) => a.at.y - b.at.y);
     Lens.chunky(q => { if (this.drawFloor) this.drawFloor(q, t); Fx.drawFloor(q, t); });
     for (const s of all) { const L = Light.at(s.at.x); sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh * s.a * (s.shadow == null ? 1 : s.shadow)); }
@@ -257,7 +252,7 @@ Object.assign(SceneA, {
     }
     Lens.chunky(q => { if (this.drawFx) this.drawFx(q, t); Fx.draw(q, t); });
     if (this.glows) Light.glow(g, this.glows(t));
-    Stage.drawFront(g);
+    this.drawReaction(beat); Stage.drawFront(g);
     Lens.end(ctx, { tilt: 0.6 });
     Lens.focus = f0;
     uiBegin(); this.drawUI(t, this.slowK(t)); uiEnd(ctx);
@@ -346,12 +341,12 @@ const INP = {
 };
 const IntroScene = Object.assign(Object.create(SceneA), {
   SCRIPT: [
-    { id: 'n1', text: 'There\'s a hole in the sky above our mountain. It\'s been there since before I was born, so honestly, I never thought it was that weird.' },
-    { id: 'n2', text: 'Embers fall out of it, and the monsters come down the mountain after them. You\'d think we would have moved by now.' },
-    { id: 'n3', text: 'Every year a few people go all the way up to try and close it. None of them have ever come back. Not one.' },
-    { id: 'n4', text: 'His sword has a live ember in it. If he falls, it carries him home. He thinks that makes him lucky. I\'m not so sure.' },
-    { id: 'again', who: 'hero', mood: 'determined', text: 'So I\'ll just go back up.' },
-    { id: 'barely', who: 'master', mood: 'sigh', text: 'Back up there? You can barely hold that sword straight.' },
+    { id: 'n1', text: 'We used to sit up on the roof and watch the embers fall out of that hole in the sky. I had to hang on to the back of his shirt.' },
+    { id: 'n2', text: 'He\'d lean way out to see where they landed. As soon as we heard the monsters coming down the mountain, we\'d run inside.' },
+    { id: 'n3', text: 'Every year, somebody went up there to try and close it. Nobody ever came home. And now he wanted to go.' },
+    { id: 'n4', text: 'He\'d got hold of a sword with a live ember in it. If he fell, it\'d carry him home. I knew what he\'d say as soon as he found out.' },
+    { id: 'again', who: 'hero', mood: 'determined', text: 'Then I can keep going back till I get it shut.' },
+    { id: 'barely', who: 'master', mood: 'sigh', text: 'Could you hold it the right way round first?' },
     { id: 'golem', who: 'master', mood: 'lesson', text: 'Go on. The golem\'s been bored all week.' },
     { id: 'yes', who: 'hero', mood: 'half', text: 'Yes, master.' },
   ],
@@ -554,7 +549,7 @@ const ShrineScene = Object.assign(Object.create(SceneA), {
   ],
   BRANCH: [
     [{ id: 'big', who: 'mage', mood: 'determined', text: "Thanks! You take the big one!", pre0: 1.2 }],
-    [{ id: 'hey', who: 'hero', mood: 'shout', text: 'Hey! Over here!', pre0: 0.3 }, { id: 'where', who: 'mage', mood: 'surprised', text: 'Wait, where are you going?', pre: 0.5 }],
+    [{ id: 'hey', who: 'hero', mood: 'shout', text: 'Hey! Over here!', pre0: 0.3 }, { id: 'where', react: 'notice', who: 'mage', mood: 'surprised', text: 'Wait, where are you going?', pre: 0.5 }],
   ],
   field() { return 'shrine'; },
   timing() {
@@ -811,7 +806,7 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
     // (2026-12-14) the Hunter's scar (the nest, area 2): "At the shrine. I was there." Nobody had said it at the shrine
     { id: 'eye', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
     { id: 'saw', who: 'hero', mood: 'half', text: '...I saw.' },
-    { id: 'thanks', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Oh. Right. Thanks for helping me! Where are you headed?' },
+    { id: 'thanks', who: 'mage', tag: 'THE GIRL', react: 'notice', mood: 'surprised', text: 'Oh. Right. Thanks for helping me! Where are you headed?' },
     { id: 'up', who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
     { id: 'top', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: "You mean up to the hole?" },
     { id: 'yeah', who: 'hero', mood: 'neutral', text: 'Yeah.' },

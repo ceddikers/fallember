@@ -367,6 +367,7 @@ const View = {
         Sfx.play('dash', dashAt - t);
         Fx.dust({ x: a.actor.x - dir * 4, y: a.actor.y, dir, n: 6, t0: dashAt });
       }
+      if (hero && typeof TechniqueFx !== 'undefined') TechniqueFx.act(this, a, t, due);
       if (hero && typeof HeroFx !== 'undefined') HeroFx.act(this, a, t, due, dir, strike);
       if (hero && typeof MageFx !== 'undefined') MageFx.act(this, a, t, due, dir);
       if (a.gB && typeof gatherFx === 'function') gatherFx(this, a, t, due, dir);          // (2026-12-24) a great move's build-up
@@ -1194,6 +1195,7 @@ const View = {
         if (e.ward > 0 && !(typeof MageFx !== 'undefined' && MageFx.caster(e.act.actor))) this.F.units.filter(u => u.side === 'hero' && !u.down).forEach((u, i) => this.num(u, null, 0, e.ward, 'ward', e.t + 0.16 + i * 0.06, { by: e.act.actor }));
       }
       else this.enemyLands(e);
+      if (typeof CombatAccents !== 'undefined') CombatAccents.land(e);
       // a stagger gauge filled: the break lands with the blow (with a counter's strike, when it comes)
       if (e.broke) this.breaks(e.broke, e.counter ? e.t + SLOW.hit : e.t + 0.02);
     }
@@ -2037,7 +2039,7 @@ const View = {
       if (p.jy) v.lift -= Math.round(p.jy);          // (plan 17, Hawk Dive) jy: the whole body off the floor, a real jump
       if (p.dz) v.y -= Math.round(p.dz);
       if (dz) v.y -= dz;          // (v0.56.0) the dodge's sidestep, up or down the field          // (plan 17, Phoenix Spiral) dz: set back up the screen (behind the enemy he circles), or below 0 in front of it
-      if (v.run) { if (t < v.run.t0 + v.run.dur) v.x += Math.round(this.runOff(v, t)); else if (!v.runner) v.run = null; }          // (v0.38.0)
+      if (v.run) { if (t < v.run.t0 + v.run.dur) { const o = this.runOff(v, t), R = v.run; v.x += Math.round(o); if (R.fy != null) v.y += Math.round(R.fy * o / R.from + R.lane * Math.sin(Math.PI * o / R.from)); } else if (!v.runner) v.run = null; }          // (v0.38.0)
       if (this.posHook) { const o = this.posHook(v, t); if (o) { v.x = o.x + this.hipsAlong(v, p, o); v.y = o.y; v.lift = (v.lift || 0) - o.up; if (o.flip != null) v.flip = o.flip; } }          // (v0.69.0) a pair scene's own paths (js/pairscene.js)
       if (typeof NoSnap !== 'undefined') NoSnap.step(this, v, t, p);          // (plan 79) nobody in the party jumps from one place to another (js/nosnap.js)
       if ('gait' in p) {
@@ -2115,7 +2117,7 @@ const View = {
     const dim = this.slowmo && this.slowmo.P === DUEL_SLOW ? 1 - 0.8 * this.slowK(t) : 1;
     const out = this.lights.filter(l => t >= l.t0).map(l => {
       const k = (t - l.t0) / l.life, at = l.follow ? (l.dx != null ? { x: l.follow.x + l.dx, y: l.follow.y + Math.min(0, l.follow.lift || 0) - 28 } : this.bladeAt(l.follow)) : l;          // (dx: on their body, to one side: a rim from behind)
-      return { x: at.x, y: at.y, r: l.r * (l.grow ? 0.4 + k * 0.6 : 1), col: l.col, a: l.a * (l.grow ? k : 1 - k) * dim };
+      return { x: at.x, y: at.y, r: l.r * (l.grow ? 0.4 + k * 0.6 : 1), col: l.col, a: l.a * (l.grow ? k : 1 - k) * (l.in ? smooth(clamp((t - l.t0) / l.in, 0, 1)) : 1) * dim };          // (in: seconds it takes to come up, for one that isn't a hit)
     });
     // (2026-12-23) lights on one spot add up only so far: three or four of them on one contact burnt whoever was hit away to white
     for (const l of out) { let s = 0; for (const o of out) { const d = Math.hypot(o.x - l.x, o.y - l.y), R = Math.max(o.r, l.r) * 0.6; if (d < R) s += o.a * (1 - d / R); } l.k = s > 0.5 ? (0.5 + 0.25 * Math.min(1, s - 0.5)) / s : 1; }

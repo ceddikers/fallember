@@ -44,8 +44,8 @@ const ClearNight = Object.assign(Object.create(Painter), {
       { id: 'rain', who: 'mage', mood: 'surprised', text: "It's stopped again." },
       { id: 'sky', who: 'archer', or: 'duelist', mood: 'neutral', text: 'Same stars.' },
       { id: 'count', who: 'hero', mood: 'neutral', text: () => (cnScore().won > 1 ? `${CN_NUM[Math.min(9, cnScore().won)]} of those are ours.` : "That one's ours.") },
-      { id: 'there', who: 'healer', or: 'duelist', mood: 'stern', text: 'Nobody goes up to him alone this time.' },
-      { id: 'twice', who: 'duelist', mood: 'smirk', text: 'I was only looking.' },
+      { id: 'there', who: 'healer', or: 'duelist', mood: 'stern', text: "If you want a closer look, take me with you this time." },
+      { id: 'twice', who: 'duelist', mood: 'smirk', text: "I was only looking. ...All right, I will." },
       { id: 'heard', who: 'archer', or: 'duelist', mood: 'neutral', text: "He knows we're here." },
     ],
     lost: [
@@ -68,7 +68,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
   FIGHT: [
     { id: 'go', who: 'hero', mood: 'determined', text: "We're going through.", pre: 0.3 },
     { id: 'draw', who: 'shroud', text: 'Draw.' },
-    { id: 'ten', who: 'duelist', mood: 'smirk', text: 'Let me have the first swing.' },
+    { id: 'ten', who: 'duelist', mood: 'smirk', text: "Give me the first swing. I want you to see how he does it." },
     { id: 'close', who: 'healer', or: 'mage', mood: 'stern', text: 'Stay close. All of you.' },
   ],
   WALK: [
@@ -83,7 +83,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
   ],
   CUT: [
     { id: 'saw', who: 'duelist', mood: 'hurt', text: "I didn't even see his hand move.", pre: 1.3 },
-    { id: 'sit', who: 'healer', or: 'mage', mood: 'worried', text: 'Sit down. Let me look.' },
+    { id: 'sit', who: 'healer', or: 'mage', mood: 'worried', text: "Give me your hand. Can you move those two fingers?" },
     { id: 'gone', who: 'archer', or: 'duelist', mood: 'surprised', text: "...He's gone.", pre: 0.4 },
   ],
   BACK: [
@@ -243,7 +243,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
   camera(t) {
     const T = this.T, lead = this.P.hero ? this.P.hero.x : 150, K = [], k = (at, x, y, z) => { if (at < 1e6) K.push([at, { x, y, z }]); }, B = [370, 246, 1.6], W = [366, 214, 1.36];
     k(T.hush - 0.5, 0, 0, 0); k(T.hush + 1.2, 300, 258, 2.15); k(T.open, 300, 258, 2.15); k(T.open + 1.9, 330, 101, 1.62); k(T.down, 342, 101, 1.62); k(T.down + 1.25, 470, 254, 2.05);          // up with them, and down on to him
-    k(this.St('twice') - 0.2, 470, 254, 2.05); k(this.St('twice') + 1.1, ...B); k(T.hear - 0.9, ...B); k(T.hear + 0.5, 488, 240, 2.9); k(this.En('heard') - 0.4, 488, 240, 2.95); k(T.choice + 0.6, ...W);
+    k(this.St('twice') - 0.2, 470, 254, 2.05); k(this.St('twice') + 1.1, ...B); k(T.hear - 0.9, ...B); k(T.hear + 0.5, 488, 240, 2.9); k(this.En('heard') - 0.85, 488, 240, 2.95); k(T.choice + 0.3, ...W);
     if (this.go === 'fight') { k(T.b, ...W); k(T.turn - 0.2, 410, 244, 1.8); k(T.turn + 0.9, 488, 242, 2.7); k(this.En('draw') - 0.2, 488, 242, 2.75); k(this.En('draw') + 0.8, 384, 236, 1.6); k(T.c[0], 384, 226, 1.5); k(T.c[4], 420, 226, 1.56); k(T.c[4] + 1, 480, 238, 2.1); }
     if (this.go === 'walk') {
       const c = T.c[4], L = this.walk(t, T.go, this.pathPast('mage'), XR.V * 1.5).x; k(T.b, ...W); k(T.go + 0.8, 360, 246, 1.75); k(T.go + 5, clamp(L, 380, 490), 248, 1.75); k(T.level - 1.2, 466, 250, 1.85); k(T.level + 0.3, 468, 252, 2.5); k(c - 0.05, 468, 252, 2.75);
@@ -356,8 +356,9 @@ const ClearNight = Object.assign(Object.create(Painter), {
       if (d < -W.good) { this.missed = true; Sfx.play('uiBack'); } else this.settleBlade(d); return true;
     }
     if (this.go === 'walk' && !this.game && (ACT_KEYS.has(code) || DODGE_KEYS.has(code))) {          // (skipping never lands on the sword: it stops a moment before)
-      const stop = T.c[0] - 1.1, N = this.lineAt(t); let to = stop; if (!DODGE_KEYS.has(code)) { if (N && N.n < N.L.text.length) to = this.S[N.i] + this.C[N.i][N.L.text.length - 1] + 0.05; else { const nx = this.S.find(x => x > t + 0.05); if (nx !== undefined) to = nx; } }
-      this.t0 = App.wall - Math.max(t, Math.min(to, stop)); Sfx.play(DODGE_KEYS.has(code) ? 'uiBack' : 'ui'); return true;
+      const stop = T.c[0] - 1.1;
+      if (!DODGE_KEYS.has(code)) return this.readAhead(t, stop);
+      this.t0 = App.wall - Math.max(t, stop); Sfx.play('uiBack'); return true;
     }
     return Crossroads.key.call(this, code);
   },

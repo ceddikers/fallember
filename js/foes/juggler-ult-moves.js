@@ -100,4 +100,4 @@ const juHead = L => L.sort((p, q) => !!fxHelpless(p) - !!fxHelpless(q));
   const en0 = fightEndAction; fightEndAction = function (F) { const a = F.act, r = en0(F); if (juIs(a)) { const u = a.actor; for (const p of a.ju.pops) if (p.h.jgUp && p.h.jgUp.ult) { p.h.jgUp = null; } u.jgAir = u.jgAir.filter(o => o.k !== 'hero' || o.how !== 'ult'); } return r; };
 }
 // (stay: from the time she lands behind them nobody hops out of her way: she's about to throw them)
-Object.assign(MOVES.jgUlt, { prep: juPlan, noHop: (F, a) => !a.done && F.t - a.t0 > a.ju.land - 0.35 && F.t - a.t0 < a.ju.J, end: 3.0, tail: [[0.14, 'juStomp', 0], [0.36, 'juTada', 0.16, 'out'], [0.92, 'juTada', 0], [1.1, 'juRide', 0.16], [1.48, 'juRide', 0], [1.66, 'juOff', 0.14], [1.86, 'juBow0', 0.16], [2.04, 'juBow', 0.18], [2.62, 'juBow', 0], [3.0, 'idle', 0.34]] });
+Object.assign(MOVES.jgUlt, { prep: juPlan, end: 3.0, tail: [[0.14, 'juStomp', 0], [0.36, 'juTada', 0.16, 'out'], [0.92, 'juTada', 0], [1.1, 'juRide', 0.16], [1.48, 'juRide', 0], [1.66, 'juOff', 0.14], [1.86, 'juBow0', 0.16], [2.04, 'juBow', 0.18], [2.62, 'juBow', 0], [3.0, 'idle', 0.34]] });

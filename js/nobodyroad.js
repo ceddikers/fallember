@@ -132,7 +132,7 @@ function nobAfterWon(s) {
     return L;
   }
   // (he was bored, and left)
-  if (G.beat === 1) L.push({ who: 'duelist', mood: 'smirk', text: 'We won! That was easy.' }, { who: 'archer', mood: 'worried', text: "He's walking away. He isn't even limping." }, { who: 'mage', mood: 'neutral', text: 'I think we bored him.' });
+  if (G.beat === 1) L.push({ who: 'duelist', mood: 'smirk', text: "We won! Somebody saw that, right?" }, { who: 'archer', mood: 'worried', text: "He's walking away. He isn't even limping." }, { who: 'mage', mood: 'neutral', text: 'I think we bored him.' });
   else L.push({ who: 'mage', mood: 'surprised', text: "He's leaving? We were winning!" }, { who: 'healer', mood: 'tired', text: "Let him. I don't want to see what's next." }, { who: 'archer', mood: 'neutral', text: 'He was having fun, and then he stopped. Did we keep doing the same thing?' });
   return L;
 }
@@ -154,7 +154,7 @@ ROAD_EVENTS.nobody = {
         const F = App.F, G = nobSpoils(s, F); s.nobWay = null; nobKeep('lost', nobForms(F)); RE.bottle('potion'); Bank.save();
         if (G.beat || G.gold) { const R = RunUI.reward = { gold: G.gold, xp: Levels.lastXp, boons: [], title: 'WHAT YOU EARNED', drops: itemList(G.got), embers: 0 }; nobPicks(G, R); }
       }, reward: s => !!s.nobGot.beat && (s.nobGot.gold > 0 || s.nobGot.boons > 0), get after() {
-        const G = Run.s.nobGot || {}, L = [{ who: 'healer', mood: 'hurt', text: 'Who left this potion here?' }, { who: 'archer', mood: 'hurt', text: 'He did. He got down on one knee and put it by your hand.' }];
+        const G = Run.s.nobGot || {}, L = [{ who: 'healer', mood: 'hurt', text: "Who left this by my hand? I thought we'd used the last one." }, { who: 'archer', mood: 'hurt', text: 'He did. He got down on one knee and put it by your hand.' }];
         L.push(...(G.beat >= 3 ? [{ who: 'duelist', mood: 'hurt', text: 'He was smiling. The whole time, he was smiling.' }, { who: 'hero', mood: 'determined', text: "We'll find him again." }] : G.beat >= 1 ? [{ who: 'duelist', mood: 'hurt', text: "But we won! I heard the music!" }, { who: 'hero', mood: 'tired', text: "I don't think he did." }] : [{ who: 'duelist', mood: 'hurt', text: 'He never even took his hands out of his pockets!' }, { who: 'mage', mood: 'hurt', text: 'I know. I was there.' }]));
         return L;
       }, gain: '+1 Potion. Everyone is left badly hurt' } })),

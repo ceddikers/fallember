@@ -53,31 +53,33 @@ const Crossroads = Object.assign(Object.create(CampScene), {
 
   // the script. or: who says it if they're not here; need: only said if they are here. pre: a pause before it, for what happens without words.
   INTRO: [
-    { who: 'mage', mood: 'happy', text: "Can you see daylight down either of these? I can't tell if that's..." },
-    { who: 'archer', or: 'duelist', mood: 'neutral', text: 'Get down.' },
-    { who: 'mage', mood: 'worried', text: 'Who is that?' },
+    { who: 'mage', mood: 'happy', text: "Tess, can you see daylight down either of these? I can't tell if that's..." },
+    { id: 'duck', who: 'archer', or: 'duelist', mood: 'determined', react: 'alert', startle: 'mage', text: 'Get down.' },
+    { id: 'who', who: 'mage', mood: 'worried', text: 'Who is that?' },
     { who: 'archer', or: 'duelist', mood: 'neutral', text: 'That\'s Sable.' },
     { who: 'hero', mood: 'surprised', text: 'You know her?', need: 'archer' },
-    { who: 'archer', mood: 'neutral', text: "Everybody who works these tunnels knows her. Watch her hands." },          // (she grew up under the mountain)
-    { who: 'duelist', mood: 'surprised', text: 'Did you see her second sword? I lost it halfway.' },
-    { who: 'archer', or: 'duelist', mood: 'worried', text: "That's the one that gets you." },
-    { who: 'healer', mood: 'worried', text: "I'd rather go round. Please." },
+    { who: 'archer', mood: 'neutral', text: "Everyone down here knows Sable." },
+    { id: 'peek', who: 'archer', mood: 'worried', text: "No! Simon, what are you doing?", pre: 0.75, need: 'duelist', react: 'alert', reactDelay: 0.08, markSide: -1 },
+    { id: 'again', who: 'duelist', mood: 'surprised', text: "I can't see from back there!" },
+    { id: 'hide', who: 'archer', mood: 'sulking', text: "We're hiding!", need: 'duelist', friends: { healer: 'sweat' } },
+    { id: 'sleeve', who: 'duelist', mood: 'flustered', text: "Okay, okay! Let go of my sleeve.", need: 'archer', friends: { mage: 'laugh' } },
+    { who: 'healer', mood: 'worried', text: "Can we please just go round?" },
   ],
   CONFRONT: [
-    { who: 'hero', mood: 'determined', text: 'We go through.', pre: 0.6 },
-    { who: 'duelist', mood: 'smirk', text: "I'll watch the second sword." },
+    { who: 'hero', mood: 'determined', text: 'Sable? Could we try a round with you?', pre: 0.6, friends: { duelist: 'notice' } },
+    { who: 'duelist', mood: 'worried', text: "Ash, I just wanted to watch.", friends: { hero: 'laugh' } },
   ],
   AROUND: [
     { who: 'hero', mood: 'neutral', text: 'Okay, back up. Slowly.', pre: 0.4 },
     { who: 'healer', mood: 'worried', text: 'Stay low, everyone.' },
     // (2026-12-13, the user: walking away from any road boss is "just a kind of like silly 'hey wait where you going' type deal")
     { id: 'caught', who: 'sable', mood: 'neutral', text: "You can come out now.", pre: 0.9 },
-    { who: 'mage', mood: 'surprised', text: 'She can see us?' },
-    { id: 'cart', who: 'sable', mood: 'bored', text: "There's five of you behind one cart." },
+    { who: 'mage', mood: 'surprised', text: 'How did she know?' },
+    { id: 'cart', who: 'sable', mood: 'bored', text: "You're all behind the same cart.", friends: { hero: 'sweat' } },
     { id: 'run', who: 'hero', mood: 'embarrassed', text: "Okay. Sorry. We're just leaving." },
     { id: 'part', who: 'sable', mood: 'surprised', text: 'But I was just getting to the good part.', pre: 0.5 },
-    { who: 'duelist', mood: 'surprised', text: "There's a good part? Can we stay?" },
-    { who: 'archer', or: 'mage', mood: 'neutral', text: 'No. Keep walking.' },
+    { who: 'duelist', mood: 'surprised', text: "Wait, what was she gonna do?" },
+    { who: 'archer', or: 'mage', need: 'duelist', mood: 'neutral', text: "Simon, keep running!" },
   ],
   CHOICES: [
     { label: 'Confront her', sub: 'This will be a hard fight, but you keep going whether you win or lose', go: 'confront' },
@@ -98,7 +100,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
   },
   // a script with who is here: lines of someone missing go to their stand-in, or are dropped
   cast(L) { return L.filter(l => !l.need || this.here(l.need)).map(l => (this.here(l.who) ? l : l.or && this.here(l.or) ? Object.assign({}, l, { who: l.or }) : null)).filter(Boolean).map(nameLine); },
-  clock() { return App.wall - this.t0; },
+  clock() { return this.readClock(); },
 
   // ---------------------------------------------------------------- the clock
   // when each letter of each line shows: lines from i0 on, starting no sooner than t
@@ -126,24 +128,36 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     this.S = []; this.E = []; this.C = []; const T = this.T = {}, E = this.E, L = this.LINES;
     // the walk in: everyone the same pace, the back of the line setting off a moment sooner
     T.walk = 0.6; T.walkD = 150 / XR.V + 0.4; T.arrive = T.walk + T.walkD;
-    const find = w => L.findIndex(l => l.text.startsWith(w));
-    const iDown = find('Get down'), iWho = find('Who is');
+    const find = id => L.findIndex(l => l.id === id);
+    const iDown = find('duck'), iWho = find('who');
     T.duck = T.arrive; T.pan = T.arrive + 1; T.stop = T.turn = Infinity;
     // (some moments wait on what comes before: they duck on "Get down."; the camera goes down the tunnel and watches
     // her a while before anyone whispers. She never stops or turns unless they confront her: T.stop, T.turn)
     this.wait = (i, t) => {
       if (i === 0) return Math.max(t, 2.0);
-      if (i === iDown) { const u = Math.max(t, T.arrive - 0.7); T.duck = u + 0.25; T.pan = u + 1.4; return u; }
+      if (i === iDown) { const u = Math.max(t, T.arrive - 0.7); T.signal = u; T.duck = u + 0.29; T.pan = u + 1.4; return u; }
       if (i === iWho) return Math.max(t, T.pan + 7.5);
       return t;
     };
     this.times(0, 0);
+    if (find('peek') >= 0 && find('sleeve') >= 0) {
+      T.catch = this.S[find('peek')];
+      T.sneak = T.catch - 1.8;
+      T.tug = T.catch + 0.64;
+      T.tryAgain = this.at(find('again'), 'see') - 0.4;
+      T.hide = this.S[find('hide')];
+      T.release = this.at(find('sleeve'), 'sleeve') + 0.18;
+    }
     T.choice = E[L.length - 1] + 0.2;
     this.out = Infinity; this.len = Infinity;
   },
   // after the choice: its lines on the end of the script, timed from now
   branch(go) {
     const t = this.clock(), T = this.T, E = this.E, B = this.cast(go === 'confront' ? this.CONFRONT : this.AROUND), i0 = this.LINES.length;
+    if (go === 'around' && this.kinds.length === 6) {
+      const i = B.findIndex(l => l.id === 'cart');
+      B[i] = { ...B[i], text: "There's five of you behind one cart." };
+    }
     this.LINES = this.LINES.concat(B); this.go = go; T.b = t;
     if (go === 'confront') {
       // up from behind the cart and out round it on his line; she hears them, stops, turns round to them, and drops
@@ -171,6 +185,14 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     const T = this.T;
     if (k === 'sable' || t < T.duck) return 0;
     let c = this.up(t, T.duck + ({ archer: 0, hero: 0.1, duelist: 0.15, mage: 0.25, healer: 0.2 }[k] || 0), 0.35);
+    if (T.sneak != null) {
+      if (k === 'duelist') c *= 1 - this.ev(t, T.sneak - 0.24, T.tug + 0.16, 0.44, 0.34);
+      // He tries to look over her shoulder again. One word sends him back down.
+      const peek = this.ev(t, T.tryAgain, T.hide, 0.5, 0.24);
+      if (k === 'duelist') c *= 1 - 0.66 * peek;
+      if (k === 'archer') c *= 1 - 0.3 * peek;
+      if (k === 'archer') c *= 1 - 0.83 * this.ev(t, T.catch - 0.36, T.tug, 0.32, 0.34);
+    }
     if (this.go === 'confront') c *= 1 - this.up(t, T.rise + (k === 'hero' ? 0 : 0.2), 0.4);
     if (this.go === 'around') c *= 1 - this.up(t, T.run - 0.4, 0.4);
     return c;
@@ -178,6 +200,23 @@ const Crossroads = Object.assign(Object.create(CampScene), {
   place(k, t) {
     const T = this.T;
     if (k === 'sable') return { x: XRP.sable[0] + this.sableDx(t), y: XRP.sable[1], dir: this.sableDir(t), gone: 0, on: 0 };
+    // He slips behind the others for a clear view. Tess lunges, catches
+    // his sleeve, then pulls him down with her. Walk back behind Ash.
+    if (t >= T.sneak && t < T.release + 2.3) {
+      if (k === 'duelist') {
+        if (t < T.catch + 0.38) {
+          const w = this.walk(t, T.sneak, [XRP.stop.duelist, [240, 267], [273, 282]], 40);
+          return { ...w, dir: 1 };
+        }
+        const w = this.walk(t, T.release + 0.12, [[266, 282], [239, 269], XRP.stop.duelist], 35);
+        w.x += 7 * (1 - this.up(t, T.tug + 0.08, 0.32));
+        return { ...w, dir: t < T.release + 2.21 ? -1 : 1 };
+      }
+      if (k === 'archer') {
+        const step = this.ev(t, T.catch - 0.25, T.tug, 0.46, 0.32);
+        return { x: 250 + 7 * step, y: 286, dir: 1, on: 0, gone: 0 };
+      }
+    }
     const off = { archer: 0.25, hero: 0.2, duelist: 0.12, mage: 0.06, healer: 0 }[k] || 0;
     if (this.go === 'around' && t > T.leave) {
       const lag = { healer: 0, mage: 0.15, duelist: 0.3, hero: 0.45, archer: 0.6 }[k] || 0;
@@ -232,6 +271,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
   // ---------------------------------------------------------------- the acting
   pose(k, t) {
     const T = this.T, S = this.S, E = this.E, ev = this.ev, C = this.P[k];
+    const signal = T.signal ?? Infinity;
     if (k === 'sable') return this.sablePose(t);
     const breath = id => (Math.floor((Math.floor(t * 10) / 10 + id * 2.3) * 10) % 30 < 15 ? 0 : 1);
     const low = this.low(k, t), tense = this.up(t, T.turn, 0.3) * (this.go === 'around' ? 1 - this.up(t, T.run - 0.3, 0.4) : 1);
@@ -241,7 +281,10 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       if (C.on > 0.01) { const ph = C.gone / 3.3; p.drop += C.on * (0.3 + 0.9 * Math.abs(Math.cos(ph))); p.lean += C.on; p.tip += 2 * C.on; }
       p.drop += 8 * low + breath(3); p.lean += 1.5 * low;
       // the book hugged to her while they hide; tighter when she turns round
-      const hug = Math.max(0.5 * low, tense);
+      const flinch = ev(t, signal + 0.06, signal + 0.48, 0.12, 0.28);
+      p.tip -= 8 * flinch;
+      p.lean -= 2 * flinch;
+      const hug = Math.max(0.5 * low, tense, flinch);
       p.fear = 0.8 * hug; p.bx -= 3 * hug; p.by -= 2 * hug; p.br += 14 * hug;
       return p;
     }
@@ -249,13 +292,29 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       p = castPose(DUEL_POSES.idle); p.wk = 0;
       // leaning out to watch her (he can't help it); on guard when she turns; out on guard if they confront
       p = poseMix(p, Object.assign(castPose(DUEL_POSES.ready), { wk: 0 }), Math.max(0.8 * tense, this.go === 'confront' ? this.up(t, T.step, 0.5) : 0));
-      const i = this.idx('duelist'), watch = i >= 0 ? ev(t, S[i] - 1.2, E[i], 0.4, 0.5) : 0;
-      p.lean += 2 * watch; p.tip -= 4 * watch;
+      if (T.sneak != null) {
+        const watch = ev(t, T.sneak, T.catch, 0.45, 0.25);
+        const pull = ev(t, T.catch + 0.4, T.release, 0.25, 0.25);
+        p.lean += 3 * watch - 3 * pull; p.tip -= 4 * watch + 5 * pull;
+        p.tip += 8 * ev(t, T.tryAgain, T.hide, 0.4, 0.22);
+        p.tip += 6 * ev(t, T.hide + 0.08, T.hide + 0.21, 0.1, 0.22);
+        if (pull) this.reach(p, 'l', pull, C, C.x - 5, C.y - 21 + 8 * low);
+      }
     } else if (k === 'archer') {
       p = castPose(ARCH_POSES.idle);
       // "Get down.": her free hand up, then pressed down; when she turns: the near hand back to the quiver
-      const i = this.idx('archer'), hand = i >= 0 ? ev(t, S[i] - 0.2, S[i] + 1.3, 0.15, 0.4) : 0;
-      if (hand > 0) this.reach(p, 'r', hand, C, C.x + C.dir * 9, C.y - 30 + 14 * this.up(t, S[i] + 0.5, 0.4));
+      const notice = ev(t, signal - 0.4, signal + 0.12, 0.16, 0.26);
+      const hand = ev(t, signal - 0.29, signal + 0.57, 0.21, 0.35);
+      p.tip -= 7 * notice;
+      p.lean -= 2 * notice;
+      const press = this.up(t, signal + 0.09, 0.29);
+      if (hand > 0) this.reach(p, 'r', hand, C, C.x - 10 - 3 * press, C.y - 36 + 18 * press);
+      if (T.sneak != null) {
+        const grab = ev(t, T.catch - 0.04, T.release, 0.22, 0.18);
+        p.lean += 4 * grab; p.tip -= 5 * grab; p.ff += 5 * grab;
+        p.tip += 7 * ev(t, T.hide - 0.08, T.hide + 0.14, 0.14, 0.32);
+        if (grab) this.reach(p, 'r', grab, C, C.x + 12, C.y - 25 + 8 * low);
+      }
       if (tense > 0) this.reach(p, 'r', tense * 0.9, C, C.x - C.dir * 5, C.y - 33);
     } else if (k === 'healer') {
       p = castPose(HEAL_POSES.idle);
@@ -318,28 +377,33 @@ const Crossroads = Object.assign(Object.create(CampScene), {
   // following them in; down to the cart as they duck; on down the tunnel to her, moving in slowly while she
   // practises; back to the cart for the whispers; in close on her when she stops and turns; out wide for the choice
   camera(t) {
-    const T = this.T, S = this.S, lead = this.P.hero ? this.P.hero.x : 120, iWho = this.LINES.findIndex(l => l.text.startsWith('Who is'));
+    const T = this.T, S = this.S, iWho = this.LINES.findIndex(l => l.id === 'who');
     const keys = [
       [T.duck - 0.6, { x: 236, y: 262, z: 2.2 }],
       [T.pan, { x: 262, y: 262, z: 2.2 }],
       [T.pan + 2.4, { x: 474, y: 262, z: 2.3 }],
-      [T.pan + 7.0, { x: 480, y: 266, z: 2.9 }],
+      [T.pan + 5.1, { x: 480, y: 266, z: 2.9 }],
       [S[iWho] - 0.3, { x: 236, y: 266, z: 2.4 }],
     ];
-    // (while the duelist asks about her last cut, back to her for a moment)
-    const iD = this.LINES.findIndex(l => l.text.startsWith('Did you see'));
-    if (iD >= 0) keys.push([S[iD] + 0.1, { x: 240, y: 266, z: 2.4 }], [S[iD] + 1.0, { x: 478, y: 264, z: 2.7 }], [this.E[iD] - 0.3, { x: 478, y: 264, z: 2.7 }], [this.E[iD] + 0.6, { x: 244, y: 266, z: 2.35 }]);
+    // Keep both heads and Tess's alarm clear of the dialogue panel.
+    if (T.sneak != null) keys.push(
+      [T.sneak - 1.4, { x: 236, y: 266, z: 2.4 }],
+      [T.sneak + 0.4, { x: 240, y: 247, z: 2.15 }],
+      [T.release + 1.5, { x: 240, y: 247, z: 2.15 }]);
+    // Land on the wide shot before the first valid press (choice + 0.35).
+    // Otherwise either branch could insert a key before the zoom had ended.
     keys.push(
-      [T.choice - 1.0, { x: 250, y: 266, z: 2.3 }],
-      [T.choice + 0.4, { x: 340, y: 250, z: 1.5 }],
-      [T.choice + 1.4, { x: 340, y: 250, z: 1.35 }]);
+      [T.choice - 1.35, { x: 250, y: 266, z: 2.3 }],
+      [T.choice + 0.3, { x: 340, y: 250, z: 1.35 }]);
     if (this.go === 'confront') keys.push([T.stop, { x: 340, y: 250, z: 1.35 }], [T.turn + 0.3, { x: 466, y: 262, z: 2.6 }], [T.stance + 0.3, { x: 466, y: 262, z: 2.6 }], [T.stance + 1.4, { x: 360, y: 258, z: 1.5 }]);
     if (this.go === 'around') keys.push([T.b, { x: 340, y: 250, z: 1.35 }], [T.leave + 1.4, { x: 240, y: 260, z: 1.9 }], [T.stop - 0.1, { x: 240, y: 260, z: 1.9 }], [T.turn + 0.5, { x: 462, y: 262, z: 2.4 }], [T.caught + 1.5, { x: 462, y: 262, z: 2.4 }], [T.caught + 2.4, { x: 330, y: 252, z: 1.5 }], [T.run, { x: 330, y: 252, z: 1.5 }], [T.run + 2.6, { x: 320, y: 252, z: 1.5 }], [T.run + 5.6, { x: 462, y: 260, z: 2.1 }]);
-    if (t < keys[0][0]) return { x: lead + 24, y: 258, z: 2.0 };
+    if (t < keys[0][0]) {
+      const lead = this.place('hero', t).x, k = this.up(t, keys[0][0] - 1.2, 1.2);
+      return { x: lerp(lead + 24, 236, k), y: lerp(258, 262, k), z: lerp(2, 2.2, k) };
+    }
     let i = keys.length - 1; while (i > 0 && t < keys[i][0]) i--;
     const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)];
     const k = b === a ? 1 : smooth((t - a[0]) / Math.max(0.01, b[0] - a[0]));
-    if (i === 0 && t < a[0] + 0.01) return { x: lead + 24, y: 258, z: 2.0 };
     return { x: lerp(a[1].x, b[1].x, k), y: lerp(a[1].y, b[1].y, k), z: lerp(a[1].z, b[1].z, k) };
   },
 
@@ -377,10 +441,12 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     const sp = {};
     for (const k of this.kinds) { if (k !== 'hero') this.P[k] = this.place(k, t); sp[k] = this.sprite(k, t); }
     const all = this.kinds.map(k => ({ k, at: this.P[k], st: sp[k] })).filter(s => s.st && s.st.w).sort((a, b) => a.at.y - b.at.y);
+    const beat = this.stageReaction(t, all);
     Lens.chunky(q => this.drawCartShadow(q));
     for (const s of all) { const L = Light.at(s.at.x); sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh); }
-    for (const s of all) { const L = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.at.y, { shade: L.shade, rimL: L.rimL, rimR: L.rimR }); }
+    for (const s of all) { const L = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.yDraw ?? s.at.y, { shade: L.shade, rimL: L.rimL, rimR: L.rimR }); }
     Lens.chunky(q => this.drawCart(q));
+    this.drawReaction(beat);
     Stage.drawFront(g);
     Lens.end(ctx, { tilt: 0.85 });
     Lens.focus = f0;
@@ -470,14 +536,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       return true;
     }
     if (!ACT_KEYS.has(code)) return true;
-    // finish the line typing out; or on to the next line (never past the choice)
-    const N = this.lineAt(t); let to;
-    if (N && N.n < N.L.text.length) to = this.S[N.i] + this.C[N.i][N.L.text.length - 1] + 0.05;
-    else { const nx = this.S.find(x => x > t + 0.05); to = nx !== undefined ? nx : this.phase === 'intro' ? this.T.choice : this.out; }
-    if (this.phase === 'intro') to = Math.min(to, this.T.choice);
-    this.t0 = App.wall - Math.max(t, to);
-    Sfx.play('ui');
-    return true;
+    return this.readAhead(t, this.phase === 'intro' ? this.T.choice : this.out);
   },
   pick(i) {
     if (App.wall - this.chooseT < 0.35) return;

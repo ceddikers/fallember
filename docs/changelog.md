@@ -4,6 +4,24 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="shell-beast-flip-2026-12-26"></a>
+## The Shell Beast's flip, done again (2026-12-26)
+
+The user: "it feels so halfassed can we make it look and seem and flow better", then "if it is its own move, you need to make it more obvious or even just hitting it below 50% can do it". It used to be the finished picture turned upside down, at the end of its own move, The Sea Goes Out.
+
+**What sets it off:** the hit that takes it below half its health. A counter or a burn counts too. It happens once a fight.
+
+- **The hit:** it's thrown up onto its hind legs, bits crack off the shell, and it totters there until that attack is over.
+- **Knocked Over** (new, with its name on the screen): a foot slips, it claws for its balance, hangs at the top and crashes onto its shell. It doesn't cost anyone a turn. If the sea is in, the water goes up on both sides.
+- **On its back:** its head stays on the party's side. It has a real belly now: pale plates with glowing seams. The paving breaks under it and stays broken. It kicks in fits, tires, and lifts its head to look at you. Hits land on the belly and it folds round them. If it's beaten there, it dies there.
+- **Its next turn** is put a full round away, however soon it was coming, and never before everyone standing has had a turn to hit the belly. That turn is Right Itself: each swing of its legs carries it further, the spines tear out of the paving, it tips up onto its feet, slams down and roars. It hurts no one. 4.35 s, was 3.6.
+- **The turn after that** is The Sea Goes Out. It's an ordinary attack now, and it ends on its feet. The rest of what it does is the same: low tide until Deepwake, and it hits harder.
+- The camera goes in with it. With reduced motion it's one still, wide picture (before, half the fall was off the side of the screen).
+
+Bot fights, the same 120 on each version, Ash and Sophie: 1, 32 and 40 wins of 40 before, 2, 31 and 40 after (at 40, 60 and 80% timing). The full party at 60% won 9 of 9 on both. Also checked: movecheck on the three moves, and both kinds of floor.
+
+Files: js/shellbeast.js, js/foes/sb2-fx.js, js/foes/sb2-moves.js, js/stage/foes.js and one line in js/foetells.js. To see it: tools/film.html with fight=sb2fall (Ash's first hits knock it over), fight=sb2cap (starts on its back) or fight=sb2ebb (The Sea Goes Out).
+
 <a id="codex-2026-12-26"></a>
 ## Codex's work, put online together (2026-12-26)
 

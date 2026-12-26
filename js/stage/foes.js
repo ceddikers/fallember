@@ -41,7 +41,7 @@ if (typeof ANIM59 !== 'undefined' && ANIM59) (() => {
   // The flyers: the body climbs or drops first, the wings fold and open after it, the talons or the swipe last.
   stage(['duskwing', 'duskwingGC', 'hunter'], { hips: ['hov', 'bx'], chest: ['lean', 'neck', 'yaw', 'hyaw'], arms: ['wing', 'fold', 'spread'], point: ['talon', 'swipe'] });
   // The Shell Beast: its claws set, its body braces, the head and the neck come through after (the tail is on its spring).
-  stage(['shellbeast'], { feet: ['claw', 'fdx'], hips: ['crouch', 'rear', 'bx', 'hop'], chest: ['lean', 'yaw', 'roll'], arms: ['neck'], point: ['head'] });
+  stage(['shellbeast'], { feet: ['claw', 'fdx'], hips: ['crouch', 'rear', 'bx', 'hop'], chest: ['lean', 'yaw', 'roll', 'over'], arms: ['neck', 'limb', 'k0', 'k1', 'k2', 'k3'], point: ['head'] });
 
   // The four-legged: the hooves or paws set, the body drops or drives over them, the back follows, the neck after, and
   // the head (antlers, horns, jaws) arrives last.

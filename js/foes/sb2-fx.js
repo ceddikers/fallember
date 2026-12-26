@@ -34,21 +34,42 @@ Object.assign(SB_POSES, {
   ebRoar: sbP({ rear: 60, bx: -16, head: 46, neck: -0.2, jaw: 1.4, hot: 1.3, claw: 1, flare: 0.5, tail: 0.3 }),
   ebRoarF: sbP({ rear: 56, bx: -14, head: 36, jaw: 1.0, hot: 1.1, claw: 0.9, flare: 0.3, tail: 0.2 }),
   ebWatch: sbP({ rear: 48, bx: -12, head: 8, hyaw: -16, jaw: 0.6, hot: 0.9, claw: 0.7 }),
-  ebStrand: sbP({ rear: 40, bx: -10, head: 18, hyaw: 14, jaw: 0.9, hot: 0.8, claw: 0.9 }),
-  ebSway: sbP({ rear: 62, bx: -16, head: 30, jaw: 1.2, hot: 0.9, claw: 1, roll: -10 }),
-  ebSway2: sbP({ rear: 54, bx: -14, head: 20, jaw: 1.0, hot: 0.9, claw: 1, roll: 7 }),
-  cpTip: sbP({ rear: 66, bx: -18, head: 34, jaw: 1.3, hot: 0.9, claw: 1, roll: -42 }),
-  cpOver: sbP({ rear: 30, head: 20, jaw: 1.2, hot: 0.8, claw: 1, roll: -135, tail: 0.4, piv: 33 }),
-  // on its back: legs up and kicking (sb2 idle), head thrown back, the belly's light showing
-  capsized: sbP({ crouch: 2, head: -12, jaw: 0.8, hot: 0.6, claw: 0.6, roll: -180, tail: 0.3, piv: 34 }),
-  cpRock1: sbP({ crouch: 2, head: -4, jaw: 0.9, hot: 0.6, claw: 0.8, roll: -166, tail: 0.3, piv: 34 }),
-  cpRock2: sbP({ crouch: 2, head: -18, jaw: 0.7, hot: 0.6, claw: 0.5, roll: -196, tail: 0.4, piv: 34 }),
-  cpRock1b: sbP({ crouch: 2, head: -2, jaw: 1.0, hot: 0.7, claw: 0.9, roll: -158, tail: 0.3, piv: 34 }),
-  cpHeave: sbP({ rear: 10, head: 10, jaw: 1.2, hot: 0.9, claw: 1, roll: -146, piv: 33 }),
-  cpUp: sbP({ rear: 36, bx: -8, head: 22, jaw: 1.2, hot: 1, claw: 1, roll: -58, piv: 30 }),
-  cpSlam: sbP({ rear: -3, lean: 9, bx: 10, crouch: 8, head: -6, jaw: 0.6, hot: 1.1, fdx: 20 }),
-  cpSlamF: sbP({ rear: -2, lean: 8, bx: 8, crouch: 9, head: 2, jaw: 0.8, hot: 0.9, fdx: 20 }),
-  cpWatch: sbP({ yaw: 4, crouch: 4, head: 10, jaw: 0.7, hot: 0.7, bx: 4 }),
+  // (2026-12-26, the user on the topple: "it feels so halfassed can we make it look and seem and flow better") It used to be the finished
+  // picture turned upside down, end over end. Now the body falls: the last of the water goes and it stands there on bare wet stone; a hind foot
+  // skids out; it claws at the air to get its balance, hangs at the top of it, twists, and comes down on its shell along the court, its head on
+  // the party's side; the shell bounces once, and the tail and then the head drop after it
+  ebDrop: sbP({ yaw: 6, rear: 6, bx: 2, crouch: 2, head: -8, jaw: 0.7, hot: 1, claw: 0.5, fdx: 14, tail: 0.5, tsw: 8 }),
+  ebDropF: sbP({ yaw: 8, rear: -3, bx: 6, lean: 7, crouch: 10, head: -14, hyaw: -8, jaw: 0.4, hot: 1, fdx: 18, tail: 0.1, tsw: -12 }),
+  // the blow that takes it below half: thrown up onto its hind legs, where it totters until the attack is over; then right back, and over
+  fkTotter: sbP({ rear: 40, bx: -10, head: 14, hyaw: -10, neck: 0.2, jaw: 1.1, hot: 1, claw: 0.8, crouch: 3, tail: 0.5, tsw: 10, roll: -3 }),
+  fkReel: sbP({ rear: 58, bx: -20, head: 44, hyaw: 20, neck: 0.3, jaw: 1.45, hot: 1.2, claw: 1, tail: 0.6, tsw: -22, roll: 7, over: -4 }),
+  ebSkid: sbP({ rear: 24, bx: -26, head: 30, hyaw: -14, jaw: 1.25, hot: 0.9, claw: 1, crouch: 11, tail: 0.8, tsw: -26, over: -9, roll: -7 }),
+  ebClaw: sbP({ rear: 33, bx: 12, head: -10, hyaw: 18, jaw: 0.9, hot: 0.9, claw: 0.1, neck: 0.7, crouch: 2, tail: 0.1, tsw: 28, over: 13, roll: 9, fdx: 16 }),
+  cpHang: sbP({ rear: 70, bx: -22, head: 26, hyaw: -24, jaw: 1.4, hot: 1.1, claw: 1, neck: 0.4, tail: 0.9, tsw: -34, over: 22, roll: -10, k1: 0.6, k3: -0.6 }),
+  cpTip: sbP({ rear: 54, bx: -14, head: 34, hyaw: -26, jaw: 1.4, hot: 1.1, neck: 0.5, tail: 0.8, tsw: -20, over: 66, roll: -4, limb: 0.9, k0: 0.7, k1: 1, k2: -0.6, k3: -0.8 }),
+  cpOver: sbP({ rear: 9, bx: -3, head: 24, hyaw: -10, jaw: 1.3, hot: 1, neck: 0.4, tail: 0.6, tsw: 0, over: 142, limb: 1, k0: -0.4, k1: 0.3, k2: 0.5, k3: 0.4 }),
+  cpLand: sbP({ rear: -3, crouch: 4, head: 34, jaw: 0.5, hot: 1.2, neck: -0.2, tail: 0.75, over: 171, limb: -0.7, k0: 0.4, k1: -0.5, k2: -0.3, k3: 0.2, dig: 1 }),          // the shell hits; everything on it is thrown up or in
+  cpBounce: sbP({ rear: 4, jy: 6, head: -14, hyaw: 12, jaw: 1.3, hot: 0.9, neck: 0.5, tail: 0.1, tsw: 14, over: 145, limb: 1, k0: 0.9, k1: 0.7, k2: -0.7, k3: -0.9, dig: 0.7 }),
+  cpSettle: sbP({ rear: -1, crouch: 2, head: 26, hyaw: -4, jaw: 0.7, hot: 0.7, neck: 0.1, tail: 0, tsw: -6, over: 163, limb: 0.1, k0: -0.3, k1: -0.4, k2: 0.4, k3: 0.5, dig: 1 }),
+  // on its back: it lies on the dome of its shell, its spines stuck in the paving; the idle below kicks its legs and rocks it
+  capsized: sbP({ crouch: 1, head: 12, jaw: 0.8, hot: 0.65, over: 156, limb: 0.25, tail: 0.05, neck: 0.2, dig: 1 }),
+  // Right Itself: legs drawn in, then flung out, each swing bigger, until the spines tear out of the stones; then the tail and the neck shove and
+  // it goes up on its side, hangs there, and falls onto its feet
+  cpDraw: sbP({ crouch: 2, head: -20, hyaw: 6, jaw: 0.5, hot: 0.8, neck: -0.4, over: 166, limb: -1, k0: 0.3, k1: -0.3, k2: 0.3, k3: -0.3, tail: 0.3, tsw: 16, dig: 1 }),
+  cpRock1: sbP({ crouch: 0, head: 16, hyaw: -10, jaw: 1, hot: 0.8, neck: 0.4, over: 138, limb: 0.9, k0: 0.6, k1: 0.8, k2: -0.5, k3: -0.6, tail: 0, tsw: -14, dig: 1 }),
+  cpRock2: sbP({ crouch: 1, head: -16, hyaw: 14, jaw: 0.6, hot: 0.95, neck: 0, over: 186, limb: -0.8, k0: -0.5, k1: -0.7, k2: 0.6, k3: 0.5, tail: 0.5, tsw: 20, dig: 0.9 }),
+  cpRock1b: sbP({ crouch: 0, head: 30, hyaw: -16, jaw: 1.2, hot: 1, neck: 0.7, over: 117, limb: 1, k0: 0.9, k1: 1, k2: -0.8, k3: -0.9, tail: 0, tsw: -24, dig: 0.45, roll: 2 }),
+  cpRock2b: sbP({ crouch: 1, head: -24, hyaw: 18, jaw: 0.7, hot: 1.1, neck: -0.2, over: 193, limb: -1, k0: -0.7, k1: -0.8, k2: 0.7, k3: 0.6, tail: 0.8, tsw: 30, dig: 0.3 }),
+  cpHeave: sbP({ rear: 7, head: 40, hyaw: -20, jaw: 1.35, hot: 1.2, neck: 1, over: 92, limb: 1, k0: 0.5, k1: 0.7, k2: -0.9, k3: -0.8, tail: 0, tsw: -30, roll: 3 }),
+  cpBal: sbP({ rear: 12, head: 30, hyaw: -10, jaw: 1.2, hot: 1.2, neck: 0.6, over: 72, limb: 0.7, k0: 0.1, k1: 0.3, k2: -0.4, k3: -0.3, tail: 0.3, tsw: -10, roll: 4 }),
+  cpUp: sbP({ rear: 9, bx: 2, head: 16, jaw: 1, hot: 1.2, neck: 0.2, claw: 0.6, over: 27, limb: 0.5, tail: 0.6, tsw: 10, fdx: 14 }),
+  cpSlam: sbP({ rear: -3, lean: 9, bx: 10, crouch: 9, head: -10, jaw: 0.4, hot: 1.2, fdx: 20, tail: 0.5, tsw: 14 }),
+  cpSlamF: sbP({ rear: -2, lean: 6, bx: 8, crouch: 10, head: -14, hyaw: -10, jaw: 0.5, hot: 1.1, fdx: 20, tail: 0.1, tsw: -16 }),
+  // and it isn't beaten, it is furious: it gathers, and bellows at them with its whole front
+  cpGather: sbP({ yaw: 2, crouch: 9, bx: -6, lean: 3, head: -10, hyaw: 8, neck: -0.6, jaw: 0.4, hot: 1.2, tail: 0.3, tsw: 12 }),
+  cpBellow: sbP({ yaw: 2, crouch: 4, bx: 12, lean: 5, head: 16, neck: 0.8, jaw: 1.45, hot: 1.3, flare: 0.35, tail: 0.6, tsw: -8, fdx: 8 }),
+  cpBellowF: sbP({ yaw: 3, crouch: 5, bx: 10, lean: 4, head: 12, hyaw: -12, neck: 0.6, jaw: 1.2, hot: 1.2, flare: 0.25, tail: 0.5, tsw: 8, fdx: 6 }),
+  cpWatch: sbP({ yaw: 4, crouch: 4, head: 6, jaw: 0.7, hot: 0.9, bx: 4 }),
   recover0: sbP({ yaw: 6, crouch: 2, head: 2, jaw: 0.4 }),
   // Deepwake: plates flared, watching the sea stand up
   dwWatch: sbP({ yaw: 4, rear: 10, bx: -4, head: 20, jaw: 1, hot: 1.1, flare: 0.6, claw: 0.3 }),
@@ -95,15 +116,85 @@ Object.assign(SB_POSES, {
   fdLast: sbP({ yaw: 16, rear: 12, head: 24, neck: 0.1, jaw: 1.2, hot: 0.5, claw: 0.3 }),
   fdDown: sbP({ yaw: 18, crouch: 12, lean: 6, head: -22, neck: -0.4, jaw: 0.5, hot: 0 }),
 });
+const sb2Lies = p => !!p && (p.over || 0) > 110;          // on its shell
 {
-  // on its back its legs kick in the air (its feet run through their steps)
-  const id0 = ART.shellbeast.idle;
-  ART.shellbeast.idle = function (p, t, id) {
-    id0.call(this, p, t, id);
-    if ((p.roll || 0) < -140) { const q = Math.floor(t * 30) / 30; p.gait = q * 1.7; p.claw = 0.55 + 0.4 * Math.sin(q * 7); p.tsw += Math.sin(q * 5) * 10; p.hyaw += Math.sin(q * 3.1) * 10; }
+  // on its back: it fights to get up in fits. For a second and a half all four legs run in the air and rock the shell, the tail beating the floor;
+  // it tires, the legs only twitch and the belly heaves; it cranes its head up over itself to see who is coming; and starts again
+  const A = ART.shellbeast, id0 = A.idle, hurt0 = A.hurt, st0 = A.state;
+  A.idle = function (p, t, id, ctx) {
+    id0.call(this, p, t, id, ctx);
+    if (ctx && ctx.stance === 'fkTotter') { const q = Math.floor(t * 30) / 30, w = Math.sin(q * 5.2), z = Math.sin(q * 5.2 + 1.3); p.rear += 7 * w; p.bx += -5 * w; p.roll += 4 * z; p.head += -9 * w; p.hyaw += 10 * z; p.claw += 0.2 * z; p.tail += 0.25 * z; p.tsw += 16 * z; p.jaw += 0.2 * w; return; }
+    if (!sb2Lies(p)) return;
+    const q = Math.floor(t * 30) / 30 + id * 0.7, c = q % 5.4, fit = smooth(clamp(c / 0.4, 0, 1)) * (1 - smooth(clamp((c - 1.7) / 0.7, 0, 1))), look = bump(c, 3.7, 1.1), w = 0.16 + 0.84 * fit;
+    p.k0 += w * Math.sin(q * 6.4); p.k1 += w * Math.sin(q * 7.3 + 2); p.k2 += w * Math.sin(q * 6.4 + 3.4); p.k3 += w * Math.sin(q * 7.3 + 5.1);
+    p.limb += 0.45 * fit * Math.sin(q * 3.6 + 1) - 0.2 * look - 0.15 * (1 - fit);
+    p.over += (1.5 + 8.5 * fit) * Math.sin(q * 3.6);          // (the shell rocks at half the pace of the legs that rock it)
+    p.head += -34 * look + 14 * fit * Math.sin(q * 3.6 + 2); p.hyaw += 12 * look; p.jaw += 0.35 * fit + 0.3 * look; p.neck += 0.5 * look;
+    p.tail += 0.5 * fit * Math.max(0, Math.sin(q * 3.6 + 0.8)); p.tsw += 14 * fit * Math.sin(q * 3.6);
+    p.breath = 0.5 + (0.45 + 0.55 * (1 - fit)) * Math.sin(q * 3.4); p.hot += 0.25 * fit;          // (one pace, deeper when it is spent: changing the pace itself makes it skip)
   };
+  // struck in the belly: it folds round the blow, legs snatched in, head whipped up, and the shell rocks under it
+  A.hurt = function (h, p) {
+    if (!sb2Lies(p)) return hurt0.call(this, h, p);
+    return { over: p.over + 15 * (h.down ? 1 : -1), limb: -0.85, k0: 0.5, k1: -0.6, k2: 0.4, k3: -0.5, head: -30, hyaw: -16, neck: 0.3, jaw: 1.4, crouch: 4, tail: 0.6, tsw: 16, hot: 1.15 };
+  };
+  // where a blow lands on it: on its flank when it stands, up on its belly when it lies on its back
+  let up = 0;
+  Object.defineProperty(A, 'hitY', { configurable: true, enumerable: true, get: () => 30 + Math.round(15 * up) });
+  // the hole it lies in: made as the shell comes down, there until a moment after it is off it again
+  A.state = function (v, p, t) {
+    st0.call(this, v, p, t);
+    up = smooth(clamp(((p.over || 0) - 100) / 40, 0, 1));
+    const C = v.sb2Hole;
+    if (sb2Lies(p) && p.dig > 0.65 && (!C || C.F !== View.F || C.gone != null)) v.sb2Hole = { F: View.F, x: v.x, y: v.y, t0: t, gone: null };
+    else if (C && C.gone == null && !sb2Lies(p)) C.gone = t;
+  };
+  // the paving round it: a dark bed where it broke through, long cracks running out along the floor, and big slabs of the paving tipped up on
+  // their inner edges all round: a lit top, a dark broken edge under it. The far ones stand behind the shell, the near ones lie low in front of it
+  const slabs = (V, q, v, t, near) => {
+    const C = v.sb2Hole; if (!C || C.F !== V.F || t < C.t0) return;
+    const left = C.gone == null ? 0 : clamp((t - C.gone - 1.7) / 1.1, 0, 1), fell = v.fallT != null && t >= v.fallT && C.gone == null ? clamp((t - Math.max(v.fallT, v.fallShownT || 0) - 1.8) / 1.3, 0, 1) : 0, go = Math.max(left, fell); if (go >= 1) { v.sb2Hole = null; return; }
+    const T = enFloorTones(), dt = t - C.t0, g = bxPop(dt, 0.07), keep = (x, y) => bxKeep(x, y, go, 812);
+    if (!near) {
+      const R = i => 0.86 + 0.24 * hash2(i, 2, 811), N = 14, P = []; for (let i = 0; i < N; i++) { const w = i / N * TAU; P.push([C.x + Math.cos(w) * 70 * R(i) * g, C.y + 1 + Math.sin(w) * 18 * R(i) * g]); }
+      P.unshift([C.x, C.y + 1]); P.push(P[1]);
+      enPoly(q, P, (X, Y) => (keep(X, Y) ? T[0] : null));
+      for (let k = 0; k < 8; k++) {
+        let w = (k + 0.5 * hash2(k, 1, 821)) / 8 * TAU, x = C.x + Math.cos(w) * 62, y = C.y + Math.sin(w) * 16; const L = (22 + 34 * hash2(k, 2, 821)) * easeOut(clamp(dt / 0.16, 0, 1));
+        for (let i = 0; i < L; i++) { if (i % 9 === 0) w += (hash2(k, i, 822) - 0.5) * 0.9; x += Math.cos(w); y += Math.sin(w) * 0.32; const X = Math.round(x), Y = Math.round(y); if (!keep(X, Y)) continue; q.fillStyle = T[0]; q.fillRect(X, Y, 2, i < L * 0.5 ? 2 : 1); if (i < L * 0.7) { q.fillStyle = T[3]; q.fillRect(X, Y + (i < L * 0.5 ? 2 : 1), 2, 1); } }
+      }
+    }
+    const M = near ? 5 : 7;
+    for (let i = 0; i < M; i++) {
+      const h = j => hash2(i, j, near ? 841 : 831), m = (i + 0.5) / M * 2 - 1, w = near ? Math.PI * (0.5 - 0.46 * m) : -Math.PI * (0.5 - 0.48 * m), k = bxPop(dt - 0.03 * h(4), 0.07) * (1 - smooth(go));
+      const x = C.x + Math.cos(w) * (68 + 6 * h(5)), y = C.y + 1 + Math.sin(w) * (near ? 17 : 14), W = (near ? 11 : 12) + 6 * h(6), H = (near ? 5 + 2 * h(7) : 9 + 6 * h(7)) * k, ln = Math.cos(w) * 1.1 * H, th = near ? 3 : 2; if (H < 2) continue;
+      // its top, tipped toward us, and the broken edge it stands on
+      const A0 = [x - W + 3 * h(8), y], B0 = [x + W - 3 * h(9), y + 1], B1 = [x + W * 0.82 + ln, y - H * (0.8 + 0.3 * h(10))], A1 = [x - W * 0.86 + ln, y - H * (0.8 + 0.3 * h(11))], dn = p => [p[0], p[1] + th];
+      enPoly(q, [A0, B0, dn(B0), dn(A0)], (X, Y) => (keep(X, Y) ? T[0] : null));
+      enPoly(q, [A0, B0, B1, A1], (X, Y) => { if (!keep(X, Y)) return null; const e = (Y - lerp(A1[1], B1[1], clamp((X - A1[0]) / (B1[0] - A1[0] || 1), 0, 1))); return e < 1.2 ? T[4] : (X - A0[0]) < 2 ? T[3] : near || Math.cos(w) < 0.3 ? T[2] : T[1]; });
+    }
+  };
+  const back0 = A.drawBack, over0 = A.drawOver;
+  A.drawBack = function (q, v, t) { if (back0) back0.call(this, q, v, t); slabs(View, q, v, t, false); };
+  A.drawOver = function (q, v, t) { if (over0) over0.call(this, q, v, t); slabs(View, q, v, t, true); };
   ART.shellbeast.sb2 = true;
 }
+
+// lumps of the paving thrown up and out from under it: they turn over in the air, hit the floor, hop once and lie there
+FX_KINDS.sb2Stones = (q, e, u, dt) => {
+  const T = enFloorTones(), fade = bxFade(u, 0.72);
+  for (let i = 0; i < e.n; i++) {
+    const h = j => hash2(i, j, e.seed), a = h(1) * TAU, gy = e.y + Math.sin(a) * 14 * (1 + h(2)), vx = (Math.cos(a) * 62 + (h(3) - 0.5) * 40) * e.k + (e.dir || 0) * 50, vy = (110 + 120 * h(4)) * e.k, g = 430, T1 = 2 * vy / g, r = 1.6 + 3.4 * h(5) * h(5) * e.k;
+    let z, x; if (dt < T1) { z = vy * dt - g / 2 * dt * dt; x = vx * dt; } else { const d2 = dt - T1, v2 = vy * 0.32, T2 = 2 * v2 / g; x = vx * T1 + vx * 0.35 * Math.min(d2, T2); z = d2 < T2 ? v2 * d2 - g / 2 * d2 * d2 : 0; }
+    enRock(q, e.x + Math.cos(a) * 40 * e.k + x, gy - z - r * 0.6, r, (dt < T1 ? dt : T1) * (6 + 8 * h(6)) * (h(7) < 0.5 ? -1 : 1) + i, T, fade, e.seed + i);
+  }
+};
+
+// the dust of the broken stones, driven out along the floor in a ring and rising as it slows (near: the half of it in front)
+FX_KINDS.sb2Dust = (q, e, u, dt) => {
+  const T = enFloorTones(), D = [T[1], T[1], T[2], T[3], T[3]], fade = bxFade(u, 0.25), n = 9;
+  for (let i = 0; i < n; i++) { const h = j => hash2(i, j, e.seed), w = (e.near ? 1 : -1) * Math.PI * (i + 0.2 + 0.6 * h(1)) / n, out = e.R * (0.75 + (0.55 + 0.4 * h(2)) * easeOut(u)); enPuff(q, e.x + Math.cos(w) * out, e.y + Math.sin(w) * out * 0.24 - (4 + 13 * h(3)) * easeOut(u) - 2, (4 + 6 * h(4)) * (0.55 + 0.6 * easeOut(Math.min(1, u * 2))) * (e.near ? 0.75 : 1), D, fade, e.seed + i); }
+};
 
 // ---------------------------------------------------------------- the tide on the floor
 const SB2_TOP = FLOOR_TOP + 2;          // art y where the court's floor meets the far wall
@@ -382,7 +473,7 @@ const sb2Path = (pts, v) => T => { if (T <= pts[0][0]) return pts[0][1]; for (le
 {
   const ax0 = ART.shellbeast.actFx;
   ART.shellbeast.actFx = function (V, a, t, due, dir) {
-    if (!['sbCall', 'sbEbb', 'sbRight', 'sbDeep2'].includes(a.id)) return ax0.call(this, V, a, t, due, dir);
+    if (!['sbCall', 'sbEbb', 'sbFall', 'sbRight', 'sbDeep2'].includes(a.id)) return ax0.call(this, V, a, t, due, dir);
     const av = V.of(a.actor), t0 = a.t0;
     // Call the Tide: each claw beat throws up a wall of spray in front of it; the third sends the swell out
     if (a.id === 'sbCall') {
@@ -416,20 +507,45 @@ const sb2Path = (pts, v) => T => { if (T <= pts[0][0]) return pts[0][1]; for (le
         const tv = V.of(b.tgt || a.target);
         if (due(i + 'rush', b.L - 0.25)) Fx.kind('sb2Rush', { x: tv.x, y: tv.y, t0: b.L - 0.25, life: 0.9, seed: 21 + i });
       });
-      const last = a.blows[a.blows.length - 1], T = last ? last.L : t0 + 4.9;
-      // over it goes: the shell hits the stones
-      if (due('over', T + 2.0)) { Sfx.play('sbSlam', T + 2.0 - t); Sfx.play('sbShellHit', T + 2.05 - t); V.shake = { t0: T + 2.0, amp: 5 }; for (const dd of [-1, 1]) Fx.dust({ x: av.x + dd * 30, y: av.y, dir: dd, n: 10, t0: T + 2.0 }); Fx.kind('sbCrack', { x: av.x, y: av.y + 2, t0: T + 2.0, life: 3.2, seed: 33 }); }
+      // it drops back onto its front feet, on dry stone now
+      const last = a.blows[a.blows.length - 1], D = (last ? last.L : t0 + 4.9) + 0.62 + Math.max(0, t - V.dispTime(a, t));          // (the picture runs behind the clock after a hold on contact: so does this)
+      if (due('drop', D)) { Sfx.play('sbPound', D - t); V.shake = { t0: D, amp: 4, down: true }; Fx.kind('sb2Stones', { x: av.x - 34, y: av.y + 3, n: 7, k: 0.5, t0: D, life: 1.1, seed: 345 }); Fx.kind('sb2Dust', { x: av.x - 30, y: av.y + 5, R: 40, near: true, t0: D, life: 0.8, seed: 346 }); }
+    }
+    // Knocked Over: a hind foot goes from under it; it falls, and the whole court feels it; the shell comes down once more, softer. With the sea in, it goes up in two walls round it
+    if (a.id === 'sbFall') {
+      const f = SB2_FALL, u = a.actor, T = t0, wet = (u.mem.tide == null ? 1 : u.mem.tide) > 0;
+      if (due('skid', T + f.skid)) { Sfx.play('sbShellHit', T + f.skid - t); V.shake = { t0: T + f.skid, amp: 2 }; if (wet) { Sfx.play('splash', T + f.skid + 0.02 - t); Fx.kind('sb2Crown', { x: av.x + 38, y: av.y + 3, r: 0.7, dir: 0.8, t0: T + f.skid, life: 0.8, seed: 341 }); } Fx.kind('sb2Stones', { x: av.x + 36, y: av.y + 3, n: 5, k: 0.35, dir: 0.5, t0: T + f.skid, life: 0.9, seed: 342 }); }
+      if (due('claw', T + f.hang - 0.3)) Sfx.play('sbHeave', T + f.hang - 0.3 - t);
+      if (due('over', T + f.hit)) {
+        const H = T + f.hit;
+        Sfx.play('sbSlam', H - t); Sfx.play('sbShellHit', H + 0.03 - t);
+        if (wet) { Sfx.play('splash', H + 0.05 - t); for (const d of [-1, 1]) Fx.kind('sb2Crown', { x: av.x + d * 62, y: av.y + 5, r: 1.35, dir: d * 0.7, t0: H, life: 1.1, seed: 356 + d }); Fx.kind('sb2Ripple', { x: av.x, y: av.y + 3, r0: 60, sp: 170, n: 3, t0: H + 0.03, life: 1.1, seed: 358 }); }
+        V.shake = { t0: H, amp: 9, len: 0.5, down: true }; V.punch = { t0: H, amp: 0.09, x: av.x - 10, y: av.y - 24 };
+        V.lights.push({ x: av.x, y: av.y - 20, r: 110, col: [110, 245, 215], a: 0.3, t0: H, life: 0.22 });
+        Fx.kind('sb2Stones', { x: av.x, y: av.y, n: 20, k: 1.1, t0: H, life: 1.9, seed: 351 }); Fx.kind('sb2Stones', { x: av.x, y: av.y, n: 12, k: 0.8, t0: H + 0.02, life: 1.7, seed: 352, hitBehind: u });
+        Fx.kind('sb2Dust', { x: av.x, y: av.y + 3, R: 74, t0: H, life: 1.25, seed: 361, hitBehind: u }); Fx.kind('sb2Dust', { x: av.x, y: av.y + 6, R: 74, near: true, t0: H, life: 1.0, seed: 362 });
+        av.sb2Hole = { F: V.F, x: av.x, y: av.y, t0: H, gone: null };
+      }
+      if (due('over2', T + f.hit2)) { const H = T + f.hit2; Sfx.play('sbPound', H - t); V.shake = { t0: H, amp: 3.5, down: true }; Fx.kind('sb2Stones', { x: av.x, y: av.y, n: 8, k: 0.55, t0: H, life: 1.3, seed: 355 }); Fx.kind('sb2Dust', { x: av.x, y: av.y + 6, R: 66, near: true, t0: H, life: 0.7, seed: 364 }); }
     }
     // Right Itself: the rocking scrapes the stones; it comes down on its feet and the grit flies
     if (a.id === 'sbRight') {
-      [0.68, 1.05, 1.4].forEach((s, i) => { if (due('rock' + i, t0 + s)) { Sfx.play('sbHeave', t0 + s - 0.2 - t); Fx.dust({ x: av.x + (i % 2 ? 30 : -30), y: av.y, dir: i % 2 ? 1 : -1, n: 5, t0: t0 + s }); } });
-      if (due('slam', t0 + 2.14)) {
-        const T = t0 + 2.14, b = a.blows[0], tv = V.of((b && b.tgt) || a.target);
-        Sfx.play('sbSlam', T - t); V.shake = { t0: T, amp: 6 };
-        for (const dd of [-1, 1]) { Fx.dust({ x: av.x + dd * 34, y: av.y, dir: dd, n: 12, t0: T }); Fx.dust({ x: av.x + dd * 12, y: av.y - 3, dir: dd, n: 7, t0: T + 0.05 }); }
+      const f = SB2_RISE, u = a.actor;
+      f.fling.forEach((s, i) => { if (due('rock' + i, t0 + s)) { const H = t0 + s; Sfx.play('sbHeave', H - 0.15 - t); Sfx.play('sbShellHit', H - t); Fx.kind('sb2Stones', { x: av.x, y: av.y + 3, n: 5 + 3 * i, k: 0.45, t0: H, life: 1, seed: 368 + i }); V.shake = { t0: H, amp: 1.5 + i }; } });
+      // the spines tear out of the paving
+      if (due('tear', t0 + f.tear)) { const H = t0 + f.tear; Sfx.play('sbPlates', H - t); Sfx.play('sbPound', H - t); V.shake = { t0: H, amp: 4 }; Fx.kind('sb2Stones', { x: av.x, y: av.y - 2, n: 16, k: 0.9, t0: H, life: 1.7, seed: 371 }); Fx.kind('sb2Stones', { x: av.x, y: av.y, n: 9, k: 0.8, t0: H, life: 1.6, seed: 372, hitBehind: u }); }
+      // the club of its tail comes down to shove with
+      if (due('tail', t0 + f.tail)) { const H = t0 + f.tail; Sfx.play('sbPound', H - t); V.shake = { t0: H, amp: 3, down: true }; Fx.kind('sb2Stones', { x: av.x + 100, y: av.y + 2, n: 7, k: 0.5, t0: H, life: 1.2, seed: 375 }); Fx.kind('sb2Dust', { x: av.x + 100, y: av.y + 4, R: 16, near: true, t0: H, life: 0.7, seed: 376 }); }
+      if (due('slam', t0 + f.slam)) {
+        const T = t0 + f.slam, b = a.blows[0], tv = V.of((b && b.tgt) || a.target);
+        Sfx.play('sbSlam', T - t); V.shake = { t0: T, amp: 7, len: 0.4, down: true }; V.punch = { t0: T, amp: 0.06, x: av.x - 20, y: av.y - 24 };
+        Fx.kind('sb2Dust', { x: av.x, y: av.y + 3, R: 60, t0: T, life: 1.1, seed: 365, hitBehind: u }); Fx.kind('sb2Dust', { x: av.x, y: av.y + 6, R: 60, near: true, t0: T, life: 0.9, seed: 366 });
+        Fx.kind('sb2Stones', { x: av.x - 6, y: av.y + 2, n: 12, k: 0.75, t0: T, life: 1.5, seed: 381 });
         Fx.kind('sbCrack', { x: av.x - 10, y: av.y + 2, t0: T, life: 3.2, seed: 35 });
         if (b) Fx.kind('sb2Grit', { x0: av.x - 40, y0: av.y - 14, x1: tv.x + 4, y1: tv.y - 16, fly: b.L - T, t0: T, life: b.L - T + 0.5, seed: 13 });
       }
+      // and it bellows: from here on it hits harder
+      if (due('roar', t0 + f.roar)) { const H = t0 + f.roar; Sfx.play('sbRoar', H - t); V.shake = { t0: H + 0.05, amp: 3.5, len: 0.6 }; V.lights.push({ follow: av, r: 95, col: [90, 240, 200], a: 0.34, t0: H, life: 0.7 }); Fx.kind('sb2Ripple', { x: av.x - 30, y: av.y + 3, r0: 30, sp: 210, n: 3, t0: H + 0.05, life: 0.9, seed: 385 }); }
       a.blows.forEach((b, i) => { const tv = V.of(b.tgt || a.target); if (due(i + 'hit', b.L)) { Fx.sparks({ x: tv.x + 6, y: tv.y - 18, t0: b.L, n: 10, dx: -1, tones: ['#f0e8c8', '#a89a72', '#4a4434'] }); Sfx.play('sbShellHit', b.L - t); } });
     }
     // Deepwake: the bellow; far off the sea stands up and comes in through each of them; it rides in on the last of it
@@ -573,8 +689,6 @@ Object.assign(FX_KINDS, {
       for (const [dx, d] of [[-44, -0.5], [40, 0.5]]) Fx.kind('sb2Crown', { x: av.x + dx, y: av.y + 3, r: 1.4, dir: d, t0: T + 0.1, life: 1.2, seed: 262 + dx });
       Fx.kind('sb2Ripple', { x: av.x, y: av.y + 2, r0: 50, sp: 130, n: 3, t0: T + 0.1, life: 1.3, seed: 264 });
     }
-    // Right Itself: the sea it lay in thrown up as it slams down onto its feet
-    if (id === 'sbRight' && due('n43r', a.t0 + 2.14)) for (const [dx, d, rr] of [[-58, -0.7, 1.7], [54, 0.7, 1.4], [-10, 0, 1]]) Fx.kind('sb2Crown', { x: av.x + dx, y: av.y + 3, r: rr, dir: d, t0: a.t0 + 2.14, life: 1.2, seed: 270 + dx });
     // Deepwake: the court goes dark sea-green while the wave stands up out there; white as it lands on them
     if (id === 'sbDeep2') {
       const ride = a.blows.find(b => b.def.sbRide);
@@ -601,6 +715,25 @@ Object.assign(FX_KINDS, {
   };
 }
 
+// ---------------------------------------------------------------- (2026-12-26) the camera on the topple and on getting up
+// It comes in on the beast as its foot goes, looks up with it while it hangs there, and drops with it; back out before anyone acts. The bellow the same.
+{
+  const cc0 = ART.shellbeast.cineCam;
+  ART.shellbeast.cineCam = function (V, a, t, c) {
+    if (cc0) { const r = cc0.call(this, V, a, t, c); if (r) c = r; }
+    const v = V.of(a.actor); if (!v || (a.id !== 'sbFall' && a.id !== 'sbRight')) return c;
+    const go = (k, x, y, z) => (k <= 0 ? c : { x: lerp(c.x, x, k), y: lerp(c.y, y, k), z: lerp(c.z, z, k) }), sm = (x, a0, a1) => smooth(clamp((x - a0) / (a1 - a0), 0, 1));
+    const calm = Settings.motion === 'reduced';          // (reduced motion: one slow move to a still picture with everyone in it, held to the end. It stayed on the party, and half the fall was off the side)
+    if (a.id === 'sbFall') {
+      const s = t - a.t0, f = SB2_FALL; if (calm) return go(sm(s, 0, 0.7) * (1 - sm(s, f.end - 0.4, f.end)), v.x - 40, v.y - 70, 1.35);
+      const up = sm(s, 0.4, f.hang) * (1 - sm(s, f.hang + 0.2, f.hit));
+      return go(sm(s, 0, 0.45) * (1 - sm(s, f.hit2, f.end)), v.x - 24, v.y - 52 - 44 * up, 1.55 - 0.13 * up);          // (up and back at the top of it, so its head stays out of the soft edge of the picture)
+    }
+    const s = t - a.t0, f = SB2_RISE, r = sm(s, f.slam, f.roar); if (calm) return go(sm(s, 0, 0.9) * (1 - sm(s, f.end - 0.8, f.end)), v.x - 40, v.y - 70, 1.35);
+    return go(sm(s, 0, 0.6) * (1 - sm(s, f.end - 0.65, f.end)), v.x - 26 - 14 * r, v.y - 46, 1.55 + 0.17 * r);
+  };
+}
+
 // ---------------------------------------------------------------- what the engine says: the tide changing, dry plates, a plate grown back
 {
   const on0 = View.on;
@@ -618,6 +751,11 @@ Object.assign(FX_KINDS, {
       this.num(u, null, 0, ['LOW TIDE', 'MID TIDE', 'HIGH TIDE'][e.tide], up ? 'haste' : 'slow', e.t + 0.1);
       if (e.why === 'boil') { Sfx.play('sbHiss', 0); for (let i = 0; i < 3; i++) Fx.kind('sbBurst', { x: v.x - 30 + i * 30, y: v.y - 4, fy: v.y, r: 14, t0: e.t + i * 0.08, life: 0.8, seed: 140 + i }); }
       else Sfx.play('splash', 0.05);
+    }
+    // the blow that took it below half: plates crack off it, the stones jump under its hind feet, and it is up on them
+    if (e.type === 'sbReel' && v) {
+      const H = e.t + 0.04; Sfx.play('sbHeave', 0.04); Sfx.play('sbShellHit', 0.02); this.shake = { t0: H, amp: 6, len: 0.35 }; this.punch = { t0: H, amp: 0.07, x: v.x - 16, y: v.y - 34 };
+      Fx.kind('sbChips', { x: v.x - 14, y: v.y, h: 48, n: 14, t0: H, life: 2, seed: 331 }); Fx.kind('sb2Stones', { x: v.x + 30, y: v.y + 3, n: 9, k: 0.5, t0: H + 0.05, life: 1.2, seed: 332 });
     }
     if (e.type === 'sbDry' && v) { this.num(u, null, 0, 'DRY SHELL: +1 PLATE', 'slow', e.t + 0.25); Sfx.play('sbShellHit', 0.2); Fx.kind('sbChips', { x: v.x + 4, y: v.y, h: 46, n: 9, t0: e.t + 0.22, life: 2.2, seed: 77 }); }
     if (e.type === 'sbRegrow' && v) { this.num(u, null, 0, 'PLATE GROWS BACK', 'haste', e.t + 0.1); Sfx.play('sbPlates', 0); Fx.kind('sbSplash', { x: v.x - 10, y: v.y - 40, fy: v.y, r: 30, t0: e.t, life: 1, seed: 150 }); }
@@ -730,6 +868,12 @@ FALL.shellbeast = {
   at(v, s, p) {
     // the light under its shell dies with each plate
     p.hot = Math.max(0, (p.hot || 0) - s * 0.3); p.flare = 0;
+    // (2026-12-26) beaten while it lies on its back, it dies there: the legs stretch out stiff and shaking, then fold; the head drops back
+    if (sb2Lies(v.fallFrom)) {
+      const st = smooth(clamp(s / 0.4, 0, 1)), lim = smooth(clamp((s - 0.9) / 1.0, 0, 1)), sh = 0.16 * st * (1 - lim);
+      Object.assign(p, SB_POSES.capsized, { hot: p.hot, over: 158 + 9 * Math.sin(s * 5) * Math.exp(-1.7 * s), limb: lerp(1, -0.55, lim), head: lerp(-32, 36, lim), neck: lerp(0.5, 0, lim), jaw: lerp(1.35, 0.5, lim), hyaw: -8 * lim });
+      [0.4, -0.3, -0.3, 0.4].forEach((k, i) => { p['k' + i] = lerp(k, k * -1.2, lim) + sh * Math.sin(s * 23 + i * 2); });
+    }
     const sink = smooth(clamp((s - 2.0) / 1.5, 0, 1));
     return { dy: Math.round(34 * sink), alpha: 1 - clamp((s - 3.1) / 0.5, 0, 1) };
   },

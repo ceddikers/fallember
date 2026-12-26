@@ -98,6 +98,8 @@ lowers into the water and a last breath of bubbles comes up; the water closes ov
 - The old Deepwake (the flared five-blow string at half) is retired. Its flared poses live on in the new one.
 - Capsized lasts until its next turn: one round of the party's turns.
 
+**Changed 2026-12-26:** The Sea Goes Out doesn't tip it over any more. The hit that takes it below 50% does, and The Sea Goes Out comes after it has got up. See docs/changelog.md, shell-beast-flip-2026-12-26.
+
 ## Built (2026-12-09, unapproved)
 
 - `js/foes/sb2-moves.js`: the tide (Mid at the start), Call the Tide, The Sea Goes Out (on its back until its next

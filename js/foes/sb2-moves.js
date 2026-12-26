@@ -14,18 +14,21 @@
 //    level (once a move): his job against the shell while she breaks it.
 // ITS FIGHT:
 //  - 100-50%: its old moves, Call the Tide every few turns (always at Low, never at High).
-//  - At 50%, its first turn there: THE SEA GOES OUT. The water runs out past the party (one beat each); it is left
-//    stranded and goes over onto its back (stance 'capsized'): its plates are under it (open) until its next turn,
-//    which is Right Itself. Phase 2 (stranded): Low tide, held; Strength x1.3 (bot fights: x1.15 left it easier than the old fight); no Plate up, no Call the Tide.
+//  - THE HIT THAT TAKES IT BELOW 50% KNOCKS IT OVER (2026-12-26, the user: "even just hitting it below 50% can do it"; its own move used to
+//    tip it over). It reels where it stands, and as that attack ends it goes over onto its back (sbFall, no turn spent): its plates are under
+//    it (open) until its next turn, a full round away, which is Right Itself. The turn after that: THE SEA GOES OUT. The water runs out past
+//    the party (one beat each). Phase 2 (dry): Low tide, held; Strength x1.3 (bot fights: x1.15 left it easier than the old fight); no Plate up, no Call the Tide.
 //  - At 25%, its first turn there: DEEPWAKE, its ultimate. The sea comes back as a wall of water (one beat each) and it
 //    rides the wave in onto one of them. Every plate is whole again and the tide is High from then.
 //
 //   sbCall   Call the Tide   at home: it rears and beats both front claws down into the water three times (the third
 //                            the biggest); the swell it raised rolls through the party, one beat each. Tide +1.
-//   sbEbb    The Sea Goes Out  (set piece) it rears high and bellows; the sea drains out of the court past them, one
-//                            beat each as it drags at their feet; stranded, it sways, tips and rolls onto its back.
+//   sbFall   Knocked Over    (free, once) the blow that took it under half threw it up onto its hind legs: a foot skids, it claws for its
+//                            balance, hangs at the top of it and crashes onto its shell.
 //   sbRight  Right Itself    (from capsized) it rocks, rocks harder, and heaves itself back over; the shell slams
 //                            down and cracks the stones. No hit: getting up is its whole turn.
+//   sbEbb    The Sea Goes Out  (set piece) it rears high and bellows; the sea drains out of the court past them, one
+//                            beat each as it drags at their feet; it comes down on dry stone.
 //   sbDeep   Deepwake        (ultimate) plates flared, it bellows at the sky; far off the sea stands up and comes in
 //                            over the court through each of them; it rides the wave in and comes down on one of them
 //                            with the whole shell. One beat each, then 1 huge hit.
@@ -56,18 +59,28 @@ Object.assign(MOVES, {
     tail: [[0.5, 'ctWatch', 0.3], [1.0, 'home', 0.5, 'out']], end: 1.0,
   },
   sbEbb: {
-    name: 'The Sea Goes Out', who: 'shellbeast', ranged: true, stay: true, delay: 1.3, banner: true, plan: sb2Row, sbEbb: true, stance: 'capsized',
+    name: 'The Sea Goes Out', who: 'shellbeast', ranged: true, stay: true, delay: 1.3, banner: true, plan: sb2Row, sbEbb: true,
     lead: [[0.4, 'tbBraceH', 0.4], [1.0, 'tbHeaveH', 0.6, 'out'], [1.6, 'tbTowerH', 0.6], [2.1, 'ebRoar', 0.5, 'out'], [2.4, 'ebRoarL', 0.28], [2.72, 'ebRoarR', 0.3], [3.0, 'ebRoarF', 0.28], [3.4, 'ebWatch', 0.36]],
     blows: [0, 1, 2].map(i => sb2Each(3.9 + i * 0.5, i % 2 ? [[-0.06, 'ebLurch2', 0.27, 'out'], [0, 'ebLurch2', 0.04], [0.16, 'ebCatch2', 0.16, 'in']] : [[-0.06, 'ebLurch', 0.27, 'out'], [0, 'ebLurch', 0.04], [0.16, 'ebCatch', 0.16, 'in']], { str: 0.4, sfx: 'sbDrain' })),
-    tail: [[0.5, 'ebStrand', 0.5, 'out'], [1.0, 'ebSway', 0.5], [1.4, 'ebSway2', 0.4], [1.75, 'cpTip', 0.35, 'in'], [2.0, 'cpOver', 0.25, 'lin'], [2.35, 'capsized', 0.35, 'out']], end: 2.4,
+    // (its fall is sbFall's now: it holds there over the bare court, and drops back onto its front feet)
+    tail: [[0.46, 'ebWatch', 0.3, 'out'], [0.62, 'ebDrop', 0.16, 'in'], [0.78, 'ebDropF', 0.16, 'out'], [1.2, 'cpWatch', 0.42], [1.65, 'home', 0.45, 'out']], end: 1.65,
+  },
+  // Knocked Over: what the hit that takes it below half does to it. The beats are SB2_FALL's
+  sbFall: {
+    name: 'Knocked Over', who: 'shellbeast', ranged: true, stay: true, sbFall: true,
+    lead: [[0.22, 'fkReel', 0.22, 'out'], [0.5, 'ebSkid', 0.22, 'out'], [0.84, 'ebClaw', 0.34], [1.18, 'cpHang', 0.34, 'out'], [1.44, 'cpTip', 0.26, 'in'], [1.6, 'cpOver', 0.16, 'lin'], [1.68, 'cpLand', 0.08, 'lin'],
+      [1.86, 'cpBounce', 0.18, 'out'], [2.04, 'cpSettle', 0.18, 'in'], [2.45, 'capsized', 0.41, 'out']],
+    blows: [], tail: [], end: 2.5,
   },
   sbRight: {
     name: 'Right Itself', who: 'shellbeast', ranged: true, stay: true, fromStance: true, delay: 0.8,
     // (2026-12-16, the user: "i just don't think right itself should hit the player": getting up costs it the turn and
     // hurts no one; the slam, the crack and the dust stay)
-    lead: [[0.3, 'capsized', 0.3], [0.68, 'cpRock1', 0.38], [1.05, 'cpRock2', 0.37], [1.4, 'cpRock1b', 0.35], [1.78, 'cpHeave', 0.38, 'out'], [2.02, 'cpUp', 0.24, 'in'], [2.14, 'cpSlam', 0.12, 'lin'],
-      [2.28, 'cpSlamF', 0.14, 'out'], [2.58, 'cpWatch', 0.24], [3.0, 'recover0', 0.4], [3.6, 'home', 0.6, 'out']],
-    blows: [], tail: [], end: 3.6,
+    // (2026-12-26: it rocked in place and was turned back over. Now each swing of its legs carries it further, its spines tear out of the paving on
+    // the third, tail and neck shove it up onto its side, it hangs there, and comes down on its feet; then it bellows. The beats are SB2_RISE's)
+    lead: [[0.3, 'cpDraw', 0.3, 'out'], [0.62, 'cpRock1', 0.32], [0.96, 'cpRock2', 0.34], [1.3, 'cpRock1b', 0.34], [1.64, 'cpRock2b', 0.34], [2.02, 'cpHeave', 0.38, 'out'], [2.28, 'cpBal', 0.26], [2.48, 'cpUp', 0.2, 'in'], [2.6, 'cpSlam', 0.12, 'lin'],
+      [2.74, 'cpSlamF', 0.14, 'out'], [3.0, 'cpGather', 0.26], [3.2, 'cpBellow', 0.2, 'out'], [3.62, 'cpBellowF', 0.42], [3.95, 'cpWatch', 0.33], [4.35, 'home', 0.4, 'out']],
+    blows: [], tail: [], end: 4.35,
   },
   sbDeep2: {
     name: 'Deepwake', who: 'shellbeast', reach: 122, ult: true, delay: 1.3, banner: true, plan: sb2Row, sbDeep: true,
@@ -93,9 +106,15 @@ Object.assign(MOVES, {
   if (bs) bs.blows[0].keys = [[-2.7, 'bsDraw', 0.5, 'out'], [-2.42, 'bsGulp', 0.26], [-2.08, 'bsDraw', 0.34, 'out'], [-1.82, 'bsGulp2', 0.24], [-1.46, 'bsHold', 0.36, 'out'], [-1.22, 'bsGulp2', 0.22], [-0.86, 'bsHold2', 0.36, 'out'], [-0.62, 'bsSqueeze', 0.24], [-0.42, 'bsThrow', 0.12, 'in'], [-0.24, 'bsKick', 0.17, 'out'], [0, 'bsAfter', 0.24], [0.4, 'bsAfter2', 0.4, 'out']];
 }
 
-// ---------------------------------------------------------------- the engine: the tide, the capsize, the phases
+// when each thing happens as it goes over and as it gets up, from the start of each: the keys above, the effects and the camera
+const SB2_FALL = { skid: 0.38, hang: 1.18, hit: 1.68, hit2: 2.04, end: 2.5 };
+const SB2_RISE = { fling: [0.5, 1.16], tear: 1.2, tail: 1.72, slam: 2.6, roar: 3.12, end: 4.35 };
+
+// ---------------------------------------------------------------- the engine: the tide, the fall at half health, the phases
+const SB2_HALF = 0.5, SB2_DOWN = 1.3;          // it goes over below this share of its health; how long until its next turn then, in turns of its own (what The Sea Goes Out left it)
 const sb2On = u => !!(u && u.kind === 'shellbeast' && KITS.shellbeast && KITS.shellbeast.tide);
 const sb2Beast = F => F.units.find(q => sb2On(q) && !q.down);
+const sb2Falls = q => sb2On(q) && !q.down && !q.off && (q.mem.phase || 1) === 1 && !q.mem.fell && q.hp <= q.hpMax * SB2_HALF;          // (once a fight)
 function sb2SetTide(F, u, n, why) {
   n = clamp(isNaN(n) ? 1 : n, 0, 2);
   if (u.mem.tide === n) return;
@@ -117,18 +136,28 @@ function sb2SetTide(F, u, n, why) {
     if (sb2On(u) && a.blows[a.blows.length - 1] === b) {
       if (a.move.sbTide) sb2SetTide(F, u, (u.mem.tide == null ? 1 : u.mem.tide) + a.move.sbTide, 'call');
       if (a.move.sbEbb) {
-        sb2SetTide(F, u, 0, 'ebb'); u.mem.held = true; u.mem.phase = 2; u.mem.capsized = true;
+        sb2SetTide(F, u, 0, 'ebb'); u.mem.held = true; u.mem.phase = 2;
         u.st.str = Math.round(u.st.str * KITS.shellbeast.str2);
-        u.open = true; fightPlates(u); fightEmit(F, 'open', { unit: u });
       }
       if (a.move.sbDeep) {
         u.mem.held = false; u.mem.phase = 3; sb2SetTide(F, u, 2, 'deep');
         if (u.plates < u.platesMax) { u.plates = u.platesMax; fightPlates(u); fightEmit(F, 'plated', { unit: u }); }
       }
     }
+    // the blow of theirs that takes it below half: it is thrown up onto its hind legs and totters there until the attack is over
+    if (foe && sb2Falls(foe) && !foe.mem.reel && !F.script && !F.drill) { foe.mem.reel = true; if (!foe.broken) foe.stance = 'fkTotter'; fightEmit(F, 'sbReel', { unit: foe, from: u }); }
     // (a break while it lies on its back doesn't stand it up: it still has to right itself)
     if (sb2On(u) || (foe && sb2On(foe))) { const s = sb2On(u) ? u : foe; if (s.mem.capsized && !s.stance && !s.down) s.stance = 'capsized'; }
     return r;
+  };
+  // and then it goes over, before anyone else has a turn, whatever took it there (a blow, a counter, a burn). Not a turn of its own: that comes a full round later
+  const nt0 = fightNextTurn;
+  fightNextTurn = function (F) {
+    const u = !F.over && !F.script && !F.drill && F.units.find(sb2Falls), H = u ? F.living('hero') : [];
+    if (!H.length) return nt0.apply(this, arguments);
+    u.mem.fell = u.mem.capsized = true; u.next = Math.max(u.next, F.now + 100 / u.spd * SB2_DOWN, ...H.filter(h => !h.off).map(h => h.next + 0.001));          // (and never before each of them has had a turn at its belly: a slow move could cost them all of it)
+    F.turn = u; fightStart(F, u, 'sbFall', H[0]); if (F.act) F.act.free = F.act.hasted = true;
+    u.stance = 'capsized'; u.open = true; fightPlates(u); fightEmit(F, 'open', { unit: u });
   };
 }
 
@@ -143,7 +172,7 @@ function sb2Ai(F, u) {
   if (m.tide === 2 && u.plates < u.platesMax && !u.down) { u.plates++; fightPlates(u); fightEmit(F, 'sbRegrow', { unit: u }); }
   if (m.capsized || u.stance === 'capsized') return done('sbRight');
   if (u.stance === 'tbHoldH') return done('sbTideFall');
-  if (m.phase === 1 && k <= 0.5) return done('sbEbb');
+  if (m.phase === 1 && (m.fell || k <= SB2_HALF)) return done('sbEbb');
   if (m.phase === 2 && k <= 0.25) return done('sbDeep2');
   const low = m.tide === 0;
   m.call = (m.call || 0) + 1;
@@ -164,7 +193,7 @@ function sb2Ai(F, u) {
 const SB2_OLD = KITS.shellbeast;
 KITS.shellbeastOld = SB2_OLD;
 KITS.shellbeast = Object.assign({}, SB2_OLD, { tide: true, str2: 1.3,
-  moves: ['sbShear', 'sbSnap', 'sbWheel', 'sbWheelR', 'sbBrine', 'sbSpin', 'sbPlate', 'sbTideUp', 'sbTideFall', 'sbPounce', 'sbPound', 'sbCall', 'sbEbb', 'sbRight', 'sbDeep2'], ai: sb2Ai,
+  moves: ['sbShear', 'sbSnap', 'sbWheel', 'sbWheelR', 'sbBrine', 'sbSpin', 'sbPlate', 'sbTideUp', 'sbTideFall', 'sbPounce', 'sbPound', 'sbCall', 'sbEbb', 'sbRight', 'sbDeep2', 'sbFall'], ai: sb2Ai,
   actEnd: (F, u, a) => { if (a.id === 'sbRight') u.mem.capsized = false; } });          // (Right Itself has no blow now, so it stands up here)
 // (in the game its new look must have loaded too: if js/foes/sb2-fx.js didn't, the old fight is used)
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { if (!(typeof ART !== 'undefined' && ART.shellbeast && ART.shellbeast.sb2)) KITS.shellbeast = SB2_OLD; });
@@ -180,6 +209,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
       B.hp = Math.round(B.hpMax * (def.sbPhase === 2 ? 0.45 : 0.22)); if (def.sbPhase === 2) B.st.str = Math.round(B.st.str * KITS.shellbeast.str2);
     }
     if (B && def.sbHp) B.hp = Math.round(B.hpMax * def.sbHp);
+    if (B && def.sbFell) B.mem.fell = true;
     if (def.sbTide != null) for (const q of F.units) if (sb2On(q)) q.mem.tide = def.sbTide;
     if (def.sbCapsized) for (const q of F.units) if (sb2On(q)) { q.mem.capsized = true; q.stance = 'capsized'; q.open = true; fightPlates(q); }
     return F;
@@ -190,7 +220,8 @@ FIGHTS.sb2low = Object.assign({}, FIGHTS.shellDuo, { sbTide: 0 });
 FIGHTS.sb2high = Object.assign({}, FIGHTS.shellDuo, { sbTide: 2 });
 FIGHTS.sb2p2 = Object.assign({}, FIGHTS.shellDuo, { sbPhase: 2 });
 FIGHTS.sb2cap = Object.assign({}, FIGHTS.shellDuo, { sbPhase: 2, sbCapsized: true });
-FIGHTS.sb2ebb = Object.assign({}, FIGHTS.shellDuo, { sbPhase: 1, sbHp: 0.49 });
+FIGHTS.sb2ebb = Object.assign({}, FIGHTS.shellDuo, { sbPhase: 1, sbHp: 0.45, sbFell: true });          // (it has been over and is up again: The Sea Goes Out)
+FIGHTS.sb2fall = Object.assign({}, FIGHTS.shellDuo, { sbPhase: 1, sbHp: 0.53 });          // (the first good hits knock it over)
 FIGHTS.sb2deep = Object.assign({}, FIGHTS.shellDuo, { sbPhase: 2, sbHp: 0.24 });
 FIGHTS.sb2p3 = Object.assign({}, FIGHTS.shellDuo, { sbPhase: 3 });
 
@@ -220,7 +251,7 @@ if (typeof GLOSSARY !== 'undefined') {
   add({ id: 'tideLow', name: 'Low tide', icon: 'tideLow', short: 'Dry plates: each Sunder breaks 1 more. It can\'t grow plates back.',
     full: 'The sea is out and its shell is dry. Each Sunder that breaks a plate breaks one more, and it can\'t grow plates back. It will try to call the sea in again.' });
   add({ id: 'capsized', name: 'On its back', icon: 'capsized', short: 'No plates until it gets up on its next turn.',
-    full: 'It went over onto its back. Its plates are under it, so every hit lands on its belly, until it heaves itself back up on its next turn.' });
+    full: 'The hit that took it below half its health knocked it over. Its plates are under it, so every hit lands on its belly, until it heaves itself back up on its next turn.' });
 }
 // (main.js may load before or after this file: the game loads it after, the filming pages before)
 function sb2Icons() {

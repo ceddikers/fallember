@@ -3,6 +3,14 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## The Shell Beast's flip (2026-12-26)
+
+What it is: docs/changelog.md, shell-beast-flip-2026-12-26.
+
+- **Is it clear now** that your hit below half health is what knocks it over?
+- **Does it flow**, from the hit to the crash to getting back up, or is any part too slow?
+- **The Sea Goes Out** comes two turns later now and it stays on its feet: does it still feel like a big moment?
+
 ## Area 5 corrections (2026-12-24)
 
 What the user asked for: docs/changelog.md, buildups-2026-12-24. All of it opens from `tools/area5.html`.

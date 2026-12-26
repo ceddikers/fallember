@@ -42,7 +42,13 @@ const SB_SEG = [[12, 38], [-8, 16], [-30, -4], [-52, -26]];
 // the filming pages set it, and regrowAt makes the plates whole again at that moment of a film.)
 const SB_STATE = { plates: 4, regrowAt: null };
 const SB_BASE = { adv: 0, gait: 0, run: 0, bx: 0, crouch: 0, lean: 0, rear: 0, yaw: 0, hop: 0, claw: 0, fdx: 0,
-  head: 0, hyaw: 0, neck: 0, jaw: 0.3, tail: 0, tsw: 0, grow: 0, hot: 0, flare: 0, tuck: 0, breath: 0, q: 0, tilt: 0, jy: 0 };
+  head: 0, hyaw: 0, neck: 0, jaw: 0.3, tail: 0, tsw: 0, grow: 0, hot: 0, flare: 0, tuck: 0, breath: 0, q: 0, tilt: 0, jy: 0,
+  over: 0, limb: 0, k0: 0, k1: 0, k2: 0, k3: 0, dig: 0 };
+// (2026-12-26, the user on its flip: "it feels so halfassed") The Sea Goes Out used to turn the finished picture upside down. Now the body itself rolls:
+//   over    degrees rolled over about its long axis, the top going away from the viewer (90: on its side, belly to us; 180: flat on its shell)
+//   limb    its legs once they are off the floor: -1 drawn in against the belly, 0 bent, 1 stretched out stiff
+//   k0..k3  each leg's own swing in the air (-1 back, 1 forward), in SB_LEGS' order: hind near, front near, hind far, front far
+//   dig     0..1, its back spines driven into the floor under it
 // (more moves 2026-12-06) jy: the whole body off the floor (the view lifts it), for the Pounce
 const sbP = o => Object.assign({}, SB_BASE, o);
 const SB_POSES = {
@@ -268,6 +274,7 @@ const SB = {
     skin: [['#040506', '#090c0d', '#111616', '#1a2221', '#27322f', '#3a4a44', '#5a6e64'], 'body', 3],
     horn: [['#070606', '#100e0d', '#1c1916', '#2e2923', '#494035', '#74664f', '#bca97e'], 'bone'],
     mouth: [['#010504', '#03100d', '#072019', '#0c382c'], 'body', 9],
+    belly: [['#0a1110', '#14221f', '#233a35', '#3b574c', '#5e7a66', '#8a9d80', '#b7bf98', '#ddd9b4', '#f4eed2'], 'bone', 0],          // the soft plates of its underside: nothing else on it is pale
   },
   light: { eye: '#d8fff2', glow: '#3af0c0' },
   vein: ['#0f4a3e', '#1f8a72', '#3ee0b8', '#b8ffe8'].map(PK),
@@ -287,6 +294,7 @@ const SB_LEGS = [
   { front: false, s: -1, hip: [-36, -14, 24], foot: [-31, -31], o: 0.5 },
   { front: true, s: -1, hip: [24, -14, 24], foot: [31, -30], o: 0.75 },
 ];
+const SB_AX = 30, SB_LIE = 156;          // (the height of the axis it rolls over about; how far over it lies: tipped a little, its belly toward the viewer)
 const SB_L1 = 23, SB_L2 = 21, SB_ANK = 7, SB_STRIDE = 24, SB_TWIST = 40;
 // a foot's step: swing for the first quarter of each cycle (lifted, carried forward), planted for the rest
 function sbStep(c) {
@@ -305,16 +313,57 @@ function sbRig(p) {
   // walking: the body rides up as each foot is planted under it
   // (turned round it walks the way it faces: the stride runs with the facing, smoothly through a turn)
   const back = cy < 0, c = (p.gait || 0) * cy / 2, bob = (p.run || 0) > 0 ? Math.round(1.2 * Math.abs(Math.sin(c * 4 * Math.PI))) : 0;
-  // a point of the body (f, s, u) in its own frame, posed: pitched, reared, carried, sunk
+  // rolled over: about its long axis, SB_AX up; the shell's round back carries it (higher on its side than on its back), and it rolls
+  // along the floor as it rocks, as a dome does
+  const ov = p.over || 0, OV = ov * D2R, oc = Math.cos(OV), os = Math.sin(OV);
+  const oz = ov ? Math.hypot(36 * os, 29 * oc) - 29 : 0, oy = ov ? -(ov > SB_LIE ? 12 : 34) * (ov - SB_LIE) * D2R * smooth(clamp((ov - 100) / 45, 0, 1)) : 0;
+  // a point of the body (f, s, u) in its own frame, posed: rolled, pitched, reared, carried, sunk
   const body = (f, s, u) => {
+    if (ov) { const s0 = s, d = u - SB_AX; s = s0 * oc - d * os + oy; u = SB_AX + s0 * os + d * oc + oz; }
     let f1 = f * cl + (u - PU) * sl, u1 = PU - f * sl + (u - PU) * cl;
     const df = f1 - RF, du = u1 - RU;
     return [RF + df * cr - du * sr + bx, s, RU + df * sr + du * cr - ck + bob];
   };
-  const bdir = (f, s, u) => { const f1 = f * cl + u * sl, u1 = -f * sl + u * cl; return [f1 * cr - u1 * sr, s, f1 * sr + u1 * cr]; };
+  const bdir = (f, s, u) => { if (ov) { const s0 = s; s = s0 * oc - u * os; u = s0 * os + u * oc; } const f1 = f * cl + u * sl, u1 = -f * sl + u * cl; return [f1 * cr - u1 * sr, s, f1 * sr + u1 * cr]; };
   const rot = (q, a) => { const c2 = Math.cos(a), s2 = Math.sin(a); return [q[0] * c2 - q[1] * s2, q[0] * s2 + q[1] * c2, q[2]]; };
   const scr = q => ({ x: -q[0] * S, y: q[1] * S, u: q[2] * S });
-  return { S, Y, cy, sy, c, back, body, bdir, rot, scr, ck };
+  return { S, Y, cy, sy, c, back, body, bdir, rot, scr, ck, ov, oc };
+}
+
+// Its underside: two rows of six pale plates from its throat to the root of its tail, bulging as it breathes, each with a lit edge and a
+// shaded one, and the soft seams between them (sbBellyLight) glowing with what is inside. Points are the body's own (f, s, u).
+const SB_BF = [32, 23, 8, -4, -21, -34, -45];
+const sbBellyW = f => 24 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs((f + 6) / 40), 3.2)), 0.55);
+const sbBellyU = (f, k, br) => 5.5 - (7.5 + 45 * (br - 1)) * (1 - k * k) * Math.max(0.15, 1 - Math.pow(Math.abs((f + 6) / 42), 3));
+function sbBelly(M, W, D, lit, br, hot) {
+  const at = (f, k) => W(f, k * sbBellyW(f), sbBellyU(f, k, br)), nm = (f, k) => { const e = 0.6, w = sbBellyW(f) || 1; return D((sbBellyU(f + e, k, br) - sbBellyU(f - e, k, br)) / (2 * e), (sbBellyU(f, Math.min(1, k + 0.05), br) - sbBellyU(f, Math.max(-1, k - 0.05), br)) / (0.1 * w), -1); };
+  const NA = 6, NB = 6;
+  for (let i = 0; i < 6; i++) for (const sd of [-1, 1]) {
+    const f0 = SB_BF[i], f1 = SB_BF[i + 1], old = (hash2(i, sd + 2, 611) - 0.5) * 0.1, V = [];
+    for (let a = 0; a <= NA; a++) { const row = []; for (let b = 0; b <= NB; b++) {
+      // (the row's edges bow back toward the tail at the middle; the plate stops short of its neighbours, so the seam shows)
+      const t = lerp(0.05, 0.95, a / NA), k = sd * lerp(0.06, 0.97, b / NB), f = lerp(f0, f1, t) - 3.5 * (1 - k * k);
+      // (each plate: a lit front edge, a shaded back one, a worn ring inside it; bone in the middle of the belly, dark with the sea at its sides)
+      const e = Math.min(a, NA - a, b, NB - b), bev = (a === 0 ? 0.13 : a === NA ? -0.2 : 0) + (b === NB ? -0.14 : 0) + (e === 1 ? -0.07 : e > 1 ? 0.05 : 0);
+      row.push({ p: at(f, k), v: clamp(lit(nm(f, k), 0.5) * 0.95 + 0.24 - 0.34 * Math.pow(Math.abs(k), 2.2) - 0.12 * Math.pow(Math.abs((f + 6) / 40), 2) + bev + old, 0.05, 0.95) });
+    } V.push(row); }
+    for (let a = 0; a < NA; a++) for (let b = 0; b < NB; b++) { const q = [V[a][b], V[a][b + 1], V[a + 1][b + 1], V[a + 1][b]]; M.poly(q.map(e => e.p), 'belly', { self: true, b: q.map(e => e.v), z: 1 }); }
+  }
+  // under the plates: the dark soft body the seams show
+  for (let a = 0; a < 10; a++) for (let b = 0; b < 6; b++) {
+    const f = i => lerp(31, -43, i / 10), k = j => lerp(-1, 1, j / 6), U = (i, j) => { const q = at(f(i), k(j)); return q; };
+    M.poly([U(a, b), U(a, b + 1), U(a + 1, b + 1), U(a + 1, b)], 'flesh', { self: true, b: 0.4 + 0.15 * hot });
+  }
+  return { at };
+}
+// the light in the seams, and the slow pulse behind the middle of it
+function sbBellyLight(M, BL, K, hot, S) {
+  const c = hot > 0.9 ? 1 : 0, row = (f, k) => BL.at(f - 3.5 * (1 - k * k), k);
+  for (let i = 1; i < 6; i++) { let prev = null; for (let j = -9; j <= 9; j++) { const k = j / 10, cur = row(SB_BF[i], k); if (prev) M.line(prev, cur, SB.vein[Math.abs(j) < 4 ? 1 + c : c], 2.6); prev = cur; } }
+  { let prev = null; for (let j = 0; j <= 24; j++) { const f = lerp(28, -41, j / 24), cur = row(f, 0); if (prev) M.line(prev, cur, SB.vein[j > 4 && j < 19 ? 1 + c : c], 2.6); prev = cur; } }
+  // old scars across the plates
+  for (let k = 0; k < 9; k++) { const f = lerp(22, -36, hash2(k, 1, 641)), q = -0.75 + 1.5 * hash2(k, 2, 641), df = 5 + 7 * hash2(k, 3, 641), dk = (hash2(k, 4, 641) - 0.5) * 0.35; let prev = null; for (let j = 0; j <= 4; j++) { const cur = BL.at(f - df * j / 4, clamp(q + dk * j / 4, -0.9, 0.9)); if (prev) M.line(prev, cur, K.R.belly[k % 3 ? 2 : 6], 2); prev = cur; } }
+  for (let i = 1; i < 6; i++) { const g = row(SB_BF[i], 0); M.dot(g, SB.vein[2 + c], 3); if (M.seen(g, 4)) M.glow(g, (i === 3 ? 15 : 10) * S, (i === 3 ? 0.22 : 0.12) + 0.22 * hot, K.C.glow); }
 }
 
 ART.shellbeast = {
@@ -361,6 +410,9 @@ ART.shellbeast = {
     const br = 1 + 0.03 * (p.breath || 0), hot = Math.min(1.2, p.hot || 0), jw = p.jaw || 0;
     const nWhole = SB_STATE.regrowAt != null && typeof App !== 'undefined' && App.wall >= SB_STATE.regrowAt ? 4 : SB_STATE.plates;
     const gone = new Set(SB_ORDER.slice(0, 4 - nWhole)), grow = clamp(p.grow || 0, 0, 1);
+    // rolled over: how far its legs have left the floor, which flank is toward the viewer, and its spines stuck in the stones
+    const ov = R.ov, air = smooth(clamp((ov - 12) / 40, 0, 1)), TS = ov > 90 ? -1 : 1, dig = clamp(p.dig || 0, 0, 1);
+    const hang = (f, s, u) => { const d = D(f, s, u); return ov ? M.norm({ x: d.x * 0.45, y: d.y * 0.45, u: -Math.abs(u) * 0.9 - 0.1 }) : d; };          // (its weed hangs down whichever way up it is)
     const lit = (n, gloss = 1) => {
       const x = n.x, y = n.y * SB.tilt - n.u, z = (n.y + n.u * SB.tilt) * 0.9, l = Math.hypot(x, y, z) || 1;
       let dif = (x * SB_L[0] + y * SB_L[1] + z * SB_L[2]) / l, sp = (x * SB_H[0] + y * SB_H[1] + z * SB_H[2]) / l;
@@ -378,11 +430,11 @@ ART.shellbeast = {
       segR.push(r); segF.push(fm);
       for (const sd of [-5, 5]) M.ball(W(fm, sd, sbU(fm) - 1), r * 0.84 * S, 'flesh', 1);
     }
-    const onSeg = (i, f, th, up = 0.6) => { const r0 = segR[i] * 0.84, r = Math.sqrt(Math.max(4, r0 * r0 - (f - segF[i]) * (f - segF[i]))) + up, a = th * D2R; return W(f, (th < 0 ? -5 : 5) + r * Math.sin(a), sbU(segF[i]) - 1 + r * Math.cos(a)); };
+    const onSeg = (i, f, th, up = 0.6) => { th *= TS; const r0 = segR[i] * 0.84, r = Math.sqrt(Math.max(4, r0 * r0 - (f - segF[i]) * (f - segF[i]))) + up, a = th * D2R; return W(f, (th < 0 ? -5 : 5) + r * Math.sin(a), sbU(segF[i]) - 1 + r * Math.cos(a)); };
 
     // ---- the plates (a broken one grows back out of its stump as grow goes to 1)
     const NT = 32, NF = 8, rims = [];          // (round both flanks: it turns right round in its moves)
-    const fl = clamp(p.flare || 0, 0, 1);
+    const fl = clamp(p.flare || 0, 0, 1) * (1 - smooth(clamp((ov - 40) / 60, 0, 1)));          // (plates it is lying on can't stand open)
     const plate = i => {
       const [f0, f1] = SB_SEG[i], broken = gone.has(i) && grow < 1, V = [];
       // flared: the plate turns up about the top of its root, its rear edge lifting (each a little more than the one ahead)
@@ -420,13 +472,16 @@ ART.shellbeast = {
       }
       for (const [b, len, r] of [[16, 25, 5.6], [21, 6, 2.4], [25, 5, 2.2], [28, 5, 2.1], [11, 6, 2.4], [7, 5, 2.2], [4, 5, 2.1]]) {
         const sp = b === 16, e = V[sp ? 1 : 0][b], ar = e.th * D2R, up = sp ? 1.7 : 0.7, out = FD(sp ? -0.45 : -0.6, Math.sin(ar) * 0.7, Math.cos(ar) * up);
-        M.horn(M.add(e.p, out, sp ? -3 : -1.5), out, FD(-1, 0, sp ? 0.1 : 0.35), (len + (sp ? [0, 4, 1, -5][i] : 0)) * S, r * S, 'shell', sp ? 6 : 3, 1.5);
+        M.horn(M.add(e.p, out, sp ? -3 : -1.5), out, FD(-1, 0, sp ? 0.1 : 0.35), (len + (sp ? [0, 4, 1, -5][i] : 0)) * (sp || b > 11 && b < 25 ? 1 - 0.8 * dig : 1) * S, r * S, 'shell', sp ? 6 : 3, 1.5);
       }
       for (const a of [1, 4, 6]) for (const b of [0, NT]) { const e = V[a][b], sd = b ? 1 : -1; M.horn(e.p, FD(0, 0.25 * sd, -1), FD(0, -0.4 * sd, -1), (4 + hash2(a, i + b, 5) * 3) * S, 1.9 * S, 'shell', 2, 1.3); }
       rims.push(V[0]);
       return V;
     };
     const PL = [0, 1, 2, 3].map(plate);
+
+    // ---- its underside, once it can be seen: two rows of pale plates over the soft body, their seams lit from inside
+    const BL = ov > 20 ? sbBelly(M, W, D, lit, br, hot) : null;
 
     // ---- the head
     M.mass(W(28, 0, 26), HW(13, 0, -5), 13.5 * HR, 11 * HR, 'skin', 0.7);
@@ -470,6 +525,12 @@ ART.shellbeast = {
         const rq = rot(body(L.hip[0] + (L.front ? 6 : -4), L.s * 17, 9), Y), rd = rot(bdir(L.front ? 0.6 : -0.6, L.s * 0.5, -0.5), Y);
         foot = foot.map((v, j) => lerp(v, rq[j], tk)); fwd = fwd.map((v, j) => lerp(v, rd[j], tk));
       }
+      if (air > 0) {          // rolled over: the leg stands out from its belly, swinging and bending on its own
+        const li = SB_LEGS.indexOf(L), kk = p['k' + li] || 0, lm = p.limb || 0, out = L.front ? 1 : -1;
+        const rq = rot(body(L.hip[0] + out * (5 + 5 * lm) + 15 * kk, L.s * (25 + 5 * lm - 5 * Math.abs(kk)), 24 - (lm < 0 ? 27 + 13 * lm : 27 + 11 * lm)), Y);
+        const rd = rot(bdir((L.front ? 0.55 : 0.25) + 0.5 * kk, L.s * 0.3, -0.75 + 0.35 * Math.max(0, -lm)), Y);
+        foot = foot.map((v, j) => lerp(v, rq[j], air)); fwd = fwd.map((v, j) => lerp(v, rd[j], air));
+      }
       const hip = rot(body(...L.hip), Y);
       // IK: thigh and shin, bent out to the side and a little forward and up
       let d = [foot[0] - hip[0], foot[1] - hip[1], foot[2] - hip[2]], Ld = Math.hypot(...d);
@@ -478,6 +539,7 @@ ART.shellbeast = {
       const dn = d.map(v => v / Ld), a = (SB_L1 * SB_L1 - SB_L2 * SB_L2 + Ld * Ld) / (2 * Ld), h = Math.sqrt(Math.max(0, SB_L1 * SB_L1 - a * a));
       const bf = rot([1, 0, 0], Y);
       let hint = [sideY[0] * L.s * 1 + bf[0] * 0.35, sideY[1] * L.s * 1 + bf[1] * 0.35, 0.5];
+      if (air > 0) { const bh = rot(bdir(L.front ? 0.45 : -0.35, L.s, 0.25), Y); hint = hint.map((v, j) => lerp(v, bh[j], air)); }
       const dot = hint[0] * dn[0] + hint[1] * dn[1] + hint[2] * dn[2];
       hint = hint.map((v, j) => v - dot * dn[j]); const hl = Math.hypot(...hint) || 1;
       const knee = hip.map((v, j) => v + dn[j] * a + hint[j] / hl * h);
@@ -500,11 +562,11 @@ ART.shellbeast = {
     const TP0 = [[-56, 0, 27], [-68, 3, 22 + tl * 4], [-79, 6, 16 + tl * 10], [-89, 8, 11 + tl * 17], [-98, 9, 10 + tl * 24], [-106, 9, 13 + tl * 30]], TR = [12, 10, 8, 6.4, 5.4, 5];
     const TPq = TP0.map((q, i) => {
       const k = i / 5, a = ts * (0.4 + 0.6 * k), df = q[0] + 56, f = -56 + df * Math.cos(a) - q[1] * Math.sin(a), s = df * Math.sin(a) + q[1] * Math.cos(a);
-      const b = body(f, s, q[2]); b[2] = Math.max(b[2], TR[i] * 0.85); return rot(b, Y);
+      const b = body(f, s, ov ? lerp(q[2], 2 * SB_AX - q[2], smooth(clamp((ov - 50) / 90, 0, 1))) : q[2]); b[2] = Math.max(b[2], TR[i] * 0.85); return rot(b, Y);
     });
     for (let i = 0; i < 5; i++) {
       M.mass(Wg(TPq[i]), Wg(TPq[i + 1]), TR[i] * S, TR[i + 1] * S, 'skin');
-      if (i > 0 && i < 4) { const q = TPq[i]; M.ball(Wg([q[0], q[1], q[2] + TR[i] * 0.55]), TR[i] * 0.74 * S, 'shell', 1); M.horn(Wg([q[0], q[1], q[2] + TR[i] * 1.05]), D(-0.5, 0, 0.85), D(-1, 0, 0), (11 - i * 2) * S, 2.6 * S, 'shell', 3, 1.5); }
+      if (i > 0 && i < 4) { const q = TPq[i]; M.ball(Wg([q[0], q[1], q[2] + TR[i] * 0.55 * R.oc]), TR[i] * 0.74 * S, 'shell', 1); if (ov < 100) M.horn(Wg([q[0], q[1], q[2] + TR[i] * 1.05 * R.oc]), D(-0.5, 0, 0.85), D(-1, 0, 0), (11 - i * 2) * S, 2.6 * S, 'shell', 3, 1.5); }
     }
     // the club: two fused lobes of shell, studded, carried on along the tail's last joint
     const t5 = TPq[5], t4 = TPq[4], td = [t5[0] - t4[0], t5[1] - t4[1], t5[2] - t4[2]], tdl = Math.hypot(...td) || 1, tu = td.map(v => v / tdl);
@@ -535,6 +597,8 @@ ART.shellbeast = {
     }
     M.glow(HW(27, 2, -12 - jw * 3), (4 + jw * 4) * S, 0.2 + 0.25 * jw + 0.25 * hot, K.C.glow);
     for (let k = 0; k < 5; k++) M.dot(HW(22 + k * 2.6, 4.6, -11.5 - jw * (1 + k * 0.9)), SB.vein[k < 2 ? (jw > 0.6 || hot > 0.7 ? 3 : 2) : k < 4 ? 1 : 0], 2.5);
+
+    if (BL) sbBellyLight(M, BL, K, hot, S);
 
     for (let i = 0; i < 4; i++) {
       const bare = (gone.has(i) && grow < 1) || fl > 0.35, fm = segF[i], f0 = SB_SEG[i][0], f1 = SB_SEG[i][1];
@@ -594,12 +658,12 @@ ART.shellbeast = {
       const V = PL[i], whole = !(gone.has(i) && grow < 1);
       for (let k = 0; k < (whole ? 22 : 8); k++) {
         const a = Math.floor(hash2(k, i, 101) * NF), off = whole ? 0 : Math.floor(hash2(k, i, 106) * 10), far = k % 2, e = V[whole ? a : NF - 1][far ? off : NT - off];
-        M.hair(M.add(e.p, D(0, 0, -1), 0.5), D((hash2(k, i, 102) - 0.6) * 0.5, far ? -0.25 : 0.25, -1), (4 + hash2(k, i, 103) * 8) * S, SB.weed, 0.25 + hash2(k, i, 104) * 0.6, k % 3 ? 1 : 2, 0.03, 2.5);
+        M.hair(M.add(e.p, D(0, 0, -1), 0.5), hang((hash2(k, i, 102) - 0.6) * 0.5, far ? -0.25 : 0.25, -1), (4 + hash2(k, i, 103) * 8) * S, SB.weed, 0.25 + hash2(k, i, 104) * 0.6, k % 3 ? 1 : 2, 0.03, 2.5);
       }
     }
     for (let k = 0; k < 30; k++) {
       const th = (-40 + hash2(k, 1, 111) * 160) * D2R, q = W(37 + hash2(k, 2, 111) * 3, Math.sin(th) * 15, 26 + Math.cos(th) * 14);
-      M.hair(q, D(0.9, Math.sin(th) * 0.5, Math.cos(th) * 0.5 - 0.2), (4 + hash2(k, 3, 111) * 7) * S, SB.weed, 0.3 + hash2(k, 4, 111) * 0.6, k % 3 ? 1 : 2, 0.07, 3);
+      M.hair(q, hang(0.9, Math.sin(th) * 0.5, Math.cos(th) * 0.5 - 0.2), (4 + hash2(k, 3, 111) * 7) * S, SB.weed, 0.3 + hash2(k, 4, 111) * 0.6, k % 3 ? 1 : 2, 0.07, 3);
     }
     for (let k = 0; k < 7; k++) M.hair(HW(10 + k * 1.6, 3 + hash2(k, 5, 2) * 3, -17), HD(-0.2, 0.2, -1), (3 + hash2(k, 6, 2) * 5) * S, SB.weed, 0.3 + hash2(k, 7, 2) * 0.5, 1, 0.02, 2.5);
     for (let i = 1; i < 5; i++) for (let k = 0; k < 4; k++) {

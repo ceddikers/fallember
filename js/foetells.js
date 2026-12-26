@@ -202,6 +202,7 @@ const FOE_TELLS = {
   sbCall: '{N} calls the tide in on everyone',
   sbEbb: 'The sea pulls away from under all of you',
   sbRight: '{N} struggles back up',
+  sbFall: '{N} falls onto its back',
   sbDeep2: 'The sea comes back angry at everyone',
   // ---- Ashwalker
   awMatch: '{N} strikes a light',

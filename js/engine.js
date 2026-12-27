@@ -782,7 +782,7 @@ function makeFight(def, o = {}) {
       const mine = !!a && a.actor === cur, d = delay !== undefined ? delay : mine ? fightDelay(F, a) : 1;
       const w = wait(cur, d, mine ? a.hasted : free, true);
       if (mine && a.hourglass) nx.set(cur, F.now + 0.001);
-      else if (!(mine && a.free)) nx.set(cur, F.now + w + (mine && a.pushed ? 100 / cur.spd * a.pushed : 0));
+      else if (!(mine && a.free)) { nx.set(cur, F.now + w + (mine && a.pushed ? 100 / cur.spd * a.pushed : 0)); if (F.turnFloor) F.turnFloor(cur, nx); }          // (the Arena: js/foes/ar-kit-moves.js, never twice in a row)
       if (mine && a.partner && nx.has(a.partner)) nx.set(a.partner, Math.max(nx.get(a.partner), F.now) + 100 / a.partner.spd);
     }
     if (push && cur) for (const [u, , tied] of push) if (tied && nx.has(u)) {
@@ -794,7 +794,7 @@ function makeFight(def, o = {}) {
       let b = null;
       for (const u of L) if (!b || nx.get(u) < nx.get(b) - 1e-9 || (Math.abs(nx.get(u) - nx.get(b)) < 1e-9 && u.id < b.id)) b = u;
       if (xat < nx.get(b) - 1e-9) { out.push(X.card); xat += X.wait; continue; }
-      out.push(b); nx.set(b, nx.get(b) + wait(b, 1));
+      out.push(b); nx.set(b, nx.get(b) + wait(b, 1)); if (F.turnFloor) F.turnFloor(b, nx);
     }
     return out;
   };
@@ -1758,7 +1758,7 @@ const fxSpell = m => !!m && (m.kind === 'cast' || !!m.song || (m.blows || []).so
 // then it can't be stunned or frozen again for its next two turns (u.lockGuard counts them down, fightNextTurn);
 // Blind, Silence, Weak and Slow last half as long; Poison ticks half as hard. Each boss also has one immunity of its own
 // (kit immune). Burn, Bleeding, Vulnerable, Marks, plates and stagger work in full.
-const fightBossy = u => { const K = KITS[u.kind] || {}; return !!(K.boss || K.bossy); };
+const fightBossy = u => { const K = KITS[u.kind] || {}; return !!(K.boss || K.bossy || u.bossy); };
 const BOSS_IMMUNE = ['doom', 'sleep', 'confused'], BOSS_HALF = ['blind', 'silence', 'weak', 'paralyze'], BOSS_LOCK = ['stun', 'frozen'], BOSS_LOCK_GUARD = 2;
 // why a status can't be laid on u now: 'immune' (never), 'guard' (a boss just lost a turn to Stun or Frozen), or ''
 function fxBlocked(u, id) {

@@ -22,6 +22,26 @@ Bot fights, the same 120 on each version, Ash and Sophie: 1, 32 and 40 wins of 4
 
 Files: js/shellbeast.js, js/foes/sb2-fx.js, js/foes/sb2-moves.js, js/stage/foes.js and one line in js/foetells.js. To see it: tools/film.html with fight=sb2fall (Ash's first hits knock it over), fight=sb2cap (starts on its back) or fight=sb2ebb (The Sea Goes Out).
 
+<a id="arena-2026-12-26"></a>
+## The Arena, all thirty fights (2026-12-27)
+
+A new place in town, open once area 1 is cleared. You pick a finished run, take its boons and gear in, and fight your way through a tournament. How it works is in docs/plan/86-arena.md and the fights are in 87 and 88.
+
+What's in the game now:
+- The Arena's house on the street and its screens: tournaments, finished runs, six ready-made runs, the rounds, losing, winning, and practicing any boss you've reached.
+- All 21 prizes.
+- The armorer lives there now. She stands at her door and works on a breastplate, and she's the one who hands you the prizes. Win a tournament and something off its last boss goes up on the house: the mammoth's tusk, the lion's braid, the bell, a piece of the shell with a light still on, a peacock feather, and one of the four lamps over the door.
+- All thirty new fights, five in each of the six tournaments. The new last bosses are the Old Mammoth, the Lion and the Man, What Caught the Hills, the Last Ammonite and the Black Peacock. The Shrouded Man has the night itself standing behind him with a sword. The Ash Knight is new: an old black dragon in armor with one horn and burned wings. The Four Lights are the last boss of the whole Arena: an iron hull longer than the screen that walks over you on four legs of white light. Block or dodge a whole attack clean and that leg goes out. At half all four go out and it falls, and it turns out it was morning the whole time. Then it twists what's left into one sword. The white lines on the horizon behind the last fight of each tournament were its legs, so they're gone once you've beaten it. ??? comes back in round 4 with three full health bars. First he has all three of his swords, then a big borrowed one, and then nothing in his hands at all. In the big move you hit him and he hits you, turn by turn, and the counts have to come out even.
+- Six big moves got a new look after the first version: the White Stag's herd, Sable's Midnight, the Outrider's leap over the canyon, Six-Shot's last bullet, the Smith cutting the top off the mountain, and the colors on the Black Peacock's feathers. When to press didn't change in any of them.
+- Glass is the anime tournament now. Gale, Scald, Lode and Nadir replace the four old bosses the plan had there (88, section 5).
+- 29 songs, two each for the bosses that are new here (also Nadir's) and for the Golem, the Cloud Eel and Lord Haru. The Ash Knight has a slow march that comes back at twice the speed when his sword breaks. The Four Lights' four notes turn out to be the first four of First Light, and when it's morning you hear all of it. ??? gets one piano and nobody else for his last form. The second song takes over when the boss is down to half. The other remade bosses keep the song they have on the road. All of them are on `tools/music.html` under THE ARENA.
+
+What to check: whether the fights are fun once you know them, whether the hits are readable, and how hard the rounds are. The win rates in the plan are guesses, nobody has played them.
+
+All five new ultimates are in. Win Stone and Ash can call the Old Mammoth. It walks in over the party, and every tap brings one of its feet down. Then it tears up the ground the enemies stand on, throws it above the clouds and stamps on it. Win Glass and Celestia can call the Black Peacock. You hear five notes and play them back, and the eyes in its tail fire in your rhythm. Win Fire and Simon can call the Lion and the Man. He holds the end of the lion's braid, and you press short, short, long, twice. Then he lets go, and it jumps over his shoulder with its mane on fire. Win Salt and Tess can call the Last Ammonite. It rolls in, unrolls and lies down next to her like a second bow. Its lights go on one by one while she draws, and when she lets go, it fires. The third time all fourteen are on. You pick them on the Skills screen. Win Sky and Sophie can call What Caught the Hills. Five hills come down on chains and hang in a ring round the enemies, and each of her five keys lays a hot chain through the middle. She plucks the chains like a harp. Then the hills shut around everyone, and the spider lands on top with the hill that has the bell tower.
+
+After the thirty come ten more anime fighters in two more tournaments, Iron and Light (86 section 1, 88).
+
 <a id="codex-2026-12-26"></a>
 ## Codex's work, put online together (2026-12-26)
 

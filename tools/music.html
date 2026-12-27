@@ -55,7 +55,7 @@ function load(src) { return new Promise(ok => { const s = document.createElement
 
 function start() {
   const AC = new AudioContext(), cards = {}, ids = Object.keys(SONGS);
-  const FIGHTY = ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'fight-mist', 'fight-deep', 'bells', 'yard'], MAP = ['road', 'shop', 'rest', 'event', 'treasure', 'camp'], groups = [['PLACES', id => !FIGHTY.includes(id) && !MAP.includes(id) && !id.startsWith('boss')], ['THE MAP', id => MAP.includes(id)], ['FIGHTS', id => FIGHTY.includes(id)], ['BOSSES', id => id.startsWith('boss') && !/-2$/.test(id)]];
+  const FIGHTY = ['fight', 'won', 'fallen', 'elite', 'elite-ogre', 'elite-stag', 'elite-roof', 'elite-wardens', 'fight-mist', 'fight-deep', 'bells', 'yard'], MAP = ['road', 'shop', 'rest', 'event', 'treasure', 'camp'], groups = [['PLACES', id => !FIGHTY.includes(id) && !MAP.includes(id) && !/^(boss|ar-)/.test(id)], ['THE MAP', id => MAP.includes(id)], ['FIGHTS', id => FIGHTY.includes(id)], ['BOSSES', id => id.startsWith('boss') && !/-2$/.test(id)], ['THE ARENA', id => id.startsWith('ar-') && !/-2$/.test(id)]];
   const box = document.getElementById('cards');
   for (const [name, f] of groups) {
     const these = ids.filter(f); if (!these.length) continue;

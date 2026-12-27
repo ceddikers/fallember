@@ -1,0 +1,12 @@
+'use strict';
+// THE OLD MAMMOTH in the rest of the game (docs/plan/87-arena-stone-fire-sky.md 1.5): the line under each move's name, the shape that's left where a hit lands and what it sounds like, Tess's note. Loads after everything else of its: js/foes/ar-mammoth*.js
+if (typeof FOE_WORD !== 'undefined') FOE_WORD.arMammoth = 'It';
+if (typeof sfkHook === 'function') sfkHook('arMammoth', {
+  tones: MM_HIDE, drops: [], note: "It isn't stepping on us. It's the road that hits you. Watch the stones, and block when yours jumps.",
+  tells: { mmFar: '{N} stamps in the distance', mmStep: '{N} lifts a foot, and the road jumps', mmTrunk: '{N} swings its trunk at {T}', mmTwice: '{N} hits {T} from above, then from below', mmTusks: '{N} turns its head, one tusk at a time', mmGravel: '{N} sucks up half the road', mmPine: '{N} pulls up a tree', mmLift: 'The tusks go in under the road', mmBump: '{N} jolts both ends of the road', mmWhole: 'The trunk comes down along the whole road', mmTipped: 'Everything loose slides down the road', mmUlt: '{N} takes a run-up' },
+  shapes: { mmStep: (V, o) => o.put('mmHeave', { R: o.b.def.big ? 56 : 44 }), mmTrunk: ['mmSwat', { R: 58 }], mmTwice: [['mmDrop', { R: 48 }], ['mmScoop', { R: 56 }]], mmTusks: (V, o) => o.put('mmGore', { R: 60, way: o.b.def.mmE ? -1 : 1 }), mmGravel: ['mmPelt', { R: 52 }], mmPine: [['mmBough', { R: 56 }], ['mmBough', { R: 48 }]], mmBump: ['mmHeave', { R: 54 }],
+    mmWhole: (V, o) => (o.i ? null : o.put('mmRoll', { R: 78, life: 0.7 })), mmTipped: (V, o) => { const k = o.a && o.a.sf && o.a.sf.mm ? o.a.sf.mm.what[o.i] : 'milestone'; return k === 'lantern' ? o.put('mmLamp', { R: 50 }) : k === 'pine' ? o.put('mmBough', { R: 50 }) : o.put('mmHeave', { R: 50 }); },
+    mmUlt: (V, o) => (o.b.def.mmZ ? (o.i > 5 ? null : o.put('mmRoll', { R: 96, life: 0.8, T: MM_IVORY })) : [() => o.put('mmHeave', { R: 46 }), () => o.put('mmHeave', { R: 46 }), () => o.put('mmGore', { R: 66, way: 1 }), () => o.put('mmGore', { R: 66, way: -1 }), () => o.put('mmDrop', { R: 60 })][o.b.def.mmU]()) },
+  snd: { mmStep: 'fhClub', mmTrunk: 'fhClub', mmTwice: 'fhClub', mmTusks: 'fhWood', mmGravel: 'fhClub', mmPine: 'fhWood', mmBump: 'fhClub', mmWhole: 'fhClub', mmTipped: 'fhWood', mmUlt: ['fhClub', 'fhClub', 'fhWood', 'fhWood', 'fhClub', 'fhClub'] },
+  hits: { mmStep: 3, mmTwice: 2, mmTusks: 2, mmPine: 2, mmBump: 2, mmTipped: 3, mmUlt: 6 }, rhythm: { mmStep: 4, mmTrunk: 3, mmTwice: 3, mmTusks: 4, mmGravel: 3, mmPine: 3, mmBump: 3, mmWhole: 2, mmTipped: 4 },
+});

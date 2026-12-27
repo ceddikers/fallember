@@ -266,6 +266,7 @@ const Town = {
       const kinds = Object.keys(Bank.seen).filter(k => Bank.seen[k].met && !B.kinds.includes(k));
       const next = s.firstClear && typeof RunEnd !== 'undefined' && RunEnd.next(s); if (next) news.push({ open: 'gate', join: true, text: `Area ${next.n} is open: ${next.name}` });
       for (const id of ['stall', 'archive']) if (!B.open[id] && townOpen(id)) news.push({ open: id, text: PLACES.find(P => P.id === id).name + ' has opened' });
+      if (typeof Arena !== 'undefined' && Arena.here() && !Bank.told.arena) { Bank.told.arena = true; news.push({ open: 'arena', text: 'The Arena has opened' }); }          // (plan 86)
       if (!Bank.told.mage && partyOf().includes('mage')) news.push({ open: 'mage', join: true, text: KITS.mage.name + ' joins the party' });
       // (2026-12-10) the others who joined on this run, once each
       for (const k of ['duelist', 'archer', 'healer']) if (!Bank.told['join_' + k] && rosterOpen(k) && Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]) { Bank.told['join_' + k] = true; news.push({ open: k, join: true, text: KITS[k].name + ' joins the party' }); }

@@ -58,7 +58,7 @@ const actField = (s, type) => { const A = actOf(s); return type === 'boss' ? A.b
 // (plan 52) area 3's acts are ACTS[7..9] (js/area3.js)
 const areaOf = s => Math.ceil(((s && s.act) || 1) / 3);
 const actNo = s => (((s && s.act) || 1) - 1) % 3 + 1;
-const actLabel = s => 'AREA ' + areaOf(s) + ' · ACT ' + actNo(s);
+const actLabel = s => (s && s.label) || 'AREA ' + areaOf(s) + ' · ACT ' + actNo(s);          // (s.label: the Arena's rounds, js/arena.js)
 // where a new run starts (App.area: the area picked at the Gate)
 function actStart() {
   const area = typeof App !== 'undefined' && App.area >= 2 ? App.area : 1;

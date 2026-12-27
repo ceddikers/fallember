@@ -332,6 +332,7 @@ const FLS_ICON = {
   book: ['........', '###..###', '#..##..#', '#..##..#', '#..##..#', '########', '........'],
   flame: ['...#....', '...##...', '..###.#.', '.####.#.', '.######.', '.######.', '..####..'],
   hide: ['#.####.#', '########', '.######.', '.######.', '.######.', '########', '#.#..#.#'],
+  cup: ['########', '#.####.#', '#.####.#', '.######.', '...##...', '...##...', '.######.'],
 };
 function flsSign(x, y, icon, side, dull, R, paint) {
   for (let i = 0; i <= 14; i++) { FL.px(x + side * i, y, MAT.iron, [0, 0.8, 0.6]); }
@@ -412,6 +413,7 @@ Street.build = function () {
   const t0 = performance.now();
   const S = STREET, M = S.M, DY = S.DY, H = AH + M * 2 + DY, B = S.B, lamps = this.lamps = [], smokes = this.smokes = [];
   const open = {}; for (const P of STREET_PLACES) open[P.id] = townOpen(P.id);
+  open.tannery = !!open.arena;          // (plan 86) the Arena is in the old Tannery
   this.state = this.doors();
   let LIFT = 0;
   const Y = v => v + DY - LIFT, at = x => { LIFT = streetG(x) - streetF(x); };
@@ -899,12 +901,18 @@ Street.build = function () {
     flsDoor(1085, base, 22, 42, { state: lit ? 'lit' : 'shut', flat: true, frame: 'timber', R: TIMB, wood: DOOR, inside: (x, y) => (Math.abs(x - 1080) < 3 && y > base - 34 && y < base - 16 ? '#6a3e28' : 0) });
     flsWindow(1038, Y(186), 16, 18, lit ? 'lit' : 'shut', { R: TIMB, wood: DOOR }); flsWindow(1118, Y(186), 16, 18, lit ? 'lit' : 'shut', { R: TIMB, wood: DOOR });
     wallLantern(1070, 180, 1, lit);
-    sign(1109, 166, 'hide', 1, !lit);
+    sign(1109, 166, lit ? 'cup' : 'hide', 1, !lit);
     // the drying frames: posts, rails, and a hide laced on the nearer one
     const frame = (x, b, hide) => {
       for (const px of [x, x + 20]) { flsBeam(px, b - 28, 2, 28, MAT.wood); flsContact(px + 1, b, 3); }
       flsBeam(x - 1, b - 28, 24, 2, MAT.wood); flsBeam(x, b - 8, 22, 1, MAT.wood);
-      if (hide) for (let j = 0; j < 16; j++) for (let i = 0; i < 14; i++) {
+      // (plan 86) the Arena's: what people came with, hung up where the hides were. A longsword, an axe, a round shield
+      if (hide && lit) {
+        const st = (px, y0, y1, R, n, bias) => { for (let y = y0; y < y1; y++) FL.px(px, y, R, n, { bias: bias || 0 }); };
+        st(x + 4, b - 25, b - 20, MAT.wood, [0.4, 0, 0.9]); for (let i = 1; i <= 7; i++) FL.px(x + i, b - 20, MAT.gold, [0, 0.6, 0.8]); st(x + 4, b - 19, b - 4, MAT.iron, [-0.6, 0.1, 0.8], 1.8); st(x + 5, b - 19, b - 5, MAT.iron, [0.6, 0.1, 0.8], 0.4);
+        st(x + 11, b - 25, b - 3, MAT.wood, [0.3, 0, 0.9]); [2, 3, 4, 5, 5, 4, 3, 2].forEach((w, j) => { for (let i = 1; i <= w; i++) FL.px(x + 11 + i, b - 24 + j, MAT.iron, flsN([0.5, 0.2, 1]), { bias: i === w ? 2.2 : 0.4 }); });
+        for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const d = Math.hypot(i, j); if (d <= 6.2) FL.px(x + 18 + i, b - 6 + j, d > 5 ? MAT.iron : d < 1.6 ? MAT.gold : TEAL, flsN([i / 8, -j / 8, 1]), { bias: d > 5 ? 0.8 : 0 }); }
+      } else if (hide) for (let j = 0; j < 16; j++) for (let i = 0; i < 14; i++) {
         const e = Math.min(i, 13 - i) + Math.min(j, 15 - j) * 0.9 + hash2(i, j, 65) * 1.2; if (e < 1.4) { if ((i + j) % 4 === 0) FL.px(x + 4 + i, b - 25 + j, ROPE, [0, 0, 1]); continue; }
         FL.px(x + 4 + i, b - 25 + j, HIDE, flsN([(i - 6.5) / 9, -(j - 7.5) / 10, 1]), { bias: e < 2.6 ? -1 : (hash2(i >> 1, j >> 1, 67) - 0.5) * 0.8 });
       }

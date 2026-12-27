@@ -137,7 +137,7 @@ const Cards = {
   },
 
   // ---------------------------------------------------------------- his table on the street
-  SPOT: { id: 'cards', name: "The Dealer's Table", x: 1085, label: 124, open: true, text: 'Sit down for a game of Three Pots.' },
+  SPOT: { id: 'cards', name: "The Dealer's Table", get x() { return typeof Arena !== 'undefined' && Arena.here() ? 1128 : 1085; } /* (plan 86: beside the Arena's door, not in front of it) */, label: 124, open: true, text: 'Sit down for a game of Three Pots.' },
   place() {
     const on = this.open(); for (const L of [STREET_PLACES, PLACES]) { const i = L.indexOf(this.SPOT); if (on && i < 0) L.push(this.SPOT); else if (!on && i >= 0) L.splice(i, 1); }
     if (on) this.warm();

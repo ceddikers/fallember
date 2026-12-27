@@ -329,3 +329,10 @@ important music with them".
 
 **Area 5 (2026-12-24).** 29 songs in js/songs/area5.js: a map song and a fight song for each act, one for each elite, two for each boss, the four optional fights, the dance on the Raft and the end.
 Orchestra only, First Light somewhere in every one. Nobody has listened to them yet.
+
+**The Arena (2026-12-27).** 24 songs in js/songs/arena-songs-last.js, arena-songs-glass.js and arena-songs-more.js: two for each boss that's new or never had a song (the Mammoth, the Lion, the Spider, the Ammonite, Gale,
+Scald, Lode, Nadir, the Black Peacock, the Golem, the Cloud Eel, Lord Haru). The second one starts at half health with a two-bar rise and one hit, and has First Light with the choir in it.
+Five more in js/songs/arena-songs-end.js for The Last: two for the Ash Knight, two for the Four Lights, and one for ???'s last form, which is a piano alone. The Four Lights' tune is First Light's first four notes, one to a bar over dark chords. Its second song starts quietly when it turns out to be morning and then plays all of First Light, both halves (the part called whole).
+
+All of them are put together by js/songs/arena-parts.js: you give it the tune, the broad tune, the chords and the figure only that boss has, and it makes the parts. Which boss plays what: `AR_SONG` in js/arena.js.
+The other remade bosses play the song they have on the road. Nobody has listened to them yet.

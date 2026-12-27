@@ -11,6 +11,29 @@ What it is: docs/changelog.md, shell-beast-flip-2026-12-26.
 - **Does it flow**, from the hit to the crash to getting back up, or is any part too slow?
 - **The Sea Goes Out** comes two turns later now and it stays on its feet: does it still feel like a big moment?
 
+## The Arena (2026-12-26, being built)
+
+In the game now: the place itself with the armorer, the prizes, all thirty fights in six tournaments, and five bosses you can call as an ultimate. Still to come are Iron and Light, two more tournaments with the ten anime fighters you said yes to.
+
+What it is: docs/plan/86-arena.md, the only file you need to read. The fights are in 87 and 88. It's being built in the order of 86 section 11, and docs/changelog.md says what's in. I've gone ahead with all of these, and every one can still be changed.
+
+- **The seven new bosses** (86, section 1): any you don't want? Faraway is written out at the end of 88 and can swap in. The Ash Knight is close to one of the dragons from December, and the Black Peacock works a lot like the Duskwing's feathers.
+- **Iron and Light** (86, section 1): the ten new anime fighters go into two more tournaments. Iron opens when you've won Glass and has Terminus, Latch, Marrow, Pulse and Mantle. Light opens when you've won Iron and has Salvo, Weir, Margin, Gambit and Lancet. Is that the right order, and are Mantle and Lancet the right last bosses?
+- **Thirty fights, or 24?** 86 section 10 says which six would go first.
+- **??? is the second-to-last fight,** and something new comes after him. Or should he be the end?
+- **The prizes** (86, section 7): the new bosses as second ultimates, and three pieces of gear a tournament.
+- **Calling the Black Peacock:** Celestia's new ultimate for winning Glass is in, the first of the five. You hear five notes and play them back, then the bird's tail fires in your rhythm. Is it the summon you had in mind? It takes 14 seconds and hits about 40% harder than Daybreak, but it doesn't heal.
+- **Calling the Old Mammoth:** Ash's new ultimate for winning Stone. You tap with each of its steps, then once to throw the ground up and once for the stamp. It takes 15 seconds. It does about as much as Furnace to every enemy, and to a single one about a fifth less than Twin Embers. Is the walk over the party's heads clear enough, and is the picture above the clouds worth the cut?
+- **Calling the Lion and the Man:** Simon's new ultimate for winning Fire. Seven keys in 15 seconds: short, short, long, the same again, and one last one when the lion comes over his shoulder. It does about 85% of Last Curtain, but to every enemy. Can you tell the short ones from the long ones in time, and is the burning mane at the end big enough?
+- **Calling the Last Ammonite:** Tess's new ultimate for winning Salt. Three draws in 16 seconds, and the last light in its shell goes on right when you have to let go. It does about 85% of Falling Star, but to every enemy. Is the third draw (all fourteen lights) too long, or is that what makes it good?
+- **Calling What Caught the Hills:** Sophie's new ultimate for winning Sky. All five keys come first, then the rest plays by itself for about ten seconds. It does about 85% of Spiral Weave, but to every enemy. Is the wait between the hills shutting and the spider landing (two seconds, with the bell ringing twice) good, or too long?
+- **The Ash Knight:** he was drawn in three looks, and B is the one in the game (the picture was sent on 2026-12-27). A or C instead?
+- **The Shrouded Man:** the night behind him has a face and a sword of its own now. Is it clear which of the two swords comes next?
+- **??? in the Arena:** in his last form he hits you with bare hands. Is it clear from his arm when the punch comes? And in the big move, where you hit him and block him turn by turn, is 0.65 seconds between the two fast enough, or too fast?
+- **The armorer** stands at the old Tannery's door, and what's left of the bosses goes up on her house. Is she how you pictured her, and is there too much on the roof once you've won everything?
+- **The Four Lights:** the light comes on half a second before a leg hits you. Is that enough to tell when to press? When it falls and it turns out to be morning, First Light starts slowly on a violin and takes about 30 seconds to get big. Good, or should it be big right away?
+- **The 29 songs** (`tools/music.html`, THE ARENA): nobody has listened to them yet, they've only been measured. Does the second song pick the fight up when it takes over at half?
+
 ## Area 5 corrections (2026-12-24)
 
 What the user asked for: docs/changelog.md, buildups-2026-12-24. All of it opens from `tools/area5.html`.

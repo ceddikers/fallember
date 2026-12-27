@@ -85,3 +85,6 @@ Sorted 2026-12-11. Status is as of that day.
 | 24-area-2 | Area 2's frame (moved here 2026-12-15: all of area 2 is built) |
 | 25-area-2-enemies | Area 2's foes, move by move |
 | 27-area-2-the-rest | Area 2's run, story, events, bonds and rewards |
+| 86-arena | The Arena: load a run you've finished and take it through a tournament of super bosses. Six of them, one for each area cleared, and each ends with a boss that's entirely new. Two more with ten new fighters come after them (added 2026-12-27). How it works, prizes, the place in town, and the order to build it. Written and reviewed 2026-12-26. Being built since then, in the order of its section 11 (what's in: docs/changelog.md) |
+| 87-arena-stone-fire-sky | The Arena's first three tournaments, fight by fight and move by move (fifteen fights) |
+| 88-arena-salt-glass-last | The other three (fifteen fights), and one more new boss in reserve |

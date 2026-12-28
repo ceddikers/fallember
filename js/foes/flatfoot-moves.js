@@ -34,7 +34,15 @@ function sfkFights(kind, name, o = {}) {
 const SFK_GLOSS = [], sfkGloss = L => { for (const g of L) { SFK_GLOSS.push(g); if (typeof GLOSSARY !== 'undefined') { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; } } };
 const SFK_DMG = [], SFK_STAT = [], SFK_AUTO = [];          // (one list each for all eight: how much more or less an enemy takes, its status icons, what auto-battle thinks)
 {
-  const fh0 = fightHurt; fightHurt = function (F, u, dmg, ...k) { if (dmg > 0 && u && u.side === 'enemy') { let m = 1; for (const f of SFK_DMG) m *= f(F, u) || 1; if (m !== 1) dmg = Math.max(1, Math.round(dmg * m)); } return fh0.call(this, F, u, dmg, ...k); };
+  const fh0 = fightHurt; fightHurt = function (F, u, dmg, ...k) { if (dmg > 0 && u && u.side === 'enemy') { let m = 1; for (const f of SFK_DMG) m *= f(F, u) || 1; if (m !== 1) { const was = dmg; dmg = Math.max(1, Math.round(dmg * m)); (u.sfkNum = (u.sfkNum || []).filter(e => e[0] === F.t)).push([F.t, was, dmg]); } } return fh0.call(this, F, u, dmg, ...k); };
+  // (2026-12-25) the number that comes up is what it really lost. The rule goes on as its health goes down, after the hit's been worked out, so a third of it still said all of it
+  const real = (F, u, n) => { const e = u && u.sfkNum && u.sfkNum.find(q => q[0] === F.t && q[1] === n); return e ? e[2] : n; };
+  const fe0 = fightEmit; fightEmit = function (F, type, o) {
+    const r = fe0.apply(this, arguments), e = F.events[F.events.length - 1]; if (!o || !e || e.type !== type || !F.units.some(u => u.sfkNum)) return r;
+    const a = e.act, foe = a && a.actor && a.actor.side === 'enemy' ? a.actor : null, u = e.to || (foe && !e.unit ? null : e.blow && e.blow.struckU || e.unit || a && a.target);
+    if (typeof e.dmg === 'number') e.dmg = real(F, u, e.dmg); if (foe) for (const k of ['counter', 'shatter', 'thorn', 'zap']) if (typeof e[k] === 'number') e[k] = real(F, foe, e[k]);
+    if (Array.isArray(e.splash) && e.splash.some(q => q.unit && q.unit.sfkNum)) e.splash = e.splash.map(q => Object.assign({}, q, { dmg: real(F, q.unit, q.dmg) })); return r;
+  };
 }
 function sfkStatuses(F, u, add) { if (!u.down) for (const f of SFK_STAT) f(F, u, add); }
 function sfkAuto(F, u, id, m, t) { let v = 0; if (t && !m.ally && t.side === 'enemy') for (const f of SFK_AUTO) v += f(F, u, id, m, t) || 0; return v; }

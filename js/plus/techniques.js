@@ -10,8 +10,8 @@
   }
   technique('firebreak', 28, {
     name: 'Firebreak', who: 'hero', cost: 2, delay: 1.15, kind: 'press', reach: 53, el: 'fire',
-    hint: 'Two cuts. Start with 2 embers and land both cleanly to spend them on a ward.',
-    note: 'The unwarded fighter with the lowest HP percentage gets a 12% max HP ward until Ash acts.',
+    hint: 'Start with 2 embers and land both cuts cleanly to spend them on a ward.',
+    note: 'The unwarded ally with the lowest HP percentage gets a 12% max HP ward until {hero} acts.',
     lead: [[0.09, 'ready', 0.08], [0.24, 'dash', 0.15, 'out']],
     blows: [
       { at: 0.68, input: 'press', wt: 5, str: 1.04, mag: 0.34, wind: -0.27, sfx: 'windB',
@@ -27,8 +27,8 @@
   technique('kilnfall', 27, {
     name: 'Kilnfall', who: 'mage', cost: 3, delay: 1.25, kind: 'cast', ranged: true, all: true, noCut: true,
     el: 'earth', echo: 'earth', uses: 'fire', seq: 'ASWE', qte: { groups: [[0, 1], [2, 3]], style: 'burst' },
-    hint: 'Slam stone into every enemy for Earth damage.',
-    note: 'With a Fire Echo, miss no keys to Burn them for 2 turns.',
+    hint: 'Crush all enemies with falling stone.',
+    note: 'With a Fire Echo, hit every key to Burn them for 2 turns.',
     lead: [[0.14, 'gather', 0.13], [0.44, 'hold', 0.28]],
     blows: [
       { at: 0.82, input: 'a', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.12, 'hbA', 0.1], [0, 'hbAh', 0.05, 'in']] },
@@ -44,8 +44,8 @@
 
   technique('halfMeasure', 28, {
     name: 'Half Measure', who: 'duelist', cost: 2, delay: 0.85, kind: 'press', reach: 44, string: true, noCut: true, markLimit: 2,
-    hint: 'A quick two-cut finisher. Spends up to 2 Marks, ordinary ones first.',
-    note: 'The second hit gains 40% damage per Mark spent. Save the rest for another finisher.',
+    hint: 'Spend up to 2 Marks on one enemy, ordinary ones first.',
+    note: 'The second cut gains 40% damage per Mark spent. Keep the rest for another finisher.',
     lead: [[0.1, 'ready', 0.09], [0.39, 'hmWait', 0.24]],
     blows: [
       { at: 0.45, input: 'string', beat: true, wt: 0, keys: [[0, 'hmWait', 0.05]] },
@@ -61,7 +61,7 @@
   technique('sunderShot', 21, {
     name: 'Sunder Shot', who: 'archer', ranged: true, cost: 2, delay: 1.1, kind: 'hold',
     hint: 'A clean shot strips Protect and Shell after impact.',
-    note: 'On a Studied enemy, a clean shot also inflicts Weak for 2 turns.',
+    note: 'It also Weakens a Studied enemy for 2 turns, cutting its damage by 30%.',
     prompt: a => a.done ? '' : 'Hold Space to draw. Release at the notch.',
     lead: [[0.13, 'nock', 0.11], [0.34, 'ssDip', 0.18]],
     blows: [
@@ -73,8 +73,8 @@
 
   technique('vespers', 16, {
     name: 'Vespers', who: 'healer', ranged: true, cost: 0, resCost: 3, delay: 1, kind: 'song', noCut: true, ally: true, party: true,
-    hint: 'Miss no notes to give the party Shell for 2 turns. They take 33% less magic damage.',
-    note: 'Shell lasts 3 turns on Blessed allies.',
+    hint: 'Hit every note to give the party Shell for 2 turns.',
+    note: 'Shell cuts magic damage by 33%. It lasts 3 turns on Blessed allies.',
     song: { start: 0.42, rest: 0.6, pats: [[0, 0.3, 0.9, 1.2], [0, 0.6, 0.9, 1.2]], notes: [[79, 86, 83, 74], [83, 79, 86, 81]] },
     lead: [[0.18, 'ready', 0.15]],
     blows: [

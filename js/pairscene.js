@@ -124,7 +124,10 @@ const PairScene = {
     Stage.use(P.area);
     // the targets, in the order the engine hops through them (engine.js: hop k, the k-th standing after the first)
     const L = F.living('enemy'), i0 = Math.max(0, L.indexOf(a.hop0 || a.target));
-    const foes = P.targets === 'one' ? [a.target] : L.map((_, k) => L[(i0 + k) % L.length]);
+    let foes = P.targets === 'one' ? [a.target] : L.map((_, k) => L[(i0 + k) % L.length]);
+    // (2026-12-28) a scene has room for four (kit.most: fewer). Of a boss with more bodies than that (the Lodger, the Stranger and his swords) the one you picked and the three
+    // biggest are in it (or as many as there's room for). The rest are hurt like the others and are back when it's over
+    const most = (P.kit && P.kit.most) || 4; if (P.kit && foes.length > most) { const big = new Set([foes[0], ...foes.slice(1).sort((u, v) => v.hpMax - u.hpMax).slice(0, most - 1)]); foes = foes.filter(u => big.has(u)); }
     const keep = new Set([a.actor, a.partner, ...foes].filter(Boolean));
     S.hidden = new Set(F.units.filter(u => !keep.has(u)));
     S.saved = new Map();
@@ -437,7 +440,7 @@ const PairScene = {
     const u = who === S.a.actor.kind || !S.a.partner ? S.a.actor : S.a.partner, v = V.of(u);
     if (!v) return;
     // (v0.70.8) over the head, where the key prompts go, unless a key is coming: then under the feet, clear of them
-    const keyNear = S.a.blows.some(b => b.def.input === 'press' && !b.grade && b.L > t - 0.2 && b.L - t < 1.6);
+    const t0 = S.t0 + at, keyNear = S.a.blows.some(b => b.def.input === 'press' && b.L > t0 - 0.2 && b.L - t0 - dur < 0.95);          // (settled for the whole line, so it never jumps)
     const p = V.toUI(v.x, keyNear ? v.y + 16 : v.y + (v.lift || 0) - (v.art.tall || 50) - 6), up = uiMotion() ? Math.round(4 * (1 - easeOut(Math.min(1, q / 0.1)))) : 0;
     const s = '"' + text + '"', w = uiTextW(s) + 14, x = clamp(p.x, w / 2 + 4, AW - w / 2 - 4), y = clamp(p.y, 52, AH - 40) + up;
     const col = PS_SAY[who] || PS_SAY.hero;
@@ -557,7 +560,9 @@ const PS_SAY = {
   // the view: the hidden stay hidden (drawn, lit, their stars); the scene steps after the view each frame; the two of
   // them stand where their paths put them; his sword out of his hands while someone else has it
   const vDraw = View.draw, vGlows = View.glows, vFx = View.drawFx, vUpd = View.update;
-  const only = (V, f) => { if (!PairScene.S || !PairScene.S.hidden) return f(); const all = V.vis; V.vis = all.filter(v => !PairScene.hides(v.u)); try { return f(); } finally { V.vis = all; } };
+  // (while somebody's out of sight they're not in the row, and everyone after them has moved up one: whoever is looked for is looked for in the whole of it)
+  const vo = View.of; View.of = function (u) { const L = PairScene.all; if (!L || !u) return vo.apply(this, arguments); const v = L[u.id]; return v && v.u === u ? v : L.find(q => q && q.u === u); };
+  const only = (V, f) => { if (!PairScene.S || !PairScene.S.hidden) return f(); const all = V.vis; const was = PairScene.all; PairScene.all = all; V.vis = all.filter(v => !PairScene.hides(v.u)); try { return f(); } finally { V.vis = all; PairScene.all = was; } };
   View.draw = function (g, t) { return only(this, () => vDraw.call(this, g, t)); };
   View.glows = function (t) { return only(this, () => vGlows.call(this, t)); };
   View.drawFx = function (q, t) { return only(this, () => vFx.call(this, q, t)); };

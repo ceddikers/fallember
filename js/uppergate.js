@@ -41,9 +41,9 @@ ROAD_SCENES.gate = () => UpperGate;
       // the bar across his gate is hollow, and there's a sword in it. It's the only place he had that was long enough
       const bar = [{ say: 'Something slides about inside the bar as he puts it down.' }, { who: 'hero', mood: 'surprised', text: 'Is there a sword in there?' }, H("Yes. It's too long for the cupboard."), { who: 'duelist', mood: 'half', text: "So you've been locking the gate with it." }, H("It's a very good sword."),
         { say: 'He slides it out and looks it over. Then he holds it out to Ash with both hands.' }, H('You should have it. It would like to get out more.'), { who: 'hero', mood: 'happy', text: 'Thank you. I will.' }];
-      if (n < 2) return [H('That was very well done. Thank you.'), { who: 'hero', mood: 'half', text: 'Is your cup all right?' }, H("It's two cups now."), H('Well. I have to open the gate.'),
+      if (n < 2) return [H('That was very well done. Thank you.'), { who: 'hero', mood: 'half', friends: { mage: 'look' }, cueWord: "cups", text: 'Is your cup all right?' }, H("It's two cups now."), H('Well. I have to open the gate.'),
         { say: 'He lifts off the bar and pulls both doors open. Behind them is the same stair you could already see round the side.' }, ...(give ? bar : []),
-        { who: 'mage', mood: 'surprised', text: "There's a bud on your tree!" }, H("I haven't done anything to it."),
+        { who: 'mage', mood: 'surprised', friends: { healer: 'soft' }, cueWord: "bud", text: "There's a bud on your tree!" }, H("I haven't done anything to it."),
         { say: "It's on the lowest branch, and it's real. He looks at it for a long time." }, H("I'd better go and tell my mother.")];
       const L = [H("Well done. I'll get the gate."), { who: 'archer', mood: 'neutral', text: "You don't have to. We can go round." }, H('Please. I like opening it.')];
       if (give) L.push({ say: 'He lifts off the bar and pulls both doors open.' }, ...bar); else if (n === 2) L.push({ who: 'hero', mood: 'half', text: "What's in the bar now?" }, H('A broom.'));

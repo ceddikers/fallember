@@ -37,18 +37,18 @@ a5Road('lodger', {
       add('isnt', t, 'surprised', 'Somebody\'s down here.');
       add('no', 'lodger', 'x', 'I came for a weekend. I was told it was quiet.', { pre: 0.4 });
       add('who', 'hero', 'neutral', 'When was that?');
-      add('lod', 'lodger', 'x', 'Nine years ago.');
+      add('lod', 'lodger', 'x', 'Nine years ago.', { friends: { hero: 'look', mage: 'look' }, cueWord: "years" });
       add('which', 'sister', 'x', 'And nobody\'s ever come down?');
       add('rain', 'lodger', 'x', 'Lots of people have come down.');
       if (this.CH && h('mage')) {
         add('bot', 'lodger', 'x', 'One of you answered his bottle. I saw the move.', { pre: 0.5 });
         add('me', 'mage', 'happy', 'That was me! Was it good?');
-        add('aw', 'lodger', 'x', 'No.');
+        add('aw', 'lodger', 'x', "No. He can mate you in one.");
         add('oh', 'mage', 'embarrassed', 'Oh.', { pre: 0.3 });
-        add('mv', 'lodger', 'x', 'Nobody else has tried, though.', { pre: 0.5 });
+        add('mv', 'lodger', 'x', 'Still, nobody else even tried to answer him.', { pre: 0.5 });
       }
       add('do', 'lodger', 'x', 'Do any of you play?', { pre: 0.4 });
-      if (h('duelist')) { add('nev', 'duelist', 'posing', 'I\'ve never lost.'); add('kn', one('archer', 'mage', 'healer') || 'hero', 'neutral', "Ask him what happened to the board the last time he was losing."); }
+      if (h('duelist')) { add('nev', 'duelist', 'smirk', 'I\'ve never lost.', { friends: { archer: 'tilt' } }); add('kn', one('archer', 'mage', 'healer') || 'hero', 'neutral', "Ask him what happened to the board the last time he was losing."); }
       add('hor', 'hero', 'neutral', "I can play a bit. My sister taught me how the horses go.");
       add('dn', 'lodger', 'x', 'Good. So do they.', { pre: 0.7 });
       add('one', 'lodger', 'x', 'I\'d like one good game. Nobody\'s managed it yet.');
@@ -57,9 +57,9 @@ a5Road('lodger', {
   CHOICES() { return [{ label: 'Play her', sub: A5_HARD, go: 'fight' }, { label: 'Ask for a lesson', sub: `For the next ${CLR_LESSON} fights, everyone's first turn comes sooner`, go: 'lesson' }, { label: 'Go back up', sub: 'Nothing gained, nothing lost', go: 'leave' }]; },
   more(go, h, one) {
     const t = one('mage', 'healer', 'archer', 'duelist') || 'sister';
-    if (go === 'fight') return a5Say(add => { add('f1', 'hero', 'determined', 'Okay. Where do we stand?'); add('f2', 'lodger', 'x', 'You\'re standing on it.', { pre: 0.3 }); });
-    if (go === 'lesson') return a5Say(add => { add('s1', 'lodger', 'x', 'All right. Sit down. This one\'s the horse.'); add('s2', t, 'neutral', 'We know that one\'s the horse.'); add('s3', 'lodger', 'x', 'You\'re further along than I thought.', { pre: 0.4 }); });
-    return a5Say(add => { add('l1', 'hero', 'neutral', 'We should probably get on.'); add('l2', 'lodger', 'x', 'That\'s a draw, then. I\'ll write it down.', { pre: 0.5 }); });
+    if (go === 'fight') return a5Say(add => { add('f1', 'hero', 'determined', 'Okay. Where do we stand?'); add('f2', 'lodger', 'x', 'You\'re standing on it.', { friends: { hero: 'bow' }, pre: 0.3 }); });
+    if (go === 'lesson') return a5Say(add => { add('s1', 'lodger', 'x', 'All right. Sit down. This one\'s the horse.'); add('s2', t, 'neutral', 'We know that one\'s the horse.'); add('s3', 'lodger', 'x', 'You\'re further along than I thought.', { friends: { archer: 'tilt' }, pre: 0.4 }); });
+    return a5Say(add => { add('l1', 'hero', 'neutral', 'We should probably get on.'); add('l2', 'lodger', 'x', 'That\'s a draw, then. I\'ll write it down.', { friends: { hero: 'look' }, pre: 0.5 }); });
   },
   ways() {
     const w = {}, L = ['hero', 'sister', 'duelist', 'archer', 'mage', 'healer']; L.forEach((k, i) => { const p = this.AT[k], d = 0.4 + i * 0.32; w[k] = [[0, -70 - i * 26, 262 + (i % 3) * 14], [d, -70 - i * 26, 262 + (i % 3) * 14], [d + 3.0 + 0.1 * i, p[0], p[1]]]; });
@@ -67,7 +67,7 @@ a5Road('lodger', {
   },
   face(k, t) { return k === 'lodger' ? -1 : 1; },
   acts() { const f = this.sAt('f2', -0.1); return { lodger: [[0, 'lie', 0], [this.sAt('lod', 0.1), 'lieTalk', 0.4], [this.sAt('rain'), 'lie', 0.5], [this.sAt('do', 0.1), 'lieTalk', 0.4], [this.sAt('dn', -0.3), 'lieUp', 0.35], [f, 'lieUp', 0.3]] }; },
-  shots() { return [[0, 300, 180, 1.0], [1.55, 330, 190, 1.15], [this.sAt('noise', -0.4), 470, 192, 1.6], [this.sAt('isnt', -0.3), 360, 206, 1.4], [this.sAt('no', -0.3), 440, 192, 1.6], [this.sAt('which', -0.3), 420, 198, 1.5], [this.sAt('rain', -0.2), 480, 184, 2.0], [this.sAt('bot', -0.5), 380, 204, 1.4], [this.sAt('aw', -0.3), 440, 192, 1.6], [this.sAt('nev', -0.4), 250, 218, 1.7], [this.sAt('dn', -0.4), 470, 184, 2.0], [(this.T.choice || this.E[this.LINES.length - 1] + 0.2), 330, 186, 1.2], [this.sAt('f1', -0.2), 330, 220, 1.5], [this.sAt('l1', 1.0), 260, 214, 1.35], [this.sAt('l2', -0.4), 450, 190, 1.7]]; },
+  shots() { return [[0, 300, 180, 1.0], [1.55, 330, 190, 1.15], [this.sAt('noise', -0.4), 470, 192, 1.6], [this.sAt('isnt', -0.3), 360, 206, 1.4], [this.sAt('no', -0.3), 440, 192, 1.6], [this.sAt('which', -0.3), 420, 198, 1.5], [this.sAt('rain', -0.2), 480, 184, 2.0], [this.sAt('bot', -0.5), 380, 204, 1.4], [this.sAt('aw', -0.3), 440, 192, 1.6], [this.sAt('nev', -0.4), 250, 218, 1.7], [this.sAt('dn', -0.4), 470, 184, 2.0], [this.choiceAt(), 330, 186, 1.2], [this.sAt('f1', -0.2), 330, 220, 1.5], [this.sAt('l1', 1.0), 260, 214, 1.35], [this.sAt('l2', -0.4), 450, 190, 1.7]]; },
   // one more mark on the wall
   under(q, t) { const u = t - this.sAt('l2', 0.9); if (u > 0) { q.fillStyle = '#e8f4e8'; for (let i = 0; i < Math.min(9, u * 14); i++) q.fillRect(446, 176 + i, 1, 1); for (let i = 0; i < clamp((u - 0.8) * 14, 0, 9); i++) q.fillRect(449, 176 + i, 1, 1); } },
   cuesOf() { return [['ck', this.sAt('l2', 0.9), 'a5Scratch']].filter(c => typeof SOUNDS === 'undefined' || SOUNDS[c[2]]); },

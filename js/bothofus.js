@@ -9,10 +9,10 @@
 // their fire does. She is a guest on the stage (View.mkVis), not one of the party. To try it: tools/film.html?fight=shoreAct&both=1&move=bothOfUs, or play with &both=1.
 
 const BO_T = { h1: 2.55, h2: 3.1, h3: 4.15, h4: 5.0, h5: 6.0, h6: 6.5, go: 7.72, clickA: 8.12, h7: 8.6, back: 9.5, end: 10.12 }, BO_STR = [1.5, 1.5, 1.9, 1.9, 1.3, 1.3, 6.6];
-const BO_R = ['#2a0610', '#8c1820', '#e8482a', '#ffab48', '#fff2c4'], BO_W = ['#3a2a5c', '#9a7cc8', '#f0c4dc', '#ffeed4', '#ffffff'];
+const BO_R = ['#2a0610', '#8c1820', '#e8482a', '#ffab48', '#fff2c4'], BO_W = ['#3a2a5c', '#9a7cc8', '#f0c4dc', '#ffeed4', '#ffffff'], BO_WS = ['#2a1a50', '#7450ac', '#c078c4', '#f0b0cc', '#fff4e0'];          // (WS: the body of her cuts, which the light in the place would burn out flat if it was white)
 MOVES.bothOfUs = {
   name: 'Both of Us', who: 'hero', both: true, el: 'fire', ranged: true, noCut: true, all: true, reach: 58, delay: 1, kind: 'press',
-  hint: "{hero} and his sister. Six hits on every enemy, then one cut with two swords. Uses his ultimate and her one time to step in.", lead: [],
+  hint: '{hero} and {sis} hit all enemies. Time 6 cuts and they finish together. Uses his ultimate and her one turn this fight.', lead: [],
   blows: [['h1', 6, 'windA'], ['h2', 6, 'windB'], ['h3', 8, 'windA'], ['h4', 8, 'windB'], ['h5', 6, 'windA'], ['h6', 6, 'windB']].map(([k, wt, sfx], i) => ({ at: BO_T[k], input: 'press', wt, str: BO_STR[i], el: 'fire', wind: -0.22, sfx, noEvade: true, sis: i % 2 === 1, keys: [] }))
     .concat([{ at: BO_T.h7, input: 'auto', from: 5, wt: 18, str: BO_STR[6], el: 'fire', wind: -0.05, noEvade: true, keys: [] }]),
   tail: [], end: BO_T.end - BO_T.h7,
@@ -29,7 +29,7 @@ const BO = {
     if (F.mods.sisHold) F.a5Hold = true; if (F.mods.sisTwice && !F.sis2 && F.units.some(q => q.side === 'enemy' && KITS[q.kind].boss)) { F.sis2 = true; F.sisUsed = false; }
     const E = F.living('enemy'), xs = E.map(e => e.x), mx = xs.reduce((n, x) => n + x, 0) / xs.length, Y = FIGHT_Y;
     fightStart(F, u, 'bothOfUs', target); const L = Math.max(236, Math.min(...xs) - 66), R = Math.min(608, Math.max(...xs) + 62);
-    const she = { id: 900 + F.n % 97, side: 'hero', kind: 'sister', name: 'His Sister', x: 214, y: Y - 4, hp: 1, hpMax: 1, st: u.st, fx: {}, mods: {}, sisLit: 1, guest: true };
+    const she = { id: 900 + F.n % 97, side: 'hero', kind: 'sister', name: nameIn('{sister}'), x: 214, y: Y - 4, hp: 1, hpMax: 1, st: u.st, fx: {}, mods: {}, sisLit: 1, guest: true };
     this.on = { F, a: F.act, u, she, mx, Y, L, R, E, hx: u.x, hy: u.y, cut: null, t0: F.t, played: new Set(), v: null, cam0: null }; this.path(this.on); return true;
   },
   // the time inside it, held at each hit as the poses are
@@ -177,13 +177,13 @@ const BO = {
     // 1, his: a long low sickle along the floor
     u = T - B.h1; if (u > -0.1 && u < 0.5) { const k = G(0), a = clamp((u + 0.1) / 0.17, 0, 1), P = []; for (let i = 0; i <= 26; i++) { const s = i / 26 * a; P.push([lerp(S.L - 70, S.R + 26, s), Y + 3 - 15 * Math.sin(Math.PI * s * 0.8) * k + 4 * s, 0.3 + 11 * k * Math.pow(Math.sin(Math.PI * Math.min(1, s * 0.86)), 1.3) * bxPop(u + 0.1)]); } bxStroke(q, P, BO_R, gone(u, 0.5), 7081); this.tongues(q, P, BO_R, u, 0.5, 11); }
     // 2, hers: a tall new moon coming down through them
-    u = T - B.h2; if (u > -0.05 && u < 0.55) { const k = G(1), a = clamp((u + 0.05) / 0.11, 0, 1); bxStroke(q, this.arc(mx - 22, Y - 52, 66 * k, 62 * k, -2.0, -2.0 + 3.25 * a, 13 * k * bxPop(u + 0.05), 26, 0.35), BO_W, gone(u, 0.55), 7082); }
+    u = T - B.h2; if (u > -0.05 && u < 0.55) { const k = G(1), a = clamp((u + 0.05) / 0.11, 0, 1); bxStroke(q, this.arc(mx - 22, Y - 52, 66 * k, 62 * k, -2.0, -2.0 + 3.25 * a, 13 * k * bxPop(u + 0.05), 26, 0.35), BO_WS, gone(u, 0.55), 7082); }
     // 3, he throws her: four white blades going round
-    u = T - B.h3; if (u > -0.12 && u < 0.5) { const k = G(2), r = 47 * k * bxPop(u + 0.12, 0.12), sp = -13 * (u + 0.12) * (1 - 0.8 * clamp(u / 0.5, 0, 1)); for (let i = 0; i < 4; i++) { const a = sp + i * TAU / 4, P = []; for (let j = 0; j <= 12; j++) { const z = j / 12; P.push([mx + Math.cos(a - z * 1.25) * r * (0.22 + 0.78 * z), Y - 36 + Math.sin(a - z * 1.25) * r * (0.22 + 0.78 * z) * 0.92, 0.3 + 7 * k * Math.sin(Math.PI * Math.min(1, z * 0.93 + 0.05))]); } bxStroke(q, P, BO_W, gone(u, 0.5), 7083 + i); } }
+    u = T - B.h3; if (u > -0.12 && u < 0.5) { const k = G(2), r = 47 * k * bxPop(u + 0.12, 0.12), sp = -13 * (u + 0.12) * (1 - 0.8 * clamp(u / 0.5, 0, 1)); for (let i = 0; i < 4; i++) { const a = sp + i * TAU / 4, P = []; for (let j = 0; j <= 12; j++) { const z = j / 12; P.push([mx + Math.cos(a - z * 1.25) * r * (0.22 + 0.78 * z), Y - 36 + Math.sin(a - z * 1.25) * r * (0.22 + 0.78 * z) * 0.92, 0.3 + 7 * k * Math.sin(Math.PI * Math.min(1, z * 0.93 + 0.05))]); } bxStroke(q, P, BO_WS, gone(u, 0.5), 7083 + i); } }
     // 4, she throws him: a red drill, right through and out the other side
     u = T - B.h4; if (u > -0.2 && u < 0.5) { const k = G(3), head = this.ash(Math.min(T, B.h4 + 0.16)), x1 = S.C.x + 10, x0 = Math.min(x1 - 4, head.x - 10); for (let s = 0; s < 2; s++) { const P = [], n = 40; for (let i = 0; i <= n; i++) { const z = i / n, x = lerp(x0, x1, z), an = z * 15 + s * Math.PI - T * 26 * (1 - clamp(u / 0.4, 0, 1)); P.push([x, Y - 18 - 16 * Math.sin(Math.PI * Math.min(1, z * 1.1)) * 0.3 + Math.sin(an) * (3 + 15 * z) * k, 0.4 + 4.6 * k * (0.55 + 0.45 * Math.cos(an)) * (1 - z * 0.7)]); } bxStroke(q, P, s ? [BO_R[0], BO_R[0], BO_R[1], BO_R[2], BO_R[3]] : BO_R, gone(u, 0.5, 0.4), 7090 + s); } }
     // 5 and 6, round them: a curtain of fire along the way each of them came
-    for (const [i, h, w, C] of [[4, B.h5, 'ash', BO_R], [5, B.h6, 'sis', BO_W]]) { u = T - h; if (u < -0.22 || u > 0.6) continue; const k = G(i), P = []; for (let j = 0; j <= 24; j++) { const s = h - 0.23 + 0.44 * (j / 24); if (s > T) break; const p = this[w](s), z = Math.sin(Math.PI * j / 24); P.push([p.x, p.y - 4 - 10 * z, 0.5 + 6.5 * z * k]); } if (P.length > 2) { bxStroke(q, P, C, gone(u, 0.6), 7095 + i); this.tongues(q, P, C, u, 0.6, 26 * k); } }
+    for (const [i, h, w, C] of [[4, B.h5, 'ash', BO_R], [5, B.h6, 'sis', BO_WS]]) { u = T - h; if (u < -0.22 || u > 0.6) continue; const k = G(i), P = []; for (let j = 0; j <= 24; j++) { const s = h - 0.23 + 0.44 * (j / 24); if (s > T) break; const p = this[w](s), z = Math.sin(Math.PI * j / 24); P.push([p.x, p.y - 4 - 10 * z, 0.5 + 6.5 * z * k]); } if (P.length > 2) { bxStroke(q, P, C, gone(u, 0.6), 7095 + i); this.tongues(q, P, C, u, 0.6, 26 * k); } }
   },
   tongues(q, P, C, u, L, h) { const n = Math.floor(clamp(u + 0.2, 0, 1) * 60); for (let i = 0; i < 44; i++) { const p = P[Math.floor(hash2(i, 1, 7100) * P.length)], k = clamp((u + 0.06) / L - 0.35 * hash2(i, 2, 7100), 0, 1); if (!p || k <= 0 || k >= 1) continue; const hh = h * (0.4 + 0.6 * hash2(i, 3, 7100)) * Math.sin(Math.PI * k), x = p[0] + (hash2(i, 4, 7100) - 0.5) * 12 + 3 * Math.sin(k * 7 + i), y = p[1] - p[2] * 0.7; q.fillStyle = C[2]; q.fillRect(Math.round(x) - 1, Math.round(y - hh * 0.75), 3, Math.round(hh * 0.75)); q.fillStyle = C[3]; q.fillRect(Math.round(x), Math.round(y - hh), 1, Math.round(hh)); } void n; },
   // the thread of her scarf, from her hand to his wrist, before she pulls

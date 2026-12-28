@@ -34,8 +34,8 @@ if (typeof BOON_ICONS !== 'undefined') {
 // ---------------------------------------------------------------- the Night Lamp, for the healer: what is left of her moon, round a lantern
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.nightLamp = NEW_WEAPONS.nightLamp = { name: 'The Night Lamp', slot: 'weapon', who: 'healer', rar: 4, relic: true, own: 'THE SAINT', stat: { mag: 28, hp: 24 },
-    fx: { lentLight: 0.2 }, text: 'The last fighter she healed glows, and deals 20% more damage until an attack hurts them.',
-    fx5: { lentLight: 0.3 }, text5: 'The last fighter she healed glows, and deals 30% more damage until an attack hurts them.', embers: 200 };
+    fx: { lentLight: 0.2 }, text: 'The last ally Celestia healed glows and deals 20% more damage until an attack hurts them.',
+    fx5: { lentLight: 0.3 }, text5: 'The last ally Celestia healed glows and deals 30% more damage until an attack hurts them.', embers: 200 };
   ITEMS.relic_nightLamp = { name: 'Relic: The Night Lamp', rar: 4, kind: 'relic', gear: 'nightLamp' };
 }
 // Its shape: black wood, and the lamp hung inside a thin ivory moon
@@ -92,7 +92,7 @@ ROAD_EVENTS.saintnight = {
           else L.push(
             { say: 'Her moon goes out. She sits down on the road, and then she yawns.' },
             { name: quietHer, text: "Oh, I know this feeling now. Will you stay till I fall asleep?" },
-            { who: 'mage', mood: 'happy', text: "Here, take my blanket. I can share if it gets cold." },
+            { who: 'mage', mood: 'happy', friends: { hero: 'soft' }, cueWord: "blanket", text: "Here, take my blanket. I can share if it gets cold." },
             { say: "She's asleep before anyone can say goodbye, so they go past her quietly." });
           L.push(s.quietLamp ? { say: 'A piece of her moon is still lying on the road. Celestia hangs her lantern inside it, and it fits.' } : { say: 'There are two stones where she was sitting, and they are still warm.' });
           return L;

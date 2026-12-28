@@ -55,8 +55,8 @@ const flnMenu = () => {
 if (typeof Menu !== 'undefined') flnMenu(); else document.addEventListener('DOMContentLoaded', () => { if (typeof Menu !== 'undefined') flnMenu(); });
 if (typeof COACH !== 'undefined') {
   COACH.fallen = { who: 'hero', title: 'EMBERS OF THE FALLEN', pages: [
-    'Somebody\'s down, but they\'re not gone. In here their ember stays lit. On your turn, press V to carry them back. It costs 2 Focus, and you still get your turn.',
-    'Press clean and they get up with more health. If the same person keeps falling, there\'s less to bring back each time.',
+    'Look, their ember\'s still burning! Press V on your turn to bring them back. It costs 2 Focus, and you still get to act.',
+    'Press as the ember touches your hand. CLEAN gives them more HP. Each time we bring the same person back, they get a little less.',
   ] };
   if (typeof COACH_SHOWN !== 'undefined') COACH_SHOWN.add('fallen');
   const up0 = Coach.update; Coach.update = function (F) { const r = up0.call(this, F); if (!this.on && F && !F.over && !App.auto && F.phase === 'menu' && Menu.mode === 'main' && App.runKind && App.runKind !== 'lesson' && flnCan(F, F.turn)) this.tryF(F, 'fallen'); return r; };

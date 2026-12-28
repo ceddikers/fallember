@@ -20,13 +20,15 @@ const pcTones = u => PC_TONES[u.kind] || PC_TONES.hero;
 const PairCharge = {
   // the act whose string is up (or has just ended, for the moment it shows how it went)
   of(F) { const a = F && F.act; return a && a.pc ? a : null; },
+  // everybody charging: the two of them, or all who are standing in front (All of Us, team.js)
+  us(a) { return a.teamU || [a.actor, a.partner].filter(Boolean); },
   // how far in the charge is drawn: 0 .. 1
   inK(a, t) { const S = a.pc, end = S.done ? S.end : S.t0 + S.T; return smooth(clamp((t - S.t0 + PC_IN) / 0.35, 0, 1)) * (1 - smooth(clamp((t - a.t0 + 0.05) / 0.25, 0, 1))) * (t < end + 1 ? 1 : 1); },
   // every frame: the effects of the charge, set off as the keys come
   tick(V, t) {
     const a = this.of(V.F);
     if (!a || t > a.t0 + 0.4) return;
-    const S = a.pc, us = [a.actor, a.partner].filter(Boolean);
+    const S = a.pc, us = this.us(a);
     if (!S.fx) {
       S.fx = true; S.seen = 0;
       us.forEach((u, k) => Fx.kind('pcAura', { u, a, k, t0: S.t0 - PC_IN + 0.1, life: 20 }));
@@ -40,7 +42,7 @@ const PairCharge = {
       Fx.sparks({ x: u.x, y: u.y - 20, dx: 0, dy: -1, n: 8 + i * 2, speed: 110, t0: at, life: 0.4, tones: [T[0], T[1], T[2]] });
       if (last) {
         Sfx.play('bellHit', Math.max(0, at - t) + 0.03, 4); Sfx.play('flare', Math.max(0, at - t) + 0.05);
-        Fx.kind('pcJoin', { a, t0: at + 0.04, life: PC_LEAD + 0.1 });
+        for (let j = 0; j < Math.max(1, us.length - 1); j++) Fx.kind('pcJoin', { a: a.teamU ? { actor: us[j], partner: us[j + 1] } : a, t0: at + 0.04, life: PC_LEAD + 0.1 });
         for (const w of us) { const W = pcTones(w); Fx.kind('pcPulse', { x: w.x, y: w.y, t0: at + 0.06, life: 0.5, tones: W, big: true, seed: 40 + w.id }); }
       }
     }
@@ -51,8 +53,8 @@ const PairCharge = {
   camera(t, V, base) {
     const a = this.of(V.F);
     if (!a || t >= a.t0) return null;
-    const S = a.pc, hv = V.of(a.actor), pv = V.of(a.partner || a.actor), k = smooth(clamp((t - S.t0 + PC_IN) / 0.4, 0, 1));
-    const xs = [hv.x, pv.x], c = { x: (Math.min(...xs) + Math.max(...xs)) / 2 + 20, y: FIGHT_Y - 40, z: 1.5 };
+    const S = a.pc, k = smooth(clamp((t - S.t0 + PC_IN) / 0.4, 0, 1));
+    const xs = this.us(a).map(u => V.of(u).x), c = { x: (Math.min(...xs) + Math.max(...xs)) / 2 + 20, y: FIGHT_Y - 40, z: 1.5 };
     return { x: lerp(base.x, c.x, k), y: lerp(base.y, c.y, k), z: lerp(base.z, c.z, k) };
   },
   dark(t, V) {
@@ -71,7 +73,7 @@ const PairCharge = {
     const gap = 24, w = n * gap - 7, cx = Math.round(AW / 2), y = Math.round(AH * 0.27), x0 = cx - (w - 17) / 2;
     const inn = easeOut(clamp((t - S.t0 + 0.12) / 0.16, 0, 1)), fade = over ? clamp((t - endT - 0.25) / 0.3, 0, 1) : 0;
     if (fade >= 1) return;
-    const g = UI.g, A = pcTones(a.actor), B = pcTones(a.partner || a.actor);
+    const g = UI.g, us = this.us(a), A = pcTones(a.actor), B = pcTones(us[us.length - 1]);
     g.save(); g.globalAlpha = 1 - fade;
     // the slab: cut on a slant at both ends, its top edge in the leader's colour and its bottom in the partner's
     const L = x0 - 22, R = x0 + w + 6, sy = y - 14, H = 30, slide = Math.round((1 - inn) * 40);
@@ -94,7 +96,7 @@ const PairCharge = {
       const kx = Math.round(x0 + i * gap) + dx - slide, ky = y + dy;
       PartyFx.keyCap(kx, ky, S.keys[i], how);
       // a right key: it flashes white in the colour of the one it fires, a ring opens around it
-      const since = pressedAt !== undefined ? t - pressedAt : 9, C = i % 2 ? B : A;
+      const since = pressedAt !== undefined ? t - pressedAt : 9, C = pcTones(us[i % us.length]);
       if (how === 'done' && since < 0.26) {
         const r = Math.round(10 + since * 40), col = since < 0.08 ? C[0] : since < 0.16 ? C[1] : C[2];
         if (since > 0.03 && Math.floor(since * 30) % 3 !== 2) { uiBox(kx - r, ky - r, 2 * r + 1, 1, col); uiBox(kx - r, ky + r, 2 * r + 1, 1, col); uiBox(kx - r, ky - r, 1, 2 * r + 1, col); uiBox(kx + r, ky - r, 1, 2 * r + 1, col); }
@@ -127,11 +129,11 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
   pcAura(q, e, u, dt) {
     const a = e.a, S = a.pc, t = e.t0 + dt, w = e.u, T = pcTones(w);
     if (t > a.t0 + 0.1) return;
-    const n = S.keys.length, mine = S.at.filter((_, i) => i % 2 === e.k).length, all = Math.ceil(n / 2) - (e.k && n % 2 ? 0 : 0);
+    const n = S.keys.length, m2 = PairCharge.us(a).length, mine = S.at.filter((_, i) => i % m2 === e.k).length, all = Math.ceil(n / 2) - (e.k && n % 2 ? 0 : 0);
     const k = clamp(S.i / n, 0, 1), inn = smooth(clamp(dt / 0.3, 0, 1)), x = w.x, y = w.y;
     const fiz = S.done && S.i < n ? clamp((t - S.end) / 0.3, 0, 1) : 0, A = inn * (1 - fiz * 0.7);
     // the floor sigil: a ring, and the arc of it filled for each of this one's keys
-    const R = 20, rr = 0.32, fill = mine / Math.max(1, e.k ? Math.floor(n / 2) : Math.ceil(n / 2));
+    const R = 20, rr = 0.32, fill = mine / Math.max(1, Math.ceil((n - e.k) / m2));
     for (let i = 0; i < 72; i++) {
       const an = i / 72 * TAU + dt * (e.k ? -0.8 : 0.8), lit = i / 72 < fill;
       if (!lit && i % 3) continue;

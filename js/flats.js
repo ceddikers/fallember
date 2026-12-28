@@ -44,14 +44,14 @@ ROAD_EVENTS.outrider = {
         get after() { const s = Run.s; return [
           { name: flatsHer, text: "That's enough, you win! Easy, boy. Give him a little room, please." },
           { who: 'mage', mood: 'worried', text: 'Is he all right?' },
-          { name: flatsHer, text: "He'll be fine once he's got his breath. Do you lot really walk this far every day?" },
+          { name: flatsHer, friends: { mage: 'soft' }, cueWord: "fine", text: "He'll be fine once he's got his breath. Do you lot really walk this far every day?" },
           { who: 'hero', mood: 'tired', text: "Most days. We go till it gets dark or somebody starts asking about supper." },
           ...(s && s.flatsSabre ? [
             { name: flatsHer, text: "You in the mask, were you skating? I've got a sabre I can't swing unless we're at a full gallop. See how it feels." },
             { who: 'duelist', mood: 'happy', text: "Oh, I like the weight. I'd need a good stretch of ice to get it going." },
           ] : []),
           { name: flatsHer, text: "If you get tired of walking, blow this whistle. He'll come running. Be ready to jump on." },
-          { who: 'archer', mood: 'happy', text: "Can I try it now?" },
+          { who: 'archer', mood: 'happy', friends: { duelist: 'tilt' }, cueWord: "now", text: "Can I try it now?" },
           { name: flatsHer, text: "Let him catch his breath first. He's got his eye on that patch of grass." },
           { say: 'She leans down on her way past the marker stone and scratches a line on your side of it.' },
         ]; }, gain: s => 'Her Whistle  ·  ' + (s.flatsSabre ? 'The Long Sabre  ·  +1 Heartstone' : '+2 Heartstones') },

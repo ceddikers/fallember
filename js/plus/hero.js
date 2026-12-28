@@ -15,8 +15,8 @@ Object.assign(MOVES, {
   // (noCut: he can't stop half way through; a missed press still lands, weak and cold, and the rush goes on)
   blazingRush: {
     name: 'Blazing Rush', who: 'hero', reach: 58, cost: 2, delay: 1, kind: 'press', el: 'fire', noCut: true,
-    hint: 'Deals heavy damage to one enemy in 3 hits.',
-    note: 'If no press is missed, a clean last hit Burns the enemy.',
+    hint: 'Rush one enemy for 3 hits and heavy damage.',
+    note: 'Hit all 3 and finish cleanly to Burn it for 3 turns.',
     dashAt: 0.36,
     lead: [[0.14, 'brCoil', 0.12]],
     blows: [
@@ -39,8 +39,8 @@ Object.assign(MOVES, {
   phoenixSpiral: {
     name: 'Phoenix Spiral', who: 'hero', reach: 46, cost: 3, delay: 1.4, kind: 'press', el: 'fire', noCut: true,
     power: 1.25,          // (v0.80.0) closer to Heartfire's damage over time; it stays a little under, since it staggers far more
-    hint: 'Deals massive damage to one enemy in 6 hits.',
-    note: "If no press is missed, a clean last hit delays the enemy's next turn.",
+    hint: 'Six cuts deal massive damage to one enemy.',
+    note: 'Hit all 6 and finish cleanly to delay its next turn.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.6, input: 'press', wt: 4, str: 0.52, mag: 0.2, wind: -0.22, sfx: 'windB',
@@ -65,7 +65,7 @@ Object.assign(MOVES, {
   // wall hits (charged: the plant is a charge beat, like Last Ember's charge keys).
   sunbreaker: {
     name: 'Sunbreaker', who: 'hero', ranged: true, cost: 4, delay: 1.6, kind: 'press', el: 'fire', all: true, noCut: true, charged: true,
-    hint: 'One heavy hit on every enemy. Long recovery.',
+    hint: 'Slam every enemy for heavy damage. Long recovery.',
     lead: [[0.14, 'ready', 0.1], [0.44, 'sbLift', 0.26]],
     blows: [
       { at: 0.66, input: 'press', beat: true, ult: 'charge', wt: 0, wind: -0.02, sfx: 'sbPlant',

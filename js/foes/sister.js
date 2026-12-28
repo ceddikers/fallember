@@ -55,6 +55,8 @@ function sisRibbon(P, W, K, o = {}) {
     prDot({ x, y }, sisTone(t, clamp((u - hue[0]) / (1 - hue[0]), 0, 1) * hue[1]));
   }
 }
+// how far behind her neck her hair has to be, d down from it: over her back, then clear of her hips
+const sisDrape = (p, d) => (d <= 0 ? 0 : Math.max(0, p.stt) * Math.min(1, d / 8) + 1.5 + Math.min(d, 20) * 0.3 * clamp((15 - p.sth) / 5, 0, 1));
 const SIS_N = 8, SIS_L = 28;          // (the chain her hair hangs on: links, and how long in all)
 // c.H: the chain now, each point from its root. c.b: which way behind her is on the picture, -1 left .. 1 right (in her own frame)
 function sisHairBack(st, c) {
@@ -68,6 +70,7 @@ function sisHairFront(st, c) {
   lock(-6, 9, 14, 1.75, 0); if (D > 0.3) lock(6.4, 10, 11.5, 1.25, -0.4);
 }
 function sisSun(st, t, lit) {
+  if (lit < 0) return;          // (her afterimages have none: sister-look.js)
   const x = st.at.hx + 7.4, y = st.at.hy + 7, r = 9.6, ring = [], G = SIS_RAMP;
   for (let i = 0; i <= 14; i++) { const a = Math.PI * (1.06 - i / 14 * 1.12); ring.push({ x: x + Math.cos(a) * r, y: y - Math.sin(a) * r }); }
   if (lit > 0.1) for (let k = 0; k < 7; k++) { const a = Math.PI * (0.98 - k / 6 * 0.96), big = k % 2 ? 0.72 : 1, h = (4.6 * big + Math.sin(t * 8 + k * 2.1) * 0.6) * Math.min(lit, 1.9), w = 1.5 * big + 0.2, c = Math.cos(a), n = Math.sin(a), at = (d, o) => ({ x: x + c * (r + d) - n * o, y: y - n * (r + d) - c * o }), tip = at(h, Math.sin(t * 6 + k) * 0.5); tip.y -= Math.abs(c) * 1.4;
@@ -77,10 +80,10 @@ function sisSun(st, t, lit) {
 // the skirt goes on after her legs and before her chest and arms (the torso map draws it: sisMaps). It swings the way her hair does and
 // stands out in a spin
 function sisSkirt(c) {
-  const st = c.st, R = c.pals.R, x = st.at.cx - 0.2, y = st.at.cy, sw = clamp(c.H[4].x * 0.35, -3, 3), fl = c.fl, L = 7.6 - fl * 2, w = 8 + fl * 3.4 + c.wide;
-  const ply = (len, wd, Rm, dip) => { const hx = x + sw * (len / L), hy = y + len; prPart(); prPoly([{ x: x - 2.9, y: y + 0.4 }, { x: x + 2.9, y: y + 0.4 }, { x: x + 4.4, y: y + 2 }, { x: hx + wd, y: hy - 1.2 - fl }, { x: hx + wd * 0.5, y: hy + dip }, { x: hx - wd * 0.5, y: hy + dip }, { x: hx - wd - 0.2, y: hy - 1 - fl }, { x: x - 4.6, y: y + 2 }], Rm, 0.5); return [hx, hy]; };
+  const st = c.st, R = c.pals.R, x = st.at.cx - 0.2, y = st.at.cy, sw = clamp(c.H[4].x * 0.35, -3, 3), fl = c.fl, L = (7.6 - fl * 2) * (1 - 0.36 * (c.low || 0)), w = 8 + fl * 3.4 + c.wide, cu = Math.cos(st.at.b * Math.PI / 4), lo = c.low || 0, uR = 4.4 * lo * Math.max(cu, -cu * 0.5), uL = 4.4 * lo * Math.max(-cu, cu * 0.5);          // (uL, uR: her thighs push the hem up, the front one twice as far)
+  const ply = (len, wd, Rm, dip) => { const hx = x + sw * (len / L), hy = y + len; prPart(); prPoly([{ x: x - 2.9, y: y + 0.4 }, { x: x + 2.9, y: y + 0.4 }, { x: x + 4.4, y: y + 2 }, { x: hx + wd, y: hy - 1.2 - fl - uR }, { x: hx + wd * 0.5, y: hy + dip - uR * 0.4 }, { x: hx - wd * 0.5, y: hy + dip - uL * 0.4 }, { x: hx - wd - 0.2, y: hy - 1 - fl - uL }, { x: x - 4.6, y: y + 2 }], Rm, 0.5); return [hx, hy]; };
   ply(L, w, SIS_RAMP.frill, 0.5); ply(L - 1.2, w - 0.3, SIS_RAMP.hem, 0.5);
-  const [hx, hy] = ply(L - 3, w - 1.1, R.coat, 0.5), g = PK('#ffdc7a'), W = w - 1.1, H = [[-W + 0.4, -1.6 - fl], [-W * 0.5, -0.5], [W * 0.5, -0.5], [W - 0.5, -1.7 - fl]];
+  const [hx, hy] = ply(L - 3, w - 1.1, R.coat, 0.5), g = PK('#ffdc7a'), W = w - 1.1, H = [[-W + 0.4, -1.6 - fl - uL], [-W * 0.5, -0.5 - uL * 0.4], [W * 0.5, -0.5 - uR * 0.4], [W - 0.5, -1.7 - fl - uR]];
   for (let i = 0; i < 3; i++) prLine({ x: hx + H[i][0], y: hy + H[i][1] }, { x: hx + H[i + 1][0], y: hy + H[i + 1][1] }, g, true);
   for (const q of [-0.45, 0.3]) prLine({ x: x + q * 4, y: y + 1.6 }, { x: hx + q * W, y: hy - 0.6 }, R.coat.d, true);
 }
@@ -95,9 +98,10 @@ function sisWrap(st, R) {
   prPart(); prEll({ x: x - 2.4, y: y + 0.4 }, 2.7, 1.7, R.scarf); prEll({ x: x + 2.4, y: y + 0.4 }, 2.6, 1.6, R.scarf); prEll({ x, y: y + 0.9 }, 3.4, 1.6, R.scarf); prLine({ x: x - 3.4, y: y - 0.4 }, { x: x - 1, y: y + 0.3 }, hi, true); prLine({ x: x + 1.4, y: y + 0.2 }, { x: x + 3.4, y: y - 0.4 }, hi, true);
 }
 // standing easy, as approved: the sword hangs from the hand at her hip and trails behind her
-function sisHold(st, pals, tick) {
-  const x = st.at.cx, y = st.at.cy, H = { x: x - 5.4, y: y + 1.2 }, E = { x: x - 6.2, y: y - 2.8 }, S = st.shoulder, Z = SIS_RAMP.sleeve;
-  GC.hunterSword(H, { x: H.x - 0.86 * 25, y: H.y + 0.5 * 25 }, pals, false, tick);
+// (2026-12-28) k: how far it has gone up on her shoulder instead, over behind her back. tap: how far off it again (sister-look.js)
+function sisHold(st, pals, tick, noBlade, k = 0, tap = 0) {
+  const x = st.at.cx, y = st.at.cy, H = { x: x - 5.4 + 0.6 * k, y: y + 1.2 - 5.4 * k + tap }, E = { x: x - 6.2 - 1.2 * k, y: y - 2.8 + 2.2 * k }, S = st.shoulder, Z = SIS_RAMP.sleeve, A = Math.PI - 0.527 + (1.36 - 0.24 * tap) * k;
+  if (!noBlade) GC.hunterSword(H, { x: H.x + Math.cos(A) * 24.87, y: H.y + Math.sin(A) * 25.02 }, pals, false, tick);
   prPart(); prCap(S, E, 1.8, 1.5, Z); prCap(E, { x: (E.x + H.x) / 2, y: (E.y + H.y) / 2 }, 1.5, 1.5, Z); sisCuff(H, E, pals.R, 0.72);
 }
 
@@ -125,8 +129,23 @@ function sisSolve(p) {
 
 // ---------------------------------------------------------------- her poses, all in ashPose's form (js/hero-gc.js): hips [forward, height, chest lean], feet [lead, rear, lifts],
 // sword hand [forward, side, up], blade [yaw, pitch], shoulder turn, free hand
+// (2026-12-28, the user: "it can feel like shes stretching instead of moving") her legs are 8 and 8 long, and a foot further off than that was at the end of a dead straight leg. It comes in until her knee
+// bends. Sat on the floor she has them out in front of her as she likes
+const SIS_LEG = 14.4, SIS_PUSH = 15.4;          // (SIS_PUSH: the one behind her, which pushes, may be nearly straight)
+function sisKnees(p) { if (p.sth < 5 && p.sLf - p.stf > 8 && p.sRf - p.stf > 8) return p; for (const s of ['sL', 'sR']) { const d = p[s + 'f'] - p.stf, m = Math.sqrt(Math.max(9, (d < 0 ? SIS_PUSH * SIS_PUSH : SIS_LEG * SIS_LEG) - (p.sth - 2.1 - p[s + 'u']) ** 2)); if (Math.abs(d) > m) p[s + 'f'] = p.stf + Math.sign(d) * m; } return p; }
+// into a cut her whole body goes at one speed, faster and faster, and only the blade comes a little after it. (Ash's own, ashStroke, has his feet there first and his hands last: she is too tall and too thin for that)
+function sisStroke(from, to, t) {
+  const e = t ** 1.5, edge = t * t, p = poseMix(from, to, e), arc = Math.sin(Math.PI * e) * Math.min(1, Math.abs(to.bPitch - from.bPitch) / 2), lift = Math.sin(Math.PI * e) * 3;
+  if (from.adv !== undefined) p.adv = lerp(from.adv, to.adv, edge); p.bPitch = lerp(from.bPitch, to.bPitch, edge); p.bYaw = lerp(from.bYaw, to.bYaw, edge) + lerp(from.twist, to.twist, edge) - p.twist;
+  p.hRf += 5 * arc; p.hLf += 4 * arc; p.hRu += 10 * arc; p.hLu += 8 * arc;          // (a high cut clears her head)
+  if (Math.abs(to.sLf - from.sLf) > 4) p.sLu += lift; else if (Math.abs(to.sRf - from.sRf) > 4) p.sRu += lift; return p;          // (a step, not a slide)
+}
+const sisBlend = (from, to, t, k) => (k.ease === 'in' ? sisStroke(from, to, t) : ashBlend(from, to, t, k));
 const SIS_POSES = {};
-const sisPose = (n, a, x = {}) => { SIS_POSES[n] = gcFlat(ashPose(...a), Object.assign({ adv: 1, fl: 1, jy: 0, roll: 0, hd: 0, ns: 0, hx: 0, lit: 1 }, x)); };
+// (2026-12-28, the user: "cute but powerful") under the hair and the skirt she was lying nearly flat in every low pose: her chest is only 8 over her hips and leaned up to 18 forward, and her front leg was folded away
+// under the skirt. Her hips come up half the way to standing and her chest no further over than it can go, so there is a bent knee in front, a leg pushing behind and her head up. Sat, kneeling or sliding (low: 1) she is as she was
+const sisUp = ([f, h, t]) => [f, h < 13 ? h + (13 - h) * 0.72 : h, Math.sign(t) * 6.5 * (1 - Math.exp(-Math.abs(t) / 6.5))];
+const sisPose = (n, a, x = {}) => { const low = x.low || (a[0][1] < 5 && a[1][0] > 8 && a[1][1] > 8); if (x.low) { x = Object.assign({}, x); delete x.low; } SIS_POSES[n] = sisKnees(gcFlat(ashPose(...(low ? a : [sisUp(a[0]), ...a.slice(1)])), Object.assign({ adv: 1, fl: 1, jy: 0, roll: 0, hd: 0, ns: 0, hx: 0, lit: 1 }, x))); };
 {
   SIS_POSES.idle = gcFlat(GC.PP.guard, { lunge: 0, rest: 1, stOn: 0, face: 1, fl: 1, jy: 0, roll: 0, hd: 0, ns: 0, hx: 0, lit: 1 }); SIS_POSES.home = SIS_POSES.idle; SIS_POSES.ready = SIS_POSES.idle;
   const H = { adv: 0, face: 1 }, P = sisPose;
@@ -135,14 +154,14 @@ const sisPose = (n, a, x = {}) => { SIS_POSES[n] = gcFlat(ashPose(...a), Object.
   P('hopA', [[0, 15, -1], [3, -5, 3, 4], [-7, 10, 50], [-2.8, -0.2], 0.1, [9, -10, 66]], Object.assign({}, H, { jy: 6 }));
   P('hurt', [[-5, 12, -7], [8, -8], [6, 16, 56], [-1.2, -0.3], 0.5, [12, -14, 78]], { adv: 0, face: 1 });
   P('guard', [[-3, 12, -3], [8, -8], [15, 6, 70], [-0.8, 1.15], 0.35, [10, -2, 64]], { adv: 0, face: 1 }); SIS_POSES.braced = SIS_POSES.guard;
-  P('kneel', [[0, 5, 3], [9, -9], [16, 8, 40], [0.2, -1.2], 0, [8, -8, 34]], { adv: 0, face: 1 });
+  P('kneel', [[0, 5, 3], [9, -9], [16, 8, 40], [0.2, -1.2], 0, [8, -8, 34]], { adv: 0, face: 1, low: 1 });
   // running: two strides, the sword streaming behind her
   P('runA', [[3, 12, 9], [15, -14, 0, 8], [-13, 9, 58], [-2.95, 0.05], 0.55, [17, -9, 72]], { jy: 1 });
   P('runB', [[3, 13, 9], [-12, 12, 9, 0], [-12, 9, 60], [-2.9, 0.1], 0.35, [2, -12, 62]], { jy: 2 });
   P('dash', [[4, 9, 13], [15, -16, 3, 7], [-14, 9, 56], [-3.0, 0.02], 0.6, [18, -10, 70]], { jy: 3 });
   P('skid', [[-5, 9, -6], [13, -8], [-8, 10, 56], [-2.7, 0.2], 0.4, [15, -12, 80]]);
 }
-Object.defineProperty(SIS_POSES, '_blend', { value: ashBlend }); Object.defineProperty(SIS_POSES, '_who', { value: 'sister' });
+Object.defineProperty(SIS_POSES, '_blend', { value: sisBlend }); Object.defineProperty(SIS_POSES, '_who', { value: 'sister' });
 
 // how solid she is (section 2 of the plan): 1 only fire, 2 herself from the belt up, 3 all of her with a little fire at the hem, 0 plain
 const SIS_FIRE = ['#3a0f16', '#8a2a1c', '#e2662a', '#ffb04c', '#ffe6a4', '#fffbe8'], SIS_FRGB = SIS_FIRE.map(hexRGB), SIS_CRGB = ['#0a0720', '#1a1544', '#30297a', '#4c48ae', '#7f82da', '#dfe2ff'].map(hexRGB);          // (SIS_CRGB: what is left of her while somebody else has the fire)
@@ -162,15 +181,50 @@ function sisSolid(st, k, tick, cold = 0, grow = 1) {
   g.putImageData(I, 0, 0); const y0 = grow < 1 ? 0 : clamp(Math.ceil(feet) + 2, 0, h); if (y0 < h) for (let q = 1; q * w < W; q++) { const E = g.getImageData(q * w, y0, w, h - y0), Z = E.data, o = y0 * w * 4; for (let i = 3; i < Z.length; i += 4) if (!D[i + o]) Z[i] = 0; g.putImageData(E, q * w, y0); }          // (her edges and light are kept beside it: none of those either, where she hasn't formed or where her sword goes into the floor)
 }
 
+// (2026-12-28) all of her fire (k 1): she is drawn in fire's own colors, face, hair, dress and boots, so there is somebody in there. Then her edges come alight: the
+// outline is rose and amber, it licks upward off whatever faces up, her feet and the ends of her hair never quite finish. It was one gold shape with the light of her in it
+const SIS_FIREPAL = Object.assign({}, SIS_PAL, {
+  hair: ['#d05a2a', '#f08c36', '#ffb04a', '#ffcf78', '#ffeeb4'], streak: ['#ffd470', '#ff9a4a'], skin: ['#ff9c62', '#ffdca4', '#fff2d0'], eye: '#3c0a2c', iris: '#8c1840', shirt: ['#ffd890', '#ffffff'], edgeGlow: '#ff8a3a',
+  coat: ['#5c0f36', '#8c1c42', '#bc3248', '#e2564a', '#ff9458'], lining: ['#5c0f36', '#a82848'], trim: ['#ffb648', '#fff0b0'], leather: ['#a82848', '#f07048'], belt: '#5c0f36', buckle: '#fffbe4',
+  scarf: ['#f09a34', '#ffd66a', '#fff6cc'], legs: ['#4c0c32', '#741a3e', '#a02c46'], boots: ['#74183c', '#b03046', '#ec6446'], plate: ['#74183c', '#b03046', '#ec6446', '#ff9a5a'],
+  steel: ['#c8446c', '#ffae40', '#fff2c4', '#ffffff'], guard: ['#a82848', '#f0823a', '#ffe08a'], grip: '#8c1c42',
+}); delete SIS_FIREPAL.chars; delete SIS_FIREPAL.R; if ('swap' in SIS_FIREPAL) delete SIS_FIREPAL.swap;
+const SIS_FIRESET = (() => {
+  const H = [SIS_FIREPAL.hair, ['#b83244', '#e05c3c', '#fa8640', '#ffae58', '#ffd488'], ['#7a1a4c', '#a82c56', '#d44658', '#f07050', '#ffa45a']].map(r => r.map(hexRGB));
+  return { tone: [0, 1].map(a => Array.from({ length: 9 }, (_, f) => H[a].map((q, i) => packRGB(...q.map((v, k) => Math.round(v + (H[a + 1][i][k] - v) * f / 8)))))), ramp: { sleeve: sisR(['#8c1c42', '#cc4048', '#f07840', '#ffc070']), gold: sisR(['#e8702a', '#ffbe50', '#ffe88e', '#fffdf0']), peach: sisR(['#c8344a', '#ff8a4a', '#ffbe70', '#ffeab0']), hem: sisR(['#f08a34', '#ffb850', '#ffdc80', '#fff6cc']), frill: sisR(['#ffb850', '#ffe08a', '#fff6cc', '#ffffff']) } };
+})();
+function sisInFire(f) { const T = [SIS_TONE[0], SIS_TONE[1]], R = Object.assign({}, SIS_RAMP); SIS_TONE[0] = SIS_FIRESET.tone[0]; SIS_TONE[1] = SIS_FIRESET.tone[1]; Object.assign(SIS_RAMP, SIS_FIRESET.ramp); try { return f(); } finally { SIS_TONE[0] = T[0]; SIS_TONE[1] = T[1]; Object.assign(SIS_RAMP, R); } }
+function sisAblaze(st, tick, cold, grow) {
+  const c = st.c, W = c.width, w = st.w, h = c.height, g = c.getContext('2d'), I = g.getImageData(0, 0, w, h), D = I.data, S = D.slice(), feet = -st.oy, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && S[(y * w + x) * 4 + 3] > 40;
+  const nz = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j); return lerp(lerp(hash2(i, j, s), hash2(i + 1, j, s), u), lerp(hash2(i, j + 1, s), hash2(i + 1, j + 1, s), u), v); }, ice = L => { const v = clamp(L * 5.4, 0, 4.99), i = Math.floor(v), k = v - i; return SIS_CRGB[i].map((q, j) => lerp(q, SIS_CRGB[i + 1][j], k)); };
+  const LICK = ['#fff2c4', '#ffc24a', '#f0823a', '#c8446c'].map(hexRGB), RIM = ['#a82850', '#d84a48', '#f8883c'].map(hexRGB), set = (i, q, L) => { if (cold > 0) { const z = ice(L); q = q.map((v, j) => lerp(v, z[j], cold)); } D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2]; D[i + 3] = 255; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, up = feet - y, top = grow < 1 ? up - grow * 58 - nz(x / 3, tick * 0.5, 3) * 10 + 6 : -99; D[i + 3] = 0; if (top > 0) continue;
+    const low = clamp(1 - up / 16, 0, 1), sx = x + Math.round((nz(y / 3.5, tick * 0.45, 7) - 0.5) * 3 * low);
+    if (!on(sx, y)) {          // (a tongue of it: how high it stands off whatever is under it)
+      let d = 0; for (let k = 1; k <= 5; k++) if (on(sx, y + k)) { d = k; break; } if (!d || on(sx, y + d) && !on(sx, y + d + 2)) continue; const H = 5.6 * nz(x / 1.9, tick * 0.42 + y * 0.12, 11) - 1.7; if (d > H) continue; const q = clamp(Math.floor(d / Math.max(1, H) * 4), 0, 3); set(i, LICK[q], 0.9 - q * 0.17); continue;
+    }
+    const o = (y * w + sx) * 4, L = (S[o] * 0.35 + S[o + 1] * 0.45 + S[o + 2] * 0.2) / 255, edge = !on(sx - 1, y) || !on(sx + 1, y) || !on(sx, y - 1) || !on(sx, y + 1);
+    if (up < 6 && nz(x / 1.7, y / 1.5 + tick * 0.5, 17) < 0.52 - up * 0.075) continue;
+    if (edge || L < 0.13) { const v = nz(x / 3, y / 3 + tick * 0.3, 19) * 2.2 + (edge ? 0.5 : -0.4); set(i, RIM[clamp(Math.floor(v), 0, 2)], 0.3 + 0.1 * v); if (!edge && L < 0.13) { const e = 0.62; D[i] *= e; D[i + 1] *= e * 0.8; D[i + 2] *= e; } continue; }
+    // (light goes up through her in slow bands)
+    const b = nz(x / 6, y / 5 + tick * 0.22, 23), m = b > 0.66 ? 1.09 : b < 0.3 ? 0.9 : 1; set(i, [Math.min(255, S[o] * m), Math.min(255, S[o + 1] * m), Math.min(255, S[o + 2] * (2 - m))], L * m);
+    if (top > -8) { const k = (top + 8) / 8; D[i] = lerp(D[i], 255, k); D[i + 1] = lerp(D[i + 1], 246, k); D[i + 2] = lerp(D[i + 2], 214, k); }
+  }
+  g.putImageData(I, 0, 0); const y0 = grow < 1 ? 0 : clamp(Math.ceil(feet) + 2, 0, h); if (y0 < h) for (let q = 1; q * w < W; q++) { const E = g.getImageData(q * w, y0, w, h - y0), Z = E.data, o = y0 * w * 4; for (let i = 3; i < Z.length; i += 4) if (!D[i + o]) Z[i] = 0; g.putImageData(E, q * w, y0); }          // (as in sisSolid)
+}
+
 // ---------------------------------------------------------------- the art
 const SIS_TAG = '#7a4ad0', SIS_SMEAR = ['#fffbe8', '#ffd25a', '#f0709a', '#5a2f9a'];
 ART.sister = {
-  rest: 'idle', poses: SIS_POSES, hz: 60, stroke: ashStroke, ghosts: true, ghostTint: SIS_TAG, face: { x: 0, y: -31 }, hitY: 21, mirror: true,
+  rest: 'idle', poses: SIS_POSES, hz: 60, stroke: sisStroke, ghosts: true, ghostTint: SIS_TAG, face: { x: 0, y: -31 }, hitY: 21, mirror: true,
   live(v, p, t, act, action) {
     const S = GC.ART_S; let L = v.gc; const fl = v.flip ? -1 : 1, up = -(v.lift || 0) + (p.air || 0) * 0.8;
     if (!L || t < L.t - 1e-6 || t - L.t > 0.5) { L = v.gc = { t, x: v.x, up, mem: {}, rig: new GC.Biped(0, 0, 0), fl: 0, w: 0 }; L.rig.snap = true; L.C = null; }
     if (L.C && L.way && L.way !== fl) for (const q of L.C) { q.x = -q.x; q.px = -q.px; } L.way = fl;          // (turned over: her hair is where it was)
     const steps = Math.min(30, Math.floor((t - L.t) * 60 + 1e-6)), x0 = L.x, u0 = L.up, r = L.rig;
+    if (L.C && v.gustS && v.gustS !== L.gs) { L.gs = v.gustS; for (let i = 1; i <= SIS_N; i++) { const u = i / SIS_N; L.C[i].px -= fl * v.gustS.dir * 3.6 * v.gustS.f * u; L.C[i].py += 1.6 * v.gustS.f * u; } }          // (the wind of somebody else's blow)
+    if (L.C && p.toss > 0.2 && steps) for (let i = 2; i <= SIS_N; i++) { const u = i / SIS_N; L.C[i].px += 0.4 * p.toss * u * steps; L.C[i].py += 0.34 * p.toss * u * steps; }
     r.t = gcPose(p); r.snap = true;
     const tick0 = () => { r.thU = r.thL = sisAng(p); r.update(1 / 60); }; if (!L.C) { tick0(); }
     for (let i = 1; i <= Math.max(steps, L.C ? 0 : 1); i++) {
@@ -189,23 +243,27 @@ ART.sister = {
     C[0].x = root.x; C[0].y = root.y;
     for (let i = 1; i <= SIS_N; i++) { const q = C[i], u = i / SIS_N, vx = (q.x - q.px) * 0.86, vy = (q.y - q.py) * 0.88; q.px = q.x; q.py = q.y; q.x += vx + (root.x + bx * (3 + 22 * L.fl) * u - q.x) * (0.012 + 0.12 * L.fl); q.y += vy + 0.13 - 0.22 * L.fl * u; }
     for (let k = 0; k < 5; k++) for (let i = 1; i <= SIS_N; i++) { const a = C[i - 1], b = C[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, e = (d - seg) / d; if (i === 1) { b.x -= dx * e; b.y -= dy * e; } else { a.x += dx * e * 0.5; a.y += dy * e * 0.5; b.x -= dx * e * 0.5; b.y -= dy * e * 0.5; } if (i === 1) { a.x = root.x; a.y = root.y; } if (b.y > -1.5) { b.y = -1.5; b.px = lerp(b.px, b.x, 0.3); } }          // (it lies on the floor when she is low)
+    if (p.stOn > 0.5) for (let i = 1; i <= SIS_N; i++) { const q = C[i], m = sisDrape(p, q.y - root.y) * Math.abs(bx), w = Math.sign(bx) * (q.x - root.x); if (w < m) { const k = (m - w) * 0.3 * Math.sign(bx); q.x += k; q.px += k * 0.8; } }          // (it lies down her back and falls behind her: it hung in front of her legs like a tent)
+    for (let i = 1; i <= SIS_N; i++) { const a = C[i - 1], b = C[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = seg * 1.03; if (d > m) { b.x = a.x + dx * m / d; b.y = a.y + dy * m / d; } }          // (and it is as long as it is, however fast she goes: it was drawn up to two and a half times that)
   },
-  hang(b) { const H = []; for (let i = 0; i <= SIS_N; i++) H.push({ x: b * 0.4 * i, y: SIS_L / SIS_N * i }); return H; },
+  hang(b, p) { const H = [{ x: 0, y: 0 }], seg = SIS_L / SIS_N; for (let i = 1; i <= SIS_N; i++) { const a = H[i - 1], y = a.y + seg, x = p && p.stOn > 0.5 ? b * Math.max(0.4 * i, sisDrape(p, y)) : b * 0.4 * i, l = Math.hypot(x - a.x, seg); H.push({ x: a.x + (x - a.x) * seg / l, y: a.y + seg * seg / l }); } return H; },
   draw(p, st, o = {}) {
-    const lv = o.live, ghost = !lv && o.tint && o.tint.color === SIS_TAG, J = lv ? lv.J : sisSolve(p), t = lv ? lv.t : o.t != null ? o.t : App.wall || 0, posed = p.stOn > 0.5, pals = SIS_PAL;
-    const f = lv ? Object.assign({}, lv.f) : gcFrameInfo(p, J, t, posed, {}); if (!posed || o.noBlade) f.sheathed = 'down'; if (posed) { f.rest = 0; f.hot = true; }
-    const dB = f.dB * Math.PI / 4, b = -Math.cos(dB), c = SIS.cur = { st, t, pals, posed, b, H: lv ? lv.H : this.hang(b), fl: lv ? lv.fl : 0, wide: posed ? clamp((Math.abs(p.sLf - p.sRf) - 14) * 0.12, 0, 2.4) : 0, lit: (lv && lv.lit != null ? lv.lit : 1) * (p.lit == null ? 1 : p.lit) };
+    if (o.live && o.live.solid === 1 && !o.fire) return sisInFire(() => this.draw(p, st, Object.assign({}, o, { fire: true })));
+    const lv = o.live, ghost = !lv && o.tint && o.tint.color === SIS_TAG, J = lv ? lv.J : sisSolve(p), t = lv ? lv.t : o.t != null ? o.t : App.wall || 0, posed = p.stOn > 0.5, pals = o.fire ? SIS_FIREPAL : SIS_PAL;
+    const f = lv ? Object.assign({}, lv.f) : gcFrameInfo(p, J, t, posed, {}); if (!posed || o.noBlade) f.sheathed = 'down'; if (posed) { f.rest = 0; f.hot = true; } if (p.shut > 0.55) f.blink = true; if (p.tilt || p.nodd) f.swing = [f.swing[0] + 8 * Math.round(p.tilt || 0), f.swing[1] + Math.round(p.nodd || 0)];          // (tilt: her head on one side)
+   
+    const dB = f.dB * Math.PI / 4, b = -Math.cos(dB), c = SIS.cur = { st, t, pals, posed, b, H: lv ? lv.H : this.hang(b, p), fl: lv ? lv.fl : 0, wide: posed ? clamp((Math.abs(p.sLf - p.sRf) - 14) * 0.12, 0, 2.4) : 0, low: posed ? clamp((14 - p.sth) / 6, 0, 1) * clamp((Math.abs(p.sLf - p.sRf) - 8) / 10, 0, 1) : 0, lit: (lv && lv.lit != null ? lv.lit : 1) * (p.lit == null ? 1 : p.lit) };
     let path = null;
     const A = View.F && View.F.act, own = lv && A && A.move && typeof SIS_PATH !== 'undefined' && SIS_PATH[A.move.sis];          // (these moves leave their own light: sister-light.js)
     if (o.smear && !o.noBlade && !own) { const n = 24, E = []; for (let i = 0; i <= n; i++) E.push(this.edge(o.smear.sample ? o.smear.sample(i / n) : poseMix(o.smear.from, p, i / n))); path = s => { const u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i; return E[i].map((q, j) => ({ x: lerp(q.x, E[i + 1][j].x, k), y: lerp(q.y, E[i + 1][j].y, k) })); }; SIS.cur = c; }
     GC.hunterFrame(st, J, pals, f, { tint: o.tint, rim: '#fff0dc', post: (s, h) => {
       if (!posed) { sisSkirt(c); sisCuff(st.hand, { x: st.at.cx + 1, y: st.at.cy - 7 }, pals.R, 0.72); }
       if (Math.sin(f.dH * Math.PI / 4) > -0.3 && !((p.ns || 0) > 0.5)) sisWrap(st, pals.R); sisHairFront(st, c);
-      if (!posed) sisHold(st, pals, f.tick);
+      if (!posed) sisHold(st, pals, f.tick, o.noBlade, p.sho || 0, p.shoT || 0);
       else { if (h.nearL && !(f.dB === 6)) sisCuff(st.hand, st.shoulder2 || { x: st.at.cx - (h.L.x - st.at.cx) * 0.1, y: st.at.cy - 6 }, pals.R, 0.66); if (h.nearR && !o.noBlade) sisCuff(st.handAt, st.shoulder, pals.R, 0.7); }
       if (path) prSweep(path, o.smear.tail, SIS_SMEAR, o.smear.seed);
     } });
-    if (lv && lv.solid) sisSolid(st, lv.solid, Math.floor(t * 10) + 3, lv.cold || 0, lv.grow == null ? 1 : lv.grow);
+    if (o.fire) sisAblaze(st, Math.floor(t * 12) + 3, lv.cold || 0, lv.grow == null ? 1 : lv.grow); else if (lv && lv.solid) sisSolid(st, lv.solid, Math.floor(t * 10) + 3, lv.cold || 0, lv.grow == null ? 1 : lv.grow);
     if (p.air) st.oy -= Math.round(p.air * 0.8); if (ghost && p.jy) st.oy -= Math.round(p.jy);
     SIS.cur = null;
   },

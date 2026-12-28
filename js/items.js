@@ -92,12 +92,17 @@ const fallKeepsAll = id => ITEMS[id] && ITEMS[id].rar === 1 && (ITEMS[id].kind =
 function itemInfo(id) {
   const I = ITEMS[id]; if (!I) return '';
   const G = I.gear && typeof GEAR !== 'undefined' ? GEAR[I.gear] : null;
-  if (I.kind === 'print' && G) return 'Teaches the smith to make ' + G.name + ' (' + G.slot + '). It needs ' + (G.needs || []).map(n => n[1] + ' ' + ITEMS[n[0]].name).join(', ') + '.';
-  if (I.kind === 'relic' && G) return 'A finished ' + G.name + ' (' + G.slot + '), ready to equip.';
-  const what = I.where ? RARITY[I.rar].name + ' material. ' + I.where : I.kind === 'part' && I.from ? RARITY[I.rar].name + ' material from the ' + KITS[I.from].name.replace(/^The /, '') + '.' : I.kind === 'essence' ? 'An essence, found in treasure.' : I.kind === 'trophy' ? 'A boss trophy.' : RARITY[I.rar].name + ' material, very hard to find.';
+  if (I.kind === 'print' && G) {
+    const parts = (G.needs || []).map(([part, n]) => ITEMS[part].name + ' x' + n);
+    if (G.embers) parts.push(G.embers + ' embers');
+    return 'Bring this blueprint home to unlock ' + G.name + ' (' + G.slot + ').' + (parts.length ? ' Requires ' + parts.join(', ') + '.' : '');
+  }
+  if (I.kind === 'relic' && G) return 'Equip ' + G.name + ' (' + G.slot + ') at the Gate. No crafting needed.';
+  const what = I.where ? RARITY[I.rar].name + ' material. ' + I.where : I.kind === 'part' && I.from ? RARITY[I.rar].name + ' material from the ' + KITS[I.from].name.replace(/^The /, '') + '.' : I.kind === 'essence' ? 'Crafting essence found in treasure.' : I.kind === 'trophy' ? 'Crafting trophy dropped by a boss.' : RARITY[I.rar].name + ' crafting material.';
   const known = id2 => typeof Bank === 'undefined' || !Bank.knows || Bank.knows(id2) || (typeof Run !== 'undefined' && Run.s && Run.s.pack && Run.s.pack['bp_' + id2]);
-  const uses = typeof GEAR === 'undefined' ? [] : Object.keys(GEAR).filter(g => known(g) && (GEAR[g].needs || []).some(n => n[0] === id));
-  return what + ' ' + (uses.length ? 'Used in: ' + uses.slice(0, 4).map(g => GEAR[g].name).join(', ') + (uses.length > 4 ? ', and more' : '') + '.' : 'No piece you know uses it yet.');
+  const uses = typeof GEAR === 'undefined' ? [] : Object.keys(GEAR).filter(g => known(g) &&
+    ((GEAR[g].needs || []).some(n => n[0] === id) || (GEAR[g].last && Object.values(GEAR[g].last).includes(id))));
+  return what + ' ' + (uses.length ? 'Used for ' + uses.slice(0, 4).map(g => GEAR[g].name).join(', ') + (uses.length > 4 ? ' and more' : '') + '.' : 'None of your current recipes use it.');
 }
 
 // (2026-12-12) The chance of one of a foe's own materials on one roll, from the table above (0: it never drops that one:
@@ -344,8 +349,8 @@ function townOpen(id) {
   return id !== 'tannery';
 }
 const TOWN_WAITS = {
-  stall: 'The charm-maker comes when an elite has fallen',
-  archive: 'The scholar comes when the area is cleared',
+  stall: 'Defeat an elite to open the charm stall',
+  archive: 'Clear an area to open the Archive',
   tannery: 'The armorer is still out on the road',
 };
 

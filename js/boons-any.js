@@ -10,35 +10,35 @@
 const ANY_CHANCE = 0.35;
 const ANY_BOONS = {
   luckyCharm: { tier: 1, name: 'Lucky Charm',     text: '+15% chance of a critical hit.', stat: { crit: 15 } },          // Darkest Dungeon's crit trinkets
-  headStart:  { tier: 1, name: 'Head Start',      text: 'Their first turn in each fight comes half a turn sooner.', mod: { firstSoon: 0.5 } },          // FFX's First Strike
-  payback:    { tier: 1, name: 'Payback',         text: 'After an enemy hurts them, their next attack deals 30% more.', mod: { payback: 0.3 } },          // Hades' Bad Blood, revenge boons
-  pennyPinch: { tier: 1, name: 'Penny Pincher',   text: 'Every third paid skill refunds its Focus.', mod: { thrifty: 3 } },          // Slay the Spire's Ink Bottle, a count
-  phoenix:    { tier: 1, name: 'Phoenix Feather', text: 'Once per fight, when someone else would be knocked out, they get back up with 25% HP.', mod: { phoenix: 0.25 } },          // FFX's Auto-Phoenix
-  tightSpot:  { tier: 1, name: 'Tight Spot',      text: 'The first time they drop below half HP in a fight, they get Protect and Shell for 2 turns.', mod: { tightSpot: 2 } },          // FFX's SOS Protect and SOS Shell
-  jumpSpark:  { tier: 1, name: 'Jumping Spark',   text: 'Every 4th hit they land, a spark jumps to another enemy for 50% of the damage (the same one, if it\'s alone).', mod: { jumpSpark: 4 } },          // Risk of Rain's Ukulele
-  oilFlask:   { tier: 1, name: 'Oil Flask',       text: 'When they knock out an enemy, every other enemy gets Burn.', mod: { oilKill: 1 } },          // Risk of Rain's Gasoline
+  headStart:  { tier: 1, name: 'Head Start',      text: "Act half a turn sooner at the start of each fight.", mod: { firstSoon: 0.5 } },          // FFX's First Strike
+  payback:    { tier: 1, name: 'Payback',         text: "After a foe hurts you, your next attack deals 30% more damage.", mod: { payback: 0.3 } },          // Hades' Bad Blood, revenge boons
+  pennyPinch: { tier: 1, name: 'Penny Pincher',   text: "Recover the Focus spent on every 3rd paid skill.", mod: { thrifty: 3 } },          // Slay the Spire's Ink Bottle, a count
+  phoenix:    { tier: 1, name: 'Phoenix Feather', text: "Once per fight, revive a fallen ally with 25% HP. Cannot revive the wearer.", mod: { phoenix: 0.25 } },          // FFX's Auto-Phoenix
+  tightSpot:  { tier: 1, name: 'Tight Spot',      text: "Once per fight, gain Protect and Shell for 2 turns when you drop below half HP.", mod: { tightSpot: 2 } },          // FFX's SOS Protect and SOS Shell
+  jumpSpark:  { tier: 1, name: 'Jumping Spark',   text: "Every 4th hit sparks for 50% damage against another foe. If only one remains, it hits twice.", mod: { jumpSpark: 4 } },          // Risk of Rain's Ukulele
+  oilFlask:   { tier: 1, name: 'Oil Flask',       text: "Knock out a foe to inflict Burn on all remaining foes.", mod: { oilKill: 1 } },          // Risk of Rain's Gasoline
   marbles:    { tier: 1, name: 'Bag of Marbles',  text: 'At the start of each fight, a random enemy is Vulnerable for 2 turns.', mod: { startVuln: 2 } },          // Slay the Spire's Bag of Marbles
-  rustyNail:  { tier: 1, name: 'Rusty Nail',      text: 'Their clean hits poison the enemy for 2 turns, if it isn\'t poisoned already.', mod: { poisonClean: 2 } },          // Slay the Spire's Snecko Skull, Risk of Rain's Tri-Tip Dagger
-  wakeUp:     { tier: 1, name: 'Wake-Up Call',    text: 'The first time they take damage in a fight, they get 2 Focus.', mod: { wakeFocus: 2 } },          // Slay the Spire's Centennial Puzzle
-  slowFuse:   { tier: 1, name: 'Slow Fuse',       text: 'On their 4th turn in each fight, their attack deals double damage.', mod: { fuseTurn: 4 } },          // Slay the Spire's Stone Calendar
-  mercyKnife: { tier: 1, name: 'Mercy Knife',     text: 'A critical hit that leaves an enemy below 20% HP finishes it off. Not on bosses.', mod: { mercyCrit: 0.2 } },          // Darkest Dungeon 2's Murder Weapon
-  untouched:  { tier: 1, name: 'Untouched',       text: 'Each turn in a row they take no damage, their hits deal 6% more, up to 24%. Getting hurt starts it over.', mod: { calmMul: 0.06 } },          // Balatro's Ride the Bus
-  copyStep:   { tier: 1, name: 'Copy Step',       text: 'A clean dodge leaves a copy of them behind. It takes the next hit for them, as a clean dodge. One copy per enemy attack.', mod: { copyStep: 1 } },          // Hades' perfect-dash boons
-  afterglow:  { tier: 1, name: 'Afterglow',       text: 'When they use their ultimate, the whole party heals 20% of max HP.', mod: { ultHeal: 0.2 } },          // FF's limit breaks that heal
+  rustyNail:  { tier: 1, name: 'Rusty Nail',      text: "CLEAN hits poison foes for 2 turns. Hitting a poisoned foe won't refresh the effect.", mod: { poisonClean: 2 } },          // Slay the Spire's Snecko Skull, Risk of Rain's Tri-Tip Dagger
+  wakeUp:     { tier: 1, name: 'Wake-Up Call',    text: "Gain 2 Focus the first time you take damage in each fight.", mod: { wakeFocus: 2 } },          // Slay the Spire's Centennial Puzzle
+  slowFuse:   { tier: 1, name: 'Slow Fuse',       text: "Deal double damage on your 4th turn in each fight.", mod: { fuseTurn: 4 } },          // Slay the Spire's Stone Calendar
+  mercyKnife: { tier: 1, name: 'Mercy Knife',     text: "Critical hits finish off non-boss enemies left below 20% HP.", mod: { mercyCrit: 0.2 } },          // Darkest Dungeon 2's Murder Weapon
+  untouched:  { tier: 1, name: 'Untouched',       text: "Gain 6% damage per turn without taking damage, up to 24%. Taking damage resets the bonus.", mod: { calmMul: 0.06 } },          // Balatro's Ride the Bus
+  copyStep:   { tier: 1, name: 'Copy Step',       text: "A CLEAN dodge leaves a copy that dodges the next hit for you. One copy per enemy attack.", mod: { copyStep: 1 } },          // Hades' perfect-dash boons
+  afterglow:  { tier: 1, name: 'Afterglow',       text: "Using your ultimate restores 20% of each ally's max HP.", mod: { ultHeal: 0.2 } },          // FF's limit breaks that heal
 };
 // (2026-12-15) the rest of the boon study's highlights (docs/reference/boon-study.md, part 3). The user: "yeah now go make the rest of
 // them too". Some take a new name here: the study's were other games' names or ones Fallember already uses
 Object.assign(ANY_BOONS, {
-  grandFinish: { tier: 1, name: 'Grand Finish',    text: 'When every press of one of their attacks is clean, it ends with a free extra hit for 30% of its damage.', mod: { grandFinish: 0.3 } },          // Hi-Fi Rush
-  oneMore:     { tier: 1, name: 'One More!',       text: 'When they break an enemy, they take another turn right away.', mod: { oneMore: 1 } },          // Persona
-  tagOut:      { tier: 1, name: 'Tag Out',         text: 'When they swap out to the bench, they heal 15% of max HP.', mod: { tagHeal: 0.15 } },          // Pokemon's Regenerator
-  glare:       { tier: 1, name: 'Glare',           text: 'When they swap in, the nearest enemy is Weakened for 2 turns.', mod: { glare: 2 } },          // Pokemon's Intimidate
-  finalAct:    { tier: 1, name: 'Final Act',       text: 'When they are knocked out, they hit the attacker back once, as hard as a counter.', mod: { finalAct: 1 } },          // FF7's Final Attack
+  grandFinish: { tier: 1, name: 'Grand Finish',    text: "Get every press CLEAN to land an extra hit for 30% of the attack's damage.", mod: { grandFinish: 0.3 } },          // Hi-Fi Rush
+  oneMore:     { tier: 1, name: 'One More!',       text: "Take another turn as soon as you break a foe.", mod: { oneMore: 1 } },          // Persona
+  tagOut:      { tier: 1, name: 'Tag Out',         text: "Recover 15% of max HP when you swap out.", mod: { tagHeal: 0.15 } },          // Pokemon's Regenerator
+  glare:       { tier: 1, name: 'Glare',           text: "Weaken the nearest foe for 2 turns when you swap in.", mod: { glare: 2 } },          // Pokemon's Intimidate
+  finalAct:    { tier: 1, name: 'Final Act',       text: "When a foe knocks you out, strike back once for the damage of a counter.", mod: { finalAct: 1 } },          // FF7's Final Attack
   copycat:     { tier: 1, name: 'Copycat Counter', text: 'After they counter, they hit again for half the damage of their last attack.', mod: { copyCounter: 0.5 } },          // FF7's Counter + Mime
   stickyCharge:{ tier: 1, name: 'Sticky Charge',   text: 'A clean hit sticks a charge on the enemy. It goes off when the enemy\'s next turn starts, for 60% of that hit.', mod: { sticky: 0.6 } },          // Risk of Rain's Sticky Bomb
   longCurse:   { tier: 1, name: 'Long Curse',      text: 'Bad effects they put on enemies last 1 turn longer.', mod: { fxLonger: 1 } },          // Noita
-  aftershock:  { tier: 1, name: 'Aftershock',      text: 'Their first clean hit on an enemy starts an aftershock. Two of its turns later, the enemy takes half of all the damage it took since then, all at once.', mod: { aftershock: 0.5 } },          // Hades' Doom
-  spareChange: { tier: 1, name: 'Spare Change',    text: 'When they knock out an enemy, the damage past its last HP turns into gold: 1 for every 25, up to 25 a fight.', mod: { overGold: 1 } },          // Balatro
+  aftershock:  { tier: 1, name: 'Aftershock',      text: "Your first CLEAN hit starts an aftershock. After 2 of that foe's turns, it takes 50% of the damage dealt since that hit again.", mod: { aftershock: 0.5 } },          // Hades' Doom
+  spareChange: { tier: 1, name: 'Spare Change',    text: "Earn 1 gold for every 25 damage beyond a foe's last HP, up to 25 gold per fight.", mod: { overGold: 1 } },          // Balatro
   blueprint:   { tier: 1, name: 'Blueprint',       text: 'Pick a fighter, then give them a copy of a boon you picked for someone else.' },          // Balatro's Blueprint
 });
 for (const id in ANY_BOONS) BOONS[id] = Object.assign({ any: true, set: true }, ANY_BOONS[id]);

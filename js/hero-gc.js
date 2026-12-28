@@ -429,10 +429,12 @@ ART.heroGC = {
     // The attack keys already ease into each pose. A second ease left the hands behind
     // the fire at contact. Follow these keys directly, keeping the scarf and hair simulated.
     const attack = action && action.move.who === 'hero' && !action.move.ult && (!action.move.pair || action.move.pair.weighted);          // (plan 62) and Crossfire, whose rework drives both rigs off one clock
-    L.rig.snap = !!attack;
+    // Camp handoffs already ease the arm to the target. A second lag
+    // would leave the grip behind when Ash turns towards another friend.
+    L.rig.snap = !!attack || !!v.campGrip;
     for (let i = 1; i <= steps; i++) { L.rig.x = lerp(x0, v.x, i / steps) / GC.ART_S; L.rig.update(1 / 60); }
     L.t += steps / 60; L.x = v.x;
-    const rate = attack ? this.hz : act || p.stOn > 0.5 ? 30 : 20, tick = Math.floor(L.t * rate + 1e-6);
+    const rate = attack || v.campGrip ? this.hz : act || p.stOn > 0.5 ? 30 : 20, tick = Math.floor(L.t * rate + 1e-6);
     if (L.tick !== tick || L.rate !== rate) { L.tick = tick; L.rate = rate; L.out = { J: L.rig.J, f: gcFrameInfo(p, L.rig.J, t, act, L.mem), key: rate + ':' + tick }; }
     return L.out;
   },

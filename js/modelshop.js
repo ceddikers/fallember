@@ -44,25 +44,25 @@ a5Road('modeller', {
     });
     return a5Say(add => {
       add('hel', t, 'neutral', 'Hello? Is anybody he...');
-      add('shh', 'modeller', 'x', 'Shh.');
+      add('shh', 'modeller', 'x', 'Shh.', { friends: { mage: 'duck' } });
       add('rig', 'modeller', 'x', 'Sorry. It\'s only that a loud voice can bring a mast down.');
       add('lamp', 'sister', 'x', "Come down here and look! Even the little one's got a lamp on.", { pre: 0.5 });
       add('who', q, 'neutral', 'Who lights them all?');
-      add('do', 'modeller', 'x', 'They do.', { hold: 0.6 });
-      add('fnd', 'modeller', 'x', 'They were out there with their oil running down, and nobody was coming. I couldn\'t mend the lighthouse. I\'m good with small things.');
+      add('do', 'modeller', 'x', 'They do.', { friends: { archer: 'lean' }, hold: 0.6 });
+      add('fnd', 'modeller', 'x', 'They were out there with their oil running down, and nobody was coming. I couldn\'t mend the lighthouse. I\'m good with small things.', { friends: { archer: 'look' } });
       add('name', 'hero', 'surprised', 'This one says {boat} on it.');
       add('saw', 'modeller', 'x', 'I saw you go past on Tuesday. All those people, and one lamp, and you\'ve got a stove on a wooden deck.');
-      add('wor', 'modeller', 'x', 'I haven\'t slept.', { pre: 0.3 });
+      add('wor', 'modeller', 'x', 'I haven\'t slept.', { friends: { healer: 'bow' }, cueWord: "slept", pre: 0.3 });
       add('ok', 'hero', 'worried', "We take turns watching it. I promise. Nobody goes to bed till the fire's out.");
-      add('too', 'modeller', 'x', 'They all say that, dear. Hold it up to the light, if you like. There\'s plenty of room in there.', { pre: 0.5 });
+      add('too', 'modeller', 'x', 'They all say that, dear. Hold it up to the light, if you like. There\'s plenty of room in there.', { friends: { hero: 'tilt' }, pre: 0.5 });
     });
   },
   CHOICES() { return [{ label: this.M === 'won' ? 'Get in and shake it about' : 'Pick up the one with your name on it', sub: A5_HARD, go: 'fight' }, { label: 'Ask her to mend something', sub: `-${MSP_COST} gold. Two pieces of your gear are tempered +1 for this run`, go: 'mend', need: q => q.gold >= MSP_COST }, { label: 'Tiptoe out', sub: 'Nothing gained, nothing lost', go: 'leave' }]; },
   more(go, h, one) {
     const d = one('duelist', 'mage', 'healer', 'archer') || 'sister';
-    if (go === 'fight') return this.M === 'won' ? a5Say(add => { add('w1', 'modeller', 'x', 'Knock on the glass when you\'ve had enough. I will hear you.'); }) : a5Say(add => { add('f1', 'hero', 'determined', 'I\'m going to open it.'); add('f2', 'modeller', 'x', 'Oh, please don\'t.', { pre: 0.4 }); });
-    if (go === 'mend') return a5Say(add => { add('m1', 'modeller', 'x', 'Who did this? With what, a spoon?'); add('m2', 'hero', 'embarrassed', '...It was a good spoon.', { pre: 0.3 }); });
-    return a5Say(add => { add('l1', d, 'worried', 'Ah... ah...', { pre: 1.5 }); add('l2', one('archer', 'healer', 'mage') && one('archer', 'healer', 'mage') !== d ? one('archer', 'healer', 'mage') : 'hero', 'angry', 'Don\'t you dare.'); add('l3', d, 'surprised', 'CHOO!', { pre: 0.9 }); add('l4', 'modeller', 'x', 'Bless you.', { pre: 1.2 }); });
+    if (go === 'fight') return this.M === 'won' ? a5Say(add => { add('w1', 'modeller', 'x', 'Knock on the glass when you\'ve had enough. I will hear you.'); }) : a5Say(add => { add('f1', 'hero', 'determined', 'I\'m going to open it.'); add('f2', 'modeller', 'x', 'Oh, please don\'t.', { friends: { hero: 'bow', mage: 'look' }, cueWord: "please", pre: 0.4 }); });
+    if (go === 'mend') return a5Say(add => { add('m1', 'modeller', 'x', 'Who did this? With what, a spoon?'); add('m2', 'hero', 'embarrassed', '...It was a good spoon.', { friends: { mage: 'soft' }, pre: 0.3 }); });
+    return a5Say(add => { add('l1', d, 'worried', 'Ah... ah...', { pre: 1.5 }); add('l2', one('archer', 'healer', 'mage') && one('archer', 'healer', 'mage') !== d ? one('archer', 'healer', 'mage') : 'hero', 'angry', 'Don\'t you dare.'); add('l3', d, 'surprised', 'CHOO!', { friends: { hero: 'recoil' }, pre: 0.9 }); add('l4', 'modeller', 'x', 'Bless you.', { pre: 1.2 }); });
   },
   ways() {
     const w = { sister: [[this.sAt('lamp', -2.2), 322, 266], [this.sAt('lamp', -0.4), 372, 246], [this.sAt('saw', -0.4), 372, 246], [this.sAt('saw', 1.0), 330, 268]], modeller: [[this.sAt('fnd', -0.2), 476, 266], [this.sAt('fnd', 1.6), 432, 258], [this.sAt('name', 0.6), 432, 258], [this.sAt('name', 2.0), 400, 272]] };
@@ -70,7 +70,7 @@ a5Road('modeller', {
   },
   face(k, t) { return k === 'modeller' ? -1 : k === 'sister' && t > this.sAt('lamp', -0.4) && t < this.sAt('fnd') ? 1 : 1; },
   acts() { return { modeller: [[0, 'work', 0], [this.any('shh') ? this.sAt('shh', 0.05) : 1.6, 'shh', 0.25], [this.any('shh') ? this.sAt('rig', 0.1) : 2.4, 'talk', 0.3], [this.sAt('do'), 'idle', 0.3], [this.sAt('fnd', 0.4), 'talk', 0.35], [this.sAt('saw', 0.1), 'look', 0.35], [this.sAt('too', 0.2), 'hold', 0.4], [this.sAt('f2', 0), 'shh', 0.2]] }; },
-  shots() { return [[0, 330, 180, 1.0], [2.4, 300, 214, 1.3], [this.sAt('shh', -0.15), 450, 206, 1.9], [this.sAt('lamp', -1.0), 372, 170, 1.7], [this.sAt('who', -0.4), 330, 200, 1.5], [this.sAt('fnd', -0.4), 420, 200, 1.75], [this.sAt('name', -0.6), 296, 236, 2.2], [this.sAt('saw', -0.3), 350, 222, 1.7], [this.sAt('too', -0.3), 366, 214, 1.9], [(this.T.choice || this.E[this.LINES.length - 1] + 0.2), 330, 190, 1.25], [this.sAt('l1', -1.2), 230, 210, 1.4], [this.sAt('l3', -0.3), 200, 214, 1.7], [this.sAt('l3', 0.7), 260, 200, 1.4], [this.sAt('l4', -0.4), 440, 210, 1.9], [this.sAt('f2', -0.3), 400, 214, 2.0]]; },
+  shots() { return [[0, 330, 180, 1.0], [2.4, 300, 214, 1.3], [this.sAt('shh', -0.15), 450, 206, 1.9], [this.sAt('lamp', -1.0), 372, 170, 1.7], [this.sAt('who', -0.4), 330, 200, 1.5], [this.sAt('fnd', -0.4), 420, 200, 1.75], [this.sAt('name', -0.6), 296, 236, 2.2], [this.sAt('saw', -0.3), 350, 222, 1.7], [this.sAt('too', -0.3), 366, 214, 1.9], [this.choiceAt(), 330, 190, 1.25], [this.sAt('l1', -1.2), 230, 210, 1.4], [this.sAt('l3', -0.3), 200, 214, 1.7], [this.sAt('l3', 0.7), 260, 200, 1.4], [this.sAt('l4', -0.4), 440, 210, 1.9], [this.sAt('f2', -0.3), 400, 214, 2.0]]; },
   heroDo(p, S, t) { const k = this.ev(t, this.any('name') ? this.sAt('name', -0.9) : 1.2, this.go && this.go !== 'fight' ? this.goAt : 1e9, 0.35, 0.5); return k > 0 ? poseMix(p, this.heroFlat(S.st, { f: 15, s: 3, u: 68 }, this.SIDE_L, 0.04), k) : p; },
   over(q, t) {
     // the bottle, once he's got hold of it, and what it does to his face

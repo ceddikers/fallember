@@ -1,0 +1,112 @@
+'use strict';
+// THE THREE AT THE GATE, from half on (area 6 act 2's boss; docs/plan/83-area-6-again.md section 8; 2026-12-26): what you see and hear. The moves are in gatethree2-moves.js, the doors in gatethree2.js, and the first
+// half's effects in gatethree-fx.js, which hands over to this file (ygt2Play, ygt2Cam, ygt2Each). Same three things as there, and stone.
+const YGT_ROCK = ['#181430', '#3a2c54', '#785a74', '#c89488', '#fff0d0'], YGT_DAWN = [255, 190, 150];
+Object.assign(SOUNDS, {
+  // stone going over wet sand, a lot of it
+  ygtGrind(S, t, o = {}) { const g = o.g || 1, L = o.L || 0.5, k = o.k || 1, n = Math.max(2, Math.round(L / 0.085)); S.noise(t, L, { filter: 'lowpass', f0: 460 * k, f1: 250 * k, q: 0.9, gain: 0.52 * g, attack: L * 0.14 }); S.noise(t, L, { filter: 'bandpass', f0: 1150 * k, f1: 780 * k, q: 0.8, gain: 0.15 * g, attack: L * 0.16 }); S.scrape(t, { dur: L, f0: 200 * k, f1: 146 * k, gain: 0.16 * g, flutter: 17, peak: 0.3 }); for (let i = 0; i < n; i++) S.thump(t + L * (i + 0.3 + 0.4 * ((i * 7) % 3) / 3) / n, { f0: 66 + 13 * (i % 3), f1: 32, dur: 0.11, gain: 0.2 * g }); },
+  // and it stops
+  ygtBoom(S, t, o = {}) { const g = o.g || 1; S.thump(t, { f0: 76, f1: 19, dur: 1.1, gain: 1.1 * g }); S.thump(t + 0.012, { f0: 160, f1: 42, dur: 0.3, gain: 0.7 * g }); S.noise(t, 0.62, { filter: 'lowpass', f0: 1000, f1: 70, q: 0.6, gain: 0.66 * g, attack: 0.002 }); S.ring(t + 0.01, { f: 98, dur: 2.2, gain: 0.11 * g, parts: [1, 1.48, 2.2, 2.9], attack: 0.004, air: 0.5, vary: 0 }); S.debris(t + 0.12, 14, 0.9, 260, 1500, 0.1 * g); },
+  ygtRumble(S, t, o = {}) { const g = o.g || 1, L = o.L || 1, n = Math.round(L / 0.13); S.noise(t, L, { filter: 'lowpass', f0: 120, f1: 190, q: 0.7, gain: 0.5 * g, attack: L * 0.3 }); for (let i = 0; i < n; i++) S.thump(t + L * i / n, { f0: 52 + 9 * ((i * 5) % 4), f1: 26, dur: 0.17, gain: 0.26 * g * (0.4 + 0.6 * i / n) }); },
+  // dry sand, coming down a long way
+  ygtPour(S, t, o = {}) { const g = o.g || 1, L = o.L || 1; S.noise(t, L, { filter: 'highpass', f0: 2500, f1: 2300, gain: 0.06 * g, attack: L * 0.24 }); S.noise(t, L, { filter: 'bandpass', f0: 1600, f1: 1250, q: 0.5, gain: 0.1 * g, attack: L * 0.24 }); },
+  ygtCreak(S, t, o = {}) { const g = o.g || 1, L = o.L || 0.6, k = o.k || 1; S.scrape(t, { dur: L, f0: 128 * k, f1: 168 * k, gain: 0.2 * g, flutter: 9, peak: 0.6 }); S.noise(t, L, { filter: 'bandpass', f0: 300 * k, f1: 420 * k, q: 3, gain: 0.12 * g, attack: L * 0.4 }); },
+});
+
+// ================================================================ SAND ALONG THE FOOT OF A DOOR. x0: its inside edge, d: which way the rest of it is
+const ygtFoot = (x0, d, y, t0, o = {}) => { const n = o.n || 10, h = (i, k) => hash2(i, k, 4400 + (o.seed || 0)), L = []; for (let i = 0; i < n; i++) { const f = 1 - (o.fall == null ? 0.5 : o.fall) * i / n; L.push({ x: x0 + d * (5 + i * (o.gap || 15) + 7 * h(i, 1)), w: 9 + 8 * h(i, 2), h: (o.h || 26) * (0.55 + 0.9 * h(i, 3)) * f, lean: -d * (o.lean == null ? 6 : o.lean) * (0.4 + h(i, 4)), at: (o.run || 0.02) * i + 0.05 * h(i, 5), life: (o.life || 0.6) * (0.8 + 0.5 * h(i, 6)) }); } ygtJets(L, y, t0, o.dep ?? y + 0.6, { seed: (o.seed || 0) + 3, T: o.T }); };
+
+// ================================================================ THREE HANDS: the way the sword's gone stays up there, a thread for every throw, and at the last one they all go at once
+function ygtWebTick(F, a, t) { const W = a.ygWeb || (a.ygWeb = { L: [], on: null, t: -1 }), S = F.ygWas; if (!S || W.t === t) return; W.t = t; if (!S.fly || S.toss) { W.on = null; return; } const x = S.x + Math.cos(S.a * D2R) * YGT_CM * S.len, y = S.y + Math.sin(S.a * D2R) * YGT_CM * S.len; if (!W.on) { W.on = { t0: t, P: [] }; W.L.push(W.on); } const P = W.on.P, z = P[P.length - 1]; if (!z || Math.hypot(z[0] - x, z[1] - y) > 5) P.push([x, y]); W.on.t1 = t; }
+// (where it was, once a frame, is too few places for a clean line: a curve goes through them instead)
+function ygtCurve(L) { const N = L.P.length; if (L.C && L.n === N) return L.C; const Q = L.P.filter((p, i, A) => i === 0 || i === N - 1 || (i % 2 === 0 && Math.hypot(p[0] - A[N - 1][0], p[1] - A[N - 1][1]) > 9)), at = i => Q[clamp(i, 0, Q.length - 1)], C = []; for (let i = 0; i < Q.length - 1; i++) { const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2), m = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 9)), f = (j, k) => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * k + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * k * k + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * k * k * k); for (let j = 0; j < m; j++) C.push([f(0, j / m), f(1, j / m)]); } C.push(Q[Q.length - 1]); L.n = N; return (L.C = C); }
+function ygtWebDraw(q, F, a, t) {
+  const W = a.ygWeb, J = a.sf.kd, B = a.blows, n = B.length - 1; if (!W) return; const b = B[n], hit = a.done && J.knock == null && b && b.def.ygLast ? t - b.L : -1, off = a.done && hit < 0 ? clamp((t - a.lastL) / 0.5, 0, 1) : 0, cx = b ? b.tgt.x : 240, cy = (b ? b.tgt.y : 288) - 34; if (hit > 0.62 || off >= 1) return;
+  W.L.forEach((L, i) => {
+    if (L.P.length < 3) return; const P = ygtCurve(L), age = t - L.t1, pop = hit >= 0 ? bxPop(hit, 0.05) : 0, u = hit >= 0 ? clamp((hit - 0.1) / 0.5, 0, 1) : 0, f = hit >= 0 ? u : Math.max(off, clamp(0.1 + 0.05 * age, 0, 0.42)), m = P.length - 1, w = hit >= 0 ? 1.2 + 4.4 * pop * (1 - 0.7 * u) : 1.35 * (1 - 0.6 * off), s = hit >= 0 ? 1 + 0.1 * pop + 0.12 * u : 1;
+    hrStroke(q, P.map(([x, y], j) => { const k = j / m; return [cx + (x - cx) * s, cy + (y - cy) * s + 5 * Math.min(1, age) * Math.sin(Math.PI * k), Math.max(0.35, w * Math.pow(Math.sin(Math.PI * (0.06 + 0.9 * k)), 0.7))]; }), YGT_T, f, i * 5 + 3, 1); if (hit >= 0 && hit < 0.3) for (let j = 3; j < m; j += 4) { const [x, y] = P[j], h = hash2(j, i, 88); if (h > 0.6) continue; const e = 26 * pop * h; q.fillStyle = YGT_T[h > 0.3 ? 2 : 3]; q.fillRect(Math.round(cx + (x - cx) * s + e * (h - 0.3)), Math.round(cy + (y - cy) * s - e), 2, 1); }
+  });
+}
+
+// ================================================================ AS IT'S PLAYED. true: that was all of it
+function ygtShutFx(V, a, t, X) {
+  const q = YGT_SD, { T0, play, shake, light, at, seen } = X, F = V.F, S = a.sf, w = 52; at('hu', T0, T => { sfkHush(F, T, T + q.shut, 0.16); play('ygtPour', T + 0.1, { L: 0.9, g: 0.8 }); }); at('tr', T0 + 0.22, T => { shake(T, 2, 0.4); [0, 1].forEach(i => ygtFoot(i ? YGT_GT.r + w : YGT_GT.l - w, i ? 1 : -1, YGT_GT.y, T, { h: 9, n: 12, life: 0.5, seed: 11 + i })); });
+  // what they come up through
+  at('up', T0 + q.up, T => { const L = q.top - q.up; play('ygtRumble', T, { L: L + 0.1 }); play('ygtGrind', T, { L, k: 0.8, g: 0.8 }); play('ygtPour', T + 0.2, { L: 2.8, g: 1.1 }); shake(T, 5, L); for (const i of [0, 1]) for (let j = 0; j < 4; j++) ygtFoot(i ? YGT_GT.r + w : YGT_GT.l - w, i ? 1 : -1, YGT_GT.y + 1, T + j * 0.34, { h: 40 - 6 * j, n: 11, life: 0.66, fall: 0.35, run: 0.012, seed: 20 + 5 * j + i }); });
+  at('tp', T0 + q.top, T => { play('ygtSlam', T, { g: 0.6 }); shake(T, 6, 0.24); }); at('in', T0 + q.in, T => { const L = q.shut - q.in; play('ygtGrind', T, { L, g: 1.2 }); shake(T, 4, L); for (const i of [0, 1]) for (let j = 0; j < 3; j++) { const k = Math.pow((j * 0.24) / L, 1.8), x = i ? YGT_GT.r + w * (1 - k) : YGT_GT.l - w * (1 - k); ygtFoot(x, i ? 1 : -1, YGT_GT.y + 1, T + j * 0.24, { h: 15 + 5 * j, n: 6, life: 0.44, seed: 50 + 3 * j + i }); } });
+  // and that's as far as they've ever been shut
+  at('sh', T0 + q.shut, T => { play('ygtBoom', T, { g: 0.9 }); shake(T, 12, 0.5); V.punch = { t0: T, amp: 0.045, x: 295, y: 180 }; [0, 1].forEach(i => { const x = i ? YGT_GT.r : YGT_GT.l, d = i ? 1 : -1; ygtFoot(x, d, YGT_GT.y + 1, T, { h: 46, n: 10, life: 0.8, lean: 11, run: 0.008, seed: 70 + i }); a6Toss(x, YGT_GT.y - 70, T, 12, YGT_ROCK, { a: d > 0 ? -160 : -20, fan: 80, sp: 110, h: 190, g: 420, life: 1, floor: YGT_GT.y + 6, y: YGT_GT.y + 1, seed: 7 + i }); }); });
+  for (const e of S.sw || []) { if (e[1] === 'f') { at('t' + e[0], T0 + e[0], T => { play('ygtThrow', T, { g: 0.8 }); play('ygtWhir', T, { L: e[2].to - e[0], n: 3 }); }); at('c' + e[0], T0 + e[2].to, T => play('ygtCatch', T)); } else if (e[1] === 'h' && e[0] > 0.1 && e[0] < q.shut) at('pl', T0 + e[0], T => { play('ygtPull', T); const f = F.ygtAt || { x: 340, y: FIGHT_Y + 4 }; ygtCrown(f.x, f.y, T, 0.5, { seed: 5 }); }); } void seen;
+}
+// a cut that's got its sand with it. how: which way it goes, in degrees (0 right, 90 down), and how big
+function ygtCutFx(X, V, b, x, y, out, c) { const { play, shake, light } = X, t = V.F.t, g = b.tgt; play('ygtCut', t, { g: c.g || 1, k: c.k || 1 }); shake(t, c.sh || 8, 0.24); light(x, y, 92, t, 0.34, 0.28, YGT_LT); if (c.sand) play('ygtSand', t, { g: 0.9, L: 0.45 }); if (!out) { ygtGash(x + (c.dx || 0), y + (c.dy || -2), c.a, c.R, t - 0.012, { w: c.w || 10, b: c.b == null ? 0.14 : c.b, side: c.side || 1 }); V.punch = { t0: t, amp: c.p || 0.04, x, y }; } void g; }
+const ygtUpSand = (g, t, d, s = 1) => ygtJets([0, 1, 2, 3].map(j => ({ x: g.x - d * (36 - j * 16), w: 9 + 2 * (j % 2), h: (24 + 18 * j) * s, lean: d * (10 + 8 * j), at: 0.01 * j, life: 0.5 + 0.07 * j })), g.y + 3, t - 0.03, g.y - 0.6, { seed: 14 });
+function ygtThreeFx(V, a, t, X) {
+  const { T0, play, shake, at, seen, light, hx } = X, S = a.sf, J = S.kd, F = V.F, B = a.blows; at('web', T0 + 0.02, T => { a.ygWeb = null; sfkStand(T, 9, 3e5, (q, s, tt) => { if (V.F === F && a.sf && a.sf.kd && a.sf.kd.m === 'three') ygtWebDraw(q, F, a, tt); }); }); if (F.act === a && !a.done) ygtWebTick(F, a, t);
+  for (const e of S.sw) if (e[1] === 'f' && !e[2].knock) { seen('f' + e[0], e[0], T => { play('ygtThrow', T, { g: 0.7 }); play('ygtWhir', T, { L: e[2].to - e[0], n: Math.max(2, Math.round((e[2].to - e[0]) / 0.13)), g: 1.2 }); }); seen('c' + e[0], e[2].to, T => play('ygtCatch', T, { g: 0.8 })); }
+  B.forEach((b, i) => X.hit(i, (q, x, y, out) => {
+    const n = q.def.ygBy || ygtN(a.actor), w = hx(q), last = q.def.ygLast; if (q.def.ygAir) { if (q.grade === 'clean') return; ygtCutFx(X, V, q, w.x, y, out, { a: 174, R: 62, w: 8, b: 0.1, k: 1.2, g: 0.9, sh: 7, p: 0.03 }); return; }
+    if (last) { ygtCutFx(X, V, q, w.x + 4, y - 4, out, { a: 5, R: 84, w: 15, b: -0.1, side: -1, g: 1.3, k: 0.85, sh: 14, p: 0.07 }); play('ygtSlam', t, { g: 0.8 }); play('ygtSnap', t + 0.02, { g: 1.1, k: 0.8 }); light(w.x, y - 16, 104, t, 0.36, 0.34, YGT_LT); ygtCrown(q.tgt.x + 6, q.tgt.y - 1, t - 0.01, 1, { seed: 13, fr: 0.55 }); return; }
+    if (i === 0 && n === 'yew') { ygtCutFx(X, V, q, x + 6, y - 6, out, { a: 112, R: 46, w: 13, b: 0.2, side: -1, g: 1.15, k: 0.8, sh: 11, p: 0.05, sand: 1 }); ygtFurrow(q.tgt.x + 50, q.tgt.x - 54, q.tgt.y - 0.5, t - 0.02, 0.95, { seed: 4, fr: 0.5 }); return; }
+    if (i === 0) { ygtCutFx(X, V, q, x + 6, y, out, { a: 172, R: 62, b: -0.12, side: -1, k: 1.1 }); return; } if (J.r && i === 2) { ygtCutFx(X, V, q, x + 4, y - 4, out, { a: 118, R: 46, w: 10, b: 0.22, side: -1, k: 1.3, sand: 1 }); ygtUpSand(q.tgt, t, -1, 0.6); return; }
+    ygtCutFx(X, V, q, w.x, y - 1, out, { a: i & 1 ? 6 : 174, R: 56, w: 11, b: i & 1 ? -0.12 : 0.12, side: i & 1 ? -1 : 1, k: n === 'yew' ? 0.85 : 1.1 });
+  }));
+}
+function ygtTodayFx(V, a, t, X) {
+  const { play, shake, light, seen, hx, u } = X, S = a.sf, J = S.kd, F = V.F, B = a.blows, q = YGT_TD, n = ygtN(u), E = s => ygtEdge(J, s), T6 = J.shut, foot = (s, T, o) => { const e = E(s); ygtFoot(e.l, -1, e.y + 1, T, o); ygtFoot(e.r, 1, e.y + 1, T, Object.assign({}, o, { seed: (o.seed || 0) + 9 })); };
+  seen('hu', 0, T => sfkHush(F, T, T + 5.4, 0.12)); if (J.had) seen('th', q.set, T => { play('ygtThrow', T, { g: 1.1 }); play('ygtWhir', T + 0.04, { L: q.stick - q.set - 0.06, n: 5 }); });
+  // two of them go over to the doors
+  [[J.rt, 1], [J.lf, -1]].forEach(([v, d]) => { if (!v) return; const m = ygtN(v) === 'yew', k0 = v.down ? 1.2 : v === J.had ? 0.9 : 0.66; for (let i = 0; i < (m ? 6 : 5); i++) seen('st' + d + i, k0 + i * (m ? 0.3 : 0.24), T => play('ygtStep', T, { g: m ? 1 : 0.55, k: m ? 1 : 1.6 })); seen('bk' + d, 2.86, T => play('ygtDrag', T, { L: 0.3, g: 0.8 })); });
+  seen('sa', 3.3, T => play('ygtPour', T, { L: 3.4, g: 1 })); seen('sb', 6.2, T => play('ygtPour', T, { L: T6 - 6.2 + 1, g: 1.3 }));
+  J.sh.forEach(([s, d, k], i) => {
+    if (k === 0) { seen('op', s, T => { play('ygtGrind', T, { L: d, g: 0.8, k: 0.9 }); play('ygtPour', T, { L: d + 0.8, g: 0.9 }); shake(T, 3, d); }); return; }
+    if (k === 1) { seen('ru', s, T => { play('ygtGrind', T, { L: d, g: 1.7, k: 1.2 }); play('ygtCreak', T, { L: d, g: 1.4, k: 1.3 }); shake(T, 7, d); foot(s, T, { h: 24, n: 8, seed: 31, life: 0.4 }); foot(s + 0.16, T + 0.16, { h: 36, n: 9, seed: 35, life: 0.4 }); }); return; }
+    seen('sv' + i, s, T => { play('ygtGrind', T, { L: d + 0.08, g: 0.75 + 0.06 * i }); if (i % 2 === 0) play('ygtCreak', T + 0.02, { L: d, g: 0.8, k: 0.9 + 0.05 * i }); shake(T, 2.4 + 0.35 * i, d); foot(s + 0.05, T, { h: 13 + 2 * i, n: 7, seed: 100 + 11 * i, life: 0.5, lean: -5 }); });
+  });
+  // the five that come up the middle
+  B.forEach((b, i) => { if (b.def.ygDoor) return; X.pre(i, 0.26, 'wh', (z, T) => play('ygtWhir', T, { L: 0.24, n: 2, g: 1.2 })); X.hit(i, (z, x, y, out) => {
+    const w = hx(z), g = { x: w.x, y: z.tgt.y }, dn = i === 4; if (n === 'yew') { if (i === 1 || i === 3) { ygtCutFx(X, V, z, x + 4, y - 4, out, { a: -116, R: 48, w: 11, b: 0.24, side: 1, k: 0.85, sand: 1 }); ygtUpSand(g, t, -1, 1); } else { ygtCutFx(X, V, z, x + 6, y - 6, out, { a: 112, R: dn ? 60 : 46, w: dn ? 16 : 13, b: 0.2, side: -1, g: 1.2, k: 0.8, sh: dn ? 14 : 11, p: dn ? 0.07 : 0.05, sand: 1 }); play('ygtSlam', t, { g: dn ? 1 : 0.6 }); ygtFurrow(g.x + 54, g.x - 60, g.y - 0.5, t - 0.02, dn ? 1.35 : 0.95, { seed: 4 + i, fr: 0.5 }); } return; }
+    if (dn) { ygtCutFx(X, V, z, w.x + 11, z.tgt.y - 40, out, { a: 92, R: 60, w: 11, b: 0.05, g: 1.1, k: 0.9, sh: 13, p: 0.065, sand: 1 }); play('ygtStick', t, { g: 1.1 }); play('ygtSlam', t, { g: 0.9 }); ygtCrown(g.x + 9, g.y - 1, t - 0.02, 1.3, { seed: 11, fr: 0.55 }); return; }
+    if (n === 'thorn') { if (i === 0) { ygtCutFx(X, V, z, x + 4, y - 4, out, { a: -106, R: 46, w: 10, b: 0.22, side: 1, k: 1.3, sand: 1 }); ygtUpSand(g, t, -1, 0.9); } else if (i === 1) ygtCutFx(X, V, z, x + 4, y - 4, out, { a: 118, R: 46, w: 10, b: 0.22, side: -1, k: 1.3 }); else if (i === 2) { ygtCutFx(X, V, z, w.x + 6, y, out, { a: 180, R: 78, w: 9, b: 0.05, k: 1.3, sh: 9 }); if (!out) ygtBurst(w.x - 10, y, 180, 42, t, { fan: 90, n: 7 }); } else ygtCutFx(X, V, z, w.x, y - 14, out, { a: 14, R: 60, w: 10, b: 0.24, side: 1, k: 1.4 }); }
+    else ygtCutFx(X, V, z, i === 2 ? w.x : x + 6, y, out, { a: i & 1 ? 8 : i === 2 ? 174 : 172, R: 62, w: 10, b: i & 1 ? 0.12 : -0.12, side: i & 1 ? 1 : -1, k: 1.15 });
+  }); });
+  // off the doors, and over the top
+  if (n !== 'yew') { [J.T[2] - 0.32, ...(n === 'thorn' ? [J.T[2] + 0.17] : []), J.T[3] + (n === 'thorn' ? 0.2 : 0.34)].forEach((s, i) => seen('kd' + i, s, T => { const e = E(s), r = n === 'thorn' ? i !== 1 : true, x = r ? e.r : e.l; play('ygtKick', T, { g: 0.5 }); a6Toss(x + (r ? 2 : -2), e.y - 66, T, 9, YGT_ROCK, { a: r ? 180 : 0, fan: 90, sp: 90, g: 420, life: 0.6, h: 14, y: e.y + 40, floor: e.y + 30, seed: 5 + i }); })); X.pre(4, 0.24, 'fa', (b, T) => play('ygtFall', T, { g: 1.2 })); }
+  // ---- the doors
+  seen('t6', T6, T => {
+    const e = E(T6 + 0.01), cx = (e.l + e.r) / 2, soft = J.nell; play('ygtBoom', T, { g: soft ? 0.9 : 1.4 }); shake(T, soft ? 11 : 18, soft ? 0.4 : 0.7); V.punch = { t0: T, amp: soft ? 0.04 : 0.08, x: cx, y: 250 };  if (!soft) play('ygtSlam', T + 0.02, { g: 1.2 });
+    [[e.l, -1], [e.r, 1]].forEach(([x, d], i) => { ygtFoot(x, d, e.y + 1, T, { h: 62, n: 12, gap: 17, life: 0.95, lean: 13, run: 0.006, fall: 0.6, seed: 300 + i }); ygtFoot(x, d, e.y + 8, T + 0.03, { h: 26, n: 12, gap: 17, life: 0.7, lean: 9, run: 0.008, seed: 320 + i }); a6Toss(x, e.y - 90, T, 20, YGT_ROCK, { a: d > 0 ? -170 : -10, fan: 100, sp: 150, h: 230, g: 460, life: 1.2, floor: e.y + 6, y: e.y + 2, seed: 17 + i }); });
+    // what was in the way goes up between them
+    ygtJets([-2, -1, 0, 1, 2].map(i => ({ x: cx + i * 12, w: 12, h: 186 - 40 * Math.abs(i) + 8 * i, lean: i * 5, at: 0.02 * Math.abs(i), life: 0.95 - 0.05 * Math.abs(i) })), e.y - 1, T, e.y - 60, { seed: 330 }); ygtJets([-1, 1].map(i => ({ x: cx + i * 17, w: 9, h: 46, lean: i * 4, at: 0.02, life: 0.8 })), e.y + 4, T, e.y + 40, { seed: 340 });
+  });
+  if (!J.nell) for (let i = 0; i < 3; i++) seen('ho' + i, T6 + 0.35 + i * 0.4, T => { play('ygtCreak', T, { L: 0.42, g: 0.9 - 0.15 * i, k: 1.1 - 0.1 * i }); shake(T, 2.4, 0.3); });
+  if (J.nell && typeof ygtNellFx === 'function') ygtNellFx(V, a, t, X, J, E)
+}
+function ygt2Play(V, a, t, due, dir, X) { const m = a.sf.kd.m; if (m === 'shut') { ygtShutFx(V, a, t, X); return true; } if (m === 'three') ygtThreeFx(V, a, t, X); else if (m === 'today') ygtTodayFx(V, a, t, X); return false; }
+
+// ================================================================ THE CAMERA
+function ygt2Cam(V, a, t, c) {
+  const J = a.sf.kd, m = J.m; if (m !== 'shut' && m !== 'three' && m !== 'today') return undefined; if (typeof Settings !== 'undefined' && Settings.motion === 'reduced') return null; const F = V.F, s = ygtT(a, t);
+  const path = K => { let i = 1; while (i < K.length - 1 && s > K[i][0]) i++; const A = K[i - 1], B = K[i], k = smooth(clamp((s - A[0]) / (B[0] - A[0]), 0, 1)); return { x: lerp(A[1], B[1], k), y: lerp(A[2], B[2], k), z: lerp(A[3], B[3], k) }; }, out = (r, k0, k1) => { const e = 1 - smooth(clamp((s - k0) / (k1 - k0), 0, 1)), i = smooth(clamp(s / 0.5, 0, 1)) * e; return { x: lerp(c.x, r.x, i), y: lerp(c.y, r.y, i), z: lerp(c.z, r.z, i) }; };
+  if (m === 'shut') return out({ x: 320, y: 180, z: 1 }, YGT_SD.end - 0.7, YGT_SD.end);
+  if (m === 'three') { const H = F.living('hero'); if (!H.length) return null; if (J.knock != null && s > J.knock) return undefined; const x0 = Math.min(...H.map(h => h.x)) - 116, x1 = 478, zz = clamp(AW / (x1 - x0), 1, 1.36); return sfkFrame(V, a, t, c, x0, x1, { from: 0.3, z: zz, y: Math.max(...H.map(h => h.y)) + 22, up: 180 / zz, ease: 4 }); }
+  const T = J.T, T6 = J.shut, x = J.cx, end = J.sh[J.sh.length - 1], N = J.nell; return out(path([[0, 320, 180, 1], [4.0, 320, 180, 1], [5.2, 308, 186, 1.1], [T[0] - 0.1, x + 48, 196, 1.3], [T[3], x + 34, 197, 1.38], [T[4] - 0.45, x + 20, 194, 1.42], [T[4] + 0.1, x + 14, 200, 1.46], [T[4] + 0.6, x + 14, 200, 1.44], [T6 - 0.42, x + 24, 188, 1.2], [T6, x + 6, 196, 1.3]].concat(N ? [[T6 + 0.35, x + 4, 206, 1.4], [T6 + 1.0, x, 242, 1.9], [T6 + 2.4, x, 242, 1.94], [T6 + 3.3, 300, 186, 1.1]] : [[T6 + 1.5, x + 4, 198, 1.38]], [[end[0] + end[1], 320, 180, 1]])), end[0] + end[1], end[0] + end[1] + 0.7);
+}
+function ygt2Each(v, p, t, a) { const F = View.F; if (!F || !F.ygtOn) return; ygtGateOn(F); ygtTossTick(v, p, t); void a; }
+
+// ================================================================ NELL (see YGT_NELL in gatethree2-moves.js. The user, 2026-12-26: "Keep her". To take her out, set that to false. From here down is only her)
+if (typeof nllW === 'function') { nllW('ygtH', { hy: -16, cx: 0, cy: -26, cl: 0, ff: 8, fb: -8, tip: 0, rx: -25, ry: -31, lx: 25, ly: -31, er: 1, el: 1, eye: 0 }); nllW('ygtP', { hy: -13.5, cy: -22.6, ff: 10, fb: -10, tip: -4, ry: -28, ly: -28, eye: 4 }, 'ygtH'); }
+const YGT_NS = { st: null, t: -1, k: '' };
+// one hand on each door. She has a look at one of you, and then the other, and doesn't know where to put her face
+function ygtNellFx(V, a, t, X, J, E) {
+  const { play, shake, seen } = X, T6 = J.shut, F = V.F, end = J.sh[J.sh.length - 1], push = end[0], go = push + end[1] + 0.25, R = F.units.filter(h => h.side === 'hero' && !h.off).map(h => h.y).sort((p, q) => p - q), ny = Math.round(R.length > 1 && R[1] - R[0] >= 38 ? R[0] + 29 : R[0] - 16), up = ny > R[0] ? 21 : 0;          // (ny: where she stands. Between the two at the back, or behind everybody if there's no room there, so nobody's face is behind anybody. up: her words go over the one behind her)
+  seen('nl', T6, T => {
+    play('ygtGrab', T + 0.02, { g: 1.2 }); sfkStand(T + 0.02, go + 1.6 - T6, () => ny + 0.5, (q, s, tt) => {
+      if (V.F !== F) return; const S = ygtT(a, tt), e = E(S), cx = (e.l + e.r) / 2, run = S > go ? S - go : 0, k = smooth(clamp((S - push + 0.35) / 0.4, 0, 1)) * (1 - smooth(clamp((S - push - end[1]) / 0.25, 0, 1))), P = Object.assign({}, NLL_POSES[run > 0.12 ? 'rn' : S > push + end[1] ? 'idle' : 'ygtH']), A = NLL_POSES.ygtP; if (P.ygtN == null && run <= 0 && S < push + end[1]) for (const n of ['hy', 'cy', 'ff', 'fb', 'tip', 'ry', 'ly']) P[n] = lerp(P[n], A[n], k);
+      const sp = S < push ? 0 : smooth(clamp((S - push) / end[1], 0, 1)), look = S > T6 + 0.75 && S < T6 + 1.3 ? -1 : S > T6 + 1.45 && S < T6 + 2.1 ? 1 : 0; YGT_NS.lk = lerp(YGT_NS.lk || 0, look, 0.2); if (run <= 0) { const tr = S < push + end[1] ? 0.5 * Math.sin(S * 47) : 0; P.rx = Math.max(-26, e.l - cx + 2.5 - (sp > 0 ? 30 * sp : 0)); P.lx = Math.min(26, e.r - cx - 2.5 + (sp > 0 ? 30 * sp : 0)); if (S > push + end[1] * 0.5) { const z = smooth(clamp((S - push - end[1] * 0.5) / 0.4, 0, 1)); P.rx = lerp(P.rx, -9, z); P.lx = lerp(P.lx, 9, z); P.ry = lerp(P.ry, -17, z); P.ly = lerp(P.ly, -17, z); } P.cx += tr; P.cy += 0.5 * Math.sin(S * 2.2); P.tip += 13 * YGT_NS.lk; P.eye = S > T6 + 1.5 && S < T6 + 1.62 ? 2 : k > 0.4 && S < push + end[1] ? 4 : S > T6 + 0.75 && S < T6 + 2.1 ? 3 : 0; } else { P.wk = run * 2.7; P.wg = 1; rfeWalk(P, 17, 6, 1.3); P.sw = 7; } P.tm = S * 26;
+      const kk = Math.floor(S * 20); if (YGT_NS.t !== kk) { YGT_NS.t = kk; nllPaint(P); a6Light(2, { dim: 0.05, wash: 0.34 }); sprKeep(YGT_NS.st || (YGT_NS.st = {}), true, null, '#ffe4c0'); } const x = cx + 1 - 300 * Math.max(0, run - 0.05) * Math.min(1, run * 2); sprDraw(q, YGT_NS.st, Math.round(x), ny, { flip: run > 0, alpha: clamp(s / 0.16, 0, 1) });
+    });
+  });
+  seen('ns', T6 + 0.62, T => { if (typeof slzGuest === 'function') rv2Say(V, slzGuest(V, 'b', J.cx, ny + 11, 2.4, up), 'I can hold this for ages.', T, 1.75, { color: '#ffe0a0', free: true }); }); for (let i = 0; i < 4; i++) seen('nc' + i, T6 + 0.3 + i * 0.5, T => { play('ygtCreak', T, { L: 0.44, g: 0.8, k: 1.05 + 0.08 * (i % 2) }); shake(T, 2, 0.3); });
+  seen('np', push - 0.05, T => { play('ygtHup', T); play('ygtKick', T + 0.05, { g: 0.6 }); }); for (let i = 0; i < 5; i++) seen('nr' + i, go + 0.1 + i * 0.15, T => play('ygtStep', T, { g: 0.4, k: 1.9 }));
+}

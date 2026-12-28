@@ -27,7 +27,7 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   NAMES: castTags({ climber: 'THE CLIMBER' }),
   // what they make of how many times you've been up: the first of these that fits
   COUNT: [
-    [8, n => [{ id: 'op', who: 'climber', text: `${rmCap(rmNum(n))}? That's quick! Who's been helping you?` }, { id: 'op2', who: 'mage', mood: 'happy', text: 'We have!' }]],
+    [8, n => [{ id: 'op', who: 'climber', text: `${rmCap(rmNum(n))}? That's quick! Who's been helping you?` }, { id: 'op2', who: 'mage', mood: 'happy', friends: { hero: 'soft' }, text: 'We have!' }]],
     [20, n => [{ id: 'op', who: 'climber', text: n === 12 ? 'I got lost on my twelfth. I went the wrong way for a day and a half.' : `${rmCap(rmNum(n))}! I got lost on my twelfth. I went the wrong way for a day and a half.` }, { id: 'op2', who: 'archer', mood: 'neutral', text: "There's only one way up." }, { id: 'op3', who: 'climber', text: 'I know.' }]],
     [60, n => [{ id: 'op', who: 'climber', text: `${rmCap(rmNum(n))}. That's about when I stopped bringing the chair.` }, { id: 'op2', who: 'duelist', mood: 'surprised', text: 'You brought a chair?' }, { id: 'op3', who: 'climber', text: 'It was a good chair.' }]],
     [Infinity, n => [{ id: 'op', who: 'climber', text: `${rmCap(rmNum(n))}! And nobody's told you to stop?` }, { id: 'op2', who: 'hero', mood: 'half', text: "Everybody's told me to stop." }, { id: 'op3', who: 'climber', text: 'Same!' }]],
@@ -37,29 +37,29 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
       { id: 'sand', who: 'mage', mood: 'surprised', text: "There's a tent down here." },
       { id: 'boat', who: 'archer', mood: 'neutral', text: "There's a whole camp. The fire's lit." },
       { id: 'soup', who: 'duelist', mood: 'neutral', text: 'Can anyone else smell soup?' },
-      { id: 'good', who: 'climber', text: 'Oh, good! People!' },
+      { id: 'good', who: 'climber', friends: { mage: 'look' }, cueWord: "People", text: 'Oh, good! People!' },
       { id: 'rope', who: 'climber', text: 'Mind the rope. Everyone trips on the rope.' },
-      { id: 'found', who: 'duelist', mood: 'embarrassed', text: 'Found it.' },
+      { id: 'found', who: 'duelist', mood: 'flustered', friends: { mage: 'lean', archer: 'soft' }, cueWord: "Found", text: 'Found it.' },
       { id: 'how', who: 'climber', text: 'How many is this for you?' },
       { id: 'what', who: 'hero', mood: 'neutral', text: 'How many what?' },
-      { id: 'runs', who: 'climber', text: `Times up! This is my ${rmNth(N)}.` },
+      { id: 'runs', who: 'climber', friends: { hero: 'look' }, text: `Times up! This is my ${rmNth(N)}.` },
       { id: 'mine', who: 'hero', mood: 'half', text: n < 2 ? 'Oh. One.' : `${rmCap(rmNum(n))}, I think.` },
       ...this.COUNT.find(c => n <= c[0])[1](n),
       { id: 'or', who: 'climber', text: 'So! Do you want soup, or do you want to do the rule?', pre: 0.2 },
       { id: 'rule', who: 'archer', mood: 'neutral', text: 'What rule?' },
       { id: 'said', who: 'climber', text: "When two climbers meet on the way up, they fight once. Winner picks one of the loser's boons." },
       { id: 'made', who: 'healer', mood: 'tired', text: 'Who made that up?' },
-      { id: 'me', who: 'climber', text: "Me. It was a slow year. But it's good soup, too!" },
+      { id: 'me', who: 'climber', friends: { duelist: 'laugh' }, cueWord: "slow", text: "Me. It was a slow year. But it's good soup, too!" },
     ];
   },
   FIGHT: [
     { id: 'yes', who: 'hero', mood: 'determined', text: 'All right. Once.', pre: 0.2 },
     { id: 'thanks', who: 'climber', text: 'Really? Thank you! Most people just want the soup.' },
     { id: 'lose', who: 'archer', mood: 'neutral', text: 'What happens if we lose?' },
-    { id: 'lend', who: 'climber', text: "I borrow one of yours. You'd still have it. I only want to see what it's like." },
+    { id: 'lend', who: 'climber', friends: { duelist: 'look' }, cueWord: "borrow", text: "I borrow one of yours. You'd still have it. I only want to see what it's like." },
     { id: 'lid', who: 'climber', text: "I'll put the lid on. This won't take long." },
     { id: 'rude', who: 'duelist', mood: 'neutral', text: 'Was that rude?' },
-    { id: 'burns', who: 'climber', text: 'What? No! It burns if you leave it.' },
+    { id: 'burns', who: 'climber', friends: { mage: 'breath', healer: 'look' }, cueWord: "burns", text: 'What? No! It burns if you leave it.' },
     { id: 'heads', who: 'climber', text: 'Is that everything? Mind your heads.' },
   ],
   FIGHTB: [
@@ -76,17 +76,17 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   soup(first, T) {
     const L = first ? [
       { id: 'sit', who: 'climber', text: "Sit anywhere! Not there. That's wet.", pre: 0.2 },
-      { id: 'wet', who: 'duelist', mood: 'embarrassed', text: "Ah. Could somebody lend me a dry coat?" },
+      { id: 'wet', who: 'duelist', mood: 'flustered', text: "Ah. Could somebody lend me a dry coat?" },
       { id: 'nice', who: 'mage', mood: 'happy', text: "Oh, try this. What's in the soup?" },
       { id: 'weed', who: 'climber', text: "It's the seaweed. There's loads of it, and nobody else wants it." },
-      { id: 'on', who: 'duelist', mood: 'half', text: "I'm sitting on some." },
+      { id: 'on', who: 'duelist', mood: 'smirk', text: "I'm sitting on some." },
       { id: 'beds', who: 'mage', mood: 'neutral', text: 'Why are there two beds?' },
-      { id: 'case', who: 'climber', text: 'In case someone came! I only ever pictured one, though. The rest of you would be on the floor.' },
+      { id: 'case', who: 'climber', friends: { healer: 'bow' }, text: 'In case someone came! I only ever pictured one, though. The rest of you would be on the floor.' },
       { id: 'stay', who: 'healer', mood: 'neutral', text: "We can't stay the night." },
       { id: 'bowls', who: 'climber', text: "No, no. That's fine. I've only got the six bowls." },
     ] : [
       { id: 'sit', who: 'climber', text: "Sit anywhere! Not there, that's still wet.", pre: 0.2 },
-      { id: 'wet', who: 'duelist', mood: 'embarrassed', text: "I know, I know. Same place I sat last time." },
+      { id: 'wet', who: 'duelist', mood: 'flustered', text: "I know, I know. Same place I sat last time." },
       { id: 'nice', who: 'mage', mood: 'happy', text: "What's in it this time?" },
       { id: 'weed', who: 'climber', text: 'Seaweed!' },
     ];
@@ -100,7 +100,7 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     ] : [
       { id: 'go', who: 'hero', mood: 'half', text: 'We should keep going.', pre: 0.2 },
       { id: 'luck', who: 'climber', text: "Oh, that's fine! Good luck up there!" },
-      { id: 'did', who: 'archer', mood: 'surprised', text: 'Did they just pack a tent?' },
+      { id: 'did', who: 'archer', mood: 'surprised', friends: { mage: 'look' }, text: 'Did they just pack a tent?' },
       { id: 'pot', who: 'mage', react: 'jump', mood: 'surprised', text: 'And the pot!' },
     ];
   },

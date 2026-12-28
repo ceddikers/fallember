@@ -22,16 +22,16 @@ const Painter = Object.assign(Object.create(Crossroads), {
   NAMES: castTags({ inkmaster: 'THE PAINTER' }),
   FIRST: [
     { who: 'mage', mood: 'neutral', text: "Oh, look, she's painting the pines! Can we go see? I want to see how she does the needles." },
-    { id: 'stop', who: 'inkmaster', text: "Careful! Your foot. There's a pot of ink there." },
+    { id: 'stop', who: 'inkmaster', friends: { hero: 'recoil' }, cueWord: 'foot', text: "Careful! Your foot. There's a pot of ink there." },
     { id: 'sorry', who: 'hero', mood: 'surprised', text: "Sorry. Here, we'll go round behind you." },
-    { id: 'turn', who: 'inkmaster', text: "No, wait. Let me have a look at you." },
+    { id: 'turn', who: 'inkmaster', friends: { hero: 'tilt' }, cueWord: "wait", text: "No, wait. Let me have a look at you." },
     { id: 'still', who: 'inkmaster', text: "Nine days I've been painting these same trees. Would you stand there for me a while?" },
     { who: 'mage', mood: 'happy', text: "You want us in the picture?" },
     { who: 'inkmaster', text: "Yes, all of you. Come a little closer so I can fit you in." },
     { who: 'healer', mood: 'worried', text: "How long would we have to stand still?", need: 'healer' },
     { who: 'hero', mood: 'neutral', text: "How long would we have to stand still?", without: 'healer' },
-    { id: 'long', who: 'inkmaster', text: "Give me an hour and I'll do a little one for you to take along." },
-    { id: 'big', who: 'duelist', react: 'jump', mood: 'surprised', text: "An hour? Somebody take my sword. I'll start fiddling with it." },
+    { id: 'long', who: 'inkmaster', friends: { duelist: 'look' }, text: "Give me an hour and I'll do a little one for you to take along." },
+    { id: 'big', who: 'duelist', react: 'jump', mood: 'surprised', friends: { archer: 'shake' }, text: "An hour? Somebody take my sword. I'll start fiddling with it." },
   ],
   AGAIN: {
     stood: [
@@ -67,10 +67,10 @@ const Painter = Object.assign(Object.create(Crossroads), {
   STAND: [
     { id: 'close', who: 'inkmaster', text: 'Closer together. Put the swords away.', pre: 0.4 },
     { id: 'chin', who: 'inkmaster', text: 'You, in front. Chin up. No, the other way. Hold that.', pre: 0.7 },
-    { id: 'itch', who: 'mage', mood: 'worried', text: "My nose itches. If I move, will she have to do me all over again?" },
-    { id: 'let', who: 'inkmaster', text: 'Let it.' },
+    { id: 'itch', who: 'mage', mood: 'worried', friends: { hero: 'tilt', duelist: 'soft' }, cueWord: "nose", text: "My nose itches. If I move, will she have to do me all over again?" },
+    { id: 'let', who: 'inkmaster', text: "Go on, scratch it. I'm doing his hair." },
     { id: 'done', who: 'inkmaster', text: "Done. The small one's yours. Keep it dry." },
-    { id: 'us', who: 'mage', mood: 'happy', text: "Look, she got that bit of your hair that sticks up!" },
+    { id: 'us', who: 'mage', mood: 'happy', friends: { duelist: 'lean', hero: 'lean' }, text: "Look, she got that bit of your hair that sticks up!" },
     { who: 'hero', mood: 'worried', text: "Let me see. Oh. I thought you were making that up to get me to brush it." },
   ],
   FIGHT: [
@@ -81,13 +81,13 @@ const Painter = Object.assign(Object.create(Crossroads), {
     { who: 'duelist', mood: 'smirk', text: "I can show you the turn I do with my sword. Want to see it?" },
     { id: 'swords', who: 'inkmaster', text: "Yes. Try to get past my brush with it. Swords out, all of you." },
     { who: 'mage', mood: 'worried', text: "You sure? What if we knock you down?" },
-    { id: 'tree', who: 'inkmaster', text: "Then you win. Just let me finish this branch before you start." },
+    { id: 'tree', who: 'inkmaster', friends: { mage: 'look' }, text: "Then you win. Just let me finish this branch before you start." },
   ],
   // walking off before she has finished looking at them
   WALK: [
     { id: 'go', who: 'hero', mood: 'neutral', text: "I'm sorry. If we stay here any longer we'll be walking in the dark.", pre: 0.3 },
     { id: 'hey', who: 'inkmaster', text: "Wait, where are you going? I've already done your legs!" },
-    { id: 'legs', who: 'duelist', or: 'hero', react: 'notice', mood: 'surprised', text: 'Just our legs?' },
+    { id: 'legs', who: 'duelist', or: 'hero', react: 'notice', mood: 'surprised', friends: { mage: 'soft' }, text: 'Just our legs?' },
     { id: 'only', who: 'inkmaster', text: 'I always start with the legs! What am I supposed to do with only legs?' },
     { id: 'trees', who: 'mage', mood: 'happy', text: 'Put some trees on top!' },
     { id: 'no', who: 'inkmaster', text: "I'm not putting trees on you! Come back here!" },
@@ -253,6 +253,10 @@ const Painter = Object.assign(Object.create(Crossroads), {
         const a = this.word('chin', 'Chin') + 0.25, b = this.word('chin', 'No,') + 0.35, c = this.word('chin', 'Hold') - 0.1, e = this.St('done') - 0.4;
         p.tip += castKeys(t, [[a, [0]], [a + 0.22, [-18]], [b, [-18]], [b + 0.3, [17]], [c, [17]], [c + 0.2, [-5]], [e, [-5]], [e + 0.4, [0]]])[0];
         const it = ev(t, this.St('itch') - 0.6, this.St('let') + 0.3, 0.2, 0.2); if (it) p.tip += 5 * it * Math.sin(Math.floor(t * 15) * 1.3);
+        const scratch = ev(t, this.word('let', 'scratch'), this.En('let') - 0.72, 0.32, 0.3);
+        if (scratch > 0) {
+          p = poseMix(p, { ...p, lEx: 11, lEy: -24, lHx: 5, lHy: -29 + 1.5 * Math.sin(20 * t), tip: 4 }, scratch);
+        }
         p.look = 0;
       }
       p = poseMix(p, MAGE_POSES.ready, arm);
@@ -296,7 +300,7 @@ const Painter = Object.assign(Object.create(Crossroads), {
     const steps = Math.min(30, Math.floor((t - S.t) * 60 + 1e-6));
     for (let i = 1; i <= steps; i++) {
       const u = S.t + i / 60, h = this.heroAt(u), h0 = this.heroAt(u - 1 / 60), q = toRig(h), q0 = toRig(h0);
-      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(h.p);
+      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(this.listeningHero(h, u));
       r.update(1 / 60);
     }
     S.t += steps / 60;

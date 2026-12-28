@@ -18,7 +18,7 @@
 Object.assign(MOVES, {
   piercingShot: {
     name: 'Piercing Shot', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', all: true, noCut: true, pc: true,
-    hint: 'One shot through every enemy. Ignores 25% of Plate.',
+    hint: 'Pierce every enemy with one arrow. Ignore 25% of Plate.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.32, input: 'hold', wt: 9, str: 1.74, plateCut: 0.25, wind: -1.0, sfx: 'draw', notch: 0.74, pc: true, fly: 0.035,
@@ -29,7 +29,7 @@ Object.assign(MOVES, {
   // (ranged: she stays on her own spot, and springs straight up from it)
   hawkDive: {
     name: 'Hawk Dive', who: 'archer', ranged: true, cost: 2, delay: 1, kind: 'hold', noCut: true, hd: true,
-    hint: 'Deals heavy damage to one enemy.',
+    hint: 'Drop a heavy shot onto one enemy.',
     note: 'A clean shot is always a critical hit.',
     lead: [[0.16, 'hdSet', 0.14]],
     blows: [
@@ -42,7 +42,7 @@ Object.assign(MOVES, {
   },
   quickdraw: {
     name: 'Quickdraw', who: 'archer', ranged: true, cost: 3, delay: 1.4, kind: 'hold', noCut: true, qd: true,
-    hint: 'Deals heavy damage to one enemy in 5 hits.',
+    hint: 'Fire 5 quick shots at one enemy for heavy damage.',
     note: 'Each clean hit adds 1 Steady.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
@@ -72,8 +72,8 @@ Object.assign(LEARN.archer, { piercingShot: { lv: 13, was: 7 }, hawkDive: { lv: 
 // that kicks her off her feet), and each that lands leaves a star over them (pin, partyfx.js aPins); the arrow she sends up
 // joins the four into one, and that is what falls. No time, key or number is changed.
 Object.assign(MOVES.fallingStar, {
-  hint: 'Deals massive damage to one enemy in 5 hits. Two long draws: let go on each bright notch.',
-  note: 'Time both draws right for full power.',
+  hint: 'Five hits for massive damage to one enemy. Draw twice and release at each bright notch.',
+  note: 'Time both releases for full power.',
   keyed: false, qte: undefined, ultWord: 'DRAW',
   blows: [
     { at: 1.2, input: 'hold', wt: 4, str: 0.8, wind: -0.9, sfx: 'draw', ult: 'cut', arrow: 1, pin: 1, body: true, notch: 0.56,

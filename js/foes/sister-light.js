@@ -68,8 +68,10 @@ function slNow(v, a, T) { const E = v.st && v.st.edge; if (!E || !E.length) retu
     if (over) over.call(this, q, v, t); const F = View.F, a = F && F.act; if (!a || a.actor !== v.u || !SIS_PATH[a.move && a.move.sis]) return;
     const T = View.dispTime(a, t), l = SIS_LIT[a.move.sis](a, sisT(a, T)), N = 26, D = 0.13; if (l.len <= 0.02 && l.tip <= 0) return;
     if (l.len > 0.5 && !l.still) {
+      // (her arm goes round in eighths, and what it left had corners. Each place is an average of the ones about it; the newest stays where the blade is)
+      const Z = []; for (let i = 0; i <= N; i++) Z.push(slBlade(a, T - D * i / N)); const av = (i, k) => { const m = Math.min(i, N - i, 4); let x = 0, y = 0, n = 0; for (let j = -m; j <= m; j++) { const q = Z[i + j][k], w = m + 1 - Math.abs(j); x += q.x * w; y += q.y * w; n += w; } return { x: x / n, y: y / n }; };
       let P = null; for (let i = N; i >= 0; i--) {
-        const B = slBlade(a, T - D * i / N), age = i / N; if (P) {
+        const B = { b: av(i, 'b'), e: av(i, 'e') }, age = i / N; if (P) {
           const d = Math.hypot(B.e.x - P.e.x, B.e.y - P.e.y), sp = d / (D / N), w = clamp((sp - 480) / 420, 0, 1); if (w > 0) {
             const n = Math.max(1, Math.ceil(d)); for (let s = 0; s < n; s++) {
               const k = s / n, bx = lerp(P.b.x, B.b.x, k), by = lerp(P.b.y, B.b.y, k), ex = lerp(P.e.x, B.e.x, k), ey = lerp(P.e.y, B.e.y, k), R = Math.hypot(ex - bx, ey - by), g = age - k / N, r0 = 0.5 + 0.42 * g;
@@ -100,10 +102,10 @@ SIS_FLOORLIT.three = (a, t) => { const z = a.blows[a.blows.length - 1].L, C = sl
 {
   const sb = View.drawSlowBack; View.drawSlowBack = function (g, t) {
     sb.call(this, g, t); const F = this.F, a = F && (F.act || F.lastAct), f = a && a.move && SIS_NIGHT[a.move.sis]; if (!f || t < a.t0) return; if (SIS_SKY[a.move.sis] && SIS_SKY[a.move.sis](this, g, a, t)) return; const k = f(a, t); if (k <= 0.01) return;
-    const X = -LPAD - 60, Y = -LPAD - 60, W = AW + LPAD * 2 + 120, H = AH + LPAD * 2 + 120; g.save();
-    g.globalCompositeOperation = 'multiply'; g.globalAlpha = k; g.fillStyle = '#2c2470'; g.fillRect(X, Y, W, H);
-    g.globalCompositeOperation = 'source-over'; const G = g.createLinearGradient(0, 0, 0, AH); G.addColorStop(0, '#05031a'); G.addColorStop(0.5, '#120a34'); G.addColorStop(1, '#070318'); g.globalAlpha = 0.66 * k; g.fillStyle = G; g.fillRect(X, Y, W, H);
-    for (let i = 0; i < 46; i++) { const h = j => hash2(i, j, 71), s = 0.5 + 0.5 * Math.sin(t * (1.5 + 3 * h(1)) + i); g.globalAlpha = k * (0.25 + 0.6 * s) * (h(2) < 0.3 ? 1 : 0.6); g.fillStyle = h(3) < 0.4 ? '#ffd9b0' : '#cdbcff'; g.fillRect(Math.round(h(4) * AW), Math.round(4 + h(5) * 150), 1, 1); }
+    const X = -LPAD - 60, Y = -LPAD - 60, W = AW + LPAD * 2 + 120, H = AH + LPAD * 2 + 120, own = typeof SisNights !== 'undefined' && SisNights.draw(g, a, t, k); g.save();          // (2026-12-28: each move has a night of its own, sister-nights.js. This plain one is for whatever hasn't)
+    if (!own) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = k; g.fillStyle = '#2c2470'; g.fillRect(X, Y, W, H); }
+    if (!own) { g.globalCompositeOperation = 'source-over'; const G = g.createLinearGradient(0, 0, 0, AH); G.addColorStop(0, '#05031a'); G.addColorStop(0.5, '#120a34'); G.addColorStop(1, '#070318'); g.globalAlpha = 0.66 * k; g.fillStyle = G; g.fillRect(X, Y, W, H);
+    for (let i = 0; i < 46; i++) { const h = j => hash2(i, j, 71), s = 0.5 + 0.5 * Math.sin(t * (1.5 + 3 * h(1)) + i); g.globalAlpha = k * (0.25 + 0.6 * s) * (h(2) < 0.3 ? 1 : 0.6); g.fillStyle = h(3) < 0.4 ? '#ffd9b0' : '#cdbcff'; g.fillRect(Math.round(h(4) * AW), Math.round(4 + h(5) * 150), 1, 1); } }
     if (a._stars) a._stars();
     // the light she stands in, on the floor under her
     const v = this.of(a.actor), l = SIS_LIT[a.move.sis](a, sisT(a, t)); if (v && (l.len > 0 || l.tip > 0 || l.pool > 0)) { const up = -Math.min(0, v.lift || 0), r = (62 + up * 0.5) * Math.max(l.len, l.tip * 0.5, l.pool || 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k * 0.5 / (1 + up / 60); g.translate(v.x, v.y); g.scale(1, 0.34); const R = g.createRadialGradient(0, 0, 0, 0, 0, r); R.addColorStop(0, 'rgba(255,170,90,0.85)'); R.addColorStop(0.45, 'rgba(220,90,110,0.32)'); R.addColorStop(1, 'rgba(90,40,150,0)'); g.fillStyle = R; g.fillRect(-r, -r, r * 2, r * 2); }

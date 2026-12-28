@@ -32,10 +32,10 @@ const ClearNight = Object.assign(Object.create(Painter), {
   NAMES: castTags({ shroud: 'THE SHROUDED MAN' }),
   FIRST: [
     { id: 'rain', who: 'mage', mood: 'surprised', text: 'Did the rain just stop?' },
-    { id: 'sky', who: 'archer', or: 'duelist', mood: 'neutral', text: 'Only right here. You can see the stars.' },
+    { id: 'sky', who: 'archer', or: 'duelist', mood: 'neutral', friends: { mage: 'look' }, cueWord: "here", text: 'Only right here. You can see the stars.' },
     { id: 'count', who: 'hero', mood: 'neutral', text: 'Sixty. Sixty-one.' },
-    { id: 'there', who: 'healer', or: 'duelist', mood: 'worried', text: "Stop. There's a man ahead of us." },
-    { id: 'twice', who: 'duelist', mood: 'surprised', text: "He wasn't there before. I looked twice." },
+    { id: 'there', who: 'healer', or: 'duelist', mood: 'worried', friends: { hero: 'recoil' }, cueWord: 'Stop', text: "Stop. There's a man ahead of us." },
+    { id: 'twice', who: 'duelist', mood: 'surprised', friends: { mage: 'look', archer: 'lean' }, cueWord: "before", text: "He wasn't there before. I looked twice." },
     { id: 'ask', who: 'mage', mood: 'worried', text: "Excuse me! Can we get past?" },
     { id: 'heard', who: 'archer', or: 'duelist', mood: 'neutral', text: 'He heard you.' },
   ],
@@ -67,13 +67,13 @@ const ClearNight = Object.assign(Object.create(Painter), {
   },
   FIGHT: [
     { id: 'go', who: 'hero', mood: 'determined', text: "We're going through.", pre: 0.3 },
-    { id: 'draw', who: 'shroud', text: 'Draw.' },
-    { id: 'ten', who: 'duelist', mood: 'smirk', text: "Give me the first swing. I want you to see how he does it." },
+    { id: 'draw', who: 'shroud', friends: { hero: 'look', duelist: 'recoil' }, text: 'Draw.' },
+    { id: 'ten', who: 'duelist', mood: 'smirk', friends: { hero: 'look' }, cueWord: "first", text: "Give me the first swing. I want you to see how he does it." },
     { id: 'close', who: 'healer', or: 'mage', mood: 'stern', text: 'Stay close. All of you.' },
   ],
   WALK: [
     { id: 'go', who: 'hero', mood: 'neutral', text: 'Walk. Nobody run.', pre: 0.3 },
-    { id: 'look', who: 'mage', mood: 'worried', text: "He's not looking at us. That's good, right?" },
+    { id: 'look', who: 'mage', mood: 'worried', friends: { archer: 'look' }, text: "He's not looking at us. That's good, right?" },
     { id: 'eyes', who: 'healer', or: 'archer', mood: 'stern', text: 'Just keep walking.' },
   ],
   HELD: [
@@ -88,7 +88,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
   ],
   BACK: [
     { id: 'go', who: 'hero', mood: 'neutral', text: "Not tonight. Let's go back.", pre: 0.3 },
-    { id: 'wait', who: 'shroud', text: 'Wait.', pre: 1.1 },
+    { id: 'wait', who: 'shroud', friends: { hero: 'recoil' }, text: 'Wait.', pre: 1.1 },
     { id: 'did', who: 'mage', mood: 'surprised', text: 'Did he just say wait?' },
     { id: 'where', who: 'shroud', text: 'Where are you going?' },
     { id: 'away', who: 'archer', or: 'duelist', mood: 'surprised', text: 'Away from you!' },

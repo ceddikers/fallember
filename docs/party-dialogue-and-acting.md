@@ -1,12 +1,12 @@
 # How the party becomes friends
 
-## What I'd change first
+## How to read the scenes
 
-Keep the conversation up through “Everyone down here knows Sable.” Ash asked if Tess knows her. He got his answer. The old warning about both hands answered a different question, and Simon suddenly sounded like he'd been waiting to discuss sword technique. **Give Tess something to interrupt.** Simon's already halfway out from behind the cart.
+Use the [scene-by-scene cue sheet](conversation-cues.md) to find the dialogue, portrait and listener response for a particular moment. The longer notes here cover what each person wants, how the relationships change and where the camera belongs.
 
-This is the test case in the current build. Simon slips past Ash. Tess steps out, catches his sleeve and gets the exclamation as her hand reaches him. She pulls him down. He tries to see over her shoulder again. “We're hiding!” gets him down the second time. Celestia looks mortified. Sophie holds it together until he asks for his sleeve back. If Ash challenges Sable, Simon gets to discover that watching and volunteering are two very different things.
+At the cart, Simon slips out to see Sable. Tess grabs his sleeve, and he still tries to peek again. The cut comes right through the space he occupied. The snap cues the flinches, the last links hitting the ground cue his first words, and Tess waits to hear he’s safe before she lets go. Keep him looking shaken as he thanks her. When Ash volunteers to spar, Simon can finally be embarrassed about how little he meant to volunteer.
 
-The rest of this document is a proposed writing and staging pass. It covers 89 staged sequences including 21 road encounters and two fireside scenes, seven illustrated scripts, three intermission scripts and the first full-party night, 30 bond conversations across ten pairs, 94 short camp talks and 136 road event definitions. The road definitions include the entrances to those staged encounters. Some scripts are alternates. These counts overlap.
+The following direction covers 89 staged sequences including 21 road encounters and two fireside scenes, seven illustrated scripts, three intermissions and the first full-party night, 30 bond conversations across ten pairs, 94 short camp talks and 136 road definitions. The road definitions include the entrances to the staged encounters. Some scripts are alternate routes.
 
 ### Three things to let the player discover
 
@@ -130,7 +130,7 @@ The second meeting should show that someone remembered the first. By the third, 
 | Sophie and Tess | Start with a negotiation over monster names. Tess nearly supplies one herself. Let Sophie's grip on the sleeve relax only after “I'm staying.” |
 | Sophie and Celestia | The frost exercise breaks down in giggles. A page of little faces brings them shoulder to shoulder. Give one a false start before they manage the high and low parts together. |
 | Simon and Tess | He checks whether she saw the spin. Her exact notes give away how closely she watched. On the third try she gets into position with him. Let the later applause reach him facing away. |
-| Simon and Celestia | A full bowl occupies both hands. She notices how often the mask comes off and goes back on. Let him start the next bit without it and wait for her to come in. |
+| Simon and Celestia | She kneels beside him with the soup. He sets the mask down, takes the bowl and waits for her to ask. When she leaves it alone, he finally eats. Later he takes the mask off himself and asks her to listen. Keep them close for the invitation to skate. |
 | Tess and Celestia | Tug the blanket. Argue over a watch while passing the needle. The last laugh belongs to Celestia discovering her skirt is sewn in. Tess is asleep. |
 
 ### Three little scenes worth giving a body
@@ -248,4 +248,4 @@ The staged encounters above enter through `painter`, `gunman`, `sable`, `outride
 
 ### Current boundary
 
-The cart exchange and a first set of listener cues at fires and in bonds are in the working build. The scene directions, new conversations and portrait changes above are the plan for the full pass. Some existing moments already work. Keep them if the acting makes the exchange clear with the text hidden.
+The cue sheet records the current pass. The larger blocking changes and proposed additions above remain design ideas unless they appear in the game scripts. Area 6 has no scripted conversations yet. Keep a moment quiet when the action already answers the line.

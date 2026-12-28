@@ -16,7 +16,7 @@ const HV_LOSE = 0.35, HV_FOE = 0.5, HV_KNOCK = 0.03, HV_HEAVY = 1.15, HV_WAITS =
 Object.assign(MOVES, {
   hvHold: {
     name: 'Heave', who: 'hero', ranged: true, ally: true, noCut: true, delay: 0, self: true, heave: true,
-    hint: 'The planks tilt: press as they do. One press for the whole party',
+    hint: 'Press once as the planks tilt. CLEAN gives everyone 1 Focus. A miss delays the whole party',
     lead: [[0.2, 'hvBrace', 0.24, 'out']],
     blows: [{ at: 1.35, input: 'act', wt: 0, beat: true, keys: [[-0.1, 'hvBrace', 0.1], [0, 'hvLow', 0.1, 'in'], [0.34, 'hvLow', 0.2], [0.6, 'hvBrace', 0.24, 'out']] }],
     tail: [[0.9, 'idle', 0.3]], end: 1.05,
@@ -62,7 +62,7 @@ const hvRound = F => Math.max(2, F.units.filter(u => !u.down && !u.passive && !u
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
   { id: 'hvLoose', name: 'Lost Its Grip', icon: 'hvLoose', short: 'The next heave makes it slide: its turn comes later and it takes a knock.', full: 'A heavy hit has shaken this enemy loose. When the pier heaves next it slides along the planks: its next turn is pushed back by half a turn (a quarter for a boss) and it loses 3% of its HP.' },
-  { id: 'heave', name: 'Heave', icon: 'hvLoose', short: 'Once a round the pier tilts. One press for the whole party: clean gives everyone 1 Focus, a miss makes everyone\'s turn come later.', full: 'Something at the end of the pier pulls on the ropes once a round. The rope creaks, then the planks tilt: press as they do. Clean: everyone holds on and gains 1 Focus. In time: nothing is lost. Missed: the whole party slides and everyone\'s next turn is pushed back.' },
+  { id: 'heave', name: 'Heave', icon: 'hvLoose', short: 'Press when the pier tilts. CLEAN gives everyone 1 Focus. A miss delays the party.', full: 'Once a round the ropes creak. Press as the planks tilt. GOOD keeps everyone on their feet. CLEAN also gives each fighter 1 Focus. Miss and the whole party slides, delaying their next turns.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (hvOn(F) && !u.down && u.hvLoose) add('hvLoose'); }; }
 // to try the rule on its own: tools/film.html?fight=a4Heave

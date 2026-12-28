@@ -34,9 +34,9 @@ ROAD_EVENTS.juggler = {
         get after() {
           const P = squarePast() || {}, s = Run.s, L = [
             { name: squareHer, text: "That's everything. I've dropped everything I own." },
-            { who: 'duelist', mood: 'half', text: "They're still clapping, though." },
+            { who: 'duelist', mood: 'half', friends: { mage: 'look' }, cueWord: "clapping", text: "They're still clapping, though." },
           ];
-          if ((P.won || 0) < 2) L.push({ name: squareHer, text: 'Where did they all come from?' }, { who: 'archer', mood: 'neutral', text: "Upstairs. They've had their lights on the whole time." }, { name: squareHer, text: 'I never thought of knocking.' });
+          if ((P.won || 0) < 2) L.push({ name: squareHer, text: 'Where did they all come from?' }, { who: 'archer', mood: 'neutral', text: "Upstairs. They've had their lights on the whole time." }, { name: squareHer, friends: { duelist: 'bow' }, cueWord: 'knocking', text: 'I never thought of knocking.' });
           else L.push({ name: squareHer, text: 'I knocked first this time. I went round all the doors.' });
           if (s && s.squareBow) L.push({ name: squareHer, text: "Here. It's a bow, but I only ever threw it. The arrows stay up." }, { who: 'archer', mood: 'surprised', text: 'What do you mean, they stay up?' }, { name: squareHer, text: "I've got three up there from last spring." });
           L.push({ say: 'She bows until the last person has gone in. Then she throws you the red ball, and forgets to ask for it back.' });

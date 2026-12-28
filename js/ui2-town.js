@@ -312,30 +312,3 @@ function gateGoCard(T, r, x, y, tw) {
   for (const s of fx) { if (y + uiWrapLines(s, tw).length * 11 > 196) break; y = uiWrap(s, x, y, tw, { color: HY.gold }) + 2; shown++; }
   if (shown < fx.length) uiText('and ' + (fx.length - shown) + ' more', x, y + 2, { color: HY.dim });
 }
-
-// ---------------------------------------------------------------- the title
-
-const TitleKit = {
-  // the menu: a command list jutting in from the right, low on the picture
-  // (2026-12-12) one row of blades along their boots: the old list down the right hid the archer and the healer
-  Y: 290, H: 28,
-  // rows: [{ label }], sel, age: since the choice changed, open: since the menu came in. Returns where the chosen blade is.
-  row(rows, sel, age, open) {
-    const g = UI.g, gap = 5, W = rows.map(r => bigText(r.label, 2, CREAM, {}).tw + 30), total = W.reduce((a, b) => a + b, 0) + gap * (rows.length - 1);
-    let x = Math.round((UW - total) / 2), at = null;
-    rows.forEach((r, i) => {
-      const on = i === sel, w = W[i], k = uiMotion() ? back(open - i * 0.05, 0.3) : 1, y = this.Y + Math.round((1 - k) * 60) - (on ? Math.round(4 * (uiMotion() ? ease(age, 0.12) : 1)) : 0), h = this.H;
-      if (k > 0) {
-        slab(g, x + 3, y + 3, w, h, 8, '#05040a');
-        if (on) blade(g, x, y, w, h, 8, 8, steel);
-        else { slab(g, x, y, w, h, 8, '#191213'); g.fillStyle = HY.hot[3]; g.fillRect(x + 9, y + 7, 2, h - 14); g.fillStyle = '#3a1a16'; g.fillRect(x, y + h, w - 8, 1); }
-        const T = bigText(r.label, 2, on ? HOT[0] : '#cbb9a6', { outline: on ? HOT[4] : COAL[0] });
-        drawT(g, T, x + Math.round((w - T.tw) / 2) + 2, y + Math.round((h - T.th) / 2) - (on ? 1 : 0));
-      }
-      if (on) at = { x, y, w };
-      TK.rect(x, this.Y - 5, w + gap, h + 8, i);
-      x += w + gap;
-    });
-    return at;
-  },
-};

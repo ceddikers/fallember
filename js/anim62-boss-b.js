@@ -286,13 +286,17 @@ if (typeof ANIM62 !== 'undefined' && ANIM62) (() => {
     go('cqCast', {}); go('cqShear', { carry: [1.3, 1.75] }); go('cqThresh', { carry: [1.3, 1.85, 2.4], ck: 0.8, k: 0.6, dh: 3, wease: 'lin' }); go('cqSling', {});
     go('cqPitch', { carry: [2.4], wmin: 0.1, k: 0.45, dh: 3 }); go('cqFurrow', {}); go('cqPin', { carry: [1.2, 2.2] }); go('cqHay', {});
     go('cqEnds', { carry: [1.2, 1.55] }); go('cqPole', { carry: [1.8, 2.4, 3], ck: 0.8 }); go('cqLeave', {}); go('cqThree', { carry: [2.2, 2.75, 3.3, 3.85, 4.4, 4.95, 6.15] });
-    edit('cqHay', 6.35, K => key(K, -0.5, 'fkBat', null, 0.3));
+    // cqAll gives the windup to its first target. The other targets only
+    // have a contact key within edit's 2 ms tolerance.
+    const windup = (id, at, t, pose, duration) =>
+      edit(id, at, K => K.some(k => k[0] < 0) ? key(K, t, pose, null, duration) : K);
+    windup('cqHay', 6.35, -0.5, 'fkBat', 0.3);
     // Reaping Turn: the swing up through them was two keys, 0.14 s and then 0.08 (0.22 s); now 0.17
     edit('cqReap', 1.4, K => key(K, -0.08, 'rtPass', -0.03, 0.11));
     go('cqAnswer', {}); cp2('axMidF62f', 'axMidF', { rHx: 6, rHy: 0, drop: 2, lean: 2 }, { wa: 64 }); carryTo('cqFirew', 1.7, 'axMidF62f', 0.2);
     go('cqFirew', { carry: [2.3], ck: 0.8 }); go('cqShort', { carry: [1.1, 1.4, 1.7] }); go('cqStone', { carry: [2.3, 3.2, 4.1, 5.9], ck: 0.8 });
     go('cqCracks', { carry: [1.3, 1.9, 2.35] }); go('cqWay', {}); go('cqCoil', { carry: [2.6, 3.2, 3.8, 4.4, 5], k: 0.45, dh: 3, wease: 'lin' }); go('cqFirst', {});
-    go('cqSecond', {}); go('cqLast', { carry: [2.8, 3.5] }); go('cqFire', {}); go('cqGlide', {}); go('cqFlight', { carry: [2.9], k: 0.5, dh: 3, wease: 'lin' }); go('cqNine', { carry: [4.4], ck: 0.8 }); edit('cqNine', 15.2, K => key(K, -0.14, 'shAir2', null, 0.5));
+    go('cqSecond', {}); go('cqLast', { carry: [2.8, 3.5] }); go('cqFire', {}); go('cqGlide', {}); go('cqFlight', { carry: [2.9], k: 0.5, dh: 3, wease: 'lin' }); go('cqNine', { carry: [4.4], ck: 0.8 }); windup('cqNine', 15.2, -0.14, 'shAir2', 0.5);
   }
   // the Collector: a blow at the same moment as another (one on each of them, 0.001 s apart) plays the pose that blow ends
   // on. After a carry it snapped back to the hit's pose, because the engine plays the keys in the order the blows come

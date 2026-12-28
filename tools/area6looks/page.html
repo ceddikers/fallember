@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Area 6 enemies</title>
+<meta name="claude:search" content="A picking page for the enemies in the last area of a pixel-art role-playing game. Each design is a large battle picture with a number, a name and what it does. Tap a picture's button to pick it, change a boss, leave a note, and copy the list. Dark page in three color bands: night sea, violet beach, morning blue. Also: enemy design gallery, character picker, boss lineup, voting board.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+20&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fdf6e8;--soft:#cfd0e4;--on:#ffdf8a;--dark:#12102a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b1230;color:var(--ink);font:17px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:"Jersey 20","Nunito Sans",system-ui,sans-serif;font-weight:400;line-height:1;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(48px,9vw,76px)}h2{font-size:clamp(40px,7vw,58px)}h3{font-size:36px}
+p{margin:0;max-width:62ch}
+section,header{padding:clamp(28px,5vw,60px) max(16px,calc((100vw - 1240px)/2)) clamp(20px,4vw,44px)}
+header{padding-bottom:8px}header p{margin-top:12px;color:var(--soft)}
+#a1{background:#0b1230}#a2{background:#38204e}#a3{background:#1d4478}#end{background:#12294c}
+h2+p{color:var(--soft);margin-top:8px}
+h4{font:700 19px/1.3 "Nunito Sans",system-ui,sans-serif;margin:30px 0 14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}h4 b{color:var(--on)}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+article{background:rgb(0 0 0/.26);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;outline:4px solid transparent;outline-offset:-1px}
+article.on{outline-color:var(--on);background:rgb(0 0 0/.44)}
+article img{display:block;width:100%;height:auto}
+.look{all:unset;cursor:zoom-in;display:block}.look:focus-visible{outline:4px solid #fff;outline-offset:-6px}
+.txt{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.txt h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.num{color:var(--on)}
+.txt p{color:var(--soft);flex:1}
+.mine{font:700 14px/1.4 "Nunito Sans",system-ui,sans-serif;color:var(--ink);opacity:.86}
+button.pick,.bar button,dialog button,.row button{font:700 17px/1.2 "Nunito Sans",system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:8px;border:2px solid var(--on);background:transparent;color:var(--on);cursor:pointer}
+button.pick{width:100%;margin-top:4px}.on button.pick,.bar button,button.full{background:var(--on);color:var(--dark)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+textarea{width:100%;min-height:130px;margin-top:16px;padding:14px;border-radius:8px;border:2px solid #6d86b8;background:#0b1a34;color:var(--ink);font:17px/1.5 "Nunito Sans",system-ui,sans-serif;resize:vertical}
+label{display:block}
+.bar{position:fixed;inset:auto 0 0 0;background:#090d22;border-top:2px solid #46507e;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px max(68px,calc((100vw - 1240px)/2)) 12px max(16px,calc((100vw - 1240px)/2));z-index:5}
+#count{font-size:18px;font-weight:700;line-height:1.3}#said{color:var(--soft);font-size:15px;line-height:1.3}
+.bar button{flex:none}
+dialog{border:0;padding:0;background:#090d22;color:var(--ink);width:min(1200px,100vw);max-width:100vw;max-height:100vh;border-radius:10px}dialog::backdrop{background:rgb(4 5 16/.9)}
+dialog img{display:block;width:100%;height:auto;max-height:calc(100vh - 230px);object-fit:contain}dialog .txt{padding:16px}
+.keys{display:flex;flex-wrap:wrap;gap:10px}.keys button{flex:1 1 auto}
+@media(prefers-reduced-motion:no-preference){article{transition:outline-color .12s,background .12s}}
+</style>
+</head>
+<body>
+<header>
+<h1>Area 6 enemies</h1>
+<p>Pick the ones you want and I'll build them. Tap a picture to see it big. Your picks save as you go.</p>
+<div class="row"><button id="fill">Fill the rest with Claude's picks</button><button id="clear">Clear my picks</button></div>
+</header>
+<main id="acts"></main>
+<section id="end">
+<h2>Anything to change?</h2>
+<label for="note"><p>A different look, a power swapped to somebody else, one you want from the other act. Numbers are enough.</p></label>
+<textarea id="note" placeholder="Like: 21 with fewer arms, and use 23 as the boss"></textarea>
+</section>
+<div class="bar"><div><div id="count">Loading your picks</div><div id="said" role="status"></div></div><button id="copy">Copy my picks</button></div>
+<dialog id="big" aria-label="Picture"><img alt=""><div class="txt"><h3></h3><p></p><div class="keys"><button id="prev">Previous</button><button id="bigpick" class="full">Pick</button><button id="next">Next</button><button id="shut">Close</button></div></div></dialog>
+<script>
+{
+const LIST = /*LIST*/[];
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const ACTS = [
+  { a: 1, h: 'Act 1, the fleet', p: 'Out on the water, just before it gets light.' },
+  { a: 2, h: 'Act 2, the last beach', p: 'Pink sky, wet sand, and a gate with no wall on either side.' },
+  { a: 3, h: 'Act 3, the hill', p: 'The sun coming up over long grass, and the last fight.' },
+];
+const kind = e => e.tier === 'enemy' ? 'enemy' : e.tier === 'elite' ? 'elite' : e.name === 'Gunnar' ? 'gunnar' : 'boss';
+const GROUPS = [['enemy', 'Enemies', 5], ['elite', 'Elites', 3], ['gunnar', 'Gunnar, a secret boss', 1], ['boss', 'Bosses', 0]];
+const by = Object.fromEntries(LIST.map(e => [e.id, e])), fixed = e => kind(e) === 'boss';
+let on = {}, note = '', db = null, ref = null, timer = 0, touched = false, cur = 0;
+LIST.forEach(e => { on[e.id] = fixed(e); });
+$('acts').innerHTML = ACTS.map(({ a, h, p }) => `<section id="a${a}"><h2>${h}</h2><p>${p}</p>${GROUPS.map(([k, t, n]) => { const L = LIST.filter(e => e.act === a && kind(e) === k); if (!L.length) return ''; return `<h4>${t} <b id="c${a}${k}"></b></h4><div class="grid">${L.map(e => `<article id="x-${e.id}"><button class="look" data-big="${e.id}" aria-label="See ${esc(e.name)} big"><img src="img/${e.pic}" alt="${esc(e.name)}. ${esc(e.t)}" loading="lazy" width="1200" height="675"></button><div class="txt"><h3><span class="num">${e.n}</span>${esc(e.name)}</h3>${e.mine && k !== 'boss' ? '<span class="mine">Claude would pick this one</span>' : ''}<p>${esc(e.t)}</p><button class="pick" data-pick="${e.id}" aria-pressed="false"></button></div></article>`).join('')}</div>`; }).join('')}</section>`).join('');
+const word = e => fixed(e) ? (on[e.id] ? 'Keeping this one' : 'Change this one') : on[e.id] ? 'Picked' : 'Pick';
+const tally = (a, k) => LIST.filter(e => e.act === a && kind(e) === k && on[e.id]).length;
+function show() {
+  for (const e of LIST) { const x = $('x-' + e.id), b = x.querySelector('.pick'); x.classList.toggle('on', on[e.id]); b.textContent = word(e); b.setAttribute('aria-pressed', on[e.id]); }
+  let left = 0;
+  for (const { a } of ACTS) for (const [k, , n] of GROUPS) { const c = $('c' + a + k); if (!c) continue; if (!n) { c.textContent = 'in already, tap to ask for a change'; continue; } const t = tally(a, k); left += Math.max(0, n - t); c.textContent = k === 'gunnar' ? (t ? `look ${LIST.find(e => kind(e) === k && on[e.id]).n}` : 'pick one look') : t === n ? `${t} of ${n}, that's all of them` : t > n ? `${t} picked, I'll fit them in` : `${t} of ${n}`; }
+  $('count').textContent = left ? `${left} still to pick` : "That's everything picked"; if ($('big').open) $('bigpick').textContent = word(LIST[cur]);
+}
+const save = () => { touched = true; try { localStorage.setItem('a6picks', JSON.stringify({ on, note })); } catch {} if (!ref) return; clearTimeout(timer); timer = setTimeout(async () => { try { await ref.set({ on, note, at: new Date().toISOString() }); $('said').textContent = 'Saved'; } catch { $('said').textContent = "Couldn't save. Use Copy my picks."; } }, 500); };
+const take = s => { if (!s || typeof s !== 'object') return; for (const id in s.on || {}) if (by[id]) on[id] = !!s.on[id]; if (typeof s.note === 'string') { note = s.note; if (document.activeElement !== $('note')) $('note').value = note; } };
+const pick = id => { const e = by[id]; if (kind(e) === 'gunnar') LIST.filter(q => kind(q) === 'gunnar' && q.id !== id).forEach(q => { on[q.id] = false; }); on[id] = !on[id]; show(); save(); };
+const open = id => { cur = LIST.findIndex(e => e.id === id); const e = LIST[cur], d = $('big'); d.querySelector('img').src = 'img/' + e.pic; d.querySelector('img').alt = e.name; d.querySelector('h3').textContent = `${e.n}  ${e.name}`; d.querySelector('p').textContent = e.t; $('bigpick').textContent = word(e); if (!d.open) d.showModal(); };
+const step = k => open(LIST[(cur + k + LIST.length) % LIST.length].id);
+const text = () => { const row = (a, k) => LIST.filter(e => e.act === a && kind(e) === k && on[e.id]).map(e => `${e.n} ${e.name}`).join(', ') || 'none yet', ch = LIST.filter(e => fixed(e) && !on[e.id]).map(e => `${e.n} ${e.name}`); return ['My area 6 picks', ...ACTS.flatMap(({ a }) => [`Act ${a} enemies: ${row(a, 'enemy')}`, `Act ${a} elites: ${row(a, 'elite')}`]), `Gunnar: ${row(1, 'gunnar')}`, ch.length ? `Change these bosses: ${ch.join(', ')}` : 'Bosses: keep them all', note.trim() ? `Notes: ${note.trim()}` : ''].filter(Boolean).join('\n'); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-pick]'), l = e.target.closest('[data-big]'); if (b) pick(b.dataset.pick); else if (l) open(l.dataset.big); });
+$('fill').addEventListener('click', () => { for (const { a } of ACTS) for (const [k, , n] of GROUPS) if (n) for (const e of LIST) if (e.act === a && kind(e) === k && e.mine && !on[e.id] && tally(a, k) < n) on[e.id] = true; show(); save(); $('said').textContent = 'Filled in. Change any you like.'; });
+$('clear').addEventListener('click', () => { LIST.forEach(e => { on[e.id] = fixed(e); }); show(); save(); $('said').textContent = 'Cleared'; });
+$('note').addEventListener('input', e => { note = e.target.value; save(); });
+$('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(text()); $('said').textContent = 'Copied. Paste it in the chat.'; } catch { $('said').textContent = "Couldn't copy. Tell me in the chat that you've picked."; } });
+$('prev').addEventListener('click', () => step(-1)); $('next').addEventListener('click', () => step(1)); $('shut').addEventListener('click', () => $('big').close()); $('bigpick').addEventListener('click', () => pick(LIST[cur].id));
+$('big').addEventListener('click', e => { if (e.target === $('big')) $('big').close(); });
+addEventListener('keydown', e => { if (!$('big').open) return; if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+try { take(JSON.parse(localStorage.getItem('a6picks'))); } catch {}
+show();
+(async () => { try { db = window.claude ? await window.claude.use('db') : null; if (!db) return; const r = db.doc('picks/area6'), s = await r.get(); ref = r; if (s.exists && !touched) { take(s.data()); show(); $('said').textContent = 'Your saved picks are back'; } else if (touched) save(); } catch { $('said').textContent = ''; } })();
+}
+</script>
+</body>
+</html>

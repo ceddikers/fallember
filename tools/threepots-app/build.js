@@ -8,7 +8,7 @@ const read = f => fs.readFileSync(path.join(root, f)), text = f => read(f).toStr
 const html = text('tools/threepots.html'), LEFT = /js\/(score|songs\/\w+)\.js/, src = [...html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(m => path.posix.normalize('tools/' + m[1])).filter(f => !LEFT.test(f));
 // the pictures: the ones the list names, and nothing older that lies beside them
 const P = JSON.parse(/CARD_PICS = (\{.*\});/.exec(text('tools/cardpics/index.js'))[1]), pics = P.ids.flatMap(id => [id + '-s', id].concat(P.over.includes(id) ? [id + '-o'] : [])).map(n => n + '.webp'); for (const n of pics) put('cardpics/' + n, read('tools/cardpics/' + n)); P.v = sha(pics.map(n => made['cardpics/' + n]).join());
-// the songs
+put('cardpics/fields-quartet.png',read('tools/cardpics/fields-quartet.png'));
 const M = path.join(here, 'music'), info = Object.assign({}, ...['cards', 'cards-duel', 'cards-allin', 'turns'].map(n => JSON.parse(fs.readFileSync(path.join(M, `part-${n}.json`), 'utf8')))), S = { dir: 'music/', v: '', songs: {}, turns: {} }; for (const k in info) { put(`music/${info[k].file}.m4a`, fs.readFileSync(path.join(M, info[k].file + '.m4a'))); S[k.includes('>') ? 'turns' : 'songs'][k] = info[k]; } S.v = sha(Object.keys(made).filter(f => /^music/.test(f)).map(f => made[f]).join());
 // the scripts
 const js = []; for (const f of src) { const n = f === 'tools/cardpics/index.js' ? 'js/card-pics.js' : 'js/' + path.posix.basename(f); if (js.includes(n)) throw new Error('two files called ' + n); put(n, n === 'js/card-pics.js' ? `// made by the build: which cards have a picture\nconst CARD_PICS = ${JSON.stringify(P)};\n` : read(f)); js.push(n); }
@@ -16,7 +16,7 @@ put('js/songs.js', `// made by the build: how long each song is (in seconds), an
 const list = ['js/app.js', 'js/songs.js', 'js/score.js'].concat(js);
 for (const f of fs.readdirSync(path.join(here, 'icons'))) put('icons/' + f, fs.readFileSync(path.join(here, 'icons', f)));
 const URL_ = 'https://ceddikers.github.io/three-pots/', SAY = /<meta name="description" content="([^"]+)"/.exec(html)[1];
-put('manifest.webmanifest', JSON.stringify({ name: 'Three Pots', short_name: 'Three Pots', description: SAY, id: './', start_url: './', scope: './', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'any', background_color: '#0b0809', theme_color: '#0b0809', categories: ['games'], icons: [{ src: v('icons/192.png'), sizes: '192x192', type: 'image/png' }, { src: v('icons/512.png'), sizes: '512x512', type: 'image/png' }, { src: v('icons/mask.png'), sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 1));
+put('manifest.webmanifest', JSON.stringify({ name: 'Three Pots', short_name: 'Three Pots', description: SAY, id: './', start_url: './', scope: './', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'landscape', background_color: '#0b0809', theme_color: '#0b0809', categories: ['games'], icons: [{ src: v('icons/192.png'), sizes: '192x192', type: 'image/png' }, { src: v('icons/512.png'), sizes: '512x512', type: 'image/png' }, { src: v('icons/mask.png'), sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 1));
 const style = /<style>[\s\S]*?<\/style>/.exec(html)[0], errs = /<script>if \(\/\[\?&\]debug[\s\S]*?<\/script>/.exec(html)[0];
 put('index.html', `<!DOCTYPE html>
 <html lang="en">
@@ -42,7 +42,7 @@ ${list.map(f => `<script src="${v(f)}"></script>`).join('\n')}
 </body>
 </html>
 `);
-const core = ['./'].concat(list.map(v), ['manifest.webmanifest', v('icons/192.png')]), rest = P.ids.flatMap(id => ['-s', ''].concat(P.over.includes(id) ? ['-o'] : []).map(s => `cardpics/${id}${s}.webp?v=${P.v}`)).sort((a, b) => /-s\.webp/.test(b) - /-s\.webp/.test(a)).concat(Object.keys(made).filter(f => /^music/.test(f)).map(f => `${f}?v=${S.v}`)), V = sha(Object.keys(made).sort().map(f => f + made[f]).join());
+const core = ['./'].concat(list.map(v), ['manifest.webmanifest', v('icons/192.png')]), rest = ['cardpics/fields-quartet.png'].concat(P.ids.flatMap(id => ['-s', ''].concat(P.over.includes(id) ? ['-o'] : []).map(s => `cardpics/${id}${s}.webp?v=${P.v}`)).sort((a, b) => /-s\.webp/.test(b) - /-s\.webp/.test(a))).concat(Object.keys(made).filter(f => /^music/.test(f)).map(f => `${f}?v=${S.v}`)), V = sha(Object.keys(made).sort().map(f => f + made[f]).join());
 put('sw.js', fs.readFileSync(path.join(here, 'sw.js'), 'utf8').replace('__V__', V).replace('__CORE__', JSON.stringify(core)).replace('__REST__', JSON.stringify(rest)));
 put('README.md', fs.readFileSync(path.join(here, 'README.md'))); put('CREDITS.txt', read('music/samples/CREDITS.txt')); put('.nojekyll', '');
 // files a last build made and this one does not

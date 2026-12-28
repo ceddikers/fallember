@@ -19,25 +19,32 @@ CUTSCENES.stranger = [
     lines: [
       { who: 'stranger', mood: 'thankful', text: 'Thank you. That creature\'s been turning pilgrims back since the spring. I was beginning to miss the noise.' },
       { who: 'mage', mood: 'surprised', text: 'Pilgrims? Where do they all go? Oh, sorry. Hi.' },
-      { who: 'stranger', mood: 'smile', text: 'To the Abbey, a little higher up. We leave a lamp burning in the window. You\'re welcome to stay.' },
-      { who: 'hero', mood: 'neutral', text: 'We\'re going all the way up. I\'m going to close that hole.' },
+      { who: 'stranger', mood: 'smile', with: 'mage', text: 'To the Abbey, a little higher up. We leave a lamp burning in the window. You\'re welcome to stay.' },
+      { who: 'stranger', mood: 'smile', without: 'mage', text: "There's an Abbey a little higher up. We leave a lamp burning in the window. You're welcome to stay." },
+      { who: 'hero', mood: 'neutral', with: 'mage', text: "We're going all the way up. I'm going to close that hole." },
+      { who: 'hero', mood: 'neutral', without: 'mage', text: "Thanks. I'm going all the way up, though. I want to close that hole." },
     ] },
   { pic: 'stranger-help', desc: 'Close, warm lantern light: the man in grey kneels and gently holds the girl mage\'s hurt arm, a soft glow under his hand. She looks embarrassed. Behind them the swordsman stands guard, watching him.',
     lines: [
-      { who: 'stranger', mood: 'concerned', text: 'Before you do, may I have a look at that arm? You haven\'t moved it since the shell came down.' },
+      { who: 'stranger', mood: 'concerned', with: 'mage', text: 'Before you do, may I have a look at that arm? You haven\'t moved it since the shell came down.' },
       { who: 'mage', mood: 'flustered', text: 'Oh, it\'s fine. See? Ow. Okay, yes, please.' },
-      { who: 'stranger', mood: 'smile', text: 'There. Keep it warm tonight. And take some of this with you, would you?' },
+      { who: 'stranger', mood: 'lantern', without: 'mage', text: 'Then would you take this, for the road?' },
+      { who: 'stranger', mood: 'smile', with: 'mage', text: 'There. Keep it warm tonight. And take some of this with you, would you?' },
       { who: 'hero', mood: 'half', text: 'What is it?' },
-      { who: 'stranger', mood: 'lantern', text: 'Ash from our lamps. If someone goes down, this\'ll get them back on their feet. Use it when you need it. We\'ve plenty.' },
+      { who: 'stranger', mood: 'lantern', text: 'Ash from our lamps. If someone goes down, this\'ll get them back on their feet.' },
       { who: 'hero', mood: 'neutral', text: 'Thanks. I\'ll bring the rest back.' },
-      { who: 'stranger', mood: 'concerned', text: 'Oh, no, thank you. I\'d much rather you came back in one piece. Stay together in that fog.' },
+      { who: 'stranger', mood: 'concerned', without: 'mage', text: "Oh, no, thank you. I'd much rather you came back in one piece. Do be careful in that fog." },
+      { who: 'stranger', mood: 'concerned', with: 'mage', text: 'Oh, no, thank you. I\'d much rather you came back in one piece. Stay together in that fog.' },
     ] },
   { pic: 'stranger-gone', desc: 'Dusk on the Drowned Court. The lantern light moves away up a far path. The swordsman and the girl mage stand alone on the steps; she is holding her arm, which no longer hurts.',
     lines: [
       { who: 'mage', mood: 'happy', text: 'Look, I can move it again! He was really nice, right?' },
       { who: 'mage', mood: 'worried', text: 'Oh no, I never asked his name.' },
+      { who: 'hero', mood: 'worried', without: 'mage', text: "Wait. I didn't get his name." },
     ] },
 ];
+
+CUTSCENES.stranger.partyOnly = true;
 
 const Stranger = {
   // the Shell Beast is down (the act 1 boss): the first time ever, he comes, and gives the ash

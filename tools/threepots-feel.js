@@ -113,6 +113,83 @@ const TPFeel = (() => {
   function ghost(c, b, x, y, d, T, o = {}) { ghosts.push({ c: Object.assign({}, c), x0: b.x, y0: b.y, s: b.s, x1: x, y1: y, t0: Proto.t + d, T, o, s1: o.s1 == null ? 0.1 : o.s1 }); }
   function drawGhosts() { const g = UI.g, t = Proto.t; ghosts = ghosts.filter(q => t < q.t0 + q.T); for (const q of ghosts) { const u = clamp((t - q.t0) / q.T, 0, 1); if (t < q.t0 && q.o.up != null) continue; const k = q.o.up == null ? u * u : u * u * (3 - 2 * u), arc = Math.sin(u * Math.PI), x = lerp(q.x0, q.x1, k), y = lerp(q.y0, q.y1, k) - arc * (q.o.up || 0), s = lerp(q.s, q.s1, k) * (1 + arc * (q.o.big || 0)); g.save(); g.translate(x, y); g.rotate((q.o.spin || 0) * (q.o.up == null ? k : arc)); g.scale(s, s); g.imageSmoothingEnabled = true; g.translate(-CW / 2, -CH / 2); loose(g, q.c, q.o.flip ? Object.assign({ turn: 1 - clamp(u / 0.6, 0, 1), free: true }, q.o.face) : q.o.face || {}); g.restore(); } }
 
+  // The two cards stay in their rows. Only the weapon crosses the felt.
+  // Use the pre-hit slots, including the gaps left by defeated cards.
+  function drawStrike(strike, L) {
+    const g = UI.g, B = TPBrush, { C, seg, out, glow, burst, ring, star, poly } = B;
+    const { pair, t0, hit, end } = strike, t = Proto.t - t0, age = t - hit;
+    const [src, dst] = pair.map(q => {
+      const s = L.zOf(q.n), [x, y] = L.slot(q.p, q.w, q.c.at, q.n);
+      return { x: x + CW * s / 2, y: y + CH * s / 2, s };
+    });
+    const dx = dst.x - src.x, dy = dst.y - src.y, angle = Math.atan2(dy, dx);
+    const K = pair[0].w ? C.ice : C.gold, charge = out(seg(t, 0, 0.16)), fly = seg(t, 0.16, hit);
+    const pull = calm ? 0 : charge * (1 - out(seg(fly, 0, 0.5)));
+    const fade = 1 - seg(t, end - 0.095, end);
+    g.save(); B.use(g);
+    for (const [i, b] of [src, dst].entries()) {
+      const q = pair[i], loss = q.gone ? seg(age, 0.075, 0.26) : 0;
+      const recoil = calm ? 0 : Math.sin(seg(age, 0.03, 0.235) * Math.PI) * (i ? 5 : -3);
+      const shift = recoil - (i ? 0 : 5 * pull);
+      const x = b.x + Math.cos(angle) * shift, y = b.y + Math.sin(angle) * shift;
+      const scale = b.s * (1 + (i ? 0 : 0.13 * pull)) * (calm ? 1 : 1 - 0.25 * loss);
+      g.save();
+      if (age < 0) glow(x, y, CW * scale, i ? '#ff5932' : K[2], 0.85 * charge, 1.22);
+      g.globalAlpha *= 1 - loss;
+      g.translate(x, y); g.rotate((i ? 0 : -0.11 * pull) + recoil * 0.026); g.scale(scale, scale);
+      g.translate(-CW / 2, -CH / 2);
+      loose(g, age < 0 ? q.c : { ...q.c, v: q.v1 }, { free: true });
+      if (age < 0) {
+        g.strokeStyle = i ? '#ff7956' : K[3]; g.lineWidth = 1.6 / scale;
+        g.strokeRect(1, 1, CW - 2, CH - 2);
+      } else if (!calm && age < 0.09) {
+        g.fillStyle = B.rgba('#fff4da', 0.72 * (1 - age / 0.09)); g.fillRect(0, 0, CW, CH);
+      }
+      g.restore();
+      if (!calm && age >= 0) {
+        ring(x, y, i ? 36 : 24, 3, seg(age, 0, 0.19), K);
+        burst(x, y, q.gone ? 20 : 9, seg(age, 0.02, 0.38), q.gone ? C.fire : K, { s: q.uid, v: q.gone ? 42 : 29, g: 24 });
+      }
+    }
+    if (!calm) {
+      // Wind up, accelerate along the line of aim, then hold the impact for a beat.
+      const travel = fly * fly, x = src.x + dx * travel, y = src.y + dy * travel;
+      if (age < 0.04) {
+        g.save(); g.translate(x, y); g.rotate(angle);
+        const k = 1.45 * charge;
+        if (fly > 0) {
+          const tail = -Math.hypot(dx, dy) * travel;
+          poly([[tail, 0], [-8, -6], [4, 0], [-8, 6]], B.rgba(K[2], 0.72));
+          poly([[tail, 0], [-5, -2], [4, 0], [-5, 2]], K[4]);
+        }
+        g.scale(Math.max(k, 0.01), Math.max(k, 0.01)); g.rotate(-0.65 * pull);
+        glow(0, 0, 23, K[2], 0.9);
+        B.blade(16, 0, 0, 30, C.steel);
+        g.restore();
+      }
+      star(src.x, src.y, 16, seg(t, 0.09, 0.28), K);
+      B.slash(dst.x - 21, dst.y - 16, 30, -0.51, 1.97, 10, seg(age, -0.012, 0.215), K);
+      star(dst.x, dst.y, 31, seg(age, -0.01, 0.16), K, angle);
+    }
+    if (age >= 0) for (const [i, b] of [src, dst].entries()) {
+      const q = pair[i], n = q.v0 - q.v1, pop = calm ? 1 : 1 + 0.2 * Math.sin(Math.PI * seg(age, 0, 0.13));
+      g.save(); g.translate(b.x, b.y); g.scale(pop, pop); g.globalAlpha *= fade;
+      // Serrated red seal with a brass edge, readable over light and dark card art.
+      for (const [r, color] of [[20, '#210f16'], [18, '#ffc970'], [15, '#a12821']]) {
+        const points = [];
+        for (let j = 0; j < 24; j++) {
+          const a = j * Math.PI / 12, d = r * (j % 2 ? 0.76 : 1);
+          points.push([Math.cos(a) * d * (n >= 10 ? 1.2 : 1), Math.sin(a) * d]);
+        }
+        poly(points, color);
+      }
+      txt(g, '-' + n, 0, q.gone ? -11 : -8, 2, '#fff9dd', { outline: INK, align: 'center' });
+      if (q.gone) txt(g, 'OUT', 0, 6, 1, '#ffd17b', { outline: INK, align: 'center' });
+      g.restore();
+    }
+    g.restore();
+  }
+
   // ---------------------------------------------------------------- the sounds: felt, card and clay
   const N = (f, n) => f * Math.pow(2, n / 12), UPS = [0, 4, 7, 12, 16, 19, 24];
   const MINE = {
@@ -156,6 +233,6 @@ const TPFeel = (() => {
   // (a phone gives a small tick under the finger, where it can)
   const buzz = ms => { if (Stage.touch && !calm && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
 
-  return { frame, later, clear, hurry, body, put, fly, carry, seat, kick, hop, light, of, shake, spray, dust, drawBits, chipAt, chipFace, SETS, toss, drawChips, ghost, drawGhosts, say, buzz, calm, get dy() { return U.snap(thump); }, get busy() { return jobs.length > 0; }, _: { get bodies() { return bodies; }, get ghosts() { return ghosts; }, get chips() { return chips; } } };
+  return { frame, later, clear, hurry, body, put, fly, carry, seat, kick, hop, light, of, shake, spray, dust, drawBits, chipAt, chipFace, SETS, toss, drawChips, ghost, drawGhosts, drawStrike, say, buzz, calm, get dy() { return U.snap(thump); }, get busy() { return jobs.length > 0; }, _: { get bodies() { return bodies; }, get ghosts() { return ghosts; }, get chips() { return chips; } } };
 })();
 window.TPFeel = TPFeel;

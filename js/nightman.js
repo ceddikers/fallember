@@ -36,8 +36,8 @@ if (typeof BOON_ICONS !== 'undefined') {
 // ---------------------------------------------------------------- the Five-Piece Sword, for the hero: what he held out to them
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.fivePiece = NEW_WEAPONS.fivePiece = { name: 'Five-Piece Sword', slot: 'weapon', rar: 4, relic: true, own: 'THE SHROUDED MAN', stat: { str: 30, crit: 5 },
-    fx: { fivePiece: 5, pieceMul: 0.12 }, text: "Each time an ally takes a turn, a piece of it opens, up to 5. His next attack deals 12% more damage for each open piece, then they all shut.",
-    fx5: { fivePiece: 5, pieceMul: 0.18 }, text5: "Each time an ally takes a turn, a piece of it opens, up to 5. His next attack deals 18% more damage for each open piece, then they all shut.", embers: 200 };
+    fx: { fivePiece: 5, pieceMul: 0.12 }, text: "Each ally's turn opens 1 piece of the sword, up to 5. The next attack deals 12% more damage per open piece, then closes them all.",
+    fx5: { fivePiece: 5, pieceMul: 0.18 }, text5: "Each ally's turn opens 1 piece of the sword, up to 5. The next attack deals 18% more damage per open piece, then closes them all.", embers: 200 };
   ITEMS.relic_fivePiece = { name: 'Relic: Five-Piece Sword', rar: 4, kind: 'relic', gear: 'fivePiece' };
 }
 // Its shape: five chevrons of dark steel nested in a line, his starlight in the gaps. They stand apart as they open.
@@ -96,7 +96,7 @@ ROAD_EVENTS.nightman = {
             { name: nightHim, text: 'Again.' },
             { who: 'hero', mood: 'tired', text: 'Any time.' },
             { say: "It starts to rain. There's nobody on the road." });
-          L.push({ who: 'mage', mood: 'happy', text: "Look up there! That gold star wasn't there before." },
+          L.push({ who: 'mage', mood: 'happy', friends: { hero: 'look' }, cueWord: "gold", text: "Look up there! That gold star wasn't there before." },
             { who: 'archer', mood: 'neutral', text: `${cnScore().won > 1 ? cnScore().won + ' gold ones now' : 'I saw it too'}.` });
           return L;
         },

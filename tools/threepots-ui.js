@@ -84,21 +84,35 @@ const TPUI = (() => {
   const at = e => { const r = App.canvas.getBoundingClientRect(); return [(e.clientX - r.left) / Stage.u, (e.clientY - r.top) / Stage.u]; };
   const Pointer = {
     down(e) {
+      if (Press && Press.id !== e.pointerId) return;
       try { Sfx.start(); } catch (x) {} Stage.touch = e.pointerType === 'touch'; [Mouse.x, Mouse.y] = at(e); if (e.button > 0) return; e.preventDefault();
       const h = hitAt(Mouse.x, Mouse.y); Press = { h, x: Mouse.x, y: Mouse.y, t: Proto.t, id: e.pointerId, list: lists.find(q => mouseIn(q.bx, q.by, q.bw, q.bh)) }; if (Press.list) { Press.y0 = Press.list.y; Press.list.v = 0; }
       if (h && h.drag && h.drag.grab && !Stage.touch && !Peek && !Proto.trans) { Press.moved = true; Drag = h.drag; Drag.start(); }
       if (h && h.press && window.TPFeel) TPFeel.say('tpPress'); try { App.canvas.setPointerCapture(e.pointerId); } catch (x) {}
     },
-    move(e) { if (e.pointerType === 'mouse') Stage.touch = false;
-      if (Press && e.pointerId !== Press.id) return; const y1 = Mouse.y; [Mouse.x, Mouse.y] = at(e); const P = Press;
+    move(e) {
+      if (Press && e.pointerId !== Press.id) return;
+      if (e.pointerType === 'mouse') Stage.touch = false;
+      const y1 = Mouse.y; [Mouse.x, Mouse.y] = at(e); const P = Press;
       // (held long enough to be read, then carried off all the same)
       if (P && P.held && P.h && P.h.drag && Math.hypot(Mouse.x - P.x, Mouse.y - P.y) > 7) { P.held = false; P.moved = true; Peek = null; Drag = P.h.drag; Drag.start(); }
-      if (P && !P.moved && !P.held && Math.hypot(Mouse.x - P.x, Mouse.y - P.y) > (Stage.touch ? 6 : 4)) { P.moved = true; if (P.h && P.h.drag && !(P.list && Math.abs(Mouse.y - P.y) > Math.abs(Mouse.x - P.x))) { Drag = P.h.drag; Drag.start(); } }
+      if (P && !P.moved && !P.held && Math.hypot(Mouse.x - P.x, Mouse.y - P.y) > (Stage.touch ? 6 : 4)) {
+        P.moved = true;
+        const drag = P.h?.drag, dx = Mouse.x-P.x, dy = Mouse.y-P.y;
+        // A row may be pulled sideways, while a vertical gesture scrolls.
+        const scroll = P.list && P.list.max > 0 && Math.abs(dy) > Math.abs(dx);
+        if (drag && !Peek?.stay && (drag.canStart ? drag.canStart(P,dx,dy) : !scroll)) {
+          Drag = drag; Drag.start();
+        }
+      }
       if (P && P.moved && !Drag && P.list) { P.list.y = clamp(P.y0 - (Mouse.y - P.y), 0, P.list.max); P.list.v = (y1 - Mouse.y) * 60; }
       if (!P || !P.moved) { const h = hitAt(Mouse.x, Mouse.y); if (h && h.id !== Mouse.hoverId && !Proto.trans && !Stage.touch) h.to(); Mouse.hoverId = h ? h.id : null; }
     },
     up(e) {
-      const P = Press; if (!P || e.pointerId !== P.id) return; [Mouse.x, Mouse.y] = at(e); Press = null;
+      const P = Press; if (!P || e.pointerId !== P.id) return;
+      // A fast pull can reach pointerup before a coalesced move is delivered.
+      if (!P.moved && P.h?.drag && Proto.name==='tpFields') this.move(e);
+      [Mouse.x, Mouse.y] = at(e); Press = null;
       if (Drag) { const D = Drag; Drag = null; D.drop(Mouse.x, Mouse.y); }
       else if (P.held) Peek = null;
       else if (Peek && Peek.stay) { if (!Peek.bare && Peek.box && mouseIn(...Peek.box)) { Peek.bare = true; Peek.t = Proto.t - 0.12; } else Peek = null; }          // (on the card: its picture alone. Anywhere else, or again: closed)
@@ -126,7 +140,7 @@ const TPUI = (() => {
     const col = o.off ? '#6a5a54' : on || o.red ? HOT[0] : STILL, T = bigText(word, o.n || 1, col, { outline: on ? HOT[4] : COAL[0] }), sw = o.side ? uiTextW(o.side) + 9 : 0, mid = x + (w + lean - sw) / 2 + 1; if (o.side) uiText(o.side, x + w - 2, y + h / 2 + 3, { color: o.off ? '#8a7468' : on ? HOT[1] : HY.dim, align: 'right' });
     if (T.tw > w - 12 || o.small) uiText(word, mid, y + h / 2 + 3, { color: col, align: 'center' }); else drawT(g, T, mid - T.tw / 2, y + (h - T.th) / 2 - (o.sub ? 5 : 0) + 1);
     if (o.sub) uiText(o.sub, mid, y + h - 5, { color: o.off ? '#6a5a54' : HY.dim, align: 'center' });
-    if (!o.off) tap(x9, y9, w + lean, h, o.id || 'b:' + word, o.click, { pad: o.pad, press: true }); if (ov && o.tip) TIP = o.tip;
+    if (!o.off) tap(x9, y9, w + lean, h, o.id || 'b:' + word, o.click, { pad: o.pad, press: true, drag: o.drag }); if (ov && o.tip) TIP = o.tip;
   }
   // a panel: coal, leaning a little, with a hot edge along its foot
   function panel(x, y, w, h, o = {}) { const g = UI.g; x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); slab(g, x + 4, y + 4, w, h, 6, SHADE); if (o.hot === false) slab(g, x, y, w, h, 6, SLAB); else blade(g, x, y, w, h, 6, 0, steel); }
@@ -165,6 +179,23 @@ const TPUI = (() => {
   const upDown = (S, n, code) => { if (code !== 'ArrowUp' && code !== 'ArrowDown') return false; S.sel = (S.sel + (code === 'ArrowUp' ? -1 : 1) + n) % n; S.selT = Proto.t; snd('uiMove'); return true; };
 
   // ================================================================ the cards
+  // Fields cards carry their own printed stats. Keep Classic identities and costs untouched.
+  // Compare both badges to the printed unit, even if a buff raised its HP cap.
+  // Classic still uses its separate up/down colors for a single card value.
+  const fieldStat = (value, base, hp=false) =>
+    value > base ? '#78ff9a' : hp && value < base ? '#ff6265' : '#fff9eb';
+  const valueInk = (c,v,b) => c.field ? fieldStat(v,b) : v > b ? GOOD : v < b ? BAD : CREAM;
+  function health(g, c, x, y, n) {
+    const r = n === 2 ? 16 : 8;
+    CardFace.put(g, CardFace.socket('cup', r * 2 + 3, false, [1, n, 1]), x - r - 1.5, y - r - 1.5);
+    const ruby = g.createLinearGradient(x, y - r, x, y + r);
+    const low = c.hp < c.field.hp;
+    ruby.addColorStop(0, low ? '#ab3445' : '#fd8060');
+    ruby.addColorStop(0.36, low ? '#67162a' : '#ae2535');
+    ruby.addColorStop(1, '#460f21');
+    g.fillStyle = ruby; g.beginPath(); g.arc(x, y, r - n, 0, 7); g.fill();
+    num(g, c.hp, x, y - 5 * n, n, fieldStat(c.hp, c.field.hp, true), { align: 'center' });
+  }
   // the small one, 44 x 56 (z times that). o: z, sel, dim, lit, back
   function card(g, c, x, y, o = {}) {
     const z = o.z || 1; g.save(); g.translate(snap(x), snap(y)); if (z !== 1) g.scale(z, z);
@@ -172,16 +203,22 @@ const TPUI = (() => {
     if (o.turn > 0 && o.turn < 1) { const q = Math.max(0.04, Math.abs(Math.cos(o.turn * Math.PI))); g.translate(CW / 2 * (1 - q), 0); g.scale(q, 1); }
     g.fillStyle = 'rgba(5,4,10,0.6)'; g.fillRect(3, 4, CW - 2, CH - 1); g.fillRect(2, 5, CW, CH - 3);
     if (o.back && !(o.turn > 0.5)) { CardFace.put(g, CardFace.back(CW, CH, o.back), 0, 0); if (o.n != null) { g.fillStyle = INK; g.beginPath(); g.arc(8.5, 7.5, 8, 0, 7); g.fill(); g.strokeStyle = HOT[2]; g.lineWidth = 1; g.beginPath(); g.arc(8.5, 7.5, 7, 0, 7); g.stroke(); num(g, o.n, 8, 2, 1, HOT[0], { align: 'center' }); } if (o.sel) { g.strokeStyle = HOT[0]; g.lineWidth = 2; g.strokeRect(0, 0, CW, CH); } g.restore(); return; }
-    const D = DEFS[c.id], S = SUIT[D.suit], b = baseOf(c.id), v = c.v == null ? b : c.v;
+    const D = DEFS[c.id] || c.field, S = SUIT[D.suit], b = c.field ? c.field.attack : baseOf(c.id), v = c.v == null ? b : c.v;
     if (o.sel) { g.fillStyle = HOT[2]; g.fillRect(-2, -1, CW + 4, CH + 2); g.fillRect(-1, -2, CW + 2, CH + 4); g.fillStyle = HOT[0]; g.fillRect(-1, 0, CW + 2, CH); g.fillRect(0, -1, CW, CH + 2); }
-    // (live, 0 to 1: a special card being held or pointed at. Its picture comes a little nearer and moves behind the edge. sway: which way)
-    const A = o.live > 0.01 && D.sig && CardFace.lit(c.id); if (A) { const n = 1 / (1 + 0.16 * o.live), [sx, sy] = o.sway || [0, 0], q = (1 - n) / 2; const s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(A, A.width * q * (1 + clamp(sx, -1, 1)), A.height * q * (1 + clamp(sy, -1, 1)), A.width * n, A.height * n, 2, 2, CW - 4, CH - 4); g.imageSmoothingEnabled = s; }
-    CardFace.put(g, CardFace.face(c.id, D.suit, D.sig, S.ink, D.suit2, !!A), -CardFace.MG, -CardFace.MG); if (c.pin) CardFace.frost(g, 0, 0);
-    if (D.sig && !o.dim) { const q = (Proto.t * 46 + (c.uid || 0) * 17) % 170 - 30; if (q < 74) { g.save(); g.beginPath(); g.rect(2, 2, CW - 4, CH - 4); g.clip(); g.fillStyle = 'rgba(255,242,204,0.18)'; g.beginPath(); g.moveTo(q, 0); g.lineTo(q + 4, 0); g.lineTo(q + 4 - CH / 2, CH); g.lineTo(q - CH / 2, CH); g.fill(); g.restore(); } }
-    num(g, v, 6, 0, 1, v > b ? GOOD : v < b ? BAD : CREAM, { align: 'center' }); if (D.sig) CardFace.crown(g, CW / 2, -4, D.suit, o.dim, D.tier, D.suit2);
+    // At hand and reveal sizes use the original 160 x 208 portrait under its transparent
+    // metal frame. Enlarging the cached table thumbnail softens the illustration twice.
+    const detail = c.field && (o.enlarged || z > 1.2) && CardFace.lit(c.id);
+    if (detail) {
+      g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(detail, 2, 2, CW - 4, CH - 4); g.restore();
+    }
+    CardFace.put(g, CardFace.face(c.id, D.suit, D.sig, S.ink, D.suit2, !!detail), -CardFace.MG, -CardFace.MG);
+    if (c.pin) CardFace.frost(g, 0, 0);
+    num(g, v, 6, 0, 1, valueInk(c,v,b), { align: 'center' }); if (D.sig) CardFace.crown(g, CW / 2, -4, D.suit, o.dim, D.tier, D.suit2);
+    if (c.field) health(g, c, o.tucked ? 5 : CW - 8, o.tucked ? 24 : 6, 1);
     if (o.lit) { g.fillStyle = HOT[1]; g.fillRect(3, CH - 2, CW - 6, 1.5); }
     // (what it costs. free: on the table nobody pays for it any more. poor: you can't pay for it now)
-    const cost = o.free || D.suit === 'blank' || typeof TPGems === 'undefined' ? null : priceOf(c.id); if (cost != null && !o.poor) TPGems.small(g, cost, false, o.hot || (o.sel ? 1 : 0), c.uid);
+    const cost = o.free || D.suit === 'blank' || typeof TPGems === 'undefined' ? null : c.field ? c.field.cost : priceOf(c.id); if (cost != null && !o.poor) TPGems.small(g, cost, false, o.hot || (o.sel ? 1 : 0), c.uid);
     if (o.dim || o.poor) { g.fillStyle = o.dim ? 'rgba(11,8,9,0.6)' : 'rgba(11,8,14,0.52)'; g.fillRect(0, 0, CW, CH); } if (cost != null && o.poor) TPGems.small(g, cost, true);
     g.restore();
   }
@@ -205,34 +242,50 @@ const TPUI = (() => {
     xStilt: 25, xStranger: 30, xSun: 35, xSurveyor: 30, xSweeper: 40, xSwim: 30, xTailor: 38, xTamer: 30, xTwo: 25 };
   let bigId = null, bigT = 0; const unread = () => { bigId = null; };
   function bigCard(c, x, y, o = {}) {
-    const g = UI.g, t = Proto.t, D = DEFS[c.id], S = SUIT[D.suit], b = baseOf(c.id), v = c.v == null ? b : c.v, key = c.id + ':' + (c.uid || 0);
+    const g = UI.g, t = Proto.t, D = DEFS[c.id] || c.field, S = SUIT[D.suit], b = c.field ? c.field.attack : baseOf(c.id), v = c.v == null ? b : c.v, key = c.id + ':' + (c.uid || 0);
     if (!o.still) { if (bigId !== key) { bigId = key; bigT = t; } x += (1 - back(t - bigT, 0.16, 1.6)) * 26; }
-    const K = knackOf(c.id), rule = (K && K.text) || '', n = rule ? lines(rule, BW - 16) : 0, BT = o.h || BH, cut = BT < BH && !o.bare, seam = o.bare ? BT - 4 : BT - (cut ? 26 : 30) - (n ? n * 10 - 5 : 0), up = cut ? Math.round(clamp((FACE[c.id] || 36) / 100 * AH - (seam - 10) * 0.54, 0, BH - BT)) : 0, B = CardFace.big(c.id, D.suit, o.bare ? null : seam, D.sig, BT, up);
+    const K = !c.field && knackOf(c.id), rule = (K && K.text) || '';
+    // Fields reserves four lines even when a suit icon is the card's only rule.
+    const n = c.field ? 4 : o.lines ? o.lines.length : rule ? lines(rule, BW - 16) : 0;
+    const BT = o.h || BH, cut = BT < BH && !o.bare;
+    const seam = o.bare ? BT - 4 : BT - (cut ? 26 : 30) - (n ? n * 10 - 5 : 0);
+    const up = cut ? Math.round(clamp((FACE[c.id] || 36) / 100 * AH - (seam - 10) * 0.54, 0, BH - BT)) : 0;
+    const B = CardFace.big(c.id, D.suit, o.bare ? null : seam, D.sig, BT, up);
     g.save(); g.translate(snap(x), snap(y)); if (o.rot) { g.translate(BW / 2, BH); g.rotate(o.rot); g.translate(-BW / 2, -BH); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }
-    const legend = D.sig && typeof TPLegend !== 'undefined' ? TPLegend : null, age = t - (o.still ? -9 : bigT), box = { x: BW / 2, y: BT / 2, w: BW, h: BT, t, a: 1, n: 2.4, big: seam }, near = legend && !o.rot ? legend.near(x + BW / 2, y + BT / 2) : [0, 0], zm = 1.045, ox = AW * (1 - 1 / zm) / 2 * (1 + near[0]), oy = AH * (1 - 1 / zm) / 2 * (1 + near[1]);
-    if (legend && !o.rot) legend.hold(c.id, box, 0); g.fillStyle = 'rgba(5,4,10,0.7)'; g.fillRect(6, 7, BW - 4, BT - 3);
-    // (a special card's picture is a little larger than its window, and moves in it as you move)
-    if (B.art) { const q = B.art.width / AW; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(B.art, ox * q, (oy + up / zm) * q, AW / zm * q, (BT - 8) / zm * q, 4, 4, AW, BT - 8); } CardFace.put(g, B.c, 0, 0);
-    for (let i = 0; i < 6; i++) { const u = (t * (0.1 + hash2(i, 3, 9) * 0.08) + hash2(i, 5, 9)) % 1, mx = 6 + hash2(i, 7, 9) * (BW - 14) + Math.sin(t * 1.5 + i) * 3, my = 6 + (1 - u) * (seam - 14); g.fillStyle = u > 0.8 ? S.col : HOT[i % 2]; if (mx > 5 && mx < BW - 6) { g.globalAlpha = 0.7; g.fillRect(snap(mx), snap(my), 0.5, 1); g.globalAlpha = 1; } }
-    if (D.sig) { const q = (t * 90) % 420 - 60; if (q < BW + 90) { const G = g.createLinearGradient(4 + q, 4, 30 + q, 15); for (const [e, al] of [[0, 0], [0.5, 0.15], [0.62, 0.06], [0.7, 0.09], [1, 0]]) G.addColorStop(e, `rgba(255,242,204,${al})`); g.fillStyle = G; g.fillRect(4, 4, BW - 8, seam + 2); } }
-    if (B.over) { const s = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; if (B.art) g.drawImage(B.over, 4 - (22 + ox + near[0] * 1.5) * zm, 4 - (40 + oy + near[1] * 1.5) * zm, 172 * zm, 224 * zm); else g.drawImage(B.over, 4 - 22, 4 - 40, 128 + 44, 184 + 40); g.imageSmoothingEnabled = s; }
-    if (D.sig) CardCrest.over(g, 0, 0, t, D.suit, D.tier === 'rare' ? 'gem' : 'legend', D.suit2, BT); if (legend && !o.rot) legend.hold(c.id, box, 1, age);
+    g.fillStyle = 'rgba(5,4,10,0.7)'; g.fillRect(6, 7, BW - 4, BT - 3);
+    // The illustration and its cutout share a fixed crop. Only the metal crest catches light.
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    if (B.art) {
+      const q = B.art.height / AH;
+      g.drawImage(B.art, 0, up * q, B.art.width, (BT - 8) * q, 4, 4, AW, BT - 8);
+    }
+    CardFace.put(g, B.c, 0, 0);
+    if (B.over) g.drawImage(B.over, 4 - 22, 4 - 40, 172, 224);
+    if (D.sig) CardCrest.over(g, 0, 0, t, D.suit, D.tier === 'rare' ? 'gem' : 'legend', D.suit2, BT);
     if (o.bare) { g.restore(); return; }
     // (its suit's mark is on the bar with its name, and the way to the whole picture hangs on the bottom edge: nothing but the number lies over the picture's top)
-    if (!o.rot) g.imageSmoothingEnabled = false; CardFace.plate(g, -6, seam - 6, BW - 6, D.suit, D.suit2); barText(nameOf(c.id).toUpperCase(), seam < 80 ? 27 : 10, seam + 6, S.ink); suitsOf(c.id).forEach((s, i, l) => mark(s, 104 - (l.length - 1 - i) * 14, seam - 2, 1, SUIT[s].ink));
-    if (n) uiWrap(rule, 8, seam + 21, BW - 16, { color: CREAM }, 10);
+    if (!o.rot) g.imageSmoothingEnabled = false; CardFace.plate(g, -6, seam - 6, BW - 6, D.suit, D.suit2); barText((c.field && !DEFS[c.id] ? D.name : nameOf(c.id)).toUpperCase(), !c.field && seam < 80 ? 27 : 10, seam + 6, S.ink); (DEFS[c.id] ? suitsOf(c.id) : [D.suit]).forEach((s, i, l) => mark(s, 104 - (l.length - 1 - i) * 14, seam - 2, 1, SUIT[s].ink));
+    if (o.lines) o.lines.forEach(({ text, color, marks }, i) => {
+      const y = seam + 21 + i * 10;
+      if (marks) uiTextTint(text, 8, y, { color }, marks);
+      else uiText(text, 8, y, { color });
+    });
+    else if (n) uiWrap(rule, 8, seam + 21, BW - 16, { color: CREAM }, 10);
     if (!o.rot && D.from) { const w = uiTextW('GROWN FORM') + 12; slab(g, -4, BT - 9, w, 11, 3, INK); uiText('GROWN FORM', 2, BT - 1, { color: HY.dim }); }
     if (o.art) { const w = uiTextW('ART') + 13; slab(g, BW - w + 5, BT - 8, w, 11, 3, INK); slab(g, BW - w + 4, BT - 9, w, 11, 3, o.art > 1 ? HOT[3] : '#4a3630'); uiText('ART', BW - w / 2 + 4.5, BT - 1, { color: '#fff2cc', align: 'center' }); }
-    CardFace.put(g, CardFace.socket(D.suit, 37, false, [1, 2, 1]), -7, -7); num(g, v, 12, -1, 2, v > b ? GOOD : v < b ? BAD : CREAM, { align: 'center' }); if (!o.rot && D.suit !== 'blank' && typeof TPGems !== 'undefined') TPGems.large(g, priceOf(c.id), -8, 32);
+    CardFace.put(g, CardFace.socket(D.suit, 37, false, [1, 2, 1]), -7, -7); num(g, v, 12, -1, 2, valueInk(c,v,b), { align: 'center' }); if (!o.rot && D.suit !== 'blank' && typeof TPGems !== 'undefined') TPGems.large(g, c.field ? c.field.cost : priceOf(c.id), -8, 32);
+    if (c.field) health(g, c, BW - 11, 10, 2);
     g.restore();
   }
   // the suit's own rule, on a note of its own
   // (a card of two suits has both rules: give either of these a list. BRIEF: for a phone, where both are told in little room)
   const BRIEF = { leaf: 'Can move to another pot once.' }, noteH = (suit, w) => (Array.isArray(suit) ? suit.reduce((n, s) => n + noteH(s, w) + 5, -5) : 20 + lines(SUIT[suit].text, w - 14) * 10);
-  function note(suit, x, y, w) {
+  function note(suit, x, y, w, custom) {
     if (Array.isArray(suit)) { for (const s of suit) { note(s, x, y, w); y += noteH(s, w) + 5; } return; }
-    const g = UI.g, S = SUIT[suit], h = noteH(suit, w); x = Math.round(x); y = Math.round(y); g.fillStyle = 'rgba(5,4,10,0.7)'; g.fillRect(x + 3, y + 3, w, h); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = '#231a1b'; g.fillRect(x, y, w, h); g.fillStyle = S.col; g.fillRect(x, y, w, 14); g.fillStyle = 'rgba(255,242,204,0.35)'; g.fillRect(x, y, w, 1);
-    mark(suit, x + 5, y + 3, 1, S.ink); barText(S.name.toUpperCase(), x + 18, y + 11, S.ink); uiWrap(S.text, x + 7, y + 25, w - 14, { color: CREAM }, 10);
+    const g = UI.g, S = SUIT[suit], h = custom ? custom.h : noteH(suit, w); x = Math.round(x); y = Math.round(y); g.fillStyle = 'rgba(5,4,10,0.7)'; g.fillRect(x + 3, y + 3, w, h); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = '#231a1b'; g.fillRect(x, y, w, h); g.fillStyle = S.col; g.fillRect(x, y, w, 14); g.fillStyle = 'rgba(255,242,204,0.35)'; g.fillRect(x, y, w, 1);
+    if (!custom?.keyword) mark(suit, x + 5, y + 3, 1, S.ink);
+    barText((custom || S).name.toUpperCase(), x + (custom?.keyword ? 7 : 18), y + 11, S.ink);
+    uiWrap((custom || S).text, x + 7, y + 25, w - 14, { color: CREAM }, 10);
   }
   // where the large card does not fit (a phone on its side): the small one made bigger, and its words under it
   function stacked(c, x, y, w, h) {
@@ -293,12 +346,14 @@ const TPUI = (() => {
   // where everything is, for the window as it is now (n: how many cards a side fit in a pot. past: the line of what has happened, down the left: threepots-history.js)
   // mana: a row for it. On a wide screen it lies at the end of the strip, on a tall one it has a line of its own between the strip and the hand
   // deck: your deck lies at the right end of your hand, and the hand is that much narrower
-  function layout(n = SLOTS, mana, deck) {
+  function layout(n = SLOTS, mana, deck, separate = false) {
     const wide = Stage.wide, L = { n, wide, rail: wide ? 7 : 4, gap: wide ? 5 : 4 }, PW = 37, room = (th, pw) => { const ph = th - L.rail * 2, z = zsnap(Math.min((pw - 8) / (CW * 3 + 6), (ph - 70) / (CH * 2 + 4), 1.6)); return z; };
     if (wide) { const w = Math.min(W, 820), ox = (W - w) >> 1, sw = clamp(Math.round(w * 0.24), 146, 180); L.side = { x: ox + w - sw - 4, y: 4, w: sw }; L.tx = ox + 6 + PW; L.tw = w - sw - 18 - PW; const low = H < 330; L.top = low ? 22 : 26; L.say = { h: low ? 15 : 17 }; const all = H - L.top - L.say.h - (low ? 9 : 11), hand = CH + (low ? 2 : 6); L.th = clamp(all - hand, 194, 244); const rest = all - L.th; L.hz = zsnap(Math.min(1.7, (rest - 6) / CH)); L.th += Math.max(0, Math.min(70, rest - CH * L.hz - 8)); L.ty = L.top + 2; L.say.y = L.ty + L.th + 3; L.say.x = ox + 4; L.say.w = L.tx + L.tw - L.say.x; L.past = { x: ox + 7, y: L.ty, h: L.th }; L.hy = L.say.y + L.say.h + (low ? 3 : 8); L.hx = L.tx; L.hw = L.tw; }
     else { L.side = null; L.tx = 3; L.tw = W - 6; L.top = 46; L.btnY = H - 32; L.say = { h: 25 }; const mh = mana ? 20 : 0, all = L.btnY - L.top - L.say.h - 14 - mh; L.hz = zsnap(all > 420 ? 1.5 : all > 370 ? 1.25 : 1); const hand = CH * L.hz + 10; L.rh = clamp(all - hand - 206, 50, 104); L.th = Math.min(330, all - hand - L.rh); L.ty = L.top; const sp = Math.max(0, all - hand - L.rh - L.th); L.ry = L.ty + L.th + 4 + sp / 3; L.say.y = L.ry + L.rh + 4 + sp / 3; L.say.x = L.tx + PW; L.say.w = L.tw - PW; L.past = { x: 7, y: L.ry + 3, h: L.say.y + L.say.h - L.ry - 36 }; L.rx = 4 + PW; L.rw = W - 10 - PW; L.mana = { x: L.say.x - 2, y: L.say.y + L.say.h + 5, h: 14 }; L.hy = L.say.y + L.say.h + 9 + mh; L.hx = 9; L.hw = W - 13; }
     if (deck) { const z = wide ? Math.min(L.hz * 0.76, 1.1) : 0.8, dw = CW * z; L.deck = { x: L.hx + L.hw - dw - (wide ? 5 : 3), y: Math.min(L.hy + CH * L.hz * (wide ? 0.92 : 0.86), H - 9) - CH * z, w: dw, h: CH * z, z }; L.hw -= dw + (wide ? 16 : 10); }
-    L.pw = Math.floor((L.tw - L.rail * 2 - L.gap * 2) / 3); L.z = room(L.th, L.pw); L.step = Math.min(CW * L.z + 3, (L.pw - 4 - CW * L.z) / (n - 1)); L.py = L.ty + L.rail; L.ph = L.th - L.rail * 2;
+    L.pw = Math.floor((L.tw - L.rail * 2 - L.gap * 2) / 3); L.z = room(L.th, L.pw);
+    if (separate) L.z = Math.min(L.z, (L.pw - 5) / (CW * n + 12), (L.th - 2 * L.rail - 60) / (CH * 2));
+    L.step = Math.min(CW * L.z + (separate ? 6 * L.z : 3), (L.pw - 4 - CW * L.z) / (n - 1)); L.py = L.ty + L.rail; L.ph = L.th - L.rail * 2;
     L.px = p => L.tx + L.rail + p * (L.pw + L.gap); L.rowW = CW * L.z + L.step * (n - 1); const edge = Math.max(3, Math.min(8, (L.ph - CH * L.z * 2 - 62) / 4));
     // (n: how many cards lie there. Where four only fit by lying over each other, up to three still lie as wide as three do, and a full four are a little smaller, so that every number shows)
     const lap = L.n > 3 && L.step < CW * L.z, st3 = Math.min(CW * L.z + 3, (L.pw - 4 - CW * L.z) / 2), z4 = lap ? L.z * 0.82 : L.z; // (over: more than the pot has places for, with a Thing on the Roof among them. They close up, a little smaller, so that all their numbers show)
@@ -306,14 +361,12 @@ const TPUI = (() => {
     L.slot = (p, pl, i, n) => [L.px(p) + (L.pw - (over(n) ? CW * zo + L.stepOf(n) * (n - 1) : lap && n > 3 ? L.pw - 3 : L.rowW)) / 2 + i * L.stepOf(n), pl ? L.py + edge : L.py + L.ph - edge - CH * L.zOf(n)]; L.m0 = L.py + edge + CH * L.z; L.m1 = L.py + L.ph - edge - CH * L.z; L.mid = (L.m0 + L.m1) / 2; L.gapMid = L.m1 - L.m0; return L;
   }
 
-  // a card that lies somewhere else than on the table (your cards, a card you have won): a special one comes alive there too when you point at it. key: which of them it is
-  const lives = {};
-  function live(g, c, x, y, o, on, key) {
-    const t = Proto.t, z = o.z || 1, sig = DEFS[c.id].sig, LG = typeof TPLegend === 'undefined' || typeof TPSmall === 'undefined' || DEFS[c.id].suit === 'blank' ? null : sig ? TPLegend : TPSmall, A = LG && (lives[key] = lives[key] || { a: 0, t: 0 }); if (A) { A.a = t - A.t > 0.3 && !on ? 0 : clamp(A.a + (on ? 1 : -1) * clamp(t - A.t, 0, 0.05) * 5, 0, 1); A.t = t; } if (!A || !A.a) { card(g, c, x, y, o); return; }
-    const q = { x: Math.round(x + CW * z / 2), y: Math.round(y + CH * z / 2), w: CW * z, h: CH * z, t, a: A.a, n: 1 }; LG.hold(c.id, q, 0); card(g, c, x, y, sig ? Object.assign({ live: A.a, sway: LG.near(q.x, q.y) }, o) : o); LG.hold(c.id, q, 1);
+  // Collection, rewards and editor use the same still face as the table.
+  function live(g, c, x, y, o, on) {
+    card(g, c, x, y, on ? { ...o, hot:1 } : o);
   }
   // half way down the table: who is on which side of it
-  const midY = () => { const M = TP.match; return M && M.L ? M.L.mid : H / 2; };
-  return { FACE, Stage, midY, live, fit, prime, Pointer, tap, over, list, lists, btn, panel, head, foot, menu, upDown, card, bigCard, unread, proper, barText, note, noteH, reading, aside, stacked, readout, peek, dealer, layout, num, mark, lines, nameOf, verb, snap, zsnap, GOOD, BAD, SHADE, SLAB, STILL, SUITCOL, CW, CH, BW, BH,
+  const midY = () => { const M = Proto.cur?.deckView || TP.match; return M && M.L ? M.L.mid : H / 2; };
+  return { FACE, Stage, midY, live, fit, prime, Pointer, tap, over, list, lists, btn, panel, head, foot, menu, upDown, card, bigCard, unread, proper, barText, note, noteH, reading, aside, stacked, readout, peek, dealer, layout, fieldStat, num, mark, lines, nameOf, verb, snap, zsnap, GOOD, BAD, SHADE, SLAB, STILL, SUITCOL, CW, CH, BW, BH,
     get TIP() { return TIP; }, set TIP(v) { TIP = v; }, get HOVER() { return HOVER; }, set HOVER(v) { HOVER = v; }, get Peek() { return Peek; }, set Peek(v) { Peek = v; }, get Press() { return Press; }, get Drag() { return Drag; } };
 })();

@@ -91,7 +91,7 @@ Object.assign(MOVES, {
   shcDash: shcM('For No Reason', shcDashPlan, { spread: 'row', mix: true, wild: true }),
   shcDoze: shcM('Asleep', shcDozePlan, { bare: true, blows: [], end: 0.86, delay: 1 }), shcStare: shcM('Staring', shcStarePlan, { bare: true, blows: [], end: 1.5 }), shcLeave: shcM('Bored', shcLeavePlan, { bare: true, blows: [], end: 1.8 }),
   shcMove: shcM('Comfortable', shcMovePlan, { bare: true, blows: [], end: 2.6 }),
-  shcLift: { name: 'Lift It Off', who: 'hero', ranged: true, ally: true, noCut: true, delay: 1, shcLift: true, hint: 'Press exactly as their hands close. Only a clean press lifts the cat off',
+  shcLift: { name: 'Lift It Off', who: 'hero', ranged: true, ally: true, noCut: true, delay: 1, shcLift: true, hint: 'Press as the hands close. Only CLEAN lifts the cat. Lift it off yourself to keep your turn',
     lead: [], blows: [{ at: 1.36, input: 'act', wt: 0, beat: true, keys: [] }], tail: [], end: 1.24 },
 });
 // onto somebody on its own side. Nobody has a say in that
@@ -159,8 +159,8 @@ function shcLifted(F, a, b) {
   sfkFights('shipscat', "The Ship's Cat", { x: 456 }); for (const e of ['', 'Act']) if (FIGHTS['shipscat' + e]) FIGHTS['shipscat' + e] = Object.assign({}, FIGHTS['shipscat' + e], { field: 'raftmarket' });
   SFK_STAT.push((F, u, add) => { if (u.shcCat != null) add('shcOn'); if (shcIs(u)) add('shcStay', { n: Math.max(1, u.hp) }); });
     sfkGloss([
-    { id: 'shcOn', name: 'A Cat on You', icon: 'shcOn', short: 'Lift the cat off with a clean press before you can do anything standing up.', full: 'The cat has sat down on this fighter. To attack or use a skill they first have to lift it off, and only a clean press does it. If they miss, the turn is over. They can still Brace, use an item or trade, and Trade can pass the cat to a friend or to an enemy. An enemy with the cat on them loses their next two turns.' },
+    { id: 'shcOn', name: 'A Cat on You', icon: 'shcOn', short: 'Lift the cat with a CLEAN press before attacking or using skills.', full: 'Press as your hands close. CLEAN lifts the cat and lets you act again. Otherwise your turn ends. You can also Brace, use an item or Trade the cat to an ally or enemy. An enemy with the cat skips 2 turns.' },
     { id: 'shcStay', name: 'Only Visiting', icon: 'shcStay', short: "It can't be hit. The number is how many more turns it will stay.", full: "The Ship's Cat can't be hit, so don't try. The number is how many more of its own turns it will stay. Each clean lift takes one off, and it also goes when everyone else on its side is beaten." },
   ]);
 }; if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }
-function shcTrade() { if (typeof TR_THINGS !== 'undefined' && !TR_THINGS.shcOn) TR_THINGS.shcOn = { name: 'The cat', icon: { pal: { a: '#d4701c', b: '#f8a840', c: '#fff4e4', d: '#80b030' }, rows: ['a.....a', 'ab...ba', 'abbabba', 'adbbbda', 'abbcbba', '.bcccb.', '..ccc..'] }, foes: true, can: (F, a, b) => a.shcCat != null && b.shcCat == null && !shcIs(b), go(F, a, b) { const c = shcCat(F); if (!c) return; shcOff(F, c, 'trade', b); shcPut(F, c, b, { why: 'trade', from: a }); }, note: () => 'NOT ON YOU', hint: "The cat gets off you and sits on them. An enemy it's on can't act for two turns", done: 'IT LIKES THEM BETTER' }; }
+function shcTrade() { if (typeof TR_THINGS !== 'undefined' && !TR_THINGS.shcOn) TR_THINGS.shcOn = { name: 'The cat', icon: { pal: { a: '#d4701c', b: '#f8a840', c: '#fff4e4', d: '#80b030' }, rows: ['a.....a', 'ab...ba', 'abbabba', 'adbbbda', 'abbcbba', '.bcccb.', '..ccc..'] }, foes: true, can: (F, a, b) => a.shcCat != null && b.shcCat == null && !shcIs(b), go(F, a, b) { const c = shcCat(F); if (!c) return; shcOff(F, c, 'trade', b); shcPut(F, c, b, { why: 'trade', from: a }); }, note: () => 'NOT ON YOU', hint: "Pass the cat to an ally or enemy. An enemy with the cat skips 2 turns", done: 'IT LIKES THEM BETTER' }; }

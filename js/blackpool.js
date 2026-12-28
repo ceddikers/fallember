@@ -24,27 +24,27 @@ a5Road('otto', {
     if (this.M === 'met') return a5Say(add => { add('gd', 'otto', 'x', 'Good evening. He said you\'d come back. I said you wouldn\'t.'); add('wh', 'hero', 'neutral', 'He talks to you?'); add('kn', 'otto', 'x', 'He knocks.', { pre: 0.6 }); });
     return a5Say(add => {
       add('dry', m, 'surprised', 'It\'s stopped raining.');
-      add('ov', c, 'neutral', 'It hasn\'t. It\'s raining over there. And over there.', { pre: 0.3 });
+      add('ov', c, 'neutral', 'It hasn\'t. It\'s raining over there. And over there.', { friends: { mage: 'look' }, cueWord: "rain", pre: 0.3 });
       add('ev', 'otto', 'x', 'Good evening. Did you get my letter?', { pre: 1.6, tag: 'SOMEBODY ON THE WATER' });
       add('no', 'hero', 'neutral', "No. Did one of you get a letter?");
       add('wet', 'otto', 'x', 'Ah. They do get wet. I\'m Otto. I wrote to say I was going to be a nuisance, and that I was sorry about it.', { pre: 0.5 });
       add('who', 'sister', 'x', "{hero}, can you see him too? The boy under his feet?", { pre: 1.4 });
-      add('bro', 'otto', 'x', 'That\'s my brother.');
+      add('bro', 'otto', 'x', 'That\'s my brother.', { friends: { hero: 'look' } });
       add('ups', 'sister', 'x', "But he's upside down.", { pre: 0.3 });
-      add('say', 'otto', 'x', 'He says I am.', { pre: 0.6, hold: 0.7 });
+      add('say', 'otto', 'x', 'He says I am.', { friends: { mage: 'tilt' }, pre: 0.6, hold: 0.7 });
       add('ask', c, 'worried', 'What happened to him?');
-      add('ice', 'otto', 'x', 'We were eight. The ice broke. One of us got out.', { pre: 0.7 });
+      add('ice', 'otto', 'x', 'We were eight. The ice broke. One of us got out.', { friends: { healer: 'bow' }, cueWord: "eight", pre: 0.7 });
       add('wch', 'sister', 'x', 'Which one?', { pre: 0.5 });
       add('dot', 'otto', 'x', '...', { pre: 0.7, hold: 1.2 });
-      add('how', 'otto', 'x', 'I\'d like to know how you came back, please. I don\'t at all mind asking.', { pre: 0.3 });
-      add('him', 'otto', 'x', 'He\'s a bit past asking.', { pre: 1.2, hold: 0.5 });
+      add('how', 'otto', 'x', 'I was hoping you could tell us how you came back.', { pre: 0.3 });
+      add('him', 'otto', 'x', 'He keeps asking me to bring him up.', { friends: { hero: 'bow' }, cueWord: "asking", pre: 1.2, hold: 0.5 });
     });
   },
   CHOICES() { return [{ label: 'Draw your swords', sub: A5_HARD, go: 'fight' }, { label: 'Offer to post a letter', sub: `He's written one to his brother. +${BPL_GIFT} Weather Glass: the smith builds with it`, go: 'post' }, { label: 'Go back up the path', sub: 'Nothing gained, nothing lost', go: 'leave' }]; },
   more(go, h, one) {
-    if (go === 'fight') return a5Say(add => { add('f1', 'hero', 'determined', 'We can\'t tell you. We don\'t know how it works either.'); add('f2', 'otto', 'x', 'No. I was afraid of that. I do beg your pardon.', { pre: 0.7 }); });
-    if (go === 'post') return a5Say(add => { add('p1', one('mage', 'healer', 'archer') || 'sister', 'neutral', 'Have you ever written to him?'); add('p2', 'otto', 'x', 'I\'ve got one here. I\'ve had it for years. I can\'t reach.', { pre: 0.9 }); add('p3', 'sister', 'x', 'I can.', { pre: 0.5, hold: 1.0 }); add('p4', 'sister', 'x', 'He took it! He gave me these!', { pre: 4.0 }); add('p5', 'otto', 'x', 'What does he... No. No, it\'s his. Thank you. You\'d better go now.', { pre: 1.0 }); });
-    return a5Say(add => { add('l1', 'hero', 'neutral', 'We\'re wanted upstairs.'); add('l2', 'otto', 'x', 'Of course. Mind the third step. It isn\'t there.', { pre: 0.5 }); });
+    if (go === 'fight') return a5Say(add => { add('f1', 'hero', 'determined', 'We can\'t tell you. We don\'t know how it works either.'); add('f2', 'otto', 'x', 'No. I was afraid of that. I do beg your pardon.', { friends: { hero: 'bow' }, pre: 0.7 }); });
+    if (go === 'post') return a5Say(add => { add('p1', one('mage', 'healer', 'archer') || 'sister', 'neutral', 'Have you ever written to him?'); add('p2', 'otto', 'x', 'I\'ve got one here. I\'ve had it for years. I can\'t reach.', { pre: 0.9 }); add('p3', 'sister', 'x', 'I can.', { pre: 0.5, hold: 1.0 }); add('p4', 'sister', 'x', 'He took it! Look, he gave me these!', { friends: { mage: 'lean' }, pre: 4.0 }); add('p5', 'otto', 'x', 'Did he read it? No, don\'t tell me. Give him a minute. Thank you.', { pre: 1.0 }); });
+    return a5Say(add => { add('l1', 'hero', 'neutral', 'We\'re wanted upstairs.'); add('l2', 'otto', 'x', 'Of course. Mind the third step. It isn\'t there.', { friends: { hero: 'look' }, pre: 0.5 }); });
   },
   ways() {
     const w = {}, L = ['hero', 'sister', 'duelist', 'archer', 'mage', 'healer']; L.forEach((k, i) => { const p = this.AT[k], d = 0.4 + i * 0.3; w[k] = [[0, -70 - i * 26, p[1]], [d, -70 - i * 26, p[1]], [d + 3.0 + 0.1 * i, p[0], p[1]]]; });
@@ -55,7 +55,7 @@ a5Road('otto', {
   acts() { const f = this.sAt('f2', 0.2); return { otto: [[0, 'idle', 0], [this.sAt('ev', -0.5), 'bwA', 0.35], [this.sAt('ev', 0.1), 'bwB', 0.3], [this.sAt('ev', 1.4), 'idle', 0.5], [this.sAt('bro', 0.1), 'lk', 0.4], [this.sAt('say', 0.9), 'idle', 0.4], [this.sAt('dot', -0.2), 'lk', 0.5], [this.sAt('how', 0.2), 'idle', 0.4], [f, 'bwA', 0.3], [f + 0.4, 'bwB', 0.3]], sister: [[0, 'idle', 0], [this.sAt('who', -0.3), 'braced', 0.4], [this.sAt('ask', -0.2), 'idle', 0.4]] }; },
   // the one underneath: he does what he likes
   low(t) { return t > this.sAt('him', -0.4) ? 1 : t > this.sAt('say', 0.3) && t < this.sAt('ask', -0.2) ? 2 : 0; },
-  shots() { return [[0, 330, 170, 1.0], [3.0, 330, 196, 1.12], [this.sAt('dry', -0.2), 230, 210, 1.5], [this.sAt('ev', -0.9), 420, 192, 1.7], [this.sAt('no', -0.2), 250, 212, 1.6], [this.sAt('wet', -0.3), 430, 192, 1.8], [this.sAt('who', -0.7), 410, 226, 1.36], [this.sAt('say', -0.2), 420, 224, 1.42], [this.sAt('bro', -0.2), 430, 222, 1.7], [this.sAt('ask', -0.2), 270, 216, 1.5], [this.sAt('ice', -0.3), 436, 198, 1.9], [this.sAt('wch', -0.2), 290, 220, 1.9], [this.sAt('dot', -0.4), 420, 224, 1.45], [this.sAt('how', 0.2), 420, 198, 1.7], [this.sAt('him', -0.6), 420, 222, 1.46], [this.sAt('slp', -0.3), 430, 192, 1.7], ...(this.M === 'won' ? [[this.sAt('him', -0.2), 300, 220, 1.7]] : []), [this.sAt('wr', -0.3), 430, 192, 1.7], [this.sAt('gd', -0.3), 430, 192, 1.7], [(this.T.choice || this.E[this.LINES.length - 1] + 0.2), 336, 180, 1.12], [this.sAt('f1', -0.2), 260, 214, 1.6], [this.sAt('f2', -0.3), 436, 198, 1.7], [this.sAt('p1', -0.2), 250, 214, 1.6], [this.sAt('p2', -0.4), 436, 194, 1.8], [this.sAt('p3', -0.1), 330, 230, 1.8], [this.sAt('p4', -0.6), 320, 226, 1.7], [this.sAt('p5', -0.3), 430, 198, 1.7], [this.sAt('l1', 1.0), 250, 200, 1.3], [this.sAt('l2', -0.3), 430, 192, 1.7]].sort((a, b) => a[0] - b[0]); },
+  shots() { return [[0, 330, 170, 1.0], [3.0, 330, 196, 1.12], [this.sAt('dry', -0.2), 230, 210, 1.5], [this.sAt('ev', -0.9), 420, 192, 1.7], [this.sAt('no', -0.2), 250, 212, 1.6], [this.sAt('wet', -0.3), 430, 192, 1.8], [this.sAt('who', -0.7), 410, 226, 1.36], [this.sAt('say', -0.2), 420, 224, 1.42], [this.sAt('bro', -0.2), 430, 222, 1.7], [this.sAt('ask', -0.2), 270, 216, 1.5], [this.sAt('ice', -0.3), 436, 198, 1.9], [this.sAt('wch', -0.2), 290, 220, 1.9], [this.sAt('dot', -0.4), 420, 224, 1.45], [this.sAt('how', 0.2), 420, 198, 1.7], [this.sAt('him', -0.6), 420, 222, 1.46], [this.sAt('slp', -0.3), 430, 192, 1.7], ...(this.M === 'won' ? [[this.sAt('him', -0.2), 300, 220, 1.7]] : []), [this.sAt('wr', -0.3), 430, 192, 1.7], [this.sAt('gd', -0.3), 430, 192, 1.7], [this.choiceAt(), 336, 180, 1.12], [this.sAt('f1', -0.2), 260, 214, 1.6], [this.sAt('f2', -0.3), 436, 198, 1.7], [this.sAt('p1', -0.2), 250, 214, 1.6], [this.sAt('p2', -0.4), 436, 194, 1.8], [this.sAt('p3', -0.1), 330, 230, 1.8], [this.sAt('p4', -0.6), 320, 226, 1.7], [this.sAt('p5', -0.3), 430, 198, 1.7], [this.sAt('l1', 1.0), 250, 200, 1.3], [this.sAt('l2', -0.3), 430, 192, 1.7]].sort((a, b) => a[0] - b[0]); },
   // under him: the same man the other way up, torn, drawn again from his own picture. He's a moment late, and then he isn't copying at all
   under(q, t) {
     const O = this.P.otto; if (!O || !ART.otto) return; const L = this.low(t), torn = L && ART.otto.poses.wId; let st = this.sprite('otto', Math.max(0, t - 0.22)); if (torn) { if (!this.tornS) { this.tornS = {}; ART.otto.draw(Object.assign({}, typeof CAST_BASE !== 'undefined' ? CAST_BASE : {}, ART.otto.poses.wId, { sw: 0, tm: 0 }), this.tornS, {}); } st = this.tornS; } if (!st || !st.c) return; const kn = L === 1 ? Math.max(0, Math.sin(t * 9)) : 0, y = O.y + 1 - (L === 2 ? 3 : 0) - 5 * kn, x = O.x + (L ? 3 * Math.sin(t * 1.7) : 0), D = torn && this.tornD ? this.tornD : this.dim(st); if (torn && !this.tornD) this.tornD = Object.assign({}, D, { c: (() => { const c = document.createElement('canvas'); c.width = D.c.width; c.height = D.c.height; c.getContext('2d').drawImage(D.c, 0, 0); return c; })() });

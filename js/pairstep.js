@@ -94,8 +94,8 @@ MOVES.arrowstep = (function () {
   B.push({ at: AS.drill + 0.18, input: 'auto', from: her, hop: 0, all: true, wt: 10, str: 1.1, reap: 1, asProc: true, keys: [] });
   return {
     name: 'Arrowstep', who: 'duelist', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, hops: true,
-    hint: 'With Tess. Deals massive damage across all enemies. Press the keys while you both charge up.',
-    note: "Adds Marks, then uses them all up: the last hit deals +100% damage for each. Once per fight. Uses both full ultimate rings and Tess's turn. Both must be in the front three.",
+    hint: "Leap between Tess's arrows to hit all enemies and build Marks. Enter the keys in order.",
+    note: 'Spend all Marks on the last hit for +100% damage per Mark. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
     qte: { groups: Array.from({ length: 19 }, (_, i) => [i]) },
     lead: [[0.14, 'salute', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [AS.pose - 0.1, 'salute', 0.14, 'out'], [AS.step[0] + AS.meet - 0.45, 'ready', 0.3]],
     blows: B,
@@ -106,7 +106,7 @@ MOVES.arrowstep = (function () {
       title: [AS.pose + 0.05, [['ARROW', 'archer'], ['STEP', 'duelist']], 1.0],
       // slow motion on the fan (all twelve blinks), the cut all at once, and the drill
       slow: [[AS.fan + 0.04, AS.all - AS.fan - 0.06, 0.32], [AS.all - 0.02, 0.1, 0.2], [AS.drill - 0.03, 0.26, 0.3]],
-      cutins: [[AS.all - 0.42, 'duelist', 0.45, { y: 46, side: 1 }], [AS.drill - 0.5, 'archer', 0.5, { y: 236, side: -1 }]],
+      cutins: [[AS.fan - 0.46, 'duelist', 0.45, { y: 46, side: 1 }], [AS.drill - 0.5, 'archer', 0.5, { y: 236, side: -1 }]],
       // the stage dims for the fan, so the copies stand out against it; back as they cut
       dim: q => 0.35 * smooth(clamp((q - AS.fan) / 0.25, 0, 1)) * (1 - smooth(clamp((q - AS.all) / 0.2, 0, 1))),
       shots: [
@@ -524,7 +524,13 @@ if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
     }
     // drawn from his own art, washed violet (kept like a sprite until its pose changes)
     const key = pose + '|' + flip;
-    if (e.key !== key) { e.key = key; e.st = e.st || {}; const P = Object.assign({}, ART_.poses[pose] || ART_.poses.ready); P.flip = flip; P.fl = flip ? 1 : 0; ART_.draw(P, e.st, { tint: { color: '#7a48e4', a: 0.55 } }); }
+    if (e.key !== key) {
+      e.key = key; e.st = e.st || {};
+      // The arrow already supplies the elevation. The aerial poses' own
+      // lift used to leave several of the copies floating above the shaft.
+      const P = { ...(ART_.poses[pose] || ART_.poses.ready), flip, fl: flip ? 1 : 0, air: 0 };
+      ART_.draw(P, e.st, { tint: { color: '#7a48e4', a: 0.55 } });
+    }
     // its edge, broken: a pixel offset copy in his lightest violet behind it
     sprDraw(q, e.st, x + (Math.floor(t * 20 + e.seed) % 2 ? 1 : -1), y, { alpha: a * 0.35, flip });
     sprDraw(q, e.st, x, y, { alpha: a, flip });

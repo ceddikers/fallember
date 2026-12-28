@@ -17,7 +17,7 @@ const WinPlaque = {
   make(F) {
     this.F = F; this.P = null; this.hit = false; const E = F.units.filter(u => u.side === 'enemy' && u.kind && KITS[u.kind]), rank = u => foeRank(u.kind, App.yardKind || App.runKind || '');
     const u = E.slice().sort((a, b) => rank(b) - rank(a))[0]; if (!u || !rank(u) || F.qsAwayEnd || F.nobFake) return;
-    const k = u.kind, name = KITS[k].name, run = !!Run.s && !!App.runKind && App.runKind !== 'lesson' && !(typeof YardBoss !== 'undefined' && YardBoss.on), secs = Math.max(1, Math.round(F.t));
+    const k = u.kind, name = KITS[k].plaque || KITS[k].name, run = !!Run.s && !!App.runKind && App.runKind !== 'lesson' && !(typeof YardBoss !== 'undefined' && YardBoss.on), secs = Math.max(1, Math.round(F.t));
     // (this win is only written down as the fight is left: those before it, at home and in this run, and this one)
     const id = sameFoe(k), count = S => Object.keys(S || {}).filter(q => KITS[q] && sameFoe(q) === id).reduce((s, q) => s + (S[q].felled || 0), 0), n = run ? count(Bank.seen) + count(Run.s.seen) + 1 : 0;
     // (2026-12-23) a rematch in the Yard keeps a time of its own: the party as it is now, no boons, so it is a different race

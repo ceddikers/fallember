@@ -7,12 +7,12 @@ if (typeof sfkHook === 'function') {
   sfkHook('marit', {
     elite: true, tones: MRT_T5, drops: ['patchedSail', 'tinMedal', 'hullOak'],
     note: "When she throws that thing, it has its own turns. While it's out there, hit her: it does a third more. And block it clean when it comes round. That knocks it off its line, and next time it hits her.",
-    tells: { mrtOpen: '{N} opens her star and throws it through you, there and back', mrtCatch: '{N} runs up a mast, catches her star, and brings it down on {T}', mrtLegs: '{N} cartwheels through you. Three kicks', mrtHub: '{N} holds her star by the middle, spinning, and walks at you. Four hits', mrtFin: 'She cuts down four masts and runs along them as they fall. The last one hits everyone' },
+    tells: { mrtOpen: '{N} throws her star through you', mrtCatch: '{N} runs up a mast', mrtLegs: '{N} cartwheels through you', mrtHub: '{N} walks at you, star spinning', mrtFin: '{N} cuts the masts down on everyone' },
     shapes: { mrtOpen: ['mrtFlat', { R: 54, life: 0.6 }], mrtCatch: ['mrtChop', { R: 58, life: 0.7 }], mrtLegs: ['mrtHeel', { R: 50, T: MRT_R5, life: 0.56 }], mrtHub: ['mrtWheel', { R: 48, life: 0.56 }], mrtFin: (V, o) => (o.b.def.mrtZ ? null : o.b.def.mrtF < 3 ? o.put('mrtBeam', { R: 52, T: MRT_W5, life: 0.6 }) : o.put('mrtWheel', { R: 54, life: 0.56 })) },
     snd: { mrtOpen: 'fhBlade', mrtCatch: 'fhClub', mrtLegs: 'fhKick', mrtHub: 'fhBlade', mrtFin: ['fhClub', 'fhClub', 'fhClub', 'fhBlade', 'fhBlade', 'fhClub', 'fhClub', 'fhClub'] }, hits: { mrtOpen: 2, mrtLegs: 3, mrtHub: 4, mrtFin: 6 }, rhythm: { mrtOpen: 3, mrtCatch: 3, mrtLegs: 3, mrtHub: 3, mrtFin: 3 },
   });
   sfkHook('mrtstar', {
-    tones: MRT_T5, drops: [], tells: { mrtRound: 'The star comes round from behind you. Block it clean to knock it off its line', mrtOwn: "It's off its line. It's coming for Marit" }, shapes: { mrtRound: ['mrtFlat', { R: 60, dir: 1, life: 0.64 }] }, snd: { mrtRound: 'fhBlade' }, hits: { mrtRound: 2 }, rhythm: { mrtRound: 4 },
+    tones: MRT_T5, drops: [], tells: { mrtRound: 'The star comes back round', mrtOwn: 'The star is off its line' }, shapes: { mrtRound: ['mrtFlat', { R: 60, dir: 1, life: 0.64 }] }, snd: { mrtRound: 'fhBlade' }, hits: { mrtRound: 2 }, rhythm: { mrtRound: 4 },
   });
 }
 // her face stays sharp while it's her turn (the picture is soft above the fighters)

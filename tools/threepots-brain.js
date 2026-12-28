@@ -15,11 +15,11 @@ const TPBrain = (() => {
   const { DEFS } = TP, { clone, apply, advance, legal, instIn } = TP.core, { judge, choose, is, suitsOf, worthOf, HELD, shuffle } = TP.parts;
   const IDS = Object.keys(DEFS).filter(i => !DEFS[i].from), SUITS = ['blade', 'cup', 'leaf', 'stone'];
   // a move's name: by the card and not by its place in the hand, since the hand is another one each time
-  const nameOf = (S, w, a) => (a.t === 'play' ? 'p' + a.p + S.hands[w][a.i].id : a.t === 'move' ? 'm' + a.p + a.to + S.pots[a.p].sides[w][a.i].id : a.t === 'fold' ? 'f' + a.p : a.t === 'raise' ? 'r' + a.p : a.t === 'stay' ? 'y' + a.p : 's');
+  const nameOf = (S, w, a) => (a.t === 'attack' ? 'a' + a.p + a.i + a.j : a.t === 'play' ? 'p' + a.p + S.hands[w][a.i].id + '/' + (a.swap ?? '') : a.t === 'move' ? 'm' + a.p + a.to + S.pots[a.p].sides[w][a.i].id : a.t === 'fold' ? 'f' + a.p : a.t === 'raise' ? 'r' + a.p : a.t === 'stay' ? 'y' + a.p : 's');
   const taste = a => (a.t === 'fold' ? 0.3 : a.t === 'move' ? 0.25 : a.t === 'raise' ? HELD : 0);          // (a fold or a move has to earn its turn, as in choose)
   // the moves worth telling apart: empty pots with as many chips are one choice, not three. who.fold === false: never folds
   function moves(S, w, noFold) {
-    const L = legal(S, w), P = S.pots, same = [0, 1, 2].map(p => { for (let q = 0; q < p; q++) if ([p, q].every(k => P[k].open && !P[k].sealed && !P[k].sides[0].length && !P[k].sides[1].length && !P[k].beacon[w]) && P[p].chips === P[q].chips) return true; return false; });
+    const L = legal(S, w), P = S.pots, same = [0, 1, 2].map(p => { for (let q = 0; q < p; q++) if ([p, q].every(k => P[k].open && !P[k].sealed && !P[k].sides[0].length && !P[k].sides[1].length && !P[k].beacon[w]) && P[p].chips === P[q].chips && P[p].swapped === P[q].swapped && P[p].reply === P[q].reply) return true; return false; });
     return L.filter(a => !(a.t === 'play' && same[a.p]) && !(noFold && a.t === 'fold'));
   }
 
@@ -57,7 +57,7 @@ const TPBrain = (() => {
     }
     return best;
   }
-  const worth = S => { const d = S.won[0] - S.won[1]; return (d > 0 ? 1 : d < 0 ? 0 : 0.5) + 0.01 * d; };          // (for side 0. Winning is what counts; by how much, hardly)
+  const worth = S => { const d = TP.core.result(S); return (d > 0 ? 1 : d < 0 ? 0 : 0.5) + 0.01 * d; };          // (for side 0. Winning is what counts; by how much, hardly)
 
   // ---------------------------------------------------------------- the search
   // A place in the tree is a line of moves. kids: for each move from there, how often it was tried (n), could have been (av), and how it went for whoever made it (w)

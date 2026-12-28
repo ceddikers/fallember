@@ -125,8 +125,8 @@ MOVES.greatBell = (function () {
   B.push({ at: GB.heal, input: 'auto', partner: true, wt: 0, healParty: 0.45, gbHeal: true, keys: [] });
   return {
     name: 'Great Bell', who: 'duelist', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, hops: true,
-    hint: 'With Celestia. Deals massive damage across all enemies. Press the keys while you both charge up.',
-    note: "Removes the enemies' good effects and heals the party a little. Adds Marks, then uses them all up: the last hit deals +100% damage for each. Once per fight. Uses both full ultimate rings and Celestia's turn. Both must be in the front three.",
+    hint: "Strike to Celestia's bell. Mark all enemies, strip their buffs and heal the party a little. Enter the keys in order.",
+    note: 'Spend all Marks on the last hit for +100% damage per Mark. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
     lead: [[0.14, 'salute', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [GB.pose - 0.2, 'ready', 0.1]],
     blows: B,
     tail: [[GB.finish - GB.heal - 0.6, 'idle', 0.3]], end: 0.9,

@@ -38,8 +38,8 @@ if (typeof BOON_ICONS !== 'undefined') {
 // ---------------------------------------------------------------- The Long Brush, for the mage: hers, cut down to size
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.longBrush = NEW_WEAPONS.longBrush = { name: 'The Long Brush', slot: 'weapon', who: 'mage', rar: 4, relic: true, own: 'THE PAINTER', stat: { mag: 27, spd: 2 },
-    fx: { mixEl: 1 }, text: 'A spell costs 1 less Focus when it is a different element from her last one.',
-    fx5: { mixEl: 1, startFocus: 1 }, text5: 'A spell costs 1 less Focus when it is a different element from her last one. She starts each fight with 1 more Focus.', embers: 200 };
+    fx: { mixEl: 1 }, text: 'When Sophie switches elements, her spell costs 1 less Focus, down to 1.',
+    fx5: { mixEl: 1, startFocus: 1 }, text5: 'When Sophie switches elements, her spell costs 1 less Focus, down to 1. Start each fight with 1 extra Focus.', embers: 200 };
   ITEMS.relic_longBrush = { name: 'Relic: The Long Brush', rar: 4, kind: 'relic', gear: 'longBrush' };
 }
 if (typeof WEAPON_LOOKS !== 'undefined') {
@@ -187,10 +187,10 @@ ROAD_EVENTS.painter = {
           const s = Run.s, L = [
             { name: PAINTER_HER, text: "Hold it! Stay just where you are." },
             { who: 'hero', mood: 'surprised', text: "Are you hurt?" },
-            { name: PAINTER_HER, text: "I'm fine. Leave your sword up a moment. I've nearly got the light on it." },
+            { name: PAINTER_HER, friends: { hero: 'tilt' }, cueWord: "sword", text: "I'm fine. Leave your sword up a moment. I've nearly got the light on it." },
             { say: "She puts in one last stroke from where she's sitting, then turns the picture round." },
             { who: 'mage', mood: 'happy', text: "Oh, that's when we knocked you down! You could see all that from there?" },
-            { name: PAINTER_HER, text: "Best view I had all day. Here, take it by the edges. It's still wet." },
+            { name: PAINTER_HER, friends: { mage: 'soft' }, cueWord: "view", text: "Best view I had all day. Here, take it by the edges. It's still wet." },
           ];
           if (s && s.painterBrush) L.push(
             { who: 'mage', mood: 'surprised', text: "How'd you get a line that thin? Can you show me before we go?" },

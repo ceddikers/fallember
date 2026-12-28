@@ -74,8 +74,8 @@ const cfTag = k => [
 
 MOVES.crossfire = {
   name: 'Crossfire', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
-  hint: 'With Simon. Deals massive damage across all enemies. Press the keys while you both charge up.',
-  note: "Once per fight. Uses both full ultimate rings and Simon's turn. Both must be in the front three.",
+  hint: 'Simon borrows your sword. Together you cut through every enemy for massive damage. Enter the keys in order.',
+  note: 'The last cut delays the target. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
   // the keys: in turns, his over him and the hero's over the hero; the tornado; his string; the strike from the air
   qte: { groups: [[0], [1], [2], [3], [4], [5], [6], [7], [8, 9, 10], [11, 12, 13, 14], [15]] },
   lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [CF.pose, 'ulCall', 0.16, 'out'], [CF.pose + 0.9, 'ready', 0.3]],
@@ -909,8 +909,8 @@ const cfTag = k => [
 
 MOVES.crossfire = {
   name: 'Crossfire', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
-  hint: 'With Simon. Deals massive damage across all enemies. Press the keys while you both charge up.',
-  note: "Once per fight. Uses both full ultimate rings and Simon's turn. Both must be in the front three.",
+  hint: 'Simon borrows your sword. Together you cut through every enemy for massive damage. Enter the keys in order.',
+  note: 'The last cut delays the target. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
   // the keys: in turns, his over him and the hero's over the hero; the tornado; his string; the strike from the air
   qte: { groups: [[0], [1], [2], [3], [4], [5], [6], [7], [8, 9, 10], [11, 12, 13, 14], [15]] },
   lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [CF.pose, 'ulCall', 0.16, 'out'], [CF.pose + 0.9, 'ready', 0.3]],

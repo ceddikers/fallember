@@ -36,7 +36,7 @@ function some(S, pl, m) {
   }
   return best;
 }
-function playOut(S, m) { let n = 0; while (!S.over && n++ < 200) { const w = S.turn; C.apply(S, w, m ? some(S, w, m) : P.choose(S, w, QUICK)); C.advance(S); } return S.won[0] - S.won[1]; }
+function playOut(S, m) { let n = 0; while (!S.over && n++ < 200) { const w = S.turn; C.apply(S, w, m ? some(S, w, m) : P.choose(S, w, QUICK)); C.advance(S); } return C.result(S); }
 function deep(S, pl, o = NOTE) {
   const L = C.legal(S, pl); if (L.length === 1) return L[0];
   const seen = new Set(), M = [];
@@ -60,7 +60,7 @@ function deep(S, pl, o = NOTE) {
 // (house: the rule of the table it is played at, or none)
 function game(d0, d1, first, b0 = quick, b1 = quick, house = null, log = null) {
   const S = C.newGame(d0, d1, first, P.houseGame(house)); S.quiet = true;
-  let n = 0; while (!S.over && n++ < 200) { const w = S.turn; for (const x of [0, 1]) B.watch(S, x); const a = w ? b1(S, 1) : b0(S, 0); if (log) log(S, w, a); C.apply(S, w, a); C.advance(S); } if (!S.over) throw new Error('a game did not end: ' + d0 + ' | ' + d1); return S.won[0] - S.won[1];
+  let n = 0; while (!S.over && n++ < 200) { const w = S.turn; for (const x of [0, 1]) B.watch(S, x); const a = w ? b1(S, 1) : b0(S, 0); if (log) log(S, w, a); C.apply(S, w, a); C.advance(S); } if (!S.over) throw new Error('a game did not end: ' + d0 + ' | ' + d1); return C.result(S);
 }
 // n different things from a list, each with a weight
 function draw(L, n, w) { const W = L.map(w), out = []; let sum = W.reduce((a, b) => a + b, 0); while (out.length < n) { let r = Math.random() * sum, i = 0; while (i < L.length - 1 && (r -= W[i]) >= 0) i++; if (!W[i]) continue; out.push(L[i]); sum -= W[i]; W[i] = 0; } return out; }

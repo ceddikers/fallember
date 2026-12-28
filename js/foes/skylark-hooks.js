@@ -1,0 +1,17 @@
+'use strict';
+// THE SKYLARK (area 6 act 3, common; docs/plan/84-area-6-designs.md and 85-area-6-build.md). What she is hooked into, loaded last. Names of her own start with lrk.
+if (typeof FOE_WORD !== 'undefined') Object.assign(FOE_WORD, { skylark: 'She' });
+if (typeof sfkHook === 'function') {
+  const no = o => (o.b && typeof rfeOut === 'function' && rfeOut(o.b) ? 0.6 : 1), sd = o => 5 + (o.i || 0) * 7, P = (o, k, R, a, x) => o.put(k, Object.assign({ R: R * no(o), a, life: 0.42 * (0.5 + 0.5 * no(o)), seed: sd(o) }, x)), an = () => { const v = lrkV(); return ((v && v.lkAn != null ? v.lkAn : 180) * Math.PI) / 180; };
+  sfkHook('skylark', { tones: LRK_TN, drops: ['larkFeather', 'marramGrass', 'morningSand', 'lightningGlass'],
+    note: 'While she sings, every hit in the fight does more damage, yours as well. She goes one step higher after each attack, and swords do less to her up there. From the top she goes up into the sun and comes down on all of you. Break her and she falls, and her song starts again from nothing.',
+    tells: { lrkTrill: 'Five quick thrusts at {T}, one for each note', lrkStoop: 'One long dive, straight down at {T}', lrkLow: 'She flies low through the grass, three times', lrkAgain: 'A kick at {T}, then the spear from behind', lrkSun: 'Her notes come first, then she hits you all' },
+    shapes: { lrkTrill: (V, o) => P(o, 'lrkPoint', o.i === 4 ? 48 : 34, an()), lrkStoop: (V, o) => P(o, 'lrkPoint', 62, an()), lrkLow: (V, o) => P(o, 'lrkPoint', o.i === 2 ? 60 : 54, an()), lrkAgain: (V, o) => P(o, 'lrkPoint', o.i ? 50 : 30, o.i ? an() : Math.PI), lrkSun: (V, o) => ((o.i || 0) < 4 ? P(o, 'lrkPoint', 34, 2.36) : P(o, 'lrkGust', 58, Math.PI)) },
+    snd: {}, hits: { lrkTrill: 5, lrkLow: 3, lrkAgain: 2, lrkSun: 5 }, rhythm: { lrkTrill: 3, lrkStoop: 3, lrkLow: 3, lrkAgain: 3, lrkSun: 3 } });
+}
+if (typeof ART !== 'undefined' && ART.skylark) ART.skylark.hitWay = (a, b) => { const e = b.def || {}, v = lrkV(), A = ((v && v.lkAn != null ? v.lkAn : 180) * Math.PI) / 180; return e.lkM === 'sun' ? (e.lkI < 4 ? { x: -0.7, y: 0.7 } : { x: -1, y: 0.2 }) : e.lkM === 'again' && !e.lkI ? { x: -1, y: 0.1 } : { x: Math.cos(A), y: Math.sin(A) }; };
+if (typeof rfeReady === 'function') rfeReady(() => { if (typeof A4_ARC !== 'undefined') A4_ARC.add('skylark'); });
+// (the point of the spear, and what comes off it)
+if (typeof clbIcons === 'function') clbIcons(A => { const R = []; for (let y = 0; y < 12; y++) { let r = ''; for (let x = 0; x < 12; x++) { const d = Math.hypot(x - 0.5, y - 11), a = Math.atan2(11 - y, x - 0.5) / D2R, on = (R0, w) => Math.abs(d - R0) < 0.56 && a > 45 - w && a < 45 + w, q = 11 - y - x; r += on(10.4, 34) ? 'o' : on(7.7, 36) ? 'y' : on(5.2, 40) ? 'w' : x + (11 - y) < 6 && Math.abs(q) < 2 ? (q === 0 ? 's' : x + (11 - y) < 2 ? 'g' : 'b') : '.'; } R.push(r); } A.lrkSong = { pal: { o: '#e4a844', y: '#ffe894', w: '#ffffff', s: '#e8f0f8', b: '#7488ac', g: '#b07c2c' }, rows: R }; });
+// (on the map: from the waist up, and all of the wing)
+if (typeof a6Bust === 'function') a6Bust('skylark', (W, H) => { const A = ART.skylark, st = {}, f = A.face; A.draw(Object.assign({}, A.poses.sp || A.poses[A.rest]), st, {}); const h = 104, w = Math.min(st.w, Math.round(h * W / H)); return { c: st.c, x: Math.round(clamp(f.x - st.ox - w * 0.42, 0, Math.max(0, st.w - w))), y: Math.round(clamp(f.y - st.oy - 66, 0, Math.max(0, st.h - h))), w, h: Math.min(h, st.h), n: 2 }; });

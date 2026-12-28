@@ -4,6 +4,278 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="online-2026-12-28"></a>
+## Put online: Wren, area 6 and Codex's finished work (2026-12-28)
+
+You said "push it", after Wren's introduction. What went up:
+
+- **Area 6**: all three acts, their enemies, elites and bosses, the two secret bosses, the last spar, the story and the ending. The Arena's last tournament can be opened now, because it waited for area 6. Area 6 has no gear, boons or songs of its own yet.
+- **Ash's sister**: her name and how she's introduced, her redraw, the way she moves and a sky for each of her moves.
+- **Codex's finished work for the game** (its notes, by name): Fallember lighthouse and last camp pacing; Fallember story, animation and game text across Areas 1–6; Areas 4 and 5 friendships; Area 6 friendships and goodbyes; Areas 1–3 friendships and dialogue; Area 4 harbour and Area 5 skits, continued; TEAM experiment removed at the user's request; Pair move polish and preview; Pair skill animation and the Raft dance; Mountain crossing and roadside checklist follow-up; Roadside conversations and party acting, Areas 2 through 5; Dialogue follow-through in animated scenes and skits; Roadside reactions and camp conversations; First batches of scene playback fixes; Party friendships, boss aftermaths and the return home; Boss introductions and story review; Camp handoffs, weapon movement and reactions; Full scene comparison player and skit framing; Roadside portrait skits; Fallember title and Before First Light; Fallember save selection; Fallember save-slot chime; Party dialogue and listener reactions; Continuous scene playback and acting fixes; Acting across the other bonds and camp talks; Simon’s sleeves and supper with Celestia; Party dialogue, acting and the cut chain; Sophie and Celestia's duet and Sable's warning; Sable and the frost lesson, second pass.
+- **Three Fields and the card art**, the way the card game is in Fallember (39 notes). The separate Three Pots page is not updated.
+
+Not in it, because it was still being worked on: the fights of areas 1 to 3 made again (plan 90), Ash's moves made again and levels 35 to 50 (plan 91), the Storm pair moves and the team move (plan 89), the Arena's Iron and Light, and Codex's two newest notes for the game (menu layout, and combat menus and targeting).
+
+How it was done: from a copy of the folder as it was at 07:56, before the level work began, plus everything done on Ash's sister since. The live folder itself wasn't committed.
+
+<a id="sister-wren-2026-12-28"></a>
+## Ash's sister is called Wren (2026-12-28, online since 2026-12-28)
+
+You said "yeah i like Wren" and "only once shes introduced, otherwise Ash's Sister".
+
+- **Until then she is Ash's Sister everywhere** (with the hero's own name, if you changed it). Some places said "His Sister" before; those are the same now.
+- **She's introduced on the bottom of the sea**, at the start of area 4, when the party first sees her standing there. One of your friends asks her name, she can't believe Ash never told them, and he introduces her: "This is Wren. She turned our goat pink." From that line on, her tag says WREN. If Ash is alone, her footprint turns out to be on his foot. The first version was a sad one, and you said "this feels way too serious, i want it more as a playful? natural relationship", so now they bicker. You approved that one: "yeah thats good, i like that".
+- **A save that's already past that scene** gets a short talk about it at the next campfire she's at, from area 4 on.
+- **After it, Wren is used** over her lines, in the battle menu, in fight titles, in road choices, in gear and ultimate descriptions and in the narration.
+- In the code: `nameIn()` in js/names.js changes it as it's drawn, so a script writes `{sis}`, `{Sis}`, `{hsis}` or `{sister}`. `Bank.story.campActWren` is set once she has been introduced.
+- Also fixed: Tess had a portrait mood that doesn't exist, in the talk before the last spar.
+
+<a id="sister-redraw-in-2026-12-28"></a>
+## Ash's sister: the redraw is in the game (2026-12-28, online since 2026-12-28)
+
+You said "Put it in". Everywhere you see her sprite, she now has the look drawn after her portrait: all of her fights, the story scenes, camp, walking with the party, and her part in the Keeper's and the Stranger's fights.
+
+- **Her fire body matches.** In the first spar she's made of fire, and that body still used the old drawing. It has the new hair, crown, cape and bow now, in fire colors. So do the cold blue version, the one where she forms, and the half-fire ones.
+- Nothing else changed: every hit lands at the same moment and does the same damage (38 hits compared).
+
+To compare them: `tools/sister-redraw.html` has her portrait, the old look and the new one side by side. Pictures: `8-fire-before-and-now.png` and `9-last-spar-now.jpg` in `docs/look/sister/`. The drawing moved from `tools/` to `js/foes/sister-redraw.js`; `SISRE.on = false` brings the old look back.
+
+<a id="sister-cute-powerful-2026-12-28"></a>
+## Ash's sister: cute but powerful (2026-12-28, online since 2026-12-28)
+
+You said her front view looks derpy, and asked for all of her movements to look better and more natural, cute but powerful. The front view belongs to the redraw, which went into the game later the same day (above).
+
+- **She doesn't freeze or stop dead anymore.** She goes through one pose into the next, a little past it and back, and breathes while she waits. Just before a cut her arms shake with the effort.
+- **Her cuts are taller and stronger.** She was nearly lying down in every low pose. Now her front foot is planted, her back leg pushes, and her head is up.
+- **She has weight.** Her knees dip before a jump and when she lands. When she sets off or pulls up, her chest follows a little late.
+- **Her run has real steps**: one foot down, the other knee coming through, and a small rise between them.
+- **Her hair lies down her back** instead of hanging in front of her legs.
+- **Two new things she does while she waits**: she leans in with her hands behind her back and tilts her head, or spins her sword twice and points it at the party.
+- **From the front she stands on two feet.** A leg stretched toward you looked like one long peg.
+- **The redraw**: a new face from the front with bigger eyes closer together, real closed eyes, and eyes squeezed shut when she's hit.
+
+Every hit lands at the same moment and does the same damage as before (38 hits compared). The new file is `js/foes/sister-motion.js`, with changes in `js/foes/sister.js`, `js/foes/sister-look.js` and `js/foes/sister-redraw.js`. The pictures `6-now-and-new.png` and `7-new-in-a-fight.png` in `docs/look/sister/` are new.
+
+<a id="sister-moves-2026-12-28"></a>
+## Ash's sister moves instead of stretching, and a redraw to look at (2026-12-28, online since 2026-12-28)
+
+You said her movement can feel like she's stretching instead of moving. Five things were doing it:
+
+- **Her hair grew.** It's 28 long, and it was drawn up to 69 long when she went fast. It never goes over 29 now.
+- **Her legs locked straight.** 97 of her 224 poses put a foot further away than her leg can reach. Her knees bend now.
+- **Her body came apart in a cut.** Her feet got there first and her hands last. Her whole body goes at one speed now, and only the sword, hair and cloth come after.
+- **She slid across the floor in one wide pose.** Her legs run under her when she dashes.
+- **The first fire afterimage stuck to her back**, so the two looked like one long body. Only the ones clear of her are drawn.
+
+Every hit lands at the same moment and does the same damage as before (38 hits compared). Files: `js/foes/sister.js` and `js/foes/sister-look.js`.
+
+**The redraw was only a preview at this point.** It went into the game later the same day (above). You asked for her model to look more like her drawn art, and to see it first. Open `tools/sister-redraw.html` to watch her portrait, the old look and the new one side by side. The pictures are `docs/look/sister/5-portrait.png` (the one you said you like), `6-now-and-new.png` and `7-new-in-a-fight.png`. The drawing is in `js/foes/sister-redraw.js`.
+
+<a id="sister-looks-2026-12-28"></a>
+## How Ash's sister looks, all of her moves (2026-12-28, online since 2026-12-28)
+
+You asked for better visuals across all of her moves and animations. Only what you see has changed: no hit, damage number or target is different.
+
+- **Every move has a sky of its own.** They used to happen over one plain dark blue. Now they're all at an old stone ring by the sea, each at a different hour of the night before First Light:
+  - **Three Cuts**: the end of the night. Each cut lets more morning in under the clouds.
+  - **Elbow**: a clear sky. When she swings round someone, the stars swing round with her.
+  - **Off the Roof**: the Milky Way, and a bank of cloud she comes down through.
+  - **Made You Look**: a red evening. When the bird opens its wings, the clouds behind it do too.
+  - **Full Circle**: a lid of cloud. The ring she draws on the floor opens in the sky.
+  - **Up**: the ground drops away, and she goes up past the clouds to the moon.
+  - **The Spinny One** (the last spar): northern lights that turn when she turns, and pull together into a crown on the cut.
+  - First Light already had its own places, so it keeps them.
+- **Being hit.** She never moved when you hit her. Now she's knocked back on her heels, thrown up or pushed down, with her eyes shut.
+- **Standing about.** Now and then she taps her sword on her shoulder, hops on her toes or tosses her hair.
+- **Made of fire** (the first spar). She was one flat gold shape. She has a face, hair, a dress and boots now, all in fire colors, with flames coming off the edges. When you take the fire off her she's the same in violet.
+- **What she leaves behind.** Her afterimages are flames in her shape instead of violet smears, sparks fly up at night instead of white grit, and her dust is small round puffs. The trail of her sword is round when she spins. It had corners.
+- **The spar with all seven moves** (practice only) has a start and an end: she runs in and skids to a stop, and when she's beaten she sits down laughing. She used to appear, and then vanish.
+- **Both of Us**: her cuts are pink and violet with a pale middle. They were flat white.
+- The skies come along when she steps in for a turn, and into both spars.
+
+Files: new `js/foes/sister-nights.js` (the skies) and `js/foes/sister-look.js` (the rest); changes in `js/foes/sister.js`, `sister-light.js`, `sister-suns.js`, `lastspar-fx.js`, `js/sisterstep.js`, `js/bothofus.js`, and the script tags in `index.html` and `tools/film.html`. `tools/spar.html` had stopped starting, because its list of scripts was old. It was made again with `node tools/sparpage.js` and works.
+
+**Check:** the 38 hits of her eleven moves were measured in the old version and the new one, and every one lands at the same moment and in the same place (`tools/hitsync.js`). No move breaks or snaps in a way it didn't before (`tools/movecheck.js`), and `tools/check.js` passes. Looked at in still pictures only: every move, both spars, stepping in, Both of Us, the display on, Reduced motion, the last spar in the real game and one story scene. Nobody has watched it moving. The new skies add a few milliseconds to each picture, most in Full Circle.
+
+<a id="pair-moves-storm-2026-12-27"></a>
+## Pair moves the Naruto Storm way, and a team move (2026-12-27, being built, not online yet)
+
+Every pair move is being made again on a new kit (`js/pairkit.js`, one file a move: `js/duo-*.js`), after the team ultimates of the Naruto Storm games. Plan 89 has the idea for each and says where they stand.
+
+- **Firestorm** (approved): Sophie's storm gets inside Ash's fire, it turns into a sword as long as a street, and he brings it down.
+- **Crossfire** (approved): the two of them cut from both sides until the lake is burning in an X.
+- **Everything again, 2026-12-28.** All ten pair moves had two more passes on how they look (what changed in each is a table in plan 89), Sunfall was drawn again from start to finish, and All of Us was rebuilt so nobody stands and waits. Damage, keys and lines are the same.
+- **Arrowstep**, made again, 32 seconds. Simon catches Tess's arrow in the air and rides it down a canyon. Then he fights by stepping out of one arrow and into another, and the cuts he leaves in the sand join up into a star. For the last shot he's the arrow, on a bow as wide as the canyon, and he goes through a mountain.
+- **Thunderline**, made again, 33 seconds. A chase along a ridge, Tess on foot and Sophie on a cloud. The bolt that closes the cage grows legs and turns into a stag, the stag calls a herd, and they ride it down out of the storm.
+- **Great Bell**, made again, 32 seconds. Every time Celestia rings, time stops and the colour goes out of everything except Simon. He cuts, and the cuts go off when time starts again. Her notes stack up in the air and become a bell the size of a house, and he carves it while he runs up it.
+- **Sunfall**, made again, 33 seconds. Tess shoots past Ash and he cuts the arrow down the middle, and the halves are hawks. The hawks hunt the enemies off the edge of the mountain, and then they all come together into one bird and he rides it down.
+- **Rime Spiral**, made again. Simon and Sophie skate round and through them, and what they've cut in the ice turns out to be a rose, which stands up.
+- **Dawnbreak**, with a new ending. All the light in the country goes into Ash's sword, and when he cuts the night the dawn is behind it.
+- **Night Hunt**, made again, 33 seconds. Celestia's lantern throws the enemies' shadows out long, and Tess nails the shadows down: hurt the shadow and you hurt what it belongs to. Then they pull the moon out of the sky and it's the bow.
+- **Tide Hymn**, made again, 32 seconds. Sophie and Celestia sing the sea in over the enemies' heads, and their songs drag them down past a drowned tower. Something opens an eye down there. It's a whale, and it attacks: its tail, then its jaws, then it carries them up out of the sea and throws them back in, and then it falls on them. Most of the move's damage is the whale's.
+- What an enemy has standing about stays where the fight was: flags, boats, Six-Shot's fence, the Shell Beast's tide, the Lamp Keeper's tower and light, ???'s sky, the black sun over the two saints. Pair moves and All of Us are somewhere else from start to end, and all of that used to show through. A boss with more than four bodies (the Lodger's pieces, the Stranger and his swords) no longer breaks the scene: the one you picked and the three biggest are in it, and the rest are still hurt.
+- **You can see who you're hitting in every fight.** 39 bosses and enemies weren't there in these moves, so the blows landed on nobody: 32 of the forty Arena bosses, and in areas 5 and 6 the Duel, the Legion, the Sun Dogs, the Jellies, the Shades, the Unseen and the giant. They're cut, thrown and lit like everyone else now. The giant was only a foot as big as the screen. In a move you see all of it.
+- What somebody says in a pair move no longer jumps from over their head to under their feet.
+- **All of Us**, the team move, 59 seconds with all five. Under Ultimate on Ash's menu once you know two pair moves. Three of you standing with full rings, once a fight. They ride Tess's arrow in and it grows into a tree as tall as the sky, they carry Celestia's chains round the enemies until it's a lantern the size of a house, and the tree comes down on it. Then two fights at once, one on the ground and one going round overhead on her chains, and they change places halfway. When that isn't enough they each put something of theirs in the fire, and a knight as tall as the sky climbs out of it. All five are on it at once, putting on Simon's ice, Sophie's cloak, Tess's arrows for wings and Celestia's lantern for a heart, with Ash's sword in its hand. It brings the sword down across the country and they run along it, two by two through the rock that's still falling, and jump. That cuts the night open all the way to the horizon, and there's a sunset behind it. Whoever hasn't joined yet has no part on it.
+- The key string at the start lights up all three in front for the team move, not two.
+- Six swelling sounds broke the picture for the rest of a move when a move played them without saying how long (`cxSwellFire` and its kin in `js/sfx.js`). They have a length of their own now.
+
+**Check:** `node tools/audit.js tools/audit/pairkit.js "" 6`, `tools/audit/teammove.js`, `tools/audit/teampower.js`, `tools/audit/sounds.js`. By hand: `index.html?team=1`, any fight with three rings full.
+
+
+<a id="area6-last-spar-2026-12-28"></a>
+## Area 6: the last spar, Ash and his sister (2026-12-28, online since 2026-12-28)
+
+Halfway up the last hill there's a flat bit, and his sister got there first. One more, before the top. Nobody loses any health and nobody can lose the run. Try it: `tools/area5.html`, "Area 6, act 3: the last spar, his sister", or `tools/playroad.html?act=18&event=flatbit`.
+
+- **First to three clean cuts.** Each of them stands in a ring of little flames: 4 round him, 11 round her. A CLEAN hit of his puts out hers. A hit of hers that gets past him puts out his. When a ring is dark, that's a cut, and it goes up as a stroke in the sand. Then both rings are lit again and somebody watching says something.
+- **The sand keeps it all.** Every dash, stop and turn scratches a line that stays. The score is scratched there too.
+- **The rest of the party sits in the grass and watches,** and cheers. In First Light they aren't there while the world is a lake or a sky, since there's no bank to sit on.
+- **Her moves** are the seven she has always had, and one more: **THE SPINNY ONE**, a turn, a turn, and then the cut, each the same distance apart. Two suns get left lying on the sand, slide in under him and stand up.
+- **The third cut is always the spinny one.** Her ring goes dark at two: she shows it to him, and then he does it back. Three presses to her beat. All the lines in the sand catch fire and run in to him, the wheel goes out to the edge of the sand, the sun comes up with a ring of fire round it, and the lines are left as glass. Miss, and he sits down hard and gets another go later. His ring goes dark when she has two: block hers clean and two of his flames come back.
+- **The end:** whoever lost is sitting in the sand, and the other one comes over and sits down as well. The banner says THREE TO NONE, THREE TO ONE, THREE TO TWO or SHE WINS.
+- **What it leaves:** win or lose, the extra hit of his attack Three Cuts is the spinny one from now on. It does the same damage. Beating her also gives 2 Heartstones the first time and 1 after that.
+- **On the map** (js/flatbit.js) she's on every road of act 3 until you've fought her once. After that she has one stop. Saying no is free.
+- **Strength,** played out by the test player: blocking 30/45/60/75/90% of the hits won 2/52/100/100/100% of 60 spars each. It's meant to be friendlier than the secret bosses.
+- **Checked:** both endings, both of her outcomes and both of his, two whole spars on the real page (three to nothing in 83 seconds, and 184 with weak blocking), the talk, reward and record after a win and after a loss, less motion, her new hit landing when it looks like it, every new sound, paint cost, the prize on another enemy. **Not in:** a song of its own and the story scene around it. **Nobody has fought it by hand.**
+
+Also: the Kneeling One's map card said ONE. It says KNEELER now.
+
+<a id="area6-dunes-2026-12-27"></a>
+## Area 6: the enemies of the dunes (2026-12-27, online since 2026-12-28)
+
+Act 3's own enemies, one at a time as they're finished; whichever isn't in yet is still played by act 2's. Try them: `tools/area5.html`, the "Area 6, act 3" lists (whole fights, the big moves, every other move), or `tools/playroad.html?act=18&enc=Your Own Shadows`.
+
+**Elites**
+- **Your Own Shadows:** your three shadows get up and stand across from you, still tied to your heels. Whoever moved last gets that move back from their own shadow, and the same move twice in a row comes back to front. Brace and it braces, heal and it heals. **By the Feet** is a hand coming out of the grass behind you, **Evening** drops the light and one of them falls across the whole field like the shadow on a sundial, and in **One Each** all three go at once. **NOON** (once, below 30%): the sun climbs, they shrink under your feet and they're gone. Then each one stands up behind its owner, as tall as the sky, and at the end they all fall on you and it's dark.
+- **The Ringer:** a man in gray with a whole tree on a rope, the kind you ring a temple bell with. He hits the empty air, and there's a bell there for as long as it sounds. In **One** the beats come out of the bottom of it, each a little later than the last. **Under It** puts the bell down over somebody, and they have to block in the dark in there. **Two of Them** is one low and one high, and **The Beam** is just the beam. The bell goes on ringing after his turn and the next one has one more hit in it, up to two more. Hit him with a skill that costs 2 Focus or more, or an ultimate, and it stops: he loses his next turn trying to hear it. **THE SKY** (once, below 30%): he walks up to the top of the hill and rings the sky itself. It turns to bronze from one end to the other, five beats come down over the grass, and just when you think it's over the whole bell swings back through.
+- **The Old Duskwing:** the wyvern from the first act, grown old. It's white along the back, it has one horn left, and its wings are full of holes. When it attacks, it flies into the sun and you can't see it any more, only its shadow coming down the hill with the light through the holes in it. When the shadow gets to you, so do the claws. **Over** has three different ways down, and **Over and Back** comes at the second one from behind. **What It Used To Do** is the feather volley you remember, played on the beats it hangs them up with. In **Wings** it stands in front of the sun and flattens the grass at whoever it likes. Block the last hit clean and it's stopped right over you, so your counter catches it there. Swords do less damage while it's in the air; break it and it has to come down. **LOW SUN** (once, below 30%): the sun sinks to the edge of the hill and it comes in low out of it, as wide as the picture, with all of you standing in its shadow. It claws, turns, claws and whips its tail, climbs till it's a speck, folds its wings and drops. Then it looks at Ash for a while. It isn't killed: it gets its breath back and flies off into the sun.
+- **The Thunderhead:** somebody calm and barefoot with their hands behind their back, and behind them a mountain of cloud that does what they'd like. They nod, and it's a fist (**Fist**). They walk up it like stairs, and the last step is you (**Stairs**). It leans on all of you (**Wall**), or it goes dark over your heads and lets go of it, five times, on whoever it likes (**Rain**). Every attack rains some of it away. While it's big it hits hard and slow, and the smaller it gets the lighter and quicker it is. Block every hit of one clean and more of it goes. When it's all gone they stand there soaked with their arms hanging, and take half again as much damage until their next turn, when they breathe in and it comes back. Break them and it's knocked away at once. **WEATHER** (once, below 30%): they take one hand out from behind their back, and the whole sky comes in from the sea. They close it, and so does the sky. Wind, rain from the side, and then a fist as big as the hill comes down on all of you. When you can see again you're standing in its open palm, and the sun's out.
+
+**Common**
+- **The Forty Swords:** a traveler who's come this far forty times. Every time, they stuck their sword in the hill and went home, and all forty are still standing there. Whichever one they go and get tells you what's coming. The giant one is dragged through the grass and comes down on you, the thin one is three quick thrusts, the hooked one goes around you and pulls, they swing the broken one as if all of it were still there, the pair goes over your head and gets you from behind as well, and the long one is for all three of you. Block the last hit of one clean and it breaks: they can't use that one again in this fight, and their stagger goes up. The first one is wood. It never breaks, and they take it back to where it was. **ALL FORTY** (on their second or third turn): a hand on the hill, and every sword comes up out of the ground with the grass still on it. They run up the blades like stairs, line after line goes past you into the ground, and at the top they catch the last two and come down with all the rest. From then on the swords are standing around you, and whichever one they want flies to their hand.
+- **The Duel:** one in white and one in black. They were fighting before you got here, they aren't going to stop, and you're in the way. One stands on each side of you, and where their swords meet, the picture tears: midnight belongs to the white one and noon to the black one, and the torn line moves with them. **White** is three quick cuts, **Black** is two heavy ones out of the air, in **Through You** they run at each other and you're in between (they swap sides, and so do night and day), in **Locked** the blades grind over somebody's head until they slip, and in **Round and Round** they circle all of you with the line turning between them. Hit them while you're standing on the line and it hurts both of them, half again as much. Block the last hit of a move clean and whoever made it is wide open: you counter, and then the other one takes the opening and cuts them too. **NOON AND MIDNIGHT** (once, on their second or third turn or under 60%): they step back, bow and run at each other, the hill splits in two, they clash five times around you, and then the line itself falls over flat with all of you under it. For a moment they stand back to back, breathing. Then they look at each other again. When you beat them they stop, bow to each other, and each walks home their own way.
+- **The Tiger:** a real one, in long grass. The grass goes over the hill in waves and its stripes don't move with it, so that's where it is, and that's where it comes from. **Out of It** is one heavy leap, from in front of you, from behind or from the side, and it waits a different time every time. In **Going By** it claws on the way past and again on the way back. **Down** takes somebody off their feet and into the grass, and the grass shakes. In **All Around You** it leaps through the three of you, out of one stand and into the other. Block the last hit of a move clean and it's left standing out in the open, where your hits do half again as much until its next turn. If nobody hits it for a turn it creeps nearer, and its next move comes twice as fast; any hit sends it back. **THE HILLSIDE** (on its second or third turn): the wind drops, every blade of grass stops where it is, and the shadows between them are stripes. Two gold eyes open near the top of the hill, and all of it comes down on you with the stripes going past like a wood past a train. Then the real one jumps out of the middle of it, right in your face. After that it's only grass, and the wind starts again.
+- **The Skylark:** a flier with a silver winged helmet and a gold spear that has a slot in its head. When she thrusts, the slot sings. She starts one or two steps up in the air and goes one step higher after each of her moves, and every step makes every hit in the fight do 10% more, yours as well. The higher she is, the less your swords do to her. **Trill** is five quick thrusts at one of you, one for each note, from five sides. **Stoop** is one long dive: the note gets to you first and presses the grass flat where she's going to come down, and the higher she started the longer she hangs there. In **Low Pass** she flies through the three of you just over the grass, cutting the tops off it, with a loop between every two hits. From the top step she does **OUT OF THE SUN**: she goes straight up until she's gone, the sky turns pale gold, four of her notes come down as needles of light and stay standing in the hill, a speck in the sun grows wings, and then she comes straight down and all the grass on the hill lies down away from her like a flower. Nothing makes a sound for a second. Then a real lark starts up. After that she's on the ground with no song, and she needs **Up Again** (over the top of you on her spear, a kick, a thrust from behind and off) to get back in the air. Break her and she falls, and the song stops.
+- **The Ring Dancer:** she lives in two steel hoops with blades round the rim, and she never stops moving. There's a pattern under all of you, cut into the grass, a big wheel with a flower in it. It's in four parts, two or three are there when you arrive, and every move of hers cuts one more. Block the last hit of a move clean and there's a gap in that part, and it has to be cut again. **Rolling** is her inside a hoop, over one of you and then backward over the same one. In **Both** the hoops come one after the other with nobody in them, go off past you, and roll back at whoever's left. **Like a Coin** is a hoop spinning down round you, each time lower and sooner than the last. **Inside** is both hoops round her in the air, and all of that on one of you. With four parts done it's **JOINED UP**: you look down at the whole hill from high up, both hoops go round the rim and the lines light up behind them, four walls of light come off the lines through you, everything runs into the middle, and she lands on it and it opens as one flower as wide as the hill. The cut grass comes down like snow, and there's no pattern left.
+- **The Sun Dogs:** three hounds that run out of the sun, still on fire from it. Only one of them is real: the one with a shadow. The other two are only light. You see the hill through them, and they go through you warm. Hit the real one and all three run through each other once that turn is over, so look for the shadow again. Block its last hit clean and one of the false ones goes out, and its sun in the sky goes with it. For each one that's out, your hits do a quarter more. In **Pack** they come through one of you one after another, and only one can bite. In **Round You** they run a burning ring round all of you and jump in one at a time. **Shake** is teeth: it gets hold of somebody and shakes them. In **Look at the Sun** they sit down and stare at you, their eyes light up, and then the sun does. It hits everybody and blinds whoever doesn't block. **THREE SUNS** (every fourth turn or so): they run back into the sun, the sky goes dark blue, and a hound jumps out of every sun that's lit, down a road of light. All of those are real. Then the suns slide into one, it's far too big, and out of it comes a hound as big as the hill: first its paws, then all of it, right through you and away over the sea. What's left is an ordinary brown dog standing next to you. It looks round once and trots back to the others, and with every step it's burning again. The more false ones you've put out, the fewer hits there are in this one, and afterwards all three are back. When you beat them the suns go out, the wind takes the fire off the last one, and it goes home over the hill.
+
+**Two at a time** (later on the map): the Forty Swords with the Ring Dancer or the Sun Dogs, the Tiger with the Skylark or the Sun Dogs, and the Skylark with the Duel or the Ring Dancer.
+
+**Act 3 as a whole (2026-12-28):** all ten checked again and every fight measured, twelve times at each of two skills. A player who blocks 40% of the hits wins: the Old Duskwing 50, the Ringer 50, the Thunderhead 67, Your Own Shadows 67, the Duel 92, the Forty Swords 83, the Tiger 80, the Ring Dancer 83, the Skylark 83, the Sun Dogs 67. At 60% all of them are 83 to 100. The pairs are harder: 25 to 67 at 40%, 83 to 100 at 60%. Stronger than before: the Forty Swords, the Duel, the Tiger, Your Own Shadows (`js/area6.js`). A test player walked the map twice, up to nine stops, without an error.
+
+**Fixed, and it was only broken in the game itself:** `index.html` loaded area 6's places after its enemies. So the grass didn't lie down under the Old Duskwing, the bell or the thunder, NOON didn't stop the wind, nobody had a reflection of their own in the wet, and the camera zoomed twice when an enemy came in. The filming page loads them the other way round, so none of it showed in the pictures. The four places now load before `js/foes/a6-kit.js`.
+
+<a id="area6-smuggler-2026-12-28"></a>
+## Area 6: the Smuggler, the first act's other secret boss (2026-12-28, online since 2026-12-28)
+
+She takes people home in the dark, for a price: somebody has to stay instead. Her lantern doesn't shine light. It shines dark, and wherever that falls there's no floor and no sky, only black water and the edges of you. Try her: `tools/area5.html`, "Area 6, act 1: the Smuggler", or `tools/playroad.html?act=16&event=darklantern`.
+
+- **The dark:** inside it you can't see her. What you do see is her steps, as rings on the water, and the last ring always comes 0.42 seconds before the cut, with a sound of its own. So she can be fought by eye or by ear. Every cut slits the dark open like cloth, and the dawn shows through.
+- **A light on her:** block the last hit of a move clean and she's caught in it. She takes a third more damage until her next turn.
+- **Shutter** (the dark over one of you), **Muffled Oars** (rings from two sides, and one of them's only an oar), **Under the Sail** (her black sail comes down over somebody, and the blade comes through it), **The Beam** (a ship's lamp swings across, and she's in it, on her way).
+- **From half:** **False Bottom** (she drops through her deck and comes up through yours), **Any Side**, **Two Aboard** (whoever she gets hold of sits in her boat and loses their turns until somebody hits her) and **Overboard** (nobody did).
+- **NO MOON**, at half: the lantern goes up into the rigging and it's dark from edge to edge, with eleven hundred ships' lamps along the far line.
+- **COUNT AGAIN**, at 15%: she shuts her hand and the lamps go out, the far ones first, and every one of them goes into her coat. Six cuts out of nowhere. Then one line of rings, not hurrying, and the last cut opens the dark right across, tears her coat, and all the lights go home.
+- **On the road:** THE DARK LANTERN, once you've met Gunnar. Telling her no is free and losing doesn't end the run. Once you've fought her she has her own icon on the map.
+- **Strength:** a player who blocks 60% of the hits wins about half the time, like Gunnar and Hester.
+- **Checked:** every move with three fighters, the six where it matters with one, somebody falling partway, blocked clean all through, less motion in the big ones, her arrival and talk in the real game, all her sounds, the moment every hit shows. **Not in:** her songs, gear, and the scene with the rival in her boat. **Nobody has fought her by hand.**
+
+<a id="area6-gunnar-2026-12-28"></a>
+## Area 6: Gunnar, the first act's secret boss (2026-12-28, online since 2026-12-28)
+
+There's a hole in the sea, with a man at the bottom of it. A wave took his boat nine years ago, with his boy in it, and he's been hitting the water ever since. He isn't fighting you. He's fighting the sea, and you're standing between them. Try him: `tools/area5.html`, "Area 6, act 1: Gunnar", or `tools/playroad.html?act=16&event=fiveoclock`.
+
+- **The place:** the bottom of the sea, stood open. Two walls of green water with the dawn between them. Every punch goes through you and leaves a hole in the wall behind, with the sky in it.
+- **The walls:** a hit you miss brings the wall a step closer. A plain block leaves it where it is, a clean one sends it back. At four steps the sea falls in on everybody, him too, and he punches it open again.
+- **Punch**, **Again** (a straight, then an uppercut with a column of water), **The Floor** (a fist of sand from below), **The Wall** (he hits the sea on his side, and a piece as big as a house comes out on yours), **Come On** (he drops his arms and counts what you do to him) and **Everything** (he gives it all back in one).
+- **NINE YEARS**, at half: the coat comes off. Nine punches, one for each year. For seven of them there's no sea, only its floor, and each one has its own sky: noon, rain, a moon, dust, snow, lights in the north, a storm.
+- **THE SAME WAVE**, at 15%: it gets up behind him with the little boat on top of it, still lit. He turns his back on you and pulls his arm all the way back, and wrecks and nets and you get dragged in behind his elbow. Then he hits it, and there's a hole in the wave in the shape of him.
+- **On the road:** FIVE O'CLOCK, a stop you might come across. Rowing around it is free, and losing doesn't end the run. Once you've fought him he has his own icon on the map. He doesn't say his name; the group finds it out after Hester.
+- **Strength:** a player who blocks 60% of the hits wins about half the time (Hester: half).
+- **Checked:** every move with one, two and three fighters, all blocked and none blocked, somebody falling partway, him broken, less motion, his arrival in the real game, all 27 sounds, the moment every hit shows. **Not in:** his songs, gear and own scene. **Nobody has fought him by hand.**
+
+<a id="area6-last-beach-2026-12-27"></a>
+## Area 6: the ten enemies of the last beach (2026-12-27, online since 2026-12-28)
+
+All of act 2's enemies, start to finish. Until now the act borrowed act 1's on the way to the Three at the Gate. Try them: `tools/area5.html`, the four "Area 6, act 2" lists (whole fights, the big moves, every other move), or `tools/playroad.html?act=17&enc=The Swift`.
+
+**Common**
+- **The Unseen:** you only see the footprints and the shadow. The prints stop, and the cut comes some time after that. Any hit of yours makes sand stick to them, and they take half again as much till their next turn is over. **NOBODY THERE** is the big one: prints from everywhere, and a giant made of the falling sand.
+- **The Last Archer:** it's still night where they stand, with nine stars left in it, and every arrow is one of them. What goes up comes down after your next turn. With none left they take half again as much. **THE LAST OF THEM**: all that are left in one arrow.
+- **The Long Spear:** never takes a step. The spear bends, comes back at you from behind and goes through all three of you like a needle. It stays out there after a move, and the first hit on them does half again as much. **AS FAR AS IT NEEDS TO**: you fly behind the point, out over the sea and round the world.
+- **The Legion:** four soldiers of wet sand with one health bar. Each quarter you take breaks one of them, and he gets up again unless the tide's in. **THE BEACH GETS UP**: an army up to the horizon, and then the sea with all of them in it.
+- **The Struck:** a lancer who was hit by lightning once, and it never left. Trees of glass grow where it lands, three at most, and each one is another hit in the next move. Block the last hit clean and that tree breaks. **IT NEVER LEFT**: the beach turns to a forest of glass.
+- **The Sidewinder:** ten meters of horned viper. Where the ripple is, the snake is. Block its bite clean and it lies there stretched out and takes half again as much. A bite you don't block is poison. **THE DUNE**: the whole skyline behind you was its back.
+
+**Elites**
+- **The Dune's Hand:** her left arm is black iron sand. It stays out there after a move: hit her on two turns and it comes back smaller, leave her alone and it grows. **THE WHOLE DUNE**: she lets go of her arm and uses the hill.
+- **Nine Faces:** each mask is another fighter with another weapon and another rhythm. Block the last hit clean and that mask breaks. **NINE** is as long as it has masks left.
+- **The Swift:** the hit comes first, then her, then the sound. Each turn they're further apart, and after the third she has to wait for the sound and takes half again as much. **FIRST**: round the world, twice.
+- **The Colossus Nobody's Seen:** sand and water show you where it steps. What you can hit is what's down here: a foot, a hand or a knee. **ONE HAND** comes up out of the beach.
+
+**Strength** (`js/area6.js`). The act's numbers were made for act 1's enemies. Each of the sixteen fights has its own now, found with `FIND=1 ACT=17 node tools/seabal.js`. The common ones bring their big move on the second or third turn, and open with any of their moves, not always the same one. Before that, the Sidewinder's came in 3 of 10 fights.
+
+Party of three, the simulator's test player, 20 to 24 fights each:
+
+| Fight | Wins, blocking 40 / 60 / 80% | Health left at 60% | Length at 60% |
+|---|---|---|---|
+| The Unseen | 100 / 100 / 100 | 84% | 48 s |
+| The Last Archer | 96 / 100 / 100 | 75% | 50 s |
+| The Long Spear | 70 / 100 / 100 | 79% | 50 s |
+| The Legion | 90 / 100 / 100 | 76% | 55 s |
+| The Struck | 75 / 95 / 100 | 81% | 52 s |
+| The Sidewinder | 85 / 100 / 100 | 78% | 54 s |
+| The Long Spear and the Last Archer | 80 / 100 / 100 | 70% | 52 s |
+| The Legion and the Long Spear | 65 / 100 / 100 | 72% | 53 s |
+| The Struck and the Unseen | 70 / 100 / 100 | 71% | 53 s |
+| The Sidewinder and the Last Archer | 85 / 100 / 100 | 65% | 57 s |
+| The Struck and the Legion | 85 / 95 / 100 | 59% | 57 s |
+| The Unseen and the Sidewinder | 85 / 95 / 100 | 71% | 54 s |
+| The Dune's Hand | 58 / 92 / 100 | 54% | 99 s |
+| Nine Faces | 60 / 100 / 100 | 64% | 109 s |
+| The Swift | 42 / 96 / 100 | 59% | 107 s |
+| The Colossus Nobody's Seen | 71 / 96 / 100 | 55% | 108 s |
+
+Area 6's own gear isn't in the game yet. All of this wants another look when it is.
+
+**Fixed on the way**
+- The faces in the turn order: the Legion had none, and the others were cut off at the edge.
+- When somebody went down partway through a move of the Sidewinder's, it came up beside them while the bite landed on somebody else.
+- Every enemy: "Space: block, Shift: dodge" stayed on the screen after the last hit. It goes away with that hit now (`js/main.js`).
+- The Three at the Gate: Nell held the doors standing right in front of Ash. She stands behind him now, with Sophie in view as well.
+- The victory card says "The Colossus". The whole name ran into the word VICTORY.
+- Next to the Last Archer, the Sidewinder's ripples had pale boxes around them, and the Long Spear flew out of the night into the evening and back. Both stay under the Archer's night now, and the stars come along on the flight.
+- The Unseen's tide washes the Sidewinder's tracks away.
+- "You may meet" on the map: the Colossus was called SEEN, the last word of its name (`js/run.js`), and had a few dots for a picture. Now it's a foot. The Legion had no picture at all.
+
+**Checked:** every move with three fighters and with one, blocked clean all the way and not at all; the big ones also with two and with somebody down; reduced motion. Each hit lands when it looks like it (`tools/hitsync.js`), and nothing flips, slides or jumps (`tools/movecheck.js`). Whole fights on the real page with a test player: all ten, and at these last numbers the four elites, five of the six pairs, and the Long Spear, the Struck, the Unseen and the Legion alone. The Long Spear with the Last Archer was only looked at in pictures. Two walks over act 2's map, one of them from the first stop past two elites to the Three at the Gate and on through act 3 to the Stranger's door, without a script error. `tools/check.js`, `balance-check.js`, `skill-curve-check.js`, `dialogue-check.js` and the game's own page start clean.
+
+**Good to know:** a test player who blocks 85% clean gets through these fights with hardly a scratch. At 40% it loses about four in ten of the elites.
+
+**Not checked:** played by hand. The Last Archer and the Sidewinder alone at these last numbers, except in the simulator. A slower computer: here, with the computer busy, the big moves take 25 to 45 ms a picture.
+
+**Still borrowed:** act 3 uses these ten until its own are built. They were made for the beach, and some bring its water along onto the green hill.
+
+
+<a id="sister-step-2026-12-26"></a>
+## Ash's sister steps in without stopping the picture (2026-12-26, online since 2026-12-28)
+
+The first time she stepped into a fight, the picture could stand still for half a second or more as she ran in. In a real run that wait mostly came earlier, as the first fight of area 4 or 5 opened. Both are gone. Her moves look the same and are just as strong as before.
+
+**Why it stopped:** First Light goes to four painted places: the lake, the fall, the morning, and the same morning a little later. All four were painted the moment her part of the fight was set up, whichever move she was about to do, one dot at a time.
+
+**Fixed** (`js/foes/sister-dawn.js`, `js/sisterstep.js`)
+- The dots are put together in memory and laid down in one go. They're the same dots, and it takes about a seventh of the time.
+- Nothing is painted as she steps in. In a run it's still done ahead, between screens or as her first fight opens. Anything that wasn't is painted when it's first shown.
+- While the player is choosing, her run is drawn a few times out of sight. The browser is slow with drawing it hasn't done for a while, and that used to land in the picture she comes in on.
+
+The longest picture as she steps in, right after loading, same script on the same calm computer: 530 to 710 ms before, 44 to 60 now. In a real run of area 4 with sound on, the first fight opens in about 60 ms (it was 440 to 570), and her first picture is 64 to 67 ms.
+
+Checked: all seven moves and the menu before them, picture by picture against the old version (2,963 pictures, the same dot for dot), movecheck on her moves, and check.js 5.
+
+What to check: call her in the first fight of an area 4 run (More, His Sister) and see whether she runs in smoothly.
+
 <a id="shell-beast-flip-2026-12-26"></a>
 ## The Shell Beast's flip, done again (2026-12-26)
 
@@ -23,7 +295,7 @@ Bot fights, the same 120 on each version, Ash and Sophie: 1, 32 and 40 wins of 4
 Files: js/shellbeast.js, js/foes/sb2-fx.js, js/foes/sb2-moves.js, js/stage/foes.js and one line in js/foetells.js. To see it: tools/film.html with fight=sb2fall (Ash's first hits knock it over), fight=sb2cap (starts on its back) or fight=sb2ebb (The Sea Goes Out).
 
 <a id="arena-2026-12-26"></a>
-## The Arena, all thirty fights (2026-12-27)
+## The Arena (2026-12-26, the thirty fights are online since 2026-12-28, Iron and Light aren't yet)
 
 A new place in town, open once area 1 is cleared. You pick a finished run, take its boons and gear in, and fight your way through a tournament. How it works is in docs/plan/86-arena.md and the fights are in 87 and 88.
 
@@ -40,7 +312,28 @@ What to check: whether the fights are fun once you know them, whether the hits a
 
 All five new ultimates are in. Win Stone and Ash can call the Old Mammoth. It walks in over the party, and every tap brings one of its feet down. Then it tears up the ground the enemies stand on, throws it above the clouds and stamps on it. Win Glass and Celestia can call the Black Peacock. You hear five notes and play them back, and the eyes in its tail fire in your rhythm. Win Fire and Simon can call the Lion and the Man. He holds the end of the lion's braid, and you press short, short, long, twice. Then he lets go, and it jumps over his shoulder with its mane on fire. Win Salt and Tess can call the Last Ammonite. It rolls in, unrolls and lies down next to her like a second bow. Its lights go on one by one while she draws, and when she lets go, it fires. The third time all fourteen are on. You pick them on the Skills screen. Win Sky and Sophie can call What Caught the Hills. Five hills come down on chains and hang in a ring round the enemies, and each of her five keys lays a hot chain through the middle. She plucks the chains like a harp. Then the hills shut around everyone, and the spider lands on top with the hill that has the bell tower.
 
-After the thirty come ten more anime fighters in two more tournaments, Iron and Light (86 section 1, 88).
+After the thirty come ten more anime fighters in two more tournaments, Iron and Light (86 section 1, 88). Both are finished since 2026-12-28, so the Arena has forty fights in eight tournaments now. These two aren't online yet:
+- **Terminus** (Iron, first round): a conductor with a train lamp for a face who fights with a piece of track. Trains go past behind you, and he hits you as the last car goes by. Block a whole attack clean and it stamps his ticket. With three stamps he has to stop. At half his engine drives in and he fights from its roof. In the big move the trains go round over your heads, and then the engine comes out of the moon at all of you.
+- **Latch** (Iron, second round): someone who can unlock the air. Doors stand up in a row and click open from the far end toward you, and it hits when the last one opens. Each door's click is a step higher than the one before. Block a whole attack clean and a tooth breaks off their key. With three gone they're wide open. At half they put the key in the lock on their own chest and turn it. In the big move doors open all over the sky, and the last one is as big as the screen, with four locks.
+- **Marrow** (Iron, third round): a small woman with a coffin on a chain, and a giant's bones in it. The coffin knocks as many times as it's going to hit, in the same rhythm, and every knock leaves a glowing dent in the lid. Block a whole attack clean and the giant cracks. After three cracks it comes apart and she's wide open. At half the lid flies off, and its head and both its arms come out. In her big move the whole giant climbs out, hits eight times the way it knocked, and then she pulls it down on top of all three of you.
+- **Pulse** (Iron, fourth round): a boxer with an engine where her heart was, and six exhaust pipes on her back. She hits on the fourth beat, always. The count never changes, only how fast it goes. The whole sky is a heart screen: a line runs across it and jumps on every beat, and marks ahead of it show when the next ones come. Block a whole attack clean and two of her pipes go out. When all six are out the engine stalls and she's wide open. At half she tears the plate off the engine. Her big move goes up through five gears, and then the engine stops dead and you have to count the last four beats by yourself.
+- **Mantle** (Iron, the last boss): a big woman in the skin of the last dragon, standing in its ribs. She breathes in, and it takes exactly as long to come out again. A blue light runs over the floor from your feet to her and back, always at the same speed on both ways. At half she pulls the hood down and the dragon opens its eyes behind her. Its head, its neck and its jaws join in from then on, and she can hold two breaths at once. Get through a whole attack clean and a strip of the skin tears off. After three it can't breathe and she's open. Her big move is one breath after another, each a different length, and the last one is as long as you can stand it.
+- **Iron is open.** Win Glass and it's on the board in the Arena, all five fights in a row.
+- **Three new prizes for it.** Dragon Tooth (Ash's sword): every basic attack draws in a breath, three at most, and his next damaging skill breathes them out for 14% more each. Engine Plate (armor): every 4th hit that gets through your guard does nothing. The Last Key (charm): every 3rd turn you take, a door opens and gives you 2 Focus.
+- **Tess can call the Last Dragon** once you've won Iron. It comes up out of the floor behind her and breathes in while she draws, three times. When she lets go, it takes just as long to come out.
+- **The dragon's head is on the armorer's roof**, looking down the street, and there's still some breath in it.
+- **Salvo** (Light, first round): somebody in a red coat with a fox mask and fireworks on their belt, on a frozen lake full of launch tubes. They're gone, there's a flash, and what they hit is still on its way to you. A wall of fire runs over the ice from where the flash was, and you block when it gets to your feet. The farther away the flash, the longer it takes. Each flash has its own color, and so does its bang. At half they pull the mask down and a fox as big as the sky goes off over the lake. Their braid is a fuse, and it gets shorter as their health goes down. Get through a whole attack clean and one of the three shells on their belt is a dud. After three they're open. In the big move the braid runs out, every tube on the lake goes up, and the last flash is the whole horizon.
+- **Weir** (Light, second round): a huge man with a beard down to his chest who's sat under the same waterfall for thirty years, and has the moss to show for it. The water comes down between him and you. A gap opens in it and falls, always at the same speed, and when it's level with his hand he hits through it. The higher it opens, the longer you've got. Later he puts waterfalls over your heads too, and the gap is what hits you there. Three carp swim up his waterfall. Each whole attack you get through clean makes one jump out to your side, and when all three are out it runs dry and he's open. At half he lets the whole thing come down on him and the moss is gone. In the big move he stops the river with one hand, it goes the other way, a carp swims up through five gates, and what comes back down is a dragon with him on its head.
+- **Margin** (Light, third round): the whole place is a comic page in black and white, and she stands in the black gap between two panels. She puts her arm into a panel, it goes along the row, and it comes out of the page next to you, bigger. First you see the panels in pencil, then the ink runs through them at one speed, and when it gets to the edge she hits, so a big panel is a long wait. She also hangs upside down out of a picture, and she kicks. Each whole attack you get through clean breaks one side of the frame round her, and with three gone she's open. At half she turns the page, and the next one is black and magenta. In the big move both pages are one picture, she draws her arm across all of it in blue pencil, and the last panel is the whole screen. Block that and her hand's stuck in the page and there's a real blue sky behind the hole.
+- **Gambit** (Light, fourth round): a chessboard that goes on forever under a red sky, with thousands of black and white pieces standing on it, and she sits on a queen. She puts a little piece down with two fingers and the one as big as a house goes across the board, and it moves the way that piece does in chess: rooks come straight, bishops at a slant, the knight jumps two on and one across, and the queen turns corners. The squares it's going over light up red first, every square takes the same time, and every square knocks, so you can count it. It hits when it gets to yours. Each whole attack you get through clean takes a piece off her, and it stands next to you; with three she's open. At half a second board comes in upside down overhead, and pieces drop off that. In the big move she shows you her last three moves and then plays them, rides the knight herself, walks across the other board upside down while the squares go out, and the two boards slam together. Block that and your squares are the only ones left, with an evening park behind them.
+- **Lancet** (Light, the last boss): a dark church with a round window as tall as the wall, and she's standing in another one, as glass, until she breaks it from the inside. One of her wings is tall red panes. The other one's only the lead now, because its blue panes flew off and turned into a bull. A light goes from pane to pane in the round window, in to the middle, then the pane under your feet lights up and whatever it was comes out: a blue bull through all three of you, eagles, a lion, a green serpent round everybody, or Lancet herself, lance first. Every step takes the same time and rings one note higher, and yours is always the same note. When a whole ring lights up it's for all of you. At half she throws the lance through the window and it comes down as your floor, so now the lights run along the ground and they come up from under you. In the big move the glass flies back up into the wall, six animals come out one after another, and then the window fills up ring by ring until she's standing in it herself, as tall as the church. Block that and she breaks into colored rain, and it's morning outside. Each whole attack you get through clean breaks feathers out of her wing, and at three she's down on the floor and open. When she's beaten she goes back into her window.
+- **Light is open.** Win Iron and it's on the board in the Arena, all five fights in a row.
+- **Three new prizes for it.** The Middle Pane (Simon's rapier): his CLEAN hits light a pane each, and with all five lit his next CLEAN hit deals double damage. Held Water (armor): 35% of each hit that gets through waits until your next turn, and one CLEAN block before then washes it all away. Slow Light (charm): two turns after your ultimate, its light gets there and deals 25% of its damage again.
+- **Simon can call the Glass Angel** once you've won Light. Lancet's window stands up behind the enemies. Every time he thrusts, something comes out of it, an eagle, a lion, a bull, an eagle and a serpent. Then the whole window fills with light, he goes through the middle, and she comes out of it as big as the wall before all the glass breaks.
+- **Panes from her window are in the armorer's front window.** The lamp in the room shines through them onto the street.
+- **The Arena's list fits the screen again.** With eight tournaments, Practice and Your Runs, the last row went off the bottom.
+- **The ready-made runs for Iron and Light don't use secret boss boons any more.** You may not have met those bosses yet, and the other six runs never used any.
+- **Fixed: the Lion's ultimate could stand still for a moment** in the pull near its end. Two of Simon's poses came from a pair move that isn't in the online version, and one had been taken out since. They're the Arena's own now. The version online still has the bug.
 
 <a id="codex-2026-12-26"></a>
 ## Codex's work, put online together (2026-12-26)
@@ -93,6 +386,326 @@ Codex made these changes in the same folder and left a note in CLAUDE.md for eac
 - **Three Pots in Fallember** — Include `tools/card-art.py`, `tools/threepots.html`, `tools/threepots-ui.js`, `tools/cardpics/index.js` and the 24 changed WebPs under `tools/cardpics/`. Sheet 14 covers Mine Crawler through Lord Haru. The source sheet and preview live locally under the ignored `docs/look/cards/` folder. The game uses the tracked WebPs. Run `python tools/card-art.py in 14` to reimport only that sheet.
 - **Standalone Three Pots** — The separate `../three-pots` repo has the same 24 WebPs and updated `js/card-pics.js`, `js/threepots-ui.js`, `js/threepots.js`, `js/threepots-match.js`, `js/threepots-menus.js`, `index.html` and `sw.js`. Include those 31 changes in its own push. All 304 output files matched the tested build with the expanded indicators (9e53568f). Its audio remains as previously shipped.
 
+<a id="area6-the-champion-2026-12-26"></a>
+## Area 6: the Champion (2026-12-26)
+
+The secret boss of act 2. **The best sword that ever lived. She died in her sleep at ninety-one, after four hundred won fights, and she isn't finishing on that.** Try it: `tools/playroad.html?act=17&event=lastchair` is her stop on the road, and `&past=won&won=1` (or `lost`, or `left`) is meeting her again. `tools/playroad.html?act=17&faced=lastchair&map=1` is the map once you've met her. Single moves are at the bottom of `tools/area5.html`.
+
+**She gets younger.** Every quarter of her health takes thirty years off her: ninety-one, sixty, thirty-five, nineteen. It's the same five cuts all the way through (Door, Hay, Well, Needle, Home), and every age does them its own way.
+- **Ninety-one** sits on a kitchen chair, gets up for one slow cut, and goes back to it. Anything of yours that isn't clean she turns aside with two fingers, for half.
+- **Sixty** cuts twice, with both hands. **Thirty-five** cuts three times, each one out of the end of the last.
+- **Nineteen** shows off: two cuts, then she throws the sword up, catches it and comes down on you with it. Block the first two clean and she forgets to catch it. Some turns she misses without any help and lands on her backside. Either way she's wide open, and takes half as much again.
+- **The age changes in the middle of a swing.** The old woman starts it and the younger one lands it, and she's got more cuts for you after that.
+- **NINETY-ONE** at 15%, 19 seconds: it goes dark along the whole beach and the people in the queue stand up. She runs. It's the same cut nine times, once for every ten years, and she's older each time it lands. The fifth is for everybody. Every line she's cut stays in the air until the last one, and then they all go.
+- She can't be beaten before she's done it. Beaten, she's flat on her back in the sand with her arms out, and the sword's standing next to her.
+
+**What's different from the plan** (docs/plan/81, section 7.2):
+- The plan says one clean white line to each cut and nothing else. A plain line looked thin next to the rest of the area. It's still a white blade and one line, but the blade's shape has a dark edge and a rim, the line goes across the whole picture and cuts it in two, and what you see in the gap is the same beach at another time of day.
+- **The day runs backward as she gets younger:** dusk, late afternoon, noon, first thing in the morning. In NINETY-ONE it starts before it's light and goes all the way back to dusk. Four new skies for the last beach, `js/fields-lastbeach.js`.
+- She's quicker the younger she gets (`CHM_SPD`). With one slow speed she only had nine turns in a six-minute fight.
+- NINETY-ONE's cuts are further apart than in the plan, so you can see her run past you between them.
+
+**Her stop** is THE KITCHEN CHAIR (`js/lastchair.js`): she needs all five of you, and she's there about two runs in three. Fight her, or let her rest. She remembers whether you won, lost or walked off. She pays in Heartstones for now.
+
+**Fixed on the way**
+- She got one turn to the party's seven and a half. It's about one to three and a half now, like the other bosses who fight alone, and she hits a little less hard to make up for it.
+- A big enough hit could carry her past a whole age before she'd done anything with it. She always gets one turn at every age now (`F.chm.own`).
+- The picture stood still for a quarter of a second twice in NINETY-ONE, while the next sky was being painted. All of them are painted before the fight now.
+- Her camera could cut Simon off at the bottom, and it moved when somebody went down.
+- `tools/playroad.html` goes straight to a stop in area 6 again, now that the area has story scenes. `&scenes=1` plays them first, the way the game does.
+
+**Wins by the bot, blocking 40 / 50 / 60 / 70 / 80%** (`tools/seabal.js`, act 17, 30 fights each): 0 / 7 / 57 / 83 / 100. The plan wants 60% to win about half. A fight's four to five and a half minutes.
+
+**Checked on the final code:**
+- All ten moves play and end, blocked and unblocked, with no errors (`tools/movecheck.js`). All 27 cuts touch on the frame they should or one after (`tools/hitsync.js`). In the one cut for everybody, the blade goes through Ash, and its line and a wave of sand get the other two. No jumps and no flickers (`tools/smoothcheck.js --hits`).
+- Every move with three, two and one of the party standing, blocked and not. Every move with reduced motion (three standing), where the day just fades and nothing turns. NINETY-ONE with somebody down.
+- Three whole fights on the real page, all won, in 343, 276 and 328 seconds: all three changes and NINETY-ONE came up in each, no errors. 150 whole fights by the bot on the last numbers, no crash. All 19 sounds.
+- Her stop, with both choices, a win, a loss and meeting her again, and coming to it straight out of the act's story scenes. The map with her icon.
+- `tools/check.js 5`, `tools/balance-check.js`, `tools/skill-curve-check.js` and `tools/dialogue-check.js` pass, and the game's page loads without errors.
+- Speed on the real page: 53 pictures a second in a quiet stretch and 89 in NINETY-ONE, with 95 of 100 inside 22 ms. The computer was at 96% with other chats testing.
+
+**Not checked:** a slow computer or a phone; anybody's hands on it. Her songs, her sword as gear and her story scene are later steps.
+
+<a id="area6-three-at-the-gate-2026-12-26"></a>
+## Area 6: the Three at the Gate (2026-12-26)
+
+The boss of act 2: **Yew, Rowan and Thorn**, with one sword between them called NOT YET. Try it: `tools/playroad.html?act=17&enc=The Three at the Gate` is the real fight, and `tools/playroad.html?act=17&map=1` is the act's map with them at the end of it. Single moves are at the bottom of `tools/area5.html`.
+
+**One sword.** Whoever's got it hits half again as hard and can't be broken. They pass it on after every cut and whenever its holder gets hurt, and it goes through the middle of your row. Block it clean while it's in the air and it's knocked down: it sticks in the sand, nobody has it for a round, and all three take a third more. Beat one and it goes round faster. Beat two and the last one fights with it in both hands.
+
+**Their moves**
+- **Not Yet** is a different cut for each of them. Yew's comes down from over his head, Rowan goes all the way round with it, Thorn comes up from under the other two.
+- **Pass:** one of them lets go of it in the middle of the swing, and another catches it behind you and finishes the cut.
+- **Up:** Yew throws Rowan off the top of the picture, and she comes down on you with it.
+- **Sleeves** (Rowan, no sword): one round your arm, one round the other, then a heel. The bells on her wrists don't ring.
+- **Four Places** (Thorn, no sword): two fingers, four times.
+- **Sit** (Yew, no sword): he picks somebody up and puts them down over there. Their turn comes later.
+- **THE GATE SHUTS** at half: two stone doors as high as the picture come up out of the sand and close behind you. **Three Hands** comes straight after it: six cuts, a different one of them each time, and the sword never comes down in between.
+- **IT ISN'T TODAY** at 15%, 17 seconds: they stand the sword in the sand. Two of them put their backs to the doors, and the third comes up the middle with it while the doors shut. There's less room for every cut, and then there's none.
+- Beaten, they sit down where they are.
+
+**Nell holding the doors** (approved 2026-12-26, "Keep her"): if you've beaten her, she gets between the doors at the end, says "I can hold this for ages.", and the last hit doesn't come. See it: `?fight=gatethreeNell`.
+
+**What's big is one thing each.** The sword is white-hot iron with its name cut into it and a red edge, and every trail, spark and crack from it is that iron. The doors are dark stone with gold rays, and what comes off them is sand. Her sleeves are red silk with a gold hem, drawn as cloth.
+
+**Fixed on the way**
+- `tools/playroad.html?act=` opened the first act of the area, whichever act you asked for, and didn't know area 6 at all. Every act opens in its own place now.
+- Three health bars fit side by side (`halfBar` 3, 4 and 5 in `js/main.js`), and the card after a win can say something other than one enemy's name (`plaque`, `js/winplaque.js`).
+- Found by playing whole fights: the game stopped if whoever had the sword fell to a burn between two turns; somebody who'd been broken still joined in with the other two; and one very big hit could end the fight before their last move. They hold on for it now.
+- The camera and the move's name card hid Yew's and Rowan's heads whenever they went for Sophie. The camera stays back far enough now, and a move can shift its card to the right (`cardX`, one line in `js/main.js`).
+- A comment had swallowed the line that starts the effects of THE GATE SHUTS, Three Hands and IT ISN'T TODAY, so for a while none of them had any. They're back. The sword's trail also follows the blade when a body flips over, and Thorn's fourth cut in IT ISN'T TODAY comes 0.15 s later so you can see the kick off the door.
+
+**Wins by the bot, blocking 40 / 50 / 60 / 70 / 80%** (`tools/seabal.js`'s set-up, act 17, 60 fights or more each): 5 / 32 / 57 / 88 / 100. The plan wants 60% to win about half. A fight's 3 to 5 minutes.
+
+**Checked on the final code:**
+- All eleven moves play and end, blocked and unblocked, with no errors (`tools/movecheck.js`). Every cut touches on the frame it should or one after, and the doors within three (`tools/hitsync.js`). No flickers inside a move (`tools/smoothcheck.js --hits`).
+- Every move with one, two and three of the party standing, blocked and not, and with reduced motion.
+- A whole fight on the real page, 271 seconds: all three big moves came up, no errors. 540 whole fights by the bot, no crash. All 26 sounds.
+- `tools/check.js 5`, `tools/balance-check.js` and `tools/skill-curve-check.js` pass, and the game's page loads without errors.
+- Speed on the real page, six runs: 84 and 89 pictures a second in the best two, with 95 of 100 pictures inside 21 ms, and 35 to 65 in the other four. Another chat was testing on the same computer through those.
+- The flicker the tool marked at 7.6 seconds is the last tick of the camera's shake after a heavy blow: one pixel, for a sixtieth of a second. Every heavy hit in the game ends that way.
+- The first enemy move of a fight can hold one picture for 0.2 to 0.3 seconds in a browser that has never run the game. It's the browser getting its drawing programs ready, and it's gone the second time.
+
+**Not checked:** a slow computer or a phone; anybody's hands on it. The songs, the gear and the story scenes are later steps.
+
+<a id="one-press-for-everybody-2026-12-26"></a>
+## One clean block covers everybody (2026-12-26)
+
+When one blow lands on several of you at the same moment, one clean press is supposed to block it for all of them. It only did that for enemies on a list, and most of areas 4, 5 and 6 weren't on it. Hester's saw is where it showed: a clean block, and two of the three still got hit. It goes by the blow now, not by whose it is (`rfeCrash`, `js/foes/firechief-moves.js`).
+
+**28 moves changed:** Hester's saw and Daylight, two of Nell's, three of the Hourglass's, two of the Whaler's, and one each of Brack, Marit, the Keeper, the Lodger, Otto and his brother, the Harbour Master, the Admirals, the Wake, the Postman, the Pendulum and nine more. No other move plays any differently: 7,196 plays compared, old rule against new.
+
+**Those fights are easier now.** Wins by the bot blocking 60%, before and after: Hester 53 to 73, Nell 17 to 70, the Keeper 17 to 40, the Whaler 30 to 63, the Lodger 77 to 87. The Harbour Master stayed at 77. Nell and Hester may want a bit more strength to make up for it. I haven't changed that.
+
+**Checked:** every enemy move that lands on a whole row, with every fighter as the first target; Hester's two with one, two and three standing, one asleep and one down.
+
+<a id="area6-wake-horizon-banner-2026-12-26"></a>
+## Area 6: the Wake, the Horizon and the Banner, and short move text everywhere (2026-12-26)
+
+The last three enemies of act 1. Try them: `tools/playroad.html?fight=wake`, `horizonAct`, `bannerAct`.
+
+**The Wake** walks past you, and the sea opens behind her and slams shut. The hit is when it shuts, not when she goes by. **SHUT** (from half health) is the big one.
+
+**The Horizon** (elite) takes the line of light off the horizon and it's his sword. It stays dark while he has it, and he hits a tenth harder each turn he keeps it, up to 30%. Break him, or do 6% of his health in one turn, and he drops it. **HORIZON** is the big one.
+
+**The Banner** (elite) stands behind her flag, in one of three places. Her outline shows where the light comes through. Hit her there for half again as much; cloth takes a tenth. Break her and the flag's down. **NO WIND** is the big one: the flag becomes the sky, and she cuts it open.
+
+**The Banner's flag and moves, redrawn the same day** (the user: "i think the visuals could be improved on the flag", "and for the moves"; `js/foes/banner-fx.js`). The first flag was near black, with grey smudges on it for a design.
+- **The silk:** black outside, red inside, so it flashes red when it turns over. A sailor's star in gold thread, sewn constellations, a gold hem, and an end torn into ribbons. The folds are strokes with one steep side, the sky's light is cold on them and the sun's is warm.
+- **Through It:** the point pushes a burst of light through the cloth, then goes through you in a corkscrew of silk.
+- **Wrap:** the ends fly when it shuts. Then it all comes off you in one big curl, back to her.
+- **Colors:** each crack splits the end of the flag into ribbons that go on past you. The fourth has five.
+- **Plant:** a crown of silk opens round the pole.
+- **NO WIND:** the gold star fills the sky and bends where she pushes in. The cut goes through the star, the little stars fall off onto the deck, and they lie there till the wind takes them.
+- Fast cloth leaves threads in the air behind it.
+- It draws as fast as the old one. The fold data is kept as small whole numbers (`Int8Array`): as decimals, the big picture for the sky took two thirds longer.
+
+**Text under move names, all 611 lines** (`js/foetells.js` and the enemies' own files): one short plain sentence, never how the move works. The user: "The orcas create a wave", "not an entire move explanation". The rule's in docs/enemy-checklist.md.
+
+**Fixed on the way**
+- The Wake and the Kneeling One were meant to be weak to frost and weren't (the word used was 'ice', which isn't an element). The Banner's resistance had the same mistake.
+- The number in the target menu left out every rule that makes an enemy take more or less (about 25 enemies, areas 5 and 6). It counts them now (`js/foresee.js`). For the Banner it's what a hit on her does, wherever you point, so it doesn't give her away.
+- The Horizon and the Banner both stood still before some cuts. They wind up through the whole wait.
+- The Banner's flag came back from nowhere after NO WIND. It falls out of the sky onto the pole. And the cut stopped the game for about 0.2 s: a picture put on the graphics card new every frame does that, and `willReadFrequently` stops it.
+- The Wake was harder than the elites. Health 1,750 to 1,500, strength 74 to 62.
+
+**Wins by the bot, blocking 40 / 60 / 80%** (`ACT=16 node tools/seabal.js`): the Wake 48 / 93 / 100, with the Kneeling One 38 / 78 / 100, with the Pendulum 33 / 88 / 100. The Horizon 75 / 90 / 100 and the Banner 75 / 100 / 100, against the Siren's 60 / 100 / 100.
+
+**Checked:** hits land when they look like it (`hitsync.js`), no flickers (`smoothcheck.js`), every move runs and every line fits (`movecheck.js`), sounds play, damage numbers match, whole fights end. `check.js 5`, `balance-check.js` and `skill-curve-check.js` passed and the game's page loads clean.
+**Not checked:** a slow computer, the Banner's three places on a real phone, anybody's hands on them.
+
+<a id="area6-kneeler-orcas-flock-2026-12-25"></a>
+## Area 6: the Kneeling One, the Orcas and the Flock (2026-12-25)
+
+Three more act 1 enemies, start to finish. Try them: `tools/playroad.html?fight=kneeler`, `orcas`, `flock`.
+
+**The Kneeling One** does nothing on her own turns. Hurt her with a move and the one in the water cuts whoever did it, once, or twice under half health (the second is for somebody else). Leave her alone for two of her turns and she stands: she takes half again as much, doesn't answer, and her next turn is **Five**. Breaking her stops both.
+
+**The Orcas**: miss the block on a wave and you're in the water, and your next turn goes on climbing back. A friend can pull you out for free on theirs (C, or a click). **Through the Top** is the big one.
+
+**The Flock** is 8,800 birds. Spread out it takes a tenth. It pulls into one shape to attack, stays that way until it scatters on its next turn, and takes half again as much till then. A missed block costs you a good effect. **One Bird** is the big one.
+
+**Damage numbers, for every enemy whose rule changes what it takes** (`js/foes/flatfoot-moves.js`): the number on screen was worked out before the rule, so the Swimmer said 89 and lost 30, and the Heron said 91 and lost 137. It says what was lost now. What they lose hasn't changed. Right on all 12 kinds tried, and on the Orcas.
+
+**Changed after looking at the two the helpers built**
+- The Flock could hardly be seen spread out over dark water. The light goes through the birds in a band as they turn.
+- The Orcas' splashes looked like shells, and the breaking wave like moss. The splashes go up in uneven tongues, and the wave comes down with a bright front to it.
+
+**Checked:** one to three fighters, a pair for each, somebody down, less motion. `movecheck.js` over every move in the game, 0 broken. 34 hits in `hitsync.js`, all touching within about four pictures of landing. No flickers in `smoothcheck.js`. 47 sounds play. Whole fights by the bot end properly. `check.js 5` and `balance-check.js` passed and the game's page loads clean.
+**Not checked:** how hard they are (the Flock alone went down in 32 seconds), a slow computer, anybody's hands on them.
+
+<a id="area6-smoothness-2026-12-25"></a>
+## Area 6: how smooth it is, and which way people go when they're hit (2026-12-25)
+
+The user asked for a smoothness check and for hits that make sense. It covers the five fights finished so far: the Stranger, the Pendulum, the Hourglass, the Siren and the Drowned Armor.
+
+**New tool:** `tools/smoothcheck.js` draws a move 60 pictures a second and compares each picture with the one before it. It lists sudden jumps, one-picture flickers and slow pictures. `--hits` saves every hit close up, on whoever it lands on.
+
+**Which way a hit sends you** (`js/hitway.js`, new): everyone always fell back to the left, even when the blow came from behind or from above. An enemy can now say which way each blow is going (`art.hitWay`). From behind throws them forward, and from above puts them down on their knees. Only these five enemies have one, so every other fight is as it was.
+
+**Fixed**
+- The Stranger's oar moves were using the lamp part's camera. He walked out of the picture to fetch the lamp when the oar broke, and he was out of the picture for a fifth of The Whole Hill.
+- When the oar broke he put the halves down and still had them in his hands, then a whole oar, until he stood up. The lamp was gone for a moment before he had it, and his own sword appeared from nowhere two scenes early.
+- The oar changed sides in one picture during Stroke. It comes down in 0.1 s now.
+- The last run jumped to the top of the hill in plain sight. A white flash covers it.
+- Lights that came on in one picture now come up: It Hums, Up You Get, the break, the Siren's breath and her big move.
+- The Drowned Armor turned round in one picture in its big move. It goes through a pose from the front.
+- The Hourglass's blades hadn't reached everybody when they were hit. They have now, and they swing through more slowly afterwards.
+- The Stranger, the Siren and the Drowned Armor hardly moved when they were hit. They rock back.
+- In The Whole Hill the hit marks were where people had been standing. They're on the people.
+
+**Checked:** all 37 moves in `movecheck.js`, nothing broken. 82 hits in `hitsync.js`: all touch when they land, except the Hourglass's closing hands, which the tool can't see. `check.js 5` passed and the game's own page loads without errors. With the graphics card, the two heaviest moves take 7 to 8 ms a picture, and 60 a second needs under 16.7.
+**Not checked:** a slow computer, less motion, anybody's hands on it.
+
+<a id="area6-stranger-and-four-2026-12-25"></a>
+## Area 6: the Stranger's last fight, and four more enemies (2026-12-25)
+
+**The Stranger** (`strangerlast`), finished: the oar, the six swords, the lamp, and his run for the top. New in this stretch are the lamp, the run and everything he's hooked into.
+- The run: he lights the whole hill up with the lamp, and everybody holds him back in turn. Simon's is three quick presses, Sophie's is one, Tess's is a hold, and Celestia has none. Ash's comes last. Then the giant's hand comes up out of the sea and takes the lamp.
+- When somebody catches a sword, the press ring is on them and not on him. In the run it's on the lamp. No party panel, turn strip or move names in the run.
+- A missed press can't lose the run. He goes on to the next fighter. Only Ash's is asked again, until it lands.
+- His hint lines, drops, icons and Tess's note are in `js/foes/strangerlast-hooks.js`.
+
+**The Pendulum, the Hourglass, the Siren and the Drowned Armor**: their files were written before the pause and nobody had looked at them. All 22 moves, four arrivals and four falls were filmed and looked at. Two things were wrong. One of the Pendulum's sounds never played, and when the Hourglass turned the place over the red ring stayed where the deck had been.
+
+**An older file changed:** `js/foes/blacksun-clash.js` replaced `View.sceneHide` without calling the one before it, so the menu also stayed up during the Harbour Master's lighthouse and when ??? gets up. It calls it now.
+
+**Checked:** the Stranger's whole fight without pictures, 6 runs at each skill: won 100% at 0.8 and at 0.6, 83% at 0.4, in 6 to 8 minutes. When his 36 hits land: 33 on time, 3 marked early (two in the Whole Hill, one in It Hums). The four others' 80 hits: 63 on time, 8 marked early (0.15 s at the most), 9 whose picture starts on the hit. A minute of each of the four in the browser, no script errors. All their sounds play.
+**Not checked:** less motion, drawing speed on a slow computer, anybody's hands on it. Health and damage wait for area 6's balance pass.
+
+**Try it:** `tools/playroad.html?fight=strangerlast` (parts: `strangerlastSix`, `strangerlastLamp`, `strangerlastRun`), and `?fight=pendulumAct`, `hourglassAct`, `sirenAct`, `drownedarmorAct`.
+
+**A tool:** `tools/gifsmall.py` makes a film about a quarter of its size, so it can be sent.
+
+<a id="longer-finishers-2026-12-25"></a>
+Verdict, 2026-12-25: "keep going on with area 6 looks good". Approved.
+
+## Longer ultimates and finishers (2026-12-25)
+
+The user, after watching the redrawn ones: "each ulti and finisher could use some more pizzazz, last a little longer? they all lookgreat so far, but i'd love if you could improve their visuals, make movements more natural (like moving along the frozen wave etc) [...] i dont want any extra help showing targets but i just want them to go a bit longer nad have more satisfying climaxes."
+
+All 17 in area 5, and Hester's in area 6, now have a bigger last act. Nothing new points at who gets hit. Damage was kept close to what it was. The biggest changes: the Rocketeer's does 13% more to Ash, and The Eight's does 14% more to Sophie.
+
+- **Brack** (19 s), **Nell** (17 s), **Odile** (20 s), **Otto** (18 s) and **Hester** (18 s): each travels along the thing they made, and ends on a larger hit with a second or two of aftermath.
+- **The Whaler** (12 to 16 s) and **the Octopus** (12 to 15 s): the Octopus now hauls its whole head up over the rail and slams the deck with every arm at once.
+- **The Rocketeer** (12 to 16 s): she rides a rocket down round the mast, loops, dives through someone, then lands on everyone as the rest of the crate goes off.
+- **The Eight** (11 to 13 s): a swell throws their boat over the rail. It lands on its nose, wobbles, and falls on all of you. The oars come down after it. One more hit than before (7).
+- **Marit** (9 to 13 s), **the White Rider** (10 to 13 s), **Iris** (10 to 13 s), **the Kite Fighter** (12 to 14 s), **the Shadow Player** (13 to 16 s), **the Glassblower** (13 to 17 s), **the Model Maker** (18 to 20 s), **the Lodger** (17 to 19 s).
+- **Fair and Foul** (16 to 18 s): after the dance they ride a rainbow up over your heads, dance along the top, and stomp it down on everyone. They used to hold a pose while it fell. Pieces of it rain on the deck, and they land in the dip.
+- **The Shadow Player's wolf** has a wolf's body: long legs, a deep chest, a narrow waist and a streaming tail. It had looked like a crocodile when it ran.
+
+Hester's other big move, HER OTHER HAND, is her change at half health and has no hits. It wasn't touched.
+
+**Fixed on the way: Iris on the test pages.** `tools/playroad.html` (every fight opened from tools/area5.html) and seven other test pages loaded her file before the lamp room's, so most of her drawing and all of her effects were missing there. The game itself was right. If you played her from that page, look again. A page that copies index.html's script list needs the same order.
+
+**Also fixed:** the Rank and the White Rider called `View.shake(...)`, which is a setting and not a function. Their arrivals lost their shake and whatever came after it in the same moment, and pushing the Rank back threw an error while it was being drawn. Set it instead: `View.shake = { t0: t, amp: 4, len: 0.2 }`. `node tools/movecheck.js OUT --life` finds this kind of mistake in arrivals and falls. The playthroughs in autorun.html don't.
+
+**The Watch links on tools/area5.html** now play each move with nobody blocking and more health for the party (`&noguard=1&tough=20`), so the last hit always lands and the ending is seen. Before, a perfect block brought the shared counter in over it. To film a whole move, use `&to=45&pad=0.7` with those two: `to` counts from the start of the fight, not the move, so a short one cuts the ending off.
+
+**Checked:** all 18 were filmed and looked at, none broke, and a clean block takes no damage. Drawing time was measured for all 18, and none is slow. In at least seven of them the browser stops once for 0.2 to 0.6 s, the first time a new effect is ever drawn. The second and third plays were smooth in the seven that were played three times. A bot played three runs, one on each road (Odile, Otto, the Lodger), and won all three without an error. `node tools/check.js 5` passes. In bot fights at 80% skill (8 each), the bosses are won 88 to 100% of the time and Nell 63%. **Not checked:** the sounds by ear, and whether the longer endings are fun or drag in a real fight. When everyone blocks a finisher's last hit perfectly, the party's shared counter covers most of the new ending.
+
+
+<a id="small-hours-looks-2026-12-25"></a>
+## The Small Hours, drawn better (2026-12-25)
+
+The user, after the night's build: "make all visuals look better, the frozen wave especially but everything".
+
+- **The frozen wave (Brack's Dead Sea)** is drawn again: a wall of water that rises over the town, freezes into slabs with claws of ice along the lip, breaks into pieces that fall on you, and is pulled back together as his sword. The last cut leaves ice hanging in the air behind the blade. His smaller waves, walls and columns match it (js/foes/brack-wave.js).
+- **Sword cuts and trails:** torn, stranded strokes in place of smooth ribbons, bright at the blade and dark behind it (`hrStroke`, `a5Wake` in js/foes/a5-kit.js). Used by all the new enemies, and through the shared trails by some of act 1's.
+- **Thrown water** is one bank with a broken skyline (`hrSpray`): the White Rider's last charge, Otto's two seas meeting.
+- **Nell:** slabs of worn stone, thicker dust, bent brass, and a lighthouse with rust and stains on it. **Odile:** the stage's own boards stand up under you. **Otto:** hills of water above and below. **The White Rider:** a storm sea with the moon on it. **Hester:** the drawn world is engraved, and the last hit is black ink.
+- **The Lodger's** curtain and trails hang and fold like silk. **The Kite Fighter's** finisher bursts into torn streamers, paper and cane; it was a flat fan.
+- **Places:** Otto's pool, the salt canal, the waves at the lighthouse rock, Hester's daylight.
+- **Rings gone** from the Long and Short's stabs, Odile's boards and the Castaway's coconuts.
+
+The user on that: "much, keep going". So a second round, on the ordinary moves and the plainest places:
+
+- **Hester** (area 6 act 1): a palm strike is now a torn hand of air as big as you are, going out the other side; it was five white petals. Where her other hand opens the daylight, the night is ripped by five fingers, with the sea by day behind it and light falling out onto the sand (`hesPalm`, `hesCut`).
+- **Blade cuts** have a new shared brush, `hrBlade` in js/foes/a5-kit.js: a bright whole edge that trails off in dark strands on the inside of the curve. Used by Brack, Marit (and her star in flight), Otto, Iris, the clockwork soldier, the Wrong Light and the albatross. Iris's white cuts come apart into seven colors behind the edge.
+- **The Glassblower's** wave breaks into flying pieces and blades of glass; it was a soft green bubble. **The Shadow Player's** wolf has fur and lit teeth; it was an outline.
+- **Places:** the lamp room's floor is about a third darker, so hits show on it. The Raft with its lamps out has houses with windows, shingles and boards (the windows had never been drawn, because of a mistake in `rdkTown`). The theater's cut-out waves curl.
+- **A freeze fixed:** the chess cellar under the lighthouse couldn't be painted in the background, so the game stopped for it. js/fieldwork.js now has the constant it was missing.
+
+**Checked:** every move of the new enemies and of the changed fights was filmed and looked at, and none broke. `node tools/check.js 5` passes. Two automatic runs through acts 2 and 3 finished without errors. The two slowest new shapes were rebuilt to draw in 2 and 6 ms (from 24 and 40). **Not checked:** how any of it feels to play.
+
+
+<a id="small-hours-2026-12-25"></a>
+## Area 5, acts 2 and 3, made again: the Small Hours (2026-12-25)
+
+The user, going to bed: "i want enemies like akatsuki from naruto, organization xiii from kh2, like a group of enemies that are kind of like related but all have their own unique thing they do and they're all indiviudally strong", "i dont want these all to be pirates", "no like postman jobs more like cool fights like the ??? fight", "these are among the bosses and secret bosses btw", "they dont alllll have to be related". Written in docs/plan/82-area-5-acts-2-and-3.md and built the same night without asking. Everything opens from `tools/area5.html`. Act 1 is as it was.
+
+- **The Small Hours**: six people who died and won't get on the boat. Each has an hour, a clock hand they wear, and one thing they were better at than anybody. When they come, every lamp in town goes out.
+  - **Brack, two o'clock** (act 2's boss): swords of salt that shatter when you block them clean. Halfway, the whole canal turns to salt. Ultimate: Dead Sea.
+  - **Nell, four o'clock** (act 3's boss): very small, and she decides what things weigh. Halfway, she's inside the lamp room. Ultimate: Hold This, with the lighthouse.
+  - **Odile, one o'clock** (act 2, secret): a puppet on a stage in the dark, and threads on you. Halfway, she fights without it. Ultimate: The Whole Town on Strings.
+  - **Otto, three o'clock** (act 3, secret): the one on top can't hurt you. Watch his reflection. Halfway, the picture turns over. Ultimate: Both of Him.
+- **New elites, nobody's Hours:** Marit (blades that come back two hits later), the White Rider, and Iris (seven colors of light). Each has a finisher.
+- **New common enemies:** the Long and Short, the Spindle, the Rank, the Albatross, the Clockwork, the Morays, the Wrong Light. The Lamp Moths stay.
+- **Kept, but colder:** the Model Maker, the Lodger (his chess pieces are tall, dark and faceless now, and his lines are shorter), the Kite Fighter (his dragon is black and gold), the Shadow Player. The rival's fourth duel is fought with a plain steel sword now, with new moves.
+- **Out of the lists, still in the files:** the Admirals and the Keeper as bosses, the Stallholder, the Net Mender, the goose, the Jouster, the cat, the Fire Chief, the Shipwright, the puffins, the Castaway, the Horn Blower, the Tin Sailor, the Night Postman. Two stops are out too: jumping off the mast, and the puffin with the letter. The Keeper's still in the story.
+- **Six new story scenes** and changes to others (Every lamp goes out, Six of them, before and after Brack, before and after Nell), two new stops (The Empty Mooring, The Shelf), a theater barge, a black pool, new gear from the four, and 12 new songs.
+- **A bug that was in the published game too:** every act boss of areas 4 and 5 played the general boss song instead of its own (the Pilot, the Host, the Harbourmaster, the Whaler and the rest). Each has its own now.
+- The Model Maker hits a third harder. A middling player beat him every time.
+
+**Area 6's first boss, Hester, six o'clock**, is built as a fight only: `tools/area5.html`, at the bottom of the list. She remembers the last five things you did to her and steps out of the way of them. Halfway she takes her other hand out. Ultimate: What She Saw, where the color goes out of everything and it's only lines. She isn't in the game yet, because area 6 isn't. The rest of area 6 is planned again to match (docs/plan/83-area-6-again.md).
+
+**Checked:** a bot played act 2 to the end six times, over all three roads (Odile, Otto, the Lodger), and won all six without an error. Every new enemy's moves were filmed and looked at. Every hit was measured landing on its moment. All 234 new sounds were played once by a tool: none are silent. `node tools/check.js 5` passes.
+**Not checked:** nobody has listened to the new songs and sounds. How hard it is comes from bots, not people. The new cards for Three Pots aren't made.
+
+
+<a id="come-in-with-a-hit-2026-12-25"></a>
+## A test fight: whoever swaps in comes in with a hit (2026-12-25)
+
+The user, asked whether to build it: "Build it". Open tools/comein.html on the local server. **It isn't in the game**; it's the rule planned for area 6's third act (docs/plan/78-area-6.md, 3.4), tried on area 5's enemies.
+
+- **Swapping in is a hit.** Swap is still free and once a turn. Whoever comes in runs in, hits, and goes to their place, and it's still the turn of whoever was choosing.
+  - Simon, **Fashionably Late**: skates in, jumps, and cuts on the way past. One press of Q on his bar.
+  - Tess, **On the Run**: slides in on one knee and shoots. Hold and let go.
+  - Sophie, **Catch!**: carries in a ball of light that's too big for her and throws it. One Q.
+  - Celestia, **Coming Through**: can't stop, spins, and the lantern lands on them. One note to answer.
+- **The hit is ready every third turn.** With one on every swap, the best thing to do was to swap every single turn. The bots did, it was 30% of all their damage, and fights took a third longer. You can still swap in between, without the hit, and the menu says how long is left.
+- **When somebody falls, the next one runs straight in** with the same hit, always. Ash stays where he falls. The fight's lost when nobody is left standing and nobody is left to run in.
+- **Pair moves work with a partner who's off the stage.** All ten. They run in as the keys start and run out after.
+- Vigil also raises the ones off the stage.
+- **In the real game too:** the line at the bottom during Tess's basic attack said "Press as each hit lands". Her shots are all holds, so now it says to hold and let go.
+
+**To check:** is it fun, do you swap more, is every third turn right? The bots won every fight with it, including the bosses they lose a third of the time now, so act 3's enemies will need to be tougher.
+
+
+<a id="swordfish-and-latest-choice-2026-12-25"></a>
+## Names off the Swordfish, only your latest choice kept, and act 3 back to three (2026-12-25)
+
+The user: "swordfish is blocked by the names and stuff / make sure it only saves your most recent run that you made the choice in! / five at once is a bit much".
+
+- **The Swordfish's name is under it now, on the deck.** It lay across the fish each time it looked over the rail, and with a Boarder there it slid onto him. This was in the real game too, not only on the test page.
+- **Two Boarders** hang further left, out from under your health bars. The second one's name is under his feet: it used to slide to the far side of the first one, so you couldn't tell whose it was.
+- **Events keep only the last choice you took there.** Choose something else on a later run and that is the one that counts. An event that doesn't come up on a run keeps what you chose last time.
+- **Five at once is out.** Its code is out of the game, and act 3 is changed on paper: three on the stage as always, and whoever swaps in comes in with a hit (docs/plan/78-area-6.md, 3.4). The enemies and the last fight that needed five are changed to fit (plan 81). Nothing of that is built.
+
+Checked: a new check goes over every fight in the game for enemies hidden by names or health bars (tools/audit/hidden.js). The Boarder and Swordfish fights came up and are clear now. The others it lists are names just touching the enemy's own head, and very tall enemies who reach up behind the bars.
+
+
+<a id="five-on-the-stage-2026-12-25"></a>
+## Area 6, the first two pieces: all five on the stage, and events that remember (2026-12-25)
+
+The user: "yeah do that", to starting area 6 with a test fight for all five and events that remember who you helped.
+To play it: **tools/five.html** (four fights with five, one with three to compare). **The verdict: "five at once is a bit much".** It is out of the game again (see above); the page still plays.
+
+- **All five stand on the stage and take turns.** Three in front, two half a step behind. Area 5's enemies and its boat stand in for area 6's.
+- **Most attacks only go for the front three.** A few can reach the two behind, and one that hits everyone hits all five.
+- **Change Places** is under More, where Swap is. Someone in front trades with someone behind: free, once a turn. They run past each other, and their health bars trade places too.
+- **When somebody in front goes down,** the two behind can be hit until one of them steps up. The one who fell is pulled back. The auto-battle does this by itself.
+- **The two behind fill their ultimates half as fast.**
+- **Pair moves work with a partner from behind,** and their text no longer says both must be in front when all five are there.
+- **Enemies have a fifth more health, a tenth more strength, and turns half again as often.** The plan said 60% more health, but bots took twice as long to win. Now a fight is about as hard as with three and takes about half again as long.
+- **Events write down what you chose,** in your save (only the last choice since the same day, see above). In area 6 that decides who comes to help. An older save knows which bosses you've beaten, and learns the rest as events come round again.
+
+To check: is it fun, or a crowd? Can you see at a glance who is in front, who is next and who can be hit? Do you use Change Places? Are the fights too long?
+
+Checked: every enemy in area 5's three acts against five, bots; the three biggest attacks and two pair moves looked at on film; the turn strip in 840 fights, as right as with three; one fight in the real game from the first turn to the map, with someone nearly down pulled back by the auto-battle; an event's choice saved and an unaffordable one not. Fights with three are exactly as they were (tools/check.js and tools/seabal.js give the same output as the last commit).
+Known: with five, the Night Postman's fight never ends and two of the Lodger's test fights crash. Neither is on the page, and neither meets five in the plan.
+
+
 <a id="three-pots-draw-2026-12-25"></a>
 ## Three Pots: drawing cards, and thirteen cards that use your deck (2026-12-25)
 
@@ -107,6 +720,18 @@ The user: "please add drawing, start with 5 and draw? and maybe we can make some
 - **All prices were worked out again** from 512,000 quick test games and 32,000 careful ones. The Juggler (+1 for each card in your hand) went from 2 mana to 7, because hands stay full now. Whoever starts wins 51 in 100. No card is a must: the strongest one loses you 1 or 2 games in 100 if you don't have it.
 - **Opponents use the new cards**, and still get harder down the list. A thoughtful test player wins 46 in 100 against the Dealer, then 47, 39, 19, 19, 15, and 9 against the Magistrate; 7 in the Dealer's second game.
 - **The pictures of the twelve new cards are temporary.** Sheet 14 in docs/look/cards/PROMPTS.md asks for the real ones.
+
+
+<a id="area-6-planned-2026-12-24"></a>
+## Area 6 planned, on paper only (2026-12-24)
+
+The user: "Plan area 6". Nothing in the game changed.
+
+- **docs/plan/78-area-6.md** is the area: the story scene by scene to the end, three rules, seven places, 21 events, gear, boons, 30 songs, what the engine needs, the order to build it in.
+- **docs/plan/81-area-6-enemies.md** is everyone you fight: 15 common enemies, nine elites with finishers, the Tide, the Welcoming Committee, the last fight with the Stranger, three secret bosses, the last spar, and a card for each elite and boss.
+- Checked against the game: every enemy, gear, boon, material and event name, and every gear effect. Names that were taken got new ones.
+
+The ending: "Yes, keep it" (2026-12-25), all four story choices in section 15 of the plan.
 
 
 <a id="three-pots-both-mana-2026-12-24"></a>

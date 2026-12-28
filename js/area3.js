@@ -114,6 +114,51 @@ if (typeof AREA_VIEW_LINES !== 'undefined') AREA_VIEW_LINES[3] = [
   { text: 'Up there the ground has come loose. Whole hillsides hang in the air on old chains, and the hole in the sky is right overhead.' },
 ];
 
+// On the first climb. The bridge is behind them, then the hands. Don't
+// play either conversation for the first time after they know the truth.
+if (typeof CAMP_SCENES !== 'undefined') {
+  const evening = (n, scene) => Object.defineProperty(CAMP_SCENES, n, {
+    enumerable: true, configurable: true,
+    get: () => Bank.story['cut.area3Truth'] ? undefined : scene,
+  });
+  evening(7, { needs: ['duelist', 'mage'], get lines() {
+    // A group without Sophie or Simon may have won the sword on an earlier climb.
+    const retell = Bank.story.rival3Rest && !(typeof Run !== 'undefined' && Run.s && Run.s.rv3Loan);
+    const bet = !retell && Object.values(Bank.story.campConversations || {}).includes('h-bridge');
+    return [
+      { who: 'hero', mood: 'neutral', text: bet ? "So we got across. I lost a bet and had to make Simon dinner." : "So we got across. Found a spot out of the wind. Had dinner." },
+      { who: 'duelist', mood: 'surprised', text: "That's it?" },
+      { who: 'hero', mood: 'embarrassed', text: 'How long have you been listening?' },
+      { who: 'duelist', mood: 'sly', text: 'Since "Dear sword".', friends: { hero: 'duck' }, cueWord: 'Dear' },
+      { who: 'hero', mood: 'deadpan', text: 'I never said "dear".' },
+      { who: 'mage', mood: 'giggle', text: 'You did. Very quietly.' },
+      { who: 'hero', mood: 'embarrassed', text: 'Sophie!' },
+      { who: 'mage', mood: 'flustered', text: "Sorry! I thought you were talking to me." },
+      { who: 'hero', mood: 'neutral', text: Bank.story.rival2Bowl ? (retell ? "When he lent it to me, he asked me to tell it about my day." : "He asked me to tell his sword how today went.") : "He talks to his sword. I thought I'd give it a try." },
+      { who: 'duelist', mood: 'neutral', text: retell ? "Oh, tell it the one about the time you cut lightning in half." : "Well, you left out the best part. You cut a bolt of lightning in half!" },
+      { who: 'hero', mood: 'half', text: 'It was there.' },
+      { who: 'mage', mood: 'happy', text: retell ? "Well, I'd like to hear it. Start from when you won." : "So was I. I'd like to hear it again.", friends: { hero: 'soft' }, cueWord: retell ? 'hear' : 'again' },
+      { who: 'hero', mood: 'half', text: "All right. The bridge starts to go, and the first thing that idiot does is jump in front of " + (retell ? "me." : "us.") },
+      { who: 'duelist', mood: 'worried', text: retell ? "To take the hit for you?" : "He did, didn't he?" },
+      { who: 'hero', mood: 'worried', text: (retell ? "Yeah. " : "") + "He told me you got him home five times.", friends: { mage: 'bow' }, cueWord: 'five' },
+      { who: 'hero', mood: 'neutral', text: 'Thanks for doing that.' },
+    ];
+  } });
+  evening(8, { needs: ['archer', 'healer'], lines: [
+    { who: 'healer', mood: 'neutral', text: 'Tess, hold out your hand a second.' },
+    { who: 'archer', mood: 'neutral', text: 'What\'s this for?' },
+    { who: 'healer', mood: 'neutral', text: "Pretend the coin's that little ember. Close your hand the way he did." },
+    { who: 'archer', mood: 'worried', text: 'Like this?' },
+    { who: 'healer', mood: 'worried', text: 'I thought his thumb went over these two.' },
+    { who: 'archer', mood: 'neutral', text: "No. It came round the side. See, there's a gap." },
+    { who: 'healer', mood: 'worried', text: 'Oh. There\'s quite a bit of room in there.' },
+    { who: 'archer', mood: 'worried', text: 'Celestia, if you\'re going to ask me to leave that hole open tomorrow...' },
+    { who: 'healer', mood: 'sad', text: "I don't know what I'm going to ask you." },
+    { who: 'archer', mood: 'neutral', text: "My aunt still puts a chair under the door handle every night." },
+    { who: 'healer', mood: 'sad', text: 'I know. I showed her how.', friends: { archer: 'bow' }, cueWord: 'showed' },
+  ] });
+}
+
 // ---------------------------------------------------------------- scene 1 (plan 52 §3): the last time he asks
 // Setting out for area 3 the first time. The master is at the Gate before them. He starts to say something, looks at
 // the sword, and doesn't. He doesn't count them this time, and the archer notices.
@@ -124,8 +169,8 @@ const GateTopScene = typeof GateFiveScene === 'undefined' ? null : Object.assign
     { id: 'before', who: 'master', mood: 'neutral', text: 'Before you go up there.', hold: 0.6 },
     { id: 'what', who: 'hero', mood: 'neutral', text: 'What?' },
     { id: 'keep', who: 'master', mood: 'sigh', text: '...It\'ll keep. Tell you when you\'re back.' },
-    { id: 'back', who: 'master', mood: 'neutral', text: 'So come back.' },
-    { id: 'count', who: 'archer', mood: 'neutral', text: 'He didn\'t count us.', alt: ['duelist'] },
+    { id: 'back', who: 'master', mood: 'neutral', friends: { hero: 'nod' }, text: 'So come back.' },
+    { id: 'count', who: 'archer', mood: 'neutral', friends: { mage: 'bow', hero: 'look' }, text: 'He didn\'t count us.', alt: ['duelist'] },
   ],
   timing() {
     const T = this.T;

@@ -34,8 +34,8 @@ if (typeof lookRapier === 'function') {
 // the sword itself: the first hit of each attack (fx sabreFirst, below)
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.longSabre = NEW_WEAPONS.longSabre = { name: 'The Long Sabre', slot: 'weapon', who: 'duelist', rar: 4, relic: true, own: 'THE OUTRIDER', stat: { str: 28, spd: 3 },
-    fx: { sabreFirst: 0.4 }, text: 'The first hit of each of his attacks deals 40% more damage.',
-    fx5: { sabreFirst: 0.6 }, text5: 'The first hit of each of his attacks deals 60% more damage.', embers: 200 };
+    fx: { sabreFirst: 0.4 }, text: "The first hit of each of Simon's attacks deals 40% more damage.",
+    fx5: { sabreFirst: 0.6 }, text5: "The first hit of each of Simon's attacks deals 60% more damage.", embers: 200 };
   // its picture in the bags: long, bent, a blue cord off the grip
   if (typeof IT_ART !== 'undefined') { IT_ART.longsabre = '...........w/..........wl/.........wls/.........wl./........wls./.......wls../......wls.../....wwls..../.yowls....../.boo......../Bu.uu......./U..U........'; IT_SPECIAL.longSabre = 'longsabre'; }
   ITEMS.relic_longSabre = { name: 'Relic: The Long Sabre', rar: 4, kind: 'relic', gear: 'longSabre' };
@@ -138,7 +138,7 @@ if (typeof autoSwap === 'function') {
 // horse reaches the first of them; the rest are struck as it gets to them (View.splashLands, below).
 const OU_CALL = { blow: 0.34, hit: 1.5, v: 430 };
 for (const [id, stat] of [['whistle', 'str'], ['whistleM', 'mag']]) MOVES[id] = {
-  name: 'Whistle', who: 'hero', ranged: true, all: true, noCut: true, delay: 1, whistle: true, hint: 'Her horse runs over every enemy and pushes their turns back. Once a fight',
+  name: 'Whistle', who: 'hero', ranged: true, all: true, noCut: true, delay: 1, whistle: true, hint: "Call the Outrider's horse to trample all enemies and delay their turns. No timing needed. Once per fight.", prompt: () => '',
   lead: [[0.16, 'whstW', 0.16], [0.3, 'whst', 0.1], [0.95, 'whst', 0], [1.15, 'idle', 0.2]],
   blows: [{ at: OU_CALL.hit, input: 'auto', wt: 12, [stat]: 2.2, pushAll: WHISTLE_PUSH, keys: [] }], tail: [], end: 2.3,
 };

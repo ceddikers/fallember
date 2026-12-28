@@ -10,6 +10,7 @@
 
 Camp.build = function () {
   const M = CAMP.M, W = AW + M * 2, H = AH + M * 2, F = CAMP.fire, LT = CAMP.lantern;
+  const mage = this.hasCampGear('mage'), archer = this.hasCampGear('archer');
   const img = new ImageData(W, H), P = new Uint32Array(img.data.buffer);
   const put = (x, y, c) => { x = Math.round(x) + M; y = Math.round(y) + M; if (x >= 0 && y >= 0 && x < W && y < H) P[y * W + x] = typeof c === 'string' ? PK(c) : c; };
   const c = { M, W, H, P, put, fill: (x, y, w, h, col) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, col); } };
@@ -27,7 +28,7 @@ Camp.build = function () {
     points: [
       { x: F.x, y: F.y - 8, r: 190, col: [255, 196, 140], k: 0.85, z: 10 },
       { x: LT.x, y: LT.y, r: 60, col: [255, 210, 150], k: 0.45, z: 8 },
-      { x: CAMP.candle.x, y: CAMP.candle.y - 3, r: 24, col: [255, 210, 150], k: 0.3, z: 4 },
+      { x: CAMP.candle.x, y: CAMP.candle.y - 3, r: 24, col: [255, 210, 150], k: mage ? 0.3 : 0, z: 4 },
     ],
   });
   const R = (n, b, o) => matGet('cp' + n, b, o);
@@ -51,12 +52,12 @@ Camp.build = function () {
   }
   for (const [sx, sy] of [[188, 136], [214, 128], [402, 120], [252, 150], [380, 142], [430, 158], [236, 117]]) { put(sx, sy, '#ffffff'); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(sx + dx, sy + dy, '#7a84c0'); }
   // the wound, small and far off between the trees, as in every sky outside
-  if (typeof fieldWound === 'function') fieldWound(c, 372, 146, 0.22, '#2a1028');
+  if (!this.titleParty && typeof fieldWound === 'function') fieldWound(c, 372, 146, 0.22, '#2a1028');
   for (const [cx, cy, w, s] of [[262, 132, 70, 1], [396, 150, 54, 2], [330, 122, 40, 3]]) for (let x = -w / 2; x < w / 2; x++) {
     const u = (x + w / 2) / w, top = Math.round(3 * Math.sin(Math.PI * u) * (0.6 + 0.4 * Math.sin(u * 13 + s)));
     for (let j = -top; j <= 1; j++) if (bayer(x, j) < 0.7) put(cx + x, cy + j, j === -top ? '#4a5288' : '#232a52');
   }
-  { const mx = 408, my = 128; for (let y = -10; y <= 10; y++) for (let x = -10; x <= 10; x++) { const d = Math.hypot(x, y), d2 = Math.hypot(x + 4.2, y + 1.6); if (d <= 7.5 && d2 > 6.4) put(mx + x, my + y, d > 6.6 || d2 < 7.2 ? '#c8c2a8' : '#f4eed6'); } }
+  { const mx = this.moonX ?? 408, my = this.moonY ?? 128; for (let y = -10; y <= 10; y++) for (let x = -10; x <= 10; x++) { const d = Math.hypot(x, y), d2 = Math.hypot(x + 4.2, y + 1.6); if (d <= 7.5 && d2 > 6.4) put(mx + x, my + y, d > 6.6 || d2 < 7.2 ? '#c8c2a8' : '#f4eed6'); } }
 
   // ---- far hills, then the forest: pines in two rows, each tier lit on top and on its moon side
   flMountains(x => 176 - 10 * (0.55 * Math.sin(x * 0.018 + 2.3) + 0.3 * Math.sin(x * 0.051 + 6.9) + 0.15 * Math.sin(x * 0.12 + 11.5)), 212, HILL, { depth: 0.4, seed: 21 });
@@ -168,7 +169,8 @@ Camp.build = function () {
     }
     flShadow(x0, x1, y + r + 1, 10, 0.55);
   };
-  log(268, 300, 243, 3, true); log(345, 370, 242, 3, false);
+  log(268, 300, 243, 3, true);
+  if (mage) log(345, 370, 242, 3, false);
   // the hero's sword in its scabbard, leaning on the end of his log
   for (let i = 0; i < 22; i++) { const x = Math.round(262 - i * 0.28), y = 249 - i; put(x, y, '#141418'); put(x + 1, y, i % 4 === 0 ? '#b8862e' : '#24242c'); put(x - 1, y, '#0a0a0e'); }
   put(262, 250, '#8a8ea4'); put(263, 250, '#c8ccdc');
@@ -195,15 +197,52 @@ Camp.build = function () {
     }
     for (let j = -2; j <= 2; j++) for (let i = 0; i < 2; i++) FL.px(cx + w + i, cy + j, RR, [0.8, -j * 0.2, 0.5], { bias: Math.hypot(i, j) < 1.5 ? 0.4 : -1.4 });
   };
-  roll(300, 224, 11, RED); roll(345, 223, 9, BLUE);
-  pic(['aabbbbbbaa', 'abccccccba', 'bccddddccb'], { a: '#e8e0cc', b: '#d0c4a8', c: '#bcae90', d: '#a89a7c' }, 333, 217);
-  pic(['.aa.', 'abba', 'abba', 'aaaa'], { a: '#6a7a8a', b: '#3a4a5a' }, CAMP.candle.x - 2, CAMP.candle.y - 3);
-  flBox(367, 214, 11, 12, WOOD, { topH: 2, aoAt: (x, y) => (x - 367) % 4 === 0 ? 0.5 : 0 });
-  pic(['.aaaa.', 'abbbba', 'abccba', 'abbbba', 'adbbda', 'abbbba', 'abbbba', 'aaaaaa'], { a: '#4a321e', b: '#7a5634', c: '#c49a50', d: '#5a3e24' }, 361, 216);
-  pic(['..aaaaaa..', '.abbbbbba.', 'abbbbbbbba', 'abbccbbbba', 'abbbbbbbba', 'aaaaaaaaaa'], { a: '#5a3e5a', b: '#8a6488', c: '#d8b878' }, 380, 242);
-  pic(['aaaaaaa', 'bbbbbbb', 'ccccccc', 'ddddddd', 'eeeeeee', 'ddddddd'], { a: '#9a3a6e', b: '#f4e8cc', c: '#2a4a6a', d: '#e8dcc0', e: '#6a4a2a' }, 372, 243);
-  put(373, 243, '#f4d27a'); put(378, 243, '#f4d27a');
-  for (const [x, y] of [[340, 250], [377, 251]]) pic(['abba.', 'abbac', 'abba.', '.aa..'], { a: '#5a4a44', b: '#8a7a70', c: '#5a4a44' }, x, y - 3);
+  roll(300, 224, 11, RED);
+  if (mage) {
+    roll(345, 223, 9, BLUE);
+    pic(['aabbbbbbaa', 'abccccccba', 'bccddddccb'], { a: '#e8e0cc', b: '#d0c4a8', c: '#bcae90', d: '#a89a7c' }, 333, 217);
+    pic(['.aa.', 'abba', 'abba', 'aaaa'], { a: '#6a7a8a', b: '#3a4a5a' }, CAMP.candle.x - 2, CAMP.candle.y - 3);
+  }
+  if (archer) {
+    flBox(367, 214, 11, 12, WOOD, { topH: 2, aoAt: (x, y) => (x - 367) % 4 === 0 ? 0.5 : 0 });
+    pic(['.aaaa.', 'abbbba', 'abccba', 'abbbba', 'adbbda', 'abbbba', 'abbbba', 'aaaaaa'], { a: '#4a321e', b: '#7a5634', c: '#c49a50', d: '#5a3e24' }, 361, 216);
+  }
+  if (mage) {
+    pic(['..aaaaaa..', '.abbbbbba.', 'abbbbbbbba', 'abbccbbbba', 'abbbbbbbba', 'aaaaaaaaaa'], { a: '#5a3e5a', b: '#8a6488', c: '#d8b878' }, 380, 242);
+    pic(['aaaaaaa', 'bbbbbbb', 'ccccccc', 'ddddddd', 'eeeeeee', 'ddddddd'], { a: '#9a3a6e', b: '#f4e8cc', c: '#2a4a6a', d: '#e8dcc0', e: '#6a4a2a' }, 372, 243);
+    put(373, 243, '#f4d27a'); put(378, 243, '#f4d27a');
+  }
+  const mug = (x, y) => pic(['abba.', 'abbac', 'abba.', '.aa..'], { a: '#5a4a44', b: '#8a7a70', c: '#5a4a44' }, x, y - 3);
+  mug(340, 250);
+  if (mage) mug(377, 251);
+
+  // Personal effects on the title, in the same light and behind the seated sprites.
+  if (this.titleParty && this.seatOf('duelist')) {
+    // A violet travelling roll and a pair of cuffed fencing gloves.
+    flShadow(274, 295, 259, 5, 0.5);
+    roll(283, 255, 10, R('Violet', '#8956ac', { light: '#ffc599', shadow: '#271636' }));
+    const leather = { a: '#301c30', b: '#693845', c: '#ad6951', d: '#fbd17b' };
+    for (const x of [290, 295]) pic(['acbba','addda','accba','acbba','ababa','.a.a.'], leather, x, x === 290 ? 254 : 253);
+  }
+  if (this.titleParty && archer) {
+    // Three feathered arrows in a leather quiver against the crate.
+    flShadow(378, 385, 227, 7, 0.5);
+    for (const [i, h] of [[0, 17], [1, 21], [2, 19]]) {
+      const tx = 380 + i * 4, ty = 225 - h;
+      line(380 + i, 220, tx, ty, (x, y) => put(x, y, '#e5b76d'));
+      pic(['a.a','bab','bcb','.c.'], { a: '#ffd395', b: '#bb4a29', c: '#f7dfb7' }, tx - 1, ty);
+    }
+    pic(['.abbbbbba','.acdddca.','.adcccca.','.aebbcba.','aebbcba..','aebbcba..','aebbca...','acddda...','.aaaa....'],
+      { a: '#36212a', b: '#864230', c: '#ba6741', d: '#f8cd73', e: '#d58e47' }, 377, 218);
+  }
+  if (this.titleParty && this.seatOf('healer')) {
+    // A clasped medicine bag and two corked bottles by the lantern staff.
+    flShadow(411, 433, 247, 7, 0.6);
+    pic(['....aaaaa....','...ab...ba...','.aaaaaaaaaaa.','addddddddddda','adcccccccccba','adcccdddcccba','acbbbdedbbbba','abbbbdedbbbba','abccbdddbccba','abccbbbbbccba','aaaaaaaaaaaaa'],
+      { a: '#38283e', b: '#3f6e70', c: '#74bda3', d: '#ffd67e', e: '#fff2c0' }, 418, 235);
+    for (const x of [411, 416]) pic(['.aa.','.bb.','bccb','bdcb','bceb','.bb.'],
+      { a: '#df9c56', b: '#8fabcc', c: x === 411 ? '#8af6d2' : '#ed7688', d: '#fffee6', e: '#5e5988' }, x, x === 411 ? 240 : 242);
+  }
 
   // ---- the ring of stones round the fire (the back half here; the front half is drawn over the fire by Camp):
   // each stone a little lit dome, its face toward the fire the bright one

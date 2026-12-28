@@ -171,7 +171,9 @@ function a6Sculpt(G, T, tint, o = {}) {
 }
 // ================================================================ A CAMERA OF THEIR OWN, ON THE WAY IN AND ON THE WAY OUT
 // (whoever has one of those has the camera from the start: the opening's own sweep on top of it goes past the edge of the painting)
-if (typeof rfeReady === 'function') rfeReady(() => { if (typeof introCam !== 'function') return; const i0 = introCam; introCam = function (F, t) { return F && F.units && typeof ARRIVE !== 'undefined' && F.units.some(u => u.side === 'enemy' && ARRIVE[u.kind] && ARRIVE[u.kind].shot) ? null : i0.apply(this, arguments); }; });
+// (js/main.js and js/breath.js load after this one in the game itself, and before it on the filming page)
+const a6Late = fn => { if (typeof document === 'undefined') return; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); };
+a6Late(() => { if (typeof introCam !== 'function') return; const i0 = introCam; introCam = function (F, t) { return F && F.units && typeof ARRIVE !== 'undefined' && F.units.some(u => u.side === 'enemy' && ARRIVE[u.kind] && ARRIVE[u.kind].shot) ? null : i0.apply(this, arguments); }; });
 // ARRIVE[kind].shot, FALL[kind].shot: [[seconds, [zoom, x, y], or null: the ordinary one], …]. Before the first of them it's the first of them, after the last it's the ordinary one
 const a6Keys = (K, s, c) => { let i = 0; while (i < K.length - 1 && s >= K[i + 1][0]) i++; const A = K[i], B = K[Math.min(K.length - 1, i + 1)], k = B === A ? 1 : smooth(clamp((s - A[0]) / (B[0] - A[0]), 0, 1)), f = q => q || [c.z, c.x, c.y], p = f(A[1]), q = f(B[1]); if (!A[1] && !B[1]) return null; const z = lerp(p[0], q[0], k), hw = AW / 2 / z, hh = AH / 2 / z, m = LPAD / APX; return { z, x: clamp(lerp(p[1], q[1], k), hw - m, AW - hw + m), y: clamp(lerp(p[2], q[2], k), hh - m, AH - hh + m) }; };
 if (typeof View !== 'undefined' && View.camera) {

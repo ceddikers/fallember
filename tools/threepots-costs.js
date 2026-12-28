@@ -1,5 +1,6 @@
 'use strict';
-// What every card costs, and why. Written by the lab (node tools/threepots-lab.js price) from 32540 games between good players: don't change it by hand.
+// Base values and pairs from 32,540 lab games. Selected mana costs retested with 1–7 mana and no turn limit.
+// The next full threepots-lab.js price run regenerates this table.
 // Change a card's rule, then run the lab again. How it works is at the top of tools/threepots-lab.js.
 const TPCosts = (() => {
   // card=mana,worth: what it costs, and what it is worth by itself at that price, in points (one point is one more on a blank card's number;
@@ -10,12 +11,12 @@ const TPCosts = (() => {
     xGrinder=2,1.5 xInk=2,1.0 xPainter=2,1.1 xDancer=2,1.0 xRoped=2,1.3 xTamer=2,1.2 xDrummer=2,1.3 xOutrider=2,0.8 xClimber=2,1.4 xBath=2,1.2
     xSignal=2,1.1 xHarbour=2,0.8 xOcto=2,0.8 xShadow=2,0.9 xModel=2,0.7 xOx=2,1.5 xSack=2,1.1 xKeg=2,1.2 xPlanter=2,1.4 xRing=2,0.7
     xQuiet=2,1.1 xCook=2,0.8 xBell=2,1.1 xQuick=2,1.5 xAllIn=2,1.2 l4=3,1.2 lRam=3,1.3 cOwl=3,1.4 xSweeper=3,1.5 xSwim=3,1.6
-    xSteve=3,1.7 xHunter=3,1.6 xWhaler=3,1.7 sShell=3,1.7 xFell=3,1.7 xWeather=3,1.9 xPorter=3,1.9 xStilt=3,1.9 xSun=3,1.9 c3=3,2.0
+    xSteve=3,1.7 xHunter=2,1.6 xWhaler=3,1.7 sShell=3,1.7 xFell=3,1.7 xWeather=3,1.9 xPorter=3,1.9 xStilt=3,1.9 xSun=3,1.9 c3=3,2.0
     xWright=3,2.0 xSurveyor=3,1.9 b3=3,2.2 xCollector=3,2.0 xHands=3,2.0 cFire=3,1.9 xSkiff=3,2.1 xKeeper=3,2.1 bCrawl=3,2.0 xDealer=3,2.0
-    xHeron=3,2.2 xAshMother=4,2.3 bPick=4,1.8 l5=4,1.3 xRoof=4,2.3 xGull=4,2.0 xMason=4,1.9 xKite=4,2.2 s4=4,2.2 xPilgrim=4,2.3
-    sMail=4,2.1 xSable=4,2.3 xDiver=4,2.3 xShroud=4,2.3 xTicket=4,2.2 xBand=4,2.4 xSleeper=4,2.4 xRival=4,2.5 xChain=4,2.5 xLamp=4,2.2
-    xChief=4,2.3 xEel=5,2.5 xMagistrate=5,2.7 xCaptain=5,2.2 xGlass=5,2.3 xReaper=5,2.5 xNobody=5,2.5 b4=5,2.6 c4=5,2.6 xTailor=5,2.6
-    xDrake=5,2.6 xLancer=5,2.6 xBead=5,2.2 xWash=6,2.9 s5=6,2.3 xRod=6,2.3 xSaint=6,2.0 xClerk=6,2.4 xBearer=6,2.5 xStranger=6,2.5
+    xHeron=3,2.2 xAshMother=4,2.3 bPick=4,1.8 l5=4,1.3 xRoof=4,2.3 xGull=3,2.0 xMason=4,1.9 xKite=4,2.2 s4=4,2.2 xPilgrim=4,2.3
+    sMail=4,2.1 xSable=5,2.3 xDiver=4,2.3 xShroud=4,2.3 xTicket=5,2.2 xBand=4,2.4 xSleeper=4,2.4 xRival=4,2.5 xChain=4,2.5 xLamp=4,2.2
+    xChief=4,2.3 xEel=4,2.5 xMagistrate=4,2.7 xCaptain=4,2.2 xGlass=5,2.3 xReaper=5,2.5 xNobody=5,2.5 b4=4,2.6 c4=5,2.6 xTailor=5,2.6
+    xDrake=4,2.6 xLancer=5,2.6 xBead=4,2.2 xWash=6,2.9 s5=6,2.3 xRod=6,2.3 xSaint=6,2.0 xClerk=6,2.4 xBearer=6,2.5 xStranger=6,2.5
     xHost=6,2.6 xHaru=6,2.8 xTwo=6,2.2 s6=7,1.8 xSix=7,2.9 xAsOne=7,3.4 xGlutton=7,1.9 xHoard=7,4.0 xKnight=7,2.2 xJuggler=7,2.8
     xEight=7,3.9 xAdmirals=7,4.0 xAnchor=7,3.4`;
   // card+card=points: what two cards are worth together, beyond what each is worth by itself. Less than nothing: they get in each other's way

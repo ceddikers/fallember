@@ -6,16 +6,16 @@
     // Epic: reward using the fighter's tools.
     runebreaker: ['breakHeat', 2, 'Breaking a foe adds 2 Heat.'],
     runeWarbow: ['breakAim', 2, 'Breaking a foe adds 2 Steady.'],
-    crestGrimoire: ['crestWard', 0.12, 'Her first all-clean attack spell grants her a 12% HP ward.'],
+    crestGrimoire: ['crestWard', 0.12, 'The first attack spell with every key CLEAN grants a 12% HP ward.'],
     tideTome: ['tideWard', 0.06, 'At full HP after a crit, gain a 6% HP ward once per action.'],
     brineLantern: ['brineMend', 0.08, 'A knockout also heals the weakest ally for 8% HP.'],
-    ivoryColiche: ['ivoryMark', 1, 'Spend Marks below 25% enemy HP to leave 1 Mark.'],
-    emberLocket: ['locketBlock', 1, 'The first clean block each fight gives 1 extra Focus.'],
+    ivoryColiche: ['ivoryMark', 1, 'Spend Marks on a target below 25% HP to leave 1 Mark.'],
+    emberLocket: ['locketBlock', 1, 'The first CLEAN block each fight gives 1 extra Focus.'],
     // Legendary: connect two systems or share the payoff with the party.
     heartbrand: ['critHeat', 2, 'The first crit each action also adds 2 Heat.'],
     heartstring: ['critAim', 1, 'The first crit each action also grants 1 Steady.'],
-    heartsting: ['firstGold', 1, 'His first crit on each foe adds a golden Mark.'],
-    heartGrimoire: ['heartChorus', 2, 'Her ultimate gives all other active allies 2 Focus.'],
+    heartsting: ['firstGold', 1, 'The first crit on each foe adds a golden Mark.'],
+    heartGrimoire: ['heartChorus', 2, 'The ultimate grants all other active allies 2 Focus.'],
     kingsMantle: ['royalWard', 0.12, 'Brace also wards the weakest ally for 12% HP.'],
     glassFloat: ['songWard', 0.06, 'That song also wards the party for 6% HP.'],
     carvingKnife: ['carve', 1, 'A finisher kill moves all Marks to the weakest remaining foe.'],
@@ -26,9 +26,9 @@
     starCanticle: ['starBreak', 1, 'Break a foe with a paid spell to cast the next spell free.'],
     lastLight: ['lastGold', 1, 'Spending Marks on a broken foe leaves a golden Mark.'],
     dawnpiercer: ['dawnShare', 1, 'Spend full Steady to give other active allies 1 Focus once per action.'],
-    ashAtlas: ['atlas', 1, 'Every key clean on that spell makes the next of its element free too.'],
+    ashAtlas: ['atlas', 1, 'Time every key CLEAN to cast the next spell of that element free too.'],
     hearthLantern: ['hearthWard', 0.1, 'Healing a target with Regen also grants a 10% HP ward.'],
-    daybreakMail: ['dawnGuard', 0.15, 'Once per fight, a clean block without a ward restores a 15% HP ward.'],
+    daybreakMail: ['dawnGuard', 0.15, 'Once per fight, a CLEAN block without a ward grants a 15% HP ward.'],
     harbourCoat: ['harbour', 0.15, 'Excess ultimate healing becomes wards up to 15% HP.'],
     morningStar: ['morningGift', 1, 'That free skill gives other active allies 1 Focus.'],
   };
@@ -48,13 +48,8 @@
     const D = GEAR.daystar;
     D.fx.dayGlow = D.fx.glowMore;
     D.fx5.dayGlow = D.fx5.glowMore;
-    D.text = 'Resonance heals the two weakest fighters each turn, 90% stronger. A clean song gives everyone 1 Focus.';
-    D.text5 = 'Resonance heals the two weakest fighters each turn, 120% stronger. A clean song gives everyone 2 Focus.';
-  }
-  if (GEAR.shipsBell) {
-    const extra = ' At full Focus, it goes to the ally with the least instead.';
-    GEAR.shipsBell.text += extra;
-    GEAR.shipsBell.text5 += extra;
+    D.text = 'Resonance heals the 2 weakest allies for 90% more HP each turn. CLEAN on every note gives the party 1 Focus.';
+    D.text5 = 'Resonance heals the 2 weakest allies for 120% more HP each turn. CLEAN on every note gives the party 2 Focus.';
   }
 }
 
@@ -172,46 +167,46 @@ const GearPassives = {
   const traits = {
     kindle: [{ heatStart: 2 }, 'Start with 2 Heat.'],
     bank: [{ heatKeep: 1 }, 'Lose 1 less Heat when hit.'],
-    opening: [{ firstMul: 0.18 }, 'First attack deals 18% more.'],
-    riposte: [{ counterMul: 1.15 }, 'Counters deal 15% more.'],
+    opening: [{ firstMul: 0.18 }, 'Opening attack deals 18% more damage.'],
+    riposte: [{ counterMul: 1.15 }, 'Counters deal 15% more damage.'],
     rattling: [{ counterStag: 1.3 }, 'Counters cause 30% more stagger.'],
     stagger: [{ stagMul: 1.12 }, 'Deal 12% more stagger.'],
-    shatter: [{ critBroken: 1 }, 'Clean hits crit on broken foes.'],
+    shatter: [{ critBroken: 1 }, 'CLEAN hits always crit on broken foes.'],
     break: [{ breakFocus: 1 }, 'Gain 1 Focus on a break.'],
-    keen: [{ openCrit: 1 }, 'First clean hit on each foe crits.'],
+    keen: [{ openCrit: 1 }, 'First CLEAN hit on each foe always crits.'],
     aim: [{ steadyStart: 1 }, 'Start with 1 Steady.'],
-    sight: [{ steadyMore: 0.04 }, 'Deal 4% more per Steady.'],
-    steady: [{ steadyKeep: 1 }, 'Keep half Steady on a miss.'],
+    sight: [{ steadyMore: 0.04 }, 'Deal 4% more damage per Steady.'],
+    steady: [{ steadyKeep: 1 }, 'Keep half your Steady on a miss.'],
     pitch: [{ chimeStart: 1 }, 'Start with 1 Resonance.'],
-    song: [{ songMore: 1 }, 'A clean song adds 1 Resonance.'],
+    song: [{ songMore: 1 }, 'CLEAN on every note adds 1 Resonance.'],
     warm: [{ glowMore: 1 }, 'Resonance heals the weakest ally each turn.'],
-    mark: [{ markMore: 1 }, 'Clean marking cuts add 1 Mark.'],
-    gold: [{ goldMark: 1 }, 'Golden Marks count for 1 more.'],
-    finish: [{ lowFoeMul: 0.16 }, 'Deal 16% more below 25% target HP.'],
+    mark: [{ markMore: 1 }, 'CLEAN marking hits add 1 Mark.'],
+    gold: [{ goldMark: 1 }, 'Each golden Mark counts as 1 extra Mark.'],
+    finish: [{ lowFoeMul: 0.16 }, 'Deal 16% more damage to foes below 25% HP.'],
     rebound: [{ killHeal: 0.06 }, 'A knockout restores 6% HP.'],
     harvest: [{ killFocus: 1 }, 'A knockout grants 1 Focus.'],
     focus: [{ startFocus: 1 }, 'Start with 1 extra Focus.'],
     quick: [{ dodgeHaste: 1 }, 'Dodging grants 1 turn of Haste.'],
     dodge: [{ dodgeFocus: 1 }, 'Dodging grants 1 Focus.'],
-    guard: [{ blockHeal: 0.02 }, 'Clean blocks heal 2% HP.'],
-    block: [{ blockStag: 1.3 }, 'Clean blocks cause 30% more stagger.'],
+    guard: [{ blockHeal: 0.02 }, 'CLEAN blocks restore 2% HP.'],
+    block: [{ blockStag: 1.3 }, 'CLEAN blocks deal 30% more stagger.'],
     prism: [{ wardMul: 1.18 }, 'Shields are 18% stronger.'],
     rest: [{ braceHeal: 0.06 }, 'Brace heals 6% HP.'],
-    shelter: [{ braceWard: 0.09 }, 'Brace shields 9% HP.'],
+    shelter: [{ braceWard: 0.09 }, 'Brace grants a 9% HP ward.'],
     ward: [{ startWard: 0.08 }, 'Start with an 8% HP shield.'],
-    pain: [{ lowMul: 0.18 }, 'Deal 18% more below a third HP.'],
-    charge: [{ odRate: 0.12 }, 'Ultimate fills 12% faster.'],
+    pain: [{ lowMul: 0.18 }, 'Deal 18% more damage below one third HP.'],
+    charge: [{ odRate: 0.12 }, 'Ultimate ring fills 12% faster.'],
     drain: [{ critHeal: 0.03 }, 'A crit heals 3% HP once per action.'],
     spark: [{ critFocus: 1 }, 'A crit grants 1 Focus once per action.'],
-    aid: [{ benchMend: 0.25 }, 'Heals send 25% to the weakest reserve.'],
+    aid: [{ benchMend: 0.25 }, 'The weakest reserve ally also receives 25% of the largest heal.'],
     return: [{ arrivalAim: 1 }, 'Gain 1 Steady on entry.'],
     flourish: [{ arrivalMarks: 1 }, 'Apply 1 Mark on entry.'],
     pass: [{ relayFocus: 1 }, 'First swap in or out gives the newcomer 1 Focus.'],
-    edge: [{ slipEdge: 0.15 }, 'Clean dodge boosts the next action by 15%.'],
-    cross: [{ mixEl: 1 }, 'Change spell element to save 1 Focus, minimum 1.'],
-    cover: [{ thorn: 0.15 }, 'Blocks return 15% damage.'],
+    edge: [{ slipEdge: 0.15 }, 'After a CLEAN dodge, deal 15% more damage next action.'],
+    cross: [{ mixEl: 1 }, 'Switch elements to save 1 Focus per spell, down to 1.'],
+    cover: [{ thorn: 0.15 }, 'Successful blocks reflect 15% damage.'],
     heat: [{ heatStart: 4 }, 'Start with 4 Heat.'],
-    team: [{ ultHeal: 0.05 }, 'Ultimate heals the party for 5% HP.'],
+    team: [{ ultHeal: 0.05 }, 'Using the ultimate restores 5% HP to the party.'],
   };
   // Common gear stays stat-only through tempering and ascension.
   const final = {

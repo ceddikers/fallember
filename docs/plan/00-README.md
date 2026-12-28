@@ -50,7 +50,17 @@ Sorted 2026-12-11. Status is as of that day.
 | 75-area-4-enemies | Area 4's 24 enemies (15 common, 9 elites, each elite with a finisher) and its three act bosses, move by move, and why the boats stopped. Written and built 2026-12-24 while the user slept; every choice is Claude's. How to build one: 75-build-notes.md |
 | 76-area-5 | Area 5, the crossing, planned in full on the user's ask ("completely planned out"): a boat you name and fit out, three acts at sea, scenes, events, gear, boons, songs, build order. Written 2026-12-24, four decisions in its section 15. Built 2026-12-24, verdict pending (tools/area5.html) |
 | 77-area-5-enemies | Every enemy, elite, boss and secret boss of area 5, move by move. Written and built 2026-12-24, verdict pending. How to build one: 77-build-notes.md |
-| 78-area-6 | Area 6, the far shore and the end: an outline only. The true last fight and the ending from plan 71 land here. Written 2026-12-24 |
+| 78-area-6 | Area 6, the far shore and the end, planned in full 2026-12-24 on "Plan area 6": one long sunrise in three acts (the fleet, the beach, the dunes), friends who come alongside, footprints, all five on the stage at once, the last fight with the Stranger, the ending scene by scene, what comes after it, events, gear, boons, songs, build order. The ending and its four story choices approved 2026-12-25. Events remember who you've helped: built 2026-12-25. All five on the stage at once: built, played and turned down the same day, so act 3 is three on the stage and whoever swaps in comes in with a hit (a test fight of that is built, tools/comein.html, verdict pending). Nothing of the area itself yet |
+| 81-area-6-enemies | Every enemy, elite, boss and secret boss of area 6, move by move, with the last fight in four parts (section 6). Only a plan, 2026-12-24 |
+| 82-area-5-acts-2-and-3 | Area 5's acts 2 and 3 again, serious: the Small Hours (Odile, Brack, Otto, Nell, Gunnar, Hester), three new elites, seven new common enemies, the rival's fourth duel without his fire, new scenes, gear and songs. Replaces plans 76 and 77 for those two acts. Written and built 2026-12-25 overnight, verdict pending (tools/area5.html) |
+| 83-area-6-again | Area 6 again, to match: Hester and Gunnar, the Three at the Gate, new commons and elites, the scenes that change. Replaces plan 81's sections 1 to 5 and parts of 78. Written 2026-12-25. Hester's fight (section 5), the Three at the Gate (section 8), the Champion, Gunnar, the Smuggler, the last spar and the ten enemies each of all three acts are built, nothing else |
+| 84-area-6-designs | Every area 6 enemy as a picture. Wins over plan 83 on looks and powers. The user, 2026-12-25: "can we just get everything", so all 37 are being built |
+| 85-area-6-build | For whoever builds one of area 6's enemies: the bar, the files, the shared kit (js/foes/a6-kit.js), the checks, and each fight in detail. Started 2026-12-25 |
+| 86-arena | The Arena: load a run you've finished and take it through a tournament of super bosses. Six of them, one for each area cleared, and each ends with a boss that's entirely new. Two more with ten new fighters come after them (added 2026-12-27). How it works, prizes, the place in town, and the order to build it. Written and reviewed 2026-12-26. All of it is built since 2026-12-28 (what's in: docs/changelog.md) |
+| 87-arena-stone-fire-sky | The Arena's first three tournaments, fight by fight and move by move (fifteen fights) |
+| 88-arena-salt-glass-last | The other three (fifteen fights), and one more new boss in reserve |
+| 89-pair-moves-storm | The ten pair moves staged again after the Naruto Storm team ultimates, on a new toolkit (js/pairkit.js), and then one full team move. Started 2026-12-26 |
+| 90-areas-1-to-3-again | The fights of areas 1 to 3 again, at the level of the Arena ("give those fights the same love"): bodies, hits, the place and one moment for each enemy. Rules unchanged. Weakest first; the table in the file says which are done. Started 2026-12-28 |
 
 ## Done (in done/)
 | Plan | What it was |
@@ -85,6 +95,3 @@ Sorted 2026-12-11. Status is as of that day.
 | 24-area-2 | Area 2's frame (moved here 2026-12-15: all of area 2 is built) |
 | 25-area-2-enemies | Area 2's foes, move by move |
 | 27-area-2-the-rest | Area 2's run, story, events, bonds and rewards |
-| 86-arena | The Arena: load a run you've finished and take it through a tournament of super bosses. Six of them, one for each area cleared, and each ends with a boss that's entirely new. Two more with ten new fighters come after them (added 2026-12-27). How it works, prizes, the place in town, and the order to build it. Written and reviewed 2026-12-26. Being built since then, in the order of its section 11 (what's in: docs/changelog.md) |
-| 87-arena-stone-fire-sky | The Arena's first three tournaments, fight by fight and move by move (fifteen fights) |
-| 88-arena-salt-glass-last | The other three (fifteen fights), and one more new boss in reserve |

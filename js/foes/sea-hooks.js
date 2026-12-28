@@ -7,7 +7,7 @@ if (typeof sfkHook === 'function') {
 sfkHook('swordfish', {
   tones: ['#101c50', '#3464c0', '#6ca4ec', '#c0e4ff', '#ffffff'], drops: ['starScale', 'whaleRope', 'seaSilver'],
   note: "It thinks the boat is another swordfish. Block it clean and the nose goes in the deck, and then it's just a tail. Hit the tail.",
-  tells: { swfOver: '{N} jumps the rail and goes right over the deck', swfThrough: 'A plank lifts. {N} is coming up under {T}', swfFence: '{N} stands on its tail and fences', swfJelly: '{N} goes through the jellies first' },
+  tells: { swfOver: '{N} jumps right over the deck', swfThrough: '{N} breaks through the deck under {T}', swfFence: '{N} stands on its tail and fences', swfJelly: '{N} goes through the jellies first' },
   shapes: { swfOver: ['swfBow', { R: 50, a: 0.24, T: SE5_WAT }], swfThrough: (V, o) => o.put('swfDeck', { R: 46, T: SE5_WD, life: 0.75 }), swfFence: [['swfTouch', { R: 28, a: 0.05, T: SWF_ST }], ['enCut', { R: 34, a: 0.9, T: SWF_ST }], ['enCut', { R: 50, a: 1.15, T: SWF_ST }]], swfJelly: ['swfBow', { R: 50, a: 0.24, T: ['#341c6c', '#9c80e8', '#ff9cd0', '#d8f4ff', '#ffffff'] }] },
   snd: { swfOver: 'fhBeak', swfThrough: 'fhWood', swfFence: 'fhBlade', swfJelly: 'fhBeak' }, hits: { swfFence: 3 }, rhythm: { swfOver: 3, swfThrough: 3, swfFence: 3 },
 });
@@ -15,7 +15,7 @@ sfkHook('swordfish', {
 sfkHook('walrus', {
   tones: ['#582c2a', '#8c5040', '#c89478', '#ffdcb4', '#fffcec'], drops: ['starScale', 'whaleRope', 'seaSilver'],
   note: "He's only looking for somewhere to lie down. While he's at the far end, the deck runs down to him and so do you. Stop him when he slides.",
-  tells: { wlrFlop: '{N} gets both flippers up. Both of them come down', wlrTusks: '{N} rears up twice. Sometimes he only means it once', wlrBelch: '{N} has something coming up. It goes for whoever is in front', wlrBudge: '{N} is sliding down to your end, over {T}. Block it clean and he goes back', wlrBack: '{N} has had enough of this end' },
+  tells: { wlrFlop: '{N} gets both flippers up', wlrTusks: '{N} rears up at {T}', wlrBelch: '{N} lets out a belch', wlrBudge: '{N} slides down to your end', wlrBack: '{N} shuffles back across the deck' },
   shapes: { wlrFlop: ['wlrSlap', { R: 52, T: ['#3c2018', '#94602f', '#e4ac84', '#ffecd0', '#ffffff'] }], wlrTusks: [['wlrBite', { R: 46, a: 1.35 }], ['wlrBite', { R: 52, a: 1.2 }]], wlrBelch: ['wlrPuff', { R: 40 }], wlrBudge: ['wlrShove', { R: 50 }] },
   snd: { wlrFlop: 'fhWing', wlrTusks: 'fhTalon', wlrBelch: 'fhGust', wlrBudge: 'fhClub' }, hits: { wlrTusks: 2 }, rhythm: { wlrFlop: 3, wlrTusks: 3, wlrBelch: 3, wlrBudge: 3 },
 });
@@ -23,7 +23,7 @@ sfkHook('walrus', {
 sfkHook('loosecannon', {
   tones: LCN_PL, drops: ['starScale', 'whaleRope', 'oldHarpoon'],
   note: "Nobody's firing it and nobody's steering it. It goes where the deck goes. If it's lit, hit it hard enough to turn it round, then leave it alone.",
-  tells: { lcnRoll: '{N} is rolling down the deck at {T}. It starts slow', lcnBack: '{N} rolls down to your rail, and comes back', lcnLit: "A spark's got into the fuse. {N} goes off when the deck moves", lcnBang: 'The fuse is nearly gone. {N} is pointing at {T}', lcnBangF: '{N} is pointing the other way', lcnDown: '{N} is rolling down its own end' },
+  tells: { lcnRoll: '{N} rolls down the deck at {T}', lcnBack: '{N} rolls down to your rail, and comes back', lcnLit: "{N}'s fuse is lit", lcnBang: '{N} is pointing at {T}', lcnBangF: '{N} is pointing the other way', lcnDown: '{N} rolls toward its own crew' },
   shapes: { lcnRoll: ['lcnPlough', { R: 56, T: LCN_PL }], lcnBack: [['lcnPlough', { R: 50, T: LCN_PL }], ['lcnPlough', { R: 54, T: LCN_PL }]], lcnBang: ['lcnBoom', { R: 50, T: LCN_FIRE }] },
   snd: { lcnRoll: 'fhWood', lcnBack: 'fhWood', lcnBang: 'fhIron' }, hits: { lcnBack: 2 }, rhythm: { lcnRoll: 3, lcnBack: 3, lcnBang: 3 },
 });
@@ -31,7 +31,7 @@ sfkHook('loosecannon', {
 sfkHook('boarder', {
   tones: ['#48060c', '#941018', '#e02c28', '#ffa078', '#ffffff'], drops: ['starScale', 'whaleRope', 'seaSilver'],
   note: "He won't come down, so bring him down. Once he's swung in, an arrow or a bit of lightning does for the rope. So does a clean block. Then he's in the sea and it's a long climb.",
-  tells: { brdIn: '{N} swings in at {T}. It takes longer when your end is down', brdTwice: '{N} cuts on the way in, and again on the way back', brdBehind: '{N} lets go at the top. Watch behind you', brdHat: '{N} is after the charm {T} is wearing', brdUp: '{N} has to climb all the way back up', brdRide: '{N} lets go of the rope, over a swordfish', brdSwap: 'They both let go of the rail. Two ropes, three cuts' },
+  tells: { brdIn: '{N} swings in at {T}', brdTwice: '{N} swings in, and back out', brdBehind: '{N} lets go at the top', brdHat: '{N} is after the charm {T} is wearing', brdUp: '{N} has to climb all the way back up', brdRide: '{N} lets go of the rope, over a swordfish', brdSwap: 'They both let go of the rail' },
   shapes: { brdIn: ['brdSmile', { R: 54, a: 0.16, T: BRD_ST }], brdHat: ['brdNick', { R: 40, T: ['#5c1050', '#e03c94', '#ff9cd0', '#ffe8f4', '#ffffff'] }], brdTwice: [['brdSmile', { R: 46, a: 0.34, T: BRD_SV }], ['brdSmile', { R: 54, up: true, T: BRD_ST }]], brdBehind: [['brdThru', { R: 44, T: BRD_SV }], ['brdChop', { R: 54, T: BRD_RD }]], brdRide: [['swfBow', { R: 46, a: 0.24, T: SE5_WAT }], ['brdSmile', { R: 54, a: 0.4, T: BRD_ST }]], brdSwap: [['brdSmile', { R: 44, a: 0.2, T: BRD_ST }], ['brdSmile', { R: 46, a: 0.5, T: BRD_SV }], ['brdSmile', { R: 54, up: true, T: BRD_RD }]] },
   snd: { brdIn: 'fhBlade', brdHat: 'fhBlade', brdTwice: 'fhBlade', brdBehind: 'fhBlade', brdRide: 'fhBlade', brdSwap: 'fhBlade' }, hits: { brdTwice: 2, brdBehind: 2, brdRide: 2, brdSwap: 3 }, rhythm: { brdIn: 3, brdTwice: 3, brdBehind: 3, brdHat: 3, brdRide: 3, brdSwap: 3 },
 });
@@ -39,7 +39,7 @@ sfkHook('boarder', {
 sfkHook('jellies', {
   tones: JLY_ST, drops: ['starScale', 'seaSilver', 'whaleRope'],
   note: "Don't run into them. Shoot them, or throw something. When the deck runs down to their end they sting their own side, so let them.",
-  tells: { jlyDrift: '{N} go over {T} in three lots, trailing', jlyClose: '{N} shut all at once. The sting comes when they open', jlyAll: '{N} are all round you. They shut, then open, and it hits everyone', jlyShow: '{N} go dark and come on one by one. The last one stings', jlyMess: '{N} have drifted in among their own side', jlyPretty: 'There is one left. This is all it does', jlyOff: 'The last one is going home' },
+  tells: { jlyDrift: '{N} trail their tentacles over {T}', jlyClose: '{N} all shut at once', jlyAll: '{N} surround everyone', jlyShow: '{N} light up one by one', jlyMess: '{N} drift among their allies', jlyPretty: 'The last one drifts over', jlyOff: 'The last one is going home' },
   shapes: { jlyDrift: [['jlyBell', { R: 38, T: JLY_ST }], ['jlyBell', { R: 38, T: JLY_BL }], ['jlyBell', { R: 48, T: JLY_ST }]], jlyClose: ['jlyFlower', { R: 56, T: JLY_BL }], jlyAll: ['jlyFlower', { R: 40, T: JLY_BL }], jlyShow: ['jlyRod', { R: 44, T: JLY_ST }] },
   snd: { jlyDrift: 'fhWater', jlyClose: 'fhWater', jlyAll: 'fhWater', jlyShow: 'fhWater' }, hits: { jlyDrift: 3 }, rhythm: { jlyDrift: 3, jlyClose: 3, jlyAll: 3, jlyShow: 3 },
 });

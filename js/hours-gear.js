@@ -19,13 +19,13 @@ Object.assign(FIGHT_MODS, {
 });
 const HRS_GIFTS = {
   brittle: { of: 'brack', name: 'Pinch of Salt', slot: 'weapon', who: 'duelist', rar: 4, relic: true, own: 'BRACK', stat: { str: 45, crit: 8 },
-    fx: { longerYet: 0.1 }, text: 'Each hit of his attacks deals 10% more than the one before it.', fx5: { longerYet: 0.15 }, text5: 'Each hit of his attacks deals 15% more than the one before it.', embers: 380 },
+    fx: { longerYet: 0.1 }, text: "Each hit Simon lands adds 10% damage to later hits in that attack.", fx5: { longerYet: 0.15 }, text5: "Each hit Simon lands adds 15% damage to later hits in that attack.", embers: 380 },
   theCup: { of: 'brack', name: 'The Cup', slot: 'weapon', who: 'healer', rar: 4, relic: true, own: 'BRACK', stat: { mag: 46, res: 14, hp: 100 },
-    fx: { toBench: 0.5 }, text: 'There\'s always some left in it. Her heals reach everyone on the bench for half as much.', fx5: { toBench: 0.8 }, text5: 'There\'s always some left in it. Her heals reach everyone on the bench for 80% as much.', embers: 380 },
+    fx: { toBench: 0.5 }, text: "There's enough for everyone. Celestia's heals reach the bench at 50% strength.", fx5: { toBench: 0.8 }, text5: "There's enough for everyone. Celestia's heals reach the bench at 80% strength.", embers: 380 },
   blackGlove: { of: 'odile', name: 'The Black Glove', slot: 'charm', rar: 5, relic: true, own: 'ODILE', stat: { str: 20, mag: 20, hp: 140 },
-    fx: { puppet5: 0.5 }, text: 'Once each fight, the first skill a friend hits with happens again right after, at half strength.', fx5: { puppet5: 0.7, puppetN: 2 }, text5: 'Twice each fight, a skill a friend hits with happens again right after, at 70% strength.', embers: 700 },
+    fx: { puppet5: 0.5 }, text: "When another ally hits with a skill, the wearer follows up for 50% of its total damage. Once per fight.", fx5: { puppet5: 0.7, puppetN: 2 }, text5: "When another ally hits with a skill, the wearer follows up for 70% of its total damage. Twice per fight.", embers: 700 },
   handMirror: { of: 'otto', name: 'The Hand Mirror', slot: 'charm', rar: 5, relic: true, own: 'OTTO', stat: { hp: 320, res: 26, def: 14 },
-    fx: { mirror5: 0.33 }, text: "Once each fight, the first hit worth more than a third of the wearer's HP lands on their reflection instead.", fx5: { mirror5: 0.25, mirrorN: 2 }, text5: "Twice each fight, a hit worth more than a quarter of the wearer's HP lands on their reflection instead.", embers: 700 },
+    fx: { mirror5: 0.33 }, text: "The reflection takes hits that would cost the wearer over 33% of their max HP. Once per fight.", fx5: { mirror5: 0.25, mirrorN: 2 }, text5: "The reflection takes hits that would cost the wearer over 25% of their max HP. Twice per fight.", embers: 700 },
 };
 Object.assign(GEAR, HRS_GIFTS); if (typeof A5_GIVEN !== 'undefined') { Object.assign(A5_GIVEN, HRS_GIFTS); A5_GIVEN.theCrank.of = 'nell'; }
 for (const id in HRS_GIFTS) { if (typeof NEW_WEAPONS !== 'undefined') NEW_WEAPONS[id] = HRS_GIFTS[id]; ITEMS['relic_' + id] = { name: 'Relic: ' + HRS_GIFTS[id].name, rar: HRS_GIFTS[id].rar, kind: 'relic', gear: id }; }
@@ -35,12 +35,12 @@ if (typeof A5_SECRET_BOONS !== 'undefined') { A5_SECRET_BOONS.odile = ['encore5'
 if (typeof BOONS !== 'undefined') {
   const B = (own, name, text, mod) => ({ party: true, tier: 2, set: true, own, name, text, mod });
   Object.assign(BOONS, {
-    encore5:   B('ODILE', 'Encore', 'After anyone uses an ultimate, the next friend to attack deals 50% more damage.', { encore5: 0.5 }),
-    applause5: B('ODILE', 'Hold Your Applause', 'Block every hit of an attack CLEAN and that fighter gets 1 Focus.', { applause5: 1 }),
-    curtain5:  B('ODILE', 'Curtain Up', "Everyone's first turn against an elite or a boss deals 40% more damage.", { curtain5: 0.4 }),
-    still5:    B('OTTO', 'Still Water', "A fighter who hasn't been hit since their last turn deals 20% more damage.", { still5: 0.2 }),
+    encore5:   B('ODILE', 'Encore', 'After an ultimate, the next attack by a different ally deals 50% more damage.', { encore5: 0.5 }),
+    applause5: B('ODILE', 'Hold Your Applause', 'A fighter who blocks every hit CLEAN gains 1 Focus.', { applause5: 1 }),
+    curtain5:  B('ODILE', 'Curtain Up', "Against elites and bosses, each ally deals 40% more damage on their first turn.", { curtain5: 0.4 }),
+    still5:    B('OTTO', 'Still Water', "From turn 2 on, allies deal 20% more damage if they haven't been hit since their last turn.", { still5: 0.2 }),
     upside5:   B('OTTO', 'The Other Way Up', 'Fighters below 30% HP deal 35% more damage.', { upside5: 0.35 }),
-    pardon5:   B('OTTO', 'I Do Beg Your Pardon', 'Enemies take 15% more damage until the next one of them attacks after they have.', { pardon5: 0.15 }),
+    pardon5:   B('OTTO', 'I Do Beg Your Pardon', 'The last enemy to attack takes 15% more damage.', { pardon5: 0.15 }),
   });
   BOONS.pardon5.text = 'The last enemy to attack takes 20% more damage.'; BOONS.pardon5.mod.pardon5 = 0.2;
 }

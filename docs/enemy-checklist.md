@@ -98,10 +98,14 @@ How to check: run `python tools/aimcheck.py`, then again with each of `ko=1`, `a
 
 ## Readability and words
 
-- [ ] **A foe tell line for every move,** in the foetells style ("The Tusker throws an angry combo"). All of them live in
-      js/foetells.js. A move that always hits everyone says so in the line ("all of you", "everyone", "each of you"); there's no
+- [ ] **A foe tell line for every move,** one short sentence that says what happens and nothing else ("The orcas make a wave",
+      "The Tusker throws an angry combo"). At most 44 letters. Never how the move works, how many hits, when to block or what a
+      block earns (user, 2026-12-26: "NOT an entire move explanation"). They live in js/foetells.js, or in `tells:` in the
+      enemy's own hooks file. A move that always hits everyone says so in the line ("all of you", "everyone", "each of you"); there's no
       WHOLE PARTY sign any more. Run `node tools/movecheck.js OUT --says --nopics --chunk=300 --jobs=4`: every list must be "none".
 - [ ] **Statuses are icons.** Statuses show as icons with a hover, never as text.
+- [ ] **Nothing covers it.** Its name isn't on it or on the enemy beside it, and it isn't behind the party's health bars, in every pairing the
+      road can make: `node tools/audit.js tools/audit/hidden.js "" 6 '{"only":["part of its name"]}'` (user, 2026-12-25: "swordfish is blocked by the names")
 - [ ] **Plain words.** Move names and lines use plain words a middle schooler can read: no AI tells, no stand-ins for
       plain words.
 - [ ] **No text collisions.** Numbers and words don't overlap.
@@ -134,6 +138,8 @@ Each of these was missing on some enemy when everything was gone over, and nothi
 - [ ] **A new status has an icon,** and the enemy's count on screen is a number, not an object. Run
       `node tools/audit.js tools/audit/drawn.js "" 6` and `tools/audit/badtext.js`: they draw every fight and catch both.
 - [ ] **A file that changes motion or timing is in tools/film.html by hand.** `node tools/syncpages.js` does the other pages, not this one.
+- [ ] **Hits send people the right way.** A blow that comes from behind them or from straight above needs `art.hitWay` (js/hitway.js), or they fall back towards it. Look at every hit close up: `node tools/smoothcheck.js OUT --hits MOVE:FIGHT::skill=1;noguard=1`.
+- [ ] **It's smooth.** The same tool lists jumps, flickers and slow pictures. A light that isn't a hit needs `in` (seconds to come up).
 
 ## Showing it
 

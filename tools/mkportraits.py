@@ -278,7 +278,10 @@ def talk2_cells(sheet, cols, rows, n):
     for k in range(n):
         c, r = k % cols, k // cols
         cell = im.crop((round(c * cw + 3), round(r * ch + 3), round((c + 1) * cw - 3), round((r + 1) * ch)))
-        cut.append(clear_bg(cell, bg, 30))
+        # Simon's sleeve shadows are close to the flat violet backdrop.
+        # Keep the edge flood out of the folds on both versions of his coat.
+        tol = 10 if sheet in ("duelist-talk2", "duelistBare-talk2") else 30
+        cut.append(clear_bg(cell, bg, tol))
     # one box round the figure in every cell (so the sheets' own margins don't make one person smaller than another,
     # and the twelve stay lined up with each other), widened to BUST_W : BUST_H about its middle
     bx = [c.getchannel("A").getbbox() or (0, 0, c.width, c.height) for c in cut]

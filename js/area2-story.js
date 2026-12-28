@@ -42,19 +42,25 @@ const AshMaskScene = Object.assign(Object.create(SceneC), {
   LINES0: [
     { id: 'knee', text: 'It goes down on one knee. The fire on its blade goes out.' },
     { id: 'hand', who: 'duelist', mood: 'neutral', text: 'Its hand\'s still up. Careful.', alt: ['healer', 'mage'] },
-    { id: 'wants', who: 'archer', mood: 'neutral', text: 'It wants the sword.', alt: ['healer', 'duelist'] },
-    { id: 'whole', who: 'mage', mood: 'worried', text: 'I think it did the whole time. Every time it swung at you it was looking at your hand.', alt: ['healer', 'duelist'] },
-    { id: 'still', who: 'hero', mood: 'deadpan', text: 'Still looking.' },
-    { id: 'drops', text: 'Its arm comes down, and then its head. The hat falls off, and the mask comes off with it.' },
-    { id: 'another', who: 'duelist', mood: 'surprised', text: 'There\'s another one under it.', alt: ['mage', 'archer', 'healer'] },
-    { id: 'kid', who: 'healer', mood: 'worried', text: 'That one would fit a child.', alt: ['mage', 'archer'] },
+    { id: 'wants', who: 'archer', mood: 'neutral', friends: { duelist: 'look' }, cueWord: "sword", text: 'It wants the sword.', alt: ['healer', 'duelist', 'mage', 'hero'] },
+    { id: 'whole', who: 'mage', mood: 'worried', text: 'It kept watching your hand. Even when it swung at you.', alt: ['healer', 'duelist'] },
+    { id: 'still', who: 'hero', mood: 'worried', text: "Look. Its hand's going up with it." },
+    { id: 'drops', friends: { mage: 'look' }, text: 'Its arm comes down, and then its head. The hat falls off, and the mask comes off with it.' },
+    { id: 'another', who: 'duelist', mood: 'surprised', friends: { mage: 'look' }, cueWord: "another", text: 'There\'s another one under it.', alt: ['mage', 'archer', 'healer', 'hero'] },
+    { id: 'kid', who: 'healer', mood: 'worried', friends: { duelist: 'bow' }, text: 'That one would fit a child.', alt: ['mage', 'archer'] },
     { id: 'under', who: 'mage', mood: 'worried', text: 'So what\'s under that one?', alt: ['duelist', 'archer'] },
     { id: 'wind', text: 'Nobody gets to look. The wind gets into the coat, and the whole thing blows away as ash.' },
     { id: 'hat', who: 'healer', mood: 'neutral', text: 'You\'re taking the hat?', need: ['healer', 'mage'] },
-    { id: 'some', who: 'mage', mood: 'sad', text: 'I just, um. I don\'t want to leave it out here.' },
-    { id: 'go', who: 'hero', mood: 'neutral', text: 'Okay. Bring it.' },
+    { id: 'some', who: 'mage', mood: 'sad', friends: { healer: 'bow' }, cueWord: "leave", text: "I don't want to leave it out here." },
+    { id: 'inside', who: 'hero', need: 'mage', mood: 'worried', text: "Is there a name inside?" },
+    { id: 'seam', who: 'mage', mood: 'sad', text: "No. Somebody's sewn up the brim, though. Look how small the stitches are.", friends: { hero: 'lean' }, cueWord: 'stitches' },
+    { id: 'go', who: 'hero', mood: 'neutral', text: "Here. There's room in my pack.", need: 'mage' },
   ],
-  prep2() { this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k)); },
+  prep2() {
+    this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k));
+    if (!this.kinds.length) this.SCRIPT = this.SCRIPT.map(l => l.id === 'still' ?
+      { ...l, text: "Even up here? You can still see it?" } : l);
+  },
   field() { return 'steppe'; },
   timing() {
     const T = this.T;
@@ -275,10 +281,12 @@ const YardScene = Object.assign(Object.create(SceneC), {
 const GateFiveScene = Object.assign(Object.create(YardScene), {
   LINES0: [
     { id: 'hold', who: 'master', mood: 'neutral', text: 'Hold on. Stand still a second, all of you.' },
-    { id: 'count', who: 'master', mood: 'lesson', text: 'One. Two. Three. Four. Five.', hold: 0.2 },
+    { id: 'count', who: 'master', mood: 'lesson', friends: { mage: 'tilt' }, cueWord: 'Five', text: 'One. Two. Three. Four. Five.', hold: 0.2 },
     { id: 'forget', who: 'mage', mood: 'surprised', text: 'Did we forget something?' },
-    { id: 'no', who: 'master', mood: 'neutral', text: 'No. Go on, you\'re losing the morning.' },
-    { id: 'always', who: 'archer', mood: 'neutral', text: 'Does he always count?' },
+    { id: 'bag', who: 'duelist', mood: 'neutral', need: 'mage', text: "If it's your book, I've got it.", friends: { mage: 'look' }, cueWord: 'book' },
+    { id: 'pocket', who: 'mage', mood: 'surprised', need: 'duelist', text: "You have? I was just about to go back for it." },
+    { id: 'no', who: 'master', mood: 'neutral', text: "You're all here. Go on, you're losing the morning." },
+    { id: 'always', who: 'archer', mood: 'neutral', friends: { mage: 'look' }, text: 'Does he always count?' },
     { id: 'first', who: 'hero', mood: 'half', text: 'It used to just be me.' },
   ],
   timing() {
@@ -307,18 +315,39 @@ const GateFiveScene = Object.assign(Object.create(YardScene), {
 });
 
 const FiveBackScene = Object.assign(Object.create(YardScene), {
+  prep2() {
+    YardScene.prep2.call(this);
+    const n = this.kinds.length + 1;
+    if (n === 5) return;
+    // Keep the last arrival separate. Only the outward trip requires all five.
+    const numbers = ['One.', 'Two.', 'Three.', 'Four.'];
+    const solo = {
+      walk: 'It takes four days to walk home. The old man is waiting by the gate.',
+      count: "There you are.",
+      five: "I was starting to worry.",
+      bed: "Have you been out here all night?",
+      lingers: "Most of it. Come on, let's get you to bed.",
+    };
+    const words = n === 1 ? solo : { count: numbers.slice(0, n - 1).join(' '), five: numbers[n - 1] };
+    this.SCRIPT = this.SCRIPT.map(l => words[l.id] ? { ...l, text: words[l.id] } : l);
+  },
   LINES0: [
     { id: 'walk', text: 'It takes four days to walk home. Nobody has said much since yesterday.' },
     { id: 'count', who: 'master', mood: 'lesson', text: 'One. Two. Three. Four.', hold: 0.5 },
-    { id: 'five', who: 'master', mood: 'impressed', text: 'Five.' },
-    { id: 'dragon', who: 'mage', mood: 'happy', text: 'We beat the dragon! It, um. It sort of went out, actually. I wrote it all down.', alt: ['duelist'] },
-    { id: 'bed', who: 'healer', mood: 'tired', text: 'You can read it to him tomorrow. Everybody, inside. Sleep.', alt: ['archer'] },
-    { id: 'hand', who: 'hero', mood: 'neutral', text: 'Did anybody ever tell you about the hand?' },
+    { id: 'five', who: 'master', mood: 'impressed', friends: { hero: 'breath' }, text: 'Five.' },
+    { id: 'dragon', who: 'mage', mood: 'worried', friends: { duelist: 'bow' }, cueWord: "dragon", text: "I wrote down what happened to the dragon. Do you want to hear it?" },
+    { id: 'instead', who: 'duelist', mood: 'worried', need: 'mage', text: "Sophie, you fell asleep twice trying to read it to me." },
+    { id: 'awake', who: 'mage', need: 'duelist', mood: 'flustered', text: "I was looking for my place.", friends: { hero: 'soft' }, cueWord: 'place' },
+    { id: 'read', who: 'master', mood: 'neutral', need: 'mage', text: "I do. Come and read it to me at breakfast." },
+    { id: 'bed', who: 'healer', mood: 'tired', text: "I'm going to bed. I could fall asleep standing here.", alt: ['archer','duelist','mage','hero'] },
+    { id: 'lingers', who: 'master', mood: 'neutral', text: "You too, {hero}." },
+    { id: 'alone', who: 'hero', mood: 'worried', text: "Just a minute. I wanted to ask you something." },
+    { id: 'hand', who: 'hero', mood: 'neutral', cueWord: "hand", text: 'Did anybody ever tell you about the hand?' },
     { id: 'where', who: 'master', mood: 'neutral', text: 'What hand?' },
     { id: 'there', who: 'hero', mood: 'neutral', text: 'The one up in the sky. It had hold of the wound. It was pulling it open.' },
     { id: 'what', who: 'hero', mood: 'worried', text: 'Have you seen it?' },
     { id: 'rest', who: 'master', mood: 'sigh', text: 'How close did you get?' },
-    { id: 'know', who: 'hero', mood: 'deadpan', text: 'I asked you first.' },
+    { id: 'know', who: 'hero', mood: 'worried', text: 'I asked you first.' },
     { id: 'go', who: 'master', mood: 'neutral', text: 'I heard you. Sit down, will you? You\'re swaying.' },
   ],
   timing() {
@@ -330,9 +359,10 @@ const FiveBackScene = Object.assign(Object.create(YardScene), {
       const id = this.SCRIPT[i].id;
       if (i === 0) return Math.max(t, 1.5);
       if (id === 'count') return Math.max(t, at('hero') - 0.6);
-      if (id === 'five') return Math.max(t + 0.3, at('healer') + 0.1);
+      if (id === 'five') return Math.max(t + 0.3, at(this.kinds.at(-1) || 'hero') + 0.1);
       if (id === 'dragon') return t + 0.4;
-      if (id === 'hand') return t + 2.0;
+      if (id === 'lingers') return t + 1.4;
+      if (id === 'hand') return t + 0.5;
       if (id === 'where') return t + 0.4;
       if (id === 'what') return t + 0.9;
       if (id === 'rest') return t + 2.0;
@@ -382,21 +412,34 @@ const FirstAshScene = Object.assign(Object.create(SceneC), {
   LINES0: [
     { id: 'over', text: 'Four days out, the road comes over a hill, and that\'s the end of the grass.' },
     { id: 'snow', who: 'mage', mood: 'surprised', text: 'Is that snow?' },
-    { id: 'hoods', who: 'healer', mood: 'worried', text: 'No, those are embers. Don\'t let them get in your hair.' },
+    { id: 'hoods', who: 'healer', mood: 'worried', friends: { mage: 'recoil' }, text: "Embers. Don't let them get in your hair.", alt: ['archer', 'hero'] },
     { id: 'far', who: 'duelist', mood: 'neutral', text: 'Everything\'s burnt. How far does it go?' },
-    { id: 'map', who: 'mage', mood: 'worried', text: "The map says it's all fields from here. There's little sheep drawn on it." },
+    { id: 'map', who: 'mage', mood: 'worried', friends: { hero: 'tilt' }, cueWord: "sheep", text: "The map says it's all fields from here. There's little sheep drawn on it." },
     { id: 'old', who: 'duelist', mood: 'neutral', text: 'How old is that map?', need: ['duelist', 'mage'] },
-    { id: 'really', who: 'mage', mood: 'flustered', text: '...Really old.', need: ['duelist', 'mage'] },
-    { id: 'quiet', who: 'healer', mood: 'worried', text: 'You haven\'t said anything since the hill. What is it?', need: ['healer', 'archer'] },
-    { id: 'tracks', who: 'archer', mood: 'neutral', text: 'There\'s no tracks. I can\'t even find a bird.' },
-    { id: 'doing', who: 'mage', mood: 'surprised', text: 'Um. Your sword\'s doing something.', alt: ['duelist', 'healer'] },
-    { id: 'hot', who: 'hero', mood: 'neutral', text: 'Yeah. It got hot.' },
-    { id: 'going', who: 'mage', mood: 'surprised', text: 'They\'re all going to it. Look, they\'re not even landing.', alt: ['healer', 'duelist'] },
+    { id: 'really', who: 'mage', mood: 'flustered', friends: { healer: 'soft' }, cueWord: "old", text: '...Really old.', need: ['duelist', 'mage'] },
+    { id: 'quiet', who: 'healer', mood: 'worried', text: 'Tess? What are you looking for down there?', need: ['healer', 'archer'] },
+    { id: 'tracks', who: 'archer', mood: 'neutral', friends: { healer: 'bow' }, text: "I can't find a single track in all this ash. Not even a bird's." },
+    { id: 'marks', who: 'mage', mood: 'worried', need: 'archer', text: "Wait. Where are ours?" },
+    { id: 'ours', who: 'archer', mood: 'worried', need: 'mage', text: "Just behind you. See how fast they're filling in?", friends: { mage: 'look', duelist: 'look' }, cueWord: 'behind' },
+    { id: 'doing', who: 'mage', mood: 'worried', friends: { healer: 'lean' }, text: "{hero}, is your hand all right? You keep changing your grip.", alt: ['duelist', 'healer', 'archer', 'hero'] },
+    { id: 'hot', who: 'hero', mood: 'worried', friends: { archer: 'look' }, cueWord: "hot", text: "It's the sword. It's getting hot." },
+    { id: 'going', who: 'mage', mood: 'surprised', friends: { duelist: 'look' }, cueWord: 'embers', text: "Look at the embers! They're all going straight for it.", alt: ['healer', 'duelist', 'archer'] },
     { id: 'never', who: 'hero', mood: 'worried', text: 'It\'s never done that.' },
     { id: 'away', who: 'duelist', mood: 'neutral', text: 'So maybe put it away?', alt: ['healer'] },
-    { id: 'dont', who: 'archer', mood: 'determined', text: 'Don\'t. Something\'s coming.', alt: ['mage', 'duelist', 'healer', 'hero'] },
+    { id: 'dont', who: 'archer', mood: 'determined', friends: { hero: 'recoil' }, cueWord: "coming", text: "Don't. Something's coming.", alt: ['mage', 'hero'] },
   ],
-  prep2() { this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k)); },
+  prep2() {
+    this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k));
+    const solo = !this.kinds.length, away = this.SCRIPT.some(l => l.id === 'away');
+    this.SCRIPT = this.SCRIPT.map(l => {
+      if (l.id === 'dont') return { ...l, text: away ? l.text : "Something's coming.", friends: l.who === 'hero' ? {} : l.friends };
+      if (!solo) return l;
+      if (l.id === 'hoods') return { id: 'hoods', text: 'Embers fall like snow on the road ahead.' };
+      if (l.id === 'doing') return { id: 'doing', text: 'He shifts his grip twice in as many steps.' };
+      if (l.id === 'never') return { ...l, text: "Why are they all coming straight for my sword?" };
+      return l;
+    });
+  },
   field() { return 'steppe'; },
   inPath(k) { const [x, y] = FSP[k]; return [[-40 - (306 - x) * 0.5, y + 4], [x * 0.5, y + 3], [x, y]]; },
   timing() {
@@ -406,7 +449,7 @@ const FirstAshScene = Object.assign(Object.create(SceneC), {
     this.wait = (i, t) => {
       const id = this.SCRIPT[i].id;
       if (i === 0) return Math.max(t, 1.9);
-      if (id === 'snow') return Math.max(t + 0.3, T.there - 1.2);
+      if (i === 1) return Math.max(t + 0.3, T.there - 1.2);
       if (id === 'quiet') return t + 1.0;
       if (id === 'doing') return t + 2.2;
       if (id === 'going') return t + 0.5;
@@ -414,11 +457,17 @@ const FirstAshScene = Object.assign(Object.create(SceneC), {
       return t + 0.2;
     };
     this.times(0, 0); this.V = V;
+    // Give Sophie time to follow Tess's gaze before Ash draws the sword.
+    T.prints = this.here('mage') && this.here('archer') ? this.S_('ours') : Infinity;
     const q = this.here('archer') && isFinite(this.S_('quiet')) ? this.S_('quiet') : this.S_('tracks');
     T.kneel = isFinite(q) ? q - 1.1 : 1e9; T.draw = this.S_('doing') - 1.5; T.rise = this.S_('dont') - 0.35;
     const e = this.E[this.E.length - 1]; this.out = e + 0.9; this.len = this.out + 1.0;
   },
-  place(k, t) { const w = this.walk(t, this.T.in + this.T.late[k], this.inPath(k), this.V); return this.at0([w.x, w.y], 1, w); },
+  place(k, t) {
+    const w = this.walk(t, this.T.in + this.T.late[k], this.inPath(k), this.V);
+    const lookBack = k === 'mage' && t >= this.T.prints + 0.42 && t < this.T.draw - 0.15;
+    return this.at0([w.x, w.y], lookBack ? -1 : 1, w);
+  },
   pose(k, t, C) {
     const T = this.T, p = A2S.idle(k);
     if (k === 'archer') {          // (down on one knee with her hand near the ground; up again, bow ready, at the end)
@@ -427,6 +476,10 @@ const FirstAshScene = Object.assign(Object.create(SceneC), {
       return A2S.go(this, k, r > 0 ? Object.assign({}, poseMix(p, Object.assign({}, ARCH_POSES.ready), r)) : p, C, t);
     }
     if (k === 'mage') p.tip -= 8 * this.ev(t, this.S_('snow') - 0.5, this.E_('snow') + 0.4, 0.4, 0.5);
+    if (k === 'mage' && Number.isFinite(T.prints)) {
+      const down = this.ev(t, T.prints + 0.52, T.draw - 0.56, 0.42, 0.34);
+      p.tip += 11 * down; p.lean += 7 * down;
+    }
     if (k === 'duelist') { const g = this.up(t, T.rise + 0.35, 0.35); if (g > 0) return A2S.go(this, k, Object.assign({}, poseMix(p, castPose(Object.assign({}, DUEL_POSES.guard, { adv: 0 })), 0.8 * g)), C, t); }
     return A2S.go(this, k, p, C, t);
   },
@@ -440,6 +493,10 @@ const FirstAshScene = Object.assign(Object.create(SceneC), {
     const EASE = this.flat(ST, { f: 11, s: 7, u: 62 }, this.SIDE_L, 0.1, { bYaw: 0.1, bPitch: 0.25 });
     const p = Object.assign({}, this.keys([[0, stand], [T.draw - 0.4, stand], [T.draw, HILT, 0.4], [T.draw + 0.65, HIGH, 0.65], [T.rise + 0.2, HIGH], [T.rise + 0.6, EASE, 0.4]], t));
     p.stt += Math.sin(t * TAU / 3.4) * 0.3;
+    // He adjusts his grip twice before anyone asks about his hand.
+    const hot = this.ev(t, T.draw + 0.56, T.draw + 0.78, 0.13, 0.22)
+      + 0.72 * this.ev(t, T.draw + 1.08, T.draw + 1.27, 0.12, 0.25);
+    p.hRu -= 5 * hot; p.hRf -= 3 * hot; p.bPitch -= 0.18 * hot;
     this.drawn = t >= T.draw;
     return { x: w.x, y: w.y, ang: 0, p, sheathed: !this.drawn };
   },
@@ -448,6 +505,18 @@ const FirstAshScene = Object.assign(Object.create(SceneC), {
   pull(t) { return this.up(t, this.T.draw + 0.9, 2.2); },
   // the embers coming down: slow, swaying, each with its own fall. Where they land they glow a moment and go out
   drawFloor(q, t) {
+    if (Number.isFinite(this.T.prints) && t > this.T.there) {
+      // Shallow boot marks behind Sophie. The oldest fill first.
+      q.save();
+      q.fillStyle = '#572120';
+      const [x, y] = FSP.mage;
+      for (let i = 0; i < 5; i++) {
+        const left = x - 17 - 13 * i, top = y + (i % 2 ? -3 : 1);
+        q.globalAlpha = 0.67 * (1 - this.up(t, this.T.prints + 2 - i * 0.65, 3.2));
+        q.fillRect(left, top, 3, 2); q.fillRect(left + 4, top, 5, 2);
+      }
+      q.restore();
+    }
     for (let i = 0; i < 70; i++) {
       const per = 5 + 5 * hash2(i, 1, 411), u = ((t / per + hash2(i, 2, 411)) % 1 + 1) % 1, n = Math.floor(t / per + hash2(i, 2, 411));
       if (u > 0.5) continue;
@@ -480,6 +549,10 @@ const FirstAshScene = Object.assign(Object.create(SceneC), {
     const T = this.T, q = Math.min(T.kneel, T.draw - 1.5);
     const K = [[0, { x: 380, y: 96, z: 1.5 }], [1.2, { x: 372, y: 100, z: 1.5 }], [T.there - 0.6, { x: 318, y: 196, z: 1.45 }], [q - 0.2, { x: 318, y: 204, z: 1.55 }]];
     if (T.kneel < 1e8) K.push([T.kneel + 0.9, { x: 358, y: 228, z: 2.2 }], [this.E_('tracks') + 0.1, { x: 358, y: 228, z: 2.2 }]);
+    if (Number.isFinite(T.prints)) {
+      const both = { x: 295, y: 248, z: 2 };
+      K.push([this.S_('marks') + 0.95, both], [T.draw - 0.8, both]);
+    }
     K.push([T.draw + 0.7, { x: 310, y: 222, z: 2.5 }], [T.rise, { x: 312, y: 221, z: 2.6 }], [T.rise + 0.9, { x: 352, y: 206, z: 1.6 }], [this.len, { x: 372, y: 204, z: 1.5 }]);
     return A2S.cam(K, t);
   },
@@ -493,20 +566,30 @@ const HGP = { hero: [300, 262], mage: [256, 272], duelist: [334, 246], archer: [
 const NestGroundScene = Object.assign(Object.create(SceneC), {
   LINES0: [
     { id: 'top', text: 'The path stops at the top of the storm. Something dragged whole trees up here and made a nest out of them.' },
-    { id: 'swords', who: 'duelist', mood: 'surprised', text: 'There\'s swords in it. And shields. There\'s a lot of them.', alt: ['mage', 'archer'] },
-    { id: 'eleven', who: 'hero', mood: 'neutral', text: 'Eleven.' },
-    { id: 'count', who: 'healer', mood: 'stern', text: 'You don\'t have to count them.' },
-    { id: 'where', who: 'mage', mood: 'worried', text: "If this is her nest, where's...", alt: ['duelist', 'healer'] },
-    { id: 'up', who: 'archer', mood: 'neutral', text: 'She\'s right above us. She\'s been there since the last ledge.', alt: ['duelist', 'healer', 'mage'] },
+    { id: 'swords', who: 'duelist', mood: 'surprised', friends: { mage: 'lean' }, cueWord: "swords", text: 'There are swords in it. And shields. A lot of them.', alt: ['mage', 'archer', 'healer', 'hero'] },
+    { id: 'eleven', who: 'hero', mood: 'neutral', friends: { healer: 'bow' }, text: 'Eleven.' },
+    { id: 'count', who: 'healer', mood: 'worried', text: 'You can stop counting, {hero}.' },
+    { id: 'stopped', who: 'hero', mood: 'worried', need: 'healer', text: 'I did. There are more over there.', friends: { healer: 'bow' }, cueWord: 'more' },
+    { id: 'where', who: 'mage', mood: 'worried', text: "If this is her nest, where's...", alt: ['hero'] },
+    { id: 'up', who: 'archer', mood: 'neutral', friends: { mage: 'recoil' }, text: "She's right above us. She's been there since the last ledge.", alt: ['duelist', 'healer', 'hero'] },
     { id: 'eye', who: 'archer', mood: 'neutral', text: 'She keeps her left side turned away. Somebody cut her across the eye.' },
-    { id: 'me', who: 'hero', mood: 'neutral', text: 'That was me.', need: ['archer'] },
-    { id: 'shrine', who: 'mage', mood: 'worried', text: "That's the one from the shrine? I thought she was all right.", need: ['mage', 'archer'] },
-    { id: 'knows', who: 'archer', mood: 'neutral', text: 'Then she knows what you smell like.' },
-    { id: 'house', who: 'duelist', mood: 'worried', text: "She was trying to get us away from here, wasn't she?", alt: ['healer'] },
-    { id: 'healer', who: 'healer', mood: 'determined', text: 'We still have to get past. Everybody stay where I can see you.', alt: ['duelist', 'mage'] },
-    { id: 'here', who: 'archer', mood: 'shout', text: 'She\'s turning!', alt: ['mage', 'duelist', 'healer', 'hero'] },
+    { id: 'me', who: 'hero', mood: 'neutral', friends: { archer: 'look' }, cueWord: "me", text: 'That was me.', need: ['archer'] },
+    { id: 'shrine', who: 'mage', mood: 'worried', friends: { hero: 'look' }, cueWord: "shrine", text: "That's the one from the shrine? I thought she was all right.", need: ['mage', 'archer'] },
+    { id: 'regret', who: 'hero', mood: 'worried', need: ['mage','archer'], text: "So did I. She flew off so fast.", friends: { mage: 'bow' }, cueWord: 'flew' },
+    { id: 'lower', who: 'mage', mood: 'worried', need: 'archer', text: "Could we go round? She might let us past if we stay away from the nest." },
+    { id: 'knows', who: 'archer', mood: 'worried', text: "She's watching the path behind us, too. That's the way we'd have to go." },
+    { id: 'house', who: 'duelist', mood: 'worried', text: "She's watching me. I move, she moves." },
+    { id: 'healer', who: 'healer', mood: 'stern', text: "Back up slowly. Stay where I can see you.", alt: ['archer', 'mage', 'hero'] },
+    { id: 'here', who: 'archer', mood: 'surprised', text: 'She\'s turning!', alt: ['mage', 'duelist', 'healer', 'hero'] },
   ],
-  prep2() { this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k)); },
+  prep2() {
+    this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k));
+    if (!this.kinds.length) this.SCRIPT = this.SCRIPT.map(l => {
+      if (l.id === 'up') return { id: 'up', text: 'A shadow passes over the nest. She circles back, right over his head.' };
+      if (l.id === 'healer') return { ...l, text: "Easy. I'm going back the way I came." };
+      return l;
+    });
+  },
   field() { return 'nest'; },
   inPath(k) { const [x, y] = HGP[k]; return [[-40 - (334 - x) * 0.5, y + 10], [x * 0.5, y + 6], [x, y]]; },
   timing() {
@@ -524,10 +607,18 @@ const NestGroundScene = Object.assign(Object.create(SceneC), {
     };
     this.times(0, 0);
     T.f1 = this.S_('up') - 1.5; T.f2 = isFinite(this.S_('eye')) ? this.S_('eye') + 0.9 : T.f1 + 4; T.f3 = this.S_('here') - 0.9;
+    T.retreat = this.S_('healer') + 0.3;
     T.draw = this.S_('here') - 0.2; T.f4 = this.E_('here') + 0.15;
     this.out = T.f4 + 0.9; this.len = this.out + 0.8;
   },
-  place(k, t) { const w = this.walk(t, this.T.in + this.T.late[k], this.inPath(k), this.V); return this.at0([w.x, w.y], 1, w); },
+  approach(k, t) {
+    const T = this.T, back = T.retreat + T.late[k] * 0.22;
+    if (t <= back) return this.walk(t, T.in + T.late[k], this.inPath(k), this.V);
+    const [x, y] = HGP[k], w = this.walk(t, back, [[x, y], [x - 13, y + 1]], 14);
+    // Keep looking up at her while taking one step back.
+    return { ...w, gone: -w.gone };
+  },
+  place(k, t) { const w = this.approach(k, t); return this.at0([w.x, w.y], 1, w); },
   pose(k, t, C) {
     const T = this.T, p = A2S.idle(k), look = Math.max(this.ev(t, T.f1 + 0.15, T.f2 + 2.2, 0.35, 0.6), this.up(t, T.f3 + 0.1, 0.3)), r = this.up(t, T.draw + 0.1 * k.length / 4, 0.4);
     p.tip -= 12 * look; p.lean -= 2 * look;          // (all of them looking up)
@@ -537,7 +628,7 @@ const NestGroundScene = Object.assign(Object.create(SceneC), {
   },
   smearOf() { return null; },
   heroAt(t) {
-    const T = this.T, w = this.walk(t, T.in + T.late.hero, this.inPath('hero'), this.V), S = this.heroStride(w.gone, w.on);
+    const T = this.T, w = this.approach('hero', t), S = this.heroStride(w.gone, w.on);
     const stand = this.flat(S.st, this.SIDE, this.SIDE_L, 0.04 + 0.06 * w.on), sw = Math.sin(TAU * S.ph); stand.hRf += 2 * w.on * sw; stand.hLf -= 2 * w.on * sw;
     const HILT = this.flat(GC.stn(15, 0, 1, 0, [3, -4], [-3, 4]), { f: 5, s: -5, u: 58 }, this.SIDE_L, 0.1, { bYaw: 3.0, bPitch: -0.6, twist: 0.25 });
     const EASE = this.flat(GC.stn(15, 0, 1, 0, [4, -3], [-4, 3]), { f: 12, s: 6, u: 62 }, this.SIDE_L, 0.12, { bYaw: 0.1, bPitch: 0.35 });
@@ -601,19 +692,24 @@ if (typeof Music !== 'undefined' && Music.SCENES) Object.assign(Music.SCENES, { 
 // Only once he has sat at their fire (js/rival2-story.js: the sixth bowl).
 if (typeof CAMP_SCENES !== 'undefined') {
   const NOT_SAID = { needs: ['mage', 'duelist', 'archer', 'healer'], lines: [
-    { who: 'archer', mood: 'neutral', text: 'He ate most of the pot.' },
-    { who: 'healer', mood: 'amused', text: "He was hungry. I don't think anyone cooks for him." },
-    { who: 'duelist', mood: 'neutral', text: 'He kept looking at your sword. I figured he wanted another go.' },
-    { who: 'hero', mood: 'neutral', text: 'He asked if it talks.' },
-    { who: 'mage', mood: 'surprised', text: 'I know. I was waiting to hear what you\'d say.' },
-    { who: 'hero', mood: 'neutral', text: "I didn't know what to say." },
-    { who: 'duelist', mood: 'neutral', text: 'You asked him right back. I\'ve got to remember that one.' },
-    { who: 'archer', mood: 'neutral', text: 'He said he talks to his. You ever try it?' },
-    { who: 'mage', mood: 'determined', text: 'Wait, hold on. I want to get his words right. Did he say it gets warm when he talks to it?' },
-    { who: 'hero', mood: 'neutral', text: 'When he touches it. What are you writing?' },
-    { who: 'mage', mood: 'flustered', text: 'Just an idea. It\'s not finished! And I might have the whole thing wrong.' },
-    { who: 'healer', mood: 'smile', text: 'Then let her finish. Who\'s got first watch?' },
-    { who: 'archer', mood: 'neutral', text: 'Me. You can borrow my lamp.' },
+    { who: 'archer', mood: 'neutral', text: 'How much soup did you make the night he came over?' },
+    { who: 'healer', mood: 'amused', text: "I thought there'd be enough for breakfast." },
+    { who: 'duelist', mood: 'neutral', text: "Make a bit more tomorrow. In case he comes back." },
+    { who: 'archer', mood: 'neutral', text: 'You wanted to hide the pot.' },
+    { who: 'duelist', mood: 'worried', text: "Well, I didn't know he ate by himself every night." },
+    { who: 'mage', mood: 'worried', text: "I keep thinking about what he asked you, {hero}. Does your sword ever say anything?" },
+    { who: 'hero', mood: 'neutral', text: 'Why?' },
+    { who: 'duelist', mood: 'smirk', text: "See? That's what he did to him, too." },
+    { who: 'hero', mood: 'half', get text() { return Object.keys(Bank.story.emberSaid || {}).length
+      ? "Sorry. I've heard things. I don't know if it's the sword."
+      : "Sorry. No. Sometimes it gets warm, though."; } },
+    { who: 'archer', mood: 'neutral', text: 'Do you talk to yours?' },
+    { who: 'hero', mood: 'neutral', text: "I've said thank you a few times." },
+    { who: 'mage', mood: 'determined', text: "Wait, when he said his got warm, was that when he talked to it?" },
+    { who: 'hero', mood: 'neutral', text: 'When he ran his hand along it. What are you writing?' },
+    { who: 'mage', mood: 'flustered', text: "It's not finished! I might have the whole thing wrong." },
+    { who: 'hero', mood: 'half', text: "All right. Tell me when it's finished." },
+    { who: 'archer', mood: 'neutral', text: "Here, Sophie. You can borrow my lamp." },
   ] };
   Object.defineProperty(CAMP_SCENES, 4, { configurable: true, enumerable: true, get: () => (Bank.story.rival2Bowl ? NOT_SAID : undefined) });
 }
@@ -623,21 +719,23 @@ if (typeof CAMP_SCENES !== 'undefined') {
 // sky. Each of them does what they do when they're nervous: the healer cooks, the girl reads her notes, the archer
 // counts, the duelist talks, the hero goes quiet.
 const NIGHT_BEFORE = [
-  { who: 'healer', mood: 'smile', text: "There's a second pot coming. I know nobody asked for one." },
-  { who: 'hero', mood: 'neutral', text: "This shell's bigger than the inn." },
-  { who: 'mage', mood: 'worried', text: "And that's just what it hatched out of." },
-  { who: 'duelist', mood: 'flustered', text: 'Sophie, you\'ve read that page six times. Does it say how to beat the thing?' },
-  { who: 'mage', mood: 'worried', text: "I don't know. I keep starting the same sentence." },
+  { who: 'healer', mood: 'surprised', text: 'My spoon just rattled right out of the pot.' },
+  { who: 'hero', mood: 'worried', text: "The whole shell's shaking." },
+  { who: 'mage', mood: 'worried', text: "I think that's the dragon breathing." },
+  { who: 'duelist', mood: 'flustered', text: "Please tell me there's something in that book about how to kill one." },
+  { who: 'mage', mood: 'neutral', text: '"I got quite close before it opened one eye."' },
+  { who: 'duelist', mood: 'neutral', text: 'Then what?' },
+  { who: 'mage', mood: 'worried', text: "I don't know. That's where he stopped writing.", friends: { duelist: 'bow' }, cueWord: 'stopped' },
   { who: 'archer', mood: 'neutral', text: 'Thirty-one arrows.' },
   { who: 'duelist', mood: 'neutral', text: 'Tess, you had thirty-one an hour ago.' },
   { who: 'archer', mood: 'sulking', text: 'I know. I\'m going to count them again.' },
-  { who: 'healer', mood: 'worried', text: "What about you, {hero}? You haven't touched your bowl." },
-  { who: 'hero', mood: 'neutral', text: "I'm listening for it." },
+  { who: 'healer', mood: 'worried', text: "{hero}? Your soup's going cold." },
+  { who: 'hero', mood: 'neutral', text: "Hang on. I'm listening for it." },
   { who: 'mage', mood: 'worried', text: 'Can you hear it?' },
-  { who: 'hero', mood: 'neutral', text: "Yeah. It's asleep." },
+  { who: 'hero', mood: 'half', text: "Yeah. It's snoring." },
   { who: 'mage', mood: 'neutral', text: 'Is anyone actually going to sleep tonight?' },
   { who: 'archer', mood: 'neutral', text: "No. Want to help me count?" },
-  { who: 'healer', mood: 'smile', text: 'Then move in closer. It gets cold in here.' },
+  { who: 'mage', mood: 'neutral', text: "Yeah. Start again, I missed the first few." },
 ];
 // is this rest the last one before the dragon (the stop under his, in area 2's third act)
 function nightBeforeStop(s) {

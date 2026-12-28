@@ -633,20 +633,23 @@ const G2 = {
     }
     // the chosen skill in full
     const sel = (D && D.moved) ? { id: D.id } : T.hold ? { id: T.hold } : (T.col === 1 ? Rc : Lc)[T.sel];
-    const by = 244 - (sel && sel.id && typeof upLines === 'function' ? Math.min(2, upLines(Bank.who, MOVES[sel.id]).length) * 6 : 0), bw = W * 2 + 28;          // (plan 70: a little taller for an upgrade's line)
+    const changes = sel && sel.id && typeof upLines === 'function' ? upLines(Bank.who, MOVES[sel.id]) : [];
+    const by = 244 - Math.min(2, changes.length) * 6, bw = W * 2 + 28;
     TK.card(x, by, bw, 318 - by, { lean: 8 });
     if (sel && sel.id) {
       const M = MOVES[sel.id];
       txt(g, M.name.toUpperCase(), x + 18, by + 8, 2, CREAM, { outline: INK });
       uiText(moveCostTag(M), x + bw - 16, by + 16, { color: HOT[1], align: 'right', track: 1 }); if (scaleStat(M)) uiText('SCALES WITH ' + scaleStat(M), x + bw - 16, by + 28, { color: HY.dim, align: 'right', track: 1 });
-      let ty = by + 40;
+      // Last Curtain can carry three upgrade lines. Keep all five lines above the controls.
+      const dense = changes.length >= 3, lh = dense ? 10 : 11, gapY = dense ? 0 : 1;
+      let ty = by + (dense ? 38 : 40);
       const ml = M.who === 'duelist' && !M.ult ? markWord(M) : '';          // (plan 58) builder or spender, beside the name
       if (ml) uiText(ml, x + 18 + bigText(M.name.toUpperCase(), 2, CREAM, { outline: INK }).tw + 16, by + 22, { color: MARK_ROLE_COL[markRole(M)], track: 1 });
-      ty = uiWrap(M.hint || '', x + 18, ty, bw - 40, { color: HY.body });
-      if (M.note) ty = uiWrap(M.note, x + 18, ty + 1, bw - 40, { color: HY.gold });
+      ty = uiWrap(M.hint || '', x + 18, ty, bw - 40, { color: HY.body }, lh);
+      if (M.note) ty = uiWrap(M.note, x + 18, ty + gapY, bw - 40, { color: HY.gold }, lh);
       // (2026-12-12) her Echoes: what it leaves beside the name, what it consumes under the rest
       const ex = x + 18 + bigText(M.name.toUpperCase(), 2, CREAM, { outline: INK }).tw + 16;
-      if (typeof upLines === 'function') for (const e of upLines(Bank.who, M)) { ty = uiWrap(e.s, x + 18, ty + 1, bw - 40, { color: HOT[1] }); }          // (plan 70) what their upgrades add to it
+      for (const e of changes) ty = uiWrap(e.s, x + 18, ty + gapY, bw - 40, { color: HOT[1] }, lh);
       for (const e of echoLines(M)) if (e.s.startsWith('Leaves')) uiTextTint(e.s, ex, by + 22, { color: HY.cream }); else uiTextTint(e.s, x + 18, ty + 1, { color: HY.cream });
     } else uiWrap('An empty slot. Equip a skill from the left to fill it.', x + 18, by + 20, bw - 40, { color: HY.dim });
   },

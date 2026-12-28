@@ -15,9 +15,9 @@ const NobodyScene = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   FIRST: [
     { id: 'see', who: 'archer', mood: 'neutral', text: "There's someone lying in the road." },
     { id: 'dead', who: 'mage', mood: 'worried', text: 'Is he dead?' },
-    { id: 'foot', who: 'archer', or: 'duelist', mood: 'neutral', text: "No. He's tapping his foot." },
+    { id: 'foot', who: 'archer', or: 'duelist', mood: 'neutral', friends: { mage: 'breath' }, text: "No. He's tapping his foot." },
     { id: 'hey', who: 'duelist', mood: 'neutral', text: "Hey! Get off the road! There are dragons out here!" },
-    { id: 'five', who: 'nobody', text: 'Five more minutes.' },
+    { id: 'five', who: 'nobody', friends: { duelist: 'tilt' }, text: 'Five more minutes.' },
     { id: 'what', who: 'hero', mood: 'half', text: "He's going to get trampled if we leave him here." },
   ],
   AGAIN: {
@@ -51,7 +51,7 @@ const NobodyScene = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   WAY: { show: 'You never get hit. I was watching.', two: 'You beat two of them. I heard it from here.', seat: "You counted. Nobody counts.", whistle: 'You followed the song.' },
   WAKE: [
     { id: 'up', who: 'duelist', or: 'mage', mood: 'angry', text: "Hey! Wake up! We want a fight!", pre: 0.2 },
-    { id: 'no', who: 'nobody', text: "You sure you want me on my feet?" },
+    { id: 'no', who: 'nobody', friends: { hero: 'look' }, text: "You sure you want me on my feet?" },
     { id: 'go', who: 'hero', mood: 'determined', text: "Yeah. Give us a proper fight this time." },
   ],
   HANDS: [
@@ -61,13 +61,13 @@ const NobodyScene = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   FOOD: [
     { id: 'give', who: 'healer', mood: 'smile', text: "I'll leave a potion by his hand. He can have it when he wakes up.", pre: 0.2 },
     { id: 'why', who: 'duelist', mood: 'bored', text: "You gave me the last one of those when I was hurt. He won't even say thank you." },
-    { id: 'thanks', who: 'nobody', text: 'Thank you.' },
+    { id: 'thanks', who: 'nobody', friends: { duelist: 'duck' }, text: 'Thank you.' },
     { id: 'told', who: 'healer', mood: 'stern', text: "See? Took you a day and a half." },
   ],
   BACK: [
     { id: 'shh', who: 'mage', mood: 'worried', text: 'Shh. Walk on your toes.', pre: 0.2 },
-    { id: 'snap', who: 'duelist', mood: 'embarrassed', text: "Sorry. That was me. I thought I'd stepped over it." },
-    { id: 'loud', who: 'nobody', text: 'There are five of you and all of you are loud.' },
+    { id: 'snap', who: 'duelist', mood: 'flustered', text: "Sorry. That was me. I thought I'd stepped over it." },
+    { id: 'loud', who: 'nobody', friends: { mage: 'duck' }, text: 'There are five of you and all of you are loud.' },
     { id: 'run', who: 'mage', mood: 'flustered', text: 'Sorry! Go back to sleep!' },
   ],
   get CHOICES() {

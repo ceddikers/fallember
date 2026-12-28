@@ -49,20 +49,20 @@ const CampScene = {
   // without words; hold: longer on screen; cps: letters a second. Some lines also wait for the acting (plan).
   LINES: [
     { who: 'healer', mood: 'stern', text: "All right, come sit by the fire. You too." },
-    { who: 'archer', mood: 'neutral', text: 'I am sitting.', pre: 0.3 },
-    { who: 'healer', mood: 'teasing', text: "Then put the bow down. You'll need both hands." },
+    { who: 'archer', mood: 'neutral', friends: { healer: 'tilt' }, cueWord: "sitting", text: 'I am sitting.', pre: 0.3 },
+    { who: 'healer', mood: 'teasing', friends: { archer: 'duck' }, cueWord: "bow", text: "Then put the bow down. You'll need both hands." },
     { who: 'mage', mood: 'happy', text: "Okay, question. What are you all going to do once we close it?", pre: 1.5 },
-    { who: 'archer', mood: 'neutral', text: 'Sleep.' },
-    { who: 'mage', mood: 'pout', text: 'After that.' },
-    { who: 'archer', mood: 'sulking', text: '...Go home. See who\'s still there.', cps: 14 },
-    { who: 'duelist', mood: 'smirk', text: "Think they'd come see me perform? I'd do it for a place to sleep and something to eat." },
-    { who: 'healer', mood: 'smile', text: "I'll come and cook. Three meals a day, and enough for the audience too. Nobody goes home hungry." },
-    { who: 'mage', mood: 'giggle', text: "I'll do the posters. Once I finish my book. Obviously. What about you?" },
-    { who: 'hero', mood: 'neutral', text: '...', pre: 1.1, cps: 2.2, hold: 1.0 },
-    { who: 'hero', mood: 'half', text: 'Soup\'s ready.', pre: 0.9 },
+    { who: 'archer', mood: 'neutral', friends: { mage: 'tilt', duelist: 'soft' }, cueWord: "Sleep", text: 'Sleep.' },
+    { who: 'mage', mood: 'neutral', text: 'After that.' },
+    { who: 'archer', mood: 'sad', friends: { duelist: 'bow', healer: 'bow' }, cueWord: "home", text: "...Go home. See who's still there.", cps: 14, hold: 0.48 },
+    { who: 'duelist', mood: 'neutral', friends: { archer: 'nod' }, cueWord: 'you?', text: "Could I come with you? I could put on a show for the kids while you all eat." },
+    { who: 'healer', mood: 'smile', friends: { archer: 'soft' }, cueWord: "audience", text: "I'll come and cook. Three meals a day, and enough for the audience too. Nobody goes home hungry." },
+    { who: 'mage', mood: 'giggle', friends: { hero: 'duck' }, cueWord: "you", text: "I'll do the posters. Once I finish my book. Obviously. What about you?" },
+    { who: 'hero', mood: 'neutral', friends: { duelist: 'bow' }, text: '...', pre: 1.1, cps: 2.2, hold: 1.0 },
+    { who: 'hero', mood: 'half', friends: { mage: 'look', healer: 'tilt' }, cueWord: "Soup", text: 'Soup\'s ready.', pre: 0.9 },
     { who: 'duelist', react: 'notice', mood: 'surprised', text: 'Huh.', hold: 0.4 },
-    { who: 'archer', mood: 'neutral', text: 'It\'s bad.' },
-    { who: 'duelist', mood: 'laughing', text: "I think I can finish it if there's bread." },
+    { who: 'archer', mood: 'neutral', friends: { hero: 'duck' }, text: 'It\'s bad.' },
+    { who: 'duelist', mood: 'laughing', friends: { archer: 'soft' }, cueWord: "bread", text: "I think I can finish it if there's bread." },
     { who: 'healer', mood: 'tired', text: 'Give me the spoon.', pre: 0.6, hold: 2.2 },
   ],
 
@@ -147,22 +147,30 @@ const CampScene = {
   replies(line, age) {
     const out = [];
     for (const [who, type] of Object.entries(line.friends)) {
-      if (who !== line.who && age >= 0 && age < 0.85) out.push({ who, type, age });
+      // A smaller party can give the line to its intended listener.
+      // Don't leave a gap before the first friend who's actually here.
+      if (who === line.who || (this.kinds && who !== 'hero' && !this.kinds.includes(who))) continue;
+      if (age >= 0 && age < 0.85) out.push({ who, type, age });
       age -= 0.17;
     }
     return out;
   },
   listenersAt(t) {
     if (!this.S || !this.LINES || !this.C) return [];
+    const beats = [];
     for (let i = 0; i < this.S.length && this.S[i] <= t; i++) {
       const line = this.LINES[i];
       if (!line?.friends || !this.C[i] || t > this.E[i] + 1.2) continue;
       const j = line.cueWord ? line.text.indexOf(line.cueWord) : -1;
       const cue = this.C[i][j < 0 ? line.text.length - 1 : j + line.cueWord.length - 1];
       const age = t - this.S[i] - cue - 0.09;
-      if (age >= 0 && age < 1.2) return this.replies(line, age);
+      if (age >= 0 && age < 1.2) {
+        for (const beat of this.replies(line, age)) {
+          if (!beats.some(b => b.who === beat.who)) beats.push(beat);
+        }
+      }
     }
-    return [];
+    return beats;
   },
   friendPose(p, beat) {
     if (!beat) return p;
@@ -171,20 +179,47 @@ const CampScene = {
     // Two uneven chuckles, a chin tucked in embarrassment, or a quick
     // look up. Use the actor's rig so the feet stay where they are.
     const laugh = this.ev(age, 0, 0.12, 0.1, 0.16) + 0.7 * this.ev(age, 0.27, 0.4, 0.1, 0.2);
-    const lean = type === 'laugh' ? laugh : type === 'sweat' ? hold : -hold;
+    // Separate pitch from weight. A nod shouldn't make the whole body
+    // bounce, and looking down at a page shouldn't look like a fright.
+    const nod = this.ev(age, 0.04, 0.19, 0.15, 0.26);
+    const start = this.ev(age, 0, 0.19, 0.09, 0.43);
+    const wave = Math.sin(age * 15) * hold;
+    let lean = -hold, pitch = lean, drop = lean, turn = 0;
+    switch (type) {
+      case 'laugh': lean = pitch = drop = laugh; break;
+      case 'sweat': case 'duck': lean = pitch = drop = hold; break;
+      case 'lean': lean = 1.65 * hold; pitch = 0.55 * hold; drop = 0.45 * hold; break;
+      case 'bow': lean = 0.6 * hold; pitch = 1.6 * hold; drop = 0.6 * hold; break;
+      case 'soft': lean = 0.4 * hold; pitch = nod - 0.25 * hold; drop = 0.25 * nod; break;
+      case 'tilt': lean = -0.4 * hold; pitch = -1.3 * hold; drop = 0; turn = hold; break;
+      case 'breath': lean = 0.25 * hold; pitch = drop = hold - 1.6 * nod; break;
+      case 'nod': lean = 0.45 * nod; pitch = 1.5 * nod; drop = 0.4 * nod; break;
+      case 'shake': lean = 0.5 * wave; pitch = wave; turn = wave; drop = 0; break;
+      case 'recoil': lean = -1.8 * start; pitch = -1.5 * start; drop = start; break;
+    }
     const q = { ...p };
-    if (Number.isFinite(q.tip)) q.tip += 8 * lean;
+    if (Number.isFinite(q.tip)) q.tip += 8 * pitch;
     if (Number.isFinite(q.lean)) q.lean += 2 * lean;
-    if (Number.isFinite(q.drop)) q.drop += 1.7 * lean;
-    if (Number.isFinite(q.leanF)) q.leanF += 0.14 * lean;
-    if (Number.isFinite(q.stt)) q.stt -= 1.4 * lean;
+    if (Number.isFinite(q.drop)) q.drop += 1.7 * drop;
+    if (Number.isFinite(q.leanF)) q.leanF += 0.09 * lean;
+    if (Number.isFinite(q.stt)) q.stt -= 1.4 * drop;
+    if (Number.isFinite(q.twist)) q.twist += 0.14 * turn;
+    if (Number.isFinite(q.headYaw)) q.headYaw += 0.23 * turn;
+    if (Number.isFinite(q.br) && Number.isFinite(q.by)) {
+      q.by -= 2 * Math.max(0, lean);
+      q.br += 6 * pitch;
+    }
     return q;
+  },
+  listeningHero(h, t) {
+    if (h.walking) return h.p;
+    return this.friendPose(h.p, this.listenersAt(t).find(b => b.who === 'hero'));
   },
   friendMarks(beats, actors) {
     const marks = [];
     for (const beat of beats) {
       const speaker = actors.find(s => s.k === beat.who);
-      if (speaker && beat.type !== 'look') marks.push({ ...beat, speaker });
+      if (speaker && ['notice', 'laugh', 'sweat', 'alert'].includes(beat.type)) marks.push({ ...beat, speaker });
     }
     return marks;
   },
@@ -226,39 +261,43 @@ const CampScene = {
       q.translate(Math.round(x), Math.round(y));
       const size = 0.55 + 0.65 * open - 0.2 * settle;
       q.scale(side * size, size);
-      // Ink around each stroke keeps it legible against snow and fire.
-      const shape = (points, color) => {
-        q.beginPath();
-        for (let i = 0; i < points.length; i += 2) q.lineTo(points[i], points[i + 1]);
-        q.closePath(); q.lineJoin = 'round'; q.lineWidth = 2;
-        q.strokeStyle = '#28142a'; q.stroke(); q.fillStyle = color; q.fill();
-      };
-      if (type === 'alert') {
-        shape([-2,-3, -1,-13, 4,-14, 1,-3], '#ffb333');
-        shape([-3,1, -1,-1, 1,1, -1,3], '#fff6c2');
-        shape([4,-2, 9,-8, 11,-5], '#fff0a0');
-        q.fillStyle = '#fffbd8'; q.fillRect(0,-12,2,4);
-      } else if (type === 'laugh') {
-        // A pair of curved, hand-inked laugh marks.
-        q.translate(2, -2 * Math.sin(age * 22));
-        shape([-3,-8, 0,-4, 4,-3, 3,-1, -1,-2, -5,-6], '#fff0ac');
-        if (age > 0.12) shape([2,-11, 5,-8, 9,-7, 8,-5, 4,-6, 0,-9], '#ffbe66');
-      } else if (type === 'sweat') {
-        // A late, sliding bead as she tries to be polite about the soup.
-        q.translate(-2, 9 * smooth((age - 0.12) / 0.55));
-        shape([0,-8, 4,-2, 4,1, 2,3, -1,3, -3,1, -3,-2], '#74c8ef');
-        q.fillStyle = '#ebfbff'; q.fillRect(-2,-1,2,2);
-      } else if (type === 'spark') {
-        for (const [dx, dy, h] of [[0,-6,6],[7,0,3]]) {
-          shape([dx,dy-h, dx+1,dy-1, dx+h-1,dy, dx+1,dy+1, dx,dy+h, dx-1,dy+1, dx-h+1,dy, dx-1,dy-1], '#fff59b');
-        }
-      } else {
-        shape([-4,-4, -7,-12, -3,-13], '#fff7ca');
-        shape([0,-3, 2,-13, 6,-11], '#ffbd4a');
-        shape([3,0, 9,-7, 11,-4], '#fff7ca');
-      }
+      this.paintReaction(q, type, age);
       q.restore();
     }, 'source-over', alpha);
+  },
+  // Both stage sprites and skit panels use the same inked marks.
+  paintReaction(q, type, age) {
+    // Ink around each stroke keeps it legible against snow and fire.
+    const shape = (points, color) => {
+      q.beginPath();
+      for (let i = 0; i < points.length; i += 2) q.lineTo(points[i], points[i + 1]);
+      q.closePath(); q.lineJoin = 'round'; q.lineWidth = 2;
+      q.strokeStyle = '#28142a'; q.stroke(); q.fillStyle = color; q.fill();
+    };
+    if (type === 'alert') {
+      shape([-2,-3, -1,-13, 4,-14, 1,-3], '#ffb333');
+      shape([-3,1, -1,-1, 1,1, -1,3], '#fff6c2');
+      shape([4,-2, 9,-8, 11,-5], '#fff0a0');
+      q.fillStyle = '#fffbd8'; q.fillRect(0,-12,2,4);
+    } else if (type === 'laugh') {
+      // A pair of curved, hand-inked laugh marks.
+      q.translate(2, -2 * Math.sin(age * 22));
+      shape([-3,-8, 0,-4, 4,-3, 3,-1, -1,-2, -5,-6], '#fff0ac');
+      if (age > 0.12) shape([2,-11, 5,-8, 9,-7, 8,-5, 4,-6, 0,-9], '#ffbe66');
+    } else if (type === 'sweat') {
+      // A late, sliding bead as she tries to be polite about the soup.
+      q.translate(-2, 9 * smooth((age - 0.12) / 0.55));
+      shape([0,-8, 4,-2, 4,1, 2,3, -1,3, -3,1, -3,-2], '#74c8ef');
+      q.fillStyle = '#ebfbff'; q.fillRect(-2,-1,2,2);
+    } else if (type === 'spark') {
+      for (const [dx, dy, h] of [[0,-6,6],[7,0,3]]) {
+        shape([dx,dy-h, dx+1,dy-1, dx+h-1,dy, dx+1,dy+1, dx,dy+h, dx-1,dy+1, dx-h+1,dy, dx-1,dy-1], '#fff59b');
+      }
+    } else {
+      shape([-4,-4, -7,-12, -3,-13], '#fff7ca');
+      shape([0,-3, 2,-13, 6,-11], '#ffbd4a');
+      shape([3,0, 9,-7, 11,-4], '#fff7ca');
+    }
   },
   readStep(t, dt) {
     const p = this.readPace;
@@ -623,7 +662,7 @@ const CampScene = {
     const steps = Math.min(30, Math.floor((t - S.t) * 60 + 1e-6));
     for (let i = 1; i <= steps; i++) {
       const u = S.t + i / 60, h = this.heroAt(u), h0 = this.heroAt(u - 1 / 60), q = toRig(h), q0 = toRig(h0);
-      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(h.p);
+      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(this.listeningHero(h, u));
       r.update(1 / 60);
     }
     S.t += steps / 60;
@@ -671,8 +710,9 @@ const CampScene = {
     return 0;
   },
   listeningPose(kind, t, p) {
-    if (!['mage', 'archer', 'duelist', 'healer'].includes(kind) || this.P[kind]?.on > 0 || !this.kinds) return p;
+    if (!['mage', 'archer', 'duelist', 'healer'].includes(kind) || this.P[kind]?.on > 0) return p;
     p = this.friendPose(p, this.listenersAt(t).find(b => b.who === kind));
+    if (!this.kinds) return p;
     const up = this.listening(kind, t);
     if (!up || !Number.isFinite(p.tip)) return p;
     // Some actors are using a shared idle pose. Never change the original.

@@ -233,17 +233,19 @@ if (typeof ITEMS !== 'undefined') {
 if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
   hollow: Object.assign([
     { pic: 'hollow', desc: 'A bowl of black rock heaped with cold swords and baskets of offerings; a dragon asleep in the dark, one eye opening.',
-      lines: [{ text: 'The swords go on as far as the light does. Hundreds of them, gone cold, left where the people holding them fell.' },
-        { who: 'mage', mood: 'worried', alt: ['healer', 'archer'], text: 'Every one of these had an ember in it. Every single one.' },
+      lines: [{ text: 'The first sword lies across the path. Past it there are hundreds, all gone cold.' },
+        { who: 'mage', mood: 'worried', alt: ['healer', 'archer'], text: 'Did all these people come to close the wound?' },
         { text: 'Baskets sit along the edge, full of food and coins. Somebody still brings them. Something huge is asleep in the middle of it all.' },
-        { text: 'One eye opens. His sword starts burning the same colour as it.' },
-        { who: 'hero', mood: 'deadpan', text: 'That\'s my fire. There\'s just a lot more of it.' }] },
+        { friends: { hero: 'look' }, text: 'One eye opens. The ember in his sword flares the same colour.' },
+        { who: 'mage', mood: 'worried', alt: ['duelist', 'archer', 'healer'], friends: { hero: 'lean' }, cueWord: 'sword', text: "It's following your sword." },
+        { who: 'hero', mood: 'surprised', text: "Easy. Look, I'm putting it away." },
+        { text: 'He slides the blade into its sheath. The eye follows it all the way down.' }] },
   ], { partyOnly: true }),
   hand: Object.assign([
     { pic: 'hand', desc: 'The embers of a hundred years rising toward the wound; at its torn edge, a giant hand takes hold and pulls.',
       lines: [{ text: 'Its fire goes out from the tail up. A hundred years of embers lift out of it and drift up toward the hole in the sky.' },
         { who: 'healer', mood: 'worried', alt: ['mage', 'archer'], text: 'Where are they all going?' },
-        { text: 'Then they see it. Fingers, at the torn edge of the sky. Something far too big takes hold of it and pulls.' },
+        { friends: { hero: 'recoil' }, text: 'At the edge of the wound, the lights slip between enormous fingers. The fingers tighten and pull.' },
         { who: 'hero', mood: 'surprised', text: '...Somebody\'s holding it open.' }] },
   ], { partyOnly: true }),
 });

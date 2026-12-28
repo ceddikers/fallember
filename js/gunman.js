@@ -36,8 +36,8 @@ if (typeof BOON_ICONS !== 'undefined') {
 // ---------------------------------------------------------------- The Sixer, for the archer: a bow built round his second pistol
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.sixer = NEW_WEAPONS.sixer = { name: 'The Sixer', slot: 'weapon', who: 'archer', rar: 4, relic: true, own: 'SIX-SHOT', stat: { str: 28, crit: 6 },
-    fx: { sixth: 6, bigShot: 0.6 }, text: 'Every 6th arrow she lands is a Big one. It always crits and deals 60% more damage.',
-    fx5: { sixth: 6, bigShot: 1 }, text5: 'Every 6th arrow she lands is a Big one. It always crits and deals double damage.', embers: 200 };
+    fx: { sixth: 6, bigShot: 0.6 }, text: 'Every 6th arrow Tess lands is a critical hit and deals 60% more damage.',
+    fx5: { sixth: 6, bigShot: 1 }, text5: 'Every 6th arrow Tess lands is a critical hit and deals double damage.', embers: 200 };
   ITEMS.relic_sixer = { name: 'Relic: The Sixer', rar: 4, kind: 'relic', gear: 'sixer' };
 }
 // Its shape. Three were drawn for the user to pick from (tools/fence.html?bows=1); the game has sixer.
@@ -121,7 +121,7 @@ ROAD_EVENTS.gunman = {
             S.won > 1 ? { name: gunHim, text: "And I'm sitting down again! That's a proper win, that is. I thought I had you this time." }
               : { name: gunHim, text: "Well, I'm sitting down! That's a proper win, that is. I haven't lost one of those since I was twelve." },
             { who: 'hero', mood: 'worried', text: 'Are you all right?' },
-            { name: gunHim, text: "Just the hat. Give me a hand up, will you? I owe you a notch on that post." },
+            { name: gunHim, friends: { archer: 'soft' }, cueWord: "hat", text: "Just the hat. Give me a hand up, will you? I owe you a notch on that post." },
             { say: S.won > 1 ? `He cuts another notch on the left side of the post. That makes ${S.won} for you.` : 'He cuts a notch in the fence post, on the left side. The right side is for him.' },
           ];
           if (s && s.gunBow) L.push(

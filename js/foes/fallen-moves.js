@@ -14,7 +14,7 @@ const FLN_COST = 2, FLN_CLEAN = 0.4, FLN_GOOD = 0.22, FLN_LESS = 0.6;
 Object.assign(MOVES, {
   flnCarry: {
     name: 'Carry Them Back', who: 'hero', ranged: true, ally: true, noCut: true, delay: 0, self: true, carries: true,
-    hint: 'Their ember comes to your hand: press as it gets there, and they get up. It costs 2 Focus. It doesn\'t use up your turn, but you can only do it once a turn',
+    hint: 'Spend 2 Focus to revive an ally. Press as their ember touches your hand. Once per turn, and you still get to act',
     lead: [[0.2, 'tossW', 0.2]],
     blows: [{ at: 0.86, input: 'act', wt: 0, beat: true, keys: [[-0.14, 'tossW', 0.1], [0, 'toss', 0.14, 'in'], [0.14, 'tossF', 0.14, 'out']] }],
     tail: [[0.46, 'idle', 0.26]], end: 0.6,
@@ -53,6 +53,6 @@ function flnCarryBack(F, to) {
 }
 if (typeof autoChoose === 'function') { const ac0 = autoChoose; autoChoose = function (F) { if (flnCan(F, F.turn) && flnCarryBack(F)) return { cmd: 'carry' }; return ac0(F); }; }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'fallen', name: 'Embers of the Fallen', icon: 'fallen', short: 'Spend 2 Focus on your turn to carry a fallen fighter back.', full: 'Inside the wound, a fighter who falls leaves their ember burning where they fell. On anyone\'s turn, spend 2 Focus to call it back with a press. A clean press brings them back with 40% of their health, a press in time with 22%. It doesn\'t use up the turn. Each time the same fighter falls, they come back with less.' },
-  { id: 'flnCap', name: 'Capped', icon: 'flnCap', short: 'The Snuffer\'s cap is on their ember. Land a clean hit on him to get it off.', full: 'The Snuffer has put his cap over this fighter\'s ember, so it can\'t be carried back. Land a clean hit on the Snuffer, or beat him, and the cap comes off.' },
+  { id: 'fallen', name: 'Embers of the Fallen', icon: 'fallen', short: 'Spend 2 Focus on your turn to carry a fallen fighter back.', full: 'Fallen allies leave a burning ember. Once per turn, spend 2 Focus to call one back. Press as it reaches your hand. CLEAN restores 40% of their max HP and GOOD restores 22%. Each repeat revival of that ally restores 40% less. You still get to act.' },
+  { id: 'flnCap', name: 'Capped', icon: 'flnCap', short: 'The Snuffer\'s cap is on their ember. Land a clean hit on him to get it off.', full: 'The cap blocks revival. Land a CLEAN hit on the Snuffer or defeat him to uncover the ember.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }

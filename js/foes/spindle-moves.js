@@ -32,7 +32,7 @@ function spdWindPlan(F, a) {
 const spdM = (name, prep, o) => Object.assign({ name, who: 'spindle', ranged: true, delay: 1.05, camTall: 150, prep, lead: [], blows: RFE_B1, tail: [], end: 1.2 }, o);
 Object.assign(MOVES, { spdWrap: spdM('Wrap', spdWrapPlan), spdNeedle: spdM('Needlework', spdNeedlePlan, RFE_ROW), spdWind: spdM('Wind In', spdWindPlan, { aimAt: (F, u) => spdHim(F, u) }),
   // one of yours, cutting another one out. The swing is their own first one (spdCutGo)
-  spdCut: { name: 'Cut Them Out', who: 'hero', ally: true, noCut: true, delay: 1, hint: 'It does no damage. They are out, and you both gain 1 Focus', lead: [[0.12, 'ready', 0.1]], blows: [{ at: 0.6, input: 'act', wt: 0, beat: true, keys: [] }], tail: [[0.5, 'idle', 0.24]], end: 0.56 } });
+  spdCut: { name: 'Cut Them Out', who: 'hero', ally: true, noCut: true, delay: 1, hint: 'Cut the threads binding an ally. You both gain 1 Focus. Deals no damage', lead: [[0.12, 'ready', 0.1]], blows: [{ at: 0.6, input: 'act', wt: 0, beat: true, keys: [] }], tail: [[0.5, 'idle', 0.24]], end: 0.56 } });
 const spdCan = (u, h) => !!(u && h && h !== u && h.side === u.side && h.spdIn && !h.down && !h.off);
 function spdCutGo(F, u, h) {
   const id = kitBasic(u), m = MOVES[id], b = m.blows[0], bell = u.kind === 'healer', at = bell ? 0.95 : b.at; F.inputs.push([F.t, 'choose', 'spdCut', h.id]); fightStart(F, u, 'spdCut', h); const a = F.act, q = a.blows[0];

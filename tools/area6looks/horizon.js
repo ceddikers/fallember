@@ -1,0 +1,52 @@
+'use strict';
+// THE HORIZON (act 1, elite). He carries an empty scabbard. When he wants a sword he pulls out the line where the sea meets the sky, and the first light comes with it.
+// Everything on him is cut dead straight: his fringe, the ends of his hair, the hem of his coat. One color: the strip of sunrise in his hand. Names start with hzn.
+const HZN = {
+  coat: a5R(['#04050d', '#0a0d1c', '#141a30', '#232b48', '#414c70', '#7c86a4']), coatF: a5R(['#03040a', '#070914', '#0e1222', '#181e34', '#2a3250']), lin: a5R(['#2c0c1c', '#6c1c30', '#b0443c', '#e88c4c', '#ffd488']), skin: a5R(['#3c2c40', '#7c6474', '#b89c9c', '#e8d4c4', '#fff4e4']), hair: a5R(['#030409', '#070913', '#0e1220', '#1a2036', '#333c5c']),
+  sc: a5R(['#020308', '#080a14', '#121626', '#28304a', '#5c6888']), gd: a5R(['#3c1c0c', '#8c5420', '#d89c3c', '#ffe08c', '#fffce0']), boot: a5R(['#03040a', '#0a0c16', '#161a28', '#2c3246', '#565e78']),
+};
+const HZN_DAWN = ['#1c1240', '#4c2458', '#8c3860', '#d05c54', '#f89850', '#ffd078', '#fff0b8', '#ffffff'].map(PK);
+function hznPaint() {
+  const R = HZN, p = { hx: 0, hy: -39, cx: 9, cy: -62, cl: 17, ff: 34, fb: -31, tip: -4, rx: 46, ry: -69, lx: 9, ly: -43, er: 1, el: 1 }, G = a5eRig(p, { sw: 8, sy: -10, ua: 18.4, fa: 18, th: 25, ca: 24.6, hw: 3, nk: -14, hd: -9 }), { C, h, hd } = G, H = (x, y) => ({ x: hd.x + x, y: hd.y + y });
+  // his hair, level behind him, and the ends of it all cut on one line
+  a5Mass([['p', a5Sp([[...Object.values(H(1, -8))], [...Object.values(H(-14, -9))], [...Object.values(H(-36, -5))], [H(-57, 2).x, H(-57, 2).y, 1], [H(-53, 15).x, H(-53, 15).y, 1], [...Object.values(H(-32, 9))], [...Object.values(H(-14, 8))], [...Object.values(H(-4, 9))]], 6), 5, 0.7]], R.hair, { dir: 0.16, len: 15, wid: 1.05, grain: 0.42, amb: 0.1, folds: [{ p: [H(-6, -3), H(-28, 1), H(-55, 8)], w: 3, d: 0.3 }, { p: [H(-6, 3), H(-26, 6), H(-53, 13)], w: 2.4, d: 0.26 }] });
+  for (const [a, b, c] of [[-7, -34, -9], [-1, -40, -3], [9, -36, 14]]) a5Mass(a5Lock([H(-8, a), H(-24, (a + c) / 2 - 1), H(b - 22, c + 2)], 1.5, 0.5), R.hair, { grain: 0.2, amb: 0.14, dir: 0.1 });
+  // the coat behind him: long, two tails, straight at the bottom, first-light colour inside
+  a5Mass([['p', a5Sp([a5ePt(h(-3, -6)), a5ePt(h(-22, -3)), a5ePt(h(-46, 2)), [-78, -30, 1], [-71, -13, 1], a5ePt(h(-38, 22)), a5ePt(h(-14, 17)), a5ePt(h(2, 10))], 6), 6, 0.6]], R.lin, { dir: 0.3, len: 12, grain: 0.24, amb: -0.02 });
+  a5Mass([['p', a5Sp([a5ePt(h(0, -12)), a5ePt(h(-18, -10)), a5ePt(h(-44, -9)), [-84, -46, 1], [-79, -30, 1], a5ePt(h(-44, 6)), a5ePt(h(-18, 8)), a5ePt(h(2, 6))], 6), 7, 0.75]], R.coat, { dir: 0.12, len: 14, wid: 1.8, grain: 0.2, amb: 0.08, folds: [{ p: [h(-4, -6), h(-34, -5), [-80, -38]], w: 4, d: 0.34 }, { p: [h(-6, 2), h(-30, 2), [-70, -32]], w: 3, d: 0.26 }] });
+  // the scabbard: longer than his leg, and nothing in it
+  { const u = castAt({ x: 13, y: -46 }, 166); a5Mass([['p', [u(0, -3.2), u(76, -2.4), u(80, 0), u(76, 2.4), u(0, 3.2)], 3, 0.8]], R.sc, { dir: 2.9, len: 20, grain: 0.1, amb: 0.14 }); for (const k of [0, 24, 27, 70]) { prPart(); prPoly([u(k, -3.8), u(k + 2, -3.8), u(k + 2, 3.8), u(k, 3.8)], R.gd, 0.6); } prPart(); prPoly([u(-0.6, -2), u(0.6, -2), u(0.6, 2), u(-0.6, 2)], a5R(['#000000', '#020206', '#04040a']), 0); }
+  // his far arm, holding the mouth of it
+  a5eSleeve(G.sL, G.eL, G.hL, 4.6, R.coatF, { k: 0.82, m: { amb: 0.02 } }); a5Palm(G.hL, 76, R.skin, 0.84); a5Grip(G.hL, 76, R.skin, 0.84);
+  // legs, a long way apart
+  for (const [s, k, a, far] of [[3, G.kF, G.aF, 1], [-3, G.kB, G.aB, 0]]) { const Q = far ? R.coatF : R.boot; a5eTrouser(h(s, 0), k, a, far ? 6 : 6.6, Q, { k: 0.9, r2: 0.56, m: { amb: far ? 0.04 : 0.12 } }); a5eBoot(a, R.boot, { s: 0.95, h: 15, t: far ? 0 : -8, m: { amb: far ? 0.06 : 0.16 } }); }
+  // the coat in front: narrow, to the hip, then one long panel blown between his legs
+  a5Mass([['p', a5Sp([a5ePt(h(8, -6)), a5ePt(h(10, 3)), a5ePt(h(3, 16)), a5ePt([-8, -13, 1]), a5ePt([-17, -11, 1]), a5ePt(h(-13, 12)), a5ePt(h(-9, -4))], 6), 5, 0.7]], R.coat, { dir: 1.9, len: 12, grain: 0.18, amb: 0.1, folds: [{ p: [h(2, -3), h(-2, 10), [-12, -13]], w: 3, d: 0.3 }] });
+  a5Mass([['p', a5Sp([a5ePt(C(-2, -15)), a5ePt(C(-9, -11)), a5ePt(C(-8.6, -1)), a5ePt(C(-6, 9)), a5ePt(h(-8, 1)), a5ePt(h(8, 0)), a5ePt(C(7, 8)), a5ePt(C(8.6, -2)), a5ePt(C(7.6, -11)), a5ePt(C(3, -15))], 6), 8, 0.9]], R.coat, { dir: 1.3, len: 12, wid: 1.9, grain: 0.14, amb: 0.1, folds: [{ p: [C(7, -8), C(1, 1), h(-6, -3)], w: 3, d: 0.34 }, { p: [C(8, -2), C(4, 5), h(1, -2)], w: 2.4, d: 0.26 }, { p: [C(-7, -8), C(-5, 4)], w: 2.4, d: 0.2 }] });
+  prPart(); prCap(h(-7.6, -1), h(7.6, -2), 2.1, 2.1, R.sc); prLine(h(-7, -2.4), h(7, -3.4), R.gd.t[2], true);
+  // his head: a pale face over a collar that comes up past his mouth, eyes like two slits with the light in them
+  a5Mass([['c', H(-3.4, -2.6), H(0, -4.4), 7.4, 7]], R.hair, { dir: 1.4, len: 9, wid: 1.05, grain: 0.3, amb: 0.12 }); a5eFace(hd, a5Pal({ a: '#5c4858', s: '#a08890', S: '#d8c0b8', T: '#fff0e0', b: '#1a1424', k: '#0c0812', i: '#ffd070', w: '#ffffff', q: '#c0a0a0' }), 'calm', 0); for (const x of [-1, 0, 5, 6]) a5Dot(hd.x + x, hd.y + 0.4, PK('#ffd474'));
+  a5Mass([['p', [H(-7.4, -1.4), H(-7.2, -9), H(-1, -11), H(5, -9.6), H(8.4, -5), H(8.6, -2), H(1, -1.6), H(0.4, -2.2)], 3, 0.7]], R.hair, { dir: 1.55, len: 12, wid: 1.05, grain: 0.36, amb: 0.16 }); a5Mass([['p', [H(-8, -4), H(-3.6, -4), H(-3, 12), H(-9, 12)], 2.4, 0.7]], R.hair, { dir: 1.55, len: 14, wid: 1.05, grain: 0.36, amb: 0.14 });
+  a5Mass([['p', a5Sp([a5ePt(H(8.6, 3.6)), a5ePt(H(2, 4.8)), a5ePt(H(-7, 1.6)), a5ePt(C(-9, -12)), a5ePt(C(0, -9)), a5ePt(C(7, -10))], 5), 4, 0.9]], R.coat, { dir: 0.3, len: 9, grain: 0.14, amb: 0.2, folds: [{ p: [H(7, 6), H(0, 8), C(-7, -12)], w: 2, d: 0.3 }] });
+  // the arm with the light in it
+  a5eSleeve(G.sR, G.eR, G.hR, 5, R.coat, { k: 0.84, m: { amb: 0.16 } }); { const an = -8; a5Palm(G.hR, an, R.skin, 0.95); a5Grip(G.hR, an, R.skin, 0.95); }
+}
+const hznFig = () => a6Fig([-92, -112, 60, 8], hznPaint, { act: 1, lit: { front: true, sun: '#ffdc94', cool: '#5c78d0', dim: 0.06, wash: 0.42 } });
+A6.horizon = { act: 1, tier: 'elite', name: 'The Horizon', fig: hznFig, finish: { bloom: 0.8, vig: 0.4, th: 205 }, draw(S) {
+  const g = S.g, X = 292, Y = 198, HX = X - 46, HY = Y - 68, SUN = 66, cut = x => HY + (HX - x) * 0.128, th = x => (x < HX ? (3 + 15 * Math.exp(-Math.pow((x - SUN) / 74, 2))) : 0), gap = x => (x < HX ? 7 + 21 * (HX - x) / HX : 7 * (1 - (x - HX) / 170)), D = -36;
+  // all the light's gone out of the picture: no line between the sea and the sky any more, only the lamps
+  a6Sea(g, { light: 0, lamps: 1, boats: 54, rough: 0.8 }); g.fillStyle = '#04071a'; for (let y = 60; y < 124; y++) { g.globalAlpha = 0.74 * Math.pow(Math.sin(Math.PI * (y - 60) / 64), 1.2); g.fillRect(0, y, 400, 1); } g.globalAlpha = 1;
+  a6Glow(g, 178, 120, 90, '#3c5cb0', 0.34); a6Ship(g, 186, 172, 1.24, { rim: '#94a8dc', sail: ['#141c40', '#222e5c', '#344478', '#5068a0'], hull: ['#080c1e', '#10162e', '#1a2344', '#2c3a68'] }); a6Bits(g, 90, (i, h) => ({ x: 122 + 130 * h(1), y: 172 + 7 * h(2), c: h(3) > 0.5 ? '#5c74ac' : '#22305c', w: 2 + 9 * h(4) }), 3);
+  // and he's cut the picture along it. What was above has slid
+  const [b, q] = a6Cv(400, 225); q.drawImage(g.canvas, 0, 0); for (let x = 0; x < 400; x++) { const G = Math.max(0, gap(x)), y1 = Math.round(cut(x) - G), sx = Math.min(399, x - D), dy = Math.round(cut(x) - cut(sx) - G); g.fillStyle = '#01020a'; g.fillRect(x, 0, 1, Math.round(cut(x))); g.save(); g.beginPath(); g.rect(x, 0, 1, Math.max(0, y1)); g.clip(); g.drawImage(b, sx, 0, 1, 225, x, dy, 1, 225); if (dy > 0) g.drawImage(b, sx, 0, 1, dy, x, 0, 1, dy); g.restore(); if (x < HX) { const z = x > 88 && x < 216; a6Px(g, x, y1 - 1, z ? (hash2(x >> 1, 1, 4) > 0.3 ? '#ffd890' : '#f09858') : hash2(x >> 2, 1, 4) > 0.3 ? '#a85c70' : '#5c3c68'); if (z && hash2(x >> 1, 2, 4) > 0.4) a6Px(g, x, y1 - 2, '#d0705c'); } }
+  // the strip of sunrise he's holding: white where it's sharp, then gold, rose and violet, and the sun itself just about to come up on it
+  const im = a6Img((x, y) => { const G = th(x), c = cut(x), u = (c - y) / (G || 1); if (u < 0 || u > 1.2 || G < 1) return 0; const n = flbNoise(x / 26, u * 4, 71) - 0.5, n2 = flbNoise(x / 8, u * 8, 72) - 0.5; if (u > 1 + 0.4 * n2) return 0; return a6Pick(HZN_DAWN, clamp(6.6 - 6.4 * Math.pow(u, 0.7) + 1.8 * n * u + 1 * n2 * u + 1.4 * Math.exp(-Math.pow((x - SUN) / 20, 2)), 0, 7.2), x, y); }); g.drawImage(im, 0, 0);
+  { const L = []; for (let i = 0; i <= 30; i++) { const x = lerp(-14, HX - 4, i / 30); L.push([x, cut(x), 2 + th(x) * 0.7]); } hrBlade(g, L, ['#1c1038', '#7c3460', '#e88050', '#ffd488', '#ffffff'], 0.3, 5, { side: 1 }); for (let x = 0; x < 400; x++) { const y = cut(x); if (x < HX + 4) { a6Px(g, x, y, '#ffffff', 1, 2); a6Px(g, x, y + 2, x > SUN + 70 ? '#ffd070' : '#ffeca8'); } else a6Px(g, x, y, x < HX + 60 ? '#ffe8a8' : x < HX + 110 ? '#d08858' : '#7c5060'); } }
+  { const y = cut(SUN); for (const [l, w, c] of [[34, 1, '#ffd890'], [20, 1, '#fff4d0'], [9, 3, '#ffffff'], [5, 5, '#ffffff']]) a6Px(g, SUN - l, y - (w >> 1), c, l * 2, w); for (let j = 1; j < 17; j++) a6Px(g, SUN, y - j, j < 9 ? '#ffffff' : '#ffd890'); for (let j = 1; j < 10; j++) a6Px(g, SUN, y + j, j < 5 ? '#ffffff' : '#ffd890'); a6Glow(g, SUN, y - 2, 40, '#ffb468', 0.55); }
+  // what it throws on the water
+  a6Bits(g, 420, (i, h) => { const near = h(6) > 0.45, d = 3 + 70 * Math.pow(h(2), 1.7), x = near ? SUN + (h(1) - 0.5) * (20 + d * 1.6) : 400 * h(1), y = cut(clamp(x, 0, 399)) + d; if (y > 224 || x < 0) return; const k = (1 - d / 74) * (near ? 1 : 0.62) * (x > HX + 30 ? 0.5 : 1); return { x, y, w: 2 + 10 * h(3) * (0.4 + k), c: k > 0.7 ? '#fff0b8' : k > 0.5 ? '#f8b868' : k > 0.3 ? '#c06c64' : '#5c4480' }; }, 7);
+  a6Bits(g, 70, (i, h) => { const x = 236 * h(1), y = cut(x) - gap(x) * (0.7 + 0.9 * h(2)); return { x, y, c: h(3) > 0.6 ? '#ffd888' : '#c85c60', w: 1 + 3 * h(4) }; }, 9); a6Glow(g, HX - 6, HY, 34, '#ff9c50', 0.4);
+  // him, on the water
+  const f = hznFig(); a6Bits(g, 40, (i, h) => ({ x: X - 52 + 104 * h(1), y: Y - 3 + 9 * h(2), c: h(3) > 0.6 ? '#f0b070' : '#4c5c98', w: 3 + 14 * h(4) }), 13); a6Mirror(g, f, X, Y, { a: 0.4, len: 0.5 }); a6Put(g, f, X, Y); a6Glow(g, HX, HY, 8, '#fff4d0', 0.6);
+  a6Deck(g, { x: 142, y: 185, lamp: 0 }); a6Glow(g, 60, 178, 74, '#ff9c58', 0.3); a6Put(g, a6Rim(a6Hero(), '#ffd48c', 0.3, -1, { w: 3, dim: 0.42 }), 74, 212, { right: true });
+} };

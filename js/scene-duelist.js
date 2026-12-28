@@ -41,19 +41,19 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
 
   // the script. who; mood (the talk face); id (for the acting); need: only said if they're here; pre: a pause first
   INTRO: [
-    { id: 'win', who: 'mage', mood: 'surprised', text: "Look at his feet! He's sliding right under them!" },
-    { id: 'hey', who: 'duelist', tag: 'THE DUELIST', mood: 'smirk', text: 'Oh, hey. Sorry, didn\'t know I had an audience.' },
-    { id: 'cool', who: 'mage', react: 'spark', mood: 'happy', text: "How'd you do that turn? I thought you were going to fall!" },
-    { id: 'pond', who: 'duelist', tag: 'THE DUELIST', mood: 'laughing', text: 'Honestly? Two winters of falling over on a frozen pond.' },
-    { id: 'three', who: 'hero', mood: 'neutral', text: "There were three of them. Where's the other one?" },
+    { id: 'win', who: 'mage', mood: 'surprised', friends: { hero: 'look' }, cueWord: "feet", text: "Look at his feet! He's sliding right under them!" },
+    { id: 'hey', who: 'duelist', tag: 'THE DUELIST', mood: 'smirk', friends: { mage: 'tilt' }, cueWord: "audience", text: 'Oh, hey. Sorry, didn\'t know I had an audience.' },
+    { id: 'cool', who: 'mage', react: 'spark', mood: 'happy', friends: { hero: 'soft' }, cueWord: "fall", text: "How'd you do that turn? I thought you were going to fall!" },
+    { id: 'pond', who: 'duelist', tag: 'THE DUELIST', mood: 'laughing', friends: { mage: 'soft' }, text: 'Honestly? Two winters of falling over on a frozen pond.' },
+    { id: 'three', who: 'hero', mood: 'neutral', friends: { mage: 'look' }, cueWord: "three", text: "There were three of them. Where's the other one?" },
     { id: 'ran', who: 'duelist', tag: 'THE DUELIST', mood: 'neutral', text: "The little one ran off. It'll be back." },
     { id: 'up', who: 'duelist', tag: 'THE DUELIST', mood: 'neutral', text: "Are you headed up the mountain too?" },
     { id: 'top', who: 'hero', mood: 'determined', text: "All the way up. You?" },
-    { id: 'same', who: 'duelist', tag: 'SIMON', mood: 'smirk', text: 'Same. I\'m Simon. Want to go together? I fight better when someone\'s watching.' },
+    { id: 'same', who: 'duelist', tag: 'SIMON', mood: 'smirk', friends: { hero: 'tilt' }, cueWord: "watching", text: 'Same. I\'m Simon. Want to go together? I fight better when someone\'s watching.' },
     { id: 'sure', who: 'hero', mood: 'half', text: "{hero}. Sure. Just keep an eye out for that third one." },
-    { id: 'mask', who: 'mage', mood: 'neutral', text: "I'm Sophie! Doesn't that mask make it harder to see?" },
+    { id: 'mask', who: 'mage', mood: 'neutral', friends: { duelist: 'tilt' }, text: "I'm Sophie! Doesn't that mask make it harder to see?" },
     { id: 'sun', who: 'duelist', tag: 'SIMON', mood: 'sly', text: "I can see fine. Keeps the sun out of my eyes." },
-    { id: 'fog', who: 'mage', mood: 'pout', text: 'What sun? It\'s all fog!' },
+    { id: 'fog', who: 'mage', mood: 'pout', friends: { hero: 'soft' }, cueWord: "fog", text: 'What sun? It\'s all fog!' },
   ],
   FIGHT: [{ id: 'down', who: 'hero', mood: 'shout', text: 'Get down.' }],
   WARN: [
@@ -77,7 +77,7 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
   cast(L) {
     const solo = !this.here('mage');
     return L.filter(l => this.here(l.who)).map(l => {
-      if (solo && l.id === 'pond') return { ...l, text: "Two winters on a frozen pond and I still nearly fell on that turn." };
+      if (solo && l.id === 'pond') return { ...l, text: "Did you see that turn? Two winters of falling over on a frozen pond." };
       if (solo && l.id === 'sun') return { ...l, text: "I'll see it coming this time." };
       return l;
     }).map(nameLine);
@@ -432,7 +432,7 @@ const DuelistScene = Object.assign(Object.create(Crossroads), {
     const steps = Math.min(30, Math.floor((t - S.t) * 60 + 1e-6));
     for (let i = 1; i <= steps; i++) {
       const u = S.t + i / 60, h = this.heroAt(u), h0 = this.heroAt(u - 1 / 60), q = toRig(h), q0 = toRig(h0);
-      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(h.p);
+      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(this.listeningHero(h, u));
       r.update(1 / 60);
     }
     S.t += steps / 60;

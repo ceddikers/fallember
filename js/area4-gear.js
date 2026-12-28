@@ -13,9 +13,9 @@
   const A = ['driftglass', 'saltIron', 'wreckNail'], G = ['gullFeather', 'saltIron', 'wreckNail'], B = ['brassButton', 'candleEnd', 'roomKey'], L = ['goodLinen', 'candleEnd', 'roomKey'], C = ['tarRope', 'fogGlass', 'giantStone'], O = ['lampOil', 'fogGlass', 'giantStone'];
   const sea = 'Found on the dry sea floor.', town = 'Found in the harbour town.', pier = 'Found on the long pier.';
   Object.assign(ITEMS, {
-    driftglass: P('Driftglass', 1, sea + ' Somebody\'s window, once.', A), gullFeather: P('Gull Feather', 1, sea + ' It smells of chips.', G), saltIron: P('Salt Iron', 2, sea + ' It rusted, and then it stopped.', A), wreckNail: P('Wreck Nail', 3, sea + ' As long as a hand. It still holds.', A),
-    brassButton: P('Brass Button', 1, town + ' Off a very smart jacket.', B), goodLinen: P('Good Linen', 1, town + ' Ironed every day.', L), candleEnd: P('Candle End', 2, town + ' There\'s an hour left in it.', B), roomKey: P('Room Key', 3, town + ' The number has been rubbed off.', B),
-    tarRope: P('Tarred Rope', 1, pier + ' It gets on your hands and stays there.', C), lampOil: P('Lamp Oil', 1, pier + ' There is a great deal of it and nothing to light.', O), fogGlass: P('Fog Glass', 2, pier + ' It never quite wipes clean.', C), giantStone: P('Giant\'s Stone', 3, pier + ' A chip off something\'s knuckle.', C),
+    driftglass: P('Driftglass', 1, sea + ' Somebody\'s window, once.', A), gullFeather: P('Gull Feather', 1, sea + ' It smells of chips.', G), saltIron: P('Salt Iron', 2, sea + ' Salt flakes off along with the rust.', A), wreckNail: P('Wreck Nail', 3, sea + ' Long enough to pin two planks together.', A),
+    brassButton: P('Brass Button', 1, town + ' Off a very smart jacket.', B), goodLinen: P('Good Linen', 1, town + ' Still warm from the iron.', L), candleEnd: P('Candle End', 2, town + ' There\'s an hour left in it.', B), roomKey: P('Room Key', 3, town + ' The number has been rubbed off.', B),
+    tarRope: P('Tarred Rope', 1, pier + ' It gets on your hands and stays there.', C), lampOil: P('Lamp Oil', 1, pier + ' A full can. The wick is missing.', O), fogGlass: P('Fog Glass', 2, pier + ' It never quite wipes clean.', C), giantStone: P('Giant\'s Stone', 3, pier + ' A chip from the giant\'s knuckle.', C),
   });
 }
 
@@ -33,59 +33,59 @@ Object.assign(FIGHT_MODS, {
 const A4_MADE = {
   // ---- what the smith makes: a weapon each
   wreckblade: { name: 'Wreckblade', slot: 'weapon', rar: 4, stat: { str: 38, def: 10 },
-    fx: { breakEvery: 5 }, text: 'Every 5th clean hit of his fills a quarter of the stagger bar.', fx5: { breakEvery: 4 }, text5: 'Every 4th clean hit of his fills a quarter of the stagger bar.',
+    fx: { breakEvery: 5 }, text: "Every 5th CLEAN hit fills 25% of the enemy's stagger bar.", fx5: { breakEvery: 4 }, text5: "Every 4th CLEAN hit fills 25% of the enemy's stagger bar.",
     needs: [['driftglass', 5], ['saltIron', 4], ['wreckNail', 2]], embers: 420 },
   shipsLog: { name: "Ship's Log", slot: 'weapon', who: 'mage', rar: 4, stat: { mag: 40, res: 8 },
-    fx: { thirdSpell: 4 }, text: 'Every 4th paid attack spell hits twice. Free and refunded spells do not count.', fx5: { thirdSpell: 3 }, text5: 'Every 3rd paid attack spell hits twice. Free and refunded spells do not count.',
+    fx: { thirdSpell: 4 }, text: "Every 4th attack spell Sophie spends Focus on hits twice. Free and refunded spells don't count.", fx5: { thirdSpell: 3 }, text5: "Every 3rd attack spell Sophie spends Focus on hits twice. Free and refunded spells don't count.",
     needs: [['goodLinen', 5], ['lampOil', 4], ['wreckNail', 1]], embers: 420 },
   fishbone: { name: 'Fishbone', slot: 'weapon', who: 'duelist', rar: 4, stat: { str: 37, crit: 6, spd: 2 },
-    fx: { grandFinish: 0.3 }, text: 'When every press of an attack is clean, he adds a free hit for 30% of its damage.', fx5: { grandFinish: 0.45 }, text5: 'When every press of an attack is clean, he adds a free hit for 45% of its damage.',
+    fx: { grandFinish: 0.3 }, text: "Time every press CLEAN and Simon adds a hit for 30% of the attack's total damage.", fx5: { grandFinish: 0.45 }, text5: "Time every press CLEAN and Simon adds a hit for 45% of the attack's total damage.",
     needs: [['gullFeather', 5], ['saltIron', 3], ['roomKey', 1]], embers: 420 },
   driftBow: { name: 'Driftwood Bow', slot: 'weapon', who: 'archer', rar: 4, stat: { str: 38, crit: 5 },
-    fx: { quiver: 5 }, text: 'Every 5th shot she takes hits every enemy.', fx5: { quiver: 4 }, text5: 'Every 4th shot she takes hits every enemy.',
+    fx: { quiver: 5 }, text: "Every 5th single-target shot Tess fires hits all enemies.", fx5: { quiver: 4 }, text5: "Every 4th single-target shot Tess fires hits all enemies.",
     needs: [['driftglass', 5], ['tarRope', 4], ['fogGlass', 2]], embers: 420 },
   glassFloat: { name: 'Glass Float', slot: 'weapon', who: 'healer', rar: 4, stat: { mag: 36, hp: 110 },
-    fx: { songFocus: 1 }, text: 'When she plays a song with every note clean, the whole party gets 1 Focus.', fx5: { songFocus: 2 }, text5: 'When she plays a song with every note clean, the whole party gets 2 Focus.',
+    fx: { songFocus: 1 }, text: "If Celestia plays every note CLEAN, the whole party gains 1 Focus.", fx5: { songFocus: 2 }, text5: "If Celestia plays every note CLEAN, the whole party gains 2 Focus.",
     needs: [['tarRope', 5], ['fogGlass', 3], ['driftglass', 3]], embers: 420 },
   // ---- for anyone
   oilskin: { name: 'Oilskin', slot: 'armor', rar: 4, stat: { hp: 250, def: 20, res: 26 },
-    fx: { tagHeal: 0.2 }, text: 'When the wearer swaps out, they heal 20% of their max HP.', fx5: { tagHeal: 0.35 }, text5: 'When the wearer swaps out, they heal 35% of their max HP.',
+    fx: { tagHeal: 0.2 }, text: "Swapping out restores 20% of the wearer's max HP.", fx5: { tagHeal: 0.35 }, text5: "Swapping out restores 35% of the wearer's max HP.",
     needs: [['lampOil', 6], ['goodLinen', 4], ['saltIron', 2]], embers: 400 },
   diverSuit: { name: "Diver's Suit", slot: 'armor', rar: 4, stat: { hp: 320, def: 32, spd: -2 },
-    fx: { holdFast: 0.5 }, text: "Pushes only move the wearer's next turn half as far back.", fx5: { holdFast: 1 }, text5: "The wearer's next turn can't be pushed back.",
+    fx: { holdFast: 0.5 }, text: "Pushes delay the wearer's turn half as much.", fx5: { holdFast: 1 }, text5: "Pushes can't delay the wearer's turn.",
     needs: [['tarRope', 5], ['saltIron', 4], ['wreckNail', 2]], embers: 420 },
   stewardJacket: { name: "Steward's Jacket", slot: 'armor', rar: 4, stat: { hp: 210, def: 18, res: 18, spd: 4 },
     fx: { glare: 2 }, text: 'When the wearer swaps in, the nearest enemy gets Weak for 2 turns.', fx5: { glare: 3 }, text5: 'When the wearer swaps in, the nearest enemy gets Weak for 3 turns.',
     needs: [['brassButton', 6], ['goodLinen', 4], ['candleEnd', 2]], embers: 400 },
   gullCharm: { name: 'Lucky Feather', slot: 'charm', rar: 4, stat: { spd: 6, crit: 4 },
-    fx: { wakeFocus: 3 }, text: 'The first time the wearer takes damage in a fight, they get 3 Focus.', fx5: { wakeFocus: 5 }, text5: 'The first time the wearer takes damage in a fight, they get 5 Focus.',
+    fx: { wakeFocus: 3 }, text: "The first time the wearer takes damage each fight, they gain 3 Focus.", fx5: { wakeFocus: 5 }, text5: "The first time the wearer takes damage each fight, they gain 5 Focus.",
     needs: [['gullFeather', 6], ['driftglass', 3], ['candleEnd', 1]], embers: 380 },
   nightCandle: { name: 'Night Candle', slot: 'charm', rar: 4, stat: { str: 14, mag: 14 },
-    fx: { fxLonger: 1 }, text: 'Bad effects the wearer puts on enemies last 1 turn longer.', fx5: { fxLonger: 2 }, text5: 'Bad effects the wearer puts on enemies last 2 turns longer.',
+    fx: { fxLonger: 1 }, text: "Bad effects the wearer inflicts last 1 extra turn.", fx5: { fxLonger: 2 }, text5: "Bad effects the wearer inflicts last 2 extra turns.",
     needs: [['candleEnd', 4], ['lampOil', 4], ['brassButton', 2]], embers: 380 },
   spyglass: { name: 'Fogged Spyglass', slot: 'charm', rar: 4, stat: { crit: 9, cdmg: 14 },
-    fx: { critHeal: 0.05 }, text: "The wearer's critical hits heal them for 5% of their max HP, once an attack.", fx5: { critHeal: 0.08 }, text5: "The wearer's critical hits heal them for 8% of their max HP, once an attack.",
+    fx: { critHeal: 0.05 }, text: "The first critical hit of each attack restores 5% of the wearer's max HP.", fx5: { critHeal: 0.08 }, text5: "The first critical hit of each attack restores 8% of the wearer's max HP.",
     needs: [['fogGlass', 4], ['brassButton', 4], ['roomKey', 1]], embers: 380 },
   // ---- the two Mythics
   harbourCoat: { name: 'Harbour Coat', slot: 'armor', rar: 5, stat: { hp: 340, def: 38, res: 34 },
-    fx: { ultHeal: 0.25, startWard: 0.2 }, text: 'The wearer starts each fight with a ward worth 20% of their max HP. Their ultimate heals the whole party by 25%.', fx5: { ultHeal: 0.4, startWard: 0.35 }, text5: 'The wearer starts each fight with a ward worth 35% of their max HP. Their ultimate heals the whole party by 40%.',
+    fx: { ultHeal: 0.25, startWard: 0.2 }, text: "Start with a 20% HP ward. Your ultimate restores 25% of each ally's max HP.", fx5: { ultHeal: 0.4, startWard: 0.35 }, text5: "Start with a 35% HP ward. Your ultimate restores 40% of each ally's max HP.",
     needs: [['tarRope', 6], ['roomKey', 2], ['giantStone', 2], ['heartstone', 1]], embers: 950 },
   shipsBell: { name: "Ship's Bell", slot: 'charm', rar: 5, stat: { str: 20, mag: 20, spd: 4 },
-    fx: { watchBell: 1 }, text: 'The wearer gets 1 Focus at the start of each of their turns.', fx5: { watchBell: 1, startFocus: 3 }, text5: 'The wearer starts each fight with 3 more Focus, and gets 1 at the start of each of their turns.',
+    fx: { watchBell: 1 }, text: "Each turn the wearer gains 1 Focus. If full, it goes to the ally with the least Focus.", fx5: { watchBell: 1, startFocus: 3 }, text5: "Start with 3 extra Focus. Each turn the wearer gains 1 Focus. If full, it goes to the ally with the least Focus.",
     needs: [['saltIron', 5], ['wreckNail', 2], ['giantStone', 2], ['heartstone', 1]], embers: 950 },
 };
 // ---- what the act bosses give, once each. of: whose it was
 const A4_GIVEN = {
   pilotLamp: { of: 'pilot', name: "The Pilot's Lantern", slot: 'weapon', who: 'healer', rar: 4, relic: true, own: 'THE PILOT', stat: { mag: 44, res: 14, hp: 90 },
-    fx: { lampLead: 0.3 }, text: 'After she heals or sings, whoever in the party is next goes 30% of a turn sooner.', fx5: { lampLead: 0.45 }, text5: 'After she heals or sings, whoever in the party is next goes 45% of a turn sooner.', embers: 320 },
+    fx: { lampLead: 0.3 }, text: "After Celestia heals or sings, the next ally acts 30% of a turn sooner.", fx5: { lampLead: 0.45 }, text5: "After Celestia heals or sings, the next ally acts 45% of a turn sooner.", embers: 320 },
   guestBook: { of: 'host', name: 'The Guest Book', slot: 'weapon', who: 'mage', rar: 4, relic: true, own: 'THE HOST', stat: { mag: 46, res: 10 },
-    fx: { signIn: 0.1 }, text: 'The first time she hits an enemy, its name goes in the book. It deals 10% less damage for the rest of the fight.', fx5: { signIn: 0.16 }, text5: 'The first time she hits an enemy, its name goes in the book. It deals 16% less damage for the rest of the fight.', embers: 320 },
+    fx: { signIn: 0.1 }, text: "Sophie writes down the name of each enemy she hits. They deal 10% less damage for the rest of the fight.", fx5: { signIn: 0.16 }, text5: "Sophie writes down the name of each enemy she hits. They deal 16% less damage for the rest of the fight.", embers: 320 },
   carvingKnife: { of: 'host', name: 'The Carving Knife', slot: 'weapon', who: 'duelist', rar: 4, relic: true, own: 'THE HOST', stat: { str: 42, crit: 9 },
-    fx: { lowFoeMul: 0.35 }, text: 'His hits deal 35% more damage to an enemy with less than a quarter of its HP left.', fx5: { lowFoeMul: 0.55 }, text5: 'His hits deal 55% more damage to an enemy with less than a quarter of its HP left.', embers: 320 },
+    fx: { lowFoeMul: 0.35 }, text: "Simon deals 35% more damage to enemies below 25% HP.", fx5: { lowFoeMul: 0.55 }, text5: "Simon deals 55% more damage to enemies below 25% HP.", embers: 320 },
   boathook: { of: 'harbourmaster', name: 'The Boathook', slot: 'weapon', rar: 4, relic: true, own: 'THE HARBOUR MASTER', stat: { str: 44, def: 14 },
-    fx: { haulIn: 0.25 }, text: "His counters push the enemy's next turn 25% of a turn back.", fx5: { haulIn: 0.4 }, text5: "His counters push the enemy's next turn 40% of a turn back.", embers: 320 },
+    fx: { haulIn: 0.25 }, text: "A counter pushes the attacker back 25% of a turn.", fx5: { haulIn: 0.4 }, text5: "A counter pushes the attacker back 40% of a turn.", embers: 320 },
   mooringBow: { of: 'harbourmaster', name: 'The Mooring Bow', slot: 'weapon', who: 'archer', rar: 4, relic: true, own: 'THE HARBOUR MASTER', stat: { str: 43, crit: 8 },
-    fx: { moorCrit: 0.12 }, text: "Her critical hits push the enemy's next turn 12% of a turn back, once an attack.", fx5: { moorCrit: 0.2 }, text5: "Her critical hits push the enemy's next turn 20% of a turn back, once an attack.", embers: 320 },
+    fx: { moorCrit: 0.12 }, text: "Tess's first critical hit each attack pushes the target back 12% of a turn.", fx5: { moorCrit: 0.2 }, text5: "Tess's first critical hit each attack pushes the target back 20% of a turn.", embers: 320 },
 };
 Object.assign(GEAR, A4_MADE, A4_GIVEN);
 if (typeof NEW_WEAPONS !== 'undefined') for (const id in A4_GIVEN) NEW_WEAPONS[id] = A4_GIVEN[id];

@@ -11,38 +11,38 @@ if (typeof ITEMS !== 'undefined' && !ITEMS.dragonCoal) ITEMS.dragonCoal = { name
 const ASH_WEAPONS = {
   // ---- the hero
   herdersEdge: { name: "Herder's Edge", slot: 'weapon', rar: 3, stat: { str: 20, mag: 6 },
-    fx: { burnLonger: 1 }, text: 'Burn he puts on an enemy lasts 1 turn longer.', fx5: { burnLonger: 2 }, text5: 'Burn he puts on an enemy lasts 2 turns longer.',
+    fx: { burnLonger: 1 }, text: 'Burn from this blade lasts 1 extra turn.', fx5: { burnLonger: 2 }, text5: 'Burn from this blade lasts 2 extra turns.',
     needs: [['herdersCord', 1], ['burntCloth', 3], ['coalTooth', 2]], embers: 220 },
   hollowbrand: { name: 'Hollowbrand', slot: 'weapon', rar: 5, stat: { str: 36, mag: 18, crit: 4 },
-    fx: { kindleBurn: 1 }, text: 'While he is Kindled, each of his cuts puts Burn on the enemy.', fx5: { kindleBurn: 2 }, text5: 'While he is Kindled, each of his cuts puts 2 Burn on the enemy.',
+    fx: { kindleBurn: 1 }, text: 'While Kindled, each GOOD or CLEAN hit adds 1 Burn.', fx5: { kindleBurn: 2 }, text5: 'While Kindled, each GOOD or CLEAN hit adds 2 Burn.',
     needs: [['dragonCoal', 1], ['firstSpark', 2], ['milkFang', 2]], embers: 420 },
   // ---- the mage
   glassFolio: { name: 'Glass Folio', slot: 'weapon', who: 'mage', rar: 3, stat: { mag: 22, crit: 4 },
-    fx: { stormMark: 0.25 }, text: 'Her storm spells leave a mark. Her next spell on that enemy does 25% more.', fx5: { stormMark: 0.4 }, text5: 'Her storm spells leave a mark. Her next spell on that enemy does 40% more.',
+    fx: { stormMark: 0.25 }, text: "Sophie's Storm spells mark the target. Her next spell against it deals 25% more damage.", fx5: { stormMark: 0.4 }, text5: "Sophie's Storm spells mark the target. Her next spell against it deals 40% more damage.",
     needs: [['stormBarb', 1], ['glassEye', 1], ['kiteSkin', 2]], embers: 220 },
   ashAtlas: { name: 'The Ash Atlas', slot: 'weapon', who: 'mage', rar: 5, stat: { mag: 38, res: 10 },
-    fx: { freeSkill: 1 }, text: 'Her first spell each fight costs no Focus.', fx5: { freeSkill: 1, startFocus: 1 }, text5: 'Her first spell each fight costs no Focus, and she starts with 1 more Focus.',
+    fx: { freeSkill: 1 }, text: "Sophie's first spell each fight costs no Focus.", fx5: { freeSkill: 1, startFocus: 1 }, text5: "Sophie's first spell each fight costs no Focus. Start with 1 extra Focus.",
     needs: [['dragonCoal', 1], ['maskShard', 2], ['herdersCord', 1]], embers: 420 },
   // ---- the duelist
   wirepoint: { name: 'Wirepoint', slot: 'weapon', who: 'duelist', rar: 3, stat: { str: 20, spd: 2, crit: 4 },
-    fx: { parrySpark: 1.5 }, text: 'His clean blocks send a spark back at the attacker, for 150% of what the hit would have done.', fx5: { parrySpark: 2.2 }, text5: 'His clean blocks send a spark back at the attacker, for 220% of what the hit would have done.',
+    fx: { parrySpark: 1.5 }, text: "Simon's CLEAN blocks send a spark back at the attacker for 150% of the hit's full damage.", fx5: { parrySpark: 2.2 }, text5: "Simon's CLEAN blocks send a spark back at the attacker for 220% of the hit's full damage.",
     needs: [['copperWire', 3], ['wireTail', 2], ['stormBarb', 1]], embers: 220 },
   coalNeedle: { name: 'Coal Needle', slot: 'weapon', who: 'duelist', rar: 5, stat: { str: 34, crit: 10 },
-    fx: { markBurn: 1 }, text: 'When he spends Marks, the enemy also gets 1 Burn.', fx5: { markBurn: 2 }, text5: 'When he spends Marks, the enemy also gets 2 Burn.',
+    fx: { markBurn: 1 }, text: 'When Simon spends Marks, he also applies 1 Burn.', fx5: { markBurn: 2 }, text5: 'When Simon spends Marks, he also applies 2 Burn.',
     needs: [['dragonCoal', 1], ['coalTooth', 2], ['emberEye', 1]], embers: 420 },
   // ---- the archer
   ramhornBow: { name: 'Ramhorn Bow', slot: 'weapon', who: 'archer', rar: 3, stat: { str: 21, def: 4 },
-    fx: { chargeStag: 1.3 }, text: 'A full charge fills the stagger bar 30% more.', fx5: { chargeStag: 1.5 }, text5: 'A full charge fills the stagger bar 50% more.',
+    fx: { chargeStag: 1.3 }, text: "Tess's CLEAN shots deal 30% more stagger.", fx5: { chargeStag: 1.5 }, text5: "Tess's CLEAN shots deal 50% more stagger.",
     needs: [['splitHorn', 2], ['chargedWool', 3], ['thunderCore', 1]], embers: 220 },
   pinionBow: { name: 'Pinion Bow', slot: 'weapon', who: 'archer', rar: 5, stat: { str: 36, crit: 8 },
-    fx: { secondMark: 1 }, text: 'She can hold her shot a little longer for a second mark, and a second hit.', fx5: { secondMark: 1.5 }, text5: 'She can hold her shot longer for a second mark, and a stronger second hit.',
+    fx: { secondMark: 1 }, text: 'Tess fires a 3rd arrow with her basic attack.', fx5: { secondMark: 1.5 }, text5: 'Tess fires a 3rd arrow with her basic attack. It deals 50% more damage.',
     needs: [['dragonCoal', 1], ['stormBarb', 2], ['kiteSkin', 2]], embers: 420 },
   // ---- the healer
   stormLamp: { name: 'Storm Lamp', slot: 'weapon', who: 'healer', rar: 3, stat: { mag: 20, res: 6 },
-    fx: { songGround: 1 }, text: 'Her songs take 1 Static off each of the party.', fx5: { songGround: 2 }, text5: 'Her songs take 2 Static off each of the party.',
+    fx: { songGround: 1 }, text: "Celestia's songs remove 1 Static from each active ally.", fx5: { songGround: 2 }, text5: "Celestia's songs remove 2 Static from each active ally.",
     needs: [['copperWire', 2], ['glassEye', 1], ['wireTail', 3]], embers: 220 },
   hearthLantern: { name: 'Hearth Lantern', slot: 'weapon', who: 'healer', rar: 5, stat: { mag: 36, hp: 80 },
-    fx: { healRegen: 2 }, text: 'Her heals leave Regen for 2 turns.', fx5: { healRegen: 3 }, text5: 'Her heals leave Regen for 3 turns.',
+    fx: { healRegen: 2 }, text: "Celestia's heals grant Regen for 2 turns.", fx5: { healRegen: 3 }, text5: "Celestia's heals grant Regen for 3 turns.",
     needs: [['dragonCoal', 1], ['softScale', 3], ['firstSpark', 1]], embers: 420 },
 };
 if (typeof GEAR !== 'undefined') {

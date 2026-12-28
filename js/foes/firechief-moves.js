@@ -19,10 +19,10 @@
 //
 // ---------------------------------------------------------------- FIRST: PARTS SHARED BY THE THREE ELITES OF THE RAFT (rfe)
 const RFE_KINDS = new Set(['firechief', 'shipwright', 'kitefighter', 'spwork']);
-// one press for everybody: a blow for each of them at the same moment (def.crash). The first takes the press and the rest are given it, as octAll and octCrash do for the elites of the open sea
+// one press for everybody: a blow for each of them at the same moment (def.crash). The first takes the press and the rest are given it, as octAll and octCrash do for the elites of the open sea. (2026-12-26) It goes by def.crash alone, whoever's move it is. It used to go by RFE_KINDS, and twenty enemies who weren't in there hit two of you through a clean block
 const rfeAll = (F, a, T, def) => F.living('hero').slice().sort((p, q) => !!fxHelpless(p) - !!fxHelpless(q)).map(h => sfkB(a, T, h, Object.assign({ crash: true, big: true, ranged: true }, def)));
 function rfeCrash(F, a, b) {
-  if (!RFE_KINDS.has(a.actor.kind) || !b.grade || a.done) return; const n0 = a.blows[a.bi]; if (!n0 || !n0.def.crash) return; const same = q => q.def.crash && !q.grade && Math.abs(q.L - n0.L) < 1e-6; let cut = false;
+  if (a.actor.side === 'hero' || !b.grade || a.done) return; const n0 = a.blows[a.bi]; if (!n0 || !n0.def.crash) return; const same = q => q.def.crash && !q.grade && Math.abs(q.L - n0.L) < 1e-6; let cut = false;
   for (let j = a.blows.length - 1; j >= a.bi; j--) { const q = a.blows[j]; if (same(q) && (q.tgt.down || a.blows.some((p, i) => i !== j && i >= a.bi && same(p) && p.tgt === q.tgt))) { a.blows.splice(j, 1); cut = true; } else if (same(q) && b.def.crash && Math.abs(b.L - q.L) < 1e-6 && q.tgt === b.tgt) { a.blows.splice(j, 1); cut = true; } }
   if (cut) { a.blows.forEach((q, i) => (q.i = i)); if (a.bi >= a.blows.length) { a.done = true; a.endT = b.L + a.move.end; return; } } const n = a.blows[a.bi]; a.target = n.tgt;
   if (b.def.crash && Math.abs(n.L - b.L) < 1e-6 && !n.grade) { const no = fxHelpless(n.tgt); n.pressT = no ? null : b.pressT; n.d = b.d; n.key = no ? null : b.key; n.grade = no ? 'miss' : b.grade; }
@@ -125,7 +125,7 @@ KITS.firechief = { name: 'The Fire Chief', art: 'firechief', elite: true, hp: 36
     if ((b.def.frcJ === 1 || b.def.frcC || b.def.frcF) && !rfeOut(b)) { if (frcHot(h)) { delete h.fx.burn; fightEmit(F, 'fxEnd', { unit: h, id: 'burn', how: 'cure' }); } const n = Math.min(h.heat || 0, FRC_HEAT); if (n > 0) h.heat -= n; fightEmit(F, 'frcOut', { unit: h, n }); } return r;
   };
   // on the Raft everything's for swapping, and that goes for a fire
-  RFE_TRADES.frcLight = { name: 'A fire', icon: { pal: { a: '#6c1808', b: '#e85818', c: '#ffb040', d: '#fff4b0' }, rows: ['...b...', '..bb...', '.bbcb..', '.bccb.b', 'bccdcbb', 'bcdddcb', '.bcdcb.', '..aaa..'] }, foes: true, can: (F, a, b) => frcIs(b) && !(b.frcWet > 0) && !frcHot(b) && (frcHot(a) || (a.heat || 0) >= 2), go(F, a, b) { if (frcHot(a)) trMoveFx(a, b, ['burn']); else { a.heat -= 2; fightAfflict(F, b, 'burn', { by: a }); } }, note: () => 'LOSES A TURN', hint: 'Give the Fire Chief your Burn, or 2 of your Heat. She has to put it out', done: 'IT IS HER FIRE NOW' };
+  RFE_TRADES.frcLight = { name: 'A fire', icon: { pal: { a: '#6c1808', b: '#e85818', c: '#ffb040', d: '#fff4b0' }, rows: ['...b...', '..bb...', '.bbcb..', '.bccb.b', 'bccdcbb', 'bcdddcb', '.bcdcb.', '..aaa..'] }, foes: true, can: (F, a, b) => frcIs(b) && !(b.frcWet > 0) && !frcHot(b) && (frcHot(a) || (a.heat || 0) >= 2), go(F, a, b) { if (frcHot(a)) trMoveFx(a, b, ['burn']); else { a.heat -= 2; fightAfflict(F, b, 'burn', { by: a }); } }, note: () => 'LOSES A TURN', hint: 'Pass your Burn or 2 Heat to the Fire Chief. She spends her next turn putting it out', done: 'IT IS HER FIRE NOW' };
   rfeReady(() => {
   sfkFights('firechief', 'The Fire Chief', { low: 0.29, x: 470 }); rfeField('firechief');
   SFK_STAT.push((F, u, add) => { if (frcIs(u)) add('frcDuty'); if (u.frcWet > 0 && !u.down) add('frcWet', u.frcWet); });

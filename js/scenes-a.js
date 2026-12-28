@@ -124,7 +124,7 @@ Object.assign(SceneA, {
     const steps = Math.min(30, Math.floor((t - S.t) * 60 + 1e-6));
     for (let i = 1; i <= steps; i++) {
       const u = S.t + i / 60, h = this.heroAt(u), h0 = this.heroAt(u - 1 / 60), q = toRig(h), q0 = toRig(h0);
-      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(h.p);
+      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(this.listeningHero(h, u));
       r.update(1 / 60);
     }
     S.t += steps / 60;
@@ -343,10 +343,10 @@ const IntroScene = Object.assign(Object.create(SceneA), {
   SCRIPT: [
     { id: 'n1', text: 'We used to sit up on the roof and watch the embers fall out of that hole in the sky. I had to hang on to the back of his shirt.' },
     { id: 'n2', text: 'He\'d lean way out to see where they landed. As soon as we heard the monsters coming down the mountain, we\'d run inside.' },
-    { id: 'n3', text: 'Every year, somebody went up there to try and close it. Nobody ever came home. And now he wanted to go.' },
-    { id: 'n4', text: 'He\'d got hold of a sword with a live ember in it. If he fell, it\'d carry him home. I knew what he\'d say as soon as he found out.' },
-    { id: 'again', who: 'hero', mood: 'determined', text: 'Then I can keep going back till I get it shut.' },
-    { id: 'barely', who: 'master', mood: 'sigh', text: 'Could you hold it the right way round first?' },
+    { id: 'n3', text: 'Every year somebody went up there to try and close it. I never saw any of them come home.' },
+    { id: 'n4', text: 'The first time he tried, the old man went after him. This time he gave him a sword with a live ember. If he fell, it\'d bring him home.' },
+    { id: 'again', who: 'hero', mood: 'determined', text: 'Wait. Then I can just go back up. As many times as it takes.' },
+    { id: 'barely', who: 'master', mood: 'sigh', friends: { hero: 'bow' }, text: 'Could you hold it the right way round first?' },
     { id: 'golem', who: 'master', mood: 'lesson', text: 'Go on. The golem\'s been bored all week.' },
     { id: 'yes', who: 'hero', mood: 'half', text: 'Yes, master.' },
   ],
@@ -542,9 +542,9 @@ const SHP = {
 const ShrineScene = Object.assign(Object.create(SceneA), {
   FIELD: 'shrine',
   SCRIPT: [
-    { id: 'stay', who: 'mage', mood: 'determined', text: "Get back! I can't get you both in the doorway at once!" },
-    { id: 'wall', who: 'mage', mood: 'flustered', text: "Oh, come on! I was aiming right at you!" },
-    { id: 'hi', who: 'mage', mood: 'surprised', text: "Hey! Can you get one of these off me?" },
+    { id: 'stay', who: 'mage', mood: 'determined', text: "One at a time! I can't aim at both of you!" },
+    { id: 'wall', who: 'mage', mood: 'flustered', friends: { hero: 'duck' }, cueWord: "aiming", text: "Oh, come on! I was aiming right at you!" },
+    { id: 'hi', who: 'mage', mood: 'surprised', friends: { hero: 'look' }, text: "Hey! Can you get one of these off me?" },
     { id: 'hang', who: 'hero', mood: 'determined', text: 'Hang on.' },
   ],
   BRANCH: [
@@ -670,7 +670,8 @@ const ShrineScene = Object.assign(Object.create(SceneA), {
     const C = this.P.mage = this.magePlace(t);
     const S = this.seats.mage = this.seats.mage || { v: { x: 0, y: 0, lift: 0, art: ART.mage }, st: {}, m: {} };
     S.v.x = C.x; S.v.y = C.y;
-    const p = this.magePose(t), cloth = View.clothOf(S.v, p, t);
+    const p = this.friendPose(this.magePose(t), this.listenersAt(t).find(b => b.who === 'mage'));
+    const cloth = View.clothOf(S.v, p, t);
     S.p = p;
     const key = Object.values(p).map(n => Math.round(n * 4)).join() + (cloth ? '|' + cloth.key : '');
     if (key !== S.key) { ART.mage.draw(p, S.st, { cloth }); S.key = key; S.flip = null; }
@@ -797,25 +798,30 @@ const ShrineScene = Object.assign(Object.create(SceneA), {
 // The same plaza, the sun lower. He is standing in the middle of it with his sword away; she comes down the steps and
 // hurries over to him with her book. She thanks him and asks where he's going; "up the road, to the top"; she looks up
 // at the hole in the sky (on the left, over the peaks) and points at it; "Yeah." She hugs the book, thinks about it, and
-// decides he'll want someone who can do magic. He mentions the wall she froze; she says it was in the way. He says to
-// come on and sets off along the road to the right; she hurries after him.
+// asks to go with him. She has to get him unstuck first.
 const SAP = { hero: [254, 236], mage: [[330, 180], [322, 198], [298, 226], [288, 238]], heroGo: [[254, 236], [330, 246], [470, 252], [600, 256]], mageGo: [[288, 238], [318, 226], [460, 234], [590, 240]] };
 const ShrineAfterScene = Object.assign(Object.create(SceneA), {
   FIELD: 'shrine',
   SCRIPT: [
     // (2026-12-14) the Hunter's scar (the nest, area 2): "At the shrine. I was there." Nobody had said it at the shrine
-    { id: 'eye', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
-    { id: 'saw', who: 'hero', mood: 'half', text: '...I saw.' },
-    { id: 'thanks', who: 'mage', tag: 'THE GIRL', react: 'notice', mood: 'surprised', text: 'Oh. Right. Thanks for helping me! Where are you headed?' },
+    { id: 'eye', who: 'mage', tag: 'THE GIRL', mood: 'surprised', friends: { hero: 'look' }, cueWord: "eye", text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
+    { id: 'saw', who: 'hero', mood: 'half', friends: { mage: 'duck' }, text: '...I saw.' },
+    { id: 'thanks', who: 'mage', tag: 'THE GIRL', react: 'notice', mood: 'flustered', text: 'Oh. Right. Thanks for helping me! Where are you headed?' },
     { id: 'up', who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
     { id: 'top', who: 'mage', tag: 'THE GIRL', mood: 'surprised', text: "You mean up to the hole?" },
     { id: 'yeah', who: 'hero', mood: 'neutral', text: 'Yeah.' },
-    { id: 'magic', who: 'mage', tag: 'THE GIRL', mood: 'determined', text: "Hang on, I'm going that way. I can do magic, if that helps." },
-    { id: 'wall', who: 'hero', mood: 'deadpan', text: 'You froze a wall.' },
-    { id: 'way', who: 'mage', tag: 'THE GIRL', mood: 'pout', text: 'The wall was in the way!' },
-    { id: 'name', who: 'mage', mood: 'happy', text: 'I\'m Sophie, by the way.' },
-    { id: 'come', who: 'hero', mood: 'half', text: '{hero}. Okay, come on, then.' },
-    { id: 'wait', who: 'mage', mood: 'happy', text: "Oh! Let me get my... Wait up!" },
+    { id: 'page', who: 'mage', tag: 'THE GIRL', mood: 'happy', text: "Can I come? I've been trying to draw it for weeks. The clouds keep getting in the way.", friends: { hero: 'tilt' }, cueWord: 'draw' },
+    { id: 'alone', who: 'hero', mood: 'surprised', text: "You came all this way on your own?" },
+    { id: 'magic', who: 'mage', tag: 'THE GIRL', mood: 'neutral', friends: { hero: 'lean' }, cueWord: "magic", text: "Well, I can do magic. Usually I hit what I'm aiming at." },
+    { id: 'wall', who: 'hero', mood: 'deadpan', friends: { mage: 'duck' }, cueWord: "wall", text: 'You got the wall.' },
+    { id: 'way', who: 'mage', tag: 'THE GIRL', mood: 'flustered', friends: { hero: 'soft' }, text: 'There was one on it!' },
+    { id: 'behind', who: 'hero', mood: 'half', text: "And on the steps?", friends: { mage: 'recoil' }, cueWord: 'steps' },
+    { id: 'hit', who: 'mage', tag: 'THE GIRL', mood: 'worried', text: "Oh no. Did you fall?" },
+    { id: 'boot', who: 'hero', mood: 'half', text: "No. My boot's stuck.", friends: { mage: 'bow' }, cueWord: 'boot' },
+    { id: 'free', who: 'mage', tag: 'THE GIRL', mood: 'determined', text: "Don't pull! Here, let me.", friends: { hero: 'look' }, cueWord: 'Here' },
+    { id: 'name', who: 'mage', mood: 'happy', text: "There. I'm Sophie, by the way.", pre: 0.35 },
+    { id: 'come', who: 'hero', mood: 'half', text: "{hero}. Come on, I'll show you a good spot." },
+    { id: 'wait', who: 'mage', mood: 'happy', friends: { hero: 'look' }, cueWord: "Wait", text: "For drawing? Wait up!" },
   ],
   field() { return 'shrine'; },
   timing() {
@@ -825,12 +831,13 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
     this.wait = (i, t) => {
       const id = this.LINES[i].id;
       if (i === 0) return Math.max(t, T.mArrive - 1.2);
-      if (id === 'magic') return t + 0.6;          // (she thinks about it first)
+      if (id === 'page') return t + 0.45;
       if (id === 'come') return t + 0.3;
       if (id === 'wait') { T.go = this.S[i - 1] + 0.9; return Math.max(t, T.go + 0.9); }
       return t;
     };
     this.times(0, 0);
+    T.thaw = this.atId('free', 'let') + 0.38;
     T.mGo = this.at(this.li('wait'), 'Wait up') - 0.2;
     this.out = Math.max(this.E[this.E.length - 1] + 0.2, T.go + 4.2); this.len = this.out + 1.1;
   },
@@ -846,6 +853,10 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
     // "I saw.", "Yeah.": a nod
     p.leanF += 0.1 * ev(t, this.S_('saw') - 0.05, this.S_('saw') + 0.4, 0.12, 0.2);
     p.leanF += 0.1 * ev(t, this.S_('yeah') - 0.05, this.S_('yeah') + 0.4, 0.12, 0.2);
+    const pull = ev(t, at('boot', 'boot'), at('free', 'Here'), 0.36, 0.27);
+    p.leanF -= 0.14 * pull;
+    p.hRf += 10 * pull; p.hRu += 7 * pull;
+    p.leanF += 0.14 * ev(t, at('free', 'Here'), T.thaw + 0.48, 0.42, 0.55);
     p.stt += Math.sin(t * TAU / 3.4) * 0.3;
     // (facing her as she comes over: a little round toward her and us; back to the road as he goes)
     const ang = lerp(0, 0.5, this.up(t, T.mWalk + 1.0, 0.8)) * (1 - this.up(t, T.go - 0.4, 0.5));
@@ -872,14 +883,23 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
     // "where the hole is?": her free hand up at it (up and behind her, over the peaks on the left), looking up at it
     const hole = ev(t, at('top', 'up') - 0.2, this.S_('yeah') + 0.5, 0.3, 0.4);
     p.lEx += 4 * hole; p.lEy -= 12 * hole; p.lHx += 7 * hole; p.lHy -= 22 * hole; p.tip -= 8 * hole; p.look = hole > 0.5 ? 1 : p.look;
-    // "Okay, so... okay.": the book hugged tight, thinking; "someone who can do magic": the book held up, open
-    const hug = ev(t, this.S_('magic') - 0.6, at('magic', 'I can') - 0.1, 0.3, 0.3);
+    // She shows him the page, then holds the book close at the question.
+    const page = ev(t, at('page', 'draw') - 0.3, this.E_('page'), 0.4, 0.38);
+    p.bx += 4 * page; p.br -= 12 * page; p.tip += 5 * page;
+    const hug = ev(t, at('alone', 'own') - 0.2, at('magic', 'I can') - 0.1, 0.3, 0.3);
     p.fear = 0.7 * hug; p.bx -= 3 * hug; p.by -= 2 * hug; p.br += 14 * hug; p.tip += 3 * hug;
     const show = ev(t, at('magic', 'magic') - 0.4, this.E_('magic') + 0.3, 0.35, 0.4);
     p = poseMix(p, Object.assign({}, M.ready), show * 0.9);
-    // "The wall was in the way!": a stamp, her free hand flung out
+    // She points back at the wall as she protests.
     const way = ev(t, this.S_('way') - 0.05, this.E_('way'), 0.15, 0.3);
     p.drop += way > 0.5 && t - this.S_('way') < 0.25 ? 1 : 0; p.lHx += 9 * way; p.lHy += 2 * way; p.lEx += 4 * way; p.tip -= 3 * way; p.lean -= 1 * way;
+    // Follow his glance down. Hold the palm steady until the last of the ice clears.
+    const check = ev(t, this.S_('hit'), T.thaw + 0.32, 0.38, 0.5);
+    p.tip += 12 * check; p.lean += 3 * check; p.drop += 2 * check;
+    const thaw = ev(t, at('free', 'Here') - 0.22, T.thaw + 0.4, 0.38, 0.42);
+    p.lHx = lerp(p.lHx, 17, thaw); p.lHy = lerp(p.lHy, -12, thaw);
+    p.lEx = lerp(p.lEx, 9, thaw); p.lEy = lerp(p.lEy, -16, thaw);
+    p.drop += 2 * thaw;
     // "Wait, really?": up on her toes, both hands to the book
     const yay = ev(t, this.S_('wait') - 0.05, at('wait', 'Wait up') - 0.1, 0.2, 0.25); p.drop -= yay > 0.5 ? 1 : 0; p.tip -= 4 * yay; p.lHy -= 6 * yay; p.lHx += 2 * yay;
     return p;
@@ -900,7 +920,11 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
       [this.S_('top') - 0.2, { x: 276, y: 208, z: 2.4 }],
       [this.S_('top') + 0.8, { x: 240, y: 170, z: 1.7 }],
       [this.S_('yeah') + 0.6, { x: 240, y: 170, z: 1.7 }],
-      [this.S_('magic') + 0.4, { x: 274, y: 210, z: 2.5 }],
+      [this.S_('page') + 0.4, { x: 274, y: 210, z: 2.5 }],
+      [this.S_('hit'), { x: 274, y: 210, z: 2.5 }],
+      [this.S_('boot') + 0.4, { x: 270, y: 219, z: 2.85 }],
+      [T.thaw + 0.54, { x: 270, y: 219, z: 2.85 }],
+      [this.S_('name') + 0.55, { x: 274, y: 210, z: 2.4 }],
       [T.go, { x: 274, y: 210, z: 2.4 }],
       [T.go + 4, { x: 380, y: 214, z: 2.0 }],
     ];
@@ -908,24 +932,46 @@ const ShrineAfterScene = Object.assign(Object.create(SceneA), {
     const a = K[i], b = K[Math.min(i + 1, K.length - 1)], k = b === a ? 1 : smooth((t - a[0]) / Math.max(0.01, b[0] - a[0]));
     return { x: lerp(a[1].x, b[1].x, k), y: lerp(a[1].y, b[1].y, k), z: lerp(a[1].z, b[1].z, k) };
   },
-  sounds(t) { this.cue('steps', this.T.mWalk + 0.2, 'step'); this.cue('go', this.T.go, 'step'); },
+  drawFx(q, t) {
+    const age = t - this.T.thaw;
+    if (age > 0.65) return;
+    const [x, y] = SAP.hero, water = this.up(age, -0.28, 0.55);
+    q.save();
+    q.globalAlpha = 0.75 * (1 - this.up(age, 0.23, 0.38));
+    q.fillStyle = '#74b6dd'; q.fillRect(x - 5, y + 1, 14, 2);
+    for (let i = 0; i < 5; i++) {
+      const h = Math.round((1 - water) * [2, 4, 3, 6, 2][i]);
+      q.fillStyle = '#a5e4fe'; q.fillRect(x - 4 + i * 3, y + 1 - h, 3, h + 1);
+      q.fillStyle = '#f2fffe'; q.fillRect(x - 4 + i * 3, y - h, 2, 1);
+    }
+    // Pale motes travel back to her palm as the frost leaves his boot.
+    const hand = this.seats.mage.p, palm = { x: this.P.mage.x - hand.lHx, y: this.P.mage.y + hand.lHy };
+    for (let i = 0; i < 7; i++) {
+      const u = (age + 0.5 - i * 0.07) / 0.58;
+      if (u < 0 || u > 1) continue;
+      q.fillRect(Math.round(lerp(x - 3 + i * 2, palm.x, u)), Math.round(lerp(y, palm.y, u) - (i % 3 + 1) * Math.sin(Math.PI * u)), 2, 2);
+    }
+    q.restore();
+  },
+  sounds(t) { this.cue('steps', this.T.mWalk + 0.2, 'step'); this.cue('thaw', this.T.thaw, 'ting'); this.cue('go', this.T.go, 'step'); },
 });
 
 // ================================================================= AFTER THE FIRST LESSONS
 // The Yard, the same morning. The golem drops its guard and slumps where it stands with a grind and a thud; he lowers his sword and
 // puts it away, and walks back over to the master. The master gives his verdict, and says there's more to learn here.
-// He looks up past him at the hole in the sky (top right), and the boy follows his look. "And if I fall again?" The ember
-// brings him home. "Okay. I'll go today." He sets off out of the Yard to the right, past the golem; fade.
+// He looks up past him at the hole in the sky (top right), and the boy follows his look. He starts to turn away.
+// The master remembers one more thing he needs him back for.
 const LDP = { hero: [384, 252], heroTo: [[384, 252], [330, 250], [272, 248]], heroOut: [[272, 248], [360, 266], [520, 274], [690, 280]] };
 const LessonsDoneScene = Object.assign(Object.create(SceneA), {
   SCRIPT: [
-    { id: 'notbad', who: 'master', mood: 'impressed', text: "Good. You can take the road now." },
-    { id: 'take', who: 'hero', mood: 'half', text: "You mean it? We're done?" },
-    { id: 'more', who: 'master', mood: 'lesson', text: "For today. Come back to the Yard after your climb. I want to work on that backhand." },
-    { id: 'sky', who: 'master', mood: 'neutral', text: "Don't worry about getting to the top today. See how far you get." },
-    { id: 'fall', who: 'hero', mood: 'neutral', text: 'And if I fall again?' },
-    { id: 'ember', who: 'master', mood: 'lesson', text: 'Then the ember brings you home, same as last time, and you start over.' },
-    { id: 'today', who: 'hero', mood: 'determined', text: 'Okay. I\'ll go today.' },
+    { id: 'notbad', who: 'master', mood: 'impressed', friends: { hero: 'look' }, text: "Good. Off you go." },
+    { id: 'take', who: 'hero', mood: 'half', text: "You're letting me go?" },
+    { id: 'more', who: 'master', mood: 'lesson', text: "I saw your bag by the gate." },
+    { id: 'sky', who: 'master', mood: 'neutral', text: "If it gets dark before you reach the shrine, turn round." },
+    { id: 'fall', who: 'hero', mood: 'worried', text: "You won't come after me this time?" },
+    { id: 'ember', who: 'master', mood: 'lesson', friends: { hero: 'nod' }, text: 'No. If you fall, the ember will bring you home.' },
+    { id: 'backhand', who: 'master', mood: 'neutral', text: "Come back to the Yard tomorrow, would you? We still have to fix that backhand.", pre: 0.9 },
+    { id: 'today', who: 'hero', mood: 'half', text: 'I\'ll be here.' },
   ],
   field() { return 'yard'; },
   timing() {
@@ -964,23 +1010,28 @@ const LessonsDoneScene = Object.assign(Object.create(SceneA), {
     if (t < T.lower + 0.6) { p.hRu += 1.2 * Math.sin(t * 3.1); }
     // (breathing hard after the lesson, settling)
     p.leanF += 0.04 * Math.max(0, Math.sin(t * 5)) * (1 - up(t, T.sh, 2));
-    // "I'll take it.": a shrug of the near shoulder
+    // He checks whether he really heard that.
     p.hRu += 3 * ev(t, this.S_('take'), this.E_('take'), 0.15, 0.3);
-    // "And if I fall again?": his chin down a little
+    // He'd rather the old man came too.
     p.leanF += 0.07 * ev(t, this.S_('fall'), this.E_('fall') + 0.4, 0.3, 0.4);
     p.stt += Math.sin(t * TAU / 3.4) * 0.3;
     // facing: the golem (east); round to the master (west) to walk over; toward us and up at the hole with him; back
     // to the master; and off east out of the Yard
     let ang = lerp(0, Math.PI * 0.98, up(t, T.walk - 0.5, 0.7));
     ang = lerp(ang, Math.PI * 0.35, ev(t, T.sky + 0.5, T.back + 0.6, 1.0, 0.8));
+    const turn = ev(t, this.E_('ember') - 0.3, this.S_('backhand') + 0.14, 0.84, 0.68);
+    ang = lerp(ang, 0.64, turn);
+    p.headYaw -= 0.34 * turn;
+    p.leanF += 0.09 * ev(t, this.S_('today'), this.S_('today') + 0.34, 0.2, 0.32);
     ang = lerp(ang, 0, up(t, T.go - 0.5, 0.7));
     return { x: w.x, y: w.y, ang, p, sheathed: t >= T.sh };
   },
   masterTrack() {
     const T = this.T;
     return [[0, 'lean'], [this.atId('notbad', 'Good') - 0.2, 'shoulder', 0.5], [this.E_('take') + 0.1, 'lean', 0.6],
-      [this.atId('more', 'Come') - 0.2, 'open', 0.5], [this.E_('more') - 0.3, 'open'], [T.sky, 'sky', 0.7], [T.back, 'sky'], [T.back + 0.8, 'lean', 0.7],
-      [this.S_('ember') - 0.1, 'point', 0.5], [this.E_('ember'), 'point'], [this.E_('ember') + 0.8, 'lean', 0.6]];
+      [this.atId('more', 'bag') + 0.3, 'open', 0.5], [this.E_('more') - 0.3, 'open'], [T.sky, 'sky', 0.7], [T.back, 'sky'], [T.back + 0.8, 'lean', 0.7],
+      [this.atId('ember', 'ember') + 0.2, 'point', 0.5], [this.E_('ember'), 'point'], [this.E_('ember') + 0.8, 'lean', 0.6],
+      [this.S_('backhand') + 0.2, 'open', 0.56], [this.atId('backhand', 'fix') + 0.4, 'shoulder', 0.63], [T.go + 0.6, 'lean', 0.85]];
   },
   golemPose(t) {
     const T = this.T, G = GOLEM_POSES;

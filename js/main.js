@@ -338,6 +338,7 @@ const FF_TALK = 0.18;
 function talkTick() {
   const cut = App.screen === 'cutscene' && Cutscene.P, camp = App.screen === 'run' && RunUI.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on;
   if (!cut && !camp || Options.open || Glossary.open) return;
+  if (camp && CampTalk.beats?.advance) { CampTalk.gestureTick(); return; }
   // Auto text and a held advance button must leave bond answers to the player.
   if (camp && CampTalk.kind === 'talk' && CampTalk.lines[CampTalk.i]?.ask) return;
   const press = () => { App.talkAt = App.wall; if (cut) Cutscene.key('Space'); else CampTalk.key('Space'); };
@@ -579,6 +580,7 @@ function drawHud(t) {
       const w = Math.max(txt ? uiTextW(txt, { track: 1 }) : 0, ...lines.map(l => uiTextW(l))) + 18, h = (txt ? 13 : 2) + lines.length * 11, ly = txt ? y + 11 : y;
       if (!les && typeof PLATE !== 'undefined') MX = Math.min(MX, Math.round(PLATE.x - 18 - w / 2));          // (2026-12-23) a long line ran under the party's plates and was cut off
       if (low) MX = Math.round(w / 2) + 20;
+      if (a.move.cardX) MX = Math.round(w / 2) + a.move.cardX;          // (the Three at the Gate, plan 83: where its words start, for a move that happens right where the card goes)
       G.save(); G.globalAlpha = al;
       if (typeof UI2 !== 'undefined') { const sx = Math.round(MX - w / 2) - 10; slab(G, sx + 4, y - 7, w + 20, h + 2, 8, HY.hot[4]); slab(G, sx, y - 11, w + 20, h + 2, 8, 'rgba(18,13,14,0.94)'); uiBox(sx + 8, y - 11, w + 10, 1, '#e8503a'); }          // (plan 40) a struck slab, red-hot under it
       else { uiBox(Math.round(MX - w / 2), y - 9, w, h, 'rgba(10,6,7,0.78)');
@@ -602,7 +604,7 @@ function drawHud(t) {
       if (KITS[u.kind].boss || u.aso || KITS[u.kind].topBar) {          // (plan 56: topBar, an optional boss who rides about too much for a tag over her head)
         // (v0.25.0) a boss: its name, health, stagger and plates in one long bar under the turn strip, where
         // they can be read at a glance (it slides away with the strip when a cutscene takes the camera)
-        const hb = KITS[u.kind].halfBar /* (plan 54: two bosses at once, side by side: 1 left, 2 right) */, BW = hb ? 112 : 240, bx = Math.round(AW / 2 - 120) - (typeof UI2 !== 'undefined' ? 84 : 0) + (hb === 2 ? 142 : 0), by = 44 + offTop, blink = Math.floor(t * 8) % 2;
+        const hb = KITS[u.kind].halfBar /* (plan 54: two bosses at once, side by side: 1 left, 2 right; plan 83: three at once, 3 4 5) */, BW = hb ? (hb > 2 ? 66 : 112) : 240, bx = Math.round(AW / 2 - 120) - (typeof UI2 !== 'undefined' ? 84 : 0) + (hb === 2 ? 142 : hb > 2 ? (hb - 3) * 94 : 0), by = 44 + offTop, blink = Math.floor(t * 8) % 2;
         if (typeof UI2 !== 'undefined') { slab(UI.g, bx - 14, by - 14, BW + 28, 26 + (u.platesMax ? 4 : 0), 8, 'rgba(14,10,11,0.88)'); uiBox(bx - 6, by - 14, BW + 18, 1, aimed ? HY.hot[0] : HY.hot[3]); }          // (plan 40) a leaning coal slab, hot along its top
         else uiBox(bx - 3, by - 2, BW + 6, 13, 'rgba(10,6,7,0.72)');
         uiText(u.name.toUpperCase(), bx, by - 4, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', track: 1 });
@@ -611,7 +613,7 @@ function drawHud(t) {
         if (!u.aso) uiBox(bx + Math.round(BW / 2), by - 1, 1, 7, '#0a0607');          // the half mark: where it changes
         if (u.stagMax) { uiBar(bx, by + 7, Math.round(BW * 0.6), 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]); Tips.add(bx - 2, by + 5, Math.round(BW * 0.6) + 4, 6, u.broken ? 'BROKEN' : 'STAGGER ' + Math.floor(100 * u.stag / u.stagMax) + '%', u.broken ? 'It takes more damage and can\'t dodge.' : 'Fill it to break the enemy. Clean presses, clean blocks and counters fill it.', 'stagger'); }
         if (KITS[u.kind].bar2) KITS[u.kind].bar2(bx, by, BW, u, v, t);          // (plan 64) a boss's own gauge in the stagger's place (the Master's Guard)
-        if (u.broken) uiText('BROKEN', bx + BW, by - 4, { color: blink ? '#ffe08c' : '#ffb060', edge: 'line', align: 'right', track: 1 });
+        if (u.broken) uiText('BROKEN', bx + BW + (hb > 2 ? 14 : 0), by - 4, { color: blink ? '#ffe08c' : '#ffb060', edge: 'line', align: 'right', track: 1 });
         // (v0.30.1) the Marks on it and its status icons, under the stagger gauge
         if (!u.down) {
           const ry = by + 16;
@@ -756,7 +758,7 @@ function drawHud(t) {
     UI.g.save(); UI.g.globalAlpha *= smooth(bnGo); UI.g.translate(0, -Math.round((1 - bnGo) * 10));
     // (plan 30, Quickscale) a fight that ended with its flight
     if (typeof UI2 !== 'undefined') {          // (plan 40) the word struck big on a leaning coal band, a hot line under it
-      const word = F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', age = App.wall - App.overAt - overWait(F), T = bigText(word, 4, CREAM, { outline: INK });
+      const word = F.ospWord ? F.ospWord : F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', age = App.wall - App.overAt - overWait(F), T = bigText(word, 4, CREAM, { outline: INK });
       slab(UI.g, -30, 92, AW + 60, 46, 16, 'rgba(10,6,7,0.88)'); UI.g.fillStyle = won ? HY.hot[1] : '#8a3a32'; UI.g.fillRect(0, 138, Math.round(AW * clamp(age / 0.3, 0, 1)), 1);
       popWord(UI.g, word, AW / 2 - T.tw / 2, 99, 4, age, won ? CREAM : '#9a98ae', null, { outline: INK });
       if (won && typeof WinPlaque !== 'undefined') WinPlaque.draw(F, age);          // (2026-12-23: js/winplaque.js) who was beaten
@@ -789,6 +791,7 @@ function drawHud(t) {
     : kind ? 'Press as each hit lands'
     : enemyTurn && !a.blows.length && !(a.move.blows || []).length && !a.move.item ? a.move.hint || ''          // (plan 46, the Cairn) a turn with no attack in it: what it does instead
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
+    : enemyTurn && a.blows.length && a.bi >= a.blows.length ? ''          // (2026-12-27) the last hit has landed: there's nothing left to block
     : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} ${typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind] === 'They' ? 'go' : 'goes'} for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : (a.target.kind === 'hero' ? KITS.hero.name : a.target.name) + (a.blows.some((b, i) => i > a.bi && (b.def.crash || b.tgt && b.tgt !== a.target)) ? ' next' : '')}  ·  Space: block  ·  Shift: dodge`
     : enemyTurn && a.move.hint ? a.move.hint          // (plan 46) a move whose perfect block does something else
     : enemyTurn && a.move.noCounter ? 'Space: block  ·  Shift: dodge'          // (2026-12-24) it promised a counter on moves that can't be countered
@@ -1516,7 +1519,7 @@ const Menu = {
     if (I && I.raise && t.down) out.push([t, { raise: true }]);          // the pouch: Rising Ash, Clearwater
     if (I && I.cleanse) out.push([t, { clear: true }]);
     for (const b of m.blows) {
-      if (b.raise) for (const h of F.units) if (h.side === 'hero' && h.down) out.push([h, { raise: true }]);          // (Vigil: every fallen one, whoever it is sung to)
+      if (b.raise && !modsOf(F, u).upNoon) for (const h of F.units) if (h.side === 'hero' && h.down) out.push([h, { raise: true }]);
       if (b.cleanse) for (const h of b.healParty ? F.living('hero') : [t]) out.push([h, b.cleanse === 'last' ? { clearLast: true } : { clear: true }]);
       if (b.haste && b.haste.clean) out.push([u, { h: b.haste.clean + (modsOf(F, u).hasteMore || 0) }]);
       if (b.quicken && t.side === 'hero') for (const h of modsOf(F, u).upWind ? F.living('hero') : [t]) out.push([h, { h: (h === t ? 2 : modsOf(F, u).upWind) + (modsOf(F, h).hasteMore || 0) }]);          // (plan 70, Wind for All)
@@ -1774,13 +1777,14 @@ const Menu = {
       : 'Arrows or mouse: choose a target  ·  Space or click: go  ·  Shift: back';
     const c = this.cur();
     // (v0.45.0) the Lore menu: where each move came from, or how to learn the ones still locked
-    if (this.mode === 'lore' && c.locked) { const met = Bank.seen[c.from] && Bank.seen[c.from].met; return met ? 'Not learned yet. Study a ' + LORE[c.from].name + ', then watch what it does' : 'Not learned yet. From a monster not met yet'; }
+    const source = this.mode === 'lore' && c.from ? (c.from === 'sable' ? '' : 'the ') + LORE[c.from].name.replace(/^The /, '') : '';
+    if (this.mode === 'lore' && c.locked) { const met = Bank.seen[c.from] && Bank.seen[c.from].met; return met ? 'Study ' + source + ', watch the move, then win the fight.' : "You haven't met the enemy that teaches this move yet."; }
     const why = this.whyNot(c);
     if (why) return why;
-    if (this.mode === 'lore' && c.move) return 'From the ' + LORE[c.from].name + '. ' + c.move.hint;          // (v0.32.0: what stops it, in place of what it does)
+    if (this.mode === 'lore' && c.move) return 'From ' + source + '. ' + c.move.hint;
     if (this.mode === 'items') return c.id === 'back' ? 'Back to the commands' : POUCH[c.item].name + ': ' + POUCH[c.item].hint + ' No press. Quick';
     if (c.id === 'items') return 'Items: use something from the pouch on one of the party. No press';
-    if (c.id === 'whistle') return 'Whistle: her horse runs over every enemy and pushes their turns back. Once a fight';
+    if (c.id === 'whistle') return c.move.hint;
     if (c.id === 'more') { const F = App.F, L = (F.bench && F.bench.length ? ['Swap'] : []).concat(F.mods.whistle ? ['Whistle'] : [], ['Brace', 'Analyze'], autoOpen() ? ['Auto'] : []); return 'More: ' + L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1]; }
     if (this.mode === 'more' && c.id === 'back') return 'Back to the commands';
     if (this.mode === 'swap') return c.id === 'back' ? 'Back to the commands' : c.u.down ? 'Down: they can\'t fight right now' : 'Swap: ' + c.u.name + ' comes in from the bench';
@@ -1822,7 +1826,12 @@ const Menu = {
     const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.self ? 'SELF' : m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : ''].filter(Boolean).join('  ·  ');
     // (2026-12-12) her Echoes get a line each under the note (magefx.js echoLines), lit when she holds the one it consumes
     const u = App.F && App.F.turn;
-    return { scale, tags, up: u && typeof upLines === 'function' ? upLines(u.kind, m) : [], note: m === MOVES.brace ? `Half damage until your next turn. +${BRACE_FOCUS} Focus.${u && u.bare && u.mods?.upMask ? ' Remask and keep your Marks.' : ''}` : m.note || '', echo: echoLines(m, (u && u.echoes) || []) };
+    let note = m === MOVES.brace ? `Take half damage until your next turn. Gain ${BRACE_FOCUS} Focus.${u && u.bare && u.mods?.upMask ? ' Put your mask back on and keep your Marks.' : ''}` : m.note || '';
+    // In the full swap battle, partners can run in from the bench. A swap attack alone doesn't lift the restriction.
+    if (m.pair && App.F && (App.F.five || App.F.comeIn && !App.F.swapOnly)) {
+      note = note.replace(' Both must be in the front three.', App.F.five ? '' : ' Your partner can join from the bench.');
+    }
+    return { scale, tags, up: u && typeof upLines === 'function' ? upLines(u.kind, m) : [], note, echo: echoLines(m, (u && u.echoes) || []) };
   },
   // (v0.83.0) the card also carries the chosen row's description (hint), which used to sit bottom-centre, far from
   // the menu being read; a row with no move (Items, More, Back) gets a card with its description alone

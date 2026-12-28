@@ -19,7 +19,7 @@
 //   sisLight  First Light                a whole night: the dark, a lake, the sky under it, one line; and it is morning ends: a stretch, and a hop home
 // Where she is, how she is turned, the dark, the camera and the moments of each: sister-light.js (the first, and how it works), sister-suns.js (the rest), sister-dawn.js (First Light)
 
-const sisIs = u => !!u && (u.kind === 'sister' || u.kind === 'sister1');          // (sister1: the first spar, sister-spar-moves.js)
+const sisIs = u => !!u && (u.kind === 'sister' || u.kind === 'sister1' || u.kind === 'lastsis');          // (sister1: the first spar, sister-spar-moves.js)
 if (typeof sisPose === 'function') {          // (the rules' own check loads this file without her body)
   const P = sisPose, TAU2 = Math.PI * 2, PI = Math.PI;
   // ---------------------------------------------------------------- shared: the ways home
@@ -139,7 +139,7 @@ if (typeof sisPose === 'function') {          // (the rules' own check loads thi
   // ---------------------------------------------------------------- 6. Up (where she is and how she is turned: sister-suns.js)
   N('uR1', [[3, 9, 13], [16, -15, 0, 8], [-14, 11, 52], [-2.95, 0], 0.55, [17, -9, 70]], { jy: 1 });
   N('uR2', [[3, 10, 13], [-13, 13, 9, 0], [-13, 11, 53], [-2.9, 0.05], 0.35, [2, -12, 60]], { jy: 3 });
-  N('uD', [[-7, 3, -9], [19, -9], [-11, 10, 34], [-2.85, 0.1], 0.6, [-10, -14, 42]]);          // (sliding in on one leg, nearly sitting)
+  N('uD', [[-7, 3, -9], [19, -9], [-11, 10, 34], [-2.85, 0.1], 0.6, [-10, -14, 42]], { low: 1 });          // (sliding in on one leg, nearly sitting)
   N('uG', [[-4, 4, 6], [12, -11], [-10, 7, 32], [-2.8, -0.4], 0.9, [14, -9, 52]]);
   N('uC', [[6, 14, 2], [12, -8, 2, 6], [29, 4, 76], [0, 0.45], -0.4, [-6, -10, 60]]);
   N('uS', [[1, 15, 2], [7, -6, 10, 4], [17, 17, 72], [0.8, 0.1], 0.3, [-9, -15, 74]], { face: 0 });          // (round them, arms out, the sword the furthest out)
@@ -387,8 +387,8 @@ Object.assign(MOVES, {
   },
 });
 
-KITS.sister = { name: 'Ash\'s Sister', art: 'sister', boss: true, hp: 15000, stats: { str: 60, mag: 60, def: 20, res: 20, spd: 42, eva: 4 }, stagger: 60, weak: [], resist: ['fire'], immune: ['burn', 'stun', 'sleep'],
+KITS.sister = { get name() { return typeof nameIn === 'undefined' ? 'Sister' : nameIn('{sister}'); }, art: 'sister', boss: true, hp: 15000, stats: { str: 60, mag: 60, def: 20, res: 20, spd: 42, eva: 4 }, stagger: 60, weak: [], resist: ['fire'], immune: ['burn', 'stun', 'sleep'],
   moves: ['sisThree', 'sisElbow', 'sisRoof', 'sisScarf', 'sisCircle', 'sisUp', 'sisLight'],
   ai(F, u) { const m = u.mem, L = ['sisThree', 'sisElbow', 'sisRoof', 'sisScarf', 'sisUp'].concat(F.living('hero').length > 1 ? ['sisCircle'] : []).filter(id => id !== m.last && id !== m.last2); if (u.hp <= u.hpMax / 4 && !m.light) { m.light = true; return 'sisLight'; } m.last2 = m.last; return (m.last = L[Math.floor(F.rng() * L.length)]); } };
-FIGHTS.sister = { name: 'Ash\'s Sister', field: 'woundin', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'sister', x: 452, y: FIGHT_Y }] };
+FIGHTS.sister = { get name() { return typeof nameIn === 'undefined' ? 'Sister' : nameIn('{sister}'); }, field: 'woundin', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'sister', x: 452, y: FIGHT_Y }] };
 if (typeof withParty === 'function') FIGHTS.sisterAct = withParty(FIGHTS.sister, [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }, { kind: 'healer' }]);

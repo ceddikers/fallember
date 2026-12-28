@@ -61,7 +61,7 @@ const TPLook = (() => {
   function where() {
     const n = Proto.name, M = window.TPMatch || (typeof TPMatch !== 'undefined' && TPMatch), S = Proto.screens; if (n === 'tpMatch' || (n === 'tpRules' && S.tpRules.from === 'tpMatch')) return M.trick ? 'tricks' : M.mode === 'cup' ? 'cup' : M.foe && PLACE[M.foe.id] ? M.foe.id : 'dealer';
     if (n === 'tpTown') { const f = S.tpTown.all()[S.tpTown.sel]; return f && PLACE[f.id] ? f.id : 'dealer'; }
-    return { tpTitle: 'title', tpCup: 'cup', tpNight: 'night', tpDeck: 'deck', tpPlans: 'deck', tpTricks: 'tricks', tpRules: 'rules', tpOptions: 'options', tpShop: 'dealer' }[n] || 'title';
+    return { tpFields: 'dealer', tpTitle: 'title', tpCup: 'cup', tpNight: 'night', tpDeck: 'deck', tpPlans: 'deck', tpTricks: 'tricks', tpRules: 'rules', tpOptions: 'options', tpShop: 'dealer' }[n] || 'title';
   }
   // three soft passes over a few thousand dots: the same as a wide lens, on any browser (canvas has a blur of its own, but not in every phone)
   function soften(g, w, h, r) {

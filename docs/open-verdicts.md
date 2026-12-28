@@ -3,6 +3,44 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Pair moves and the team move (2026-12-27, being built)
+
+What it is: docs/plan/89-pair-moves-storm.md. Films of each were sent in chat on 2026-12-27. All of them have been worked on since, and only Sunfall has been filmed again (2026-12-28), because they don't want films until they ask. To see the others: `Ultimate-Preview.html`. Firestorm is approved; the others are measured against it.
+
+- **Arrowstep and Thunderline, made again**: does each have its own way of fighting now? Is the arrow ride what they wanted? Is the herd big enough for the climax?
+- **All ten after two more passes on how they look** (2026-12-28): are they epic and fun to watch now? Which one is still the weakest?
+- **Sunfall, drawn again from start to finish** (film sent 2026-12-28): does it look as good as Firestorm now?
+- **Dawnbreak, Rime Spiral, Great Bell, Night Hunt, Tide Hymn, made again** (films sent 2026-12-27): is the cut into the dawn the breathtaking one they asked for? Does the light look as far away as it should now? Does each have its own way of fighting?
+- **Tide Hymn, the whale attacks now**: is it doing the damage the way they wanted? Tail, jaws, thrown, then it lands on them.
+- **Night Hunt**: is it too dark in the hunt at the start (0:05 to 0:12)?
+- **All of Us** (fourth version, 2026-12-28, no film): is everyone busy all the way through now, with nobody waiting for a turn? Do the pairs read (Simon and Tess, Ash and Celestia)? Is the run down the knight's sword (0:46 to 0:50) fun? Is the slice into the sunset still the one they love? 59 seconds: right for once a fight?
+- **When it opens**: from the second pair move you've learned, three rings full. Too early, too late?
+
+## Ash's sister is called Wren (2026-12-28)
+
+What it is: docs/changelog.md, sister-wren-2026-12-28. To see it: `tools/area4story.html?id=a4Up`, about a minute in.
+
+- The moment he says it: approved 2026-12-28 ("yeah thats good, i like that").
+- **At the campfire**, for a save that's already past area 4's opening: is it a good way to catch up?
+
+## Ash's sister: how she moves, and the redraw (2026-12-28)
+
+What it is: docs/changelog.md, sister-redraw-in-2026-12-28, sister-cute-powerful-2026-12-28 and sister-moves-2026-12-28.
+
+- **Her movement**: does she still feel like she's stretching anywhere? If so, in which move?
+- **Cute but powerful**: is she both now? Does any move still look stiff?
+- **The redraw**: it's in the game since you said "Put it in". Does she look right while she fights, and from the front? `tools/sister-redraw.html` has the old look next to it.
+- **Her fire body** in the first spar (`tools/spar.html`): it's drawn to match. Can you still read her face in all that gold?
+
+## How Ash's sister looks (2026-12-28)
+
+What it is: docs/changelog.md, sister-looks-2026-12-28. No films, because you don't want them until you ask. To see it: `tools/area5.html`, "Area 6, act 3: the last spar, his sister" has all seven moves and the spinny one. `tools/spar.html` is the first spar, where she's made of fire.
+
+- **The seven skies**: do they make her moves look better? Is any of them too much, or hard to see her against?
+- **The spinny one's northern lights** in the last spar: is the crown in the sky a good last moment?
+- **Made of fire** in the first spar: is she still cute like this?
+- **How she takes a hit, and what she does standing about**: right for her?
+
 ## The Shell Beast's flip (2026-12-26)
 
 What it is: docs/changelog.md, shell-beast-flip-2026-12-26.
@@ -11,14 +49,29 @@ What it is: docs/changelog.md, shell-beast-flip-2026-12-26.
 - **Does it flow**, from the hit to the crash to getting back up, or is any part too slow?
 - **The Sea Goes Out** comes two turns later now and it stays on its feet: does it still feel like a big moment?
 
-## The Arena (2026-12-26, being built)
+## The Arena (2026-12-26, finished 2026-12-28)
 
-In the game now: the place itself with the armorer, the prizes, all thirty fights in six tournaments, and five bosses you can call as an ultimate. Still to come are Iron and Light, two more tournaments with the ten anime fighters you said yes to.
+In the game now: the place itself with the armorer, the prizes, forty fights in eight tournaments, and seven bosses you can call as an ultimate. The first thirty fights are online since 2026-12-28. Iron and Light aren't yet, and online you can't open The Last, because it waits for area 6.
 
-What it is: docs/plan/86-arena.md, the only file you need to read. The fights are in 87 and 88. It's being built in the order of 86 section 11, and docs/changelog.md says what's in. I've gone ahead with all of these, and every one can still be changed.
+What it is: docs/plan/86-arena.md, the only file you need to read. The fights are in 87 and 88. docs/changelog.md says what's in. I've gone ahead with all of these, and every one can still be changed.
 
 - **The seven new bosses** (86, section 1): any you don't want? Faraway is written out at the end of 88 and can swap in. The Ash Knight is close to one of the dragons from December, and the Black Peacock works a lot like the Duskwing's feathers.
 - **Iron and Light** (86, section 1): the ten new anime fighters go into two more tournaments. Iron opens when you've won Glass and has Terminus, Latch, Marrow, Pulse and Mantle. Light opens when you've won Iron and has Salvo, Weir, Margin, Gambit and Lancet. Is that the right order, and are Mantle and Lancet the right last bosses?
+- **Terminus** (Iron, first round): can you count the cars before the train reaches you, and is a hit on the last car something you feel in time?
+- **Latch** (Iron, second round): does counting the clicks work, with one door sometimes waiting twice as long? Is the gold behind them in the second half still too busy?
+- **Marrow** (Iron, third round): can you count the knocks and hit the same rhythm back? Is one breath between the last knock and the first hit long enough? Is the giant climbing out the big moment it should be?
+- **Pulse** (Iron, fourth round): can you press on the fourth beat with your eyes shut? Is the silent count at the end of her big move exciting, or too hard to feel? Do her big fist and the pipes look right?
+- **Mantle** (Iron, the last boss): can you feel how long the breath is, or do you watch the light on the floor? Is the last breath exciting to wait for? A bot that makes one mistake in five beats her about 8 times out of 10 with most runs, as often as the fights before her. I'd planned her a bit harder than that, so tell me if she's too easy for a last boss.
+- **Iron as a whole:** it's open now, after Glass. Are the five in the right order? Are Dragon Tooth, Engine Plate and the Last Key things you'd want to win? Its ready-made run heals so much that a bot with one mistake in five won 69 of 70 fights with it. Light's won 58 of 70. Should Iron's run be weaker?
+- **The Last Dragon** (Tess's called ultimate): 19 seconds, three draws. Does it feel like the two of them are breathing together?
+- **Salvo** (Light, first round): do you wait for the bang, or does the flash make you press too soon? Can you still follow which fire belongs to which flash when there are four? Do the big last seconds (white horizon, no sound, the line coming over the ice) work?
+- **Weir** (Light, second round): can you follow a gap all the way down, or do you end up watching him? Are three waterfalls over your heads at once too much? Is the last gap in the big move (three seconds of falling) exciting or just long? Does the dragon look like a dragon?
+- **Margin** (Light, third round): is it clear that the edge of the panel is when she hits? Can you still see your own fighters on a black and white page? Is the half (black and magenta) too dark? Is the blue sky behind the hole in the page a good ending?
+- **Gambit** (Light, fourth round): can you count the squares, by looking or by the knocks? Is the knight's jump (as long as three squares) clear? Does a piece dropping off the other board give you enough time? Are the pieces too big in front of your fighters?
+- **Lancet** (Light, the last boss): can you follow the light, on the wall and later on the floor? Do the notes help (one step higher every time, and yours is always the same)? Is it clear which of you a light is for before it gets there? Is the giant window worth the wait?
+- **Light as a whole:** it's open now, after Iron. Are the five in the right order? Are the Middle Pane, Held Water and Slow Light things you'd want to win?
+- **The Glass Angel** (Simon's called ultimate): 16 seconds, six presses. Is the wait before he goes through the window exciting? Is Lancet big enough when she comes out?
+- **The armorer's house** has eight things on it now. Is that still a house, or too much?
 - **Thirty fights, or 24?** 86 section 10 says which six would go first.
 - **??? is the second-to-last fight,** and something new comes after him. Or should he be the end?
 - **The prizes** (86, section 7): the new bosses as second ultimates, and three pieces of gear a tournament.
@@ -33,6 +86,20 @@ What it is: docs/plan/86-arena.md, the only file you need to read. The fights ar
 - **The armorer** stands at the old Tannery's door, and what's left of the bosses goes up on her house. Is she how you pictured her, and is there too much on the roof once you've won everything?
 - **The Four Lights:** the light comes on half a second before a leg hits you. Is that enough to tell when to press? When it falls and it turns out to be morning, First Light starts slowly on a violin and takes about 30 seconds to get big. Good, or should it be big right away?
 - **The 29 songs** (`tools/music.html`, THE ARENA): nobody has listened to them yet, they've only been measured. Does the second song pick the fight up when it takes over at half?
+
+## The Small Hours (2026-12-25)
+
+What it is: docs/changelog.md, small-hours-2026-12-25. All of it opens from `tools/area5.html`; act 2 and act 3 play from the top of the list.
+
+- **Brack, Nell, Odile, Otto**: is this the kind of group you meant? Which one's the best fight, and which is the weakest?
+- **Is it serious enough now**, and is there still enough fun in act 2 before the lamps go out?
+- **Marit, the White Rider, Iris**: the looks, the finishers, and whether they feel as strong as an elite should.
+- **The seven new common enemies**: any that you'd rather not see again?
+- **The rival with a plain steel sword**: his new moves, and why he asks for it.
+- **The Lodger's pieces and the black and gold dragon**: better colder?
+- **Hester** (area 6's first boss, at the bottom of the list): the daylight, the lines, and remembering what you've done. Is this the level the rest of area 6 should be at?
+- **Plan 83** (area 6 again): nobody's read it but Claude.
+- **The new songs and sounds**: nobody has heard them.
 
 ## Area 5 corrections (2026-12-24)
 
@@ -108,9 +175,23 @@ Everything in it was chosen by Claude. All of it opens from `tools/area5.html`. 
   the Red Admiral is out of the picture for a third of "Up, Ma'am"; the top of the Lamp Moths' Eclipse is blurred; a few blows touch about a tenth of a second before the sound.
 - **Not tried by hand**: the presses you hold down, the dance's presses, and the setting for less motion on Both of Us and the Model Maker.
 
-## Area 6, a plan only (2026-12-24)
+## Area 6: the plan, and its first two pieces (2026-12-25)
 
-- The outline of the ending in docs/plan/78-area-6.md.
+- **The whole plan** (docs/plan/78-area-6.md, enemies and bosses in docs/plan/81-area-6-enemies.md). The ending and its four story choices are approved (2026-12-25, "Yes, keep it"). Still open: the enemies and bosses, the three rules, the gear, and the smaller choices in section 16.
+- **The Stranger's last fight** (films sent 2026-12-25; `tools/playroad.html?fight=strangerlast`): does each part feel different? Is the run for the top a good ending? Is it hard enough? (docs/changelog.md, area6-stranger-and-four)
+- **The Pendulum, the Hourglass, the Siren and the Drowned Armor** (films of their biggest moves sent 2026-12-25): the looks, and holding the block for the Siren's note.
+- **The Kneeling One, the Orcas and the Flock** (six films sent 2026-12-25; `tools/playroad.html?fight=kneeler`, `orcas`, `flock`): do the three rules make sense without being told? Do the big moves land? Is the Flock too easy alone? (docs/changelog.md, area6-kneeler-orcas-flock)
+- **Act 2's ten enemies** (eleven films sent 2026-12-27; the four "Area 6, act 2" lists in `tools/area5.html`, or the whole act: `tools/playroad.html?act=17&map=1`): are they at the ??? and rival level, and different enough from each other? Does each one's own trick make sense without being told? Can you follow the Unseen's prints in time to block? Are the big moves too long? Hard enough? (docs/changelog.md, area6-last-beach)
+- **The Three at the Gate** (films sent 2026-12-26; `tools/playroad.html?act=17&enc=The Three at the Gate`): do they feel like three different fighters? Is knocking the sword down worth going for? (Nell holding the doors is approved: "Keep her", 2026-12-26.) (docs/changelog.md, area6-three-at-the-gate)
+- **The Champion** (films sent 2026-12-26; `tools/playroad.html?act=17&event=lastchair`): is she at the ??? and rival level? Do you know the five cuts by the time she's nineteen? Is the day running backward clear, or too much? Is she hard enough? (docs/changelog.md, area6-the-champion)
+- **The Banner's new flag and moves** (five films sent 2026-12-26; `tools/playroad.html?fight=bannerAct`): is the flag beautiful now, and do the moves live up to it? (docs/changelog.md, area6-wake-horizon-banner)
+- **The Wake, the Horizon and the Banner** (nine films sent 2026-12-26; `tools/playroad.html?fight=wake`, `horizonAct`, `bannerAct`): are the big moves at the ??? and rival level? Is looking for the Banner behind her flag fun, or a chore? (docs/changelog.md, area6-wake-horizon-banner)
+- **Short text under enemy move names** (2026-12-26, all 611 lines): short enough now, and still clear?
+- **Whoever swaps in comes in with a hit** (tools/comein.html, area 5's enemies; act 3's rule in place of five at once). Is it fun? Is the hit every third turn right, or should it come more often? How do the four ways in look? Not in the game.
+- **The ten enemies of the dunes** (2026-12-28, no films yet, by your wish; `tools/area5.html`, the "Area 6, act 3" lists): which look right, which don't? Are the Old Duskwing and the Ringer hard enough for elites? (docs/changelog.md, area6-dunes)
+- **Gunnar** (2026-12-28; `tools/area5.html`, "Area 6, act 1: Gunnar"): is THE SAME WAVE big enough? Do you feel sorry for him? (docs/changelog.md, area6-gunnar)
+- **The Smuggler** (2026-12-28; `tools/area5.html`, "Area 6, act 1: the Smuggler"): can you tell where the cut comes from in the dark, by the rings or by ear? Is COUNT AGAIN big enough? (docs/changelog.md, area6-smuggler)
+- **The last spar** (2026-12-28; `tools/area5.html`, "Area 6, act 3: the last spar, his sister"): is it clear that clean hits put her flames out and missed blocks put out yours? Does the spinny one feel like the end of it? (docs/changelog.md, area6-last-spar)
 
 ## The Climber and the Juggler (2026-12-23)
 

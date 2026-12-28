@@ -231,9 +231,9 @@ if (typeof document !== 'undefined' && typeof View !== 'undefined') (function co
   const when = F => (ciLeft(F) === 1 ? 'next turn' : 'in ' + ciLeft(F) + ' turns');
   const pr0 = Menu.prompt; Menu.prompt = function () {
     const F = App.F, c = F && F.comeIn && this.rows && (this.mode === 'swap' || this.mode === 'swapOut' || this.mode === 'more') ? this.rows()[this.sel()] : null, m = c && c.u && this.mode === 'swap' ? MOVES[COMEIN.IDS[c.u.kind]] : null;
-    if (m && !c.u.down) return ciReady(F) ? c.u.name + ' runs in with ' + m.name + ': ' + ciInput(c.u.kind) : 'Swap: ' + c.u.name + ' comes in. The hit on the way in is ready ' + when(F);
-    if (c && c.u && this.mode === 'swapOut') return c.u === F.turn ? 'Swap them out. ' + this.swapIn.name + (ciReady(F) ? ' hits on the way in, then takes this turn' : ' takes this turn') : 'Swap them out. ' + (ciReady(F) ? this.swapIn.name + ' hits on the way in, and it is still your turn' : 'It costs no turn');
-    if (c && c.id === 'swap') return ciReady(F) ? 'Swap: whoever comes in hits an enemy on the way. Once a turn' : 'Swap: once a turn. The hit on the way in is ready ' + when(F);
+    if (m && !c.u.down) return ciReady(F) ? c.u.name + ' runs in with ' + m.name + '  ·  ' + ciInput(c.u.kind) : c.u.name + ' joins the fight. Swap attack ready ' + when(F) + '.';
+    if (c && c.u && this.mode === 'swapOut') return c.u === F.turn ? this.swapIn.name + (ciReady(F) ? ' attacks on entry, then takes this turn.' : ' takes this turn.') : ciReady(F) ? this.swapIn.name + ' attacks on entry. You keep this turn.' : 'You keep this turn.';
+    if (c && c.id === 'swap') return ciReady(F) ? 'Swap once per turn. The incoming ally gets a free attack.' : 'Swap once per turn. Swap attack ready ' + when(F) + '.';
     return pr0.apply(this, arguments);
   };
   // (a bottle that raises the fallen only reaches the stage: somebody took their place, so there may be nobody lying there)

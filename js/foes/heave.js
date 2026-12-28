@@ -61,7 +61,7 @@ FX_KINDS.hvSpray = (q, e, u, dt) => { for (let i = 0; i < (e.n || 16); i++) { co
 if (typeof COACH !== 'undefined') {
   COACH.heave = { who: 'archer', title: 'HEAVE', pages: [
     'Something\'s pulling on those ropes. When you hear one creak, get ready. Press as the planks tilt, once for all of us.',
-    'Hold on cleanly and we all get 1 Focus. Hit one of them hard before it comes and they\'ll slide instead.',
+    'Get a CLEAN and we all gain 1 Focus. Land a heavy hit before the pier tilts and watch them slide.',
   ] };
   if (typeof COACH_SHOWN !== 'undefined') COACH_SHOWN.add('heave');
   const up0 = Coach.update; Coach.update = function (F) { const r = up0.call(this, F); if (!this.on && F && !F.over && !App.auto && F.phase === 'menu' && Menu.mode === 'main' && App.runKind && App.runKind !== 'lesson' && hvOn(F) && F.hv.left <= 1) this.tryF(F, 'heave'); return r; };

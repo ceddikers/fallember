@@ -13,19 +13,19 @@ for (const id of ['tailwind', 'purse', 'layered', 'hammerWrist']) if (BOONS[id])
 
 // ---- changed: the same idea, now something you see
 const B37_CHANGE = {
-  breaker:     { text: 'Every 5th clean hit they land knocks a quarter off the enemy\'s stagger bar.', mod: { breakEvery: 5 }, set: true, mul: false },
-  emberHeart:  { text: 'Their first skill in each fight costs no Focus.', mod: { freeSkill: 1 }, set: true, mul: false },
-  lastLight:   { text: 'The first time they drop below a third of their HP in a fight, their ultimate ring fills halfway.', mod: { lowRing: 0.5 }, set: true },
+  breaker:     { text: "Every 5th CLEAN hit fills an extra 25% of the target's stagger bar.", mod: { breakEvery: 5 }, set: true, mul: false },
+  emberHeart:  { text: "Your first skill in each fight costs no Focus.", mod: { freeSkill: 1 }, set: true, mul: false },
+  lastLight:   { text: "Once per fight, dropping below a third of your HP adds 50% to your ultimate ring.", mod: { lowRing: 0.5 }, set: true },
   deepBreath:  { text: 'Bracing heals 15% of max HP.', mod: { braceHeal: 0.15 } },
-  stoneGuard:  { text: 'Every 3rd clean block gives them a ward worth 15% of their max HP.', mod: { shieldEvery: 3 }, set: true },
+  stoneGuard:  { text: "Every 3rd CLEAN block gives you a ward worth 15% of max HP.", mod: { shieldEvery: 3 }, set: true },
   bloodPrice:  { text: 'A critical hit heals 8% of max HP, once per turn.', mod: { critHeal: 0.08 } },
-  trueFlight:  { text: "When Tess shoots at full Steady, the shot can't be dodged and its critical hit deals 50% more.", mod: { steadyPierce: 0.5 }, set: true },
-  rhythm:      { text: 'Each clean press in a row, by anyone, makes the party hit 3% harder (up to 30%). A miss, or a hit you fail to block, starts it over.', mod: { streakMul: 0.03 } },
+  trueFlight:  { text: "At full Steady, Tess's shots can't be dodged and her critical hits deal 50% more damage.", mod: { steadyPierce: 0.5 }, set: true },
+  rhythm:      { text: "Each CLEAN press adds 3% to party damage, up to 30%. A miss or an unblocked hit resets the bonus.", mod: { streakMul: 0.03 } },
   heavyFall:   { text: 'A broken enemy stays down 1 turn longer.', mod: { brokeMore: 1 } },
-  primer:      { text: "After a counter, that fighter's next turn comes a third of a turn sooner.", mod: { primeTurn: 0.33 } },
-  hourLock:    { text: 'In every fight, enemies wait more than half a turn longer before their first move.' },
+  primer:      { text: "Counter to move your next turn forward by a third of a turn.", mod: { primeTurn: 0.33 } },
+  hourLock:    { text: "Delay every enemy's first move by 60% of a turn." },
   bankedFire:  { text: '{hero} starts each fight with 2 embers of Heat.' },
-  shellWill:   { text: 'Bracing also gives a ward worth 10% of max HP until their next turn.' },
+  shellWill:   { text: "Brace to gain a ward worth 10% of max HP until your next turn." },
 };
 for (const id in B37_CHANGE) if (BOONS[id]) Object.assign(BOONS[id], B37_CHANGE[id]);
 // (their level texts, js/sigboons.js, still said the numbers from before: 8% and 16% for a brace that heals 15% and 30%)
@@ -66,15 +66,15 @@ for (const id in BOONS) if (BOONS[id].pact && !BOONS[id].gain) { BOONS[id].gain 
 
 // ---- keepsakes: only events give them. Each fits its event, and none copies a boon. (The ids of the first four stay,
 // so a run that kept one keeps its new version.)
-Object.assign(BOONS.kRoadStone,    { text: "Once each fight, a hit that would take more than a quarter of someone's HP is stopped.", mod: { stoneStop: 1 } });
+Object.assign(BOONS.kRoadStone,    { text: "Once per fight, stop a hit that would cost a fighter more than 25% of max HP.", mod: { stoneStop: 1 } });
 Object.assign(BOONS.kBottledEmber, { text: "In boss fights, everyone's ultimate ring starts full.", mod: {}, run: { bossRing: 1 } });
-Object.assign(BOONS.kStormGlass,   { name: 'Glass Shard', text: "The first critical hit in each fight fills that enemy's stagger bar to half.", mod: { glassCrit: 1 } });
-Object.assign(BOONS.kWhelpScale,   { name: 'Hatchling', text: 'A small whelp follows you. When an enemy attacks, it sometimes spits a spark at it: a little fire damage and Burn.', mod: { whelpSpark: 0.35 } });
+Object.assign(BOONS.kStormGlass,   { name: 'Glass Shard', text: "Your first critical hit each fight fills the target's stagger bar to at least 50%.", mod: { glassCrit: 1 } });
+Object.assign(BOONS.kWhelpScale,   { name: 'Hatchling', text: 'When a foe attacks, your whelp has a 35% chance to spit a spark back for fire damage and Burn.', mod: { whelpSpark: 0.35 } });
 Object.assign(BOONS, {
   kCanary:      { party: true, keep: true, set: true, tier: 2, name: 'Canary',       text: 'In each fight, the bird sings before the first enemy attack. You get double the time to block it.', mod: { canary: 1 } },
   kHawkFeather: { party: true, keep: true, set: true, tier: 2, name: 'Hawk Feather', text: "Tess's timing windows when she draws are 50% wider.", mod: { tautMore: 0.5 } },
   kKiteString:  { party: true, keep: true, set: true, tier: 2, name: 'Kite String',  text: 'The first dodge in time each fight gives everyone Haste.', mod: { kiteHaste: 1 } },
-  kMistLantern: { party: true, keep: true, set: true, tier: 2, name: 'Mist Lantern', text: 'Every ? stop on the map shows what it is.', run: { reveal: 1 } },
+  kMistLantern: { party: true, keep: true, set: true, tier: 2, name: 'Mist Lantern', text: 'Reveal all ? stops on the map.', run: { reveal: 1 } },
 });
 
 // ---------------------------------------------------------------- the run

@@ -18,6 +18,8 @@ function foreseeDamage(F, me, u, m) {
     * (M.calmMul ? 1 + M.calmMul * Math.max(0, (me.calm || 0) - 1) : 1) * (M.lowFoeMul && u.hp < u.hpMax / 4 ? 1 + M.lowFoeMul : 1) * (M.fallMul ? 1 + M.fallMul * (F.fallen || 0) : 1)
     * (me.bless ? BLESS_MUL : 1) * (u.broken ? M.breakMult : 1) * (1 + (me.primed || 0));
   if (typeof upPredict === 'function') whole *= upPredict(F, me, u, m);
+  // (some enemies take more or less, some of them only from certain moves: SFK_DMG, js/foes/flatfoot-moves.js. It's asked as if the move were on. asking: nothing has been hit yet)
+  if (typeof SFK_DMG !== 'undefined' && SFK_DMG.length) { const G = Object.create(F, { act: { value: { actor: me, move: m, id, target: u, t0: F.t, done: false, asking: true } } }); for (const f of SFK_DMG) whole *= f(G, u) || 1; }
   let chill = u.chill ? u.chill.k : 0;
   for (const b of blows) {
     const auto = b.input === 'auto' || !!(m.scene || m.pair && m.pair.area);          // (a move whose keys all come first: nothing builds up while it plays)
@@ -60,7 +62,13 @@ function foreseeGift(m, u) {
   for (const q of L) if (q.grant) { const T = (typeof GLOSSARY !== 'undefined' && Array.isArray(GLOSSARY) && GLOSSARY.find(e => e.id === q.grant.id)) || null, n = q.grant.n || (FX[q.grant.id] || {}).n || 0; W.push((T ? T.name : q.grant.id[0].toUpperCase() + q.grant.id.slice(1)) + (n ? ': ' + n + ' turns' : '')); }
   if (W.length) return W.slice(0, 2).join(', ');
   const bl = L.find(q => q.bless), ra = L.find(q => q.raise); if (bl) return '+' + Math.round((BLESS_MUL - 1) * 100) + '% damage: ' + bl.bless + ' attacks, ' + (bl.bless + 1) + ' if clean';
-  if (ra) { const n = App.F.units.filter(q => q.side === 'hero' && q.down).length; return n ? 'brings back ' + n : 'nobody has fallen'; }
+  if (ra) {
+    const F = App.F;
+    if (modsOf(F, F.turn).upNoon) return 'Bright Noon prevents revival';
+    const bench = F.comeIn && !F.swapOnly ? F.bench.filter(q => !q.amBury) : [];
+    const n = F.units.concat(bench).filter(q => q.side === 'hero' && q.down).length;
+    return n ? 'brings back ' + n : 'nobody has fallen';
+  }
   if (L.some(q => q.veil)) return 'hidden until her next turn';
   return '';
 }
@@ -77,4 +85,4 @@ Menu.predict = function (m, u) {
 };
 
 // His free last hit (js/herofin.js) said on the card of every move that has one.
-if (typeof HERO_FIN !== 'undefined') for (const id in HERO_FIN) { const m = MOVES[id]; if (m && m.who === 'hero' && m !== MOVES[KITS.hero.basic] && !/one more hit/.test(m.note || '')) m.note = (m.note ? m.note + ' ' : '') + 'Every press clean: one more hit.'; }
+if (typeof HERO_FIN !== 'undefined') for (const id in HERO_FIN) { const m = MOVES[id]; if (m && m.who === 'hero' && m !== MOVES[KITS.hero.basic] && !/one more hit/.test(m.note || '')) m.note = (m.note ? m.note + ' ' : '') + 'Get every press clean for one more hit.'; }

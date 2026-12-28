@@ -412,13 +412,13 @@ ART.rivalGC = {
     prPart(); prRibbon(CL.tail, 2.6, 4.6, R.gold, { phase: 0.4 }); prPart(); prRibbon(CL.tail, 2.0, 3.9, R.coat, { phase: 0.4 });
     // a blade carried back behind him (on his shoulder, wound up behind his head) goes behind his body and head
     const ang = rvAng(G, p), back = Math.cos(ang * D2R) < -0.45;
-    if (back) rvSword(G.hand, ang, R, G.bl);
+    if (back && !o.noBlade) rvSword(G.hand, ang, R, G.bl);
     castTorso(RV, G, RV.torso, ch);
     // a back leg raised high behind him shows over the coat tails
     if (p.fby > 6) leg(G.back, R.legF);
     castHead(RV, G, RV.head[RV_FACES[clamp(Math.round(p.face || 0), 0, 3)]], ch, p.tip);
     // the blade, then the near arm over its grip: a gold cuff, and the coat's shoulder, gold-seamed (v0.57.2: no pauldron)
-    if (!back) rvSword(G.hand, ang, R, G.bl);
+    if (!back && !o.noBlade) rvSword(G.hand, ang, R, G.bl);
     castArm(G.sR, G.elR, G.hand, R.coat, R.glove, 1.7); rvForearm(G.elR, G.hand, R, false);
     prPart(); prEll({ x: G.sR.x, y: G.sR.y + 0.6 }, 2.8, 2.2, R.coat); prPart(); prCap({ x: G.sR.x - 2, y: G.sR.y - 0.6 }, { x: G.sR.x + 2, y: G.sR.y - 0.6 }, 0.5, 0.5, R.gold);
     // (a glint off the point, for the pose that points at him: gls 1 or 2)

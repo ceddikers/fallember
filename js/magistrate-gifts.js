@@ -39,8 +39,8 @@ if (typeof healRig === 'function') {
 }
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.fairScales = NEW_WEAPONS.fairScales = { name: 'The Fair Scales', slot: 'weapon', who: 'healer', rar: 4, relic: true, own: 'THE MAGISTRATE', stat: { mag: 30, hp: 90, res: 6 },
-    fx: { healCure: 1 }, text: "Each of her heals also cures one bad effect. The Magistrate's law against healing doesn't stop her.",
-    fx5: { healCure: 2 }, text5: "Each of her heals also cures two bad effects. The Magistrate's law against healing doesn't stop her.", embers: 200 };
+    fx: { healCure: 1 }, text: "Celestia's heals remove 1 harmful effect and ignore the Magistrate's ban on healing.",
+    fx5: { healCure: 2 }, text5: "Celestia's heals remove 2 harmful effects and ignore the Magistrate's ban on healing.", embers: 200 };
   if (typeof IT_ART !== 'undefined') { IT_ART.fairscales = '......y....../.yyyyyyy...../.y....syyyyy./y.y...s....y./yly...s...y.y/yyy...s...y.y/......s...ywy/......s...yoy/......s...yyy/......s....../......s....../......s....../......y......'; IT_SPECIAL.fairScales = 'fairscales'; }
   ITEMS.relic_fairScales = { name: 'Relic: The Fair Scales', rar: 4, kind: 'relic', gear: 'fairScales' };
 }

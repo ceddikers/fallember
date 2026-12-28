@@ -13,9 +13,9 @@
   const P = (name, rar, where, line) => ({ name, rar, kind: 'part', where, line }), sea = 'Found on the open sea.', raft = 'Found on the Raft.', tower = 'Found in the lighthouse.';
   const A = ['starScale', 'seaSilver', 'oldHarpoon'], B = ['whaleRope', 'seaSilver', 'oldHarpoon'], C = ['patchedSail', 'tinMedal', 'hullOak'], D = ['lanternPaper', 'tinMedal', 'hullOak'], E = ['lensChip', 'clockSpring', 'lampBrass'], G = ['lensChip', 'weatherGlass', 'lampBrass'];
   Object.assign(ITEMS, {
-    starScale: P('Star Scale', 1, sea + ' Off a flying fish. It\'s still shining.', A), whaleRope: P('Whale Rope', 1, sea + ' It\'s been towed a long way.', B), seaSilver: P('Sea Silver', 2, sea + ' It\'s only this color at night.', A), oldHarpoon: P('Old Harpoon', 3, sea + ' There\'s a ribbon tied on it.', B),
-    patchedSail: P('Patched Sail', 1, raft + ' Eleven different sails, once.', C), lanternPaper: P('Lantern Paper', 1, raft + ' Red, mostly.', D), tinMedal: P('Tin Medal', 2, raft + ' It says FOR SOMETHING OR OTHER.', D), hullOak: P('Hull Oak', 3, raft + ' From the first boat they tied up.', C),
-    lensChip: P('Lens Chip', 1, tower + ' The size of a fingernail. It throws a rainbow.', E), clockSpring: P('Clock Spring', 2, tower + ' It keeps trying to be a different shape.', E), weatherGlass: P('Weather Glass', 2, tower + ' It\'s gone cloudy. It does that.', G), lampBrass: P('Lamp Brass', 3, tower + ' Polished three thousand times.', G),
+    starScale: P('Star Scale', 1, sea + ' Off a flying fish. It\'s still shining.', A), whaleRope: P('Whale Rope', 1, sea + ' You can feel where it burned through a glove.', B), seaSilver: P('Sea Silver', 2, sea + ' It\'s only this color at night.', A), oldHarpoon: P('Old Harpoon', 3, sea + ' There\'s a ribbon tied on it.', B),
+    patchedSail: P('Patched Sail', 1, raft + ' Eleven boats had to pitch in.', C), lanternPaper: P('Lantern Paper', 1, raft + ' Even the scraps glow red over a flame.', D), tinMedal: P('Tin Medal', 2, raft + ' It says FOR SOMETHING OR OTHER.', D), hullOak: P('Hull Oak', 3, raft + ' From the first boat they tied up.', C),
+    lensChip: P('Lens Chip', 1, tower + ' The size of a fingernail. It throws a rainbow.', E), clockSpring: P('Clock Spring', 2, tower + ' Mind your fingers when you let go.', E), weatherGlass: P('Weather Glass', 2, tower + ' Clouds over just before it rains.', G), lampBrass: P('Lamp Brass', 3, tower + ' You can count your freckles in it.', G),
   });
 }
 
@@ -51,70 +51,70 @@ Object.assign(FIGHT_MODS, {
 // ---------------------------------------------------------------- the gear
 const A5_MADE = {
   whalebone: { name: 'Whalebone', slot: 'weapon', rar: 4, stat: { str: 42, crit: 4 },
-    fx: { inARow: 0.06 }, text: 'Each attack he makes in a row on the same enemy deals 6% more, up to 30%.', fx5: { inARow: 0.09 }, text5: 'Each attack he makes in a row on the same enemy deals 9% more, up to 45%.',
+    fx: { inARow: 0.06 }, text: "Each repeat attack on the same enemy adds 6% damage, up to 30%. Switching targets resets the bonus.", fx5: { inARow: 0.09 }, text5: "Each repeat attack on the same enemy adds 9% damage, up to 45%. Switching targets resets the bonus.",
     needs: [['whaleRope', 5], ['seaSilver', 4], ['oldHarpoon', 2]], embers: 520 },
   deadReckoning: { name: 'Dead Reckoning', slot: 'weapon', who: 'mage', rar: 4, stat: { mag: 45, spd: 2 },
-    fx: { setCourse: 2 }, text: 'The first spell she casts in a fight sets her course. Her next 2 discounts save 2 Focus on that element, minimum cost 1.', fx5: { setCourse: 3 }, text5: 'The first spell she casts in a fight sets her course. Her next 3 discounts save 2 Focus on that element, minimum cost 1.',
+    fx: { setCourse: 2 }, text: "Sophie's first paid elemental spell sets the element. Save 2 Focus on the next 2 matching spells, minimum cost 1.", fx5: { setCourse: 3 }, text5: "Sophie's first paid elemental spell sets the element. Save 2 Focus on the next 3 matching spells, minimum cost 1.",
     needs: [['starScale', 5], ['lanternPaper', 5], ['clockSpring', 2]], embers: 520 },
   marlinspike: { name: 'Marlinspike', slot: 'weapon', who: 'duelist', rar: 4, stat: { str: 41, spd: 4 },
-    fx: { tieUp: 1 }, text: "His first attack on each foe delays it toward his next turn, up to its push limit.", fx5: { tieUp: 2 }, text5: "His first two attacks on each foe delay it toward his next turn, up to its push limit.",
+    fx: { tieUp: 1 }, text: "Simon's first attack on each enemy delays it until his next turn or its push limit, whichever comes first.", fx5: { tieUp: 2 }, text5: "Simon's first 2 attacks on each enemy delay it until his next turn or its push limit, whichever comes first.",
     needs: [['whaleRope', 6], ['tinMedal', 3], ['oldHarpoon', 1]], embers: 520 },
   ribBow: { name: 'Rib Bow', slot: 'weapon', who: 'archer', rar: 4, stat: { str: 42, crit: 6 },
-    fx: { theyWent: 0.04 }, text: 'Her arrows deal 4% more for every turn anyone has taken since hers, up to 40%.', fx5: { theyWent: 0.055 }, text5: 'Her arrows deal 5.5% more for every turn anyone has taken since hers, up to 55%.',
+    fx: { theyWent: 0.04 }, text: "Tess's arrows gain 4% damage per turn taken by others since her last turn, up to 40%.", fx5: { theyWent: 0.055 }, text5: "Tess's arrows gain 5.5% damage per turn taken by others since her last turn, up to 55%.",
     needs: [['starScale', 5], ['patchedSail', 4], ['hullOak', 1]], embers: 520 },
   deckLamp: { name: 'Deck Lamp', slot: 'weapon', who: 'healer', rar: 4, stat: { mag: 40, hp: 140 },
-    fx: { lampOil5: 1 }, text: "Healing past full HP isn't lost. The lamp keeps it and adds it to her next heal.", fx5: { lampOil5: 1.5 }, text5: "Healing past full HP isn't lost. The lamp keeps one and a half times as much and adds it to her next heal.",
+    fx: { lampOil5: 1 }, text: "Stores 100% of excess healing, up to half Celestia's max HP. Her next heal gives it to the ally lowest on HP.", fx5: { lampOil5: 1.5 }, text5: "Stores 150% of excess healing, up to half Celestia's max HP. Her next heal gives it to the ally lowest on HP.",
     needs: [['lanternPaper', 5], ['weatherGlass', 3], ['lampBrass', 1]], embers: 520 },
   // ---- for anyone
   patchCoat: { name: 'Patchwork Coat', slot: 'armor', rar: 4, stat: { hp: 300, def: 22, res: 30 },
-    fx: { sendBack: 1 }, text: 'The first bad effect the wearer would get in each fight goes back to whoever sent it.', fx5: { sendBack: 2 }, text5: 'The first 2 bad effects the wearer would get in each fight go back to whoever sent them.',
+    fx: { sendBack: 1 }, text: "The wearer reflects the first bad effect an enemy sends their way each fight.", fx5: { sendBack: 2 }, text5: "The wearer reflects the first 2 bad effects enemies send their way each fight.",
     needs: [['patchedSail', 6], ['lanternPaper', 4], ['whaleRope', 3]], embers: 500 },
   medalJacket: { name: 'Medal Jacket', slot: 'armor', rar: 4, stat: { hp: 240, def: 24, res: 20, str: 8, mag: 8 },
-    fx: { medals: 0.08 }, text: 'The wearer deals 8% more for each elite or boss beaten this run, up to 24%.', fx5: { medals: 0.12 }, text5: 'The wearer deals 12% more for each elite or boss beaten this run, up to 36%.',
+    fx: { medals: 0.08 }, text: "The wearer deals 8% more damage per elite or boss beaten this run, up to 24%.", fx5: { medals: 0.12 }, text5: "The wearer deals 12% more damage per elite or boss beaten this run, up to 36%.",
     needs: [['tinMedal', 5], ['patchedSail', 4], ['seaSilver', 2]], embers: 500 },
   corkVest: { name: 'Cork Vest', slot: 'armor', rar: 4, stat: { hp: 380, def: 30, res: 14 },
-    fx: { floats: 0.3 }, text: 'Once a fight, if the wearer is knocked out, they float back up 3 turns later with 30% HP.', fx5: { floats: 0.55 }, text5: 'Once a fight, if the wearer is knocked out, they float back up 3 turns later with 55% HP.',
+    fx: { floats: 0.3 }, text: "Once per fight, the wearer spends 3 turns knocked out, then floats back up with 30% HP.", fx5: { floats: 0.55 }, text5: "Once per fight, the wearer spends 3 turns knocked out, then floats back up with 55% HP.",
     needs: [['whaleRope', 5], ['hullOak', 2], ['starScale', 4]], embers: 520 },
   tideTable: { name: 'Tide Table', slot: 'charm', rar: 4, stat: { mag: 12, str: 12, spd: 3 },
-    fx: { lowTide: 2 }, text: "On every third turn of the wearer's, their skills cost 2 less Focus, minimum 1.", fx5: { lowTide: 3 }, text5: "On every third turn of the wearer's, their skills cost 3 less Focus, minimum 1.",
+    fx: { lowTide: 2 }, text: "Every 3rd turn, the wearer's skills cost 2 less Focus, minimum cost 1.", fx5: { lowTide: 3 }, text5: "Every 3rd turn, the wearer's skills cost 3 less Focus, minimum cost 1.",
     needs: [['clockSpring', 4], ['starScale', 4], ['tinMedal', 1]], embers: 460 },
   secondHat: { name: 'Second-Best Hat', slot: 'charm', rar: 4, stat: { hp: 140, spd: 5 },
-    fx: { handOver: 0.25 }, text: 'Whoever swaps in for the wearer deals 25% more on their first turn.', fx5: { handOver: 0.4 }, text5: 'Whoever swaps in for the wearer deals 40% more on their first turn.',
+    fx: { handOver: 0.25 }, text: "Whoever swaps in for the wearer deals 25% more damage on their first turn.", fx5: { handOver: 0.4 }, text5: "Whoever swaps in for the wearer deals 40% more damage on their first turn.",
     needs: [['patchedSail', 5], ['tinMedal', 2], ['starScale', 3]], embers: 460 },
   prism5: { name: 'Prism', slot: 'charm', rar: 4, stat: { crit: 10, cdmg: 16 },
-    fx: { splitLight: 0.2 }, text: "The wearer's critical hits also do 20% of their damage to every other enemy.", fx5: { splitLight: 0.32 }, text5: "The wearer's critical hits also do 32% of their damage to every other enemy.",
+    fx: { splitLight: 0.2 }, text: "The wearer's critical hits also deal 20% of their damage to every other enemy.", fx5: { splitLight: 0.32 }, text5: "The wearer's critical hits also deal 32% of their damage to every other enemy.",
     needs: [['lensChip', 6], ['weatherGlass', 2], ['seaSilver', 2]], embers: 460 },
   // ---- the two Mythics
   captainsHat: { name: "The Captain's Hat", slot: 'charm', rar: 5, stat: { str: 22, mag: 22, hp: 160 },
-    fx: { swapHat: 1 }, text: 'Once a fight, anywhere, the party can Trade: two of you swap turns, bad effects or Focus.', fx5: { swapHat: 2 }, text5: 'Twice a fight, anywhere, the party can Trade: two of you swap turns, bad effects or Focus.',
+    fx: { swapHat: 1 }, text: "Gain 1 extra Trade per fight, even off the Raft. Two allies can swap turns, bad effects or Focus.", fx5: { swapHat: 2 }, text5: "Gain 2 extra Trades per fight, even off the Raft. Two allies can swap turns, bad effects or Focus.",
     needs: [['tinMedal', 5], ['hullOak', 2], ['oldHarpoon', 2], ['heartstone', 1]], embers: 1150 },
   firstWatch: { name: 'First Watch', slot: 'armor', rar: 5, stat: { hp: 380, def: 40, res: 40, spd: 3 },
-    fx: { firstWatch: 0.12 }, text: 'The wearer always goes first. While they have full HP, the whole party deals 12% more.', fx5: { firstWatch: 0.18 }, text5: 'The wearer always goes first. While they have full HP, the whole party deals 18% more.',
+    fx: { firstWatch: 0.12 }, text: "The wearer acts first. At full HP, they give the whole party 12% more damage.", fx5: { firstWatch: 0.18 }, text5: "The wearer acts first. At full HP, they give the whole party 18% more damage.",
     needs: [['lampBrass', 2], ['clockSpring', 4], ['weatherGlass', 4], ['heartstone', 1]], embers: 1150 },
 };
 // ---- what the act bosses give, once each. of: whose it was
 const A5_GIVEN = {
   ninthHarpoon: { of: 'whaler', name: 'The Ninth Harpoon', slot: 'weapon', who: 'archer', rar: 4, relic: true, own: 'THE WHALER', stat: { str: 47, crit: 7 },
-    fx: { comesBack5: 1 }, text: 'Every shot she misses comes back and hits as her next turn starts. The whale sees to it.', fx5: { comesBack5: 1.4 }, text5: 'Every shot she misses comes back as her next turn starts, and hits 40% harder than it would have. The whale sees to it.', embers: 380 },
+    fx: { comesBack5: 1 }, text: "Up to 5 missed shots return at the start of Tess's next turn and hit one enemy for normal damage.", fx5: { comesBack5: 1.4 }, text5: "Up to 5 missed shots return at the start of Tess's next turn and hit one enemy for 40% extra damage.", embers: 380 },
   oldDoor: { of: 'whaler', name: 'The Old Door', slot: 'armor', who: 'hero', rar: 4, relic: true, own: 'THE WHALER', stat: { hp: 340, def: 36, res: 16 },
-    fx: { rideDoor: 0.6 }, text: "When he blocks every hit of an enemy's attack CLEAN, he rides the door back at them for 60% of what it would have done.", fx5: { rideDoor: 0.9 }, text5: "When he blocks every hit of an enemy's attack CLEAN, he rides the door back at them for 90% of what it would have done.", embers: 380 },
+    fx: { rideDoor: 0.6 }, text: "Block every hit CLEAN to ride the door back at the attacker for 60% of the damage it would have dealt.", fx5: { rideDoor: 0.9 }, text5: "Block every hit CLEAN to ride the door back at the attacker for 90% of the damage it would have dealt.", embers: 380 },
   telescope: { of: 'admiralred', name: 'The Telescope', slot: 'weapon', who: 'duelist', rar: 4, relic: true, own: 'THE ADMIRAL OF THE RED', stat: { str: 45, crit: 8 },
-    fx: { longerYet: 0.1 }, text: 'Each hit of his attacks deals 10% more than the one before it.', fx5: { longerYet: 0.15 }, text5: 'Each hit of his attacks deals 15% more than the one before it.', embers: 380 },
+    fx: { longerYet: 0.1 }, text: "Each hit Simon lands adds 10% damage to later hits in that attack.", fx5: { longerYet: 0.15 }, text5: "Each hit Simon lands adds 15% damage to later hits in that attack.", embers: 380 },
   speakTrumpet: { of: 'admiralblue', name: 'The Speaking Trumpet', slot: 'weapon', who: 'healer', rar: 4, relic: true, own: 'THE ADMIRAL OF THE BLUE', stat: { mag: 46, res: 14, hp: 100 },
-    fx: { toBench: 0.5 }, text: 'The bench can hear her. Her heals reach everyone on it for half as much.', fx5: { toBench: 0.8 }, text5: 'The bench can hear her. Her heals reach everyone on it for 80% as much.', embers: 380 },
+    fx: { toBench: 0.5 }, text: "Even the bench can hear Celestia. Her heals reach them at 50% strength.", fx5: { toBench: 0.8 }, text5: "Even the bench can hear Celestia. Her heals reach them at 80% strength.", embers: 380 },
   theCrank: { of: 'keeper', name: 'The Crank', slot: 'weapon', who: 'mage', rar: 4, relic: true, own: 'THE KEEPER', stat: { mag: 49, res: 12 },
-    fx: { crankUp: 3 }, text: 'Her third spell in a fight winds it. The next friend to act goes twice.', fx5: { crankUp: 2 }, text5: 'Her second spell in a fight winds it. The next friend to act goes twice.', embers: 380 },
+    fx: { crankUp: 3 }, text: "After Sophie's 3rd spell each fight, the next ally to act takes 2 turns in a row.", fx5: { crankUp: 2 }, text5: "After Sophie's 2nd spell each fight, the next ally to act takes 2 turns in a row.", embers: 380 },
   // ---- from the secret bosses (js/weatherhouse.js, js/modelshop.js, js/cellar.js, js/rooftops.js give them)
   theBrolly: { of: 'fairfoul', name: 'The Umbrella', slot: 'weapon', who: 'mage', rar: 5, relic: true, own: 'FAIR AND FOUL', stat: { mag: 58, res: 22 },
-    fx: { brolly: 0.6 }, text: 'Open one turn, shut the next. Open: her wards and heals are 60% stronger. Shut: her spells deal 30% more.', fx5: { brolly: 0.9 }, text5: 'Open one turn, shut the next. Open: her wards and heals are 90% stronger. Shut: her spells deal 45% more.', embers: 700 },
+    fx: { brolly: 0.6 }, text: "Alternates each turn. Open boosts Sophie's heals and wards by 60%. Shut boosts spell damage by 30%.", fx5: { brolly: 0.9 }, text5: "Alternates each turn. Open boosts Sophie's heals and wards by 90%. Shut boosts spell damage by 45%.", embers: 700 },
   strawBoater: { of: 'fairfoul', name: 'The Straw Boater', slot: 'charm', rar: 4, relic: true, own: 'FAIR AND FOUL', stat: { str: 16, mag: 16, hp: 120 },
-    fx: { boater: 0.14 }, text: 'Above three quarters HP, the wearer deals 14% more. Below that, they take 14% less.', fx5: { boater: 0.2 }, text5: 'Above three quarters HP, the wearer deals 20% more. Below that, they take 20% less.', embers: 460 },
+    fx: { boater: 0.14 }, text: "At 75% HP or more, the wearer deals 14% more damage. Below 75% HP, they take 14% less.", fx5: { boater: 0.2 }, text5: "At 75% HP or more, the wearer deals 20% more damage. Below 75% HP, they take 20% less.", embers: 460 },
   tweezers: { of: 'modeller', name: 'The Tweezers', slot: 'weapon', who: 'duelist', rar: 5, relic: true, own: 'THE MODEL MAKER', stat: { str: 54, crit: 12 },
-    fx: { shrinkIt: 0.04 }, text: 'Each critical hit of his makes the enemy a little smaller: it deals 4% less, up to 20%.', fx5: { shrinkIt: 0.06 }, text5: 'Each critical hit of his makes the enemy a little smaller: it deals 6% less, up to 30%.', embers: 700 },
+    fx: { shrinkIt: 0.04 }, text: "Simon's critical hits shrink the enemy. Each one cuts its damage by 4%, up to 20%.", fx5: { shrinkIt: 0.06 }, text5: "Simon's critical hits shrink the enemy. Each one cuts its damage by 6%, up to 30%.", embers: 700 },
   chequerCoat: { of: 'lodger', name: 'The Chequered Coat', slot: 'armor', rar: 5, relic: true, own: 'THE LODGER', stat: { hp: 400, def: 36, res: 36 },
-    fx: { chequer: 0.35 }, text: 'White turn, black turn. After a white one the wearer takes 35% less until they go again. On a black one they deal 35% more.', fx5: { chequer: 0.5 }, text5: 'White turn, black turn. After a white one the wearer takes 50% less until they go again. On a black one they deal 50% more.', embers: 800 },
+    fx: { chequer: 0.35 }, text: "White turns cut incoming damage by 35% until the wearer acts again. Black turns boost damage dealt by 35%. White first.", fx5: { chequer: 0.5 }, text5: "White turns cut incoming damage by 50% until the wearer acts again. Black turns boost damage dealt by 50%. White first.", embers: 800 },
   ashWhetstone: { of: 'rival', name: "Ash's Whetstone", slot: 'charm', who: 'hero', rar: 4, relic: true, own: 'THE RIVAL', stat: { str: 24, crit: 6 },
-    fx: { honed: 0.25 }, text: 'After a basic attack, his next skill deals 25% more. He borrowed it in the first year, and he\'s given it back.', fx5: { honed: 0.4 }, text5: 'After a basic attack, his next skill deals 40% more. He borrowed it in the first year, and he\'s given it back.', embers: 460 },
+    fx: { honed: 0.25 }, text: "After a basic attack, the next skill deals 25% more damage. There's still a bit of lake weed in the case.", fx5: { honed: 0.4 }, text5: "After a basic attack, the next skill deals 40% more damage. There's still a bit of lake weed in the case.", embers: 460 },
 };
 Object.assign(GEAR, A5_MADE, A5_GIVEN);
 if (typeof NEW_WEAPONS !== 'undefined') for (const id in A5_GIVEN) NEW_WEAPONS[id] = A5_GIVEN[id];
@@ -145,17 +145,17 @@ for (const id in A5_GIVEN) if (['whaler', 'admiralred', 'admiralblue', 'keeper']
 {
   const act = (...n) => () => typeof Run !== 'undefined' && !!Run.s && n.includes(Run.s.act), her = () => typeof sisWith === 'function' && sisWith();
   const B5 = {
-    seaLegs:    { party: true, tier: 1, name: 'Sea Legs', text: "Fighting uphill doesn't cut the party's damage.", mod: { seaLegs: 1 }, ashNeeds: act(13) },
+    seaLegs:    { party: true, tier: 1, name: 'Sea Legs', text: "The party deals full damage even when fighting uphill.", mod: { seaLegs: 1 }, ashNeeds: act(13) },
     hardBargain:{ party: true, tier: 1, name: 'Hard Bargain', text: 'You can Trade twice a round.', mod: { twoTrades: 1 }, ashNeeds: act(13, 14) },
     nightVision:{ party: true, tier: 1, name: 'Night Vision', text: "On the Raft and in the lighthouse, everyone's critical hits deal 30% more.", mod: { nightEyes: 0.3 }, ashNeeds: act(14, 15) },
-    manPumps:   { party: true, tier: 1, name: 'Man the Pumps', text: 'When someone drops below a third of their HP, everyone else gets 1 Focus.', mod: { pumps: 1 } },
-    allHands5:  { party: true, tier: 1, name: 'All Hands', text: 'Everyone deals 5% more for each time you have swapped someone in this fight, up to 20%.', mod: { allHands: 0.05 } },
-    followLight:{ party: true, tier: 1, name: 'Follow That Light', text: 'Whoever acts right after someone in the light deals 25% more.', mod: { halfLight: 0.25 }, ashNeeds: act(15) },
-    nineYears:  { party: true, tier: 3, change: true, name: "Nine Years' Practice", text: "Every ninth attack or spell the party uses deals double damage.", mod: { ninth: 9 } },
-    roomInBoat: { party: true, tier: 1, name: 'Room in the Boat', text: 'You can carry 2 more of every item.' },
-    sisTwo:     { party: true, tier: 3, change: true, name: 'One More Go', text: 'His sister can step in twice in every boss fight.', mod: { sisTwice: 1 }, ashNeeds: her },
-    sisGuard:   { party: true, tier: 1, name: 'Not on My Watch', text: "When his sister steps in, nobody can be knocked out until someone in the party goes again.", mod: { sisHold: 1 }, ashNeeds: her },
-    bothHalf:   { party: true, tier: 1, name: 'In Step', text: "Both of Us only uses half of {hero}'s ultimate ring.", mod: { bothCheap: 0.5 }, ashNeeds: () => her() && !!Bank.story.bothOfUs },
+    manPumps:   { party: true, tier: 1, name: 'Man the Pumps', text: 'When an ally falls below a third of max HP and stays up, the others gain 1 Focus.', mod: { pumps: 1 } },
+    allHands5:  { party: true, tier: 1, name: 'All Hands', text: 'Each swap adds 5% to party damage for the rest of the fight, up to 20%.', mod: { allHands: 0.05 } },
+    followLight:{ party: true, tier: 1, name: 'Follow That Light', text: 'Act right after someone in the light to deal 25% more damage.', mod: { halfLight: 0.25 }, ashNeeds: act(15) },
+    nineYears:  { party: true, tier: 3, change: true, name: "Nine Years' Practice", text: "Every 9th attack by the party deals double damage. Attack spells count too.", mod: { ninth: 9 } },
+    roomInBoat: { party: true, tier: 1, name: 'Room in the Boat', text: 'The pouch holds 2 more of each consumable.' },
+    sisTwo:     { party: true, tier: 3, change: true, name: 'One More Go', text: '{hsis} can step in twice per boss fight.', mod: { sisTwice: 1 }, ashNeeds: her },
+    sisGuard:   { party: true, tier: 1, name: 'Not on My Watch', text: "When {hsis} steps in, the party can't be knocked out until the next ally's turn.", mod: { sisHold: 1 }, ashNeeds: her },
+    bothHalf:   { party: true, tier: 1, name: 'In Step', text: "Both of Us leaves {hero}'s ultimate ring half full.", mod: { bothCheap: 0.5 }, ashNeeds: () => her() && !!Bank.story.bothOfUs },
   };
   for (const id in B5) BOONS[id] = Object.assign({ area: 5, set: true }, B5[id]);
 }

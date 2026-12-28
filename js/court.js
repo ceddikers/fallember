@@ -56,10 +56,10 @@ ROAD_EVENTS.magistrate = {
       fight: { name: 'The Magistrate', kinds: ['magistrate'], kind: 'elite', field: 'hangcourt' },
       won: { fx: courtSpoils,
         get after() { const s = Run.s; return [
-          { name: courtHim, text: 'That will do. Not guilty.' },
+          { name: courtHim, friends: { hero: 'look' }, cueWord: "guilty", text: 'That will do. Not guilty.' },
           { who: 'hero', mood: 'tired', text: "Does that mean we can keep the forty gold?" },
           { name: courtHim, text: "Yes. The charge of arriving late has been dismissed." },
-          { who: 'duelist', mood: 'surprised', text: "Wait, he gets to keep it? I want to hear that law again." },
+          { who: 'duelist', mood: 'surprised', friends: { archer: 'soft' }, cueWord: "keep", text: "Wait, he gets to keep it? I want to hear that law again." },
           { name: courtHim, text: "Those were the rules of the hearing. The charge was lateness." },
           ...(s && s.courtScales ? [
             { name: courtHim, text: "Before you go, would you take the scales? Your lantern will fit the empty pan." },

@@ -8,28 +8,37 @@ const TPMatch = (() => {
 
   // The first games point things out once each, at the moment they matter: { id, when(M), text, at(M, L) -> [x, y] it points to }
   const NOTES = [
+    { id: 'lastPotStart', any: true, when: M => M.mine() && !M.sel && !M.G.ask && !!TP.core.lastPot(M.G),
+      text: () => 'Last pot! From round 2, start your turn ahead to deal 1 damage. Tie or take the lead before you pass to stop their hit.',
+      at: (M, L) => [L.px(M.G.pots.findIndex(P => P.open)) + L.pw / 2, L.mid, 'down'] },
     { id: 'hand', when: M => M.mine() && !M.sel && M.options().play, text: () => 'This is your hand. Drag a card to a pot.', at: (M, L) => [L.hx + L.hw / 2, L.hy, 'down'] },
     // (any: told once however many games you have played, because it came later)
     { id: 'mana', any: true, when: M => M.mine() && !!M.G.mana && !M.sel && TPGems.on, text: () => `Gems show card costs. Start at ${MANA.start} mana and gain ${MANA.up} each turn up to ${MANA.max}.`, at: (M, L) => (L.wide ? [L.say.x + L.say.w - (M.G.extra === 0 ? 98 : 29), L.say.y, 'down'] : [L.mana.x + 22, L.mana.y, 'down']) },
+    { id: 'atk', any: true, when: M => M.mine() && !M.sel && M.options().attack, text: () => 'Tap an ATK card to choose a target. Both lose power at once. Attacks are free, once per turn. New cards wait one turn.', at: (M,L) => {
+      const a = M.options().attack, n = M.G.pots[a.p].sides[0].length, [x,y] = L.slot(a.p,0,a.i,n);
+      return [x + CW*L.zOf(n)/2,y,'down'];
+    } },
+    { id: 'replace', any: true, when: M => M.mine() && !M.sel && !M.G.ask && legal(M.G,0).some(a => a.swap != null && !a.extra), text: () => 'Full row? Drag in a card to replace one costing 1 or 2 mana. You can do this once per pot.', at: (M,L) => [L.px(legal(M.G,0).find(a => a.swap != null && !a.extra).p)+L.pw/2,L.m1,'down'] },
+    { id: 'life5', any: true, when: M => M.mine() && !M.sel && !M.G.ask && !TP.core.lastPot(M.G) && M.G.tn[0]>=RULES.damageRound, text: () => `Each side has ${RULES.life} life. From round ${RULES.damageRound}, finish a round leading 2 open pots to deal 1 damage, or all 3 to deal 2. Zero life loses immediately.`, at: (M,L) => [L.px(1)+L.pw/2,L.mid,'down'] },
     { id: 'deck', any: true, when: M => M.mine() && TPDeck.on() && !M.sel && !TPDeck.busy && M.did1 > 0, text: () => 'This is your deck. You draw a card at the start of every turn.', at: (M, L) => [L.deck.x + L.deck.w / 2, L.deck.y - 8, 'down'] },
-    { id: 'chips', when: M => M.mine() && M.turns > 0, text: () => 'Each card adds 1 chip to its pot. At the end, the bigger total wins the chips.', at: (M, L) => [L.px(M.lastPot || 0) + L.pw / 2, L.mid - 12, 'down'] },
-    { id: 'end', any: true, when: M => M.mine() && !!M.G.mana && M.did1 > 0 && !M.sel, text: () => `Play as many cards as you can pay for, then press END TURN. Mana you don\'t use is lost. The pots are counted when neither side has a play or move left.`, at: (M, L) => (L.wide ? [L.side.x + 20, H - 40, 'right'] : [W * 0.2, L.btnY, 'down']) },
+    { id: 'chips', when: M => M.mine() && M.turns > 0, text: () => 'Most chips wins. Higher power takes a pot when it closes. A tie splits the chips.', at: (M, L) => [L.px(M.lastPot || 0) + L.pw / 2, L.mid - 12, 'down'] },
+    { id: 'end', any: true, when: M => M.mine() && !!M.G.mana && M.did1 > 0 && !M.sel, text: () => 'Press END TURN when done. Unspent mana is lost. Play continues while cards can be played, moved or attacked.', at: (M, L) => (L.wide ? [L.side.x + 20, H - 40, 'right'] : [W * 0.2, L.btnY, 'down']) },
     { id: 'leaf', when: M => M.mine() && M.leaf(), text: () => 'This is a Leaf. You can drag it to another pot.', at: (M, L) => { const [p, i] = M.leaf(), q = L.slot(p, 0, i, M.G.pots[p].sides[0].length); return [q[0] + CW * L.z / 2, q[1], 'down']; } },
     { id: 'fold', when: M => M.mine() && M.turns > 1 && M.behind() != null, text: () => 'You are behind here. FOLD gives you your cards back, but your opponent gets the chips.', at: (M, L) => [L.px(M.behind()) + L.pw * 0.75, L.m1 - 16, 'down'] },
-    { id: 'raise', any: true, when: M => M.mine() && M.turns > 1 && !M.sel && M.canRaise(), text: () => `This is your raise. Drag it onto a pot to double its chips. ${houseIs(TPMatch.G, 'nofold') ? 'You can do it once a game.' : 'Your opponent has to fold that pot or stay in. Once a game.'}`, at: (M, L) => { const [x, y] = M.tokenHome(); return [x, y - 15, 'down']; } },
-    { id: 'asked', any: true, when: M => M.asked() && !!M.tok && Proto.t > M.tok.hit + 0.5, text: () => 'Your opponent raised this pot. Fold it now, or stay in. If you stay in, nobody can fold it.', at: (M, L) => [L.px(M.G.ask.p) + L.pw / 2, L.mid - 25, 'down'] },
+    { id: 'raise2', any: true, when: M => M.mine() && !M.G.ask && !M.sel && M.canRaise(), text: () => 'Drag x2 to a pot you both occupy. If they stay, the chips double. You finish your turn, then they get one turn before it pays.', at: (M, L) => { const [x, y] = M.tokenHome(); return [x, y - 15, 'down']; } },
+    { id: 'asked2', any: true, when: M => M.asked() && !!M.tok && Proto.t > M.tok.hit + 0.5, text: () => 'Fold to give up this pot and take your cards back. Stay to double it. They finish their turn, then you get one last turn here.', at: (M, L) => [L.px(M.G.ask.p) + L.pw / 2, L.mid - 25, 'down'] },
   ];
 
   const M = {
     G: null, foe: null, sel: null, foldAsk: -1, endAsk: -9, busy: false, hist: [], token: 0, struck: {}, chipT: [-9, -9, -9], endT: -1, turnT: 0, deny: -9, pops: [], reveal: {}, seen: {}, late: [], now: [0, 0], turns: 0,
     enter(a) { if (a && a.trick != null) this.startTrick(a.trick); else if (a && a.foe != null) { if (a.fire) HOST.sit(); this.set = a.fire ? { of: a.fire, me: 0, them: 0, over: false } : null; this.start(a.foe, a.night ? 'night' : a.cup ? 'cup' : a.fire ? 'fire' : null); } },
-    clear() { Object.assign(this, { sel: null, foldAsk: -1, endAsk: -9, busy: false, aim: -1, aimT: -9, view: null, grab: null, hide: {}, gap: {}, held: [null, null, null], sc: null, scT: [-9, -9], totT: [[-9, -9], [-9, -9], [-9, -9]], shutT: {}, lockT: {}, chipT: [-9, -9, -9], tally: null, tok: null, rush: false, theirEnd: -9, tense: null, gleanT: {}, calmT: -9, bar: null, hist: [], histPin: null, histOn: null, histT: null, struck: {}, due: {}, endT: -1, turnT: Proto.t, nth: 0, did1: 0, over1: null, prize: null, raised: false, news: [], fresh1: false, pops: [], reveal: {}, seen: {}, countEnd: 0, res: null, hint: null, hintT: -9, leaveAsk: -9, theirs1: null, turns: 0, lastPot: null, noteId: null, mind: null, hintJ: null, introT: null, introWait: false, sit: null, opened: false, wonBack: false, dealT: Proto.t + 0.25 }); this.token++; Feel.clear(); TPGems.clear(); TPDeck.clear(); LG.clear(); Deed.clear(); Small.clear(); },
+    clear() { Object.assign(this, { pick: null, attackFX: null, hpFlash: null, sel: null, foldAsk: -1, endAsk: -9, busy: false, aim: -1, aimT: -9, view: null, grab: null, hide: {}, gap: {}, held: [null, null, null], sc: null, scT: [-9, -9], totT: [[-9, -9], [-9, -9], [-9, -9]], shutT: {}, lockT: {}, chipT: [-9, -9, -9], tally: null, tok: null, rush: false, theirEnd: -9, tense: null, gleanT: {}, calmT: -9, bar: null, hist: [], histPin: null, histOn: null, histT: null, struck: {}, due: {}, endT: -1, turnT: Proto.t, nth: 0, did1: 0, over1: null, prize: null, raised: false, news: [], fresh1: false, pops: [], reveal: {}, seen: {}, countEnd: 0, res: null, hint: null, hintT: -9, leaveAsk: -9, theirs1: null, turns: 0, lastPot: null, noteId: null, mind: null, hintJ: null, introT: null, introWait: false, sit: null, opened: false, wonBack: false, dealT: Proto.t + 0.25 }); this.token++; Feel.clear(); TPGems.clear(); TPDeck.clear(); LG.clear(); Deed.clear(); Small.clear(); },
     start(i, mode) {
       this.clear(); Object.assign(this, { mode: mode || null, trick: null, foe: foeAt(i), fi: i, talk: null, talked: {}, midN: 0, endLine: null }); const mine = this.mode === 'night' ? SAVE.night.picks : SAVE.deck;
       TP.song = this.foe === BOSS ? 'cards-allin' : 'cards-duel';          // the table's song turns into its fight (js/songs/cards.js); his second game has a song of its own
       // (the rule at their table. The Dealer keeps it for later: your first game with him is by the plain rules, and so is the cup)
       const house = mode === 'cup' || this.easy() ? null : houseGame(this.foe.house);
-      const theirs = foeDeck(this.foe, this.mode === 'cup' || this.mode === 'night'); CardFace.fetch(mine.concat(theirs)); this.G = newGame(mine, theirs, Math.random() < 0.5 ? 0 : 1, house, true); this.G.seen = true; if (this.easy()) this.G.raise = [0, 0]; this.count();          // (no raising in your very first game: one thing at a time)
+      const theirs = foeDeck(this.foe, this.mode === 'cup' || this.mode === 'night'); CardFace.fetch(mine.concat(theirs)); this.G = newGame(mine, theirs, Math.random() < 0.5 ? 0 : 1, house, true); this.G.seen = true; this.count();
      
       this.replace = []; this.focus = 0;
     },
@@ -88,7 +97,7 @@ const TPMatch = (() => {
     },
     // count() clears this cache whenever cards, mana or the turn change.
     effects(a) {
-      const key = 'fx:' + a.t + ':' + a.i + ':' + a.p + ':' + a.to;
+      const key = 'fx:' + a.t + ':' + a.i + ':' + a.p + ':' + a.to + ':' + a.swap;
       return this.maybe[key] ||= TP.parts.effectsAt(this.G, a);
     },
     handEffect(i) {
@@ -153,7 +162,7 @@ const TPMatch = (() => {
     tellHint() { const a = this.hintAct(); this.hintJ = null; this.hintT = Proto.t; this.hint = a; if (!a) { this.hintMsg = 'You can\'t win from here. Press RETRY to start again.'; return; } this.hintMsg = (a.extra ? 'Use +1 MANA first. ' : 'Hint: ') + sayMove(this.G, a); },
     // (the hint, drawn: a pale copy of the card goes from where it lies to where it would go. Nothing is picked up for you)
     drawHint() {
-      const a = this.hint, G = this.G, L = this.L, s = Proto.t - this.hintT; if (!a || s > 5 || U.Drag || U.Peek || !this.mine()) return; if (a.t === 'raise') { const u = Feel.calm ? 0.75 : (s % 1.6) / 1.6, k = ease(u - 0.12, 0.5), [x0, y0] = this.tokenHome(), [x1, y1] = this.tokenOn(a.p); this.coin(lerp(x0, x1, k), lerp(y0, y1, k), 13, 0, { a: 0.7 * clamp(u / 0.12, 0, 1) * clamp((1 - u) / 0.18, 0, 1) }); return; } if (a.t !== 'play' && a.t !== 'move') return; const c = a.t === 'play' ? G.hands[0][a.i] : G.pots[a.p].sides[0][a.i], b = c && Feel.of(c.uid), to = a.t === 'play' ? a.p : a.to, n = G.pots[to].sides[0].length; if (!b) return;
+      const a = this.hint, G = this.G, L = this.L, s = Proto.t - this.hintT; if (!a || s > 5 || U.Drag || U.Peek || !this.mine()) return; if (a.t === 'raise') { const u = Feel.calm ? 0.75 : (s % 1.6) / 1.6, k = ease(u - 0.12, 0.5), [x0, y0] = this.tokenHome(), [x1, y1] = this.tokenOn(a.p); this.coin(lerp(x0, x1, k), lerp(y0, y1, k), 13, 0, { a: 0.7 * clamp(u / 0.12, 0, 1) * clamp((1 - u) / 0.18, 0, 1) }); return; } if (a.swap != null || (a.t !== 'play' && a.t !== 'move')) return; const c = a.t === 'play' ? G.hands[0][a.i] : G.pots[a.p].sides[0][a.i], b = c && Feel.of(c.uid), to = a.t === 'play' ? a.p : a.to, n = G.pots[to].sides[0].length; if (!b) return;
       const u = Feel.calm ? 0.75 : (s % 1.6) / 1.6, k = ease(u - 0.12, 0.5), z1 = L.zOf(n + 1), [sx, sy] = L.slot(to, 0, n, n + 1), z = lerp(b.s, z1, k), x = lerp(b.x, sx + CW * z1 / 2, k), y = lerp(b.y, sy + CH * z1 / 2, k), g = UI.g; g.save(); g.globalAlpha = 0.7 * clamp(u / 0.12, 0, 1) * clamp((1 - u) / 0.18, 0, 1); card(g, c, x - CW * z / 2, y - CH * z / 2, { z }); g.restore();
     },
     // a click where only a drag does anything: say so (how: what to do with this one)
@@ -161,16 +170,18 @@ const TPMatch = (() => {
     // (in words, for a screen reader. On the screen the line down the left tells it: threepots-history.js)
     say(pl, text) { if (pl >= 0) { const W = pl ? 'Your opponent' : 'You', s = pl ? 's' : ''; text = text.replace(/^Folds/, `${W} fold${s}`).replace(/^Ends the turn/, `${W} end${s} ${pl ? 'their' : 'your'} turn`); }
       const el = document.getElementById('say'); if (el) el.textContent = (pl < 0 || /^You(r opponent)? /.test(text) ? '' : pl ? 'Your opponent: ' : 'You: ') + text; },
-    mine() { return !!this.G && !this.G.opening && !this.G.over && this.G.turn === 0 && !this.busy && this.introT == null; },
+    mine() { return !!this.G && !this.G.opening && !this.G.over && this.G.turn === 0 && !this.busy && !this.attackFX && this.introT == null; },
     // what each side would have if the pots were counted now (what waits for the count is done first, as it will be)
     // (a face-down pot is left out: what is in it is not known until the end)
-    count() { const S = clone(this.G), D = S.over ? null : S.pots.find(P => P.sealed && P.open); this.sealed = !!D; if (D) D.open = false; if (!S.over) settle(S); this.now = S.won; this.lead = S.pots.map(P => (P.folded != null ? P.winner : P.sides[0].length || P.sides[1].length ? P.winner : null)); this.maybe = {}; },
+    count() {
+      this.endView = TP.core.afterPass(this.G);
+      const S = clone(this.G), D = S.over ? null : S.pots.find(P => P.sealed && P.open); this.sealed = !!D; if (D) D.open = false; if (!S.over) settle(S); this.now = S.won; this.lead = S.pots.map(P => (P.folded != null ? P.winner : P.sides[0].length || P.sides[1].length ? P.winner : null)); this.maybe = {}; },
     // Which pot a carried card is held over (by a finger, the card rides above it, and the card is what counts; but a finger still on the hand is over nothing, so a tap that slips plays nothing)
     potAt(x, y) { const L = this.L; if (Stage.touch && y > L.hy + 6) return -1; y -= lift(); const on = (x, y) => { for (let p = 0; p < 3; p++) if (x >= L.px(p) - 3 && x < L.px(p) + L.pw + 3 && y >= L.ty - 14 && y < L.ty + L.th + 12) return p; return -1; }, p = on(x, y), D = U.Drag, b = p < 0 && x > -900 && D && D.c && !Stage.touch && Feel.of(D.c.uid); return b ? on(b.x, b.y) : p; },          // (or most of the card is over it)
     // What would happen if the carried card were let go there: every card it would change, and what each pot would come to. (2026-12-22, the user: "ONLY when a card is dragged to its location,
     // it should show how it'd change on the field. currently clicking a card and seeing all 3 fields change is a bit confusing": so nothing is worked out until a card is held over a pot. sel: the card in your hand right now, and only while you drag it)
     would() {
-      const p = this.aim, G = this.G, S = this.sel, a = p >= 0 ? this.actFor(p) : null; if (!a) return null; const key = p + JSON.stringify(S); if (this.maybe[key]) return this.maybe[key];
+      const p = this.aim, G = this.G, S = this.sel, a = p >= 0 ? this.actFor(p) : null; if (!a || a.swap != null) return null; const key = [p, S.t, S.i, S.p].join(':'); if (this.maybe[key]) return this.maybe[key];
       if (S.t === 'raise') return (this.maybe[key] = { p, by: {}, raise: true, me: null, down: false, pots: G.pots.map((P, i) => ({ a: total(P, 0), b: total(P, 1), chips: P.chips * (i === p ? 2 : 1), win: this.lead[i], same: i !== p })) });
       const c = S.t === 'hand' ? G.hands[0][S.i] : G.pots[S.p].sides[0][S.i], B = TPHist.look(G), T = clone(G); T.hold = true; T.quiet = false; apply(T, 0, a); const r = TPHist.record(B, T, 0, a, c), blind = has(c, 'iai') && S.t === 'hand' && (T.drew || []).length > 0; TP.parts.home(T); const E = clone(T), by = {}; settle(E); for (const q of r.fx) { if (blind && q.cut) { q.maybe = true; q.v1 = q.v0; q.cut = 0; } by[q.uid] = q; } if (r.c) r.c.draws = r.drew + (r.off ? 2 : 0);          // (blind: he cuts by a card that nobody has seen yet)
       const pots = T.pots.map((Q, i) => { const O = G.pots[i], n = [total(Q, 0), total(Q, 1)]; return { a: n[0], b: n[1], chips: Q.chips, win: Q.sealed || !(Q.sides[0].length + Q.sides[1].length) ? null : E.pots[i].winner, same: i !== p && n[0] === total(O, 0) && n[1] === total(O, 1) && Q.chips === O.chips }; });
@@ -184,7 +195,7 @@ const TPMatch = (() => {
     act(pl, a, drop) {
       const G = this.G, L = this.L || (this.L = U.layout(slotsOf(G), !!G.mana, !!G.decks)), open0 = G.pots.map(P => P.open), turn0 = G.turn, tn0 = G.tn && G.tn[0] + G.tn[1], mana0 = G.mana && G.mana[pl]; Object.assign(this, { sel: null, foldAsk: -1, endAsk: -9, hint: null, hintT: -9, hintJ: null });
       if (this.trick && pl === 0) { if (a.t === 'fold' && !this.trick.fold) { this.deny = Proto.t; snd('deny'); return; } if (a.t !== 'end') { this.done.push(a); this.movesLeft--; } }
-      const past = TPHist.look(G), mover = a.t === 'play' ? G.hands[pl][a.i] : a.t === 'move' ? G.pots[a.p].sides[pl][a.i] : null, v0 = {}, pin0 = {}, idWas = mover && mover.id, old = G.pots.map((P, p) => ({ a: total(P, 0), b: total(P, 1), lead: this.lead[p], chips: P.chips, light: P.beacon.slice(), locked: P.locked.slice() })), now0 = this.now, lost = {}, pot0 = {}; G.pots.forEach((P, p) => P.sides.forEach(S => S.forEach(c => { pot0[c.uid] = p; }))); for (const P of G.pots) for (const side of P.sides) side.forEach((c, i) => { v0[c.uid] = c.v; pin0[c.uid] = c.pin; lost[c.uid] = Object.assign({ at: i }, c); });
+      const hp0 = G.hp && G.hp.slice(), past = TPHist.look(G), mover = a.t === 'play' ? G.hands[pl][a.i] : a.t === 'move' ? G.pots[a.p].sides[pl][a.i] : null, v0 = {}, pin0 = {}, idWas = mover && mover.id, old = G.pots.map((P, p) => ({ a: total(P, 0), b: total(P, 1), lead: this.lead[p], chips: P.chips, light: P.beacon.slice(), locked: P.locked.slice() })), now0 = this.now, lost = {}, pot0 = {}; G.pots.forEach((P, p) => P.sides.forEach(S => S.forEach(c => { pot0[c.uid] = p; }))); for (const P of G.pots) for (const side of P.sides) side.forEach((c, i) => { v0[c.uid] = c.v; pin0[c.uid] = c.pin; lost[c.uid] = Object.assign({ at: i }, c); });
       const cost = !G.mana ? 0 : a.t === 'play' ? priceOf(mover.id) : a.t === 'move' ? MANA.move : 0; this.guest = null; G.hold = true; const said = apply(G, pl, a), rec = TPHist.record(past, G, pl, a, mover); rec.home = mover != null && G.home === mover.uid; const dk = TPDeck.catch_(true); this.say(pl, (a.extra ? 'Used +1 mana. ' : '') + said);          // (hold: a card that goes back to the hand it came from lies on the table until its work has been seen)
       if (a.extra) TPGems.gain(1);
       if (cost) TPGems.pay(cost, mover.uid); const none = pl === 1 && a.t === 'end' && !this.nth; this.nth++; if (a.t !== 'end') this.keepPast(rec); if (pl === 0 && a.t !== 'raise' && a.t !== 'stay' && a.t !== 'end') { this.turns++; this.did1++; } if (a.t !== 'end') this.lastPot = a.t === 'move' ? a.to : a.p;
@@ -197,7 +208,16 @@ const TPMatch = (() => {
       { const cutOn = w => G.pots.some(P => P.sides[w].some(c => v0[c.uid] != null && c.v < v0[c.uid])), ev = pl === 1 && mover && !dark && idWas === this.foe.prize ? 'sig' : a.t === 'play' || a.t === 'move' ? (cutOn(1 - pl) ? (pl ? 'hurt' : 'cut') : null) : a.t === 'fold' ? (pl ? 'tfold' : 'fold') : a.t === 'raise' ? (pl ? 'raise' : houseIs(G, 'nofold') ? 'stay' : null) : a.t === 'stay' ? (pl ? 'stay' : null) : null; if (ev && !this.trick) this.chat(ev, 0.6, { pot: POTNAME[a.p] }); }
       if (!this.trick) for (const w of [0, 1]) TPBrain.watch(G, w);          // (both sides remember what has lain on the table)
       const more = G.mana && a.t === 'play' ? G.mana[pl] - (mana0 + (a.extra ? 1 : 0) - cost) : 0, n0 = (G.did || []).length, ended = advance(G); for (const who of ended) this.say(who, `${who ? 'Your opponent has' : 'You have'} nothing left to play. ${who ? 'Their' : 'Your'} turn is over.`);
-      if (more > 0) TPGems.gain(more, Math.max(0.1, this.calmT - Proto.t - 0.2)); if (!this.trick && !G.over && G.tn[0] + G.tn[1] !== tn0) { TPDeck.catch_(); this.newTurn(Math.max(0, this.calmT - Proto.t) + 0.12); if (none && G.turn === 0 && !countsOnPass(G)) { this.tellMsg = 'Your opponent didn\'t play a card.'; this.tellT = this.turnT + 0.6; } } else if (G.over) TPGems.end(0, true); this.count(); if (G.over && (G.did || []).length > n0) this.last(G.did.slice(n0));
+      if (more > 0) TPGems.gain(more, Math.max(0.1, this.calmT - Proto.t - 0.2)); if (!this.trick && !G.over && G.tn[0] + G.tn[1] !== tn0) { TPDeck.catch_(); this.newTurn(Math.max(0, this.calmT - Proto.t) + 0.12); if (none && G.turn === 0 && !countsOnPass(G)) { this.tellMsg = 'Your opponent didn\'t play a card.'; this.tellT = this.turnT + 0.6; } } else if (G.over) TPGems.end(0, true); this.count(); if ((G.did || []).length > n0) this.last(G.did.slice(n0));
+      if (hp0) for (const w of [0,1]) if (G.hp[w] < hp0[w]) {
+        this.hpFlash = { w, last: G.lastPotHit, n: hp0[w]-G.hp[w], t: Proto.t };
+        this.say(-1, (w ? 'Opponent lost ' : 'You lost ') + this.hpFlash.n + (G.lastPotHit ? ' life from the last pot. ' : ' life. ') + (G.ko ? 'Knockout.' : G.hp[w]+' left.'));
+        Feel.say('tpCut'); Feel.shake(1);
+      }
+      if (!G.over && G.pots.some((P,p) => open0[p] && !P.open && P.folded == null)) {
+        this.tellCount(open0);
+        this.calmT = this.countEnd;
+      }
       if (G.over) { this.tellCount(open0);
         this.busy = true; this.finish(); } else if (G.turn === 1) this.theirs(); else if (this.trick && this.movesLeft <= 0) this.act(0, { t: 'end' });
     },
@@ -205,6 +225,27 @@ const TPMatch = (() => {
     // already: until its moment comes, a card (hide) or a pot (held) is shown as it was. calmT: when it is all over
     stage(pl, a, me, r, o) {
       const G = this.G, L = this.L, F = Feel, side = pl ? -1 : 1, hide = this.hide = {}, held = this.held = o.old.map(q => Object.assign({}, q)), ends = [0, 0, 0], sp = [this.scoreAt(0), this.scoreAt(1)], gap = this.gap = {}; const mute = me && a.t === 'play' && r.p >= 0 && hushed(G.pots[r.p], me); let at = 0, k = 0, cx = L.px(1) + L.pw / 2, cy = L.mid, own = null, job = null; this.sc = o.now0;
+      if (a.t === 'attack') {
+        const pair = [pl, 1 - pl].map(w => {
+          const q = r.fx.find(f => f.w === w && f.p === a.p);
+          const c = o.lost[q.uid];
+          if (q.gone) gap[a.p * 2 + w] = c.at;
+          return { ...q, c, n: G.pots[a.p].sides[w].length + (q.gone ? 1 : 0) };
+        });
+        const hit = F.calm ? 0 : 0.32, end = hit + (F.calm ? 0.32 : 0.42);
+        const strike = this.attackFX = { pair, hit, end, t0: Proto.t };
+        if (!F.calm) F.later(0.14, () => F.say('tpThrow'));
+        F.later(hit, () => {
+          F.say('tpCut'); F.say('tpLand', 0.65); F.buzz(12); F.shake(1.5);
+          if (this.held === held) { this.held = []; this.sc = null; }
+        });
+        F.later(end, () => {
+          if (this.attackFX === strike) this.attackFX = null;
+          if (this.gap === gap) this.gap = {};
+        });
+        this.calmT = Proto.t + end;
+        return;
+      }
       for (const q of r.fx) if (q.gone && !q.dark && q.p >= 0 && o.lost[q.uid]) gap[q.p * 2 + q.w] = o.lost[q.uid].at;          // (a card that is eaten or sent home keeps its place in the row until that is seen: the one that eats it lands beside it)
       if (a.t === 'raise' || a.t === 'stay') { this.stageRaise(pl, a, r); return; }
       const pop = (q, s, col, dy = 0) => { const b = F.of(q.uid); if (b) this.pops.push({ x: b.x + 3, y: b.y + 8 + dy, s, col, t0: Proto.t, uid: q.uid }); };
@@ -235,6 +276,16 @@ const TPMatch = (() => {
       };
       for (const q of list) {
         const n = k++, E = job.of(q), s = E[E.length - 1].t; ends[q.p] = Math.max(ends[q.p] || 0, s);
+        if (q.gone === 'out' || q.gone === 'discard') {
+          const b = F.of(q.uid);
+          if (b) F.ghost(o.lost[q.uid],b,b.x,b.y+8,s,0.18,{s1:0.1,spin:0.35});
+          F.later(s, () => {
+            if (this.gap === gap) delete gap[q.p*2+q.w];
+            if (b) this.pops.push({x:b.x,y:b.y,s:q.gone==='out'?'OUT':'SWAP',col:q.gone==='out'?BAD:GOOD,t0:Proto.t,uid:q.uid});
+            F.say(q.gone==='out'?'tpCut':'tpHome');
+          });
+          continue;
+        }
         if (q.gone) { F.later(s + (q.gone === 'eaten' ? 0.2 : 0.1), () => { if (this.gap === gap) delete gap[q.p * 2 + q.w]; }); const b = F.of(q.uid), c = o.lost[q.uid], ate = q.gone === 'eaten'; if (q.gone === 'deck') { job.end = Math.max(job.end, TPDeck.shuffle(q.w, TPDeck.put(q.w, c, b && { x: b.x, y: b.y, s: b.s }, s) + 0.04)); continue; } if (b && c && (ate || q.w)) F.ghost(c, b, ate ? (job.goes ? b.x : cx) : (this.theirX || 60), ate ? (job.goes ? b.y : cy) : this.theirY || 12, s, ate ? 0.2 : 0.3, { s1: ate ? 0.15 : 0.32, spin: ate ? 1.6 : 0.3 }); else if (b && a.t === 'move') F.carry(q.uid, s); if (ate) F.later(s + 0.18, () => { F.say('tpEat'); if (me) F.hop(me.uid); }); else F.later(s + (n % 6) * 0.03, () => F.say('tpHome')); continue; }
         if (!hide[q.uid]) hide[q.uid] = { v: q.v0, id: q.was, pin: o.pin0[q.uid] };
         E.forEach((e, i) => F.later(e.t, () => tell(q, e, n + i)));
@@ -295,16 +346,20 @@ const TPMatch = (() => {
       if (G.raise[0] > 0 && !(U.Drag && this.sel && this.sel.t === 'raise')) { const on = this.mine() && !G.ask, can = on && this.canRaise(), ov = over(x - 16, y - 16, 32, 32), b = this.tokBack, k = b ? ease(t - b.t, 0.2) : 1, X = b ? lerp(b.x, x, k) : x, Y = b ? lerp(b.y, y, k) : y;
         if (can && !Feel.calm) { const u = (t * 0.7) % 1; UI.g.save(); UI.g.globalAlpha = 0.5 * (1 - u); UI.g.strokeStyle = HOT[1]; UI.g.lineWidth = 1.4; UI.g.beginPath(); UI.g.arc(x, y + yo, 13 + u * 5, 0, 7); UI.g.stroke(); UI.g.restore(); }
         const f = () => this.coin(X, Y + yo - (ov && can ? 2 : 0), 13, 0, { a: can || !on ? 1 : 0.45, up: ov && can ? 3 : 0, spin: ov && can ? Math.sin(t * 3) * 0.12 : 0 }); if (b && k < 1) this.late.push(f); else f();
-        if (ov) U.TIP = !G.stood[1] && (can || !on) ? `Raise: drag it onto a pot to double its chips. ${houseIs(G, 'nofold') ? '' : 'Your opponent folds or stays in. '}It costs no mana. Once a game.` : this.raiseNo();
+        if (ov) U.TIP = !G.stood[1] && (can || !on) ? `Drag x2 once per game. ${houseIs(G, 'nofold') ? 'Doubles now.' : 'They fold or double.'} Pays after their next turn.` : this.raiseNo();
         tap(x - 16, y - 16, 32, 32, 'raise', () => { if (can) { this.tellT = t; this.tellMsg = 'Drag the raise onto a pot to double its chips.'; } else if (on) { this.deny = t; snd('deny'); this.tellT = t; this.tellMsg = this.raiseNo(); } }, { pad: 2, drag: can ? this.dragToken() : null }); }
       const q = this.tok; if (q && t < q.t0 + q.T) this.late.push(() => { const u = clamp((t - q.t0) / q.T, 0, 1), k = u * u * (3 - 2 * u), [bx, by] = this.tokenOn(q.p), h = Math.sin(u * Math.PI) * (q.pl ? 46 : 16); this.coin(lerp(q.from[0], bx, k), lerp(q.from[1], by, k) - h * 0.5, lerp(q.pl ? 8 : 14, this.tokR(), k) * (1 + 0.5 * Math.sin(u * Math.PI)), q.pl, { spin: u * 6.28 * (q.pl ? 1 : 0.5), up: h * 0.5 }); });
     },
     tokR() { return this.L.pw < 118 ? 11 : 13; },
     // on its pot: waiting for the answer it beats like a heart, and once the pot is doubled it stays there
+    deadline(P) {
+      return P.reply === this.G.turn ? (P.reply ? 'Pays when their turn ends.' : 'Pays when you end this turn.')
+        : P.reply ? 'Pays after their next turn.' : 'Pays after your next turn.';
+    },
     drawTokenOn(p) {
       const q = this.tok, G = this.G, P = G.pots[p], t = Proto.t, ask = G.ask && G.ask.p === p; if (!ask && !P.raised) return; if (q && q.p === p && t < q.t0 + q.T) return; const [x, y] = this.tokenOn(p), pl = ask ? G.ask.by : P.raisedBy == null ? (q && q.p === p ? q.pl : 0) : P.raisedBy, r = this.tokR(), g = UI.g, hit = q && q.p === p ? t - q.hit : 9, fl = q && q.p === p && q.flip ? clamp((t - q.flip) / 0.36, 0, 1) : 1;
       if (ask && !Feel.calm) { const u = (t * 1.3) % 1; g.save(); g.globalAlpha = 0.6 * (1 - u); g.strokeStyle = pl ? '#8fe0b0' : HOT[1]; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r + 1 + u * 10, 0, 7); g.stroke(); g.restore(); }
-      this.coin(x, y, r * (1 + 0.35 * Math.max(0, 1 - hit / 0.16) + (ask ? 0.05 * Math.sin(t * 8) : 0)), pl, { turn: fl < 1 ? fl * 2 : 0, up: fl < 1 ? Math.sin(fl * Math.PI) * 14 : 0 }); if (!ask && !G.over && over(x - r, y - r, r * 2, r * 2)) U.TIP = houseIs(G, 'nofold') ? 'This pot was raised, so its chips were doubled.' : 'This pot was raised. Nobody can fold it.';
+      this.coin(x, y, r * (1 + 0.35 * Math.max(0, 1 - hit / 0.16) + (ask ? 0.05 * Math.sin(t * 8) : 0)), pl, { turn: fl < 1 ? fl * 2 : 0, up: fl < 1 ? Math.sin(fl * Math.PI) * 14 : 0 }); if (!ask && !G.over && over(x - r, y - r, r * 2, r * 2)) U.TIP = this.deadline(P);
     },
     // They have raised a pot of yours: what it has now and what it would have, and the two answers. The other two pots step back while you decide
     drawAnswer(p) {
@@ -315,7 +370,7 @@ const TPMatch = (() => {
       num(g, P.chips, x0 + z, y + 4, 2, STILL); TPHist.arrow(x0 + z + A.tw + 7, y + 14, 5, HOT[1]); num(g, P.chips * 2, x0 + z + A.tw + 19, y + 4, 2, HOT[0]);
       const a = narrow ? 34 : Math.round((w - 13) * 0.42), b = w - 13 - a, yy = y + h - 21; g.restore();
       btn(x + 4, yy, a, 18, 'FOLD', { id: 'fold' + p, pad: 5, small: narrow, click: () => this.answer('fold'), tip: `Fold: you get your ${n} card${s1(n)} back${houseIs(G, 'forge') ? ' with +1 each' : ''}. Your opponent gets the ${P.chips} chips.` });
-      btn(x + a + 7, yy, b, 18, narrow ? 'STAY' : 'STAY IN', { id: 'stay' + p, pad: 5, small: narrow, hot: true, click: () => this.answer('stay'), tip: `Stay in: the pot has ${P.chips * 2} chips. After that, nobody can fold it.` });
+      btn(x + a + 7, yy, b, 18, narrow ? 'STAY' : 'STAY IN', { id: 'stay' + p, pad: 5, small: narrow, hot: true, click: () => this.answer('stay'), tip: `Stay for ${P.chips * 2} chips. No more folds. Pays after your next turn.` });
     },
     answer(t) { if (this.asked()) this.act(0, { t, p: this.G.ask.p }); },
     // a card's number is shown as it is now. due: what the end of the duel has still to take off it, not seen yet (see last())
@@ -343,7 +398,7 @@ const TPMatch = (() => {
     // Which pot is counted when. (2026-12-23) It was always left to right, and in 46 duels out of 100 the last pot could not change anything any more. Now the one that decides it comes last: of all
     // the orders, the one in which the other side could still catch up for the longest, then the one that leaves the closest pot for the end. (A face-down pot is still turned over last)
     countOrder(open0) {
-      const G = this.G, L = [0, 1, 2].filter(p => open0[p] && G.pots[p].folded == null), g = L.map(p => this.gets(p)), n0 = [0, 1].map(w => G.won[w] - g.reduce((n, q) => n + q[w], 0)); let best = null;
+      const G = this.G, L = [0, 1, 2].filter(p => open0[p] && !G.pots[p].open && G.pots[p].folded == null), g = L.map(p => this.gets(p)), n0 = [0, 1].map(w => G.won[w] - g.reduce((n, q) => n + q[w], 0)); let best = null;
       const all = (Q, rest) => { if (rest.length) { rest.forEach((p, i) => all(Q.concat(p), rest.filter((_, k) => k !== i))); return; }
         let a = n0[0], b = n0[1], open = 0; Q.forEach((p, i) => { [a, b] = [a + this.gets(p)[0], b + this.gets(p)[1]]; const left = Q.slice(i + 1).reduce((n, q) => n + Math.max(...this.gets(q)), 0); if (left && Math.abs(a - b) <= left) open = i + 1; });
         const P = G.pots[Q[Q.length - 1]], near = P ? Math.abs(total(P, 0) - total(P, 1)) : 0, k = (Q.some((p, i) => G.pots[p].sealed && i < Q.length - 1) ? -1000 : 0) + open * 100 - near; if (!best || k > best.k) best = { k, Q, open }; };
@@ -357,6 +412,7 @@ const TPMatch = (() => {
         const at = this.reveal[p] = t; F.later(at - STRIKE - Proto.t, () => this.strike(p)); let j = 0; end = t; const get = this.gets(p);
         for (const w of [0, 1]) { T[w] -= get[w]; end = Math.max(end, Proto.t + this.pay(p, w, get[w], at - Proto.t + 0.14, j, n => { T[w] += n; })); j += get[w]; } t = Math.max(t + 0.65, end - 0.12); });
       this.countEnd = Q.length ? Math.max(t, end) : t;
+      if (!G.over || G.ko) return;
       // (and the side that won is glad of it)
       const [a, b] = G.won, W = a > b ? 0 : b > a ? 1 : -1; if (W >= 0) F.later(this.countEnd + 0.12 - Proto.t, () => { let n = 0; for (const P of G.pots) if (P.winner === W) for (const c of P.sides[W]) F.later(n++ * 0.035, () => F.hop(c.uid)); });
     },
@@ -370,7 +426,7 @@ const TPMatch = (() => {
     keepPast(r) { r.n = this.histN = (this.histN || 0) + 1; this.hist.unshift(r); },
     // Their turn (tools/threepots-brain.js). They think a few thousandths of a second in every frame, so the table never stops for it. How long they take says something: at once when there is
     // little to think about, up to two seconds at the last tables (quicker once you have stood and only watch, and at the fast speed). (WAIT: a slow phone gets no longer than this, unless they have hardly begun, and they play what looks best by then)
-    theirs() { this.busy = true; this.idle1 = !this.G.ask && !legal(this.G, 1).some(a => a.t === 'play' || a.t === 'move'); this.mind = TPBrain.start(this.G, 1, this.mindOf()); this.mindT = Proto.t; this.mindW = performance.now(); },
+    theirs() { this.busy = true; this.idle1 = !this.G.ask && !legal(this.G, 1).some(a => a.t === 'play' || a.t === 'move' || a.t === 'attack'); this.mind = TPBrain.start(this.G, 1, this.mindOf()); this.mindT = Proto.t; this.mindW = performance.now(); },
     // The Dealer goes easy on you until you have beaten him. The rest remember the cards you brought last time (not in the long night: that deck is another one every time)
     mindOf() { const F = this.foe, easy = this.easy(); return Object.assign({}, easy ? F.easy : F.mind, { met: easy || this.mode === 'night' ? null : (SAVE.met || {})[F.id] }); },
     step(dt) {
@@ -384,7 +440,7 @@ const TPMatch = (() => {
     // how fast time runs at the table: their moves go by the speed you chose, and a click during the count hurries it on
     pace() { if (!this.G || Proto.trans || this.introT != null) return 1; if (this.G.over) return this.rush && !this.ended() ? 3 : 1; return this.G.turn === 1 || Proto.t < this.theirEnd ? [0.85, 1, 1.4][TP.opt().speed] : 1; },
     finish() {
-      const G = this.G, [a, b] = G.won, F = this.foe; this.res = a > b ? 'win' : a < b ? 'lose' : 'draw'; this.endT = (this.countEnd || Proto.t) + 0.9; this.prize = null; this.fresh1 = !this.trick && this.res === 'win' && this.mode !== 'night' && !SAVE.won[F.id];
+      const G = this.G, F = this.foe, result = TP.core.result(G); this.res = result > 0 ? 'win' : result < 0 ? 'lose' : 'draw'; this.endT = (this.countEnd || Proto.t) + 0.9; this.prize = null; this.fresh1 = !this.trick && this.res === 'win' && this.mode !== 'night' && !SAVE.won[F.id];
       if (this.trick) { if (this.res === 'win' && !SAVE.tricks[this.trick.name]) { SAVE.tricks[this.trick.name] = 1; if (tricksNow().every(z => SAVE.tricks[z.name]) && !SAVE.tricks.paid) { const L = unowned(); SAVE.tricks.paid = 1; if (L.length) { this.prize = prizeFrom(L); SAVE.coll.push(this.prize); this.isNew(this.prize); } } } }          // (every trick solved pays one card you do not have, once)
       else { SAVE.games++; if (this.mode !== 'night') { if (this.res === 'win') { const all = bossOpen(); if (!SAVE.won[F.id]) { if (F === BOSS) { this.wonBack = true; SAVE.back = 2; } } SAVE.won[F.id] = (SAVE.won[F.id] || 0) + 1; if (!SAVE.coll.includes(F.prize)) { SAVE.coll.push(F.prize); this.prize = F.prize; } if (!all && bossOpen()) this.opened = true; if (this.prize) this.isNew(this.prize); } if (this.res === 'lose') SAVE.lost[F.id] = (SAVE.lost[F.id] || 0) + 1;
         // (what they saw of your deck: kept for two games)
@@ -422,21 +478,65 @@ const TPMatch = (() => {
     retry() { if (this.trick) { this.startTrick(this.ti); snd('uiBack'); } },
     // (2026-12-23, the user: "i also want movement and placing of the cards to be hover ONLY hover drag only. no select and then select the pot, causes too much confusion", and "if a card isnt actively
     // being hovered it shouldnt be selected or shown on the side either". So a card is read by pointing at it and played by dragging it, and there is no such thing as a chosen card. A finger holds to read)
-    actFor(p) { const S = this.sel, P = this.G.pots[p]; if (S && S.t === 'raise') return this.mine() && canRaise(this.G, 0, p) ? { t: 'raise', p } : null; if (!this.mine() || this.G.ask || !S || !P.open || P.locked[0] || !roomFor(this.G, 0, p) || this.poor()) return null; return S.t === 'hand' ? { t: 'play', i: S.i, p } : S.p !== p && !blocked(this.G, 0, p) ? { t: 'move', p: S.p, i: S.i, to: p } : null; },
+    actFor(p) {
+      const S = this.sel, G = this.G;
+      if (!this.mine() || G.ask || !S) return null;
+      if (S.t === 'raise') return canRaise(G, 0, p) ? { t: 'raise', p } : null;
+      return (S.legal ||= legal(G, 0)).find(a => !a.extra && a.i === S.i && (S.t === 'hand'
+        ? a.t === 'play' && a.p === p : a.t === 'move' && a.p === S.p && a.to === p));
+    },
+    pickTargets(p, i, attack) {
+      if (!this.mine() || this.G.ask) return;
+      const moves = legal(this.G, 0).filter(a => a.p === p && a.i === i && !a.extra &&
+        (attack ? a.t === 'attack' : a.swap != null));
+      if (!moves.length) return;
+      this.sel = this.histPin = null;
+      this.endAsk = -9; this.foldAsk = -1;
+      this.pick = { p, i, attack, moves };
+      snd('uiMove');
+    },
+    drawTargets() {
+      const { p, i, attack, moves } = this.pick, G = this.G, P = G.pots[p], g = UI.g;
+      const c = attack ? P.sides[0][i] : G.hands[0][i], name = DEFS[c.id].name;
+      const w = Math.min(W - 12, 312), row = Math.min(45, Math.floor((H - 112) / moves.length));
+      const h = 101 + moves.length * row, x = Math.round((W-w)/2), y = Math.round((H-h)/2);
+      Mouse.hits.length = 0;
+      g.fillStyle = 'rgba(7,5,10,0.74)'; g.fillRect(0,0,W,H);
+      tap(0,0,W,H,'veil',() => { this.pick = null; },{ pad: 0 });
+      panel(x,y,w,h,{ hot: true });
+      const title = attack ? 'ATTACK  /  FREE' : 'REPLACE  /  ' + priceOf(c.id) + ' MANA';
+      uiText(title,x+12,y+16,{color:HOT[0]});
+      uiText(POTNAME[p].toUpperCase()+' POT',x+w-12,y+16,{color:HY.dim,align:'right'});
+      uiText(attack ? name+' ('+c.v+') deals and takes damage.' : 'Play '+name+' and discard one card.', x+12,y+32,{color:CREAM});
+      uiText(attack ? 'Once per turn. At 0 power a card is out.' : 'Once here. No chip added for placement.', x+12,y+44,{color:HY.dim});
+      moves.forEach((a,k) => {
+        const j = attack ? a.j : a.swap, target = P.sides[attack ? 1 : 0][j], top = y+52+k*row;
+        const after = n => n > 0 ? n + ' left' : 'out';
+        const detail = attack ? 'Yours ' + after(c.v-target.v) + '   /   Theirs ' + after(target.v-c.v)
+          : priceOf(target.id)+' mana   /   '+target.v+' power';
+        const z = (row-6)/CH;
+        card(g,target,x+11,top+1,{z});
+        uiText((j+1)+'. '+DEFS[target.id].name+(attack ? ' ('+target.v+')' : ''),x+44,top+13,{color:CREAM});
+        uiText(detail,x+44,top+25,{color:attack && target.v>=c.v ? '#ffac8c' : GOOD});
+        btn(x+w-75,top+2,64,row-8,attack?'ATTACK':'DISCARD',{ id:'target'+k, small:true, pad:1,
+          click:() => { this.pick = null; this.act(0,a); } });
+      });
+      btn(x+10,y+h-36,w-20,26,'CANCEL',{id:'cancelTarget',click:()=>{ this.pick = null; }});
+    },
     // why the card you hold can't go there
     poor() { const S = this.sel; return !!S && S.t !== 'raise' && !!this.G.mana && this.wants() > this.G.mana[0]; },
     whyNot(p) { const S = this.sel, P = this.G.pots[p]; if (S && S.t !== 'raise' && P.open && !(S.t === 'leaf' && S.p === p) && this.poor()) return 'NO MANA'; if (S && S.t === 'raise') return !P.open || canRaise(this.G, 0, p) ? '' : P.raised ? 'RAISED' : brim(this.G, p) ? 'FULL' : 'NOT YET'; return !S || !P.open || (S.t === 'leaf' && S.p === p) ? '' : P.locked[0] ? 'LOCKED' : P.sides[0].length >= capOf(this.G, 0, p) ? 'FULL' : !roomFor(this.G, 0, p) ? 'NO ROOM' : S.t === 'leaf' && blocked(this.G, 0, p) ? 'BLOCKED' : ''; },
     // Carrying a card. It lifts as you press on it and it stays in your hand: it hangs from where you took hold of it, and swings as you move it. It is never pulled into a place while you hold it
     // (the user, 2026-12-22: "i dont want it to lock in place, but just let me drop it on the slots and it can move itself over to it if i were to drop in the middle of a pot")
     drag(s, c) { return { c, grab: true, start: () => { this.sel = s; this.from = { x: Mouse.x, y: Mouse.y }; this.foldAsk = -1; this.endAsk = -9; this.histPin = null; const b = Feel.of(c.uid); this.grab = b ? { x: clamp(Mouse.x - b.x, -CW, CW), y: clamp(Mouse.y - b.y, -CH, CH), t: Proto.t } : { x: 0, y: 0, t: Proto.t }; Feel.say('tpLift'); Feel.buzz(6); if (this.poor()) { TPGems.deny(this.wants()); snd('deny'); } }, drop: (x, y) => {
-      const p = this.potAt(x, y), a = p >= 0 ? this.actFor(p) : null; this.aim = -1; if (a) { this.act(0, a, true); return; }
+      const p = this.potAt(x, y), a = p >= 0 ? this.actFor(p) : null; this.aim = -1;
+      if (a && a.swap != null) { this.pickTargets(p,s.i,false); return; }
+      if (s.t === 'leaf' && s.p === p && s.fight) { this.pickTargets(p,s.i,true); return; }
+      if (a) { this.act(0, a, true); return; }
       if (p >= 0 && this.whyNot(p)) { this.deny = Proto.t; snd('deny'); Feel.kick(c.uid, 260, 0, 6); } else { Feel.say('tpHome'); if (Math.hypot(x - this.from.x, y - this.from.y) < 5) this.tell(s.t); } this.sel = null; } }; },          // (let go anywhere else, it goes home by itself: its spring sees to that)
-    // a special card you point at or are carrying comes alive: what it is leaks out round it (threepots-legend.js)
+    // Only the cost gem responds to hover. Attacks and landings have their own effects.
     alive(b, c, on, o, oy = 0, up = 0) {
-      const t = Proto.t, sig = DEFS[c.id].sig, was = b.live || 0; if (DEFS[c.id].suit === 'blank' || o && o.back || Feel.calm) { b.live = 0; Feel.put(b, c, o, oy, up); return; }
-      on = on || b.acts > t || b.stir > t; b.live = clamp(was + (on ? 1 : -1) * clamp(t - (b.liveT || 0), 0, 0.05) * 5, 0, 1); b.liveT = t; if (sig && on && !was && t - (b.wokeT || -9) > 0.5) { b.wokeT = t; Feel.say('tpWake'); } if (!b.live || b.hide) { Feel.put(b, c, o, oy, up); return; }
-      const g = UI.g, q = { x: 0, y: 0, w: CW * b.s, h: CH * b.s, t, a: b.live, n: 1 }, at = L => { g.save(); g.translate(U.snap(b.x), U.snap(b.y + oy - b.h)); if (b.r) g.rotate(b.r); (sig ? LG : Small).hold(c.id, q, L); g.restore(); };
-      at(0); Feel.put(b, c, sig ? Object.assign({ live: b.live, sway: LG.near(b.x, b.y), hot: b.live }, o) : Object.assign({ hot: b.live }, o), oy, up); at(1);          // (a plain one only gives off a few specks of its suit: threepots-small.js)
+      Feel.put(b, c, on && !Feel.calm ? { ...o, hot:1 } : o, oy, up);
     },
     // (cut: a white-hot slash across it. a: how long ago)
     slash(b, a, cw, chh, oy = 0) { if (a < 0 || a >= 0.3) return; const g = UI.g, u = a / 0.3; g.strokeStyle = HOT[0]; g.lineWidth = 3 * (1 - u) + 0.4; g.beginPath(); const q0 = clamp(u * 1.8 - 0.8, 0, 1), q1 = clamp(u * 1.8 + 0.25, 0, 1), X = q => b.x - cw / 2 - 7 + q * (cw + 14), Y = q => b.y + oy + chh / 2 - 4 - q * (chh - 8); g.moveTo(X(q0), Y(q0)); g.lineTo(X(q1), Y(q1)); g.stroke(); },
@@ -454,6 +554,7 @@ const TPMatch = (() => {
     useBonus() {
       if (!this.mine() || !boost(this.G, 0)) return;
       this.endAsk = this.hintT = -9;
+      this.endView = TP.core.afterPass(this.G);
       this.hint = this.hintJ = null;
       this.foldAsk = -1;
       this.maybe = {};
@@ -462,18 +563,21 @@ const TPMatch = (() => {
     },
     // Only moves we can make now count. A saved bonus, a fold or a raise can wait.
     options() {
-      const out = { play: null, move: null, bonus: false };
+      const out = { play: null, move: null, attack: null, bonus: false };
       if (this.mine() && !this.G.ask) for (const a of legal(this.G, 0)) {
         if (a.extra) out.bonus = true;
-        else if (a.t === 'play' || a.t === 'move') out[a.t] ||= a;
+        else if (a.t === 'play' || a.t === 'move' || a.t === 'attack') out[a.t] ||= a;
       }
       return out;
     },
-    canAct(options = this.options()) { return !!(options.play || options.move); },
-    confirmingEnd(options) { return Proto.t - this.endAsk < 4 && this.canAct(options); },
+    canAct(options = this.options()) { return !!(options.play || options.move || options.attack); },
+    lethalPass() { return !!(this.endView && this.endView.ko < 0 && this.mine() && !this.G.ask); },
+    confirmingEnd(options) { return Proto.t - this.endAsk < 4 && (this.lethalPass() || this.canAct(options)); },
     endTurn() {
       if (!this.mine() || this.G.ask) return;
-      if (SAVE.games < 3 && Proto.t - this.endAsk >= 4 && this.canAct()) {
+      const options = this.options(), lethal = this.lethalPass();
+      const confirm = lethal ? this.canAct(options) || options.bonus : SAVE.games < 3 && this.canAct(options);
+      if (Proto.t - this.endAsk >= 4 && confirm) {
         this.endAsk = Proto.t; this.foldAsk = -1; this.sel = null; snd('uiMove'); return;
       }
       this.act(0, { t: 'end' });
@@ -486,6 +590,12 @@ const TPMatch = (() => {
     wants() { const S = this.sel, G = this.G; if (!G.mana || !this.mine() || G.ask) return 0; if (S) return S.t === 'hand' ? (G.hands[0][S.i] ? priceOf(G.hands[0][S.i].id) : 0) : S.t === 'leaf' ? MANA.move : 0; const c = this.over1; return c == null ? 0 : c; },
     fold(p) { if (!this.mine() || this.G.ask) return; this.sel = null; if (this.foldAsk !== p) { this.foldAsk = p; snd('uiMove'); return; } this.act(0, { t: 'fold', p }); },
     key(code) {
+      if (this.pick) {
+        const a = /^(Digit|Numpad)[1-4]$/.test(code) && this.pick.moves.find(q => (q.j ?? q.swap) === +code.slice(-1)-1);
+        if (code === 'Escape' || a) this.pick = null;
+        if (a) this.act(0, a);
+        return;
+      }
       if (this.G && this.G.opening) {
         const n = this.G.hands[0].length;
         if (/^(Digit|Numpad)[1-9]$/.test(code) && +code.slice(-1) <= n) this.toggleOpening(+code.slice(-1) - 1);
@@ -516,17 +626,21 @@ const TPMatch = (() => {
       // the cards, theirs above and yours below
       // (its place in each pot it may go to, behind the cards already there)
       if (act && act.t === 'raise') { const u = 0.5 + 0.5 * Math.sin(t * 6), [ex, ey] = this.tokenOn(p); g.save(); g.globalAlpha = aimed ? 1 : 0.45 + 0.35 * u; g.strokeStyle = aimed ? HOT[0] : HOT[1]; g.lineWidth = aimed ? 2 : 1.4; g.setLineDash(aimed ? [] : [4, 3]); g.lineDashOffset = -t * 14; g.beginPath(); g.arc(ex, ey, this.tokR() + 2 + (aimed ? u * 2 : 0), 0, 7); g.stroke(); g.restore(); }
-      if (act && act.t !== 'raise' && (this.aim < 0 || aimed)) { const n = P.sides[0].length, [sx, sy] = L.slot(p, 0, n, n + 1), zz = L.zOf(n + 1); g.globalAlpha = hov ? 1 : 0.62 + 0.3 * Math.sin(t * 5); g.fillStyle = 'rgba(255,192,98,0.14)'; g.fillRect(sx + 1, sy + 1, CW * zz - 2, CH * zz - 2); g.strokeStyle = hov ? HOT[0] : HOT[1]; g.lineWidth = 1.5; g.strokeRect(sx + 1, sy + 1, CW * zz - 2, CH * zz - 2);
+      if (act && act.swap == null && act.t !== 'raise' && (this.aim < 0 || aimed)) { const n = P.sides[0].length, [sx, sy] = L.slot(p, 0, n, n + 1), zz = L.zOf(n + 1); g.globalAlpha = hov ? 1 : 0.62 + 0.3 * Math.sin(t * 5); g.fillStyle = 'rgba(255,192,98,0.14)'; g.fillRect(sx + 1, sy + 1, CW * zz - 2, CH * zz - 2); g.strokeStyle = hov ? HOT[0] : HOT[1]; g.lineWidth = 1.5; g.strokeRect(sx + 1, sy + 1, CW * zz - 2, CH * zz - 2);
         // (held over: four corners close in on the place it will go to)
         if (aimed) { const w = CW * zz, h = CH * zz, e = 3 + 7 * (1 - ease(t - this.aimT, 0.18)) + Math.sin(t * 6), n = 9; g.fillStyle = 'rgba(255,214,140,0.2)'; g.fillRect(sx + 2, sy + 2, w - 4, h - 4); g.strokeStyle = HOT[0]; g.lineWidth = 2; for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = i ? sx + w + e : sx - e, Y = j ? sy + h + e : sy - e; g.beginPath(); g.moveTo(X + (i ? -n : n), Y); g.lineTo(X, Y); g.lineTo(X, Y + (j ? -n : n)); g.stroke(); } } g.globalAlpha = 1; }
-      if (act && act.t !== 'raise') this.marks.push(() => this.potEffects(act, x + 2, L.py + L.ph - 6, L.pw - 4));
-      const drawn = [], marks = [], more = aimed && act.t !== 'raise' ? 1 : 0, gu = this.guest && this.guest.p === p ? this.guest : null, SD = gu ? P.sides.map((S, w) => (w === gu.w ? S.slice(0, gu.i).concat(gu.c, S.slice(gu.i)) : S)) : P.sides;
+      if (act && act.swap != null) this.marks.push(() => this.bonusMark({label:'REPLACE'},x+4,L.py+L.ph-8,L.pw-8));
+      if (act && act.swap == null && act.t !== 'raise') this.marks.push(() => this.potEffects(act, x + 2, L.py + L.ph - 6, L.pw - 4));
+      const drawn = [], marks = [], more = aimed && act.swap == null && act.t !== 'raise' ? 1 : 0, gu = this.guest && this.guest.p === p ? this.guest : null, SD = gu ? P.sides.map((S, w) => (w === gu.w ? S.slice(0, gu.i).concat(gu.c, S.slice(gu.i)) : S)) : P.sides;
       for (const pl of [1, 0]) for (let i = 0; i < SD[pl].length; i++) {
         const c = SD[pl][i]; if (!c) continue; const e = this.gap[p * 2 + pl], nHere = SD[pl].length + (pl ? 0 : more) + (e == null ? 0 : 1), q = V && V.by[c.uid], K0 = this.hide[c.uid], c1 = q ? Object.assign({}, c, { v: q.gone ? c.v : q.v1, pin: q.pin }) : K0 ? Object.assign({}, c, K0) : c, z = L.zOf(nHere), cw = CW * z, chh = CH * z; const face = Object.assign({ free: true }, hid ? { back: this.backOf(pl), turn, n: pl ? null : c.v } : null), dark = hid && pl === 1; const [cx, cy0] = L.slot(p, pl, e <= i ? i + 1 : i, nHere), hitA = t - (this.struck[c.uid] || -9), B0 = Feel.of(c.uid), flying = !!(B0 && B0.fly);
-        const can = pl === 0 && mine && !(gu && gu.c === c) && !G.ask && P.open && !P.sealed && movesLeft(c, G) > 0 && (!G.mana || G.mana[0] >= MANA.move) && !blocked(G, 0, p) && !flying, w0 = i < nHere - 1 ? Math.min(cw, L.stepOf(nHere)) : cw, ov = over(cx, cy0, w0, chh), up = can && ov ? 4 : 0, cy = cy0 - up, oy = pl ? -yo : yo;
+        const fight = !pl && mine && !G.ask && G.mana && P.open && !P.sealed && !gu && !flying && P.sides[1].length && c.sleep !== G.tn[0];
+        const can = pl === 0 && mine && !(gu && gu.c === c) && !G.ask && P.open && !P.sealed && movesLeft(c, G) > 0 && (!G.mana || G.mana[0] >= MANA.move) && !blocked(G, 0, p) && !flying, w0 = i < nHere - 1 ? Math.min(cw, L.stepOf(nHere)) : cw, ov = over(cx, cy0, w0, chh), up = (can || fight) && ov ? 4 : 0, cy = cy0 - up, oy = pl ? -yo : yo;
         if (U.Drag && U.Drag.c === c) continue;
         // (just played: it flies over everything to its place. See stage())
-        const b = Feel.body(c.uid, cx + cw / 2, cy + chh / 2, z); if (b.fly) { this.late.push(() => { const o = Object.assign({}, face, !hid && b.turn < 1 ? { back: this.backOf(pl), turn: b.turn } : null); if (b.acts > t) this.alive(b, c1, true, o); else Feel.put(b, c1, o, 0); }); continue; }
+        const b = Feel.body(c.uid, cx + cw / 2, cy + chh / 2, z);
+        if (this.attackFX && this.attackFX.pair.some(q => q.uid === c.uid)) continue;
+        if (b.fly) { this.late.push(() => { const o = Object.assign({}, face, !hid && b.turn < 1 ? { back: this.backOf(pl), turn: b.turn } : null); if (b.acts > t) this.alive(b, c1, true, o); else Feel.put(b, c1, o, 0); }); continue; }
         // Only countdowns and imminently ready effects stay visible at rest.
         // Point at another card to inspect its current status without obscuring the table.
         if (!hid && P.open && !V && !this.sel && !gu && !this.busy && !G.over && !G.ask &&
@@ -540,12 +654,22 @@ const TPMatch = (() => {
             marks.push(() => this.bonusMark(short, cx, cy + chh - 5 + oy, ov ? cw : w0, ov ? L.pw - 6 : w0));
           }
         }
+        if (fight && !V && !this.sel) marks.push(() => {
+          const left = Math.round(cx), top = Math.round(cy + oy + chh * 0.44);
+          const scale = Math.min(1, (w0-1)/22);
+          g.save(); g.translate(left,top); g.scale(scale,scale);
+          slab(g,0,0,22,11,3,INK);
+          uiText('ATK',11,8,{align:'center',color:HOT[0]});
+          g.restore();
+        });
         if (q) marks.push(() => TPHist.mark(q, cx, cy, z, back(t - this.aimT - 0.05, 0.18, 1.6), w0, i, this.tags));
         drawn.push([ov || Math.abs(b.x - b.tx) > 3 || Math.abs(b.y - b.ty) > 6, () => { this.alive(b, c1, ov && !U.Peek && !dark, Object.assign({ dim: (q && q.gone === 'eaten') || shut && P.folded == null && P.winner !== pl && P.winner !== -1 }, face), oy, up);
           if (can) { const q = Math.sin(t * 4) > 0 ? 1 : 0, ax = b.x + cw / 2 - 8 + q, ay = b.y - chh / 2 + 9 + oy; g.fillStyle = INK; g.beginPath(); g.moveTo(ax - 6, ay - 6); g.lineTo(ax + 6, ay); g.lineTo(ax - 6, ay + 6); g.fill(); g.fillStyle = GOOD; g.beginPath(); g.moveTo(ax - 4.4, ay - 3.8); g.lineTo(ax + 3.6, ay); g.lineTo(ax - 4.4, ay + 3.8); g.fill(); }          // (a small arrow: this one can move)
           this.slash(b, hitA, cw, chh); }]);
-        if (ov && dark) U.TIP = P.folded != null ? 'This card stays face down.' : 'This card stays face down until the end.'; else if (ov) { U.HOVER = c; if (can) { this.over1 = G.mana ? MANA.move : null; U.TIP = `Drag this ${suitsOf(c.id).includes('leaf') ? 'Leaf' : 'card'} to another pot to move it.${G.mana ? ` It costs ${MANA.move} mana.` : ''}`; } else if (hid) U.TIP = 'Your opponent can\'t see this card. Only its number counts here.'; else if (c.pin) U.TIP = 'This card is frozen. It can\'t move, and its number can\'t go up.'; }
-        tap(cx, cy0, w0, chh, 'c' + c.uid, () => (can ? this.tell('leaf') : Stage.touch && !dark && this.tell('read')), { pad: 0, hold: dark ? null : c, drag: can ? this.drag({ t: 'leaf', p, i }, c) : null });
+        if (ov && dark) U.TIP = P.folded != null ? 'This card stays face down.' : 'This card stays face down until this pot pays.'; else if (ov) { U.HOVER = c; if (can) { this.over1 = G.mana ? MANA.move : null; U.TIP = `Drag this ${suitsOf(c.id).includes('leaf') ? 'Leaf' : 'card'} to another pot to move it.${G.mana ? ` It costs ${MANA.move} mana.` : ''}`; } else if (hid) U.TIP = 'Your opponent can\'t see this card. Only its number counts here.'; else if (c.pin) U.TIP = 'This card is frozen. It can\'t move, and its number can\'t go up.'; }
+        if (ov && fight) U.TIP = can ? 'Tap to attack for free. Drag to move.' : 'Tap to choose a target. Attack once for free.';
+        else if (ov && !pl && mine && G.mana && P.open && !hid && !can && c.sleep === G.tn[0]) U.TIP = 'Can defend now. Can attack next turn.';
+        tap(cx, cy0, w0, chh, 'c' + c.uid, () => (fight ? this.pickTargets(p,i,true) : can ? this.tell('leaf') : Stage.touch && !dark && this.tell('read')), { pad: 0, hold: dark ? null : c, drag: can ? this.drag({ t: 'leaf', p, i, fight }, c) : null });
       }
       drawn.sort((q, r) => q[0] - r[0]).forEach(q => q[1]());
       this.marks.push(...marks);
@@ -562,6 +686,14 @@ const TPMatch = (() => {
       if (!narrow) for (let i = 0; i < Math.min(chips - 6, 6); i++) Feel.chipAt(sx - 4, my + 4 - i * 3, i + p + 2);          // (more than six: a second pile behind. A narrow pot has no room for it, so there the one pile is higher)
       const n = Math.min(chips, narrow ? 10 : 6); for (let i = 0; i < n; i++) { const yy2 = my + 7 - i * 3 - (i === n - 1 ? pop * 5 : 0); Feel.chipAt(sx + 6, yy2, i + p); }
       num(g, chips, sx + 17, my - 10 - pop * 4, 2, dc > 0 ? GOOD : dc < 0 ? BAD : pop > 0.05 ? HOT[0] : CREAM); { const lx = sx + 17 + N.tw + 5, ly = my - 3 + (word ? 0 : 5), s = (dc > 0 ? '+' : '') + dc; if (!dc || !narrow) uiText('CHIPS', lx, ly, { color: '#e8dcc4' }); if (dc && !(this.sel && this.sel.t === 'raise' && !narrow)) uiText(s, narrow ? lx : lx + uiTextW('CHIPS') + 4, ly, { color: dc > 0 ? GOOD : BAD }); } if (word) uiText(word, sx + 17 + N.tw + 5, my + 8, { color: w === 0 ? GOOD : w === 1 ? '#ffa898' : CREAM });
+      if (P.open && P.raised && !G.over && !G.ask && !this.sel) {
+        const label = P.reply === G.turn ? (P.reply ? 'THEIR LAST TURN' : 'YOUR LAST TURN') : (P.reply ? 'THEY REPLY NEXT' : 'YOU REPLY NEXT');
+        const width = uiTextW(label)+8, yy = my+Math.min(17,L.gapMid/2-30);
+        if (yy >= my+10) {
+          slab(g,cx0-width/2,yy,width,11,3,INK);
+          uiText(label,cx0,yy+8,{align:'center',color:HOT[0]});
+        }
+      }
       const lk = P.locked[0] ? 0 : P.locked[1] ? 1 : -1; if (lk >= 0 && P.open) {          // (the Magistrate's: an iron frame round the whole pot, bolted at the corners)
         const u = this.lockT[p] != null ? back(clamp((t - this.lockT[p]) / 0.3, 0, 1), 1) : 1, d = Math.round((1 - u) * 14), X = x - d, Y = L.py - d, w2 = L.pw + d * 2, h2 = L.ph + d * 2; g.save(); g.globalAlpha = clamp(u, 0, 1); if (!lk) { g.fillStyle = 'rgba(10,9,14,0.3)'; g.fillRect(x, L.py, L.pw, L.ph); }
         for (const [e, c, lw] of [[0, '#0b0a0e', 5], [0, '#5c5a66', 3], [-0.7, '#a6a2ac', 0.8]]) { g.strokeStyle = c; g.lineWidth = lw; g.strokeRect(X + e, Y + e, w2 - e * 2, h2 - e * 2); }
@@ -580,6 +712,25 @@ const TPMatch = (() => {
     },
     // the score: what each side would take home if it ended now
     drawScore(x, y, w, h) {
+      if (this.G.hp) {
+        const G = this.G, g = UI.g, tall = h>30, n = G.over ? this.tally || G.won : this.sc || this.now;
+        const round = Math.max(...G.tn), last = !G.over && TP.core.lastPot(G), danger = this.lethalPass();
+        const dmg = round >= RULES.damageRound && !G.over && !last && !G.ask && !countsOnPass(G) ? TP.core.pressure(G) : [0,0];
+        if (tall) panel(x,y,w,h,{hot:false});
+        const cx = x+w/2, top = y+(tall ? 12 : 7), bottom = y+h-(tall ? 5 : 1);
+        const label = G.ko ? 'KO' : G.over ? 'CHIPS' : danger ? 'KO RISK' : last ? 'LAST POT' : 'EST. CHIPS';
+        uiText(label,cx,top,{align:'center',color:danger ? '#ff8875' : last ? HOT[1] : HY.dim});
+        uiText('R'+round,cx,bottom,{align:'center',color:HY.dim});
+        for (const side of [0,1]) {
+          const xx = side ? x+w-6 : x+6, align = side ? 'right' : 'left', color = side ? GOOD : HOT[1];
+          const hit = this.hpFlash, flash = hit && hit.w === side && Proto.t-hit.t<1.3;
+          uiText((side ? 'THEM ' : 'YOU ') + n[side],xx,top,{align,color});
+          const loss = danger && !side ? G.hp[0] : flash ? hit.n : (this.endView && this.endView.loss[side]) || dmg[1-side];
+          uiText(G.hp[side]+' LIFE'+(loss ? (flash && !(danger && !side) ? ' (-'+loss+')' : ' > '+Math.max(0,G.hp[side]-loss)) : ''),xx,bottom,{align,color:loss ? '#ff9982' : CREAM});
+        }
+        if (over(x,y,w,h)) U.TIP = last ? 'Start your turn ahead in the last pot to deal 1 damage. Ties deal none.' : `From round ${RULES.damageRound}, lead 2 or 3 pots at round end to deal 1 or 2. The last pot checks at turn start.`;
+        return;
+      }
       const g = UI.g, G = this.G, over1 = G.over, n = over1 ? this.tally || G.won : this.sc || this.now, tall = h > 30, bw = w - 4, all = Math.max(1, n[0] + n[1]), won = G.won, big = h > 40; const [a, b] = n, t = Proto.t, p0 = Math.round(4 * (1 - ease(t - this.scT[0], 0.22))), p1 = Math.round(4 * (1 - ease(t - this.scT[1], 0.22))), to = a + b ? a / (a + b) : 0.5; this.bar = this.bar == null ? to : this.bar + (to - this.bar) * (1 - Math.exp(-clamp(t - (this.barT || t), 0, 0.05) * 11)); this.barT = t;
       if (tall) { const n1 = big ? 2 : 1, ty = y + (big ? 15 : 13), ny = y + (big ? 3 : 4); panel(x, y, w, h, { hot: false }); uiText('YOU', x + 12, ty, { color: HOT[1] }); num(g, a, x + 34, ny - p0, n1, p0 ? '#ffffff' : a > b ? HOT[0] : STILL); const wd = bigText(String(b), n1, CREAM).tw; uiText('OPPONENT', x + w - 11 - wd, ty, { color: THEM, align: 'right' }); num(g, b, x + w - 5, ny - p1, n1, p1 ? '#ffffff' : b > a ? HOT[0] : STILL, { align: 'right' }); }
       else { uiText('YOU', x + 4, y + 9, { color: HOT[1] }); num(g, a, x + 25, y - p0, 1, p0 ? '#ffffff' : a > b ? HOT[0] : STILL); uiText('OPPONENT', x + w - 22, y + 9, { color: THEM, align: 'right' }); num(g, b, x + w - 3, y - p1, 1, p1 ? '#ffffff' : b > a ? HOT[0] : STILL, { align: 'right' }); }
@@ -589,10 +740,16 @@ const TPMatch = (() => {
     // whose turn it is and what to do, in one place
     drawSay(options) {
       const g = UI.g, L = this.L, G = this.G, t = Proto.t, mine = this.mine(), S = this.sel, dk = t - this.deny < 0.4 ? uiDeny(t - this.deny) : 0, x = L.say.x, w = L.say.w, y = Math.round(L.say.y), h = L.say.h, leaf = options.move;
-      const word = this.introT != null ? 'HOUSE RULE' : G.over ? 'THE COUNT' : this.trick ? `${this.movesLeft} MOVE${s1(this.movesLeft).toUpperCase()} LEFT` : mine && G.ask ? 'RAISED!' : mine ? 'YOUR TURN' : "OPPONENT'S TURN";
-      let say = this.leaveAsk > t - 3 ? (!this.mode ? 'Leave this match? Press QUIT again to leave.' : `If you leave now, you lose this match${this.mode === 'cup' ? ' and you are out of the cup' : this.mode === 'fire' ? ' and the gold' : ''}. Press QUIT again to leave.`) : this.introT != null ? U.proper(houseName(G.house)) : U.Drag && S && S.t === 'raise' ? (this.aim >= 0 ? (houseIs(G, 'nofold') || moored(G, 1, this.aim) ? 'Let go to double this pot.' : 'Let go to raise it. If your opponent stays in, nobody can fold it.') : this.heldOver >= 0 && this.whyNot(this.heldOver) ? this.raiseNo(this.heldOver) : 'Hold it over a pot to raise it.') : U.Drag && this.poor() ? this.tooDear() : U.Drag ? (this.aim >= 0 ? `Let go to ${S && S.t === 'leaf' ? 'move' : 'play'} it here.` : this.heldOver >= 0 && this.whyNot(this.heldOver) ? (this.whyNot(this.heldOver) === 'FULL' ? 'This pot is full.' : this.whyNot(this.heldOver) === 'NO MANA' ? this.tooDear() : this.whyNot(this.heldOver) === 'NO ROOM' ? 'Your opponent\'s Night Clerk only lets you have two cards in this pot.' : this.whyNot(this.heldOver) === 'LOCKED' ? 'The Magistrate has locked you out of this pot. You can play here again next turn.' : 'Your opponent has a card that stops your Leaves here.') : `Hold it over ${S && S.t === 'leaf' ? 'another' : 'a'} pot to see what it will do.`) : this.hint !== undefined && t - this.hintT < 5 ? this.hintMsg : t - (this.tellT || -9) < 2.6 && mine ? this.tellMsg : U.TIP ? U.TIP : mine && countsOnPass(G) ? 'Opponent passed. Play or count the pots.' : this.confirmingEnd(options) ? (options.play ? 'You can still play a card. End turn?' : 'You can still move a card. End turn?')
-        : G.over ? (t >= this.countEnd ? { win: 'You win!', lose: 'Your opponent wins.', draw: 'It is a tie.' }[this.res] : this.tense && t > this.tense.t0 ? 'This pot decides it.' : 'Now the pots are counted.') : G.ask && mine ? `Stay in and it has ${G.pots[G.ask.p].chips * 2} chips. Fold and your opponent gets ${G.pots[G.ask.p].chips}.` : G.ask ? 'Your opponent has to fold that pot or stay in.' : !mine ? (!this.hist.length && G.first === 1 && (!G.tn || G.tn[1] === 1) ? 'You go second. Save +1 MANA for any turn.' : t - this.mindT > 0.9 ? 'Your opponent is thinking.' : 'Wait for your opponent.') : this.trick || this.canAct(options) ? (() => { const c = options.play, one = houseIs(G, 'feet') ? 'one on the table' : 'a Leaf'; return !this.hist.length && !this.trick && G.tn[0] === 1 && !G.first && c ? 'You go first. Drag a card to a pot.' : `${c ? `Drag a card to a pot${leaf ? `, or move ${one}` : ''}.` : `Move ${houseIs(G, 'feet') ? 'a card on the table' : 'a Leaf'}, or end your turn.`}`; })() : options.bonus ? 'Use +1 MANA or end your turn.' : !G.hands[0].length ? 'You have no cards left. End your turn.' : G.hands[0].some(c => priceOf(c.id) <= G.mana[0]) ? 'There is no room for your cards. End your turn.' : 'You can\'t pay for more cards. End your turn.';
-      const Tw = bigText(word, 1, mine ? HOT[0] : STILL, { outline: mine ? HOT[4] : COAL[0] }), lw = Tw.tw + 22, ta = t - this.turnT, sl = Math.round((1 - back(ta, 0.26, 2)) * -14); slab(g, x + 3, y + 3, w - 6, h, 5, SHADE); slab(g, x, y, w - 6, h, 5, SLAB); if (mine) blade(g, x + sl, y, lw, h, 5, 0, steel); else slab(g, x + sl, y, lw, h, 5, '#2c2022'); drawT(g, Tw, x + sl + 11, y + (h - 10) / 2 - (mine ? 1 : 0));
+      const danger = this.lethalPass(), finalPot = !this.trick && !G.over && TP.core.lastPot(G);
+      const word = this.introT != null ? 'HOUSE RULE' : G.over ? (G.ko ? 'KNOCKOUT' : 'THE COUNT') : this.trick ? `${this.movesLeft} MOVE${s1(this.movesLeft).toUpperCase()} LEFT` : mine && G.ask ? 'RAISED!' : danger ? 'KO RISK' : mine || (this.attackFX && !G.turn) ? 'YOUR TURN' : "OPPONENT'S TURN";
+      let say = this.leaveAsk > t - 3 ? (!this.mode ? 'Leave this match? Press QUIT again to leave.' : `If you leave now, you lose this match${this.mode === 'cup' ? ' and you are out of the cup' : this.mode === 'fire' ? ' and the gold' : ''}. Press QUIT again to leave.`) : this.introT != null ? U.proper(houseName(G.house)) : U.Drag && S && S.t === 'raise' ? (this.aim >= 0 ? (houseIs(G, 'nofold') || moored(G, 1, this.aim) ? 'Double it. Pays after their next turn.' : 'If they stay, double it and pay after their next turn.') : this.heldOver >= 0 && this.whyNot(this.heldOver) ? this.raiseNo(this.heldOver) : 'Hold it over a pot to raise it.') : U.Drag && this.poor() ? this.tooDear() : U.Drag ? (this.aim >= 0 ? `Let go to ${S && S.t === 'leaf' ? 'move' : 'play'} it here.` : this.heldOver >= 0 && this.whyNot(this.heldOver) ? (this.whyNot(this.heldOver) === 'FULL' ? 'This pot is full.' : this.whyNot(this.heldOver) === 'NO MANA' ? this.tooDear() : this.whyNot(this.heldOver) === 'NO ROOM' ? 'Your opponent\'s Night Clerk only lets you have two cards in this pot.' : this.whyNot(this.heldOver) === 'LOCKED' ? 'The Magistrate has locked you out of this pot. You can play here again next turn.' : 'Your opponent has a card that stops your Leaves here.') : `Hold it over ${S && S.t === 'leaf' ? 'another' : 'a'} pot to see what it will do.`) : this.hint !== undefined && t - this.hintT < 5 ? this.hintMsg : t - (this.tellT || -9) < 2.6 && mine ? this.tellMsg : U.TIP ? U.TIP : mine && countsOnPass(G) ? 'Opponent passed. Play or count the pots.' : this.confirmingEnd(options) ? (options.play ? 'You can still play a card. End turn?' : options.move ? 'You can still move a card. End turn?' : 'You can still attack for free. End turn?')
+        : G.over ? (t >= this.countEnd ? { win: 'You win!', lose: 'Your opponent wins.', draw: 'It is a tie.' }[this.res] : this.tense && t > this.tense.t0 ? 'This pot decides it.' : G.ko ? 'Zero life ends the match.' : 'Now the pots are counted.') : G.ask && mine ? `Fold gives them ${G.pots[G.ask.p].chips}. Stay doubles it. Pays after your next turn.` : G.ask ? 'Your opponent has to fold that pot or stay in.' : this.attackFX ? (this.attackFX.pair[0].w ? 'Opponent attacks.' : 'You attack.') : !mine ? (!this.hist.length && G.first === 1 && (!G.tn || G.tn[1] === 1) ? 'You go second. Save +1 MANA for any turn.' : t - this.mindT > 0.9 ? 'Your opponent is thinking.' : 'Wait for your opponent.') : options.attack ? 'Tap ATK to choose a target. Free once per card.' : this.trick || this.canAct(options) ? (() => { const c = options.play, one = houseIs(G, 'feet') ? 'one on the table' : 'a Leaf'; return !this.hist.length && !this.trick && G.tn[0] === 1 && !G.first && c ? 'You go first. Drag a card to a pot.' : `${c ? `Drag a card to a pot${leaf ? `, or move ${one}` : ''}.` : `Move ${houseIs(G, 'feet') ? 'a card on the table' : 'a Leaf'}, or end your turn.`}`; })() : options.bonus ? 'Use +1 MANA or end your turn.' : !G.hands[0].length ? 'You have no cards left. End your turn.' : G.hands[0].some(c => priceOf(c.id) <= G.mana[0]) ? 'There is no room for your cards. End your turn.' : 'You can\'t pay for more cards. End your turn.';
+      const last = G.pots.findIndex(P => P.open && P.raised && P.reply === G.turn);
+      if (last >= 0 && !G.over && !G.ask && !U.Drag && !U.TIP && !this.confirmingEnd(options) && t-this.hintT>5 && this.leaveAsk<t-3)
+        say = cap(POTNAME[last]) + ' pot pays at the end of ' + (G.turn ? 'their' : 'your') + ' turn.';
+      if (!G.over && !G.ask && this.hpFlash && t-this.hpFlash.t<1.3 && !this.sel && !U.TIP && !this.confirmingEnd(options))
+        say = (this.hpFlash.w ? 'They lost ' : 'You lost ') + this.hpFlash.n + (this.hpFlash.last ? ' life from the last pot.' : ' life at round end.');
+      const Tw = bigText(word, 1, danger ? '#ff9982' : mine ? HOT[0] : STILL, { outline: mine ? HOT[4] : COAL[0] }), lw = Tw.tw + 22, ta = t - this.turnT, sl = Math.round((1 - back(ta, 0.26, 2)) * -14); slab(g, x + 3, y + 3, w - 6, h, 5, SHADE); slab(g, x, y, w - 6, h, 5, SLAB); if (mine) blade(g, x + sl, y, lw, h, 5, 0, steel); else slab(g, x + sl, y, lw, h, 5, '#2c2022'); drawT(g, Tw, x + sl + 11, y + (h - 10) / 2 - (mine ? 1 : 0));
       const bonus = G.extra === 0 && !G.over && !G.stood[0], space = bonus && L.wide ? 69 : 0;
       if (bonus) {
         const ready = mine && canBoost(G, 0), full = G.mana[0] >= MANA.max;
@@ -603,10 +760,24 @@ const TPMatch = (() => {
       }
       const row = !this.trick ? TPGems.row(0, Object.assign(L.wide ? { x1: x + w - 4 - space, y, h } : { x0: L.mana.x, y: L.mana.y, h: L.mana.h }, { want: this.wants(), held: !!this.sel && this.sel.t !== 'raise', uid: this.heldCard(), tip: this.manaTip(0) })) : 0, rw = space + (L.wide && row ? row + 4 : 0), dots = !mine && !G.over && !G.stood[1], tw = w - lw - rw - (dots ? 24 : 0);
       if (U.Drag && S && S.t !== 'raise' && this.aim >= 0) {
-        const also = this.effects(this.actFor(this.aim)).filter(q => q.linked).map(q => q.label);
-        if (also.length) say += '  ' + [...new Set(also)].join('  ·  ');
+        const also = this.actFor(this.aim).swap != null ? [] : this.effects(this.actFor(this.aim)).filter(q => q.linked).map(q => q.label);
+        if (this.actFor(this.aim).swap != null) say = 'Drop to choose a card to replace.';
+        else if (also.length) say += '  ' + [...new Set(also)].join('  ·  ');
       }
       if (row && !U.Drag && this.introT == null && U.TIP === this.manaTip(0)) say = U.TIP;          // (your own tray is drawn after the words were chosen)
+      if (mine && !G.ask && !U.Drag && this.leaveAsk < t - 3 && !this.sel && this.foldAsk < 0) {
+        if (danger) {
+          say = this.confirmingEnd(options) ? 'You will be knocked out. End anyway?'
+            : !this.canAct(options) && !options.bonus ? 'Ending your turn costs your last life.'
+            : finalPot ? 'Tie or lead the last pot or you lose!'
+            : this.endView.last ? 'KO on pass! Stop their last pot lead.' : 'KO on pass! Break their lead in a pot.';
+        } else if (finalPot && !U.TIP && last < 0 && !this.confirmingEnd(options) && !countsOnPass(G) && t-this.hintT>5 && (!this.hpFlash || t-this.hpFlash.t>=1.3)) {
+          const ahead = TP.core.leader(finalPot);
+          say = this.endView && this.endView.loss[0] ? 'They lead. End turn and lose 1 life.'
+            : ahead < 0 ? 'Last pot tied. No damage.'
+            : ahead === 0 ? 'Stay ahead until your turn to deal 1.' : 'Last pot hits at turn start from round 2.';
+        }
+      }
       if (mine && ta < 0.5 && !Feel.calm) { const u = ta / 0.5, X = x + u * (lw + 30) - 20; g.save(); g.beginPath(); g.rect(x, y, lw - 2, h); g.clip(); g.globalAlpha = 0.6 * (1 - u); g.fillStyle = '#fff2cc'; g.beginPath(); g.moveTo(X, y); g.lineTo(X + 12, y); g.lineTo(X + 6, y + h); g.lineTo(X - 6, y + h); g.fill(); g.restore(); }
       if (dots) for (let i = 0; i < 3; i++) { g.fillStyle = Math.floor(t * 5) % 4 === i ? HOT[1] : '#5a4640'; g.fillRect(x + w - 30 - rw + i * 6, y + h / 2 - 1, 3, 3); }
       const Ls = uiWrapLines(say, tw - 20, {}).slice(0, h > 20 ? 2 : 1), fits = uiTextW(say) <= tw - 20 || (h > 20 && uiWrapLines(say, tw - 20, {}).length < 3); if (fits) Ls.forEach((s, i) => uiText(s, x + lw + 9 + dk, y + (Ls.length > 1 ? 10 : h / 2 + 3) + i * 10, { color: CREAM }));
@@ -667,14 +838,14 @@ const TPMatch = (() => {
             }
           }
           if (qh && qh.hand) TPHist.mark(qh, b.x - cw / 2, b.y - chh / 2, L.hz, back(t - this.aimT - 0.05, 0.18, 1.6), w, i); }; if (!dealt && tu > 0 && tu < 1 && !this.seen['d' + c.uid]) { this.seen['d' + c.uid] = 1; Feel.say('tpDeal'); Feel.hop(c.uid); }
-        // (in the air, pointed at, or a special card come alive: over the bar above the hand)
-        if (Math.abs(b.x - b.tx) > 6 || Math.abs(b.y - b.ty) > 8 || ov || b.live && DEFS[c.id].sig) this.late.push(f); else f(); if (ov && tu >= 1) { U.HOVER = asIs(c); if (G.mana && mine) this.over1 = priceOf(c.id); } tap(x, L.hy - 6, w, CH * L.hz + 10, 'h' + c.uid, () => this.tell('hand'), { pad: 0, hold: tu >= 1 ? c : null, drag: mine && !G.ask && at >= 0 && tu >= 1 ? this.drag({ t: 'hand', i: at }, c) : null }); });
+        // (a moving or hovered card draws above the hand)
+        if (Math.abs(b.x - b.tx) > 6 || Math.abs(b.y - b.ty) > 8 || ov) this.late.push(f); else f(); if (ov && tu >= 1) { U.HOVER = asIs(c); if (G.mana && mine) this.over1 = priceOf(c.id); } tap(x, L.hy - 6, w, CH * L.hz + 10, 'h' + c.uid, () => this.tell('hand'), { pad: 0, hold: tu >= 1 ? c : null, drag: mine && !G.ask && at >= 0 && tu >= 1 ? this.drag({ t: 'hand', i: at }, c) : null }); });
       if (!hand.length && !G.over && !TPDeck.busy) uiText('You have no cards left.', L.hx + L.hw / 2, L.hy + 24, { color: HY.dim, align: 'center' });
       // the buttons
-      const options = this.options(), ask = this.confirmingEnd(options), tn = G.mana ? G.tn[0] : 0, coming = G.mana ? this.nextMana(0) : 0, countNow = mine && countsOnPass(G), done = mine && !G.ask && !this.sel && !this.trick && !options.bonus && !this.canAct(options), hinted = this.hint && this.hint.t === 'end' && t - this.hintT < 5;
-      const B = [['end', ask ? 'SURE?' : countNow ? 'COUNT POTS' : 'END TURN', { off: !mine || !!G.ask, hot: mine && !G.ask && (ask || done || hinted), red: ask, [L.wide ? 'side' : 'sub']: this.trick || G.over ? '' : mine || (this.introT != null && tn) ? (countNow ? 'BOTH PASS' : `TURN ${tn}`) : coming ? `NEXT: ${coming} MANA` : 'NO TURNS LEFT', click: () => this.endTurn(), tip: ask ? null : countNow ? 'Pass too and finish the match.' : this.trick ? 'Count the pots now.' : 'End your turn. Mana you don\'t use is lost.' }], ['hint', 'HINT', { off: !mine, click: () => this.showHint(), tip: this.trick ? 'Shows the next right move.' : 'Shows you a good move.' }],
+      const danger = this.lethalPass(), options = this.options(), ask = this.confirmingEnd(options), tn = G.mana ? G.tn[0] : 0, coming = G.mana ? this.nextMana(0) : 0, countNow = mine && countsOnPass(G), done = mine && !G.ask && !this.sel && !this.trick && !options.bonus && !this.canAct(options), hinted = this.hint && this.hint.t === 'end' && t - this.hintT < 5;
+      const B = [['end', danger ? (ask ? 'CONFIRM' : 'END TURN') : ask ? 'SURE?' : countNow ? 'COUNT POTS' : 'END TURN', { off: !mine || !!G.ask, hot: mine && !G.ask && (ask || done || hinted), red: ask || danger, [L.wide ? 'side' : 'sub']: this.trick || G.over ? '' : mine || (this.introT != null && tn) ? (danger ? 'YOU LOSE' : countNow ? 'BOTH PASS' : `TURN ${tn}`) : coming ? `NEXT: ${coming} MANA` : 'NO TURNS LEFT', click: () => this.endTurn(), tip: danger ? 'Ending your turn means knockout.' : ask ? null : countNow ? 'Pass too and finish the match.' : this.trick ? 'Count the pots now.' : 'End your turn. Mana you don\'t use is lost.' }], ['hint', 'HINT', { off: !mine, click: () => this.showHint(), tip: this.trick ? 'Shows the next right move.' : 'Shows you a good move.' }],
         this.trick ? ['retry', 'RETRY', { click: () => this.retry(), tip: 'Start this trick again.' }] : ['rules', 'RULES', { click: () => this.rules(), tip: 'How to play.' }], ['quit', 'QUIT', { click: () => this.leave(), tip: 'Leave this table.', red: t - this.leaveAsk < 3 }]]; for (const b of B) b[2].id = b[0];
-      if ((done || hinted) && !ask && !Feel.calm) { const q = 0.5 + 0.5 * Math.sin(t * 5), [bx, by, bw, bh] = L.wide ? [L.side.x, H - 47 - (Stage.touch ? 8 : 0), L.side.w - 6, 23] : [4, L.btnY, 82, 28]; g.save(); g.globalAlpha = 0.25 + 0.45 * q; slab(g, bx - 2 - q, by - 2 - q, bw + 4 + q * 2, bh + 4 + q * 2, 7, HOT[1]); g.restore(); }          // (nothing left to do but this)
+      if ((done || hinted) && !danger && !ask && !Feel.calm) { const q = 0.5 + 0.5 * Math.sin(t * 5), [bx, by, bw, bh] = L.wide ? [L.side.x, H - 47 - (Stage.touch ? 8 : 0), L.side.w - 6, 23] : [4, L.btnY, 82, 28]; g.save(); g.globalAlpha = 0.25 + 0.45 * q; slab(g, bx - 2 - q, by - 2 - q, bw + 4 + q * 2, bh + 4 + q * 2, 7, HOT[1]); g.restore(); }          // (nothing left to do but this)
       if (L.wide) { const s = L.side, f = Stage.touch ? 8 : 0, y = H - 47 - f, w3 = s.w / 3; btn(s.x, y, s.w, 23, B[0][1], B[0][2]); B.slice(1).forEach((b, i) => btn(s.x + i * w3, y + 27, w3 - 1, 17 + f, b[1], Object.assign(b[2], { small: true }))); } else { const w = (W - 8 - 92) / 3; btn(4, L.btnY, 88, 28, B[0][1], B[0][2]); B.slice(1).forEach((b, i) => btn(96 + i * w, L.btnY, w - 2, 28, b[1], b[2])); }
       this.drawTokens();
       // what has happened, down the left: the move pointed at is shown large over the table, and its card is read beside it
@@ -687,10 +858,12 @@ const TPMatch = (() => {
       this.drawSay(options);
       this.drawHint(); for (const f of this.late) f(); Feel.drawGhosts(); Deed.draw(2); Feel.drawChips(); TPGems.draw();
       if (U.Drag) this.drawCarry(); for (const f of this.tags) f(); Feel.drawBits();
+      if (this.attackFX) Feel.drawStrike(this.attackFX, L);
       this.pops = this.pops.filter(q => t - q.t0 < 0.9); for (const q of this.pops) { const u = t - q.t0; if (u < 0) continue; const b = Feel.of(q.uid), on = b && b.fly && b.fly.path; if (on) { q.x = b.x + 3; q.y = b.y + 8; } g.globalAlpha = clamp((0.9 - u) / 0.25, 0, 1); txt(g, q.s, q.x, q.y - Math.round(back(u, 0.18, 2.4) * 10 + u * 12), 2, q.col, { outline: INK, align: 'center' }); g.globalAlpha = 1; }
       if (past) TPHist.draw(this, past); if (this.introT != null) { this.drawIntro(); return; }
-      if (!ended && !U.Peek && !Proto.trans && !past) this.drawNote();
+      if (!this.pick && !ended && !U.Peek && !Proto.trans && !past) this.drawNote();
       if (G.over && !ended) tap(0, 0, W, H, 'rush', () => { this.rush = true; }, { pad: 0 });
+      if (this.pick) this.drawTargets();
       if (ended) this.drawEnd();
     },
     // whose back a card has: theirs, or yours
@@ -708,7 +881,7 @@ const TPMatch = (() => {
     },
     // the first games' notes: one at a time, each once
     drawNote() {
-      if (this.trick || this.G.over) return; const few = SAVE.games <= 3, NOTE = NOTES.filter(n => few || n.any), g = UI.g, L = this.L, t = Proto.t; if (Proto.age < 0.8) return; let N = NOTE.find(n => n.id === this.noteId);
+      if (this.trick || this.G.over || this.lethalPass()) return; const few = SAVE.games <= 3, NOTE = NOTES.filter(n => this.G.ask ? n.id === 'asked2' : few || n.any), g = UI.g, L = this.L, t = Proto.t; if (Proto.age < 0.8) return; let N = NOTE.find(n => n.id === this.noteId);
       if (N && !N.when(this)) { if (N.id !== 'hand' || this.sel) SAVE.seen[N.id] = 1; keep(); this.noteId = N = null; } if (!N) { if (TPDeck.busy || this.G.hands[0].some(c => { const b = Feel.of(c.uid); return b && b.fly; })) return; N = NOTE.find(n => !SAVE.seen[n.id] && n.when(this)); if (!N) return; if (NOTES.indexOf(N) > 0 && t - (this.noteEnd || -9) < 1) return; this.noteId = N.id; this.noteT = t; }
       const [ax, ay, dir] = N.at(this, L), s = N.text(this), w = Math.min(176, W - 20), n = lines(s, w - 18), h = n * 10 + 12, k = back(t - this.noteT, 0.25), bob = Math.sin(t * 5) * 1.5; let x = dir === 'right' ? ax - w - 12 : clamp(ax - w / 2, 6, W - w - 6), y = dir === 'right' ? ay - h / 2 : ay - h - 9; y = Math.round(y + bob - (1 - k) * 10); x = Math.round(x); if (dir === 'down' && y < 2) y = 2;
       g.fillStyle = 'rgba(5,4,10,0.55)'; g.fillRect(x + 3, y + 4, w, h); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = HOT[0]; g.fillRect(x, y, w, h); g.fillStyle = HOT[2]; g.fillRect(x, y + h - 2, w, 2); g.fillStyle = HOT[2]; g.beginPath(); if (dir === 'right') { g.moveTo(x + w, y + h / 2 - 5); g.lineTo(x + w + 7, y + h / 2); g.lineTo(x + w, y + h / 2 + 5); } else { g.moveTo(ax - 6, y + h); g.lineTo(ax, y + h + 7); g.lineTo(ax + 6, y + h); } g.fill();
@@ -719,9 +892,9 @@ const TPMatch = (() => {
     drawEnd() {
       const g = UI.g, G = this.G, age = Proto.t - this.endT, k = back(age, 0.3), res = this.res, wide = Stage.wide, T = this.trick, D = this.prize && DEFS[this.prize], w = Math.min(wide ? (D ? 490 : T ? 450 : 350) : W - 8, W - (wide ? 24 : 8)), pad = wide ? 20 : 14, iw = w - pad * 2 - 4, lw = D && wide ? iw - BW - 22 : iw, n = wide && H > 330 ? 3 : 2, dy = Feel.dy;
       g.fillStyle = `rgba(11,8,9,${0.8 * ease(age, 0.2)})`; g.fillRect(0, 0, W, H); tap(0, 0, W, H, 'veil', () => {}, { pad: 0 });
-      const body = T ? (res === 'win' ? T.why : T.teach + ' Press HINT while you play to see the next right move.') : '', rows = T ? [] : G.pots.map((P, p) => [`${cap(POTNAME[p])} pot`, P.winner === -1 ? 'split' : P.winner === 0 ? 'won' : 'lost', `${P.took == null ? P.chips : P.took}${P.winner === -1 ? ' each' : ''}`, P.winner, P.folded != null ? 'folded' : `${total(P, 0)} v ${total(P, 1)}`]);
+      const body = T ? (res === 'win' ? T.why : T.teach + ' Press HINT while you play to see the next right move.') : '', rows = T ? [] : G.pots.map((P, p) => P.open ? [`${cap(POTNAME[p])} pot`, 'unpaid', '-', -1, 'knockout'] : [`${cap(POTNAME[p])} pot`, P.winner === -1 ? 'split' : P.winner === 0 ? 'won' : 'lost', `${P.took == null ? P.chips : P.took}${P.winner === -1 ? ' each' : ''}`, P.winner, P.folded != null ? 'folded' : `${total(P, 0)} v ${total(P, 1)}`]);
       // how tall each part is. On a wide screen the card has the right side to itself; on a tall one it stands beside the score
-      const crown = 42, line = this.endLine ? `"${this.endLine}"` : '', hHead = n * 11 + 14, hLine = line ? lines(line, lw) * 10 + 5 : 0, hBody = T ? lines(body, lw) * 10 + (res === 'win' ? 30 : 18) : 0, hScore = T ? 0 : 56, hRows = rows.length ? rows.length * 12 + 6 : 0, hNews = this.news.reduce((q, s) => q + lines(s, lw - 12) * 10 + 4, 0) + (this.news.length ? 4 : 0), B = this.choices(), side = D && !wide, bh = 28, put = D && this.mode !== 'cup';
+      const crown = 42, line = G.ko ? 'Knockout! Final life   ' + G.hp[0] + ' to ' + G.hp[1] + '. Open pots were not paid.' : this.endLine ? `"${this.endLine}"` : '', hHead = n * 11 + 14, hLine = line ? lines(line, lw) * 10 + 5 : 0, hBody = T ? lines(body, lw) * 10 + (res === 'win' ? 30 : 18) : 0, hScore = T ? 0 : 56, hRows = rows.length ? rows.length * 12 + 6 : 0, hNews = this.news.reduce((q, s) => q + lines(s, lw - 12) * 10 + 4, 0) + (this.news.length ? 4 : 0), B = this.choices(), side = D && !wide, bh = 28, put = D && this.mode !== 'cup';
       const left = hHead + hLine + hBody + (side ? crown + BH + 8 : hScore) + hRows + hNews, h = Math.round((D && wide ? Math.max(left, 16 + crown + BH + 2) : left) + bh + (side && put ? 32 : 0) + 14), x = Math.round((W - w) / 2 - (1 - k) * 520), y = Math.round(Math.max(3, (H - h) / 2 - 2)) + dy;
       slab(g, x + 6, y + 6, w - 10, h, 10, SHADE); slab(g, x, y, w - 10, h, 10, SLAB); TPLook.wash(x, y, w - 10, h - 4, 10); blade(g, x, y + h - 4, w - 10, 4, 0, 0, j => [HOT[3], HOT[2], HOT[1], HOT[0]][j]);
       // (the card lies under the words once it has landed: what moves around it may pass behind them, never over them)
@@ -729,7 +902,7 @@ const TPMatch = (() => {
       const X = x + pad, word = T ? (res === 'win' ? 'SOLVED' : 'NOT THIS TIME') : res === 'win' ? 'YOU WIN' : res === 'lose' ? 'YOU LOSE' : 'A TIE'; popWord(g, word, X, y + 7, n, age - 0.1, res === 'lose' ? BAD : HOT[0], null, { outline: HOT[4] }); let yy = y + hHead;
       if (line) { uiWrap(line, X, yy + 8, lw, { color: GOOD }, 10); yy += hLine; }
       if (T) { uiText(res === 'win' ? 'WHY IT WORKS' : 'THE IDEA', X, yy + 9, { color: HOT[1] }); const e = uiWrap(body, X, yy + 21, lw, { color: CREAM }, 10); if (res === 'win') uiText(`${tricksNow().filter(z => SAVE.tricks[z.name]).length} of ${tricksNow().length} tricks solved`, X, e + 3, { color: HY.dim }); yy += hBody; }
-      const score = (sx, sy, tall) => { [['YOU', HOT[1], G.won[0], res === 'win', 0], ['OPPONENT', THEM, G.won[1], res === 'lose', 1]].forEach(([a, col, v, hot, i]) => { const u = back(age - 0.18 - i * 0.08, 0.24), ax = sx + (tall ? 0 : i * 74), ay = sy + (tall ? i * 48 : 0); uiText(a, ax, ay + 8, { color: col }); if (u > 0) num(g, v, ax, ay + 12 - Math.round((1 - u) * 14), 3, hot ? HOT[0] : STILL, { ow: 2 }); }); };
+      const score = (sx, sy, tall) => { [['YOU', HOT[1], G.ko ? G.hp[0] : G.won[0], res === 'win', 0], ['OPPONENT', THEM, G.ko ? G.hp[1] : G.won[1], res === 'lose', 1]].forEach(([a, col, v, hot, i]) => { const u = back(age - 0.18 - i * 0.08, 0.24), ax = sx + (tall ? 0 : i * 74), ay = sy + (tall ? i * 48 : 0); uiText(a, ax, ay + 8, { color: col }); if (u > 0) num(g, v, ax, ay + 12 - Math.round((1 - u) * 14), 3, hot ? HOT[0] : STILL, { ow: 2 }); }); };
       const what = { rare: 'YOU WON A RARE CARD', legend: 'YOU WON A LEGENDARY', two: 'YOU WON A TWO-SUIT CARD' }[D && D.tier] || 'YOU WON A CARD';
       if (side) { const tx = cx + BW + 14, tw = x + w - 16 - tx; const e = uiWrap(what, tx, yy + 14, tw, { color: HOT[1] }, 11); if (!T) score(tx, e + 14, true); yy += crown + BH + 8; } else if (!T) { score(X, yy, false); yy += hScore; }
       if (D && wide) uiText(what, cx + BW / 2, y + 13, { color: HOT[1], align: 'center' });

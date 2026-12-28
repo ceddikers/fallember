@@ -33,16 +33,16 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
   NAMES: castTags({ saint: 'THE SAINT' }),
   FIRST: [
     { id: 'yawn', who: 'mage', mood: 'worried', text: 'Sorry, I keep yawning. Is anyone else really tired?' },
-    { id: 'catch', who: 'duelist', mood: 'bored', text: "Sophie, please. Every time you do that I... Oh, there I go." },
-    { id: 'fires', who: 'archer', or: 'duelist', mood: 'surprised', text: "Hey. Who's putting the fires out?" },
+    { id: 'catch', who: 'duelist', mood: 'bored', friends: { mage: 'duck' }, cueWord: "please", text: "Sophie, please. Every time you do that I... Oh, there I go." },
+    { id: 'fires', who: 'archer', or: 'duelist', mood: 'surprised', friends: { duelist: 'look' }, text: "Hey. Who's putting the fires out?" },
     { id: 'man', who: 'healer', or: 'mage', mood: 'worried', text: "There's somebody over there. I think he's asleep." },
-    { id: 'pillow', who: 'duelist', mood: 'surprised', text: 'On a jackal?' },
-    { id: 'hole', who: 'hero', mood: 'surprised', text: "The wound's gone." },
+    { id: 'pillow', who: 'duelist', mood: 'surprised', friends: { archer: 'tilt' }, cueWord: "jackal", text: 'On a jackal?' },
+    { id: 'hole', who: 'hero', mood: 'surprised', friends: { mage: 'recoil', healer: 'look' }, cueWord: "gone", text: "The wound's gone." },
     { id: 'awake', who: 'saint', text: "It's behind me. It was keeping everyone awake." },
     { id: 'long', who: 'healer', or: 'mage', mood: 'worried', text: 'How long have they been asleep?' },
     { id: 'spring', who: 'saint', text: 'Him? Since the spring. He was so tired.' },
     { id: 'look', who: 'mage', mood: 'worried', text: 'But somebody must be looking for him!' },
-    { id: 'room', who: 'saint', text: "Then they'll be tired too. Sit down, there's room for all of you." },
+    { id: 'room', who: 'saint', friends: { mage: 'bow' }, cueWord: "tired", text: "Then they'll be tired too. Sit down, there's room for all of you." },
   ],
   AGAIN: {
     won: [
@@ -76,12 +76,12 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
   FIGHT: [
     { id: 'go', who: 'hero', mood: 'determined', text: () => ((loPast() || {}).how === 'won' ? "All right. Let's get you to sleep." : "We're going to wake them up."), pre: 0.3 },
     { id: 'shout', who: 'saint', text: () => ((loPast() || {}).how === 'won' ? "Thank you. I won't go easy on you." : "Please don't shout.") },
-    { id: 'bad', who: 'duelist', mood: 'sad', text: 'I feel bad about this one already.' },
+    { id: 'bad', who: 'duelist', mood: 'sad', friends: { healer: 'nod' }, cueWord: "bad", text: 'I feel bad about this one already.' },
     { id: 'stay', who: 'healer', or: 'mage', mood: 'stern', text: 'Nobody lie down, whatever she says.' },
   ],
   REST: [
     { id: 'go', who: 'hero', mood: 'half', text: 'One minute. Then we keep going.', pre: 0.3 },
-    { id: 'shut', who: 'saint', text: "Shut your eyes. I'll watch the road." },
+    { id: 'shut', who: 'saint', friends: { healer: 'bow' }, text: "Shut your eyes. I'll watch the road." },
   ],
   HELD: [
     { id: 'up', who: 'hero', mood: 'determined', text: "Okay, that's a minute. Everybody up.", pre: 0.5 },
@@ -97,7 +97,7 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
   BACK: [
     { id: 'go', who: 'hero', mood: 'neutral', text: "We can't stop here. Sorry.", pre: 0.3 },
     { id: 'wait', who: 'saint', text: "Wait, where are you going? It's bedtime." },
-    { id: 'come', who: 'mage', mood: 'flustered', text: "It's not bedtime! We haven't even had dinner!" },
+    { id: 'come', who: 'mage', mood: 'flustered', friends: { archer: 'look' }, text: "It's not bedtime! We haven't even had dinner!" },
     { id: 'nap', who: 'saint', text: 'Then call it a nap.' },
     { id: 'no', who: 'hero', mood: 'determined', text: 'No naps! Keep walking!' },
     { id: 'grump', who: 'saint', text: "You're all going to be so grumpy later." },

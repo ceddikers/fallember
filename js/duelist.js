@@ -429,9 +429,12 @@ ART.duelist = {
     const B = CL.braid; prPart(); prChain(B, B.map((q, i) => 0.9 - i * 0.06), R.hair, 0.5);
     for (let i = 1; i < B.length - 1; i += 2) prDot(B[i], i === 3 || i === 5 ? R.violet.l : R.hair.h);
     prDot(B[B.length - 1], R.violet.l); prDot({ x: B[B.length - 1].x, y: B[B.length - 1].y + 1 }, R.violet.m);
-    castHead(DUEL, G, DUEL.head[o.bare ? 'bare' : 'masked'], ch, p.tip);
+    // In close firelight the pale violet irises wash into the skin.
+    const face = o.bare && o.firelight ? { ...ch, i: ch[3] } : ch;
+    castHead(DUEL, G, DUEL.head[o.bare ? 'bare' : 'masked'], face, p.tip);
     // the rapier: a long thin blade with a violet edge and a pale core, a silver cup and a bar across it
-    const at = duelAt(G, p);
+    // At the title camp the sword stays on the grass while he adjusts his glove.
+    const at = o.restingRapier ? castAt({ x: -4, y: -1.5 }, -182) : duelAt(G, p);
     const RL = Looks.of('duelist') || WEAPON_LOOKS.duelNone;
     if (!o.noBlade) lookRapier(at, RL);          // (v0.41.0) the rapier he wears (js/weapons.js)
     // (plan 42) the grip out the back of his fist, violet-wound, and the pommel in the hilt's metal

@@ -28,8 +28,8 @@ Object.assign(MOVES, {
     name: 'Hailbloom', who: 'mage', ranged: true, cost: 3, delay: 1.6, kind: 'cast', el: 'frost', noCut: true, all: true, seq: 'QWER', echo: 'frost', uses: 'water',
     // one steady row, evenly spaced (as Frost Lance's)
     qte: { groups: [[0, 1, 2, 3]] },
-    hint: 'Deals heavy damage to every enemy in 2 hits.',
-    note: 'If every key is clean: Freezes them for 1 turn, and breaks 1 plate off a shelled enemy.',
+    hint: 'Two waves of hail deal heavy damage to all enemies.',
+    note: 'All clean keys Freeze them for 1 turn and break 1 shell plate on the target.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.9, input: 'q', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'hbA', 0.09], [0, 'hbAh', 0.04, 'in']] },
@@ -47,8 +47,8 @@ Object.assign(MOVES, {
     name: 'Riptide', who: 'mage', ranged: true, cost: 2, delay: 1, power: 1.1, kind: 'cast', el: 'water', noCut: true, seq: 'ASASD', echo: 'water', uses: 'wind',
     // four keys in a ripple (Tidemend's water rhythm) raise the swell; D alone, a moment later, sends it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'ripple' },
-    hint: 'Deals heavy damage to one enemy.',
-    note: "Delays the enemy's next turn. Clean keys also break 1 plate off a shelled enemy.",
+    hint: 'A wave hits one enemy for heavy damage.',
+    note: 'Hit every key to delay its turn. A clean cast breaks 1 shell plate.',
     prompt: a => (!a.blows[3].grade ? 'Press each key as the light lands on it' : !a.blows[4].grade ? 'Now D to send the wave' : ''),
     lead: [[0.14, 'gather', 0.14], [0.5, 'rtHold', 0.3]],
     blows: [
@@ -71,8 +71,8 @@ Object.assign(MOVES, {
     name: 'Chain Spark', who: 'mage', ranged: true, cost: 3, delay: 1.2, power: 1.2, kind: 'cast', el: 'storm', noCut: true, hops: true, seq: 'RFED', echo: 'storm', uses: 'frost',
     // a quick burst of four (Storm Lattice's layout); each key sends the spark ahead to the next place it will strike
     qte: { groups: [[0, 1, 2, 3]], style: 'burst' },
-    hint: 'Deals heavy damage in 4 hits that jump from enemy to enemy.',
-    note: 'With fewer than 3 enemies, the extra hits go to the target. Clean keys also break 1 plate off a shelled enemy.',
+    hint: 'Lightning jumps between enemies for 4 hits and heavy damage.',
+    note: 'The last bolt returns to the first enemy. A clean final key breaks 1 shell plate.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'csHold', 0.3]],
     blows: [
       { at: 0.86, input: 'r', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'csA', 0.08], [0, 'csAh', 0.05, 'in']] },
@@ -93,8 +93,8 @@ Object.assign(MOVES, {
     power: 1.25,          // (v0.80.0) far under Chain Spark (same cost); its Burn makes up the rest
     // one steady row of four, a piece of the bird each
     qte: { groups: [[0, 1, 2, 3]] },
-    hint: 'Deals heavy damage to one enemy in 2 hits.',
-    note: 'Burns the enemy if no key is missed. Clean keys also break 1 plate off a shelled enemy.',
+    hint: 'Two bursts of flame deal heavy damage to one enemy.',
+    note: 'Hit every key to Burn it for 3 turns. A clean cast breaks 1 shell plate.',
     lead: [[0.14, 'gather', 0.14], [0.5, 'flHold', 0.3]],
     blows: [
       { at: 0.82, input: 's', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.1, 'flA', 0.09], [0, 'flAh', 0.04, 'in']] },
@@ -252,8 +252,8 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
   MFX.fire = ['#5c1440', '#d23c78', '#ff7894', '#ffd8a0', '#ffffff'];
   MFX_LIT.fire = [255, 170, 150];
   Object.assign(ECHO_TWIST, {
-    hailbloom: "freezes even if a key isn't clean",
-    riptide: "every enemy's next turn comes later",
+    hailbloom: 'good keys also count for Freeze',
+    riptide: 'also delays all enemies',
     chainSpark: 'every enemy hit acts later',
     fireLark: 'sets two Burns at once',
   });

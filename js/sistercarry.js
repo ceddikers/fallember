@@ -7,12 +7,12 @@
 
 // what's said, one after the other from loss to loss. S: Simon is with them
 const A4_CARRY = [
-  { S: true, L: [['sister', 'Okay. That\'s enough of that.'], ['sister', 'Simon, what is in this coat?'], ['duelist', 'Knives.']] },
-  { S: true, L: [['sister', 'Up you come. Everybody hold on.'], ['duelist', 'Put me down. I can walk.'], ['sister', 'You really can\'t.']] },
+  { S: true, L: [['sister', 'Okay. That\'s enough of that.'], ['sister', 'Simon, what is in this coat?', { duelist: 'duck' }], ['duelist', 'Knives.', { hero: 'look' }, 'flustered']] },
+  { S: true, L: [['sister', 'Up you come. Everybody hold on.'], ['duelist', 'Put me down. I can walk.', null, 'hurt'], ['sister', 'You really can\'t.', { duelist: 'breath' }]] },
   { S: true, L: [['sister', 'I\'ve got you, I\'ve got you.'], ['sister', 'How is the skinny one the heaviest?']] },
-  { L: [['sister', 'We\'re leaving!'], ['hero', 'My sword\'s still back there.'], ['sister', 'I\'ve got your sword! We\'re leaving!']] },
+  { L: [['sister', 'We\'re leaving!'], ['hero', 'My sword\'s still back there.', null, 'worried'], ['sister', 'I\'ve got your sword! We\'re leaving!', { hero: 'breath' }]] },
   { L: [['sister', 'Nope. Home. All of you.'], ['sister', 'I was gone for years and nobody learned to duck?']] },
-  { S: true, L: [['sister', 'Same as last time. Heavy ones first.'], ['duelist', 'Don\'t say it.'], ['sister', 'I didn\'t say it.']] },
+  { S: true, L: [['sister', 'Same as last time. Heavy ones first.', { duelist: 'look' }], ['duelist', 'Don\'t say it.', null, 'flustered'], ['sister', 'I didn\'t say it.']] },
 ];
 
 if (typeof A4_SCENES !== 'undefined' && A4_SCENES.a4Up) {
@@ -20,7 +20,11 @@ if (typeof A4_SCENES !== 'undefined' && A4_SCENES.a4Up) {
   A4_SCENES.a4Carry = ANIM_SCENES.a4Carry = Object.assign(Object.create(Object.getPrototypeOf(A4_SCENES.a4Up)), {
     ID: 'a4Carry', FROM: 'stand', FIRST: 1.25, FOCUS: 330, Z: 1.7, TAIL: 1.15, OTHERS: ['sister'], AT: { hero: [292, 290], sister: [-60, FEET], mage: [212, 300], duelist: [238, 270], archer: [168, 280], healer: [140, 299] }, WAIT: {},
     before(s) { const A = s && ACTS[s.act]; this.FIELD = (s && s.fellAt) || (A && A.field) || 'shore'; },
-    script(s) { const h = !!(s && (s.party || []).some(p => p.kind === 'duelist')), L = A4_CARRY.filter(q => h || !q.S), n = Bank.story.sisCarried || 0; return (this.say != null ? A4_CARRY[this.say] : L[n % L.length]).L.map(([who, text], i) => ({ id: 'c' + i, who, text })); },
+    script(s) {
+      const h = s?.party?.some(p => p.kind === 'duelist'), L = A4_CARRY.filter(q => h || !q.S);
+      const take = this.say != null ? A4_CARRY[this.say] : L[(Bank.story.sisCarried || 0) % L.length];
+      return take.L.map(([who, text, friends, mood], i) => ({ id: 'c' + i, who, text, friends, mood }));
+    },
     // she comes in at a run and is at the hole's edge by the time the second line is said
     times2() { const a = this.S[0] - 0.75, sp = 236; return { a, sp, at: x => a + (x + 60) / sp, stop: a + (STOP + 60) / sp, J: this.len - 2.15 }; },
     plan() { Object.getPrototypeOf(A4_SCENES.a4Up).plan.call(this); const L = this.LINES, T = this.times2(); if (this.S[1] < T.stop + 0.35) { const d = T.stop + 0.35 - this.S[1]; for (let i = 1; i < L.length; i++) { this.S[i] += d; this.E[i] += d; if (this.C[i] && d) this.moved = d; } this.out += d; this.len += d; this.W.sister = this.waySis(); this.CAM = this.shots(); this.K = this.acts(); } },
@@ -31,13 +35,21 @@ if (typeof A4_SCENES !== 'undefined' && A4_SCENES.a4Up) {
     jump(t) { const T = this.times2(), s = t - T.J; if (s <= 0) return { x: 0, y: 0, a: 1, s: 0 }; const u = clamp(s / 0.6, 0, 1); return { x: (HOLE - STOP) * Math.min(1, u * 1.1), y: 124 * u * (1 - u), a: 1 - smooth(clamp((s - 0.56) / 0.07, 0, 1)), s }; },
     // the pile goes in after her, one on top of the other
     sunk(s, i) { return s > 0.5 ? Math.min(27 + 13 * i, (s - 0.5) * 330) : 0; },
-    sway(t) { const T = this.times2(); return t < T.stop ? 1.5 * Math.sin(t * 17) : 4 * Math.sin((t - T.stop) * 3.1) * Math.min(1, (t - T.stop) * 1.6); },
+    sway(t) {
+      const d = t - this.times2().stop;
+      return lerp(1.5 * Math.sin(t * 17), 4 * Math.sin(d * 3.1), smooth((d + 0.08) / 0.46));
+    },
     place(k, t) {
       const T = this.times2(), J = this.jump(t);
       if (k === 'sister') { const C = this.where('sister', t), dip = J.s > 0 ? 0 : 5 * smooth(clamp((t - T.J + 0.24) / 0.18, 0, 1)); C.x += J.x; C.lift = J.y - dip * 0.4 + (C.on > 0.2 ? 2 * Math.abs(Math.sin(t * 13)) : 0); C.a = J.a; return C; }
-      const L = this.pile(), i = L.indexOf(k), P = this.AT[k], g = T.at(P[0] - 8), f = clamp((t - g) / 0.24, 0, 1); if (t < g) return { x: P[0], y: P[1], dir: 1, on: 0, gone: 0 };
+      const L = this.pile(), i = L.indexOf(k), P = this.AT[k], g = T.at(P[0] - 8);
+      if (t < g) return { x: P[0], y: P[1], dir: 1, on: 0, gone: 0 };
+      // The last person travels farthest. Give them a little longer to
+      // come off the ground and settle into the moving pile.
+      const f = clamp((t - g) / (0.3 + i * 0.018), 0, 1);
       const S = this.where('sister', t), top = 27 + 13 * i + (S.on > 0.2 ? 2.5 * Math.abs(Math.sin(t * 13 - 0.5 - i * 0.3)) : 0), lag = clamp((t - T.stop) * 3, 0, 1), sx = S.x + J.x - 5 + (i % 2 ? 5 : -4) - 7 * (1 - lag) * (i * 0.35) + this.sway(t - 0.06 * i) * (i + 1) * 0.55, e = 1 - (1 - f) * (1 - f), y0 = FEET - P[1];
-      return { x: lerp(P[0], sx, e), y: FEET + 0.2 + i * 0.05, dir: i % 2 ? -1 : 1, on: 0, gone: 0, lift: lerp(y0, top, e) + 22 * Math.sin(Math.PI * f) * (f < 1 ? 1 : 0) + J.y - this.sunk(J.s, i), a: J.s ? 1 - smooth(clamp((J.s - 0.6 - 0.05 * i) / 0.07, 0, 1)) : 1 };
+      const rise = smooth(f), arc = 14 * Math.sin(Math.PI * rise);
+      return { x: lerp(P[0], sx, e), y: FEET + 0.2 + i * 0.05, dir: i % 2 ? -1 : 1, on: 0, gone: 0, lift: lerp(y0, top, rise) + arc + J.y - this.sunk(J.s, i), a: J.s ? 1 - smooth(clamp((J.s - 0.6 - 0.05 * i) / 0.07, 0, 1)) : 1 };
     },
     face() { return 1; },
     acts() { const T = this.times2(); return { sister: [[0, 'idle', 0], [T.stop - 0.02, 'skid', 0.1], [T.stop + 0.3, 'push', 0.25], [T.J - 0.26, 'land', 0.16], [T.J, 'hopA', 0.08]] }; },
@@ -45,7 +57,16 @@ if (typeof A4_SCENES !== 'undefined' && A4_SCENES.a4Up) {
     sits() { return 1; },
     heroAt(t) { const C = this.place('hero', t), { p } = this.heroStand(t, { gone: 0, on: 0 }), r = { x: C.x, y: C.y - (C.lift || 0), ang: C.dir < 0 ? Math.PI : 0, p: this.heroDo(p), walking: false, ladle: null, glance: false }; if (C.a != null && C.a < 0.5) r.y = -900; return r; },
     heroDo(p) { const P = ART[artOf('hero')].poses, K = P.kneel || P.down; return K ? Object.assign({}, p, K) : p; },
-    shots() { const T = this.times2(); return [[0, 236, 252, 1.7], [T.a + 0.1, 232, 252, 1.7], [T.stop + 0.1, 398, 247, 1.8], [T.J, 412, 246, 1.9], [T.J + 0.5, 430, 250, 1.85], [this.len, 430, 246, 1.7]]; },
+    shots() {
+      // Make room above Ash before his sister jumps, then follow them
+      // down. With fewer passengers we can stay closer to their faces.
+      const T = this.times2(), full = clamp((this.pile().length - 2) / 3, 0, 1);
+      const y = 248 - 10 * full, wide = 1.72 - 0.25 * full;
+      return [[0, 236, 252, 1.7], [T.a + 0.1, 232, 252, 1.7],
+        [T.stop + 0.1, 398, y, 1.8 - 0.12 * full], [T.J - 0.8, 404, y, 1.84 - 0.12 * full],
+        [T.J + 0.16, 422, y - 13, wide], [T.J + 0.46, 437, y - 13, wide],
+        [T.J + 1.12, 442, 251, 1.68], [this.len, 442, 251, 1.68]];
+    },
     hole(t) { const T = this.times2(); return smooth(clamp((t - T.stop + 0.5) / 0.4, 0, 1)) * (1 - smooth(clamp((t - T.J - 0.95) / 0.3, 0, 1))); },
     under(q, t) {
       const k = this.hole(t), w = 36; if (k <= 0) return; const h = w * 0.3;

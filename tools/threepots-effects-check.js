@@ -33,6 +33,20 @@ function check(id, label, mine, foe, away, change) {
   assert.ok(list.some(q => q.label === label), id + ' expected ' + label + ', got ' + JSON.stringify(list));
   seen.add(id);
 }
+// Cross-pot buffs pick one eligible card per other pot. Only Saint also
+// buffs the cards at home. A frozen card and a face-down pot stay unchanged.
+for (const id of ['xLamp', 'xSaint']) {
+  const S = setup(id, ['b2','b3'], [], ['s4','b2','b1']);
+  S.pots[1].sides[0][2].pin = true;
+  S.pots[2].sides[0].push(inst('b1'));
+  S.pots[2].sealed = true;
+  TP.core.apply(S, 0, play);
+  assert.deepEqual(S.pots[0].sides[0].slice(0, 2).map(c => c.v), id === 'xSaint' ? [3, 4] : [2, 3]);
+  assert.deepEqual(S.pots[1].sides[0].map(c => c.v), [4, 3, 1]);
+  assert.equal(S.pots[2].sides[0][0].v, 1);
+}
+check('b1', '+2');
+check('xAdmirals', 'MATCH 4', ['b2']);
 check('xTicket', 'USED', [], ['b2'], [], S => { S.hands[0][0].sent = true; });
 {
   const S = setup('b1', [], ['b2'], ['xHunter']);
@@ -58,8 +72,8 @@ for (const [id, label] of Object.entries({
 })) check(id, label);
 for (const [id, label] of Object.entries({
   b2: '+1', s3: 'GUARD', s5: 'CUT +1', xHands: 'GUARD', xNobody: 'REFLECT', xCollector: '+1',
-  xPlanter: 'CUT +1', xPilot: 'GUIDE', xAdmirals: 'MATCH 5', xModel: 'FREEZE', xOcto: '+1',
-  xAshMother: 'SAFE', xGlutton: 'EAT +4', xTwo: 'BOTH +2',
+  xPlanter: 'CUT +1', xPilot: 'GUIDE', xModel: 'FREEZE', xOcto: '+1',
+  xAshMother: 'SAFE', xGlutton: 'EAT +6', xTwo: 'BOTH +2',
 })) check(id, label, blade);
 for (const [id, label] of Object.entries({
   b1: 'CUT 3', bCold: 'BLADE -2', bCrawl: 'CUT 4', xBearer: 'FREEZE', xSun: 'CUT 1', xStranger: 'KEEP 2',

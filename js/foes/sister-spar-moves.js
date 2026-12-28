@@ -65,14 +65,14 @@ function s1Ai(F, u) {
   if (n === 1) return out(L[0]); if (n - (m[k + 'R'] || 0) >= 3) return out(L[2]);
   const P = L.filter(id => id !== m[k]); return out(P[Math.floor(F.rng() * P.length)]);
 }
-KITS.sister1 = { name: 'Ash\'s Sister', art: 'sister', boss: true, yields: 1e-9, hp: 23000, stats: { str: 70, mag: 70, def: 22, res: 22, spd: 40, eva: 3 }, stagger: 70, weak: [], resist: ['fire'], immune: ['stun', 'sleep'],
+KITS.sister1 = { get name() { return typeof nameIn === 'undefined' ? 'Sister' : nameIn('{sister}'); }, art: 'sister', boss: true, yields: 1e-9, hp: 23000, stats: { str: 70, mag: 70, def: 22, res: 22, spd: 40, eva: 3 }, stagger: 70, weak: [], resist: ['fire'], immune: ['stun', 'sleep'],
   moves: S1_HOT.concat(S1_BARE), ai: s1Ai,
   onLand(F, a, b, r) {
     const S = F.s1, t = a.target; if (!S || t.side !== 'hero') return;
     if (b.def.sisFire && S.who === a.actor && !a.s1Took && r.g === 'clean' && b.key === 'act' && !t.down) { a.s1Took = true; s1Pass(F, t, 'took'); }
     else if (!b.def.sisFire && S.who === t && !r.inTime && !b.sidestep) s1Pass(F, S.her, 'hit');
   } };
-FIGHTS.sister1 = { name: 'Ash\'s Sister', field: 'woundin', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'sister1', x: 452, y: FIGHT_Y }] };
+FIGHTS.sister1 = { get name() { return typeof nameIn === 'undefined' ? 'Sister' : nameIn('{sister}'); }, field: 'woundin', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'sister1', x: 452, y: FIGHT_Y }] };
 if (typeof withParty === 'function') FIGHTS.sister1Act = withParty(FIGHTS.sister1, [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }, { kind: 'healer' }]);
 for (const id of S1_HOT.concat(S1_BARE)) FIGHTS['s1' + id.slice(3)] = Object.assign({}, FIGHTS.sister1, { s1Only: id, s1Who: /B$/.test(id) ? 'hero' : '' });          // (test fights: one move only)
 

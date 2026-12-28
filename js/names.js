@@ -14,7 +14,18 @@ const CAST_BEFORE = { mage: 'THE GIRL', duelist: 'THE DUELIST', archer: 'THE ARC
 const CAST_ROLES = { mage: 'mage', duelist: 'duelist', archer: 'archer', healer: 'healer' };
 const HERO_DEFAULT = 'Ash', NAME_MAX = 8;
 const heroName = () => { const h = typeof Bank !== 'undefined' && Bank.story && Bank.story.heroName; return (h && typeof h.n === 'string' && h.n) || HERO_DEFAULT; };
-const nameIn = s0 => { const s = typeof padWords !== 'undefined' && App.padUsed && typeof s0 === 'string' ? padWords(s0) : s0; return typeof s === 'string' && s.indexOf('{') >= 0 ? s.replace(/\{hero\}/g, heroName()).replace(/\{HERO\}/g, () => heroName().toUpperCase()) : s; };          // (padWords: a key named in a sentence, as the controller's button: js/padfeel.js)
+// HIS SISTER'S NAME (2026-12-28, the user: "yeah i like Wren", "only once shes introduced, otherwise Ash's Sister"). Ash says it on the bottom of the sea
+// (js/area4-story.js a4Up), or at the next fire for a save that was already past that (js/camp4.js WREN_TALK). Until then she is ASH'S SISTER, everywhere.
+// Her tag stays 'HIS SISTER' in the scripts (it is her key as well: js/skits.js) and is changed here, as it is drawn. In a sentence, write:
+//   {sis} his sister / Wren    {Sis} the same, starting a sentence    {hsis} Ash's sister / Wren    {sister} {SISTER} a name or a title
+const SIS_WORDS = [{ sister: "{hero}'s Sister", SISTER: "{HERO}'S SISTER", sis: 'his sister', Sis: 'His sister', hsis: "{hero}'s sister" }, { sister: 'Wren', SISTER: 'WREN', sis: 'Wren', Sis: 'Wren', hsis: 'Wren' }];
+const SIS_TAGS = { 'HIS SISTER': 'SISTER', "ASH'S SISTER": 'SISTER', 'His Sister': 'sister', "Ash's Sister": 'sister' };
+const sisMet = () => {
+  if (typeof Bank !== 'undefined' && Bank.story && Bank.story.campActWren) return true;
+  const c = typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.script === 'Wren' && CampTalk.lines, i = c ? c.findIndex(l => l.named) : -1; return i >= 0 && CampTalk.i >= i;          // (as he says it)
+};
+const sisIn = s => (Object.prototype.hasOwnProperty.call(SIS_TAGS, s) ? SIS_WORDS[+sisMet()][SIS_TAGS[s]] : /\{[hsS]/.test(s) ? s.replace(/\{(sister|SISTER|sis|Sis|hsis)\}/g, (m, k) => SIS_WORDS[+sisMet()][k]) : s);
+const nameIn = s0 => { let s = typeof padWords !== 'undefined' && App.padUsed && typeof s0 === 'string' ? padWords(s0) : s0; if (typeof s === 'string') s = sisIn(s); return typeof s === 'string' && s.indexOf('{') >= 0 ? s.replace(/\{hero\}/g, heroName()).replace(/\{HERO\}/g, () => heroName().toUpperCase()) : s; };          // (padWords: a key named in a sentence, as the controller's button: js/padfeel.js)
 const nameLine = l => (l && typeof l.text === 'string' && l.text.indexOf('{') >= 0 ? Object.assign({}, l, { text: nameIn(l.text) }) : l);
 // the names over the lines of a scene; more: the others in it
 function castTags(more) {
@@ -73,8 +84,11 @@ const Naming = {
     if (this.o) this.o.pic(g, x - 4, 80); else uiPortrait('hero', 'neutral', x - 4, 80, 64, {});
     uiText(this.o ? this.o.title : "WHAT'S HIS NAME?", x + 80, 92, { color: HOT[2], track: 2 });
     // the name, large, over a blade; chosen whole until something is typed
-    const sh = uiDeny(w - this.deny), nm = this.v ? bigText(this.v, 3, this.fresh ? HOT[1] : CREAM, { outline: INK, shear: -0.06 }) : null, nx = x + 80 + sh;
-    if (nm) drawT(g, nm, nx, 104);
+    const sh = uiDeny(w - this.deny), nx = x + 80 + sh;
+    const word = size => bigText(this.v, size, this.fresh ? HOT[1] : CREAM, { outline: INK, shear: -0.06 });
+    let nm = this.v ? word(3) : null;
+    if (nm && nm.tw > 208) nm = word(2);
+    if (nm) drawT(g, nm, nx, 118 - Math.round(nm.th / 2));
     if (Math.floor(w * 2.4) % 2 === 0) uiBox(nx + (nm ? nm.tw + 4 : 0), 106, 2, 26, HOT[1]);
     uiBox(x + 80, 142, 220, 1, HY.hot[3]); uiText(this.v.length + ' / ' + (this.o ? this.o.max : NAME_MAX), x + 300, 155, { color: HY.dim, align: 'right' });
     uiText('Type a name, or press Enter to keep this one.', x + 80, 168, { color: HY.body });

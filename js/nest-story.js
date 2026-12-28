@@ -18,27 +18,28 @@ if (typeof COACH !== 'undefined') {
 
 // ---------------------------------------------------------------- scene 12: what's in the nest
 function nestEggsScene() {
-  return [
+  return Object.assign([
     { pic: 'nest-fall', desc: 'The flat crag at the top of the storm. The huge storm-dark mother wyvern has come down beside her nest of woven dead trees, old swords and shields stuck through it. One torn wing is folded over the nest and her scarred head is laid on the rock. Thin rain.', lines: [
       { text: 'She comes down beside the nest. She folds one wing over it and lays her head on the rock.' },
-      { who: 'archer', mood: 'neutral', text: 'She\'s not getting up.' },
-      { who: 'healer', mood: 'worried', text: 'Wait. Something\'s under her wing.' },
+      { who: 'archer', mood: 'neutral', alt: ['duelist', 'mage', 'hero'], text: 'She\'s not getting up.' },
+      { who: 'healer', mood: 'worried', alt: ['archer', 'mage', 'duelist'], friends: { mage: 'lean' }, cueWord: "wing", text: 'Wait. Something\'s under her wing.' },
     ] },
     { pic: 'nest-eggs', desc: 'Close on the nest under the lifted edge of a torn wing: four large dark speckled eggs, and under them a bed of glowing orange embers, the light coming up between the shells.', lines: [
-      { text: 'Four speckled eggs sit in a hollow lined with glowing embers.' },
+      { text: 'There are eggs under the wing. Light from a bed of embers shines between the shells.' },
       { who: 'hero', mood: 'neutral', text: 'Four.' },
-      { who: 'mage', mood: 'surprised', text: 'Oh, she was keeping them warm. All that time we thought she was coming after us.' },
-      { who: 'duelist', mood: 'neutral', text: 'Here, I\'ll move these over. That little one\'s right on the edge.' },
-      { who: 'healer', mood: 'stern', text: 'Wait. You might crack it.' },
-      { text: 'Celestia pulls the wing back down over the nest and tucks the edge in.' },
-      { who: 'healer', mood: 'stern', text: 'There. Feel how warm it is under her wing.' },
-      { who: 'duelist', mood: 'neutral', text: 'Oh. Even the little one.' },
+      { who: 'mage', mood: 'surprised', friends: { healer: 'soft' }, cueWord: "warm", text: "Oh. That's what she wanted the embers for. To keep them warm." },
+      { who: 'duelist', mood: 'worried', friends: { archer: 'look' }, cueWord: "little", text: "That little one's right on the edge. Will the wing reach?" },
+      { who: 'healer', mood: 'worried', with: 'duelist', text: "I think so. Wait." },
+      { with: 'healer', friends: { duelist: 'soft' }, cueWord: "tucks", text: 'Celestia pulls the wing back down over the nest and tucks the edge in.' },
+      { without: 'healer', text: 'The wing settles back over the eggs, all the way to the edge.' },
+      { who: 'healer', mood: 'neutral', with: 'duelist', text: 'Can you still see it?' },
+      { who: 'duelist', mood: 'neutral', with: 'healer', friends: { hero: 'bow' }, cueWord: "little", text: "No. You've got the little one too." },
     ] },
     { pic: 'nest-clear', desc: 'The storm around the crag thinning and pulling apart into rags of cloud. Through the gap, the burning wound in the night sky. The party of five climbing down the rocks, small, the nest behind them.', lines: [
-      { text: 'Nobody takes one. On the way down, the storm thins out and drifts off.' },
+      { text: 'The embers stay where she put them. The storm eases on the way down.' },
       { text: 'Through the gap, the wound is still there. It looks closer from up here.' },
     ] },
-  ];
+  ], { partyOnly: true });
 }
 
 // ---------------------------------------------------------------- scene 13: you all heard that (the camp after act 2)
@@ -49,38 +50,41 @@ function swordTalk() {
   const said = (typeof Bank !== 'undefined' && Bank.story && Bank.story.emberSaid) || {}, ids = Object.keys(said);
   const fell = ids.some(i => i.startsWith('f-')), nags = ['f-elbow', 's-elbow', 'f-feet', 'f-guard', 's-left'].some(i => said[i]);
   if (!ids.length) return [
-    { who: 'hero', mood: 'neutral', text: 'I kept waiting for it to say something else.' },
+    { who: 'hero', mood: 'neutral', friends: { duelist: 'bow' }, text: 'I kept waiting for it to say something else.' },
     { who: 'healer', mood: 'worried', text: 'Has it ever done that before?' },
-    { who: 'hero', mood: 'half', text: 'No. It gets warm sometimes, that\'s all.' },
-    { who: 'mage', mood: 'worried', text: typeof Bank !== 'undefined' && Bank.story && Bank.story.rival2Bowl ? "That's what he said about his, too. The boy with the bowl." : "I thought I heard you say it at first. Then I saw your face." },
+    { who: 'hero', mood: 'neutral', text: 'No. It gets warm sometimes, that\'s all.' },
+    { who: 'mage', mood: 'worried', friends: { healer: 'soft' }, text: "I saw your face when it said it. I nearly asked you then." },
   ];
   return [
-    { who: 'hero', mood: 'neutral', text: fell ? 'Sometimes I hear it on the way home. After I fall.' : 'Sometimes I hear it just as I\'m leaving the yard.' },
-    { who: 'healer', mood: 'worried', text: 'What does it say?' },
-    { who: 'hero', mood: 'half', text: nags ? "Mostly it tells me how to hold my sword." : said['f-up'] ? 'First time, it just said "Up."' : "It checks if I'm ready to go." },
-    { who: 'mage', mood: 'surprised', text: nags ? "Wait, you get lessons from the sword too?" : "And all this time I thought you were waiting for me to pack up." },
-    { who: 'archer', mood: 'neutral', text: 'Has it called you "brother" before?' },
-    { who: 'hero', mood: 'neutral', text: "No. I would've remembered that." },
+    { who: 'hero', mood: 'neutral', heardBefore: true, friends: { duelist: 'lean' }, cueWord: 'hear', text: fell ? 'Sometimes I hear it on the way home. After I fall.' : 'Sometimes I hear it just as I\'m leaving the yard.' },
+    { who: 'healer', mood: 'worried', friends: { archer: 'look' }, text: 'What does it say?' },
+    { who: 'hero', mood: 'half', friends: { mage: 'tilt' }, text: nags ? "Mostly it tells me how to hold my sword." : said['f-up'] ? 'First time, it just said "Up."' : "It checks if I'm ready to go." },
+    { who: 'mage', mood: 'surprised', friends: { duelist: 'soft' }, text: nags ? "Oh! Is that who you keep saying 'I know!' to?" : "Oh. I thought tonight was the first time." },
+    { who: 'archer', mood: 'neutral', friends: { mage: 'bow' }, cueWord: 'brother', text: 'Hang on. Has it ever called you "brother" before?' },
+    { who: 'hero', mood: 'neutral', friends: { archer: 'bow' }, text: "No. I would've remembered that." },
   ];
 }
 if (typeof CAMP_SCENES !== 'undefined') CAMP_SCENES[5] = { needs: ['mage', 'duelist', 'archer', 'healer'], get lines() { return [
   { who: 'mage', mood: 'worried', text: '{hero}, can I ask you something about your sword?' },
-  { who: 'duelist', mood: 'smirk', text: 'Oh, good. I thought we were all going to pretend we didn\'t hear it.' },
-  { who: 'hero', mood: 'deadpan', text: 'What did you hear?' },
-  { who: 'duelist', mood: 'laughing', text: typeof Bank !== 'undefined' && Bank.story && Bank.story.campAct4 ? 'See? He did it again. I heard "brother." You?' : '"Brother." Clear as anything. Why, what did you hear?' },
-  { who: 'hero', mood: 'neutral', text: 'I wanted to see if you heard it the same way I did.' },
+  { who: 'duelist', mood: 'neutral', text: 'Oh, good. I thought we were all going to pretend we didn\'t hear it.' },
+  { who: 'hero', mood: 'worried', text: 'What did you hear?' },
+  { who: 'duelist', mood: 'neutral', friends: { hero: 'bow' }, text: typeof Bank !== 'undefined' && Bank.story && Bank.story.campAct4 ? '"Brother." That\'s what you heard, isn\'t it?' : '"Brother." Did I hear that right?' },
+  { who: 'hero', mood: 'neutral', text: 'Yeah. I was hoping one of you would say it first.' },
   { who: 'archer', mood: 'neutral', text: 'You knew the voice, didn\'t you?' },
   { who: 'hero', mood: 'neutral', text: "I thought I did." },
   ...swordTalk(),
   // (her page from the camp before: js/area2-story.js, "It's not finished!")
   ...(typeof Bank !== 'undefined' && Bank.story && Bank.story.campAct4 ? [
-    { who: 'mage', mood: 'worried', text: 'Should I leave this part out? I can tear out the page.' },
-    { who: 'duelist', mood: 'neutral', text: 'Is that what you\'ve been writing? About us?' },
-    { who: 'mage', mood: 'flustered', text: 'Some of it. I haven\'t shown anybody.' },
-    { who: 'hero', mood: 'half', text: "Keep it. Can I read it sometime?" },
-    { who: 'mage', mood: 'happy', text: "Yeah. You can read it now, if you like." },
-  ] : []),
-  { who: 'healer', mood: 'stern', text: typeof Bank !== 'undefined' && Bank.story && Bank.story.campAct4 ? "In the morning, you two. I want that lamp out." : "All right. That's enough questions for one night. Get some sleep." },
+    { who: 'mage', mood: 'worried', notebook: true, friends: { hero: 'look' }, cueWord: 'tear', text: "I wrote it down. Do you want me to tear that page out?" },
+    { who: 'duelist', mood: 'worried', friends: { mage: 'duck' }, cueWord: 'minute', text: 'Sophie, give him a minute.' },
+    { who: 'mage', mood: 'flustered', text: "Sorry. I should've asked you first." },
+    { who: 'hero', mood: 'worried', friends: { mage: 'soft' }, cueWord: 'Keep', text: "Keep it. Can I see what you wrote?" },
+    { who: 'mage', mood: 'neutral', friends: { hero: 'soft' }, cueWord: 'here', text: "Yeah. It's here, right at the bottom." },
+    ] : [
+      { who: 'mage', mood: 'worried', text: 'Do you want us to leave you alone for a bit?' },
+      { who: 'hero', mood: 'worried', text: "No. Stay, would you?", friends: { mage: 'soft' }, cueWord: 'Stay' },
+    ]),
+    { who: 'healer', mood: 'smile', text: typeof Bank !== 'undefined' && Bank.story && Bank.story.campAct4 ? "I'll take first watch. You two can keep the lamp." : "All right. Move over a bit, then." },
 ]; } };
 
 // ---------------------------------------------------------------- after the fight

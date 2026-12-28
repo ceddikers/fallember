@@ -1153,7 +1153,7 @@ const HeroFx = {
     // (v0.86.1) every key square stands at the one press place now (it used to ride on him, and pinning it took two fixes)
     if (v && v.p) qteDraw(t, a, P.filter(b => b.def.notch == null), (['mage', 'duelist', 'healer'].includes(a.actor.kind) || (a.actor.kind === 'hero' && typeof cueEmber === 'function')) && !a.move.pair ? { at: { x: View.cueSpot().x, y: 132 }, hop: true } : { at: View.cueSpot() });
     if (H < 30) return;          // (2026-12-13: the keys are up before the bar is; the duelist's first had 0.42 s)
-    if (cur) {
+    if (cur && !a.move.team) {
       // (v0.70.2) a pair move's own cuts between the keys (the arrow hops, the flurry in the wave) keep the count of keys so far
       const cuts = P.filter(q => !q.def.beat), label = cur.input === 'auto' && a.partner ? `${U.a.move.ultWord || 'CUT'} ${Math.max(1, P.filter(q => q.L <= cur.L).length)} / ${P.length}`
         : cur.input === 'auto' ? (cur.def.ult === 'fall' ? 'THE KNOT' : 'RELEASE')

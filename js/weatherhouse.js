@@ -22,7 +22,10 @@ const a5RoadBase = typeof A5S !== 'undefined' && A5S.Base ? Object.assign(Object
   fill(L) { const b = typeof Boat !== 'undefined' ? Boat.name() : 'Cabbage'; return L.map(l => (l.text.includes('{boat}') ? Object.assign({}, l, { text: l.text.replace(/\{boat\}/g, b) }) : l)); },
   one(...k) { return k.find(q => this.here(q)); },
   script(s) { return this.fill(this.say(k => this.here(k), (...k) => this.one(...k), s)); },
-  plan() { if (!this.go) this.n0 = this.LINES.length; A5S.Base.plan.call(this); this.T.choice = this.E[this.n0 - 1] + 0.3; if (!this.go) this.out = this.len = Infinity; },
+  // The last spoken line moves when a choice appends dialogue. Keep the
+  // camera on the decision frame until the new branch actually starts.
+  choiceAt() { return this.E[this.n0 - 1] + 0.3; },
+  plan() { if (!this.go) this.n0 = this.LINES.length; A5S.Base.plan.call(this); this.T.choice = this.choiceAt(); if (!this.go) this.out = this.len = Infinity; },
   tick() { A5S.Base.tick.call(this); if (this.phase && !this.go && this.phase !== 'choose' && this.tc >= this.T.choice) { this.phase = 'choose'; this.chooseT = App.wall; Sfx.play('uiMove'); } },
   // the choice taken: its lines on the end of the ones already said, timed from now
   branch(go) {
@@ -115,21 +118,21 @@ a5Road('fairfoul', {
       add('man', t, 'surprised', 'There\'s a man out there. He\'s standing outside a really little house.');
       add('mor', 'fair', 'x', 'Good morning! Isn\'t it glorious!');
       add('nit', 'hero', 'neutral', 'It\'s the middle of the night.');
-      add('glo', 'fair', 'x', 'It\'s a glorious one! You\'ll be seeing my wife, I expect. Would you tell her I\'ve found the blue cup?');
+      add('glo', 'fair', 'x', 'It\'s a glorious one! You\'ll be seeing my wife, I expect. Would you tell her I\'ve found the blue cup?', { friends: { mage: 'look' }, cueWord: "glorious" });
       add('cant', 'sister', 'x', "Why don't you tell her? My brother always gets my messages wrong.");
-      add('beam', 'fair', 'x', 'Oh, I\'ve never seen her. We\'re on the same beam. Whenever she comes out, I go...');
+      add('beam', 'fair', 'x', 'Oh, I\'ve never seen her. We\'re on the same beam. Whenever she comes out, I go...', { friends: { hero: 'tilt' } });
       add('in', 'foul', 'x', 'In. He goes in. What did he want?');
       add('cup', 'hero', 'surprised', "He found the blue cup. That was it, right?");
-      add('hasnt', 'foul', 'x', 'He hasn\'t.', { pre: 0.5 });
-      add('boot', 'foul', 'x', 'I broke the blue cup. I\'ve been walking round on the bits of it since spring so he wouldn\'t find them.');
+      add('hasnt', 'foul', 'x', 'He hasn\'t.', { friends: { mage: 'look' }, pre: 0.5 });
+      add('boot', 'foul', 'x', 'I broke the blue cup. I\'ve been walking round on the bits of it since spring so he wouldn\'t find them.', { friends: { hero: 'duck' }, cueWord: "cup" });
       add('what', t, 'worried', 'What do you want us to tell him?');
-      add('love', 'foul', 'x', '...Tell him that\'s lovely.', { pre: 0.4 });
+      add('love', 'foul', 'x', '...Tell him that\'s lovely.', { friends: { mage: 'bow' }, cueWord: "Tell", pre: 0.4 });
       add('back', 'fair', 'x', 'Well? Was she there? What did she say?');
       add('lov', 'hero', 'half', 'She said that\'s lovely.');
       add('lov2', 'fair', 'x', 'Lovely?', { pre: 0.3 });
       add('fin', 'fair', 'x', 'I\'ve only ever had "fine" before. I had a "very fine" once, but I think that was about the rain.');
       add('hit', q, 'neutral', 'It\'s only a bit of wood. Couldn\'t somebody hit it?');
-      add('hit2', 'fair', 'x', 'Hit it.', { pre: 0.7 });
+      add('hit2', 'fair', 'x', 'Hit it.', { friends: { archer: 'recoil' }, pre: 0.7 });
       add('tie', 'fair', 'x', 'I\'d want to put my good tie on.', { pre: 0.3 });
     });
   },
@@ -137,16 +140,16 @@ a5Road('fairfoul', {
   more(go, h, one) {
     const t = one('mage', 'healer', 'archer', 'duelist') || 'sister';
     if (this.M === 'roof') return a5Say(add => { if (go === 'fight') add('g1', 'fair', 'x', 'Mind the roof, everyone! It\'s only been on since Tuesday!'); else if (go === 'tea') { add('t1', 'foul', 'x', 'There\'s one cup between seven of you. Don\'t look at me like that, it\'s a big cup.'); } else add('l1', 'fair', 'x', 'Goodbye! Goodbye! Oh, she\'s waving. Look at that.'); });
-    if (go === 'fight') return a5Say(add => { add('f1', 'hero', 'determined', 'Hold on to something!'); add('f2', this.M === 'again' ? 'foul' : 'fair', 'x', this.M === 'again' ? 'I\'m a wooden woman on a stick. What do you think I\'m doing?' : 'Is it going to be now? I haven\'t combed my hair!'); });
+    if (go === 'fight') return a5Say(add => { add('f1', 'hero', 'determined', 'Hold on to something!', { friends: { mage: 'look' } }); add('f2', this.M === 'again' ? 'foul' : 'fair', 'x', this.M === 'again' ? 'I\'m a wooden woman on a stick. What do you think I\'m doing?' : 'Is it going to be now? I haven\'t combed my hair!'); });
     if (go === 'cup') return this.M === 'again' ? a5Say(add => { add('c1', 'foul', 'x', 'That\'s not blue. That\'s green.'); add('c2', t, 'worried', 'The man said it was blue.'); add('c3', 'foul', 'x', 'Well, he won\'t know. He\'s only ever seen it in there with the lamp out.', { pre: 0.4 }); })
-      : a5Say(add => { add('cup1', 'fair', 'x', 'That\'s it! That\'s the very one! Where did you find it?'); add('cup2', 'foul', 'x', '...That isn\'t the one.', { pre: 1.1 }); add('cup3', 'foul', 'x', 'Don\'t tell him. Come here, I\'ll put the kettle on.'); });
+      : a5Say(add => { add('cup1', 'fair', 'x', 'That\'s it! That\'s the very one! Where did you find it?'); add('cup2', 'foul', 'x', '...That isn\'t the one.', { pre: 1.1 }); add('cup3', 'foul', 'x', 'Don\'t tell him. Come here, I\'ll put the kettle on.', { friends: { hero: 'lean' } }); });
     return a5Say(add => { if (this.M === 'again') add('l2', 'foul', 'x', 'Suit yourselves. I\'ll tell him you had a cold.'); else { add('l3', 'fair', 'x', 'Do come back when it\'s raining! I\'m told she\'s much better company!'); } });
   },
   face(k, t) { return k === 'fair' || k === 'foul' ? null : 1; },
   // (up on the roof they sit: js/foes/fairfoul.js has the pose, with their legs over the edge)
   acts() { return this.M === 'roof' ? { fair: [[0, 'roof', 0]], foul: [[0, 'roof', 0]] } : {}; },
   // (2026-12-24, with the real house and the two of them in it: they're as tall as it is, so the top of every shot stays over his hat, or over their heads on the roof)
-  shots() { if (this.M === 'roof') return [[0, 320, 180, 1.0], [2.2, 420, 104, 1.35], [this.sAt('how', -0.3), 446, 92, 1.56], [this.sAt('ex', -0.3), 420, 104, 1.35], [this.T.choice, 400, 136, 1.2]]; const a = this.sAt('in', -1.3), b = this.sAt('back', -1.2), l = this.li('man') >= 0 ? this.sAt('mor', -0.4) : 0.6; return [[0, 320, 180, 1.0], [2.2, 390, 172, 1.2], [l, 440, 134, 1.5], [a, 466, 130, 1.55], [this.sAt('cup', -0.4), 450, 146, 1.4], [this.sAt('boot', -0.3), 486, 124, 1.62], [b, 450, 130, 1.55], [this.sAt('lov2', -0.3), 446, 116, 1.76], [this.sAt('hit', -0.5), 410, 146, 1.4], [this.T.choice || this.E[this.LINES.length - 1] + 0.2, 400, 160, 1.25]]; },
+  shots() { if (this.M === 'roof') return [[0, 320, 180, 1.0], [2.2, 420, 104, 1.35], [this.sAt('how', -0.3), 446, 92, 1.56], [this.sAt('ex', -0.3), 420, 104, 1.35], [this.choiceAt(), 400, 136, 1.2]]; const a = this.sAt('in', -1.3), b = this.sAt('back', -1.2), l = this.li('man') >= 0 ? this.sAt('mor', -0.4) : 2.65; return [[0, 320, 180, 1.0], [2.2, 390, 172, 1.2], [l, 440, 134, 1.5], [a, 466, 130, 1.55], [this.sAt('cup', -0.4), 450, 146, 1.4], [this.sAt('boot', -0.3), 486, 124, 1.62], [b, 450, 130, 1.55], [this.sAt('lov2', -0.3), 446, 116, 1.76], [this.sAt('hit', -0.5), 410, 146, 1.4], [this.choiceAt(), 400, 160, 1.25]]; },
   wet(t) { if (this.M === 'roof') return 0.45; return clamp(0.5 - 0.62 * this.beam(t), 0, 1); },
   sea(q, t) { const w = this.wet(t); A5V.sky(q, t, { calm: w < 0.5, pan: t * 0.4 + 420 }); if (w > 0.02) { q.globalAlpha = 0.5 * w; q.fillStyle = '#080c18'; q.fillRect(-40, -60, AW + 80, 280); q.globalAlpha = 1; } this.house(q, t); return true; },
   house(q, t) { const C = this.place('fair', t), dx = C.x - (this.M === 'roof' ? WHS_AT[0] - 18 : WHS_AT[0] - (26 + 48 * clamp((this.beam(t) + 1) / 2, 0, 1.08))); if (typeof ffHouse === 'function') ffHouse(q, WHS_AT[0] + dx, WHS_AT[1] + 2 * Math.sin(t * 0.9), { dial: this.M === 'roof' ? 0 : this.beam(t), broken: this.M === 'roof', t }); },

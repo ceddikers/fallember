@@ -80,7 +80,7 @@ EVENTS.duelistMeet = {
 // (v0.49.0) met before, in an earlier run: they are waiting in their act, and come along
 EVENTS.duelistBack = {
   title: 'SIMON AGAIN',
-  lines: ['Simon is leaning on a tree where the fog starts.', "He has been waiting a while. He pretends he hasn't.", '"Oh. You again. Good. I was getting bored."'],
+  lines: ['Simon waves from the first pine in the fog.', 'He\'s worn a path all the way round it.', '"Oh, good. I thought I\'d missed you."'],
   choices: [
     { label: 'Wave him over', sub: 'He joins you', act: s => { Run.join('duelist'); RunUI.open('map'); } },
     { label: 'Race him to the next stop', sub: 'He joins you. He says he let you win', act: s => { Run.join('duelist'); RunUI.open('map'); } },
@@ -88,7 +88,7 @@ EVENTS.duelistBack = {
 };
 EVENTS.pairBack = {
   title: 'THE MINE DOOR AGAIN',
-  lines: ['Tess and Celestia are at the mouth of the mine again.', 'Tess counts you as you come up the path. Celestia waves both arms.', '"There you are. Sit. ...No, don\'t sit, we\'re going."'],
+  lines: ['You hear Celestia calling before you see the mine.', '"Tess?"', '"Right here." Tess waves you over.'],
   choices: [
     { label: 'Fall in together', sub: 'Both join you', act: s => { Run.join('archer'); Run.join('healer'); RunUI.open('map'); } },
   ],
@@ -98,8 +98,16 @@ EVENTS.pairMeet = {
   scene: 'pairMeet',          // (plan 41) played as an animated scene (js/scenes-c.js), the choice taken in it
   lines: ['Lanterns move at the mouth of the mine. A girl with a bow and a hooded singer stand back to back.', 'Tuskers have them pinned against the rock.', 'The singer rings her bell. The archer doesn\'t miss. There are still too many.'],
   choices: [
-    { label: 'Charge in', sub: 'Fight them together. Both join you', act: s => { Run.join('archer'); Run.join('healer'); Run.fight({ name: 'At the mine door', kinds: ['tusker', 'tusker'] }, 'fight'); } },
-    { label: 'Hold the path behind them', sub: 'Keep more from coming. You take some blows. Both join you', act: s => { s.hp = Math.max(1, Math.round(s.hp - s.hpMax * 0.15)); Run.join('archer'); Run.join('healer'); RunUI.open('map'); } },
+    { label: 'Charge in', sub: 'Fight them together. Both join you', act: s => {
+      Run.join('archer'); Run.join('healer');
+      s.afterCut = 'pairClear';
+      Run.fight({ name: 'At the mine door', kinds: ['tusker', 'tusker'] }, 'fight');
+    } },
+    { label: 'Hold the path behind them', sub: 'Keep more from coming. You take some blows. Both join you', act: s => {
+      s.hp = Math.max(1, Math.round(s.hp - s.hpMax * 0.15));
+      Run.join('archer'); Run.join('healer');
+      Cutscene.play('pairHeld', () => RunUI.open('map'));
+    } },
   ],
 };
 

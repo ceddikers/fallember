@@ -100,6 +100,10 @@ const CardFace = (() => {
   }
   const load = (name, done, rank = 1) => { queue.push({ name, done, rank, tries: 0 }); next(); };
   const lose = id => { delete faces[id]; delete faces[id + '*']; for (const k in bigs) if (k.startsWith(id + ':')) delete bigs[k]; };
+  // An illustrated card from a sheet can share both frame caches with the file-backed cards.
+  function portrait(id, art) {
+    lits[id] = { im: art }; pics[id] = { art, over: null }; lose(id);
+  }
   function lit(id) {
     if (!lits[id]) { const q = lits[id] = { im: null }; if (FILES.ids.includes(id)) load(id + '-s', im => { q.im = im; lose(id); }, 3); else if (live && CardPaint.has(id)) q.im = CardPaint.littleFine(id, CW - 4, CH - 4); }
     return lits[id].im;
@@ -141,14 +145,69 @@ const CardFace = (() => {
     put(g, plates[key], x - 3, y - 2);
   }
 
-  // ---- the suits' marks: shapes, not dots. n units to one of the old eight-by-eight dots
+  // One suit pixel matches one letter pixel, independent of the frame's supersampling.
+  // # is solid ink, + is the shaded facet, and . lets the nameplate show through.
   const marks = store();
   const MARK = {
-    blade: g => { g.save(); g.translate(4, 4); g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(0, -5.5); g.quadraticCurveTo(1.35, -3.9, 1.15, 1.5); g.lineTo(-1.15, 1.5); g.quadraticCurveTo(-1.35, -3.9, 0, -5.5); g.fill(); g.fillRect(-2.3, 1.9, 4.6, 1.05); g.fillRect(-0.6, 2.9, 1.2, 1.7); g.beginPath(); g.arc(0, 4.8, 0.85, 0, 7); g.fill(); g.restore(); },
-    cup: g => { g.beginPath(); g.moveTo(0.3, 0.2); g.lineTo(7.7, 0.2); g.bezierCurveTo(7.7, 3.4, 6.2, 4.5, 4.75, 4.8); g.lineTo(4.75, 6.3); g.bezierCurveTo(5.4, 6.6, 6.5, 6.8, 6.7, 7.9); g.lineTo(1.3, 7.9); g.bezierCurveTo(1.5, 6.8, 2.6, 6.6, 3.25, 6.3); g.lineTo(3.25, 4.8); g.bezierCurveTo(1.8, 4.5, 0.3, 3.4, 0.3, 0.2); g.fill(); },
-    leaf: g => { g.beginPath(); g.moveTo(8, 0); g.bezierCurveTo(8.5, 4.4, 6.2, 7.4, 1.9, 6.3); g.lineTo(0.7, 7.9); g.lineTo(0, 7.3); g.lineTo(1.3, 5.7); g.bezierCurveTo(-0.2, 2.4, 3, -0.4, 8, 0); g.fill(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 0.55; g.beginPath(); g.moveTo(1.7, 6); g.quadraticCurveTo(3.4, 3.6, 6.3, 1.7); g.stroke(); g.globalCompositeOperation = 'source-over'; },
-    stone: g => { g.beginPath(); g.moveTo(2.4, 0.3); g.lineTo(5.9, 0.3); g.lineTo(7.9, 3); g.lineTo(7.3, 6.4); g.lineTo(5.2, 7.8); g.lineTo(1.9, 7.6); g.lineTo(0.1, 5); g.lineTo(0.5, 2.2); g.closePath(); g.fill(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(2.4, 0.3); g.lineTo(3.3, 3); g.lineTo(7.9, 3); g.moveTo(3.3, 3); g.lineTo(1.9, 7.6); g.stroke(); g.globalCompositeOperation = 'source-over'; } };
-  function mark(g, suit, x, y, n, col) { const key = suit + n + col; if (!marks[key]) { const [c, q] = make((8 * n + 2) * DD, (8 * n + 2) * DD); q.scale(DD * n, DD * n); q.translate(1 / n, 1 / n); q.fillStyle = q.strokeStyle = col; MARK[suit](q); marks[key] = c; } put(g, marks[key], x - 1, y - 1); }
+    blade: [
+      '......##',
+      '.....##+',
+      '....##+.',
+      '...##+..',
+      '.###+...',
+      '..##....',
+      '.#.##...',
+      '##..#...'
+    ],
+    cup: [
+      '########',
+      '#.#####+',
+      '#.#####+',
+      '.#####+.',
+      '..+##+..',
+      '...##...',
+      '...##...',
+      '.######.'
+    ],
+    stone: [
+      '..####..',
+      '.#+####.',
+      '##+#####',
+      '##.+++++',
+      '##.####+',
+      '##.##+++',
+      '.#.#+++.',
+      '..++++..'
+    ],
+    leaf: [
+      '....####',
+      '..####+#',
+      '.####.##',
+      '.###.##+',
+      '.##.##+.',
+      '.#.##+..',
+      '.##+....',
+      '#.......'
+    ]
+  };
+  function mark(g, suit, x, y, n, col) {
+    const key = suit + col;
+    if (!marks[key]) {
+      const [c, q] = make(8, 8);
+      q.fillStyle = col;
+      MARK[suit].forEach((row, j) => {
+        for (let i = 0; i < 8; i++) if (row[i] !== '.') {
+          q.globalAlpha = row[i] === '+' ? .64 : 1;
+          q.fillRect(i, j, 1, 1);
+        }
+      });
+      marks[key] = c;
+    }
+    const smooth = g.imageSmoothingEnabled;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(marks[key], x, y, 8 * n, 8 * n);
+    g.imageSmoothingEnabled = smooth;
+  }
 
   // ---- the little card, 44 x 56 with MG round it
   const faces = store();
@@ -271,5 +330,11 @@ q.translate(11, CH - 11); q.fillStyle = 'rgba(11,8,9,0.8)'; q.beginPath(); q.arc
       if (DD !== n) return; if (!job) { if (!L.length) { if (jobs === L) jobs = null; return; } const r = L.shift()(); job = r && r.next ? r : null; }
       for (const t = performance.now(); job && performance.now() - t < SLICE;) if (job.next().done) job = null; setTimeout(one, SLICE); };
     setTimeout(one, 300); }
-  return { get DD() { return DD; }, dots, put, mark, crown, frost, smooth, smoothing, finish, W, H, MG, METAL, big, plate, socket, face, back, bloom, petalAt, star4, crescent, shorter, warm, soon, fetch, pic, lit, FILES };
+  // A transparent rim for tables that lay out their own values and rules.
+  function frame(suit, small=false, sig=false, two) {
+    if (!small) return now(edges, 'b'+suit, () => bigEdge(suit)).c;
+    const one=s=>now(edges,'s'+s+!!sig,()=>smallEdge(s,sig)).c;
+    return two ? joined(one(suit),one(two)) : one(suit);
+  }
+  return { get DD() { return DD; }, dots, put, mark, crown, frost, smooth, smoothing, finish, W, H, MG, METAL, big, plate, socket, frame, face, back, bloom, petalAt, star4, crescent, shorter, warm, soon, fetch, pic, lit, portrait, FILES };
 })();

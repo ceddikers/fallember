@@ -48,8 +48,8 @@ ROAD_EVENTS.dealer = {
           { name: tableHim, text: "That's the game. Nicely played, both of you." },
           { who: 'hero', mood: 'tired', text: 'Does that mean we get the pot?' },
           { name: tableHim, text: "It does. Take what the chair won off me as well. It won't mind." },
-          { who: 'mage', mood: 'happy', text: "Can I come back for a lesson? I've got somebody to play with if I can learn the rules." },
-          { name: tableHim, text: 'Next time. Bring more coins.' },
+          { who: 'mage', mood: 'happy', friends: { hero: 'tilt' }, cueWord: "lesson", text: "Can I come back for a lesson? I've got somebody to play with if I can learn the rules." },
+          { name: tableHim, friends: { mage: 'duck' }, cueWord: "more", text: 'Next time. Bring more coins.' },
           { say: 'He takes out a little knife and cuts a notch in the edge of his table.' },
         ], gain: s => 'The Deck  ·  ' + (s.tableAce ? 'The Ace  ·  +1 Heartstone' : '+2 Heartstones') },
       lost: {

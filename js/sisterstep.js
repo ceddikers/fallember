@@ -15,13 +15,13 @@
 const SS_IN = 0.86, SS_OUT = 0.7, SS_ALONE = 0.25, SS_HOME = 292, SS_KINDS = ['hero', 'duelist', 'archer'];
 // what each does: k its strength on each enemy it is for (every blow together, shared out as in the spars; a normal attack of Ash's is about 3.6, his ultimate 8.6), all: on every enemy
 const SS_MOVES = {
-  sisThree:  { k: 9.2, hint: 'Four cuts on one enemy. The last one is the big one.', line: 'Three. Maybe four.' },
-  sisElbow:  { k: 7.4, push: 0.6, hint: "An elbow, then the sword. Pushes the enemy's next turn back.", line: 'Watch this one.' },
-  sisUp:     { k: 7.6, fx: ['vuln', 2], hint: 'Takes one enemy up in the air and brings it down. It takes more damage for 2 turns.', line: "You're coming with me." },
-  sisScarf:  { k: 6.6, fx: ['weak', 2], hint: 'Her scarf over its eyes, then one hard cut. It hits softer for 2 turns.', line: "What's that behind you?" },
-  sisRoof:   { k: 6, all: true, hint: 'She jumps, and comes down on one enemy. The others get what is left of it.', line: 'Look up!' },
-  sisCircle: { k: 5.6, all: true, fx: ['burn', 2], hint: 'Right round all of them, a cut each. Sets them on fire for 2 turns.', line: 'Nobody move.' },
-  sisLight:  { k: 13, all: true, ult: true, hint: "Everything she has, on every enemy. Needs Ash's ultimate, and uses it up.", line: 'Can I borrow the fire?' },
+  sisThree:  { k: 9.2, hint: 'Four cuts at one enemy. Watch for the fourth. It hits hardest.', line: 'Three. Maybe four.' },
+  sisElbow:  { k: 7.4, push: 0.6, hint: "An elbow, then the blade. Time both hits to delay one enemy's next turn.", line: 'Watch this one.' },
+  sisUp:     { k: 7.6, fx: ['vuln', 2], hint: 'Launch one enemy, then slam it down. Time every hit to make it take 30% more damage for 2 turns.', line: "You're coming with me." },
+  sisScarf:  { k: 6.6, fx: ['weak', 2], hint: "Slip her scarf over one enemy's eyes. Time the cut to make it deal 30% less damage for 2 turns.", line: "What's that behind you?" },
+  sisRoof:   { k: 6, all: true, hint: 'Leap onto one enemy. The impact also hits the 2 nearest enemies.', line: 'Look up!' },
+  sisCircle: { k: 5.6, all: true, fx: ['burn', 2], hint: 'Cut through up to 3 enemies. Keep the timing to Burn them for 2 turns.', line: 'Nobody move.' },
+  sisLight:  { k: 13, all: true, ult: true, hint: "Spend {hero}'s full ultimate ring to hit up to 3 enemies with her strongest attack.", line: 'Can I borrow the fire?' },
 };
 const SS_IDS = Object.keys(SS_MOVES);
 const SS_DEFS = {};          // (as the menu and the auto-battle know them; each time she comes in, the real one is made to fit: SisStep.start)
@@ -31,9 +31,14 @@ const SisStep = {
   on: null, inG: false,
   // is she with them? area 4's roads (not the Yard, not a duel); &sis=1 on the film page
   here() { return !!(window.SIS_WITH || (App.runKind && Run.s && Run.s.act >= 10 && Run.s.act <= 15 && !Run.s.sisAway)); },
-  // (2026-12-24) her night, her lake and her morning take half a second to paint: one of them each time the doors of a screen change have met, and whatever is left at her first fight
-  big: [() => slMorn(), () => slMorn(true), () => dnLake(), () => dnFall(), () => dnPaneList()], bigN: 0,
+  // (2026-12-24) her night, her lake and her morning are painted ahead: one of them each time the doors of a screen change have met, and whatever is left at her first fight (2026-12-26: that was half a second, now about a tenth of it)
+  big: [() => slMorn(), () => slMorn(true), () => dnLake(), () => dnFall(), () => dnPaneList(), ...SisNights.big], bigN: 0,
   atDoor() { const s = typeof Run !== 'undefined' && Run.s; if (!this.warm && s && s.act >= 10 && s.act <= 15 && !s.sisAway && this.bigN < this.big.length && typeof slMorn === 'function') this.big[this.bigN++](); },
+  // (2026-12-26) and her run is drawn out of sight while they choose, one step of it a picture: eight in the first menu of a fight, then one as each turn opens. The browser is slow with what it hasn't run for a while, and that was all in the picture she comes in on
+  ahead(F) {
+    if (!F || F.phase !== 'menu' || !F.turn || F.turn.side !== 'hero' || !this.can(F)) return; const n = F.stats.turns, R = this.pre && this.pre.F === F ? this.pre : (this.pre = { F, n, i: 0, st: {}, v: { x: 0, y: 0, lift: 0, u: { id: 9, side: 'enemy', kind: 'sister' } } }); if (R.i > 7 && R.n === n) return;
+    const p = poseMix(SIS_POSES.runA, SIS_POSES.runB, R.i % 8 / 7); R.n = n; R.v.x -= 8; ART.sister.draw(p, R.st, { live: ART.sister.live(R.v, p, R.i++ / 60, true, null) });
+  },
   can(F) { return !!(F && this.here() && !F.sisUsed && !F.over && F.living('enemy').length); },
   ash(F) { return F.units.find(u => u.kind === 'hero' && u.side === 'hero') || null; },
   alone(F) { return F.units.concat(F.bench || []).filter(u => u.side === 'hero' && u.down).length; },
@@ -159,7 +164,7 @@ const SisStep = {
   mute(typeof FollowFx !== 'undefined' && FollowFx, ['tick', 'reset', 'drawParty', 'freezeBack']); mute(typeof PairCharge !== 'undefined' && PairCharge, ['tick']); mute(typeof PairScene !== 'undefined' && PairScene, ['tick']); mute(typeof FoeHits !== 'undefined' && FoeHits, ['update']); mute(typeof UltReady !== 'undefined' && UltReady, ['ribbons']);
   if (typeof lookFx === 'function') { const f = lookFx; lookFx = function () { if (!SisStep.inG) return f.apply(this, arguments); }; } if (typeof lookGlows === 'function') { const f = lookGlows; lookGlows = function () { if (!SisStep.inG) return f.apply(this, arguments); }; }
   const on = V => SisStep.on && !SisStep.inG && V.F === SisStep.on.F;
-  const up = View.update; View.update = function (t) { const S = on(this) ? SisStep.on : null; if (S) SisStep.swap(() => View.update(t - S.T0)); const r = up.apply(this, arguments); if (S && SisStep.on === S) SisStep.camera(t); return r; };
+  const up = View.update; View.update = function (t) { const S = on(this) ? SisStep.on : null; if (S) SisStep.swap(() => View.update(t - S.T0)); const r = up.apply(this, arguments); if (S && SisStep.on === S) SisStep.camera(t); else if (!SisStep.on && !SisStep.inG) SisStep.ahead(this.F); return r; };
   const dr = View.draw; View.draw = function (g, t) { return on(this) ? SisStep.keep(this, t, dr) : dr.apply(this, arguments); };
   const di = View.drawImpact; View.drawImpact = function (g, t) { const r = di.apply(this, arguments); if (on(this)) SisStep.over(g, t); return r; };
   const r0 = View.rate0; View.rate0 = function (t) { const r = r0.apply(this, arguments), S = SisStep.on; if (!on(this) || !S.vG) return r; return Math.min(r, SisStep.swap(() => View.rate0(t - S.T0))); };
@@ -178,11 +183,11 @@ const SisStep = {
 {
   const M = Menu, ro = M.rows, cf = M.confirm, ca = M.can, hi = M.prompt, wn = M.whyNot, bk = M.back, mv = id => SS_DEFS[id];
   M.rows = function () {
-    if (this.mode === 'swap' && this.sis) return SS_IDS.map(id => ({ id: 'sisMove', sis: id, label: MOVES[id].name, note: SS_MOVES[id].ult ? (SisStep.ready(App.F, id) ? "ASH'S ULTIMATE" : 'NOT READY') : SS_MOVES[id].all ? 'ALL' : '' })).concat([{ id: 'back', label: 'Back' }]);
-    const L = ro.apply(this, arguments); if (this.mode === 'more' && SisStep.here()) { const i = L.findIndex(r => r.id === 'swap') + 1; L.splice(i, 0, { id: 'sister', label: 'His Sister', note: App.F.sisUsed ? 'DONE' : 'ONCE' }); } return L;
+    if (this.mode === 'swap' && this.sis) return SS_IDS.map(id => ({ id: 'sisMove', sis: id, label: MOVES[id].name, note: SS_MOVES[id].ult ? (SisStep.ready(App.F, id) ? "USES ULTIMATE" : 'NOT READY') : SS_MOVES[id].all ? 'UP TO 3' : '' })).concat([{ id: 'back', label: 'Back' }]);
+    const L = ro.apply(this, arguments); if (this.mode === 'more' && SisStep.here()) { const i = L.findIndex(r => r.id === 'swap') + 1; L.splice(i, 0, { id: 'sister', label: nameIn('{sister}'), note: App.F.sisUsed ? 'DONE' : 'ONCE' }); } return L;
   };
   M.can = function (c) { return c.id === 'sister' ? SisStep.can(App.F) : c.id === 'sisMove' ? SisStep.ready(App.F, c.sis) : ca.apply(this, arguments); };
-  M.whyNot = function (c) { if (c && c.id === 'sister') return this.can(c) ? null : 'His sister has already stepped in this fight'; if (c && c.id === 'sisMove') return this.can(c) ? null : "First Light needs Ash's ultimate to be ready"; return wn.apply(this, arguments); };
+  M.whyNot = function (c) { if (c && c.id === 'sister') return this.can(c) ? null : '{hsis} has already stepped in this fight.'; if (c && c.id === 'sisMove') return this.can(c) ? null : "First Light needs {hero}'s ultimate to be ready."; return wn.apply(this, arguments); };
   M.confirm = function () {
     const c = this.mode === 'target' || this.mode === 'analyze' ? null : this.cur(); if (!c || (c.id !== 'sister' && c.id !== 'sisMove')) { if (c && c.id === 'swap') this.sis = false; return cf.apply(this, arguments); }
     this.flashR = this.selRect ? { r: this.selRect.slice(), t: UIA.now() } : null; if (!this.can(c)) { Sfx.play('deny'); this.denyT = UIA.now(); return; } Sfx.play('ui');
@@ -190,7 +195,7 @@ const SisStep = {
     this.pick = { from: 'swap', move: mv(c.sis), choice: { cmd: 'sister', move: c.sis } }; this.mode = 'target'; const f = this.foes(), i = f.findIndex(u => u.id === this.lastTarget); this.tIndex = Math.max(0, i);
   };
   M.back = function () { const was = this.mode, r = bk.apply(this, arguments); if (was === 'swap') this.sis = false; return r; };
-  if (hi) M.prompt = function () { const c = this.mode && this.mode !== 'target' && this.mode !== 'analyze' ? this.cur() : null; if (c && c.id === 'sister') return this.whyNot(c) || 'His sister: she takes this turn. Choose one of her moves. Once a fight'; if (c && this.mode === 'swap' && this.sis) return c.id === 'back' ? 'Back to the commands' : this.whyNot(c) || SS_MOVES[c.sis].hint; const r = hi.apply(this, arguments); return c && c.id === 'more' && this.mode === 'main' && typeof r === 'string' && SisStep.here() ? r.replace(/^More: /, 'More: His Sister, ') : r; };
+  if (hi) M.prompt = function () { const c = this.mode && this.mode !== 'target' && this.mode !== 'analyze' ? this.cur() : null; if (c && c.id === 'sister') return this.whyNot(c) || 'Let {hsis} take this turn. Once per fight. She deals 25% more damage per fallen ally.'; if (c && this.mode === 'swap' && this.sis) return c.id === 'back' ? 'Back to the commands' : this.whyNot(c) || SS_MOVES[c.sis].hint; const r = hi.apply(this, arguments); return c && c.id === 'more' && this.mode === 'main' && typeof r === 'string' && SisStep.here() ? r.replace(/^More: /, 'More: {sister}, ') : r; };
 }
 // ---------------------------------------------------------------- the auto-battle: her best move against whoever is there, once it is worth more than what they'd do themselves
 if (typeof autoOptions === 'function') {

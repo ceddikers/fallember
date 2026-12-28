@@ -9,43 +9,46 @@
 
 const R3N = n => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] || String(n);
 function rv3RestLines(s) {
-  const has = k => rv2Has(s, k), L = [], add = (id, who, mood, text, react) => L.push({ id, who, mood, text, react, hold: -0.45 });          // (quick talk: each line goes a little sooner than in the other scenes)
+  const has = k => rv2Has(s, k), L = [];
+  const add = (id, who, mood, text, direction) => L.push({ id, who, mood, text, hold: -0.45,
+    ...(typeof direction === 'string' ? { react: direction } : direction) });
   const any = ['archer', 'mage', 'healer', 'duelist'].some(has), sc = rv2Score(), him = sc.him, you = sc.you;
   add('okay', 'rival', 'laughing', 'Okay, okay, I\'m done! You got me!');
   add('score', 'rival', 'grin', him > you ? `So that's ${R3N(him)} to ${R3N(you)}. I'm still up, by the way.` : him === you ? `That's ${R3N(you)} all. So technically nobody won.` : `That's ${R3N(you)} to ${R3N(him)}, you. It was really close, though.`);
   add('floor', 'hero', 'deadpan', 'You\'re literally on the floor.');
-  add('sat', 'rival', 'annoyed', 'I sat down. People sit down.');
+  add('sat', 'rival', 'annoyed', 'I sat down. People sit down.', { friends: { mage: 'soft' }, cueWord: "sat" });
   // (the sky lets go: a chain breaks, the bridge lurches)
-  if (has('archer')) add('chain', 'archer', 'shout', 'Did that chain just SNAP?');
+  if (has('archer')) add('chain', 'archer', 'surprised', 'The chain! It\'s gone!', { friends: { healer: 'recoil' }, cueWord: 'chain' });
   else if (has('mage')) add('chain', 'mage', 'surprised', 'What was that? Was that the bridge?');
   else if (has('duelist')) add('chain', 'duelist', 'surprised', 'Uh, was that chain holding us up?');
   else add('chain', 'hero', 'surprised', 'Was that chain holding us up?');
-  if (has('healer')) add('look', 'healer', 'worried', 'Um, guys? It\'s doing it again. Look up!');
+  if (has('healer')) add('look', 'healer', 'worried', "Look up! Here comes another one!");
   else if (has('mage')) add('look', 'mage', 'worried', 'It\'s doing it again! Look, look, up there!');
   add('move', 'rival', 'shout', any ? 'Everybody get behind me! I got this!' : 'Get behind me! I got this!');
-  add('come', 'rival', 'annoyed', 'Wait, no, come on. Light up! Why won\'t you light up?');
+  add('come', 'rival', 'annoyed', 'Wait, no, come on. Light up! Why won\'t you light up?', { friends: { hero: 'look' }, cueWord: "Light" });
   add('catch', 'rival', 'shout', 'Matchstick! Catch!');
   // (thrown, caught, and the bolt cut in half)
   add('what', 'rival', 'surprised', '...What.');
-  add('since', 'rival', 'shout', 'WHAT was that? Since when does it do that?');
+  add('since', 'rival', 'shout', 'WHAT was that? Since when does it do that?', { friends: { duelist: 'recoil' }, cueWord: "WHAT" });
   add('threw', 'hero', 'half', 'I don\'t know, you threw it at me!');
-  add('hide', 'rival', 'surprised', 'Yeah, to block with! I thought you\'d like, hide behind it! You cut lightning in half, man!');
-  if (has('archer')) { add('again', 'archer', 'laughing', 'Do it again!'); if (has('healer')) add('dont', 'healer', 'worried', 'Please do not do it again.'); }
+  add('hide', 'rival', 'surprised', 'I thought you\'d hold it up like a shield! You just cut lightning in half!', { friends: { archer: 'look' }, cueWord: "lightning" });
+  if (has('archer')) { add('again', 'archer', 'laughing', 'Do it again!', { friends: { healer: 'look' } }); if (has('healer')) add('dont', 'healer', 'worried', 'Please don\'t. I\'m still seeing spots.', { friends: { archer: 'duck' }, cueWord: 'spots' }); }
   else if (has('mage')) add('again', 'mage', 'happy', 'That was so cool! Do it again! Wait, no, don\'t.');
   else if (has('healer')) add('dont', 'healer', 'worried', 'Please never do that again.');
   add('here', 'hero', 'neutral', 'Here, you want it back?');
   add('keep', 'rival', 'quiet', 'Keep it a bit, would you? Look at it. Soon as you touch it, it lights right up.');
-  add('sick', 'rival', 'quiet', 'I\'ve made it carry me home five times. I think it\'s sick of me.');
-  add('once', 'hero', 'half', typeof Bank !== 'undefined' && Bank.story && Bank.story.rival2Bowl ? (any ? 'You told us you went up once.' : 'You told me you went up once.') : 'You kept coming back up here?');
-  add('lots', 'rival', 'annoyed', typeof Bank !== 'undefined' && Bank.story && Bank.story.rival2Bowl ? 'Well, once sounds a lot better than five!' : "Yeah, well, look who's talking!");
-  add('loan', 'rival', 'serious', 'Hey. It\'s a loan, okay? You\'ve got to come back and give it to me.');
+  add('sick', 'rival', 'quiet', 'I\'ve made it carry me home five times. I think it\'s sick of me.', { friends: { hero: 'lean' }, cueWord: "carry" });
+  const bowl = typeof Bank !== 'undefined' && Bank.story && Bank.story.rival2Bowl;
+  add('once', 'hero', 'neutral', bowl ? "You know, I bet it likes hearing about your day." : "Five times. It came back for you every time.");
+  add('lots', 'rival', 'quiet', bowl ? "You'd better tell it how today ends, then." : "Yeah. I guess it did.");
+  add('loan', 'rival', 'serious', 'Hey. It\'s a loan, okay? You\'ve got to come back and give it to me.', { friends: { duelist: 'tilt' }, cueWord: "loan" });
   add('deal', 'hero', 'neutral', 'Okay. Deal.');
-  add('scarf', 'rival', 'grin', 'Cool. Also your scarf\'s on fire.');
+  add('scarf', 'rival', 'grin', 'Cool. Also your scarf\'s on fire.', { friends: { hero: 'recoil' }, cueWord: 'fire' });
   add('where', 'hero', 'surprised', 'What? Where?', 'notice');
   return L;
 }
 function rv3RestScene(s) {
-  return [{ pic: 'rival-ring', desc: 'The long bridge above the clouds after the duel. Ash hangs in the air over it with the rival\'s sword, both embers lit, and a bolt of lightning splits in two round him.', lines: rv3RestLines(s).map(l => ({ who: l.who, mood: l.mood, text: l.text })) }];
+  return [{ pic: 'rival-ring', desc: 'High above the clouds, the rival is down on one knee in front of {hero}. Lightning flickers along the chains of the bridge.', lines: rv3RestLines(s).map(l => ({ who: l.who, mood: l.mood, text: l.text })) }];
 }
 
 const R3R = {
@@ -68,7 +71,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       this.wait = (i, t) => {
         const id = this.LINES[i].id;
         if (i === 0) return 2.0;
-        if (id === 'chain') { T.stand = t + 0.1; T.boom = t + 1.0; return T.boom + 0.9; }          // (getting up off his sword when it hits)
+        if (id === 'chain') { T.stand = t + 0.1; T.boom = t + 1.0; return T.boom + 0.3; }          // call out on the first lurch
         if (id === 'move') { T.front = t - 0.1; return t + 0.35; }
         if (id === 'come') { T.fizz = t + 0.15; return t + 0.9; }
         if (id === 'what') {
@@ -268,8 +271,16 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
         }
         for (let i = 0; i < 5; i++) if (hash2(i, tq >> 1, 89) > 0.4) { const k = -0.8 + i * 0.4; trBoltDraw(q, X + k * W, top(k), X + k * W * 1.05 + (hash2(i, tq, 90) - 0.5) * 30, top(k) + 24, 880 + i + tq, 2, 1, { thin: true, forks: 0.3, pal: RV_EL }); }
       }
-      // one flash, on the cut
-      if (c >= 0 && c < 0.14) { q.globalAlpha = 0.6 * (1 - c / 0.14); q.fillStyle = '#fff4dc'; q.fillRect(-16, -16, AW + 32, AH + 32); q.globalAlpha = 1; }
+      // Let the approaching bolt light the bridge before the blades meet.
+      // Keep Ash and the two halves of the bolt visible at contact.
+      if (c > -0.12 && c < 0.18) {
+        const flash = smooth((c + 0.12) / 0.12) * (1 - smooth(c / 0.18));
+        q.save();
+        q.globalAlpha *= (uiMotion() ? 0.28 : 0.06) * flash;
+        q.fillStyle = '#fff4dc';
+        q.fillRect(-16, -16, AW + 32, AH + 32);
+        q.restore();
+      }
       // embers coming down all round them afterwards
       const em = this.ev(t, T.cut + 0.3, T.land + 7, 0.4, 3);
       if (em > 0) for (let i = 0; i < 70; i++) {

@@ -19,8 +19,8 @@ if (typeof BOON_ICONS !== 'undefined') {
 // ---------------------------------------------------------------- Thunderhead, for the hero
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.thunderhead = NEW_WEAPONS.thunderhead = { name: 'Thunderhead', slot: 'weapon', rar: 4, relic: true, own: 'THE STORM DRUMMER', stat: { str: 30, crit: 5 },
-    fx: { breakEvery: 4 }, text: "Every 4th clean hit with it knocks a quarter off the enemy's stagger bar.",
-    fx5: { breakEvery: 3 }, text5: "Every 3rd clean hit with it knocks a quarter off the enemy's stagger bar.", embers: 200 };
+    fx: { breakEvery: 4 }, text: "Every 4th CLEAN hit fills 25% of the enemy's stagger bar.",
+    fx5: { breakEvery: 3 }, text5: "Every 3rd CLEAN hit fills 25% of the enemy's stagger bar.", embers: 200 };
   ITEMS.relic_thunderhead = { name: 'Relic: Thunderhead', rar: 4, kind: 'relic', gear: 'thunderhead' };
 }
 // its shape: a broad dark blade, notched once near the tip like a bolt, a gold line down it
@@ -60,13 +60,13 @@ ROAD_EVENTS.drumman = {
     ];
     return [
       { say: 'A man stands by the road with his back to you, hitting one small drum. There are four more in a ring behind his head.' },
-      { who: 'mage', mood: 'surprised', text: "Watch his hand. See? Right when he hits it. I want to try that." },
+      { who: 'mage', mood: 'surprised', friends: { hero: 'lean' }, text: "Watch his hand. See? Right when he hits it. I want to try that." },
       { name: thdHim, text: "You've got a good eye. Think you could do it with me?" },
-      { who: 'hero', mood: 'tired', text: "Maybe. What's the occasion?" },
+      { who: 'hero', mood: 'neutral', text: "Maybe. What's the occasion?" },
       { name: thdHim, text: "The hill festival. They stopped holding it years ago, but every spring I get the drums out." },
-      { name: thdHim, text: "I used to have five players answering me. You could do it with your weapons. Block on the beat." },
+      { name: thdHim, friends: { mage: 'bow' }, cueWord: "five", text: "I used to have five players answering me. You could do it with your weapons. Block on the beat." },
       { who: 'archer', mood: 'surprised', text: "What happens if we come in late?" },
-      { name: thdHim, text: "Hear that thunder? That's one drum. Miss enough and you'll hear all five." },
+      { name: thdHim, friends: { archer: 'recoil' }, cueWord: "thunder", text: "Hear that thunder? That's one drum. Miss enough and you'll hear all five." },
     ];
   },
   choices: [
@@ -80,7 +80,7 @@ ROAD_EVENTS.drumman = {
             { name: thdHim, text: "No, you played it right. I'd forgotten how the quiet ending goes. That's worth another stone." });
           else L.push({ name: thdHim, text: "That's the whole piece. Give me a minute. I haven't played it that fast in years." },
             { who: 'mage', mood: 'hurt', text: "Is that high ringing sound part of it? Can somebody else hear it too?" },
-            { name: thdHim, text: "That's in our ears. It'll go away." });
+            { name: thdHim, friends: { mage: 'look' }, cueWord: 'ears', text: "That's in our ears. It'll go away." });
           if (s && s.thdSword) L.push({ name: thdHim, text: "Here, hold this sword by the grip. Feel that? It's been humming ever since a bolt struck it." },
             { who: 'hero', mood: 'surprised', text: "Yeah. It's warm, too. How long ago was that?" },
             { name: thdHim, text: "Three summers ago. Keep it. Take my spare stick too, if you want to practise the beat." });
@@ -95,16 +95,16 @@ ROAD_EVENTS.drumman = {
           return [
             { name: thdHim, text: "And rest. That's the end. You can put your arms down now." },
             { who: 'archer', mood: 'hurt', text: "Where did we lose you?" },
-            { name: thdHim, text: "Just after the first roll. You were still counting in fours when I went to three." },
+            { name: thdHim, friends: { archer: 'duck' }, cueWord: 'roll', text: "Just after the first roll. You were still counting in fours when I went to three." },
             { say: 'He turns his back and starts again on the one small drum.' },
           ];
         }, gain: 'Nothing gained. Everyone is left badly hurt' } },
     { label: 'Leave him to practise', fx: s => thdKeep('walked'),
       after: [
-        { who: 'hero', mood: 'tired', text: "Not today. We've got a long road." },
+        { who: 'hero', mood: 'neutral', text: "Not today. We've got a long road." },
         { name: thdHim, text: 'Then walk in time, at least. Left foot on the one.' },
         { say: 'He plays you down the road. You are half a mile off before anyone notices you are all in step.' },
-        { who: 'archer', mood: 'surprised', text: "Stop it. All of you. I just got that tune out of my head." },
+        { who: 'archer', mood: 'surprised', friends: { duelist: 'duck' }, cueWord: 'Stop', text: "Stop it. All of you. I just got that tune out of my head." },
       ],
       gain: 'Nothing gained, nothing lost' },
   ],

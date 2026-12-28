@@ -13,50 +13,53 @@ function homeFalls() {
   return n === 0 ? 'He hasn\'t needed it yet.' : n === 1 ? 'I did. Once, so far.' : n === 2 ? 'I did. Twice, so far.' : 'I did. ' + inWords(n).replace(/^./, m => m.toUpperCase()) + ' times, so far.';
 }
 function homeLines(has) {
-  const { L, add, first, any } = s3Lines(has), E = (id, text) => L.push({ id, voice: 'ember', text }), kin = s3Kin.filter(has), n = kin.length + 1;
+  const { L, add, first, any } = s3Lines(has), E = (id, text, o) => L.push({ id, voice: 'ember', text, ...o }), kin = s3Kin.filter(has), n = kin.length + 1;
   if (any) {
     add('down', first('archer', 'mage', 'healer', 'duelist'), 'worried', 'Are we down?');
     E('let', 'You\'re down. You can let go of him now.');
   }
   if (has('duelist') && has('healer')) {
-    add('burn', 'duelist', 'neutral', 'Can anyone else smell burning?');
-    add('that', 'healer', 'stern', 'That\'s you. Hold still.');
+    add('burn', 'duelist', 'neutral', 'Can anyone else smell burning?', { friends: { archer: 'look' }, cueWord: "burning" });
+    add('that', 'healer', 'stern', 'That\'s you. Hold still.', { friends: { duelist: 'duck' } });
   }
   add('count', 'master', 'lesson', HOME_COUNT.slice(0, n).join('. ') + '.', { hold: 0.2 });
-  E('six', HOME_COUNT[n] + '.');
+  E('six', HOME_COUNT[n] + '.', { friends: { hero: 'look' } });
   add('how', 'hero', 'neutral', 'How long have you known she was in here?');
-  add('who', 'master', 'neutral', 'Known who was in where?');
-  E('ears', 'There go his ears.');
+  add('who', 'master', 'neutral', 'Known who was in where?', { friends: { mage: 'lean' } });
+  E('ears', 'There go his ears.', { friends: { hero: 'lean' }, cueWord: "ears" });
   if (any) add('red', first('mage', 'duelist', 'archer', 'healer'), 'surprised', 'They\'ve gone bright red!');
   add('cold', 'master', 'sigh', 'It\'s cold out.');
-  if (has('healer')) {
-    if (n > 2) add('in', 'healer', 'stern', 'Inside, ' + (n > 3 ? 'everyone' : CAST_NAMES[kin.find(k => k !== 'healer')]) + '. Not you, {hero}.'); else add('in', 'healer', 'neutral', 'I\'ll be inside.');
-    if (has('mage')) { add('quest', 'mage', 'pout', 'But I\'ve got so many questions!'); add('so', 'healer', 'stern', 'So has he. Inside.'); }
-  } else if (n > 2) add('in', first('archer', 'duelist'), 'neutral', 'Come on. Leave them to it.');
-  else if (any) add('in', kin[0], 'neutral', 'I\'ll be inside.');
+  if (has('healer')) add('in', 'healer', 'neutral', n > 2 ? "Come on. Let's give them a minute." : "I'll be inside.");
+  else if (n > 2) add('in', first('archer', 'duelist'), 'neutral', 'Come on. Leave them to it.');
+  else if (any) add('in', kin[0], 'neutral', has('mage') ? "I'll go in, then." : "I'll be inside.");
+  if (has('mage')) {
+    add('quest', 'mage', 'worried', '{hero}? Do you want me to stay?');
+    add('wait', 'hero', 'worried', 'Will you wait up for me?');
+    add('so', 'mage', 'neutral', 'Of course I will.');
+  }
   add('gave', 'hero', 'angry', 'How many times did I ask you what happened to her? You could\'ve just pointed at my sword.');
   add('didnt', 'master', 'neutral', 'I could have.');
   add('why', 'hero', 'angry', 'Then why didn\'t you?');
-  add('small', 'master', 'sigh', 'For a long time I hoped I was wrong. You were so little when the sword came back.');
+  add('small', 'master', 'sigh', 'For a long time I hoped I was wrong. You were so little when the sword came back.', { friends: { hero: 'bow' }, cueWord: "little" });
   add('came', 'hero', 'neutral', 'Who brought it back?');
   add('own', 'master', 'neutral', 'Nobody. I opened the gate one morning and there it was, stuck in the dirt. Still lit.');
   add('knew', 'hero', 'worried', 'And you were sure it was hers?');
-  add('best', 'master', 'sigh', 'I knew every nick in that blade. Best pupil I ever had. I stood right here and told her she was ready.');
-  E('again', 'Best pupil? Sorry, could you say that part again?');
+  add('best', 'master', 'sigh', 'I knew every nick in that blade. Best pupil I ever had. I stood right here and told her she was ready.', { friends: { hero: 'look' }, cueWord: "pupil" });
+  E('again', 'Best pupil? Sorry, could you say that part again?', { friends: { hero: 'soft' }, cueWord: "pupil" });
   add('no', 'master', 'neutral', 'No.');
   E('pack', 'I\'d already packed, you know. If you\'d said no, I\'d have gone anyway.');
   add('bag', 'master', 'neutral', 'I know. You left your bag by the gate.');
   add('give', 'hero', 'worried', 'I had a perfectly good sword. Why give me hers?');
-  add('look', 'master', 'neutral', 'You left your bag in the same spot she did. I wanted somebody up there looking after you.');
+  add('look', 'master', 'neutral', 'You left your bag in the same spot she did. I wanted somebody up there looking after you.', { friends: { hero: 'bow' }, cueWord: "bag" });
   E('falls', homeFalls());
   add('shut', 'hero', 'worried', 'Were you going to let me close the wound? Even if it meant losing her?');
   add('thought', 'master', 'sigh', 'I came out to tell you that morning. I had it all worked out.');
   add('keep', 'hero', 'deadpan', 'You said it\'d keep.');
   add('did', 'master', 'sigh', 'I did. I thought if I told you, you\'d never pick up that sword again. I\'m sorry, lad.');
-  E('ask', 'Can I have a say in this? It\'s my sword.');
+  E('ask', 'Can I have a say in this? It\'s my sword.', { friends: { hero: 'look' }, cueWord: "say" });
   add('want', 'hero', 'embarrassed', 'Sorry. What do you want?');
   E('bits', 'I don\'t know. I remember being on the mountain, and then I was on my way somewhere.');
-  E('take', 'It\'s easier to remember up there. Take me back and ask me again.');
+  E('take', 'It\'s easier to remember up there. Take me back and ask me again.', { friends: { hero: 'nod' }, cueWord: "back" });
   add('okay', 'hero', 'determined', 'Okay. We\'ll go tomorrow.');
   add('stay', 'master', 'neutral', 'Leave her here with me tonight, then.');
   add('sleeps', 'hero', 'half', 'She sleeps a lot. Don\'t take it personally.');
@@ -68,7 +71,7 @@ function homeLines(has) {
   E('roof', 'I told him to wait till I got back!');
   return L;
 }
-const homeScene = s => [{ pic: 'intro-yard', desc: 'The Yard at sunset. The old sword master stands by the rail with a sword that is on fire, and Ash is walking away from him with an empty scabbard.', lines: homeLines(k => rv2Has(s, k)).map(l => ({ who: l.who, voice: l.voice, mood: l.mood, text: l.text })) }];
+const homeScene = s => [{ pic: 'intro-yard', desc: 'The Yard at sunset. The old sword master stands by the rail. A flash of orange light fills the yard.', lines: homeLines(k => rv2Has(s, k)).map(l => ({ who: l.who, voice: l.voice, mood: l.mood, text: l.text })) }];
 
 // Ash's sword in somebody else's hands: his own look (js/weapons.js), drawn from the hand (x, y) out to len at ang (down the screen is +)
 function homeSword(q, x, y, ang, len) {
@@ -204,7 +207,11 @@ if (typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES.area3Truth) {
         if (k === 'duelist') { const b = ev(t, this.sAt('burn', 0.1), this.sAt('that', 0.2), 0.3, 0.3); p.tip -= 9 * b * (1 + 0.3 * Math.sin(t * 9)); const j = ev(t, T.pat || Infinity, (T.pat || Infinity) + 0.12, 0.08, 0.4); p.lean += 3 * j; p.drop -= 1.5 * j; }
         if (k === 'healer' && T.pat) { const s = ev(t, T.pat - 0.3, T.pat, 0.3, 0.4); this.toward(p, { lEx: 8, lEy: -30, lHx: 14, lHy: -40, lean: 4, tip: -8 }, s); }
         p.tip -= 7 * ev(t, T.drop + 0.1, T.drop + 1.3, 0.15, 0.6);          // (everyone looks round at the clatter)
-        if (k === 'mage' && this.li('quest') >= 0) { const s = ev(t, this.S_('quest') - 0.1, this.E_('quest'), 0.2, 0.4); this.toward(p, { lEx: 4, lEy: -22, lHx: 11, lHy: -26, lean: 3, tip: -5 }, s); p.drop -= 1.2 * s * Math.max(0, Math.sin(t * 12)); }
+        if (k === 'mage' && this.li('quest') >= 0) {
+          const s = ev(t, this.S_('quest') - 0.1, this.E_('wait'), 0.35, 0.4);
+          this.toward(p, { lEx: 4, lEy: -22, lHx: 10, lHy: -25, lean: 3, tip: -4 }, s);
+          p.tip += 8 * ev(t, this.S_('so'), this.S_('so') + 0.22, 0.16, 0.35);
+        }
       });
     },
     heroAt(t) {
@@ -216,7 +223,10 @@ if (typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES.area3Truth) {
       L(this.S_('how') - 0.1, this.E_('who') - 0.2, LOOK); L(this.S_('gave') - 0.1, this.E_('didnt'), LOOK); L(this.S_('shut') + 0.1, this.E_('thought') - 0.8, LOOK); L(this.S_('ask') + 0.4, this.E_('take') + 0.2, LOOK);
       p = poseMix(p, GIVE, up(t, T.offer, 0.5)); p = Object.assign({}, poseMix(p, walk, up(t, T.give + 0.15, 0.5)));
       p.leanF = (p.leanF || 0) + 0.05 * ev(t, this.S_('own') + 1.2, this.E_('own') - 0.6, 0.4, 0.5);          // (down at where he's standing)
-      return { x: w.x, y: w.y, lift: 0, ang: Math.PI * 0.98, p, sheathed: t < T.give ? false : 'down', walking: w.on > 0.01, ladle: null, glance: false };
+      // Keep the blade upright through both turns, clear of Sophie as she walks past.
+      if (this.li('quest') >= 0) L(this.S_('quest') - 0.45, T.mage + 1.0, LOOK);
+      const turn = this.li('quest') < 0 ? 0 : up(t, this.S_('quest') + 0.15, 0.5) * (1 - up(t, T.mage, 0.55));
+      return { x: w.x, y: w.y, lift: 0, ang: Math.PI * (0.98 - 0.94 * turn), p, sheathed: t < T.give ? false : 'down', walking: w.on > 0.01, ladle: null, glance: false };
     },
     heroSprite(t) { const s = SceneA.heroSprite.call(this, t); this.P.hero.lift = 0; this.P.hero.a = this.shown(t); return s; },
     afterOf(k) { return k !== 'hero' ? null : q => { const t = this.t; if (t < this.T.give) this.flame(q, t, this.sword(t), this.fire(t) * this.shown(t), this.P.hero.y); }; },

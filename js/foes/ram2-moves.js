@@ -75,7 +75,7 @@ const RM_LOCK = {
 for (const k in RM_LOCK) {
   const L = RM_LOCK[k];
   MOVES['rmLock_' + k] = Object.assign({ name: 'Lock Horns', who: k, reach: 20, delay: 1.1, noCut: true, rmLock: true,
-    hint: 'Meet its horns head on. Press in time to throw it aside.', note: 'Win: it is Stunned and loses its turn. Lose: it charges you point blank.',
+    hint: 'Match the prompts to throw the ram aside.', note: 'Win to Stun it for 1 turn. Lose and it charges at close range.',
     tail: RM_TAIL, end: 0.64 }, L);
 }
 
@@ -203,10 +203,10 @@ function rmStatuses(F, u, add) {
 }
 if (typeof GLOSSARY !== 'undefined') {
   const es = [
-    { id: 'headToHead', name: 'Head to Head', icon: 'headToHead', short: 'Its horns are lowered at one of you. That one can Attack it to lock horns. Left alone, it charges them, harder.',
-      full: 'A Thunder Ram lowers its horns at one of the party and waits. If that fighter uses Attack on it, they lock horns: press in time to throw it aside (it is Stunned and loses its turn). Lose, and it charges them point blank. Leave it, and on its turn it charges them anyway, harder. Swapping them out puts the newcomer in its way.' },
-    { id: 'facedDown', name: 'Faced Down', icon: 'headToHead', short: 'A Thunder Ram has its horns lowered at you. Attack it to lock horns, or it charges you, harder.',
-      full: 'A Thunder Ram has its horns lowered at this fighter. Their Attack on it locks horns, and a short press string in their own style decides it.' },
+    { id: 'headToHead', name: 'Head to Head', icon: 'headToHead', short: 'The ram is aiming at one ally. Have them use Attack to lock horns before it charges.',
+      full: 'Use Attack on the ram with the fighter it faces. Match the prompts to throw it aside and Stun it for 1 turn. Lose and it charges at close range. Ignore it and it charges even harder. Swap out and the incoming ally takes your place.' },
+    { id: 'facedDown', name: 'Faced Down', icon: 'headToHead', short: 'The ram is aiming at you. Use Attack to lock horns or take a stronger charge.',
+      full: 'Use Attack on the ram, then match your fighter\'s prompts. Win to Stun it for 1 turn. Lose and it charges you. Ignore it and the charge hits even harder.' },
   ];
   for (const e of es) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 }

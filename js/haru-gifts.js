@@ -90,8 +90,8 @@ if (typeof dlBraceV === 'function') { const bv0 = dlBraceV; dlBraceV = function 
 // ---------------------------------------------------------------- THE GATE SWORD: far longer than he is used to, thin, and bent like a branch
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.gateSword = NEW_WEAPONS.gateSword = { name: 'The Gate Sword', slot: 'weapon', rar: 4, relic: true, own: 'LORD HARU', stat: { str: 28, crit: 5 },
-    fx: { gateMul: 0.4, gatePetal: 0.3 }, text: "His counters deal 40% more damage and leave petals on the enemy. When its next turn starts, they cut it for 30% of the counter's damage.",
-    fx5: { gateMul: 0.6, gatePetal: 0.45 }, text5: "His counters deal 60% more damage and leave petals on the enemy. When its next turn starts, they cut it for 45% of the counter's damage.", embers: 200 };
+    fx: { gateMul: 0.4, gatePetal: 0.3 }, text: "Counters deal 40% more damage. At the start of the target's next turn, petals deal 30% of the counter's damage.",
+    fx5: { gateMul: 0.6, gatePetal: 0.45 }, text5: "Counters deal 60% more damage. At the start of the target's next turn, petals deal 45% of the counter's damage.", embers: 200 };
   if (typeof IT_ART !== 'undefined') { IT_ART.gatesword = '...........w/..........w./.........wl./........wl../.......wl.../......wl..../.....wl...../.y..wl....../..ywl......./..Dy......../.CD.y......./CD..........'; IT_SPECIAL.gateSword = 'gatesword'; IT_PAL.gateSword = ['#8a2c5a', '#f490b4', '#ffdce8']; }
   ITEMS.relic_gateSword = { name: 'Relic: The Gate Sword', rar: 4, kind: 'relic', gear: 'gateSword' };
 }

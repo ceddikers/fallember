@@ -162,11 +162,11 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
   duelistJoin: [
     { pic: 'duelist-join', desc: 'The mist thinning on a pine road. The masked fencer gives a small, showy half bow to the swordsman and the girl mage, his blade resting on his shoulder.',
       lines: [
-        { who: 'duelist', mood: 'bow', text: "Thanks, man. I totally didn't see that one. That's on me." },
+        { who: 'duelist', mood: 'surprised', text: "Where'd that one come from? Thanks. I'd have lost an ear." },
         { who: 'duelist', mood: 'neutral', text: 'I\'m Simon. You guys are going up? Me too. Mind if I tag along?' },
-        { who: 'mage', mood: 'happy', text: 'Yes! Wait, how far up have you been?' },
-        { who: 'duelist', mood: 'smirk', text: 'Past the trees, once. I came back down a lot faster than I went up.' },
-        { who: 'hero', mood: 'neutral', text: 'Sure. Just keep up.' },
+        { who: 'mage', mood: 'happy', text: 'Sure! How far up have you been?' },
+        { who: 'duelist', mood: 'smirk', friends: { mage: 'soft' }, text: 'Past the trees, once. I came back down a lot faster than I went up.' },
+        { who: 'hero', mood: 'half', text: 'Stay close this time, will you?' },
       ] },
   ],
   // the rival, on the road
@@ -175,19 +175,22 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
       lines: [
         { who: 'rival', mood: 'grin', text: 'Hold it! Is that an ember blade? You\'ve got one too?' },
         { who: 'hero', mood: 'deadpan', text: 'Yeah. Can you move?' },
-        { who: 'rival', mood: 'posing', text: 'Best sword on the mountain, right here. So here\'s the deal, Matchstick. You and me, and you just have to last as long as you can.' },
-        { who: 'duelist', mood: 'neutral', text: 'Careful, he\'s actually good. Look how light he is on his feet.' },
-        { who: 'mage', mood: 'worried', text: "You don't have to fight him. Do you have to fight him?" },
-        { who: 'hero', mood: 'determined', text: 'Yeah, kind of.' },
+        { who: 'rival', mood: 'posing', text: 'What, and miss this? Best sword on the mountain, right here. Come on, Matchstick. You and me! Let\'s see how long you last.' },
+        { who: 'duelist', mood: 'neutral', friends: { hero: 'lean' }, cueWord: 'feet', text: 'Careful. Look at his feet. He can get to you from there.' },
+        { who: 'mage', mood: 'worried', friends: { duelist: 'tilt' }, cueWord: 'around', text: "We could just walk around him, couldn't we?" },
+        { who: 'hero', mood: 'half', with: 'mage', friends: { mage: 'duck', duelist: 'soft' }, cueWord: 'fast', text: 'We could. I want to see how fast he is.' },
+        { who: 'hero', mood: 'half', without: 'mage', text: 'All right. Show me what you can do.' },
       ] },
   ],
   rivalWon: [
     { pic: 'rival-after', desc: 'The rival sits on a rock on the misty road, laughing, his gold-fire blade across his knees. The white-haired swordsman stands breathing hard, still on guard.',
       lines: [
         { who: 'rival', mood: 'laughing', text: 'Ha! Okay! That\'s enough. I\'m calling it.' },
-        { who: 'rival', mood: 'grin', text: 'That\'s one to nothing, me. Don\'t argue. I was going easy on you. Mostly.' },
-        { who: 'rival', mood: 'generous', text: 'Here, take this. Nobody\'s lasted that long before. You\'re my rival now, Matchstick.' },
-        { who: 'hero', mood: 'deadpan', text: 'I didn\'t ask for a rival.' },
+        { who: 'rival', mood: 'grin', friends: { duelist: 'tilt' }, cueWord: "me", text: "That's one to nothing, me." },
+        { who: 'hero', mood: 'surprised', text: 'You just gave up.' },
+        { who: 'rival', mood: 'grin', text: "Don't be ridiculous. I went easy on you. Mostly.", friends: { mage: 'shake' }, cueWord: 'Mostly' },
+        { who: 'rival', mood: 'generous', friends: { mage: 'look', duelist: 'soft' }, cueWord: "rival", text: 'Here, take this. I haven\'t had that much fun in years. You\'re my rival now, Matchstick.' },
+        { who: 'hero', mood: 'deadpan', friends: { duelist: 'laugh' }, cueWord: "ask", text: 'I didn\'t ask for a rival.' },
         { who: 'rival', mood: 'posing', text: 'You didn\'t have to! See you up the road!' },
       ] },
   ],
@@ -195,9 +198,17 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
     { pic: 'rival-after', desc: 'The rival sits on a rock on the misty road, laughing, his gold-fire blade across his knees. The white-haired swordsman is down on one knee.',
       lines: [
         { who: 'rival', mood: 'laughing', text: 'Ha! Not bad! You held on longer than most.' },
-        { who: 'rival', mood: 'generous', text: 'Here, drink that. You look awful, and people are gonna think I was mean about it. One to nothing, Matchstick.' },
+        { who: 'hero', mood: 'hurt', text: "You're not even out of breath." },
+        { who: 'rival', mood: 'grin', text: "Nope! Just... give me a second.", friends: { mage: 'tilt' }, cueWord: 'second' },
+        { who: 'rival', mood: 'generous', text: "Here, drink that. You look awful, and people are gonna think I was mean about it." },
+        { who: 'rival', mood: 'posing', text: "One to nothing! Get some rest, Matchstick. I want a rematch." },
         { who: 'hero', mood: 'hurt', text: '...' },
-        { who: 'duelist', mood: 'neutral', text: 'If it helps, he beat me too. I didn\'t last as long as you did.' },
+        { who: 'duelist', mood: 'neutral', friends: { hero: 'soft' }, cueWord: "too", text: 'If it helps, he beat me too. I didn\'t last as long as you did.' },
+        { who: 'hero', mood: 'hurt', with: 'duelist', text: "How long did you last?" },
+        { who: 'duelist', mood: 'neutral', text: "He was still telling me the rules.", friends: { hero: 'soft' }, cueWord: 'rules' },
+        { who: 'hero', mood: 'half', with: 'duelist', text: "Thanks, Simon." },
+        { who: 'mage', mood: 'worried', without: 'duelist', text: "Are you okay? Here, let me help you up." },
+        { who: 'hero', mood: 'hurt', with: 'mage', without: 'duelist', text: "Yeah. Give me your hand, would you?" },
       ] },
   ],
   // after the frozen bearer: the stranger takes the cold sword
@@ -207,23 +218,27 @@ if (typeof CUTSCENES !== 'undefined') Object.assign(CUTSCENES, {
         { who: 'mage', mood: 'surprised', text: "Wait, it's him! The guy with the lantern!" },
         { who: 'stranger', mood: 'thankful', text: 'I heard the ice break. So this is where he was. Thank you for finding him.' },
         { who: 'hero', mood: 'worried', text: "His sword's cold." },
-        { who: 'stranger', mood: 'sad', text: "It is. The ember in it went out years ago. That can happen when a bearer doesn't come home." },
-        { who: 'hero', mood: 'worried', text: '...They can go out?' },
+        { who: 'stranger', mood: 'sad', friends: { hero: 'lean' }, cueWord: "out", text: "It is. The ember in it went out years ago. That can happen when a bearer doesn't come home." },
+        { who: 'hero', mood: 'worried', friends: { duelist: 'bow' }, cueWord: "out", text: '...They can go out?' },
         { who: 'stranger', mood: 'asking', text: 'They can. May I take it somewhere safe?' },
-        { who: 'duelist', mood: 'cold', text: 'Safe where?' },
-        { who: 'stranger', mood: 'smile', text: 'The Abbey. We look after them there. Someone ought to.' },
+        { who: 'duelist', mood: 'cold', alt: ['mage', 'hero'], text: 'Safe where?' },
+        { who: 'stranger', mood: 'smile', friends: { mage: 'look' }, cueWord: "Abbey", text: 'The Abbey. We look after them there. Someone ought to.' },
         { who: 'hero', mood: 'neutral', text: 'Okay.' },
         { who: 'stranger', mood: 'lantern', text: 'Would you like to come and see them one day?' },
-        { who: 'hero', mood: 'half', text: '...Maybe.' },
+        { who: 'hero', mood: 'half', friends: { mage: 'bow' }, cueWord: "Maybe", text: '...Maybe.' },
         { who: 'stranger', mood: 'smile', text: 'Thank you. Mind the cracks on your way back, and do get some sleep.' },
       ] },
   ],
 });
 
+if (typeof CUTSCENES !== 'undefined') {
+  for (const id of ['rivalMeet', 'rivalWon', 'rivalLost', 'bearerAfter']) CUTSCENES[id].partyOnly = true;
+}
+
 // the meeting in the mist plays its scene first, and the fight there ends with him walking with them
 if (EVENTS.duelistMeet) {
 EVENTS.duelistMeet.cut = 'duelistMeet';
-EVENTS.duelistMeet.lines = ['The fencer is holding off two Duskwings at once.', 'One of them circles round and drops in behind him.'];
+EVENTS.duelistMeet.lines = ['The fencer is holding off two Duskwings at once.', 'A third drops out of the mist behind him.'];
 // (plan 41) the animated meeting (js/scene-duelist.js) already has the joining talk and handshake, so the old
 // joining pictures only play when that scene isn't there
 const duelistJoinCut = () => (EVENTS.duelistMeet.scene && typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES[EVENTS.duelistMeet.scene]) ? null : 'duelistJoin';

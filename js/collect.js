@@ -52,9 +52,9 @@ if (typeof BOON_ICONS !== 'undefined') {
 const COLLECT_WEAPONS = ['crescentEdge', 'hookFoil', 'ropeLantern'];
 if (typeof NEW_WEAPONS !== 'undefined') {
   const W = (id, o) => { GEAR[id] = NEW_WEAPONS[id] = Object.assign({ slot: 'weapon', rar: 4, relic: true, own: 'THE COLLECTOR', embers: 200 }, o); ITEMS['relic_' + id] = { name: 'Relic: ' + o.name, rar: 4, kind: 'relic', gear: id }; };
-  W('crescentEdge', { name: 'Crescent Edge', stat: { str: 30, def: 6 }, fx: { counterAll: 0.6 }, text: 'His counters also hit every other enemy, for 60% of the damage. A lone enemy takes 30% more.', fx5: { counterAll: 1 }, text5: 'His counters also hit every other enemy, for full damage. A lone enemy takes 50% more.' });
-  W('hookFoil', { name: 'Hook Foil', who: 'duelist', stat: { str: 28, crit: 6 }, fx: { markStay: 1 }, text: 'When he uses up his Marks, 1 stays on the enemy.', fx5: { markStay: 2 }, text5: 'When he uses up his Marks, 2 stay on the enemy.' });
-  W('ropeLantern', { name: 'Lantern on a Rope', who: 'healer', stat: { mag: 28, res: 8 }, fx: { healNext: 0.4 }, text: 'When she heals one fighter, the most hurt of the others is healed for 40% as much.', fx5: { healNext: 0.7 }, text5: 'When she heals one fighter, the most hurt of the others is healed for 70% as much.' });
+  W('crescentEdge', { name: 'Crescent Edge', stat: { str: 30, def: 6 }, fx: { counterAll: 0.6 }, text: 'Counters strike all other enemies for 60% damage. A lone enemy takes 30% more damage.', fx5: { counterAll: 1 }, text5: 'Counters strike all other enemies for full damage. A lone enemy takes 50% more damage.' });
+  W('hookFoil', { name: 'Hook Foil', who: 'duelist', stat: { str: 28, crit: 6 }, fx: { markStay: 1 }, text: 'When Simon spends his Marks, 1 stays on the target.', fx5: { markStay: 2 }, text5: 'When Simon spends his Marks, 2 stay on the target.' });
+  W('ropeLantern', { name: 'Lantern on a Rope', who: 'healer', stat: { mag: 28, res: 8 }, fx: { healNext: 0.4 }, text: "Celestia's single-target heals also heal the weakest other ally for 40% as much.", fx5: { healNext: 0.7 }, text5: "Celestia's single-target heals also heal the weakest other ally for 70% as much." });
 }
 if (typeof WEAPON_LOOKS !== 'undefined') {
   const STEEL = ['#1a1826', '#4c4c60', '#9a9cb2', '#eef0fa'], BRONZE = ['#3a2410', '#8a5a24', '#c8924a', '#ffdca0'];
@@ -157,7 +157,7 @@ ROAD_EVENTS.collector = {
             P.won > 2 ? { name: collHim, text: "I watched your feet that time and I still missed it. Would you show me the last step again?" }
               : P.won > 1 ? { name: collHim, text: "You caught me on the same side twice. How did you get round my guard?" }
                 : { name: collHim, text: "I haven't had to sit down like this in eleven years. How did you get past me at the end?" },
-            { who: 'duelist', mood: 'tired', text: 'Honestly? No idea.' },
+            { who: 'duelist', mood: 'tired', friends: { archer: 'soft' }, cueWord: "idea", text: 'Honestly? No idea.' },
             { name: collHim, text: "I'll try it slowly later. You've more than paid your toll." },
           ];
           if (w === 'crescentEdge') L.push({ name: collHim, text: 'Please take this, it was the end of my halberd. I cut it down to a sword while you were getting your breath back.' }, { who: 'hero', mood: 'surprised', text: "Don't you need it?" }, { name: collHim, text: 'I still have the pole. I can put something else on that.' });

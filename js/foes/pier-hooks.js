@@ -6,7 +6,7 @@
 sfkHook('signalman', {
   elite: true, tones: ['#101a38', '#2c5cb0', '#f0504c', '#ffd44c', '#ffffff'], drops: ['fogGlass', 'tarRope', 'lampOil'],
   note: "He tells you what's coming. Every time! Red up is quick, blue across is slow. And it's the same one of us he goes for every time he does it. Write it down.",
-  tells: { sgmRed: '{N} puts the red flag straight up', sgmBlue: '{N} holds the blue flag out', sgmBoth: '{N} points both flags at the floor', sgmCross: '{N} crosses the flags over his head', sgmTwo: '{N} gives you two signals, and does both', sgmAgain: '{N} does what he did last time', sgmOut: '{N} wraps a flag round {T} and pulls', sgmAll: 'Six flags light up, for all of you. Remember the order' },
+  tells: { sgmRed: '{N} puts the red flag straight up', sgmBlue: '{N} holds the blue flag out', sgmBoth: '{N} points both flags at the floor', sgmCross: '{N} crosses the flags over his head', sgmTwo: '{N} signals with both flags', sgmAgain: '{N} repeats his last signal', sgmOut: '{N} wraps a flag round {T} and pulls', sgmAll: '{N} flies every flag at all of you' },
   shapes: (() => { const S = { sgmRed: ['sgmPike', { R: 40 }], blue: (V, o) => o.put('sgmBand', { pts: [[o.x + 62, o.y + 16], [o.x + 6, o.y + 22], [o.x - 44, o.y - 20]], W: 24, T: SGM_BT2 }), both: (V, o) => o.put('sgmPlant', { R: o.b.def.sgD === 2 ? 46 : 36, y: 'floor' }), cross: (V, o) => o.put('sgmCrossed', { R: o.b.def.sgX === 2 ? 48 : 40 }) };
     const by = (V, o) => { const d = o.b.def; return d.sgR ? o.put('sgmPike', { R: 40 }) : d.sgL ? S.blue(V, o) : d.sgD ? S.both(V, o) : S.cross(V, o); };
     return { sgmRed: S.sgmRed, sgmBlue: S.blue, sgmBoth: S.both, sgmCross: S.cross, sgmTwo: by, sgmAgain: by, sgmOut: [['sgmSpin', { R: 22 }], ['sgmSpin', { R: 46 }]], sgmAll: (V, o) => o.put('sgmCrossed', { R: o.last ? 78 : 40 }) }; })(),
@@ -17,7 +17,7 @@ sfkHook('signalman', {
 sfkHook('stevedore', {
   elite: true, tones: ['#24140a', '#5c3a1c', '#b47c40', '#f0c478', '#fff4d0'], drops: ['tarRope', 'giantStone', 'lampOil'],
   note: "Whatever she throws at you, keep it! Next time you hit her, it goes back with you. Don't wait too long or she tidies them all up into a wall.",
-  tells: { stvMind: '{N} throws a crate at {T}', stvTwo: '{N} throws two, and the second takes longer', stvRoll: '{N} has three barrels and one boot', stvWalk: '{N} is walking that way. You are in it', stvStack: '{N} stacks the crates up in front of her', stvLabel: '{N} picks {T} up and looks for the label', stvLot: '{N} lifts the pier with all of you on it' },
+  tells: { stvMind: '{N} throws a crate at {T}', stvTwo: '{N} tosses a pair of crates', stvRoll: '{N} has three barrels and one boot', stvWalk: '{N} shoulders through you', stvStack: '{N} stacks the crates up in front of her', stvLabel: '{N} picks {T} up and looks for the label', stvLot: '{N} lifts the pier with all of you on it' },
   shapes: { stvMind: ['stvBreak', { R: 42 }], stvTwo: [['stvBreak', { R: 36 }], ['stvBreak', { R: 43 }]], stvRoll: ['stvStaves', { R: 40 }], stvWalk: [['stvShove', { R: 50, y: 'floor' }], ['stvShove', { R: 60, y: 'floor' }]], stvLabel: (V, o) => o.put('stvKick', { R: 54, y: 'floor', x: o.b.grade === 'clean' ? o.x : (o.b.tgt || V.F.act.target).x + V.F.act.sf.gdx }), stvLot: (V, o) => (o.b.def.stZ ? o.put('stvKick', { R: 88, y: 'floor' }) : o.put(o.i ? 'stvBreak' : 'stvStaves', { R: o.i === 4 ? 50 : 38 })) },
   snd: { stvMind: 'fhWood', stvTwo: 'fhWood', stvRoll: 'fhWood', stvWalk: 'fhClub', stvLabel: 'fhClub', stvLot: ['fhWood', 'fhWood', 'fhIron', 'fhWood', 'fhWood', 'fhClub'] }, hits: { stvTwo: 2, stvRoll: 3, stvWalk: '1-2', stvLot: 6 }, rhythm: { stvMind: 3, stvTwo: 3, stvRoll: 3, stvWalk: 3, stvLabel: 3 },
 });
@@ -26,7 +26,7 @@ sfkHook('stevedore', {
 sfkHook('swimmer', {
   elite: true, tones: SWM_T, drops: ['fogGlass', 'tarRope', 'lampOil'],
   note: "See the bubbles? That's all the air she's got! Block her clean and she loses one. Save your big hits for when she comes up.",
-  tells: { swmCrawl: '{N} is coming through, arm over arm', swmFly: '{N} comes up out of the fog, arms wide', swmBack: "{N} is looking at the sky. Mind her feet", swmTurn: '{N} needs a wall to turn on, and picks {T}', swmBoard: '{N} climbs up and starts to bounce', swmSave: '{N} has decided that {T} is drowning', swmSea: '{N} swims the Channel, right through all of you' },
+  tells: { swmCrawl: '{N} is coming through, arm over arm', swmFly: '{N} comes up out of the fog, arms wide', swmBack: '{N} is looking at the sky', swmTurn: '{N} pushes off {T} to turn', swmBoard: '{N} climbs up and starts to bounce', swmSave: '{N} has decided that {T} is drowning', swmSea: '{N} swims right through all of you' },
   shapes: { swmCrawl: ['swmCurl', { R: 34, y: 'floor' }], swmFly: ['swmWings', { R: 46 }], swmBack: ['swmFan', { R: 34, y: 'floor' }], swmTurn: ['swmSoles', { R: 34, T: ['#3c1c14', '#8c4c34', '#d8946c', '#ffe0bc', '#ffffff'] }], swmBoard: ['swmPlume', { R: 40, y: 'floor' }], swmSave: ['swmBelt', { R: 38 }], swmSea: (V, o) => o.put(o.b.def.swZ ? 'swmPlume' : 'swmCurl', { R: o.b.def.swE ? 56 : o.b.def.swZ ? 38 : 36, y: 'floor' }) },
   snd: { swmCrawl: 'fhWater', swmFly: 'fhWater', swmBack: 'fhKick', swmTurn: 'fhKick', swmBoard: 'fhWater', swmSave: 'fhKick', swmSea: 'fhWater' }, hits: { swmCrawl: 3, swmFly: 2, swmBack: 2, swmSea: '5-7' }, rhythm: { swmCrawl: 3, swmFly: 3, swmBack: 3, swmTurn: 3, swmBoard: 3, swmSave: 3 },
 });
@@ -35,7 +35,7 @@ sfkHook('swimmer', {
 sfkHook('oilman', {
   tones: OIL_T, drops: ['lampOil', 'fogGlass'],
   note: "That tank's full of our ultimate charge! Hang on to the hose and he'll lose his grip. And if it's over half full, try fire.",
-  tells: { oilTop: '{N} hooks his hose on {T} and pulls', oilDrip: '{N} pours oil round all of you', oilLit: '{N} drops a match in the oil on the floor', oilJet: '{N} is full, and burns all of you at once', oilWipe: '{N} comes along on his knees, spanner first' },
+  tells: { oilTop: '{N} hooks his hose on {T} and pulls', oilDrip: '{N} pours oil round all of you', oilLit: '{N} drops a match in the oil on the floor', oilJet: '{N} bursts into flame over all of you', oilWipe: '{N} slides in on his knees with a wrench' },
   shapes: { oilTop: (V, o) => { if (!o.b.olBack) o.put('oilGout', { R: 38, T: OIL_T }); }, oilLit: ['oilRing', { R: 34, y: 'floor' }], oilJet: ['oilLick', { R: 46 }], oilWipe: ['oilWhack', { R: 46 }] },
   snd: { oilTop: 'fhWater', oilLit: 'fhBurn', oilJet: 'fhBurn', oilWipe: 'fhIron' }, hits: { oilLit: '1-3', oilJet: '2-3', oilWipe: '1-2' }, rhythm: { oilTop: 3, oilLit: 3, oilJet: 3, oilWipe: 3 },
 });
@@ -53,7 +53,7 @@ sfkHook('linewalker', {
 sfkHook('ticketman', {
   tones: TKM_T, drops: ['tarRope', 'fogGlass'],
   note: "He's sending us to the back of the queue for not having tickets! Block him clean and he'll punch one for you. Get everyone a ticket and he'll leave us alone.",
-  tells: { tkmPlease: '{N} would like to see a ticket from {T}', tkmValid: "{N} says {T}'s ticket isn't valid, four times", tkmGap: '{N} stamps on one end of a plank. {T} is on the other', tkmRoll: '{N} wraps {T} in tickets and pulls', tkmSalute: '{N} has seen all your tickets. He salutes' },
+  tells: { tkmPlease: '{N} would like to see a ticket from {T}', tkmValid: "{N} says {T}'s ticket isn't valid", tkmGap: "{N} stamps on {T}'s plank", tkmRoll: '{N} wraps {T} in tickets and pulls', tkmSalute: '{N} checks tickets and salutes everyone' },
   shapes: { tkmPlease: ['tkmCard', { R: 40, n: 14 }], tkmValid: (V, o) => o.put('tkmCard', { R: o.i === 3 ? 36 : 22, a: [-20, 16, -8, 24][o.i], n: o.i === 3 ? 14 : 6 }), tkmGap: ['tkmPlank', { R: 40, y: 'floor' }], tkmRoll: (V, o) => { if (o.i !== 1) return; const C = o.a.sf && o.a.sf.carry, c = C && C(o.u, o.t - o.a.t0, 0); o.put('tkmBurst', { R: 42, x: o.x + (c ? c.dx : 0) }); } },
   snd: { tkmPlease: 'fhIron', tkmValid: 'fhIron', tkmGap: 'fhWood', tkmRoll: ['fhWing', 'fhIron'] }, hits: { tkmValid: 4, tkmRoll: 2 }, rhythm: { tkmPlease: 3, tkmValid: 3, tkmGap: 3, tkmRoll: 3 },
 });
@@ -62,7 +62,7 @@ sfkHook('ticketman', {
 sfkHook('seals', {
   tones: SAL_SK, drops: ['fogGlass', 'tarRope'],
   note: "They're asleep! Every hit wakes one, and then they all hit back. Let's use one big hit, not lots of little ones.",
-  tells: { salSnore: '{N} are fast asleep', salSlide: 'Whoever is awake slides at you, belly first', salSlap: 'Whoever is awake turns round. Watch the tails', salPass: '{N} pass a glass ball around, then at {T}', salPile: 'All of them are awake, and they jump on {T}' },
+  tells: { salSnore: '{N} are fast asleep', salSlide: 'The waking seals slide in belly first', salSlap: 'They turn round and slap', salPass: '{N} toss a glass ball toward {T}', salPile: 'The seals wake up and leap at {T}' },
   shapes: { salSlide: (V, o) => o.put('salSkid', { R: o.b.def.slS === 0 ? 58 : o.b.def.slS === 4 ? 34 : 46 }), salSlap: (V, o) => o.put('salFeet', { R: o.b.def.slT === 0 ? 34 : o.b.def.slT === 4 ? 21 : 28, T: ['#2c1420', '#6c3446', '#ac6a74', '#d8a49c', '#f0ccb8'] }), salPass: ['salShard', { R: 40, T: ['#082420', '#146450', '#34a07c', '#7cd4a4', '#c0f0d4'] }], salPile: (V, o) => { if (!o.b.def.slL) o.put('salFlop', { R: 40, y: 'floor', n: 7, T: SAL_DU }); } },
   snd: { salSlide: 'fhKick', salSlap: 'fhKick', salPass: 'fhIron', salPile: ['fhKick', 'fhKick', 'fhKick', 'fhKick', 'fhClub'] }, hits: { salSlide: '1-5', salSlap: '1-5', salPile: '1-5' }, rhythm: { salSlide: 3, salSlap: 3, salPass: 4, salPile: 3 },
 });
@@ -71,7 +71,7 @@ sfkHook('seals', {
 sfkHook('emptyboat', {
   tones: EBT_T, drops: ['tarRope'],
   note: "It wants a passenger! If it picks one of us up, hit it from the inside, that counts double. Block it clean if you'd rather walk.",
-  tells: { ebtAll: '{N} puts its bow down and comes to pick {T} up', ebtOars: '{N} stands up and swings both oars', ebtRam: '{N} is backing off. {T} should get ready', ebtBrolly: '{N} opens its umbrella. Everything in it falls out' },
+  tells: { ebtAll: '{N} comes to pick {T} up', ebtOars: '{N} stands up and swings both oars', ebtRam: '{N} backs off to line up with {T}', ebtBrolly: '{N} opens its umbrella' },
   shapes: { ebtAll: ['ebtScoop', { R: 48 }], ebtOars: (V, o) => o.put('ebtBlade', { T: ['#1c1010', '#5c3c24', '#94704c', '#c4a47c', '#dcc4a0'], R: o.i === 2 ? 28 : 23, a: o.i === 2 ? -1.2 : o.b.def.ebS > 0 ? -0.5 : 0.35 }), ebtRam: ['ebtProw', { R: 52, y: 'floor', T: EBT_WD }], ebtBrolly: (V, o) => o.put(['ebtBonk', 'ebtPlume', 'ebtWreck'][o.i], [{ R: 26, T: ['#1c242c', '#4c5c66', '#8ca2ac', '#c0d2d6', '#dfeaea'] }, { R: 34, T: EBT_CU }, { R: 56, y: 'floor', T: EBT_WD }][o.i]) },
   snd: { ebtAll: 'fhWood', ebtOars: 'fhWood', ebtRam: 'fhWood', ebtBrolly: ['fhIron', 'fhWing', 'fhWood'] }, hits: { ebtOars: 3, ebtBrolly: 3 }, rhythm: { ebtAll: 3, ebtOars: 4, ebtRam: 4, ebtBrolly: 3 },
 });

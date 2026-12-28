@@ -17,10 +17,10 @@ const CUTSCENES = {
     { pic: 'intro-wound', desc: 'Endless mountains at dusk; far above the highest peak, a burning tear in the sky. A lone swordsman looks up at it.',
       lines: [{ text: 'We used to sit up on the roof and watch the embers fall out of that hole in the sky. I had to hang on to the back of his shirt.' },
         { text: 'He\'d lean way out to see where they landed. As soon as we heard the monsters coming down the mountain, we\'d run inside.' },
-        { text: 'Every year, somebody went up there to try and close it. Nobody ever came home. And now he wanted to go.' }] },
+        { text: 'Every year somebody went up there to try and close it. I never saw any of them come home.' }] },
     { pic: 'intro-ember', desc: 'Close on his hands on the blade; a living ember glows in its guard, fire running along the steel.',
-      lines: [{ text: 'He\'d got hold of a sword with a live ember in it. If he fell, it\'d carry him home. I knew what he\'d say as soon as he found out.' },
-        { who: 'hero', mood: 'determined', text: 'Then I can keep going back till I get it shut.' }] },
+      lines: [{ text: 'The first time he tried, the old man went after him. This time he gave him a sword with a live ember. If he fell, it\'d bring him home.' },
+        { who: 'hero', mood: 'determined', text: 'Wait. Then I can just go back up. As many times as it takes.' }] },
     { pic: 'intro-yard', desc: 'A walled training yard at dawn: an old sword master, arms folded; the young swordsman facing a stone training golem.',
       lines: [{ who: 'master', mood: 'sigh', text: 'Could you hold it the right way round first?' },
         { who: 'master', mood: 'lesson', text: 'Go on. The golem\'s been bored all week.' },
@@ -29,16 +29,28 @@ const CUTSCENES = {
   shrine: [
     { pic: 'shrine', desc: 'A stone shrine on the cliff road at sunset; Duskwings dive at it; inside, a girl mage holds up an open spell book, frost bursting from its pages.',
       lines: [{ text: 'Someone\'s yelling inside the shrine, and there\'s Duskwings diving at the door.' },
-        { who: 'mage', mood: 'determined', text: "Get back! I can't get you both in the doorway at once!" }] },
+        { who: 'mage', mood: 'determined', friends: { hero: 'recoil' }, text: "One at a time! I can't aim at both of you!" }] },
   ],
   shrineAfter: [
     { pic: 'shrine-together', desc: 'The swordsman and the girl mage back to back on the cliff road at sunset, his blade burning, her book open; the Duskwings scatter.',
-      lines: [{ who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
+      lines: [{ who: 'mage', mood: 'surprised', name: 'THE GIRL', friends: { hero: 'look' }, cueWord: "eye", text: 'Did you see the huge one? You got her right across the eye, and she just flew off!' },
         { who: 'hero', mood: 'neutral', text: '...I saw.' },
         { who: 'mage', mood: 'surprised', name: 'THE GIRL', text: 'Oh. Right. Thanks for helping me! Where are you headed?' },
         { who: 'hero', mood: 'neutral', text: 'Up the road. All the way to the top.' },
-        { who: 'mage', mood: 'determined', name: 'THE GIRL', text: "Up to the hole? Hang on, I'm going that way. I can do magic, if that helps. I'm Sophie." },
-        { who: 'hero', mood: 'half', text: '{hero}. Come on, then.' }] },
+        { who: 'mage', mood: 'surprised', name: 'THE GIRL', text: "You mean up to the hole?" },
+        { who: 'hero', mood: 'neutral', text: "Yeah." },
+        { who: 'mage', mood: 'happy', name: 'THE GIRL', text: "Can I come? I've been trying to draw it for weeks. The clouds keep getting in the way.", friends: { hero: 'tilt' }, cueWord: 'draw' },
+        { who: 'hero', mood: 'surprised', text: "You came all this way on your own?" },
+        { who: 'mage', mood: 'neutral', name: 'THE GIRL', text: "Well, I can do magic. Usually I hit what I'm aiming at." },
+        { who: 'hero', mood: 'deadpan', text: "You got the wall.", friends: { mage: 'duck' }, cueWord: 'wall' },
+        { who: 'mage', mood: 'flustered', name: 'THE GIRL', text: "There was one on it!" },
+        { who: 'hero', mood: 'half', text: "And on the steps?", friends: { mage: 'recoil' }, cueWord: 'steps' },
+        { who: 'mage', mood: 'worried', name: 'THE GIRL', text: "Oh no. Did you fall?" },
+        { who: 'hero', mood: 'half', text: "No. My boot's stuck.", friends: { mage: 'bow' }, cueWord: 'boot' },
+        { who: 'mage', mood: 'determined', name: 'THE GIRL', text: "Don't pull! Here, let me.", friends: { hero: 'look' }, cueWord: 'Here' },
+        { who: 'mage', mood: 'happy', text: "There. I'm Sophie, by the way." },
+        { who: 'hero', mood: 'half', text: "{hero}. Come on, I'll show you a good spot." },
+        { who: 'mage', mood: 'happy', friends: { hero: 'look' }, cueWord: 'Wait', text: "For drawing? Wait up!" }] },
   ],
 };
 
@@ -58,11 +70,12 @@ const Cutscene = {
       const here = new Set(['hero'].concat((Run.s.party || []).map(p => p.kind), (Run.s.bench || []).map(p => p.kind || p)));
       // (alt: who else can say it, in order, when the speaker isn't here)
       // (with: a line only said when that member is here: "Hello, Celestia.")
-      const say = l => l.with && !here.has(l.with) ? null : !ROSTER.includes(l.who) || here.has(l.who) ? l : (l.alt || []).filter(k => here.has(k)).map(k => Object.assign({}, l, { who: k }))[0] || null;
+      const say = l => (l.with && !here.has(l.with)) || (l.without && here.has(l.without)) ? null : !ROSTER.includes(l.who) || here.has(l.who) ? l : (l.alt || []).filter(k => here.has(k)).map(k => Object.assign({}, l, { who: k }))[0] || null;
       P = P.map(pn => Object.assign({}, pn, { lines: (pn.lines || []).map(say).filter(Boolean) }));
     }
     P = P.map(pn => (pn.lines ? Object.assign({}, pn, { lines: pn.lines.map(nameLine) }) : pn));          // (his name in them)
     this.id = id; this.P = P; this.pi = 0; this.li = 0; this.revealed = false; this.then = then || null;
+    this.skit = this.skitPage = null;
     this.pt0 = this.lt0 = App.wall;
     if (App.screen !== 'cutscene') uiWipeStart();
     App.screen = 'cutscene';
@@ -96,9 +109,11 @@ const Cutscene = {
     const L = this.line();
     // the rest of the line at once, then the next line, then the next panel, then out
     if (L && this.typed() < L.text.length) { this.revealed = true; this.revealAt = App.wall; this.nextTap = App.wall + 0.12; return; }
-    // The first line isn't visible until the painting has started fading
-    // in. Reveal on a tap, but don't discard it behind the opening wipe.
-    if (this.li === 0 && App.wall - this.pt0 < 0.6) return;
+    // Let the painting settle briefly after the dissolve. In a run of
+    // single-line panels, chaining two fades left no clear view between.
+    if (this.li === 0 && App.wall - this.pt0 < 0.84) return;
+    if (this.skit?.line === L && L && uiMotion() && App.wall - this.lt0 < 0.4) return;
+    if (this.skit && Skit.holding(this.skit, L, this.li + 1 >= this.P[this.pi].lines.length, App.wall)) return;
     this.revealed = false;
     Sfx.play('uiMove');
     if (this.li + 1 < this.P[this.pi].lines.length) { this.li++; this.lt0 = App.wall; return; }
@@ -109,12 +124,17 @@ const Cutscene = {
     const g = UI.g, p = this.P && this.P[this.pi];
     uiBox(0, 0, AW, AH, '#05040a');
     if (!p) return;
-    const q = t - this.pt0, fade = clamp(q / 0.6, 0, 1), name = 'scene.cs.' + p.pic, BAR = 22;
+    const q = t - this.pt0, fade = smooth(q / 0.6), name = 'scene.cs.' + p.pic, BAR = 22;
     // (v0.34.0) the panel before stays under the new one as it fades up, so panels melt into each other
     if (this.pi > 0 && fade < 1) uiPic('scene.cs.' + this.P[this.pi - 1].pic, 0, 0);
     // the picture, fading up; a slow breath of light over it
     g.save(); g.globalAlpha = fade;
-    if (!uiPic(name, 0, 0)) {
+    const painted = uiPic(name, 0, 0), field = p.field || (p.rv2 && 'duelring');
+    if (!painted && field && typeof Stage !== 'undefined' && typeof FIELDS !== 'undefined' && FIELDS[field]) {
+      if (!Stage.cache[field]) Stage.warmOne(field);
+      g.drawImage(Stage.cache[field].bg, -Stage.M, -Stage.M);
+      uiBox(0, 0, AW, AH, 'rgba(8,4,15,0.33)');
+    } else if (!painted) {
       // a stand-in until the user's picture is made: dark, with what it will show
       for (let y = 0; y < AH; y += 4) uiBox(0, y, AW, 4, y < AH * 0.55 ? '#140c16' : '#0c0810');
       uiText('[ ' + p.pic + ' ]', AW / 2, 120, { color: HY.dim, align: 'center', track: 2 });
@@ -134,15 +154,33 @@ const Cutscene = {
     // (v0.49.0) the ember's voice: no slab and no name, the words alone in warm light under the blade
     if (L && q > 0.35 && L.voice === 'ember') {
       const n = this.typed(), k = clamp((App.wall - this.lt0) / 0.5, 0, 1);
-      g.save(); g.globalAlpha = 0.35 * k; uiBox(0, AH - BAR - 74, AW, 44, '#05040a'); g.restore();
-      uiText(L.text.slice(0, n), AW / 2, AH - BAR - 48, { font: 'M', track: 1, color: '#ffc890', edge: 'line', align: 'center' });
+      const style = { font: 'M', track: 1, color: '#ffc890', edge: 'line' };
+      const rows = uiWrapLines(L.text, AW - 80, style);
+      const y = AH - BAR - 48 - (rows.length - 1) * 17;
+      g.save(); g.globalAlpha = 0.35 * k; uiBox(0, y - 26, AW, 44 + (rows.length - 1) * 17, '#05040a'); g.restore();
+      let left = n;
+      for (let j = 0; j < rows.length && left > 0; j++) {
+        uiText(rows[j].slice(0, left), Math.round((AW - uiTextW(rows[j], style)) / 2), y + j * 17, style);
+        left -= rows[j].length + 1;
+      }
     }
     else if (L && q > 0.35) {
+      if (typeof Skit !== 'undefined' && this.skitPage !== p) {
+        this.skitPage = p;
+        this.skit = this.id.startsWith('bond:') ? null : Skit.make(p.lines);
+      }
+      if (this.skit && L.who) {
+        Skit.draw(this.skit, this, L, this.typed(), L.text, L.name || L.tag || CUTSCENE_NAMES[L.who] || L.who.toUpperCase());
+        return;
+      }
       const face = L.who && TalkFaces.has(L.who), x = 48, w = AW - x - 48, top = AH - BAR - 78;
       const prev = p.lines[this.li - 1];
-      const mix = !prev ? smooth((q - 0.35) / 0.16) : prev.who === L.who ? 1 : smooth((t - this.lt0) / 0.15);
+      const mix = !prev ? smooth((q - 0.35) / 0.16) : prev.who === L.who && prev.mood === L.mood ? 1 : smooth((t - this.lt0) / 0.15);
       if (mix < 1 && prev?.who && TalkFaces.has(prev.who)) uiTalkBust(prev.who, prev.mood, false, top, { alpha: 1 - mix });
+      else if (mix < 1 && prev?.who) p.guestPortrait?.(prev, top, 1 - mix);
       if (face) uiTalkBust(L.who, L.mood, false, top, { alpha: mix });
+      else if (L.who) p.guestPortrait?.(L, top, mix);
+      uiListener(this, L, this.typed(), L.text.length, true, top, 24, AW - 24);
       uiSlab(24, top, AW - 48, 70, { lean: 12 });
       if (L.who) uiNameTag(L.name || L.tag || CUTSCENE_NAMES[L.who] || L.who.toUpperCase(), x, top + 14);
       const ink = L.voice === 'ember' ? '#ffc890' : L.who ? HY.cream : '#e8dcc4';          // (v0.49.0) the ember: no name, warm

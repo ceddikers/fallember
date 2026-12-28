@@ -19,15 +19,19 @@ function rv3WayLines(s, again) {
   ];
   if (has('duelist')) L.push({ id: 'pose', who: 'duelist', mood: 'neutral', text: 'He isn\'t posing.' });
   else if (has('mage')) L.push({ id: 'pose', who: 'mage', mood: 'worried', text: 'He isn\'t posing. Is he okay?' });
-  L.push({ id: 'time', who: 'rival', mood: 'quiet', text: 'Hey, Matchstick. I was hoping I\'d missed you.' });
-  L.push({ id: 'home', who: 'rival', mood: 'serious', text: L.length > 1 ? 'Go home. All of you.' : 'Go home, okay?' });
+  L.push({ id: 'time', who: 'rival', mood: 'quiet', text: "Oh, good. I got here first." });
+  L.push({ id: 'home', who: 'rival', mood: 'serious', friends: { archer: 'look' }, text: ['mage', 'duelist', 'archer', 'healer'].some(has) ? 'Matchstick, go home. All of you.' : 'Go home, Matchstick. Please.' });
   if (has('archer')) L.push({ id: 'why', who: 'archer', mood: 'neutral', text: 'Why? What\'s up there?' });
   else if (has('mage')) L.push({ id: 'why', who: 'mage', mood: 'worried', text: 'Why? What\'s up there?' });
-  L.push({ id: 'cold', who: 'rival', mood: 'quiet', text: "You know how your sword gets warm? Mine went cold halfway across this bridge." });
-  L.push({ id: 'been', who: 'hero', mood: 'neutral', text: 'You made it back.' });
-  L.push({ id: 'back', who: 'rival', mood: 'serious', text: 'Yeah. I crawled. I kept talking to the stupid thing the whole way. What if yours quits too?' });
-  L.push({ id: 'cant', who: 'hero', mood: 'neutral', text: 'Then I\'ll walk home.' });
-  L.push({ id: 'way', who: 'rival', mood: 'quiet', text: 'You think I didn\'t try that? Come on, get your sword out.' });
+  else L.push({ id: 'why', who: 'hero', mood: 'worried', text: 'What happened?' });
+  const bowl = typeof Bank !== 'undefined' && Bank.story && Bank.story.rival2Bowl;
+  L.push({ id: 'cold', who: 'rival', mood: 'quiet', friends: { hero: 'lean', mage: 'tilt' }, cueWord: 'cold', text: bowl ? "Remember how I told you mine gets warm? Halfway across, it went cold. I couldn't feel my legs." : "My sword went cold halfway across this bridge. Then I couldn't feel my legs." });
+  L.push({ id: 'been', who: 'hero', mood: 'worried', text: 'How did you get back?' });
+  L.push({ id: 'back', who: 'rival', mood: 'quiet', friends: { hero: 'bow' }, text: bowl ? "I crawled. I kept telling it about my day. Stupid, huh?" : "I crawled. Kept talking to my sword the whole way back." });
+  L.push({ id: 'cant', who: 'hero', mood: 'worried', friends: { healer: 'bow' }, cueWord: 'walk', text: bowl ? "No. Can you walk okay now?" : "Can you walk okay now?" });
+  L.push({ id: 'way', who: 'rival', mood: 'serious', friends: { hero: 'look' }, cueWord: 'you', text: "Yeah, I'm fine. What happens to you if yours goes out?" });
+  L.push({ id: 'pass', who: 'hero', mood: 'worried', text: "I don't know. I still have to get across.", pre: 0.75 });
+  L.push({ id: 'block', who: 'rival', mood: 'serious', text: "Then you'll have to get past me.", friends: { hero: 'bow' }, hold: 0.45 });
   return L;
 }
 
@@ -145,7 +149,8 @@ if (typeof Run !== 'undefined' && !Run.fight.rv3) {
     B.rival3 = won ? 'lost' : 'won';          // (how it went from his side, as B.rival2)
     const sword = won && GEAR.rivalSword && !Bank.gear.some(p => p.id === 'rivalSword');          // (his sword, the first time Ash beats him here: js/rivalsword.js. Home at once, so a fall later in the run can't lose it)
     if (sword) Bank.add('relic_rivalSword', 1);
-    const rest = won && !B.rival3Rest && typeof rv3RestScene === 'function'; if (rest) B.rival3Rest = true;
+    const rest = won && !B.rival3Rest && typeof rv3RestScene === 'function';
+    if (rest) { B.rival3Rest = true; s.rv3Loan = true; }          // this climb's camp can remember who saw the catch
     Bank.save();
     const spoils = () => {
     af0.call(this, F, kind);

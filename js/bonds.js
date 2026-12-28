@@ -7,7 +7,7 @@
 // Three per pair; the third ends with a pair move (js/pairmoves.js). One bond talk a fire. Never in area 1.
 //
 // A line may carry ask: [{ label, lines }]: a small choice, the lines after it are the chosen one's. A line may carry
-// fx: a sound and a flash as it starts (her little lightning).
+// fx: a sound and a short action at the fire. See Camp.bondEffect.
 // recall: alternate text indexed by the second talk's answer. Keep text as the default for older saves.
 //
 // Written first: the hero and the mage. "She asks. He dodges. She keeps a page on him and reads from it."
@@ -60,31 +60,39 @@ const BOND_TALKS = {
       { who: 'hero', mood: 'neutral', text: "Am I in your light?" },
       { who: 'mage', mood: 'worried', friends: { hero: 'notice' }, text: "No, I'm drawing you. Sorry. I usually ask first." },
       { who: 'hero', mood: 'half', text: "That's me? Let me see." },
-      { who: 'mage', mood: 'pout', text: "Well, you were looking down until somebody told you to turn your head. I like the hair, though." },
-      { who: 'mage', mood: 'determined', text: "How old were you when you got your first sword?" },
-      { who: 'hero', mood: 'neutral', text: "Six. It was wood." },
+      { who: 'mage', mood: 'neutral', text: "You moved! Oh, I like how your hand's resting on the sword there." },
+      { who: 'mage', mood: 'neutral', text: "How old were you when you learned to hold it like that?" },
+      { who: 'hero', mood: 'neutral', text: "Six. I had a wooden one then." },
       { who: 'mage', mood: 'neutral', text: "Was it one of those little ones?" },
-      { who: 'hero', mood: 'neutral', text: "Full size. The old man had to stand behind me and put his hands over mine." },
-      { who: 'mage', mood: 'happy', text: "Oh, stay like that. I'd rather draw that." },
+      { who: 'hero', mood: 'neutral', friends: { mage: 'lean' }, text: "Full size. The old man had to stand behind me and put his hands over mine." },
+      { who: 'mage', mood: 'happy', text: "Can you show me where his hands went?" },
+      { who: 'hero', mood: 'neutral', text: "Here. His little finger came all the way round this side." },
+      { who: 'mage', mood: 'neutral', text: "Hold it there a second. I want to get that right.", friends: { hero: 'nod' }, cueWord: 'second' },
     ],
     // 2: the counting (a choice)
     [
       { who: 'mage', mood: 'neutral', text: "You were counting again today. I got up to seventeen before I lost you." },
       { who: 'hero', mood: 'neutral', text: "You counted with me?" },
-      { who: 'mage', mood: 'determined', text: "Well, you started over. I thought I'd missed something." },
+      { who: 'mage', mood: 'neutral', text: "Well, you started over. I thought I'd missed something." },
       { who: 'mage', mood: 'neutral', text: "What happens at seventeen?",
         ask: [
           { label: 'Tell her', lines: [
             { who: 'hero', mood: 'half', text: "That's about when I start thinking about getting hit again. So I start over.", cps: 18 },
             { who: 'mage', mood: 'worried', text: "Does it help?" },
-            { who: 'hero', mood: 'neutral', text: "Sometimes. Helps more when I can hear you behind me." },
+            { who: 'hero', mood: 'neutral', friends: { mage: 'soft' }, text: "Sometimes. Helps more when I can hear you behind me." },
             { who: 'mage', mood: 'neutral', text: "Oh. I thought I talked too much." },
+            { who: 'hero', mood: 'neutral', text: "When you go quiet, I have to turn round and check you're still there." },
+            { who: 'mage', mood: 'worried', text: "Is that why you kept looking back today?", friends: { hero: 'nod' }, cueWord: 'today' },
+            { who: 'mage', mood: 'happy', text: "Okay. Tomorrow I'll count out loud." },
+            { who: 'hero', mood: 'half', text: "You can just talk, Sophie. I like it." },
           ] },
           { label: 'Dodge it', lines: [
             { who: 'hero', mood: 'deadpan', friends: { mage: 'sweat' }, text: "Eighteen." },
-            { who: 'mage', mood: 'pout', text: "I walked right into that one, didn't I?" },
-            { who: 'hero', mood: 'half', text: "Yeah." },
-            { who: 'mage', mood: 'worried', text: "Okay. I'll try to keep up next time." },
+            { who: 'mage', mood: 'giggle', text: "I walked right into that one, didn't I?" },
+            { who: 'hero', mood: 'half', friends: { mage: 'shake' }, text: "Yeah." },
+            { who: 'mage', mood: 'neutral', text: "All right, start me off next time. I'll see how far I get." },
+            { who: 'hero', mood: 'half', text: "One." },
+            { who: 'mage', mood: 'giggle', text: "Oh, now? Two!", friends: { hero: 'laugh' }, cueWord: 'Two' },
           ] },
         ] },
     ],
@@ -94,7 +102,7 @@ const BOND_TALKS = {
       { who: 'hero', mood: 'neutral', text: "Just the sword? You don't need my good side?" },
       { who: 'mage', mood: 'neutral', friends: { hero: 'sweat' }, text: "You've got two of those. Here, watch it lean towards my hand." },
       { who: 'hero', mood: 'worried', text: "Sophie, is that lightning?" },
-      { who: 'mage', mood: 'casting', text: "A little. Hold still." },
+      { who: 'mage', mood: 'neutral', friends: { hero: 'recoil' }, text: "A little. Hold still." },
       { who: 'hero', mood: 'surprised', text: '...', fx: 'zap', cps: 4 },
       { who: 'mage', mood: 'surprised', text: "I let go! Look, it's still going!" },
       { who: 'hero', mood: 'smirk', text: "How long does it last?" },
@@ -113,38 +121,39 @@ const BOND_TALKS = {
       { who: 'duelist', mood: 'neutral', text: "My toes noticed. Little step, like you're on ice." },
       { who: 'hero', mood: 'neutral', text: "Simon. I'm tired." },
       { who: 'duelist', mood: 'bow', text: "All right. Sit down. I'm going to do it a couple of times anyway." },
-      { who: 'duelist', mood: 'neutral', text: "Don't feel like you have to watch." },
+      { who: 'duelist', mood: 'neutral', friends: { hero: 'lean' }, text: "Don't feel like you have to watch." },
       { who: 'hero', mood: 'half', text: "Wait. Do the bit with your heel again." },
     ],
     // 2: caught practising (a choice)
     [
       { who: 'duelist', mood: 'smirk', text: "How long have you been getting up before me?" },
       { who: 'hero', mood: 'neutral', text: "Couldn't sleep." },
-      { who: 'duelist', mood: 'neutral', text: "I saw you doing the step. You've nearly got it." },
+      { who: 'duelist', mood: 'neutral', friends: { hero: 'duck' }, text: "I saw you doing the step. You've nearly got it." },
       { who: 'hero', mood: 'half', text: "How long were you watching?" },
       { who: 'duelist', mood: 'neutral', text: "Long enough to see your back foot drag. Try turning it out. There!",
         ask: [
           { label: 'Thank him', lines: [
-            { who: 'hero', mood: 'neutral', text: "Thanks. You can come over next time, you know." },
+            { who: 'hero', mood: 'neutral', friends: { duelist: 'look' }, text: "Thanks. You can come over next time, you know." },
             { who: 'duelist', mood: 'surprised', text: "Oh. I thought you wanted to be left alone." },
-            { who: 'duelist', mood: 'neutral', text: "I'll bring breakfast." },
+            { who: 'hero', mood: 'neutral', text: "Sometimes. This morning I kept hoping you'd come over." },
+            { who: 'duelist', mood: 'smirk', text: "I'll bring breakfast." },
           ] },
           { label: 'Say nothing', lines: [
             { who: 'hero', mood: 'neutral', text: '...' },
-            { who: 'duelist', mood: 'smirk', text: "Okay, I'll go back behind my tree." },
-            { who: 'duelist', mood: 'neutral', text: "If you need me, you know which one." },
+            { who: 'duelist', mood: 'neutral', friends: { hero: 'soft' }, text: "All right. I'll leave you to it." },
+            { who: 'duelist', mood: 'neutral', text: "Give me a wave if you want company." },
           ] },
         ] },
     ],
     // 3: the move
     [
-      { who: 'duelist', mood: 'smirk', text: "Can I borrow your sword a second?", recall: ["Tomorrow, you're bringing breakfast. Can I borrow your sword a second?","Permission to come out from behind the tree and borrow your sword?"] },
+      { who: 'duelist', mood: 'smirk', text: "Can I borrow your sword a second?", recall: ["I brought breakfast. Can I borrow your sword a second?","I saw you wave. Can I borrow your sword a second?"] },
       { who: 'hero', mood: 'worried', text: "What for?" },
       { who: 'duelist', mood: 'neutral', text: "You change hands halfway through the turn. I've been trying to do it and I keep dropping mine." },
-      { who: 'hero', mood: 'neutral', text: "Mine gets hot. You'll drop it too." },
-      { who: 'duelist', mood: 'sly', text: "What if you throw it to me? Just as you turn. I take the next swing." },
+      { who: 'hero', mood: 'neutral', friends: { duelist: 'tilt' }, text: "Mine gets hot. You'll drop it too." },
+      { who: 'duelist', mood: 'sly', text: "Then throw it to me. Just as you turn. I'll take the next swing." },
       { who: 'hero', mood: 'half', text: "On the step you taught me?" },
-      { who: 'duelist', mood: 'smirk', text: "No, that funny little sideways one you do." },
+      { who: 'duelist', mood: 'smirk', friends: { hero: 'shake' }, text: "No, that funny little sideways one you do." },
       { who: 'hero', mood: 'deadpan', friends: { duelist: 'sweat' }, text: "That IS the step you taught me." },
       { who: 'duelist', mood: 'bow', text: "Mine goes straight ahead. Come here, let me show you yours." },
       { who: 'hero', mood: 'smirk', text: "Watch my toes." },
@@ -157,46 +166,48 @@ const BOND_TALKS = {
       { who: 'archer', mood: 'neutral', text: "Eleven left. Did you see where the last one went?" },
       { who: 'hero', mood: 'neutral', text: "I picked it up." },
       { who: 'archer', mood: 'neutral', text: "Where is it?" },
-      { who: 'hero', mood: 'neutral', text: "Which half do you want?" },
+      { who: 'hero', mood: 'half', friends: { archer: 'bow' }, text: "Which half do you want?" },
       { who: 'archer', mood: 'neutral', text: "Oh. Give me the end with the feathers." },
-      { who: 'hero', mood: 'neutral', text: "Here. I've got a few more in my bag." },
+      { who: 'hero', mood: 'neutral', friends: { archer: 'look' }, text: "Here. I've got a few more in my bag." },
       { who: 'archer', mood: 'neutral', text: "You've been carrying all these around?" },
-      { who: 'hero', mood: 'half', text: "I saw you take the feathers off one. Thought you might want them." },
-      { who: 'archer', mood: 'grin', text: "I do. Here, I'll show you how to get them off in one piece." },
+      { who: 'hero', mood: 'half', text: "I saw you take the feathers off one. I've been picking them up ever since." },
+      { who: 'archer', mood: 'grin', text: "You kept all of them? Here, I'll show you how to get them off in one piece." },
     ],
     // 2: the miss (a choice)
     [
-      { who: 'archer', mood: 'sulking', text: "You can stop pretending you didn't see me miss." },
+      { who: 'archer', mood: 'worried', text: "You can stop pretending you didn't see me miss." },
       { who: 'hero', mood: 'neutral', text: "I was looking for your arrow." },
       { who: 'archer', mood: 'neutral', text: "You were looking at the sky." },
-      { who: 'hero', mood: 'half', text: "I thought you might want a minute.",
+      { who: 'hero', mood: 'half', friends: { archer: 'breath' }, text: "I thought you might want a minute.",
         ask: [
           { label: 'Say something', lines: [
             { who: 'hero', mood: 'neutral', text: "That was a hard shot. I couldn't have made it." },
-            { who: 'archer', mood: 'neutral', text: "You couldn't have made it from half as far." },
+            { who: 'archer', mood: 'neutral', friends: { hero: 'tilt' }, text: "You couldn't have made it from half as far." },
             { who: 'hero', mood: 'neutral', text: "That's what I'm saying." },
-            { who: 'archer', mood: 'grin', text: "Sorry. I'm still a bit mad about it." },
+            { who: 'archer', mood: 'worried', text: "Sorry. I'm still a bit mad about it." },
+            { who: 'hero', mood: 'neutral', text: "Want me to go get the arrow?" },
+            { who: 'archer', mood: 'grin', text: "Yeah. I want another go." },
           ] },
           { label: "Don't", lines: [
             { who: 'hero', mood: 'neutral', text: "..." },
-            { who: 'archer', mood: 'neutral', text: "Here. Found it myself." },
+            { who: 'archer', mood: 'neutral', friends: { hero: 'lean' }, text: "Here. Found it myself." },
             { who: 'archer', mood: 'neutral', text: "Give me your bag. I'll do the feathers tonight." },
           ] },
         ] },
     ],
     // 3: the move
     [
-      { who: 'archer', mood: 'aiming', text: "Have you got a minute? I want to try something.", recall: ["I found a shot we can both miss.","Remember that arrow I missed with? I've got an idea."] },
+      { who: 'archer', mood: 'neutral', text: "Have you got a minute? I want to try something.", recall: ["I found a shot we can both miss.","Remember that arrow I missed with? I've got an idea."] },
       { who: 'hero', mood: 'neutral', text: "Go on." },
       { who: 'archer', mood: 'neutral', text: "Can you light an arrow with your sword?" },
       { who: 'hero', mood: 'worried', text: "Yeah, if you hold it still." },
-      { who: 'archer', mood: 'neutral', text: "I was thinking I'd shoot it straight up." },
+      { who: 'archer', mood: 'neutral', friends: { hero: 'look' }, text: "I was thinking I'd shoot it straight up." },
       { who: 'hero', mood: 'half', text: "That'd be the opposite of holding it still." },
       { who: 'archer', mood: 'cocky', text: "I've seen you jump. Remember that ledge? I called for help and you were up there before I could blink." },
       { who: 'hero', mood: 'deadpan', friends: { archer: 'laugh' }, text: "I had a running start." },
       { who: 'archer', mood: 'neutral', text: "Then I'll give you room. When the arrow comes down, hit it with the flat of your sword." },
       { who: 'hero', mood: 'smirk', text: "You want me to break another one?" },
-      { who: 'archer', mood: 'neutral', text: "I want to see how far the sparks go. And you know how to fix the feathers now." },
+      { who: 'archer', mood: 'neutral', text: "I'll risk one. I want to see how far the sparks go." },
       { who: 'hero', mood: 'neutral', text: "All right. Tell me when." },
     ],
   ],
@@ -204,13 +215,13 @@ const BOND_TALKS = {
   'hero+healer': [
     // 1: the blanket
     [
-      { who: 'healer', mood: 'stern', text: "Come here. Let me see that arm." },
-      { who: 'hero', mood: 'neutral', text: "It stopped bleeding." },
-      { who: 'healer', mood: 'stern', text: "That's good. Could you get it off my blanket, then?" },
+      { who: 'healer', mood: 'worried', text: "Come here. Let me see that arm." },
+      { who: 'hero', mood: 'neutral', text: "It's stopped bleeding, see?" },
+      { who: 'healer', mood: 'neutral', text: "That's good. Could you get it off my blanket, then?" },
       { who: 'hero', mood: 'half', friends: { healer: 'notice' }, text: "That's my blanket." },
       { who: 'healer', mood: 'teasing', text: "Is it? Oh, there's the patch. I've been sleeping under this all week." },
-      { who: 'hero', mood: 'neutral', friends: { healer: 'sweat' }, text: "I know." },
-      { who: 'healer', mood: 'smile', text: "You could've said something. Hold still, this might sting." },
+      { who: 'hero', mood: 'half', text: "I know. You looked cold." },
+      { who: 'healer', mood: 'smile', friends: { hero: 'recoil' }, text: "You could've said something. Hold still, this might sting." },
       { who: 'hero', mood: 'neutral', text: "Didn't feel it." },
       { who: 'healer', mood: 'amused', text: "You nearly took my hand with you. Here, hold the end of this." },
       { who: 'healer', mood: 'smile', text: "And take my blanket tonight. It's the one without blood on it." },
@@ -218,34 +229,34 @@ const BOND_TALKS = {
     // 2: why he listens (a choice)
     [
       { who: 'healer', mood: 'tired', text: "I've saved you a place. Come sit down." },
-      { who: 'hero', mood: 'neutral', text: "I can see the road better from here." },
-      { who: 'healer', mood: 'neutral', text: "I know. I've been sitting here watching it for you." },
-      { who: 'hero', mood: 'neutral', text: "Okay. Move over a bit." },
+      { who: 'hero', mood: 'neutral', text: "Somebody's got to keep watch." },
+      { who: 'healer', mood: 'neutral', text: "What do you think I've been doing? I can keep watching from here." },
+      { who: 'hero', mood: 'neutral', friends: { healer: 'look' }, text: "Okay. Move over a bit." },
       { who: 'healer', mood: 'surprised', text: "Oh! I had a whole argument ready. What changed your mind?",
         ask: [
           { label: 'Tell her', lines: [
-            { who: 'hero', mood: 'neutral', text: "My sister used to do that. Sit outside with me till I was ready to come in." },
-            { who: 'healer', mood: 'sad', text: "What did you do out there?" },
+            { who: 'hero', mood: 'neutral', friends: { healer: 'soft' }, text: "My sister used to do that. Sit outside with me till I was ready to come in." },
+            { who: 'healer', mood: 'neutral', text: "What did you do out there?" },
             { who: 'hero', mood: 'neutral', text: "Waited to see where the embers fell. She always spotted them first." },
             { who: 'healer', mood: 'smile', text: "I'll sit out here with you a while, then." },
           ] },
-          { label: 'Shrug', lines: [
-            { who: 'hero', mood: 'neutral', text: "You looked cold." },
-            { who: 'healer', mood: 'amused', text: "Did I?" },
-            { who: 'healer', mood: 'smile', text: "Well, I am. Give me back my half of the blanket." },
+          { label: 'Blame the cold', lines: [
+            { who: 'hero', mood: 'neutral', friends: { healer: 'tilt' }, text: "You looked cold." },
+            { who: 'healer', mood: 'amused', text: "Oh, did I?" },
+            { who: 'healer', mood: 'smile', text: "Then slide over. You're sitting on my half of the blanket." },
           ] },
         ] },
     ],
     // 3: the move
     [
-      { who: 'healer', mood: 'neutral', text: "Do you mind if I sing for a bit? I've forgotten how the last verse goes.", recall: ["Can I ask you to sit with me this time? I can't remember how a song goes.","You can have the whole blanket if you'll help me remember a song."] },
+      { who: 'healer', mood: 'neutral', text: "Do you mind if I sing for a bit? I've forgotten how the last verse goes.", recall: ["Will you sit with me for a bit? I'm trying to remember a song.","You can have the whole blanket if you'll help me remember a song."] },
       { who: 'hero', mood: 'neutral', text: "Which song?" },
       { who: 'healer', mood: 'smile', text: "The one we sang at sunrise. In winter we'd rush through it so we could get back inside." },
-      { who: 'hero', mood: 'worried', text: "Can you do the bit you were humming just now?" },
+      { who: 'hero', mood: 'worried', text: "Do the bit you were humming just now." },
       { who: 'healer', mood: 'teasing', text: "What, this bit?" },
-      { who: 'healer', mood: 'neutral', text: "Oh! Your sword lit up. Hold it out a little, let me try that again." },
-      { who: 'hero', mood: 'half', text: "It gets brighter when you go up at the end." },
-      { who: 'healer', mood: 'stern', text: "Wait for the third verse. That's the high one. Try a swing when I nod." },
+      { who: 'healer', mood: 'surprised', effect: 'glow', friends: { hero: 'lean' }, text: "Oh! Your sword lit up. Hold it out a little, let me try that again." },
+      { who: 'hero', mood: 'half', friends: { healer: 'look' }, text: "It gets brighter when you go up at the end." },
+      { who: 'healer', mood: 'teasing', text: "Wait for the third verse. That's the high one. Try a swing when I nod." },
       { who: 'healer', mood: 'worried', text: "If I can remember the words." },
       { who: 'hero', mood: 'neutral', text: "Go back to the beginning. I'll listen." },
       { who: 'healer', mood: 'smile', text: "All right. Sit by me so you can hear the low part." },
@@ -259,20 +270,20 @@ const BOND_TALKS = {
     [
       { who: 'mage', mood: 'neutral', text: "Can I ask you something about the mask?" },
       { who: 'duelist', mood: 'smirk', text: "Everybody gets one question. Make it good." },
-      { who: 'mage', mood: 'determined', text: "What's underneath?" },
-      { who: 'duelist', mood: 'sly', text: "A terrible scar. Right across here." },
-      { who: 'mage', mood: 'pout', text: "Is there really?" },
+      { who: 'mage', mood: 'neutral', text: "What's underneath?" },
+      { who: 'duelist', mood: 'sly', friends: { mage: 'lean' }, text: "A terrible scar. Right across here." },
+      { who: 'mage', mood: 'surprised', text: "Is there really?" },
       { who: 'duelist', mood: 'neutral', text: "That was two questions. No." },
       { who: 'mage', mood: 'surprised', text: "Then why tell me that?" },
-      { who: 'duelist', mood: 'neutral', text: "People hear \"scar\" and suddenly they're very polite about leaving me alone." },
-      { who: 'mage', mood: 'neutral', text: "Oh. Do you want me to leave you alone?" },
+      { who: 'duelist', mood: 'neutral', friends: { mage: 'bow' }, text: "People hear \"scar\" and suddenly they're very polite about leaving me alone." },
+      { who: 'mage', mood: 'worried', text: "Oh. Do you want me to leave you alone?" },
       { who: 'duelist', mood: 'bow', text: "I'd quite like to see how you drew the scar." },
     ],
     // 2: worse answers (a choice: which one she believes)
     [
-      { who: 'mage', mood: 'determined', text: "New day. I get another question. What's under the mask?" },
-      { who: 'duelist', mood: 'sly', text: "Another mask. A smaller one." },
-      { who: 'mage', mood: 'pout', text: "And under that?" },
+      { who: 'mage', mood: 'happy', text: "New day. I get another question. What's under the mask?" },
+      { who: 'duelist', mood: 'sly', friends: { mage: 'tilt' }, text: "Another mask. A smaller one." },
+      { who: 'mage', mood: 'neutral', text: "And under that?" },
       { who: 'duelist', mood: 'smirk', friends: { mage: 'laugh' }, text: "My brother's face. We swapped." },
       { who: 'mage', mood: 'surprised', text: "Wow, you worked on that one." },
       { who: 'duelist', mood: 'laughing', text: "All morning. That's two good answers I've given you now." },
@@ -281,32 +292,35 @@ const BOND_TALKS = {
           { label: 'The small mask', lines: [
             { who: 'mage', mood: 'neutral', text: "The smaller mask. Do you ever take that one off?" },
             { who: 'duelist', mood: 'neutral', text: "Sometimes. When there's no one around." },
-            { who: 'mage', mood: 'happy', text: "Okay. I'll leave that part of the drawing blank." },
+            { who: 'mage', mood: 'neutral', text: "Okay. I'll leave that part of the drawing blank." },
           ] },
           { label: 'The brother', lines: [
             { who: 'mage', mood: 'worried', text: "The brother. Do you really have one?" },
-            { who: 'duelist', mood: 'neutral', text: "Sophie, could we leave my family out of the book?" },
+            { who: 'duelist', mood: 'neutral', friends: { mage: 'bow' }, text: "Could you leave my family out of the book, Sophie?" },
             { who: 'mage', mood: 'sad', text: "Oh. Sure. Sorry, I thought we were still playing." },
+            { who: 'duelist', mood: 'worried', text: "We were. I'm the one who brought him up." },
+            { who: 'mage', mood: 'neutral', text: "Do you want to see the little mask?" },
+            { who: 'duelist', mood: 'smirk', text: "Very much." },
           ] },
           { label: 'Neither', lines: [
-            { who: 'mage', mood: 'determined', text: "I don't think I believe either one." },
+            { who: 'mage', mood: 'neutral', text: "I don't think I believe either one." },
             { who: 'duelist', mood: 'neutral', text: "Going to ask again tomorrow?" },
-            { who: 'mage', mood: 'neutral', text: "I might. I like hearing what you come up with." },
+            { who: 'mage', mood: 'neutral', friends: { duelist: 'soft' }, text: "I might. I like hearing what you come up with." },
           ] },
         ] },
     ],
     // 3: the sketchbook and the ramp of ice (Rime Spiral)
     [
-      { who: 'mage', mood: 'neutral', text: "I've got a question. About skating, this time.", recall: ["I left your face blank. Do you want to draw it yourself?","Here. I took the part about your family out. You can check.","I thought of a better question for today."] },
+      { who: 'mage', mood: 'neutral', text: "I've got a question. About skating, this time.", recall: ["I left your face blank. Look, you can see the next page through it.","Look. I got the little mask down to the size of my thumbnail.","I thought of a better question for today."] },
       { who: 'duelist', mood: 'surprised', text: "How many pages have you got on me now?" },
       { who: 'mage', mood: 'neutral', text: "Two. There's a whole bit about you breaking your nose on the ice. I forgot to ask how." },
       { who: 'duelist', mood: 'neutral', text: "...", cps: 4 },
       { who: 'mage', mood: 'worried', text: "You don't have to tell me." },
-      { who: 'duelist', mood: 'bow', text: "No, hang on. I'm trying to remember which fall it was." },
+      { who: 'duelist', mood: 'bow', friends: { mage: 'breath' }, text: "No, hang on. I'm trying to remember which fall it was." },
       { who: 'duelist', mood: 'neutral', text: "Oh, I remember. Went backwards off the bank and caught my nose on my own knee. Here, I'll show you." },
       { who: 'mage', mood: 'surprised', text: "You mean the jump, right? There's no ice here." },
-      { who: 'duelist', mood: 'smirk', text: "You could make me some. A ramp, curling up like a staircase.", fx: 'frost' },
-      { who: 'mage', mood: 'determined', text: "How high?" },
+      { who: 'duelist', mood: 'smirk', friends: { mage: 'lean' }, text: "You could make me some. A ramp, curling up like a staircase.", fx: 'frost' },
+      { who: 'mage', mood: 'neutral', text: "How high?" },
       { who: 'duelist', mood: 'neutral', text: "Keep building it just ahead of me. When I run out of ice, I'll jump." },
       { who: 'mage', mood: 'worried', text: "And when you come down?" },
       { who: 'duelist', mood: 'sly', text: "Break it up underneath me. I'll try to keep my knees out of my face." },
@@ -319,32 +333,34 @@ const BOND_TALKS = {
     [
       { who: 'mage', mood: 'happy', text: "I think I'm going to call those little jumpy ones Hoppers." },
       { who: 'archer', mood: 'neutral', text: "I'd rather you didn't." },
-      { who: 'mage', mood: 'pout', text: "I thought you'd like that one. It's short." },
+      { who: 'mage', mood: 'neutral', text: "I thought you'd like that one. It's short." },
       { who: 'archer', mood: 'neutral', friends: { mage: 'sweat' }, text: "I watched you wait for one to get back on its feet before you hit it." },
       { who: 'mage', mood: 'worried', text: "It was stuck on its back!" },
-      { who: 'archer', mood: 'neutral', text: "And it bit you." },
+      { who: 'archer', mood: 'neutral', friends: { mage: 'duck' }, text: "And it bit you." },
       { who: 'mage', mood: 'neutral', text: "A little." },
       { who: 'archer', mood: 'neutral', text: "Call it \"that one\" when I'm there, will you?" },
-      { who: 'mage', mood: 'determined', text: "What if it's just Hopper in my book?" },
+      { who: 'mage', mood: 'neutral', friends: { archer: 'nod' }, text: "What if it's just Hopper in my book?" },
       { who: 'archer', mood: 'neutral', text: "Deal." },
     ],
     // 2: almost (a choice: push or not)
     [
-      { who: 'archer', mood: 'neutral', text: "I saw one I don't think you've got. By the river. Long neck, stripes." },
+      { who: 'archer', mood: 'neutral', text: "I saw one of those Rib... The ones with the stripes down their necks. By the river." },
       { who: 'mage', mood: 'happy', text: "A Ribbon Neck! Which bank?" },
       { who: 'archer', mood: 'neutral', text: "Left. There was a little one too.", cps: 4 },
-      { who: 'mage', mood: 'surprised', text: "Wait. You came all the way back here to tell me about it?" },
+      { who: 'mage', mood: 'surprised', friends: { archer: 'duck' }, text: "Wait. You came all the way back here to tell me about it?" },
       { who: 'archer', mood: 'sulking', text: "I was coming back anyway." },
-      { who: 'mage', mood: 'determined', text: "You nearly said Ribbon Neck.",
+      { who: 'mage', mood: 'giggle', text: "You nearly said Ribbon Neck.",
         ask: [
           { label: 'Push', lines: [
             { who: 'mage', mood: 'neutral', text: "Go on. I want to hear you say it." },
-            { who: 'archer', mood: 'sulking', text: "Sophie, I shot the big one." },
+            { who: 'archer', mood: 'sad', friends: { mage: 'bow' }, text: "Sophie, I shot the big one." },
             { who: 'mage', mood: 'worried', text: "Oh. Was the little one still there?" },
-            { who: 'archer', mood: 'neutral', text: "Yeah. That's why I don't like giving them names." },
+            { who: 'archer', mood: 'sad', text: "Yeah. That's why I don't give them names." },
+            { who: 'mage', mood: 'worried', text: "Sorry. I didn't know." },
+            { who: 'archer', mood: 'neutral', text: "I know. I came back to get you. I thought you might know what the little one eats." },
           ] },
           { label: 'Let it go', lines: [
-            { who: 'mage', mood: 'neutral', text: "All right. That one with the stripes. How big was the little one?" },
+            { who: 'mage', mood: 'neutral', friends: { archer: 'look' }, text: "All right. That one with the stripes. How big was the little one?" },
             { who: 'archer', mood: 'surprised', text: "About as tall as your knee." },
             { who: 'archer', mood: 'neutral', text: "Here, I'll show you where the stripes go." },
           ] },
@@ -352,77 +368,90 @@ const BOND_TALKS = {
     ],
     // 3: a name out loud (Thunderline)
     [
-      { who: 'archer', mood: 'neutral', text: "I'm going to need more arrows. I used six on those Biters." },
+      { who: 'archer', mood: 'neutral', friends: { mage: 'look' }, text: "I'm going to need more arrows. I used six on those Biters." },
       { who: 'mage', mood: 'surprised', text: "Did you just say Biters?" },
       { who: 'archer', mood: 'surprised', text: "...", cps: 4 },
       { who: 'archer', mood: 'sulking', text: "Don't you dare write that down." },
-      { who: 'mage', mood: 'happy', text: "I won't. Here, look at what I drew instead.", recall: ["I won't. I remember what you told me at the river.","I won't. Do you want to see how the stripes came out?"] },
+      { who: 'mage', mood: 'happy', text: "I won't. Here, look at what I drew instead.", recall: ["I won't. Look, the little one's eating on his own now.","I won't. Did I get the stripes right this time?"] },
       { who: 'archer', mood: 'neutral', text: "Is that my bow on the next page?" },
-      { who: 'mage', mood: 'determined', text: "I couldn't work out what these little caps are made of." },
-      { who: 'archer', mood: 'neutral', text: "Iron. Why's your hand doing that?" },
-      { who: 'mage', mood: 'casting', text: "Oh! The lightning's jumping across to the tips.", fx: 'storm' },
-      { who: 'archer', mood: 'surprised', text: "Sophie, I'm still holding it." },
-      { who: 'mage', mood: 'neutral', text: "Sorry! I thought if I could get it to stay there, you could run it right up to them." },
-      { who: 'archer', mood: 'aiming', text: "Try again. I'll tell you when to stop." },
-      { who: 'mage', mood: 'worried', text: "Are you sure?" },
-      { who: 'archer', mood: 'grin', text: "You can let go of my sleeve now. I'm staying." },
+      { who: 'mage', mood: 'neutral', text: "I couldn't work out what these little caps are made of." },
+      { who: 'archer', mood: 'neutral', text: "Iron. Sophie, your fingers are sparking." },
+      { who: 'mage', mood: 'surprised', friends: { archer: 'recoil' }, text: "Oh! The lightning's jumping across to the tips.", fx: 'storm' },
+      { who: 'archer', mood: 'surprised', friends: { mage: 'duck' }, text: "Sophie, I'm still holding it." },
+      { who: 'mage', mood: 'worried', text: "Sorry! I was trying to get a spark to stay on the arrow. Did I get your hand?" },
+      { who: 'archer', mood: 'aiming', text: "Just a tingle. Try it with the string drawn." },
+      { who: 'mage', mood: 'worried', text: "What if it jumps back at you?" },
+      { who: 'archer', mood: 'grin', text: "Then you can say you told me so. Ready?" },
     ],
   ],
   // The mage and the healer: "They trade spells for songs, and talk about the other three."
   'mage+healer': [
     // 1: the trade
     [
-      { who: 'healer', mood: 'smile', text: "If I teach you the high part, will you show me how to do that thing with the frost?" },
-      { who: 'mage', mood: 'happy', text: "Deal! Song first." },
-      { who: 'healer', mood: 'neutral', text: "Start down here. I'll come in when you get to the high bit." },
-      { who: 'mage', mood: 'determined', text: "La... laaa." },
-      { who: 'healer', mood: 'amused', friends: { mage: 'sweat' }, text: "That's already the high bit, Sophie." },
-      { who: 'mage', mood: 'pout', friends: { healer: 'laugh' }, text: "Well, that's as low as I go!" },
-      { who: 'mage', mood: 'casting', text: "Your turn. Start with a little frost. Point at the pot and push." },
-      { who: 'healer', mood: 'surprised', text: "Oh. My sleeve.", fx: 'frost' },
-      { who: 'mage', mood: 'worried', text: "Don't bend your arm! It'll crack." },
-      { who: 'healer', mood: 'amused', text: "I can't. My sleeve's frozen to my knee." },
-      { who: 'mage', mood: 'worried', text: "I'm sorry! Stop laughing, I need you to hold still." },
+      { who: 'healer', mood: 'smile', lesson: 'snow', beat: 1.38, text: "Sophie? How do you do that thing with the frost?" },
+      { who: 'mage', mood: 'neutral', lesson: 'flake', beat: 1.08, text: "This?" },
+      { who: 'healer', mood: 'smile', lesson: 'please', beat: 0.57, text: "Yes! Will you teach me?" },
+      { who: 'mage', mood: 'happy', lesson: 'deal', friends: { healer: 'nod' }, cueWord: 'song', beat: 0.62, text: "If you'll teach me that song you were singing on the way up." },
+      { who: 'healer', mood: 'smile', lesson: 'pitch', beat: 0.78, text: "Oh, that one's for two people. You start down here. I'll take the high part." },
+      { who: 'mage', mood: 'neutral', lesson: 'sing', beat: 1.06, text: "La... laaa." },
+      { who: 'healer', mood: 'surprised', lesson: 'high', friends: { mage: 'duck' }, beat: 0.55, text: "Oh! You're singing my part." },
+      { who: 'mage', mood: 'flustered', lesson: 'laugh', beat: 0.82, text: "I was trying to do the low one." },
+      { who: 'healer', mood: 'smile', lesson: 'swap', beat: 0.85, text: "Let's trade, then. Sing that again, just the way you did it." },
+      { who: 'mage', mood: 'happy', lesson: 'duet', beat: 1.35, text: "La... laaa..." },
+      { who: 'mage', mood: 'giggle', lesson: 'again', beat: 0.72, text: "Oh, can we do that again?" },
+      { who: 'healer', mood: 'teasing', lesson: 'palm', beat: 0.85, text: "We can. Do I get my snowflake first?" },
+      { who: 'mage', mood: 'happy', lesson: 'show', beat: 1.22, text: "Oh! Here, blow across your fingers. Like you're cooling your soup." },
+      { who: 'healer', mood: 'neutral', lesson: 'copy', beat: 0.94, text: "Like this?" },
+      { who: 'mage', mood: 'worried', lesson: 'freeze', beat: 0.96, text: "A little higher. Your sleeve's touching your..." },
+      { who: 'healer', mood: 'surprised', lesson: 'stuck', beat: 0.84, text: "Oh." },
+      { who: 'mage', mood: 'worried', lesson: 'help', beat: 0.78, text: "Wait, don't pull!" },
+      { who: 'healer', mood: 'amused', lesson: 'giggle', friends: { mage: 'laugh' }, cueWord: 'sleeve', beat: 0.94, text: "I've frozen my sleeve to my knee!" },
+      { who: 'mage', mood: 'giggle', lesson: 'steady', friends: { healer: 'laugh' }, cueWord: 'laughing', beat: 0.76, text: "Stop laughing! You're making me laugh too." },
+      { who: 'mage', mood: 'neutral', lesson: 'thaw', beat: 1.25, text: "Hold... still." },
+      { who: 'healer', mood: 'smile', lesson: 'listen', friends: { mage: 'tilt' }, beat: 0.63, text: "Sophie, you just sang it." },
+      { who: 'mage', mood: 'surprised', lesson: 'what', beat: 0.5, text: "What?" },
+      { who: 'healer', mood: 'amused', lesson: 'low', beat: 1.9, text: "The low one. Do the \"hold still\" again." },
     ],
     // 2: the other three (a choice: who first)
     [
-      { who: 'healer', mood: 'stern', text: "You've drawn us all at dinner. Can I see?" },
+      { who: 'healer', mood: 'neutral', text: "You've drawn us all at dinner. Can I see?" },
       { who: 'mage', mood: 'neutral', text: "Which page? There are three." },
       { who: 'healer', mood: 'neutral', text: "The one with the little faces down the side. Who's this?",
         ask: [
           { label: '{hero}', lines: [
-            { who: 'mage', mood: 'neutral', text: "That's {hero} coming back for seconds. He never does that when I cook." },
+            { who: 'mage', mood: 'neutral', friends: { healer: 'tilt' }, text: "That's {hero} coming back for seconds. He never does that when I cook." },
             { who: 'healer', mood: 'smile', text: "Do you want to know what he asked me yesterday?" },
             { who: 'mage', mood: 'worried', text: "Was it how to get the salt out?" },
-            { who: 'healer', mood: 'neutral', text: "It was how to make those little dumplings you put in." },
+            { who: 'healer', mood: 'neutral', friends: { mage: 'look' }, text: "It was how to make those little dumplings you put in." },
           ] },
           { label: 'Simon', lines: [
             { who: 'mage', mood: 'neutral', text: "Simon. I can't get his mouth right. How does he eat with the mask on?" },
             { who: 'healer', mood: 'amused', friends: { mage: 'laugh' }, text: "He tips it up a bit. Like a lid." },
-            { who: 'mage', mood: 'neutral', text: "Yesterday he took it right off. I didn't want him to catch me looking." },
+            { who: 'mage', mood: 'neutral', friends: { healer: 'soft' }, text: "Yesterday he took it right off. I didn't want him to catch me looking." },
             { who: 'healer', mood: 'smile', friends: { mage: 'sweat' }, text: "He was trying to get you to pass the butter. I think he'd have liked you to look." },
           ] },
           { label: 'Tess', lines: [
             { who: 'healer', mood: 'worried', text: "Tess? Is that what time she came off watch?" },
             { who: 'mage', mood: 'worried', text: "No, that's when I went to bed. She told me she was coming too." },
-            { who: 'healer', mood: 'tired', text: "She walked around the fire till morning. I could hear her." },
+            { who: 'healer', mood: 'tired', friends: { mage: 'bow' }, text: "She walked around the fire till morning. I could hear her." },
             { who: 'mage', mood: 'neutral', text: "You were awake that long?" },
-            { who: 'healer', mood: 'smile', text: "Yes. I suppose I could've gone and sat with her." },
+            { who: 'healer', mood: 'worried', text: "Yes. I kept thinking I should go and sit with her." },
+            { who: 'mage', mood: 'neutral', text: "Wake me up next time. I'll come too." },
           ] },
         ] },
     ],
     // 3: both at once (Tide Hymn)
     [
-      { who: 'mage', mood: 'determined', text: "How about we try your song and my spell together?", recall: ["The dumplings can wait. Can we try your song with my spell?","I passed Simon the butter this time. Ready to try your song with my spell?","If you can't sleep either, can we try the song again?"] },
-      { who: 'healer', mood: 'smile', text: "Sleeves rolled up this time. On three." },
+      { who: 'mage', mood: 'happy', text: "How about we try your song and my spell together?", recall: ["The dumplings can wait. Can we try your song with my spell?","I passed Simon the butter this time. Ready to try your song with my spell?","If you can't sleep either, can we try the song again?"] },
+      { who: 'healer', mood: 'smile', friends: { mage: 'soft' }, text: "Sleeves rolled up this time. On three." },
       { who: 'mage', mood: 'happy', text: "One, two... three!" },
-      { who: 'healer', mood: 'surprised', text: "Sophie? Look under the pot.", fx: 'splash', cps: 4 },
+      { who: 'healer', mood: 'surprised', friends: { mage: 'lean' }, text: "Sophie? Look under the pot.", fx: 'splash', cps: 4 },
       { who: 'mage', mood: 'surprised', text: "Is that the fire running up the sides?" },
-      { who: 'healer', mood: 'surprised', text: "It's the water! It's picking up the light from my song." },
+      { who: 'healer', mood: 'surprised', friends: { mage: 'look' }, text: "It's the water! It's picking up the light from my song." },
       { who: 'mage', mood: 'happy', text: "Look, it's coming round again!" },
       { who: 'healer', mood: 'neutral', text: "Keep singing with me. Slower now." },
       { who: 'mage', mood: 'determined', text: "Could we get it to go round everybody?" },
-      { who: 'healer', mood: 'smile', text: "If you take the high bit, I think we could." },
+      { who: 'healer', mood: 'smile', text: "Let's try it. You take the high bit this time." },
     ],
   ],
   // The duelist and the archer: "She is the only one who never claps. He likes her for it, and asks her what he got wrong."
@@ -434,30 +463,31 @@ const BOND_TALKS = {
       { who: 'duelist', mood: 'neutral', text: "Funny. I didn't hear you clap." },
       { who: 'archer', mood: 'neutral', text: "My hands were full." },
       { who: 'duelist', mood: 'surprised', text: "With what?" },
-      { who: 'archer', mood: 'neutral', text: "My bow. I was shooting the bird that came up behind you while you were taking a bow." },
-      { who: 'duelist', mood: 'neutral', text: "How close did it get?" },
-      { who: 'archer', mood: 'neutral', text: "Hold still. There's a feather in your collar." },
+      { who: 'archer', mood: 'neutral', friends: { duelist: 'recoil' }, text: "My bow. I was shooting the bird that came up behind you while you were taking a bow." },
+      { who: 'duelist', mood: 'surprised', text: "How close did it get?" },
+      { who: 'archer', mood: 'neutral', friends: { duelist: 'duck' }, text: "Hold still. There's a feather in your collar." },
     ],
     // 2: the left foot (a choice)
     [
       { who: 'duelist', mood: 'neutral', text: "Say I leave out the bow. What else would you change?" },
       { who: 'archer', mood: 'neutral', text: "Your left foot." },
       { who: 'duelist', mood: 'surprised', friends: { archer: 'laugh' }, text: "I'm quite attached to it." },
-      { who: 'archer', mood: 'neutral', text: "You land on it half a step late. That's when the bird got in." },
+      { who: 'archer', mood: 'neutral', friends: { duelist: 'bow' }, text: "You land on it half a step late. That's when the bird got in." },
       { who: 'duelist', mood: 'laughing', text: "I've been doing it that way for two years. Nobody's ever said a word." },
       { who: 'duelist', mood: 'sly', text: "You really watched the whole thing?",
         ask: [
           { label: 'Ask for more', lines: [
             { who: 'duelist', mood: 'neutral', text: "Tell me what else you saw." },
             { who: 'archer', mood: 'neutral', text: "You look for the crowd before you land." },
-            { who: 'duelist', mood: 'surprised', text: "I was looking at you." },
-            { who: 'archer', mood: 'neutral', text: "I know. Watch your feet." },
+            { who: 'duelist', mood: 'surprised', friends: { archer: 'duck' }, text: "I was looking at you." },
+            { who: 'archer', mood: 'grin', text: "I know. Watch your feet." },
           ] },
           { label: 'Try it now', lines: [
             { who: 'duelist', mood: 'smirk', text: "All right, watch this. Left foot first.", fx: 'skate' },
             { who: 'duelist', mood: 'sly', text: "Better?" },
-            { who: 'archer', mood: 'neutral', text: "Worse." },
+            { who: 'archer', mood: 'neutral', friends: { duelist: 'breath' }, text: "Worse." },
             { who: 'duelist', mood: 'neutral', text: "Okay. Tomorrow, then. Will you come watch?" },
+            { who: 'archer', mood: 'grin', text: "What time?" },
           ] },
         ] },
     ],
@@ -465,10 +495,10 @@ const BOND_TALKS = {
     [
       { who: 'duelist', mood: 'smirk', text: "I finally got the left foot right. Want to see?", recall: ["Kept my eyes on my feet this time. Want to see?","I practiced. I think it's safe for you to watch now."] },
       { who: 'archer', mood: 'neutral', text: "Show me." },
-      { who: 'duelist', mood: 'bow', text: "Just you in the audience tonight.", fx: 'skate' },
+      { who: 'duelist', mood: 'bow', friends: { archer: 'tilt' }, text: "Just you in the audience tonight.", fx: 'skate' },
       { who: 'archer', mood: 'neutral', text: "...", cps: 4 },
       { who: 'duelist', mood: 'sly', text: "Well? How'd I do?" },
-      { who: 'archer', mood: 'neutral', text: "I'd clap, but I need my hands for something. How narrow a thing can you land on?" },
+      { who: 'archer', mood: 'grin', friends: { duelist: 'lean' }, text: "I'd clap, but I need my hands for something. How narrow a thing can you land on?" },
       { who: 'duelist', mood: 'surprised', text: "How narrow?" },
       { who: 'archer', mood: 'aiming', text: "An arrow. I could put one right under your foot as you come down." },
       { who: 'duelist', mood: 'neutral', text: "And if I need another step?" },
@@ -480,48 +510,57 @@ const BOND_TALKS = {
   'duelist+healer': [
     // 1: the bowl (his mask off)
     [
-      { who: 'healer', mood: 'smile', text: "Both hands, Simon. I filled it right to the top." },
-      { who: 'duelistBare', mood: 'surprised', text: "Oh. Thanks." },
-      { who: 'healer', mood: 'neutral', text: "Is it too hot?" },
-      { who: 'duelistBare', mood: 'neutral', text: "No. You didn't say anything." },
-      { who: 'healer', mood: 'neutral', text: "About what?" },
-      { who: 'duelistBare', mood: 'neutral', text: "I took my mask off. People usually say something." },
-      { who: 'healer', mood: 'surprised', text: "Oh, I'm sorry. I thought you wanted to eat in peace." },
-      { who: 'duelistBare', mood: 'laughing', text: "I do. It's just hard to eat when you're waiting to hear what somebody's going to say." },
-      { who: 'healer', mood: 'stern', friends: { duelist: 'laugh' }, text: "Well, if you get any on your chin I'll let you know." },
+      { who: 'healer', mood: 'smile', supper: 'bring', beat: 1.45, text: "Simon? I've got your soup." },
+      { who: 'duelistBare', mood: 'neutral', supper: 'off', beat: 0.85, text: "Oh, hang on." },
+      { who: 'healer', mood: 'neutral', supper: 'offer', beat: 0.84, text: "Careful. It's hot." },
+      { who: 'duelistBare', mood: 'neutral', supper: 'take', beat: 1.2, text: "Thanks." },
+      { who: 'healer', mood: 'surprised', supper: 'caught', beat: 0.68, friends: { duelist: 'duck' }, text: "What? Have I got something on my face?" },
+      { who: 'duelistBare', mood: 'flustered', supper: 'explain', friends: { healer: 'tilt' }, cueWord: 'ask', beat: 0.6, text: "No! Sorry. I was waiting for you to ask about the mask." },
+      { who: 'healer', mood: 'neutral', supper: 'ask', beat: 0.53, friends: { duelist: 'look' }, text: "Do you want to tell me about it?" },
+      { who: 'duelistBare', mood: 'neutral', supper: 'admit', friends: { healer: 'nod' }, beat: 0.68, text: "...Not really." },
+      { who: 'healer', mood: 'smile', supper: 'eat', beat: 1.45, text: "All right, then. How's the soup?" },
+      { who: 'duelistBare', mood: 'smirk', supper: 'sip', beat: 0.65, text: "Mm. That's good." },
+      { who: 'duelistBare', mood: 'surprised', supper: 'stare', friends: { healer: 'lean' }, beat: 0.64, text: "What? Now you're staring at me." },
+      { who: 'healer', mood: 'teasing', supper: 'chin', beat: 0.89, text: "You've got a little... here." },
+      { who: 'duelistBare', mood: 'flustered', supper: 'wipe', friends: { healer: 'soft' }, cueWord: 'right away', beat: 0.91, text: "Oh! Tell me right away next time, will you?" },
+      { who: 'healer', mood: 'amused', supper: 'promise', beat: 0.86, friends: { duelist: 'laugh' }, text: "I promise." },
     ],
     // 2: on, off, on (a choice: ask her or not)
     [
-      { who: 'duelist', mood: 'smirk', text: "I think you've given me more than anybody else." },
-      { who: 'healer', mood: 'smile', text: "I have. You missed lunch." },
-      { who: 'duelistBare', mood: 'neutral', text: "Celestia? Can you hear me all right from there?" },
-      { who: 'healer', mood: 'smile', text: "Yes. Why are you backing away?" },
-      { who: 'duelist', mood: 'sly', text: "How about now? Any difference?" },
-      { who: 'healer', mood: 'amused', text: "That's three times you've had that mask on and off. What am I listening for?",
+      { who: 'duelist', mood: 'neutral', supper: 'listen', beat: 0.75, text: "Celestia, can I try something?" },
+      { who: 'healer', mood: 'smile', supper: 'agree', beat: 0.5, text: "Go on." },
+      { who: 'duelistBare', mood: 'neutral', supper: 'back', beat: 1.36, text: "Can you hear me all right from here?" },
+      { who: 'healer', mood: 'surprised', supper: 'stop', beat: 0.55, text: "Yes. Why are you backing away?" },
+      { who: 'duelist', mood: 'sly', supper: 'again', beat: 0.74, friends: { healer: 'tilt' }, text: "How about now?" },
+      { who: 'healer', mood: 'amused', supper: 'question', text: "I can still hear you. What am I listening for?",
         ask: [
           { label: 'Ask her', lines: [
-            { who: 'duelistBare', mood: 'neutral', text: "Do I sound any different without it?" },
-            { who: 'healer', mood: 'neutral', text: "A little. I can hear you take a breath before you speak." },
+            { who: 'duelistBare', mood: 'neutral', supper: 'without', friends: { healer: 'lean' }, cueWord: 'voice', beat: 0.7, text: "My voice. Does it sound different without the mask?" },
+            { who: 'healer', mood: 'neutral', supper: 'closer', beat: 1.06, friends: { duelist: 'duck' }, text: "A little. I can hear you take a breath before you speak." },
             { who: 'duelistBare', mood: 'surprised', text: "You can hear that?" },
-            { who: 'healer', mood: 'smile', text: "Mm. I used to do that before a solo. Is that what you're worried about?" },
+            { who: 'healer', mood: 'smile', text: "Mm. I do it too, when I have to sing on my own." },
+            { who: 'duelistBare', mood: 'surprised', text: "You still get nervous?" },
+            { who: 'healer', mood: 'neutral', text: "Every time. It helps if I can see somebody I know." },
+            { who: 'duelistBare', mood: 'smirk', friends: { healer: 'soft' }, cueWord: 'wave', text: "I'll wave." },
           ] },
           { label: 'Let it go', lines: [
-            { who: 'duelist', mood: 'neutral', text: "Oh, nothing. Can I have a little more?" },
-            { who: 'healer', mood: 'teasing', text: "Of course. Come back over here. I'm not walking all that way." },
-            { who: 'duelistBare', mood: 'neutral', text: "Sorry. Here, let me get yours too." },
+            { who: 'duelist', mood: 'flustered', text: "Oh, never mind. Are you done with your bowl?" },
+            { who: 'healer', mood: 'teasing', supper: 'return', beat: 1.13, friends: { duelist: 'nod' }, text: "Yes. Come back over here and I'll give it to you." },
+            { who: 'duelist', mood: 'smirk', supper: 'collect', beat: 1.09, text: "Here, I'll wash them both." },
           ] },
         ] },
     ],
     // 3: skate while she rings (Great Bell)
     [
-      { who: 'healer', mood: 'neutral', text: "Can I ask you something?", recall: ["I tried that breath of yours before I sang today. It helped. Can I ask you something?","You can leave the bowls. Can I ask you something?"] },
-      { who: 'duelist', mood: 'neutral', text: "Go ahead." },
-      { who: 'healer', mood: 'smile', text: "Would you skate for me? I've been trying to keep time with you on the bell." },
+      { who: 'healer', mood: 'neutral', supper: 'skate', beat: 0.6, text: "Can I ask you something?", recall: ["I saw you waving, Simon. You could've stopped after the first verse.","You can leave the bowls. Can I ask you something?"] },
+      { who: 'duelist', mood: 'neutral', text: "Go ahead.", recall: ["You smiled. I thought I'd keep going.", "Go ahead."] },
+      { who: 'healer', mood: 'smile', friends: { duelist: 'look' }, text: "Would you skate for me? I've been trying to keep time with you on the bell.",
+        recall: ["I'm glad you did. Would you skate for me? I want to try keeping time with you on the bell.", "Would you skate for me? I've been trying to keep time with you on the bell."] },
       { who: 'duelist', mood: 'surprised', text: "Here? Where am I going to find ice?" },
-      { who: 'healer', mood: 'stern', text: "I've got a patch of ice picked out. You won't need much room." },
+      { who: 'healer', mood: 'neutral', text: "Right here. I've got a little patch ready. See if it'll hold us both." },
       { who: 'duelist', mood: 'sly', text: "Want the mask on?" },
-      { who: 'healer', mood: 'amused', text: "Up to you. I'll be watching your feet." },
-      { who: 'duelistBare', mood: 'smirk', text: "...Off, then." },
+      { who: 'healer', mood: 'amused', friends: { duelist: 'breath' }, text: "Up to you. I'll be watching your feet." },
+      { who: 'duelistBare', mood: 'smirk', supper: 'decide', friends: { healer: 'nod' }, beat: 0.74, text: "...Off, then." },
       { who: 'healer', mood: 'neutral', text: "I'll ring on the turns. Slow down a little if I fall behind." },
       { who: 'duelistBare', mood: 'neutral', text: "What if I miss a turn?" },
       { who: 'healer', mood: 'smile', text: "Keep going. I'll catch you on the next one." },
@@ -536,29 +575,34 @@ const BOND_TALKS = {
       { who: 'healer', mood: 'teasing', text: "I've got the corner with the hole in it." },
       { who: 'archer', mood: 'grin', friends: { healer: 'laugh' }, text: "Put your nose through. You can breathe." },
       { who: 'healer', mood: 'neutral', text: "I thought you'd come to bed hours ago." },
-      { who: 'archer', mood: 'neutral', text: "I was thinking about home. I'd shut that hole tomorrow if I could." },
+      { who: 'archer', mood: 'neutral', friends: { healer: 'bow' }, text: "I keep thinking about home. I'd close that wound tomorrow if I could.", afterTruth: "I keep thinking about home. How many more of those things got down there today?" },
       { who: 'healer', mood: 'worried', text: "Is that why you've been taking everybody's watch?" },
       { who: 'archer', mood: 'neutral', text: "You were tired." },
-      { who: 'healer', mood: 'neutral', text: "So were you. Come here. I'll take the bit with the hole." },
-      { who: 'archer', mood: 'sulking', text: "Give it here. I can sew that up." },
+      { who: 'healer', mood: 'neutral', friends: { archer: 'soft' }, text: "So were you. Come here. I'll take the bit with the hole." },
+      { who: 'archer', mood: 'neutral', text: "Give it here. I can sew that up." },
     ],
     // 2: worse, and one falls asleep (a choice: which)
     [
-      { who: 'archer', mood: 'determined', text: "You took my watch. I thought you were still mad at me." },
-      { who: 'healer', mood: 'stern', text: "I am. You said you'd shut the wound tomorrow if you could." },
-      { who: 'archer', mood: 'neutral', text: "I would. You saw what they did to my village." },
-      { who: 'healer', mood: 'angry', text: "I saw. And I keep thinking about who else we'd lose if we did." },
-      { who: 'archer', mood: 'sulking', text: "I know. I just wish I could go home and tell them how long it'll be." },
-      { who: 'healer', mood: 'tired', text: "I wish I knew. Here, give me that needle before you fall asleep on it.",
+      { who: 'archer', mood: 'worried', text: "You took my watch. I thought you were mad at me." },
+      { who: 'healer', mood: 'stern', text: "I am. You'd close that wound without even asking what happens to the embers.", afterTruth: "I am. You let me sleep through mine again." },
+      { who: 'archer', mood: 'neutral', text: "You saw what got through to my village. How long do we wait?", afterTruth: "I was up anyway. Thinking about the village." },
+      { who: 'healer', mood: 'worried', text: "I don't know, Tess. Are they still coming down the east road?", afterTruth: "The east road?" },
+      { who: 'archer', mood: 'sad', text: "Yeah. I lie here at night trying to work out how many of us it'd take to guard it." },
+      { who: 'healer', mood: 'worried', friends: { archer: 'bow' }, text: "Tess, wake me up when it gets that bad." },
+      { who: 'archer', mood: 'neutral', text: "I tried. You sat up, said good morning and went right back to sleep." },
+      { who: 'healer', mood: 'surprised', text: "I did?" },
+      { who: 'archer', mood: 'grin', text: "You asked me how I wanted my eggs." },
+      { who: 'healer', mood: 'amused', text: "Oh, I remember that. I thought I was back at the Abbey." },
+      { who: 'healer', mood: 'tired', text: "Wake me up again next time. And give me that needle before you fall asleep on it.",
         ask: [
           { label: 'Tess nods off', lines: [
             { who: 'archer', mood: 'neutral', text: "I've only got a couple more...", cps: 10 },
-            { who: 'healer', mood: 'amused', text: "Tess? Oh, sweetheart. You sewed it to my skirt." },
+            { who: 'healer', mood: 'amused', friends: { archer: 'duck' }, text: "Tess? Oh, sweetheart. You sewed it to my skirt." },
             { who: 'healer', mood: 'smile', text: "All right. I suppose I'm sleeping here." },
           ] },
           { label: 'Celestia nods off', lines: [
-            { who: 'healer', mood: 'tired', text: "I'll just close my eyes while you finish...", cps: 10 },
-            { who: 'archer', mood: 'sulking', text: "Celestia. You're on my arm." },
+            { who: 'healer', mood: 'tired', friends: { archer: 'soft' }, text: "I'll just close my eyes while you finish...", cps: 10 },
+            { who: 'archer', mood: 'neutral', text: "Celestia. You're on my arm." },
             { who: 'archer', mood: 'neutral', text: "Oh, well. It'll keep till morning." },
           ] },
         ] },
@@ -569,14 +613,14 @@ const BOND_TALKS = {
       { who: 'healer', mood: 'neutral', text: "Good. I was getting used to sleeping with my nose out.", recall: ["Good. I was wondering how we'd get up without tearing it.","You could've woken me up."] },
       { who: 'archer', mood: 'neutral', text: "You were singing in your sleep, you know." },
       { who: 'healer', mood: 'smile', text: "Was I any good?" },
-      { who: 'archer', mood: 'grin', text: "I liked the bit about me." },
+      { who: 'archer', mood: 'grin', friends: { healer: 'look' }, text: "I liked the bit about me." },
       { who: 'healer', mood: 'teasing', text: "Oh, Te-ess... That bit?" },
-      { who: 'healer', mood: 'healing', text: "Wait, your bowstring's caught on my lantern. Let me get it." },
+      { who: 'healer', mood: 'surprised', friends: { archer: 'lean' }, text: "Wait, your bowstring's caught on my lantern. Let me get it." },
       { who: 'archer', mood: 'surprised', text: "I got it. Sing my name again, would you? The string lit up." },
       { who: 'healer', mood: 'neutral', text: "Try an arrow this time. I'll hold the note." },
       { who: 'archer', mood: 'aiming', text: "...", fx: 'twang', cps: 4 },
       { who: 'archer', mood: 'surprised', text: "I can still see it. All the way out there." },
-      { who: 'healer', mood: 'stern', text: "There. Now I can keep an eye on you even in the dark." },
+      { who: 'healer', mood: 'smile', text: "There. Now I can keep an eye on you even in the dark." },
     ],
   ],
 };
@@ -625,13 +669,14 @@ function bondTalk(s, due) {
   s.bondAt = s.actCamp ? 'camp' + s.act : s.at;
   // A previous answer can change how they bring this up. Old saves and skipped choices use the ordinary line.
   const reply = Bank.story.bonds?.answers?.[due.pair];
-  let L = BOND_TALKS[due.pair][due.n].map(l => ({ ...l, text: l.recall?.[reply] || l.text }));
+  const knows = s.act >= 10 || Bank.story['cut.area3Truth'];
+  let L = BOND_TALKS[due.pair][due.n].map(l => ({ ...l, text: (knows && l.afterTruth) || l.recall?.[reply] || l.text }));
   // (plan 42) the last talk's last three lines are said over the user's painting of that moment (bond.MOVE,
   // js/art2-data.js), played as a one-picture cutscene once the talk at the fire ends
   const pic = bondPic(due.pair);
   CampTalk.bondTail = null;
   if (pic && due.n === BOND_TALKS[due.pair].length - 1 && L.length > 4) { CampTalk.bondTail = L.slice(-3); L = L.slice(0, -3); }
-  CampTalk.say(L);
+  CampTalk.say(L, null, due.pair + (due.n + 1));
   CampTalk.bond = due.pair; CampTalk.askSel = 0;
 }
 // the painting of a pair's bond moment, by their pair move's name (bond.firestorm, ...)
@@ -657,7 +702,8 @@ if (typeof CampTalk !== 'undefined') {
     }
     this.lines.splice(this.i + 1, 0, ...o.lines.map(q => nameLine(Object.assign({}, q))));
     this.chose = o.label;
-    this.i++; this.lt0 = App.wall; this.nextTap = App.wall + 0.12; Sfx.play('ui');
+    if (this.play) this.play.choice = { branch: 'abc'[i], at: this.i };
+    this.nextLine(); this.nextTap = App.wall + 0.12; Sfx.play('ui');
   };
   CampTalk.key = function (code) {
     const L = asking(this);
@@ -704,12 +750,15 @@ if (typeof CampTalk !== 'undefined') {
   };
   CampTalk.drawTalk = function () {
     const L = this.lines[this.i];
-    // a line's sound and flash, as it starts
-    if (L && L.fx && !L.fxT) { L.fxT = App.wall; Sfx.play(L.fx); }
-    if (L && L.fxT && App.wall - L.fxT < 0.25) { const g = UI.g; g.save(); g.globalAlpha = 0.5 * (1 - (App.wall - L.fxT) / 0.25); uiBox(0, 0, AW, AH, '#d8ccff'); g.restore(); }
+    // The reveal key can backdate lt0. Keep one uninterrupted action on
+    // the real clock, even if the other person has already answered.
+    if (L && (L.fx || L.effect) && this.effect?.line !== L) {
+      this.effect = { line: L, kind: L.effect || L.fx, at: App.wall };
+      if (L.fx) Sfx.play(L.fx);
+    }
     // (v0.70.5) in a bond talk the two face each other: the first of the pair on the left, the second on the right
     // (by seat, the mage, archer and healer all sit right of the fire, and the duelist left)
-    if (this.bond && typeof Camp !== 'undefined') {
+    if (this.bond && !this.play && typeof Camp !== 'undefined') {
       const [pa, pb] = this.bond.split('+'), S0 = Camp.SEATS, side = k => ({ x: k === pa ? 100 : 500, y: 0, dir: 1 });
       Camp.SEATS = Object.assign({}, S0, { [pa]: side(pa), [pb]: side(pb) }, pa === 'duelist' || pb === 'duelist' ? { duelistBare: side('duelist') } : {});
       try { cDraw.call(this); } finally { Camp.SEATS = S0; }

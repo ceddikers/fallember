@@ -20,25 +20,25 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   FIRST: [
     { id: 'shut', who: 'mage', mood: 'worried', text: "Oh no. It's shut." },
     { id: 'closed', who: 'haru', text: "Good afternoon. The gate's closed. I'm very sorry." },
-    { id: 'wall', who: 'archer', mood: 'neutral', text: "There's no wall, though." },
-    { id: 'no', who: 'haru', text: 'No.' },
-    { id: 'round', who: 'archer', mood: 'half', text: "So we could just walk round it? Simon, wait a minute." },
+    { id: 'wall', who: 'archer', mood: 'neutral', friends: { mage: 'tilt' }, cueWord: "wall", text: "There's no wall, though." },
+    { id: 'no', who: 'haru', friends: { archer: 'tilt' }, text: 'No.' },
+    { id: 'round', who: 'archer', mood: 'grin', text: "So we could just walk round it? Simon, wait a minute." },
     { id: 'most', who: 'haru', text: 'You can. Most people are too polite to bring it up.' },
-    { id: 'busy', who: 'haru', text: "We're closed!" },
-    { id: 'side', who: 'duelist', mood: 'happy', text: "It's only me! I'm round the back!" },
+    { id: 'busy', who: 'haru', friends: { duelist: 'recoil' }, cueWord: "closed", text: "We're closed!" },
+    { id: 'side', who: 'duelist', mood: 'smirk', friends: { mage: 'soft' }, text: "It's only me! I'm round the back!" },
     { id: 'come', who: 'haru', text: "Could you come back, please? We hadn't finished." },
-    { id: 'sorry', who: 'duelist', mood: 'embarrassed', text: "Sorry, I went to have a look. What did I miss?" },
+    { id: 'sorry', who: 'duelist', mood: 'flustered', friends: { hero: 'soft' }, cueWord: "Sorry", text: "Sorry, I went to have a look. What did I miss?" },
     { id: 'match', who: 'haru', text: "Nobody's asked me for a match yet. If I lose, I have to open the gate." },
     { id: 'any1', who: 'hero', mood: 'neutral', text: 'Does anybody ask?' },
-    { id: 'boy', who: 'haru', text: 'A boy did, on Tuesday. He shouted the name of every attack before he did it. I found that very helpful.' },
-    { id: 'know', who: 'hero', mood: 'tired', text: '...I know him. Did he win?' },
-    { id: 'went', who: 'haru', text: 'No. He went round. Then he put a note in my letterbox to say it was a draw.' },
+    { id: 'boy', who: 'haru', friends: { hero: 'lean' }, cueWord: "Tuesday", text: 'A boy did, on Tuesday. He shouted the name of every attack before he did it. I found that very helpful.' },
+    { id: 'know', who: 'hero', mood: 'deadpan', text: '...I know him. Did he win?' },
+    { id: 'went', who: 'haru', friends: { archer: 'soft' }, cueWord: "round", text: 'No. He went round. Then he put a note in my letterbox to say it was a draw.' },
     { id: 'post', who: 'healer', react: 'notice', mood: 'surprised', text: 'Are those all from him?' },
     { id: 'mum', who: 'haru', text: "No, the rest are from my mother. She can see this tree from her window. If it isn't pink, she worries." },
     { id: 'pink', who: 'mage', mood: 'worried', text: "It isn't pink." },
     { id: 'morn', who: 'haru', text: 'It was this morning. Very briefly.', pre: 0.4 },
     { id: 'say', who: 'mage', mood: 'neutral', text: 'So what do they say?' },
-    { id: 'open', who: 'haru', text: "I don't know. I haven't opened them." },
+    { id: 'open', who: 'haru', friends: { healer: 'bow' }, text: "I don't know. I haven't opened them." },
     { id: 'any2', who: 'archer', react: 'jump', mood: 'surprised', text: 'Any of them?' },
     { id: 'nine', who: 'haru', text: "This one's been on the bench for nine days. I'm working up to it.", hold: 0.5 },
     { id: 'now', who: 'haru', text: 'Anyway. Would you like a match, or are you going round?' },
@@ -55,9 +55,9 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   },
   FIGHT: [
     { id: 'yes', who: 'hero', mood: 'determined', text: 'A match, please.', pre: 0.2 },
-    { id: 'tea', who: 'haru', text: "Thank you. I'll just finish this." },
+    { id: 'tea', who: 'haru', friends: { mage: 'soft' }, text: "Thank you. I'll just finish this." },
     { id: 'easy', who: 'healer', mood: 'worried', text: 'You could go easy on us, if you like.', pre: 1.6 },
-    { id: 'check', who: 'haru', text: "I'm not allowed to. I did check." },
+    { id: 'check', who: 'haru', friends: { hero: 'tilt' }, text: "I'm not allowed to. I did check." },
     { id: 'mind', who: 'haru', text: "Right. Please mind the gravel. I've only just done it." },
   ],
   FIGHTB: [
@@ -68,11 +68,11 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   letter(P) {
     const n = P.letter || 0, m = (id, text, o) => Object.assign({ id, who: 'mage', mood: 'neutral', text }, o), h = (id, text, o) => Object.assign({ id, who: 'haru', text }, o), a = [m('sure', n ? "Okay, I'm ready!" : "I could read you the letter, if you want.", { mood: 'happy', pre: 0.2 }), h('over', n ? "Thank you. I'll be over here again." : "Would you? Thank you. I'll be over here.")];
     const L = n === 0 ? [
-      m('d1', "'Haru. The tree wasn't pink on Thursday.'"), h('r1', 'It was windy on Thursday.'), m('d2', "'Don't tell me it was windy.'"), { id: 'like', who: 'archer', mood: 'happy', text: 'Oh, I like her.' },
+      m('d1', "'Haru. The tree wasn't pink on Thursday.'"), h('r1', 'It was windy on Thursday.'), m('d2', "'Don't tell me it was windy.'"), { id: 'like', who: 'archer', mood: 'grin', text: 'Oh, I like her.' },
       m('d3', "'Are you eating? You never say.'"), h('r3', "I'm eating."), { id: 'what', who: 'healer', mood: 'neutral', text: 'What have you had today?' }, h('r4', 'Tea.'), m('d4', "'Tea doesn't count.'"),
       m('d5', "'Come home when you can. I've aired your room. Love, your mother.'", { hold: 1.2 }), m('ps', "'PS. Wear the hat.'"), h('hat', "I'm wearing the hat."),
     ] : n % 2 ? [
-      m('d1', "'Haru. I asked next door. It wasn't windy.'"), { id: 'like', who: 'archer', mood: 'happy', text: 'She asked next door!' }, h('r1', '...'),
+      m('d1', "'Haru. I asked next door. It wasn't windy.'"), { id: 'like', who: 'archer', mood: 'grin', text: 'She asked next door!' }, h('r1', '...'),
       m('d2', "'Your friend who reads sounds nice. Give her something to eat.'"), m('me', "That's me!", { mood: 'happy' }), h('hat', "I've only got tea."), m('tea', 'I like tea!', { mood: 'happy' }),
     ] : [
       m('d1', "'Haru. It's been pink all week. Well done.'", { hold: 0.6 }), h('r1', "She's never said that before."), { id: 'what', who: 'healer', mood: 'happy', text: 'What did you do?' }, h('r3', 'I got up earlier.'),
@@ -81,7 +81,7 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     return a.concat(L, n ? [h('owe', 'Thank you for that. Whose weapon shall I do this time?', { pre: 0.5 })] : [h('thanks', 'Thank you. That was a lot shorter than I expected.', { pre: 0.5 }), h('owe', "Let me do something for you. Your weapons have been bothering me since you walked in."), { id: 'wrong', who: 'hero', mood: 'embarrassed', text: "What's wrong with them?" }, h('one', "They're blunt. I've got time to sharpen one. Whose shall I do?")]);
   },
   EDGE: {
-    hero: [{ id: 'e1', who: 'haru', text: 'When did you last sharpen that?' }, { id: 'e2', who: 'hero', mood: 'embarrassed', text: '...Sharpen it?' }, { id: 'e3', who: 'haru', text: 'I see.' }, { id: 'f1', who: 'haru', text: 'There. Be careful with it. It cuts now.' }, { id: 'f2', who: 'hero', mood: 'half', text: 'It cut before.' }, { id: 'f3', who: 'haru', text: 'No.' }],
+    hero: [{ id: 'e1', who: 'haru', text: 'When did you last sharpen that?' }, { id: 'e2', who: 'hero', mood: 'embarrassed', friends: { archer: 'shake' }, text: '...Sharpen it?' }, { id: 'e3', who: 'haru', text: 'I see.' }, { id: 'f1', who: 'haru', text: 'There. Be careful with it. It cuts now.' }, { id: 'f2', who: 'hero', mood: 'half', text: 'It cut before.' }, { id: 'f3', who: 'haru', text: 'No.' }],
     duelist: [{ id: 'e1', who: 'duelist', mood: 'smirk', text: "Be gentle with her, please. I've had that sword longer than I've had most of my friends." }, { id: 'e2', who: 'haru', text: "It's bent." }, { id: 'e3', who: 'duelist', mood: 'surprised', text: "It's supposed to bend!" }, { id: 'f1', who: 'haru', text: "There. It's sharp. It's still bent." }],
     archer: [{ id: 'e1', who: 'archer', mood: 'neutral', text: "It's a bow. You can't sharpen a bow." }, { id: 'e3', who: 'haru', text: 'May I see the arrows?' }, { id: 'f1', who: 'haru', text: 'There. All twenty-three. One of them was a stick.' }, { id: 'f2', who: 'archer', mood: 'embarrassed', text: "It's a good stick." }],
     mage: [{ id: 'e1', who: 'mage', mood: 'worried', text: 'Mine is a book, though.' }, { id: 'e3', who: 'haru', text: 'Yes. The corners are very blunt.' }, { id: 'f1', who: 'haru', text: 'There you are.' }, { id: 'f2', who: 'mage', mood: 'surprised', text: 'Thank y- ow!' }, { id: 'f3', who: 'haru', text: 'Mind the corners.' }],

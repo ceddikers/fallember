@@ -45,16 +45,20 @@ function rv2ScoreLine() {
 // SCORE: he is waiting in the ring. The others are told to sit outside the stones; they do, and heckle.
 function rv2ScoreScene(s) {
   const L = [
-    { who: 'rival', mood: 'grin', text: 'There you are! I swept the whole ring for this. Took me all morning.' },
-    { who: 'hero', mood: 'deadpan', text: 'You swept.' },
+    { who: 'rival', mood: 'grin', friends: { mage: 'tilt' }, cueWord: "swept", text: 'There you are! I swept the whole ring for this. Took me all morning.' },
+    { who: 'hero', mood: 'deadpan', text: "All this? How'd you know we were coming?" },
+    { who: 'rival', mood: 'grin', text: "I didn't. I've swept it three mornings running." },
+    { who: 'hero', mood: 'half', text: "How long have you been waiting for a rematch?" },
+    { who: 'rival', mood: 'serious', text: "Since the walk home.", friends: { mage: 'soft' } },
     { who: 'rival', mood: 'posing', text: rv2ScoreLine() },
-    { who: 'rival', mood: 'generous', text: 'Rest of you, sit outside the stones. This one\'s just us.' },
   ];
-  if (rv2Has(s, 'healer')) L.push({ who: 'healer', mood: 'neutral', text: 'You heard him. Everyone sit down.' });
+  const audience = ['mage', 'duelist', 'archer', 'healer'].some(k => rv2Has(s, k));
+  if (audience) L.push({ who: 'rival', mood: 'generous', text: "Rest of you, sit outside the stones. This one's just us." });
+  if (rv2Has(s, 'healer')) L.push({ who: 'healer', mood: 'neutral', friends: { duelist: 'look' }, cueWord: "sit", text: 'You heard him. Everyone sit down.' });
   if (rv2Has(s, 'archer')) L.push({ who: 'archer', mood: 'grin', text: 'Aim for the hair!' });
-  if (rv2Has(s, 'duelist')) L.push({ who: 'duelist', mood: 'smirk', text: 'He poses before every swing. I counted nine before he hit me.' });
-  if (rv2Has(s, 'mage')) L.push({ who: 'mage', mood: 'happy', text: "We're right here! Okay, we're sitting down. But right here." });
-  if (L.length > 4) L.push({ who: 'rival', mood: 'annoyed', text: 'I can hear all of you.' });
+  if (rv2Has(s, 'duelist')) L.push({ who: 'duelist', mood: 'smirk', friends: { hero: 'tilt' }, cueWord: "poses", text: 'He poses before every swing. I counted nine before he hit me.' });
+  if (rv2Has(s, 'mage')) L.push({ who: 'mage', mood: 'happy', text: rv2Has(s, 'duelist') ? "Okay, that's one! Do we count the jump off the rock?" : "Okay, I'm sitting! You can hit him now!" });
+  if (audience) L.push({ who: 'rival', mood: 'annoyed', friends: { mage: 'duck', duelist: 'soft' }, cueWord: "hear", text: rv2Has(s, 'duelist') && rv2Has(s, 'mage') ? "I can hear you counting." : "I can hear you." });
   L.push({ who: 'rival', mood: 'serious', text: 'No going easy this time. Even fight. Ready, Matchstick?' });
   return [{ pic: 'rival-ring', rv2: { scene: 'score' }, desc: 'A ring of old standing stones on the burnt steppe in late afternoon, the sky clear and violet, the sun low and gold. A long crimson coat with gold trim hangs from one stone. The tall rival with wild amber-gold hair hops down from another, grinning. The ash inside the ring is swept flat, with a circle scraped round it.', lines: L }];
 }
@@ -64,22 +68,33 @@ function rv2BowlScene(s, won, caught, give) {
   const L = [];
   if (host === 'healer') L.push({ who: 'healer', mood: 'surprised', text: 'There\'s someone out there. Oh, it\'s just him.' });
   else if (host === 'mage') L.push({ who: 'mage', mood: 'surprised', text: 'Someone\'s out there. Oh! Okay, it\'s just him.' });
-  L.push({ who: 'rival', mood: 'generous', text: 'I brought my own bowl. Don\'t make it weird.' });
+  if (rv2Has(s, 'duelist')) L.push({ who: 'duelist', mood: 'smirk', text: 'Quick. Hide the pot.', friends: { mage: 'duck' }, cueWord: 'Hide' });
+  L.push({ who: 'rival', mood: 'generous', text: rv2Has(s, 'duelist') ? "I can see the pot, Simon. Is there any left? I brought my own bowl." : "Is there any left? I brought my own bowl." });
+  L.push({ who: 'hero', mood: 'half', text: "I was wondering when you'd smell it." });
   if (host === 'healer') L.push({ who: 'healer', mood: 'smile', text: 'There\'s plenty. Go ahead and sit.' });
   else if (host === 'mage') L.push({ who: 'mage', mood: 'happy', text: 'There\'s lots! Sit anywhere. Not there, that\'s hot.' });
   if (won) {
     L.push({ who: 'rival', mood: 'grin', text: `So it's ${rv2Num(Math.max(him, you))} to ${rv2Num(Math.min(him, you))}. ${you > him ? 'You. ' : you === him ? 'Even. ' : ''}Which is fine. Scores go up and down. Mine mostly goes up.` });
-    L.push({ who: 'rival', mood: 'laughing', text: caught ? 'That catch, though. You threw my own bolt back at me. I\'m stealing that.' : 'That last cut, though. Where did you learn that? I\'m stealing it.' });
+    L.push({ who: 'rival', mood: 'laughing', friends: { duelist: 'look' }, cueWord: "stealing", text: caught ? 'That catch, though. You threw my own bolt back at me. I\'m stealing that.' : 'That last cut, though. Where did you learn that? I\'m stealing it.' });
   } else {
     L.push({ who: 'rival', mood: 'serious', text: `That was close. Closer than ${rv2Num(him)} to ${rv2Num(you)} makes it sound.` });
   }
-  L.push({ who: 'rival', mood: 'grin', text: 'Where are you all going anyway? Up? Everyone goes up. I went up once. There was a bird the size of a house. I came back down. Not scared. The bird just had a lot going on.' });
+  L.push({ who: 'hero', mood: 'neutral', text: won ? "I'll show you tomorrow. I'm heading up the ridge early." : "Next time I'll get you. Then I'm going up the ridge." });
+  L.push({ who: 'rival', mood: 'grin', text: 'Are you going all the way up? Past the nest?' });
+  L.push({ who: 'hero', mood: 'neutral', text: 'Yeah. Why?' });
+  L.push({ who: 'rival', mood: 'grin', friends: { mage: 'look', duelist: 'tilt' }, cueWord: 'house', text: 'There\'s a bird up there the size of a house. I came down so fast I passed a rock I\'d kicked loose. And before you ask, I wasn\'t running. It was downhill.' });
+  L.push({ who: 'hero', mood: 'worried', text: "Were you up there on your own?" });
+  L.push({ who: 'rival', mood: 'quiet', text: "Yeah. Most days I am." });
   L.push({ text: 'For a while the only sound is his spoon scraping the bowl.' });
-  L.push({ text: 'He looks at {hero}\'s sword, and then at his own.' });
+  L.push({ text: 'He glances at {hero}\'s sword, then down at his own. This time {hero} notices.' });
   L.push({ who: 'rival', mood: 'quiet', text: 'Does yours ever say anything?' });
   L.push({ who: 'hero', mood: 'neutral', text: 'Why? Does yours?' });
-  L.push({ who: 'rival', mood: 'serious', text: 'Sometimes I run my hand along here and it gets warm. Do you think the embers can hear us?' });
-  L.push({ who: 'rival', mood: 'quiet', text: 'I mean, I talk to mine. Gets pretty quiet up there. Is there any more soup?' });
+  L.push({ who: 'rival', mood: 'serious', friends: { healer: 'soft' }, cueWord: "warm", text: 'Sometimes I run my hand along here and it gets warm. Do you think the embers can hear us?' });
+  L.push({ who: 'hero', mood: 'neutral', text: "I don't know. What do you say to it?", friends: { healer: 'look' } });
+  L.push({ who: 'rival', mood: 'quiet', friends: { duelist: 'tilt' }, cueWord: "soup", text: 'What I did that day. Who I ran into. Is there any more soup?' });
+  L.push({ who: 'hero', mood: 'half', text: "Yeah. Bring your bowl over." });
+  L.push({ who: 'hero', mood: 'neutral', text: ['mage', 'duelist', 'archer', 'healer'].some(k => rv2Has(s, k)) ? "You can just come and sit with us, you know. Even if we've eaten." : "If you see my fire, come and sit with me. Even if I've eaten.", friends: { mage: 'soft' } });
+  L.push({ who: 'rival', mood: 'quiet', text: "...I might do that." });
   L.push({ text: won && give ? 'He eats two more bowls. In the morning he\'s gone. The bowl is washed and left by the fire, with a whetstone in it.'
     : 'In the morning he\'s gone. The bowl is washed and left by the fire.' });
   return [{ pic: 'rival-bowl', rv2: { scene: 'bowl', won, caught, give }, desc: won
@@ -97,6 +112,8 @@ function rv2AgainScene(s) {
   L.push(last === 'won'
     ? { who: 'rival', mood: 'grin', text: 'Matchstick! Back for more? Last time went great. For me.' }
     : { who: 'rival', mood: 'serious', text: "There you are. I've been practicing every day since. Ask anyone." });
+  L.push({ who: 'hero', mood: 'half', text: last === 'won' ? "You'd think I'd forgotten. What's the score now?" : "I saw that last swing. That's new." });
+  if (last !== 'won') L.push({ who: 'rival', mood: 'grin', text: "You like it? Wait till you see the rest." });
   L.push({ who: 'rival', mood: 'posing', text: rv2ScoreLine() });
   L.push({ who: 'rival', mood: 'grin', text: 'Same rules. Just us. Unless you want help.' });
   return [{ pic: 'rival-ring', rv2: { scene: 'again' }, desc: 'The ring of standing stones in late afternoon. The rival is already waiting in the middle of the swept circle, sword on his shoulder, his crimson coat hung on a stone.', lines: L }];
@@ -129,10 +146,12 @@ function rv2Choose(s, e, kind, f0) {
 }
 // the party steps into the ring
 function rv2TogetherScene(s) {
-  const L = [{ who: 'rival', mood: 'annoyed', text: 'All of you? I swept this for two people.' }];
+  const L = [{ who: 'rival', mood: 'annoyed', text: 'All of you? I swept this for two people!' }];
   if (rv2Has(s, 'mage')) L.push({ who: 'mage', mood: 'happy', text: "We'll stand on the swept bits!" });
-  else if (rv2Has(s, 'duelist')) L.push({ who: 'duelist', mood: 'smirk', text: 'Count the poses for me.' });
-  L.push({ who: 'rival', mood: 'grin', text: 'Fine. More people to watch me win.' });
+  else if (rv2Has(s, 'duelist')) L.push({ who: 'duelist', mood: 'smirk', text: 'You missed a bit over here.' });
+  L.push({ who: 'hero', mood: 'half', text: "We'll help you sweep up afterwards." });
+  L.push({ who: 'rival', mood: 'posing', text: "You heard him. I'm holding you to that.", friends: { duelist: 'laugh' } });
+  L.push({ who: 'rival', mood: 'grin', text: 'Fine. More room on that side. Come on!' });
   return [{ pic: 'rival-ring', desc: 'The ring of standing stones in late afternoon. The party steps over the stones into the swept circle. The rival, sword on his shoulder, watches them come.', lines: L }];
 }
 // a win alone: a relic (or gold, if none is left to find)

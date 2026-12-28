@@ -18,7 +18,7 @@ const TR_WAITS = [0, 0.5, 0.2, 0.75], TR_CHANCE = 0.45;
 Object.assign(MOVES, {
   trShake: {
     name: 'A Deal', who: 'hero', ranged: true, ally: true, noCut: true, delay: 0, self: true, trDeal: true,
-    hint: 'Press as the hands meet. Clean turns the deal round',
+    hint: 'Press as the hands meet. CLEAN wins the deal, GOOD cancels it. Miss and the enemy wins',
     lead: [[0.2, 'trReach', 0.24, 'out']],
     blows: [{ at: 1.7, input: 'act', wt: 0, beat: true, keys: [[-0.1, 'trReach', 0.1], [0, 'trReach', 0.1, 'in'], [0.4, 'trReach', 0.2]] }],
     tail: [[1.0, 'idle', 0.3]], end: 1.15,

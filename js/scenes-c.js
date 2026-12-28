@@ -54,7 +54,7 @@ Object.assign(SceneC, {
     const C = this.P[kind] = this.place(kind, t); if (!C) return null;
     const A = ART[kind], S = this.seats[kind] = this.seats[kind] || { v: { x: 0, y: 0, lift: 0, art: A }, st: {}, m: {} };
     S.v.x = C.x; S.v.y = C.y;
-    const p = this.pose(kind, t, C), cloth = View.clothOf(S.v, p, t), sm = this.smearOf ? this.smearOf(kind, t) : null;
+    const p = this.listeningPose(kind, t, this.pose(kind, t, C)), cloth = View.clothOf(S.v, p, t), sm = this.smearOf ? this.smearOf(kind, t) : null;
     this.P[kind + 'P'] = p;
     const key = Object.values(p).map(n => Math.round(n * 4)).join() + (cloth ? '|' + cloth.key : '') + (sm ? '|' + Math.round(sm.tail * 20) + '|' + Math.round(t * 60) : '');
     if (key !== S.key) { A.draw(p, S.st, sm ? { cloth, smear: sm } : { cloth }); S.key = key; S.flip = null; }
@@ -142,15 +142,15 @@ const MDP = {
 const MineDoorScene = Object.assign(Object.create(SceneC), {
   FIELD: 'mine', EXTRA: ['archer', 'healer'],
   LINES0: [
-    { id: 'back', who: 'healer', mood: 'stern', tag: 'THE HEALER', text: "Stay on my back, Tess. Don't let them get between us." },
-    { id: 'moving', who: 'archer', mood: 'aiming', tag: 'TESS', text: "I'm not going anywhere, Celestia." },
-    { id: 'tunnel', who: 'healer', tag: 'CELESTIA', mood: 'worried', text: "There's more of them down the tunnel. I can hear them." },
-    { id: 'left', who: 'archer', tag: 'TESS', mood: 'neutral', text: 'Five arrows left.' },
-    { id: 'see', who: 'mage', mood: 'surprised', text: "There's people down there. And... oh no, those are Tuskers." },
+    { id: 'back', who: 'healer', mood: 'stern', tag: 'THE HEALER', text: "Back to back, Tess. Don't let them get between us." },
+    { id: 'moving', who: 'archer', mood: 'aiming', tag: 'TESS', text: "I'm here, Celestia. How many behind you?" },
+    { id: 'tunnel', who: 'healer', tag: 'CELESTIA', mood: 'worried', text: "One. I can hear more down the tunnel." },
+    { id: 'left', who: 'archer', tag: 'TESS', mood: 'neutral', friends: { healer: 'look' }, text: 'Five arrows left.' },
+    { id: 'see', who: 'mage', mood: 'surprised', friends: { hero: 'look' }, cueWord: "people", text: "I can see two people! And... oh no, Tuskers." },
     { id: 'three', who: 'hero', mood: 'neutral', text: 'Three of them.' },
-    { id: 'good', who: 'duelist', mood: 'smirk', text: "She's holding all three off on her own.", need: 'duelist' },
-    { id: 'help', who: 'archer', tag: 'TESS', mood: 'determined', text: 'You with the sword. Help us or move.' },
-    { id: 'more', who: 'healer', tag: 'CELESTIA', mood: 'worried', text: "They're coming out of the tunnel!" },
+    { id: 'good', who: 'duelist', mood: 'worried', text: "Wait, you're in her way!", need: 'duelist', friends: { hero: 'look' }, cueWord: 'way' },
+    { id: 'help', who: 'archer', tag: 'TESS', mood: 'determined', friends: { hero: 'nod' }, text: 'You with the sword. Help us or move.' },
+    { id: 'more', who: 'healer', tag: 'CELESTIA', mood: 'worried', friends: { mage: 'recoil' }, cueWord: "out", text: "They're coming out of the tunnel!" },
   ],
   BRANCH0: [
     [{ id: 'gotL', who: 'hero', mood: 'determined', text: 'I\'ve got the left one.', pre0: 0.2 }, { id: 'now', who: 'healer', tag: 'CELESTIA', mood: 'stern', text: 'Good. Now hit it!', pre: 0.1 }],
@@ -280,7 +280,7 @@ const MineDoorScene = Object.assign(Object.create(SceneC), {
     let p = Object.assign({}, this.keys(K, t));
     // bumped from behind by the archer
     const bump = ev(t, T.bShot - 0.05, T.bShot + 0.25, 0.06, 0.3); p.lean += 2 * bump; p.tip += 5 * bump; p.pull += 0.8 * bump;
-    // "Stay on my back.": her free hand back toward the archer; "I can hear them.": her head turned to the tunnel
+    // "Back to back.": her free hand back toward the archer; "I can hear them.": her head turned to the tunnel
     const bk = ev(t, this.S_('back') - 0.1, this.atId('back', 'Don\'t'), 0.3, 0.35); p.lHx -= 6 * bk; p.lHy += 2 * bk; p.lEx -= 3 * bk;
     p.tip -= 6 * ev(t, this.atId('tunnel', 'I can') - 0.2, this.E_('tunnel'), 0.35, 0.4);
     // the lantern swinging a little on its chain as she breathes
@@ -558,6 +558,145 @@ const MineDoorScene = Object.assign(Object.create(SceneC), {
   },
 });
 
+// Their first rest is optional. Even if the player misses it, the two
+// women agree to guide them through the mine. The climb comes up at camp.
+const MineAfter = Object.assign(Object.create(SceneC), {
+  EXTRA: ['archer', 'healer'],
+  field() { return 'mine'; },
+  song() { return 'event'; },
+  prep2() { this.kinds = ['mage', 'duelist', 'archer', 'healer'].filter(k => this.here(k)); },
+  timing() {
+    const T = this.T;
+    this.wait = (i, t) => i ? t : 1.85;
+    this.times(0, 0);
+    T.step = this.S_('move') - 0.3;
+    T.pick = T.step + 1.22;
+    T.turn = this.S_('heard') - 0.48;
+    T.lead = this.atId('lead', 'through') + 0.3;
+    T.call = this.S_('call');
+    T.wait = this.S_('answer') + 0.32;
+    this.out = this.E_('answer') + 1.35;
+    this.len = this.out + 1;
+  },
+  place(k, t) {
+    const T = this.T;
+    if (k === 'duelist') return this.at0([239, 228], 1);
+    if (k === 'mage') return this.at0([208, 254], 1);
+    if (k === 'healer') {
+      const w = t < T.wait ? this.walk(t, 0.32, [[392, 228], [356, 235]], 25) :
+        this.walk(t, T.wait, [[356, 235], [375, 242]], 19);
+      return this.at0([w.x, w.y], t < T.lead + 1.28 ? -1 : 1, w);
+    }
+    const w = t < T.lead ? this.walk(t, 0.06, [[370, 250], [320, 250]], 29) :
+      this.walk(t, T.lead, [[320, 250], [356, 264], [399, 255]], 32);
+    return this.at0([w.x, w.y], t < T.turn || t > T.call + 0.25 ? -1 : 1, w);
+  },
+  pose(k, t, C) {
+    const T = this.T, ev = this.ev;
+    const p = { ...ART[k].poses.idle };
+    p.drop += this.breath(t, k.length);
+    if (k === 'duelist') { p.wk = 0; p.wa = 83; p.rHy -= 5; }
+    if (k === 'mage') p.tip += 7 * ev(t, this.S_('without'), this.E_('sorry'), 0.48, 0.63);
+    else this.castWalk(p, C.gone, C.on);
+    if (k === 'archer') {
+      if (!this.held) {
+        const dip = ev(t, T.pick - 0.65, T.pick + 0.05, 0.55, 0.6);
+        p.tip += 18 * dip; p.drop += 9 * dip; p.lean += 5 * dip; p.wa -= 32 * dip;
+        this.reach(p, 'r', dip, C, 311, 249);
+      }
+      p.tip += 12 * ev(t, this.S_('without') + 0.24, this.E_('sorry'), 0.56, 0.65);
+      p.drop += 1.7 * ev(t, T.call + 0.05, T.call + 0.25, 0.19, 0.32);
+    }
+    if (k === 'healer') {
+      const check = ev(t, this.S_('why') - 0.26, this.E_('without'), 0.48, 0.64);
+      p.lean += 3 * check; p.tip -= 6 * check;
+      p.pull += 0.26 * Math.sin(2 * t);
+      p.tip += 5 * ev(t, T.wait, T.wait + 0.36, 0.26, 0.34);
+    }
+    return p;
+  },
+  heroAt(t) {
+    const w = this.held ? this.at0([280, 249], 1) : this.walk(t, this.T.step, [[305, 249], [280, 249]], 25);
+    const S = this.heroStride(w.gone, w.on);
+    const p = this.flat(S.st, this.SIDE, this.SIDE_L, 0.05);
+    p.stt += 0.3 * Math.sin(1.9 * t);
+    if (this.held) {
+      const ache = this.ev(t, this.S_('move') - 0.35, this.E_('move') + 0.28, 0.24, 0.9);
+      p.hLs += 13 * ache; p.hLu += 17 * ache; p.leanF += 0.26 * ache;
+      p.stt -= 1.4 * ache;
+    } else p.leanF += 0.15 * this.ev(t, this.S_('arrow'), this.T.pick + 0.42, 0.36, 0.5);
+    return { x: w.x, y: w.y, ang: 0, p, sheathed: true };
+  },
+  actors(t) {
+    const st = this.heroSprite(t);
+    return [{ k: 'hero', at: this.P.hero, st, a: 1 }, ...this.kinds.map(k => this.castSprite(k, t))];
+  },
+  drawFx(q, t) {
+    const age = t - this.T.pick;
+    if (this.held || age > 0.72) return;
+    const hand = age < 0 ? { x: 311, y: 249 } : this.onStage(this.P.archer, archRig(this.P.archerP).hand);
+    q.save(); q.translate(Math.round(hand.x), Math.round(hand.y));
+    q.rotate(1.26 * this.up(age, 0.02, 0.58));
+    q.globalAlpha = 1 - this.up(age, 0.47, 0.24);
+    q.fillStyle = '#ba8152'; q.fillRect(-10, 0, 18, 1);
+    q.fillStyle = '#d2e0f5'; q.fillRect(-11, -1, 3, 2); q.fillRect(5, -1, 4, 2);
+    q.restore();
+  },
+  camera(t) {
+    return SceneB.camTrack.call(this, [
+      [0, { x: 302, y: 219, z: 1.83 }],
+      [this.S_('move'), { x: 316, y: 225, z: 2.48 }],
+      [this.S_('name'), { x: 306, y: 215, z: 2.14 }],
+      [this.S_('heard'), { x: 323, y: 216, z: 2.42 }],
+      [this.E_('sorry'), { x: 334, y: 216, z: 2.56 }],
+      [this.S_('abbey') + 0.24, { x: 280, y: 217, z: 1.82 }],
+      [this.T.lead, { x: 285, y: 217, z: 1.86 }],
+      [this.T.call, { x: 345, y: 225, z: 2.16 }],
+      [this.out, { x: 368, y: 225, z: 2.3 }],
+    ], t);
+  },
+  sounds() {
+    this.cue('near', 0.4, 'step'); this.cue('lead', this.T.lead, 'step'); this.cue('join', this.T.wait, 'step');
+  },
+});
+for (const held of [false, true]) {
+  const id = held ? 'pairHeld' : 'pairClear';
+  const lines = (held ? [
+    { id: 'hit', who: 'healer', mood: 'worried', text: 'That was a nasty hit. Can you take a deep breath?' },
+    { id: 'try', who: 'hero', mood: 'neutral', text: 'Yeah.' },
+    { id: 'deep', who: 'healer', mood: 'stern', text: 'All the way in.' },
+    { id: 'move', who: 'hero', mood: 'hurt', text: '...Ow.', friends: { healer: 'lean', archer: 'look' } },
+    { id: 'saved', who: 'archer', mood: 'worried', text: 'That one was coming straight for my back.' },
+  ] : [
+    { id: 'stop', who: 'archer', mood: 'worried', text: 'Wait! Mind your feet.', friends: { hero: 'look' } },
+    { id: 'more', who: 'hero', mood: 'worried', text: 'What is it?' },
+    { id: 'arrow', who: 'archer', mood: 'neutral', text: "My arrow. You're standing on it.", friends: { hero: 'bow' }, cueWord: 'arrow' },
+    { id: 'move', who: 'hero', mood: 'embarrassed', text: 'Oh. Sorry.' },
+  ]).concat([
+    { id: 'name', who: 'archer', mood: 'neutral', text: "Hey, what's your name?", pre: 0.36 },
+    { id: 'mine', who: 'hero', mood: 'neutral', text: '{hero}.' },
+    { id: 'thanks', who: 'archer', mood: 'grin', text: 'Thanks for coming down here, {hero}.', friends: { hero: 'nod' } },
+    { id: 'us', who: 'healer', mood: 'smile', text: "I'm Celestia, and this is..." },
+    { id: 'tess', who: 'hero', mood: 'half', text: 'Tess, right? I could hear you calling her halfway up the path.' },
+    { id: 'far', who: 'healer', mood: 'surprised', text: 'From that far away?' },
+    { id: 'heard', who: 'archer', mood: 'neutral', text: 'I heard you too.', pre: 0.54, friends: { healer: 'look' } },
+    { id: 'why', who: 'healer', mood: 'worried', text: "Then why didn't you answer?" },
+    { id: 'home', who: 'archer', mood: 'worried', text: "I thought if you couldn't find me you'd go home." },
+    { id: 'without', who: 'healer', mood: 'sad', text: 'Without you?', hold: 0.65 },
+    { id: 'sorry', who: 'archer', mood: 'sad', text: '...Sorry.' },
+    { id: 'abbey', who: 'mage', alt: ['hero'], mood: 'neutral', text: "We're going up to the Abbey. Do you two want to come?", pre: 0.76 },
+    { id: 'lead', who: 'archer', mood: 'neutral', text: "Yeah. I'll show you the way through." },
+    { id: 'call', who: 'healer', mood: 'worried', text: 'Tess?', pre: 0.92 },
+    { id: 'answer', who: 'archer', mood: 'neutral', text: 'Right here.', friends: { healer: 'soft' }, hold: 0.42 },
+  ]);
+  ANIM_SCENES[id] = Object.assign(Object.create(MineAfter), { held, LINES0: lines });
+  if (typeof CUTSCENES !== 'undefined') {
+    CUTSCENES[id] = [{ pic: 'mine-door', field: 'mine', lines }];
+    CUTSCENES[id].partyOnly = true;
+  }
+  if (typeof Music !== 'undefined' && Music.SCENES) Music.SCENES[id] = 'event';
+}
+
 // ================================================================= THE EMBER'S VOICE
 // js/ember.js picks the line (and whether he answers) and plays CUTSCENES.ember; this plays in its place.
 //   after a fall (Ember.kind 'fall'): the field where he lost, gone dark. He is down on his knees, holding himself up on
@@ -759,15 +898,15 @@ const NestScene = Object.assign(Object.create(SceneC), {
     { id: 'down', text: 'She comes down beside the nest. She folds one wing over it and lays her head on the rock.' },
     { id: 'off', who: 'archer', mood: 'neutral', text: 'She\'s not getting up.', alt: ['duelist', 'mage', 'hero'] },
     { id: 'wing', who: 'healer', mood: 'worried', text: 'Wait. Something\'s under her wing.', alt: ['archer', 'mage', 'duelist'] },
-    { id: 'eggs', text: 'Four speckled eggs sit in a hollow lined with glowing embers.' },
+    { id: 'eggs', friends: { mage: 'lean' }, text: 'There are eggs under the wing. Light from a bed of embers shines between the shells.' },
     { id: 'four', who: 'hero', mood: 'neutral', text: 'Four.' },
-    { id: 'why', who: 'mage', mood: 'surprised', text: 'Oh, she was keeping them warm. All that time we thought she was coming after us.' },
-    { id: 'pay', who: 'duelist', mood: 'neutral', text: 'Here, I\'ll move these over. That little one\'s right on the edge.' },
-    { id: 'no', who: 'healer', mood: 'stern', text: 'Wait. You might crack it.', need: ['healer', 'duelist'] },
-    { id: 'tuck', text: 'Celestia pulls the wing back down over the nest and tucks the edge in.' },
-    { id: 'leave', who: 'healer', mood: 'stern', text: 'There. Feel how warm it is under her wing.' },
-    { id: 'only', who: 'duelist', mood: 'neutral', text: 'Oh. Even the little one.', need: ['duelist', 'healer'] },
-    { id: 'none', text: 'Nobody takes one. On the way down, the storm thins out and drifts off.' },
+    { id: 'why', who: 'mage', mood: 'surprised', friends: { healer: 'soft' }, cueWord: "warm", text: "Oh. That's what she wanted the embers for. To keep them warm." },
+    { id: 'pay', who: 'duelist', mood: 'worried', friends: { archer: 'look' }, cueWord: "little", text: "That little one's right on the edge. Will the wing reach?" },
+    { id: 'no', who: 'healer', mood: 'worried', text: "I think so. Wait.", need: ['healer', 'duelist'] },
+    { id: 'tuck', friends: { duelist: 'soft' }, cueWord: "tucks", text: 'Celestia pulls the wing back down over the nest and tucks the edge in.' },
+    { id: 'leave', who: 'healer', mood: 'neutral', text: 'Can you still see it?', need: 'duelist' },
+    { id: 'only', who: 'duelist', mood: 'neutral', friends: { hero: 'bow' }, cueWord: "little", text: "No. You've got the little one too.", need: ['duelist', 'healer'] },
+    { id: 'none', text: 'They leave the embers where she put them. The storm eases on the way down.' },
     { id: 'wound', text: 'Through the gap, the wound is still there. It looks closer from up here.' },
   ],
   prep2() {
@@ -777,6 +916,8 @@ const NestScene = Object.assign(Object.create(SceneC), {
       const who = { archer: 'Tess lets', mage: 'Sophie lets', duelist: 'Simon lets', hero: 'He lets' }[this.lifter];
       this.SCRIPT = this.SCRIPT.map(l => (l.id === 'tuck' ? Object.assign({}, l, { text: who + ' the wing back down over the nest and tucks the edge in.' }) : l));
     }
+    if (this.lifter === 'hero') this.SCRIPT = this.SCRIPT.map(l => l.id === 'none' ?
+      { ...l, text: 'He leaves the embers where she put them. The storm eases on the way down.' } : l);
   },
   field() { return 'nest'; },
   timing() {
@@ -786,6 +927,9 @@ const NestScene = Object.assign(Object.create(SceneC), {
       const id = this.SCRIPT[i].id;
       if (i === 0) return Math.max(t, 1.4);
       if (id === 'eggs') return Math.max(t, T.lift + 1.0);
+      // Without the two lines about the little egg, the rest of the
+      // party used to leave while the lifter was halfway round the nest.
+      if (id === 'none') return Math.max(t + 0.2, this.E[this.li('tuck')] + 0.35 + this.walkLen(this.backPath(), 75));
       return t + 0.15;
     };
     // where the lifter is walking: from the "Wait." line; they get there; the wing goes up
@@ -806,7 +950,7 @@ const NestScene = Object.assign(Object.create(SceneC), {
   wingUp(t) { const T = this.T; return this.ev(t, T.lift, T.tuck + 0.1, 0.8, 0.9); },
   // the lifter's place: standing; round behind her; back; and off with the others
   spot(k, t) {
-    const T = this.T, slow = 0.35 * this.kinds.indexOf(k) + (k === 'hero' ? 0.15 : 0);
+    const T = this.T, slow = k === 'hero' ? 0.15 : 0.35 * this.kinds.indexOf(k);
     if (t > T.go + slow) { const w = this.walk(t, T.go + slow, this.goPath(k), SCC.V); return this.at0([w.x, w.y], -1, w); }
     if (k === this.lifter) {
       if (t > T.back) { const w = this.walk(t, T.back, this.backPath(), 75); return this.at0([w.x, w.y], w.done ? 1 : -1, w); }
@@ -834,7 +978,12 @@ const NestScene = Object.assign(Object.create(SceneC), {
     // "Four.": his near hand up, counting them
     const pt = this.ev(t, this.S_('four') - 0.2, this.E_('four'), 0.35, 0.4);
     if (pt > 0) p = poseMix(p, this.flat(S.st, { f: 24, s: 4, u: 96 }, this.SIDE_L, 0.02), pt);
-    const g = this.T.go + 0.15, ang = Math.PI * smooth((t - g + 0.45) / 0.45);          // (turning round to go)
+    const g = this.lifter === 'hero' ? this.T.there + 0.15 : this.T.go + 0.15;
+    const ang = Math.PI * smooth(clamp((t - g + 0.45) / 0.45, 0, 1));
+    if (this.lifter === 'hero') {
+      const lift = this.ev(t, this.T.there + 0.1, this.T.tuck + 0.5, 0.5, 0.5);
+      if (lift > 0) p = poseMix(p, this.flat(S.st, { f: 29, s: 4, u: 100 }, { f: 23, s: -3, u: 93 }, 0.18), lift);
+    }
     return { x: C.x, y: C.y, ang, p, sheathed: true };
   },
   momDraw(t) {
@@ -847,7 +996,7 @@ const NestScene = Object.assign(Object.create(SceneC), {
     p.breath = 0.5 + 0.5 * Math.sin(q * 0.9); p.crouch += 0.03 * Math.sin(q * 0.9);
     // the wing lifted off the nest by its edge, and laid back down
     const w = this.wingUp(t); p.wing += 30 * w; p.spread = Math.max(p.spread || 0, 0.2 * w); p.fold = (p.fold || 0) * (1 - 0.6 * w);
-    p.look += 6 * this.ev(t, this.S_('leave'), this.T.go, 0.8, 1.0);          // (her head turns a little toward them)
+    p.look += 6 * this.ev(t, this.T.tuck + 0.65, this.T.go, 0.8, 1.0);          // (her head turns a little toward them)
     p.beat = 0; p.fly = 0;
     const key = Object.values(p).map(v => (typeof v === 'number' ? Math.round(v * 8) : v)).join();
     if (key !== S.key) { A.draw(p, S.st, {}); S.key = key; }

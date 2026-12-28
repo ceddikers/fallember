@@ -82,8 +82,8 @@ function mageCrystalAt(V, a, t) {
 // crystal. An Echo a spell has taken stays up, drawn in close and bright, until that spell has gone off
 // (as the hero's Heat stays on his blade through the move: the user, "go away AFTER the character attacks").
 // (2026-12-12, the user: "Leaves Frost Echo", then "Consumes Water Echo: ...") each finishes the line "Consumes Water Echo: "
-const ECHO_TWIST = { frostLance: "the enemy's next turn comes later", stormLattice: 'hits other enemies for half damage',
-  mend: 'also gives a small stone ward', stoneWard: 'wards hit back when they break', tailwind: 'also gives 1 Focus',
+const ECHO_TWIST = { frostLance: "delays the target's next turn", stormLattice: 'hits all other enemies for half damage',
+  mend: 'adds a small ward if the ally has none', stoneWard: 'wards hit back when they break', tailwind: 'also gives 1 Focus',
   spiralWeave: "each doubles its element's damage" };
 const echoName = el => el.charAt(0).toUpperCase() + el.slice(1) + ' Echo';
 // a spell's Echo lines for its card, one thing each. have: the Echoes she holds now (a fight's card), which light up

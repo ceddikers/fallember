@@ -67,8 +67,8 @@ if (typeof BOON_ICONS !== 'undefined') {
 
 // ---------------------------------------------------------------- Half a Moon: a charm, for anyone
 GEAR.halfMoon = { name: 'Half a Moon', slot: 'charm', rar: 4, relic: true, own: 'THE TWO AS ONE', stat: { spd: 3, crit: 5 },
-  fx: { ringShare: 0.2 }, text: "Using your ultimate fills 20% of everyone else's ultimate ring.",
-  fx5: { ringShare: 0.3 }, text5: "Using your ultimate fills 30% of everyone else's ultimate ring.", embers: 200 };
+  fx: { ringShare: 0.2 }, text: "The wearer's ultimate fills 20% of each ally's ultimate ring, including reserves.",
+  fx5: { ringShare: 0.3 }, text5: "The wearer's ultimate fills 30% of each ally's ultimate ring, including reserves.", embers: 200 };
 if (typeof ITEMS !== 'undefined') ITEMS.relic_halfMoon = { name: 'Relic: Half a Moon', rar: 4, kind: 'relic', gear: 'halfMoon' };
 if (typeof IT_ART !== 'undefined') { IT_ART.halfmoon = '.....oo..../....o..o.../.....oo..../...yywS..../..yywyS..../.yywyyS..../.yyyywS..../.yywyyS..../.yyyywS..../..yywyS..../...yyyS..../.....yS....'; IT_SPECIAL.halfMoon = 'halfmoon'; }
 
@@ -108,7 +108,7 @@ ROAD_EVENTS.twonight = {
             { say: 'They find a dry spot under the rocks and sleep until the sun is up.' });
           else L.push(
             { name: twoHer, text: 'All right. We can try again tomorrow.' },
-            { who: 'healer', mood: 'stern', text: "How about you sleep in tomorrow? Give everybody else a chance to get up." },
+            { who: 'healer', mood: 'stern', friends: { mage: 'soft' }, cueWord: "sleep", text: "How about you sleep in tomorrow? Give everybody else a chance to get up." },
             { name: twoHim, text: 'Fine.' },
             { say: "They're asleep a minute later. The rain comes down, and everyone waits under the rocks until it's light." });
           L.push(s.twoCharm ? { say: "There's half of a small moon lying on the road when they walk on. He's asleep with the other half in his hand, so they leave him that one." } : { say: 'There are three stones on the road next to them, still warm.' });

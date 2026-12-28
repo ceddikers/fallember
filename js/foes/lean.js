@@ -126,7 +126,7 @@ const a5Menu = () => {
   if (typeof MENU2 !== 'undefined') { const a0 = MENU2.at; MENU2.at = function (mode) { const r = a0.apply(this, arguments); if (mode === 'a5') r.selTag = true; return r; }; }
   // ---- the wheel's key
   const key = code => code === 'KeyC' || (App.padUsed && code === 'KeyA');
-  const open = F => { const L = lnHands(F); if (!L.length) { lnWheel(F, null); return; } const rows = []; for (const u of L) { const K = LN_WHEEL[u.kind]; if (K.pick) for (const [way, s] of [[1, 'YOUR WAY'], [0, 'FLAT']]) rows.push({ label: u.name, note: s, hint: u.name + ' at the wheel: the deck ' + (way ? 'leans your way' : 'goes flat') + ' for 2 rounds. Once a fight', go: () => lnWheel(F, u.kind, way) }); else rows.push({ label: u.name, note: K.short, hint: u.name + ' at the wheel. ' + K.text + '. Once a fight', go: () => lnWheel(F, u.kind) }); } a5List(rows); };
+  const open = F => { const L = lnHands(F); if (!L.length) { lnWheel(F, null); return; } const rows = []; for (const u of L) { const K = LN_WHEEL[u.kind]; if (K.pick) for (const [way, s] of [[1, 'YOUR WAY'], [0, 'FLAT']]) rows.push({ label: u.name, note: s, hint: u.name + '. The deck ' + (way ? 'leans your way' : 'goes flat') + ' for 2 rounds. Once per fight', go: () => lnWheel(F, u.kind, way) }); else rows.push({ label: u.name, note: K.short, hint: u.name + ' at the wheel. ' + K.text + '. Once per fight', go: () => lnWheel(F, u.kind) }); } a5List(rows); };
   M.lnOpen = open;
   const kk = M.key; M.key = function (code) { if (this.mode === 'main' && key(code) && lnCanWheel(App.F, App.F.turn)) { open(App.F); return true; } return kk.call(this, code); };
   const cl = M.click; M.click = function (x, y, b) { const R = this.lnR; if (this.mode === 'main' && b === 0 && R && x >= R[0] && x < R[0] + R[2] && y >= R[1] && y < R[1] + R[3] && lnCanWheel(App.F, App.F.turn)) { open(App.F); return; } return cl.call(this, x, y, b); };
@@ -147,9 +147,9 @@ if (typeof uiPortrait === 'function' && typeof PORTRAIT_LAYOUT !== 'undefined' &
 }
 if (typeof COACH !== 'undefined') {
   COACH.lean = { who: 'sister', face: 'calm', title: 'THE DECK LEANS', pages: [
-    'Boats lean. If it\'s leaning your way you\'re hitting downhill, and that\'s 25% more. If it\'s leaning their way, they are.',
-    'Watch the lamp on the mast. It swings toward the next one a round early. So does the little boat up by the turn order.',
-    'Once a fight somebody can pull the wheel right over. Press C. They all steer differently. None of them have done it before.',
+    'See how the deck tilts? Whoever hits downhill deals 25% more damage. Even them.',
+    'The lamp on the mast shows which way we\'ll tilt next round. So does the little boat by the turn order.',
+    'Press C to pick someone to steer, once per fight. We all do it differently. That\'s because none of us know how.',
   ] };
   if (typeof COACH_SHOWN !== 'undefined') COACH_SHOWN.add('lean');
   const up0 = Coach.update; Coach.update = function (F) { const r = up0.call(this, F); if (!this.on && F && !F.over && !App.auto && F.phase === 'menu' && Menu.mode === 'main' && App.runKind && App.runKind !== 'lesson' && leanOn(F)) this.tryF(F, 'lean'); return r; };

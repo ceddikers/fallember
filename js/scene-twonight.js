@@ -19,16 +19,16 @@ const TwoNight = Object.create(LightsOut, Object.getOwnPropertyDescriptors({
   FIRST: [
     { id: 'rain', who: 'archer', or: 'duelist', mood: 'neutral', text: "Here comes the rain. Anybody want to share a cloak?" },
     { id: 'stop', who: 'mage', mood: 'surprised', text: 'No it isn\'t. Look, it stopped halfway down!' },
-    { id: 'his', who: 'duelist', mood: 'worried', text: 'It did that when we met the man with the sword.' },
-    { id: 'hers', who: 'healer', or: 'mage', mood: 'worried', text: 'But the fires are going out too. That was the woman with the moon.' },
+    { id: 'his', who: 'duelist', mood: 'neutral', friends: { mage: 'look' }, text: 'It did that when we met the man with the sword.' },
+    { id: 'hers', who: 'healer', or: 'mage', mood: 'worried', friends: { hero: 'look' }, text: 'But the fires are going out too. That was the woman with the moon.' },
     { id: 'which', who: 'hero', mood: 'neutral', text: 'So which one is it?' },
-    { id: 'both', who: 'mage', mood: 'surprised', text: 'Um. Both of them.' },
+    { id: 'both', who: 'mage', mood: 'surprised', friends: { archer: 'recoil', duelist: 'tilt' }, cueWord: "Both", text: 'Um. Both of them.' },
     { id: 'ask', who: 'healer', or: 'duelist', mood: 'stern', text: 'What are you two doing out here?' },
     { id: 'met' },
     { id: 'know', who: 'mage', mood: 'worried', text: 'Trying what together?' },
-    { id: 'how', who: 'saint', text: 'I can get everyone to sleep, but they always wake up in the morning. He can stop the morning.' },
+    { id: 'how', who: 'saint', friends: { hero: 'look' }, cueWord: "everyone", text: 'I can get everyone to sleep, but they always wake up in the morning. He can stop the morning.' },
     { id: 'when', who: 'healer', or: 'duelist', mood: 'worried', text: 'Then when do they wake up?' },
-    { id: 'ans', who: 'shroud', text: "They don't." },
+    { id: 'ans', who: 'shroud', friends: { healer: 'bow' }, text: "They don't." },
     { id: 'lie', who: 'saint', text: "It only works if everyone's asleep at the same time, and you're the last ones up. So please, lie down." },
   ],
   AGAIN: {
@@ -70,16 +70,16 @@ const TwoNight = Object.create(LightsOut, Object.getOwnPropertyDescriptors({
   },
   FIGHT: [
     { id: 'go', who: 'hero', mood: 'determined', text: "We've got people waiting for us. We're going through.", pre: 0.3 },
-    { id: 'which', who: 'duelist', or: 'mage', mood: 'determined', text: "All right, I'm with you. Which one do we go for first?" },
-    { id: 'be', who: 'saint', text: "You won't have to pick. There's only going to be" },
+    { id: 'which', who: 'duelist', or: 'mage', mood: 'neutral', friends: { archer: 'look' }, text: "All right, I'm with you. Which one do we go for first?" },
+    { id: 'be', who: 'saint', friends: { mage: 'recoil' }, text: "You won't have to pick. There's only going to be" },
     { id: 'one', who: 'shroud', text: 'one.' },
   ],
   BACK: [
     { id: 'go', who: 'hero', mood: 'neutral', text: "We're not lying down. Come on, let's go.", pre: 0.3 },
-    { id: 'wait', who: 'saint', text: 'Wait, where are you going? We practiced this all' },
+    { id: 'wait', who: 'saint', friends: { hero: 'look' }, text: 'Wait, where are you going? We practiced this all' },
     { id: 'week', who: 'shroud', text: 'week.' },
     { id: 'come', who: 'mage', mood: 'flustered', text: 'Sorry! It looked really good!' },
-    { id: 'told', who: 'saint', text: 'They said it looked really good.' },
+    { id: 'told', who: 'saint', friends: { duelist: 'tilt' }, text: 'They said it looked really good.' },
     { id: 'heard', who: 'shroud', text: 'I heard.' },
   ],
   get CHOICES() {
@@ -152,7 +152,14 @@ const TwoNight = Object.create(LightsOut, Object.getOwnPropertyDescriptors({
   // ---------------------------------------------------------------- the camera
   camera(t) {
     const T = this.T, lead = this.P.hero ? this.P.hero.x : 150, K = [], k = (at, x, y, z) => { if (at < 1e6) K.push([at, { x, y, z }]); }, W = [372, 157, 1.3];
-    k(T.hush - 0.3, 0, 0, 0); k(T.hush + 1.6, 300, 236, 1.75); k(T.up - 0.3, 306, 236, 1.72); k(T.up + 2.6, 400, 150, 1.35); k(T.up + 5.2, 440, 190, 1.62); k(this.En('both'), 440, 191, 1.66); k(this.St('met') + 0.6, 448, 198, 1.8); k(this.En('met') + 0.1, 450, 197, 1.84); k(this.St('know') + 0.9, 376, 198, 1.4); k(this.St('ans') - 0.5, 380, 197, 1.42); k(this.St('ans') + 1.1, 452, 197, 1.8); k(T.choice - 0.95, 453, 197, 1.86); k(T.choice + 0.3, ...W);
+    k(T.hush - 0.3, 0, 0, 0); k(T.hush + 1.6, 300, 236, 1.75); k(T.up - 0.3, 306, 236, 1.72); k(T.up + 2.6, 400, 150, 1.35); k(T.up + 5.2, 440, 190, 1.62); k(this.En('both'), 440, 191, 1.66); k(this.St('met') + 0.6, 448, 198, 1.8); k(this.En('met') + 0.1, 450, 197, 1.84); k(this.St('know') + 0.9, 376, 198, 1.4); k(this.St('ans') - 0.5, 380, 197, 1.42);
+    // A one-word answer can end before the close-up even arrives.
+    // Stay on both sides of the road and ease out to the choice instead.
+    if (T.choice - this.St('ans') > 2.8) {
+      k(this.St('ans') + 1.1, 452, 197, 1.8);
+      k(T.choice - 0.95, 453, 197, 1.86);
+    }
+    k(T.choice + 0.3, ...W);
     if (this.go === 'fight') { k(T.b, ...W); k(T.arm + 0.8, 360, 206, 1.45); const b = this.St('be'); if (b < 1e6) { k(b - 0.3, 362, 206, 1.46); k(b + 1.8, 452, 196, 1.8); k(this.out + 0.8, 455, 196, 2.0); } }
     if (this.go === 'back') { k(T.b, ...W); k(T.leave + 0.8, 380, 226, 1.5); k(T.leave + 4.5, 452, 226, 1.6); k(T.leave + 8, 462, 210, 1.5); }
     const F = { x: lead + 46, y: 240, z: 1.7 }; if (t < K[0][0]) return F; K[0][1] = F; let i = K.length - 1; while (i > 0 && t < K[i][0]) i--; const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = a === b ? 1 : smooth(clamp((t - a[0]) / Math.max(0.01, b[0] - a[0]), 0, 1));

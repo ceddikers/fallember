@@ -9,13 +9,12 @@
 //     something, and they all duck down behind an ore cart;
 //   - the camera goes down the tunnel to where it splits. A woman, her back to them, going through sword moves with
 //     two black blades: slow, then a cut too fast to see, then slow again. The camera moves in on her;
-//   - they whisper behind the cart. The archer knows who she is, and says to stay away from her;
+//   - dust rises against gravity. Tess knows what's coming and pulls Simon back before the hoist chain parts;
 //   - the choice comes up over the scene, still playing, while she goes on practising with her back to them: "Confront
 //     her" or "Go around". (The user: "have her not looking at them unless they choose to fight her".)
 //   - Confront: they stand up and step out from behind the cart; she hears them, stops, turns round and looks at them
 //     for the first time, and drops into her stance; the fight starts on her theme. Go around: they back off the way
-//     they came, staying low; she never turns round.
-// Nobody talks to her, and she says nothing.
+//     they came, staying low. She calls them out and they run.
 //
 // Built on the campfire scene (js/campscene.js): its walking, its stride for the hero, the later members' stride, and
 // its line timing. Who is there comes from the run: lines of someone not in the party go to their stand-in (or are
@@ -52,33 +51,71 @@ const Crossroads = Object.assign(Object.create(CampScene), {
   NAMES: castTags({ sable: 'SABLE' }),
 
   // the script. or: who says it if they're not here; need: only said if they are here. pre: a pause before it, for what happens without words.
-  INTRO: [
-    { who: 'mage', mood: 'happy', text: "Tess, can you see daylight down either of these? I can't tell if that's..." },
-    { id: 'duck', who: 'archer', or: 'duelist', mood: 'determined', react: 'alert', startle: 'mage', text: 'Get down.' },
-    { id: 'who', who: 'mage', mood: 'worried', text: 'Who is that?' },
-    { who: 'archer', or: 'duelist', mood: 'neutral', text: 'That\'s Sable.' },
-    { who: 'hero', mood: 'surprised', text: 'You know her?', need: 'archer' },
-    { who: 'archer', mood: 'neutral', text: "Everyone down here knows Sable." },
-    { id: 'peek', who: 'archer', mood: 'worried', text: "No! Simon, what are you doing?", pre: 0.75, need: 'duelist', react: 'alert', reactDelay: 0.08, markSide: -1 },
-    { id: 'again', who: 'duelist', mood: 'surprised', text: "I can't see from back there!" },
-    { id: 'hide', who: 'archer', mood: 'sulking', text: "We're hiding!", need: 'duelist', friends: { healer: 'sweat' } },
-    { id: 'sleeve', who: 'duelist', mood: 'flustered', text: "Okay, okay! Let go of my sleeve.", need: 'archer', friends: { mage: 'laugh' } },
-    { who: 'healer', mood: 'worried', text: "Can we please just go round?" },
-  ],
+  opening() {
+    const other = ['mage', 'healer', 'duelist'].find(k => this.here(k)) || 'hero';
+    const scout = ['archer', 'duelist', 'hero'].find(k => this.here(k));
+    const L = [
+      { who: 'mage', mood: 'happy', text: "I think I can see daylight! Look, down the..." },
+      { id: 'duck', who: scout, mood: 'determined', react: 'alert', startle: 'mage', text: this.kinds.length > 2 ? 'Get down.' : 'Better get down.' },
+    ];
+    if (this.sableRematch) return L.concat([
+      { id: 'who', who: 'mage', or: 'hero', mood: 'surprised', text: "Sable's back." },
+      { who: 'duelist', mood: 'neutral', text: "Tess, I'm right here. Both feet behind the cart.", need: 'archer', friends: { archer: 'soft' } },
+      { who: 'archer', mood: 'grin', text: "Good. Keep them there.", need: 'duelist' },
+      { who: 'hero', mood: 'half', text: Bank.story.sableBeat ? "I wonder if she wants another round." : "I've been practising that dodge." },
+      { who: 'healer', mood: 'worried', text: "I'd still rather go round." },
+    ]);
+    if (!this.here('archer') || !this.here('duelist')) return L.concat([
+      { id: 'who', who: other === scout ? 'hero' : other, mood: 'worried', text: "Two swords..." },
+      { who: scout, mood: 'neutral', text: this.here('archer') ? "That's Sable. She hunts for the miners." : "That must be Sable." },
+      { who: 'mage', mood: 'surprised', text: "I keep missing the cut. How does she do that?" },
+      { who: 'archer', mood: 'worried', text: "She can stop time. I'd stay behind the cart." },
+      { who: 'hero', mood: 'neutral', text: "I'd like to learn how to dodge that." },
+      { who: 'healer', mood: 'worried', text: "We could take the other tunnel." },
+    ]);
+    return L.concat([
+      { id: 'who', who: 'mage', or: 'hero', mood: 'worried', text: "What's she fighting?" },
+      { who: 'archer', mood: 'neutral', friends: { healer: 'look' }, cueWord: "Sable", text: "Nothing. That's Sable. She's practising." },
+      { id: 'peek', who: 'archer', mood: 'worried', text: "Simon! Get back here!", pre: 0.75, react: 'alert', reactDelay: 0.08, markSide: -1 },
+      { id: 'again', who: 'duelist', mood: 'surprised', friends: { hero: 'shake' }, cueWord: "see", text: "I can't see from back there!" },
+      { id: 'hide', who: 'archer', mood: 'worried', text: "Down!" },
+      { id: 'impact', who: 'duelist', mood: 'surprised', friends: { healer: 'lean' }, cueWord: "head", text: "My head was right there." },
+      { id: 'check', who: 'archer', mood: 'worried', text: "Did it get you?" },
+      { id: 'sleeve', who: 'duelist', mood: 'worried', friends: { archer: 'duck' }, cueWord: "sleeve", text: "No. Tess, you can let go of my sleeve now." },
+      { id: 'know', who: 'hero', mood: 'worried', text: "How'd you know to pull him down?" },
+      { who: 'archer', mood: 'neutral', text: "Did you see the dust by the chain?", friends: { mage: 'tilt' }, cueWord: 'dust' },
+      { id: 'ask', who: 'mage', or: 'hero', mood: 'surprised', text: "It went up. I thought I was seeing things.", friends: { archer: 'look' }, cueWord: 'up' },
+      { id: 'lesson', who: 'archer', mood: 'neutral', text: "She hunts Tuskers for the miners. I saw her do that once in the rain. Every drop went back up." },
+      { id: 'bow', who: 'mage', or: 'hero', mood: 'worried', text: "Was that when she cut the chain? I was watching her the whole time. She didn't move." },
+      { id: 'now', who: 'archer', mood: 'worried', friends: { mage: 'recoil', hero: 'bow' }, cueWord: "time", text: "She stops time. Just for a second." },
+      { id: 'thanks', who: 'duelist', mood: 'worried', text: "Tess? Thanks for grabbing me.", pre: 0.55, friends: { archer: 'nod' } },
+      { who: 'archer', mood: 'neutral', text: "Next time I yell, duck." },
+      { who: 'duelist', mood: 'neutral', text: "I will. Do you think she'd let me have a go?" },
+      { who: 'healer', or: 'hero', mood: 'surprised', text: "At what?" },
+      { who: 'duelist', mood: 'worried', text: "Getting out of the way. Tess might not be there to grab me next time.", friends: { archer: 'look' }, cueWord: 'grab' },
+      { who: 'archer', mood: 'neutral', text: "Well, I'm here now. I'll go with you." },
+      { who: 'healer', mood: 'worried', text: "Or we could all take the other tunnel." },
+    ]);
+  },
   CONFRONT: [
-    { who: 'hero', mood: 'determined', text: 'Sable? Could we try a round with you?', pre: 0.6, friends: { duelist: 'notice' } },
-    { who: 'duelist', mood: 'worried', text: "Ash, I just wanted to watch.", friends: { hero: 'laugh' } },
+    { who: 'hero', mood: 'determined', text: 'Sable? Could you show us how to dodge that?', pre: 0.6, friends: { duelist: 'notice', healer: 'duck' }, cueWord: "dodge" },
+    { who: 'sable', mood: 'neutral', text: "All of you?" },
+    { who: 'duelist', or: 'hero', mood: 'neutral', text: "Me, mostly." },
+    { who: 'sable', mood: 'neutral', text: "Watch the dust. If you wait for it to stop, you're too late.", friends: { archer: 'notice', duelist: 'look' }, cueWord: 'dust' },
+    { who: 'duelist', mood: 'neutral', need: 'archer', text: "Tess? Give me a shout anyway, would you?", friends: { archer: 'nod' } },
+    { who: 'sable', mood: 'neutral', text: "Ready?" },
+    { who: 'hero', mood: 'determined', text: "Yeah." },
   ],
   AROUND: [
     { who: 'hero', mood: 'neutral', text: 'Okay, back up. Slowly.', pre: 0.4 },
     { who: 'healer', mood: 'worried', text: 'Stay low, everyone.' },
     // (2026-12-13, the user: walking away from any road boss is "just a kind of like silly 'hey wait where you going' type deal")
     { id: 'caught', who: 'sable', mood: 'neutral', text: "You can come out now.", pre: 0.9 },
-    { who: 'mage', mood: 'surprised', text: 'How did she know?' },
-    { id: 'cart', who: 'sable', mood: 'bored', text: "You're all behind the same cart.", friends: { hero: 'sweat' } },
+    { who: 'mage', or: 'hero', mood: 'worried', text: 'How long have you known we were here?' },
+    { id: 'cart', who: 'sable', mood: 'bored', text: "Since you all tried to hide behind the same cart.", friends: { hero: 'sweat' } },
     { id: 'run', who: 'hero', mood: 'embarrassed', text: "Okay. Sorry. We're just leaving." },
-    { id: 'part', who: 'sable', mood: 'surprised', text: 'But I was just getting to the good part.', pre: 0.5 },
-    { who: 'duelist', mood: 'surprised', text: "Wait, what was she gonna do?" },
+    { id: 'part', who: 'sable', mood: 'surprised', text: "Already? I've only just warmed up.", pre: 0.5 },
+    { who: 'duelist', mood: 'surprised', text: "That was the warm-up?" },
     { who: 'archer', or: 'mage', need: 'duelist', mood: 'neutral', text: "Simon, keep running!" },
   ],
   CHOICES: [
@@ -94,7 +131,8 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     this.here = k => this.kinds.includes(k);
     this.then = then; this.sel = 0; this.go = null; this.picked = null; this.cues = {}; this.cutN = null;
     this.seats = {}; this.P = {}; this.bowl = null;
-    this.LINES = this.cast(this.INTRO);
+    this.sableRematch = typeof Bank !== 'undefined' && !!(Bank.story.sableBeat || Bank.seen?.sable?.met);
+    this.LINES = this.cast(this.opening());
     this.plan();
     this.phase = 'intro'; this.t0 = App.wall;
   },
@@ -119,6 +157,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       }
       C[i] = at;
       t += u + 0.85 + L.text.split(' ').length * 0.2 + (L.hold || 0);
+      if (L.id === 'hide') t = S[i] + Math.max(u, 0.63);
       E[i] = t; t += 0.3;
     }
     return t;
@@ -132,31 +171,57 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     const iDown = find('duck'), iWho = find('who');
     T.duck = T.arrive; T.pan = T.arrive + 1; T.stop = T.turn = Infinity;
     // (some moments wait on what comes before: they duck on "Get down."; the camera goes down the tunnel and watches
-    // her a while before anyone whispers. She never stops or turns unless they confront her: T.stop, T.turn)
+    // her a while before anyone whispers. She stops when they speak up or back away, but only turns for the duel.)
     this.wait = (i, t) => {
-      if (i === 0) return Math.max(t, 2.0);
       if (i === iDown) { const u = Math.max(t, T.arrive - 0.7); T.signal = u; T.duck = u + 0.29; T.pan = u + 1.4; return u; }
+      if (i === 0) return Math.max(t, 2.0);
       if (i === iWho) return Math.max(t, T.pan + 7.5);
+      if (i === find('know') && find('sleeve') >= 0) return Math.max(t, this.at(find('sleeve'), 'sleeve') + 2.56);
       return t;
     };
     this.times(0, 0);
     if (find('peek') >= 0 && find('sleeve') >= 0) {
       T.catch = this.S[find('peek')];
       T.sneak = T.catch - 1.8;
+      T.scrape = T.catch + 0.55;
       T.tug = T.catch + 0.64;
       T.tryAgain = this.at(find('again'), 'see') - 0.4;
       T.hide = this.S[find('hide')];
+      T.cut = T.hide + 0.37;
       T.release = this.at(find('sleeve'), 'sleeve') + 0.18;
+    }
+    if (find('ask') >= 0) {
+      T.listen = this.S[find('know')] + 0.28;
+      T.ask = this.S[find('ask')];
+      T.glance = this.S[find('bow')];
+      T.show = this.S[find('now')];
+      T.back = E[find('thanks') >= 0 ? find('thanks') : find('now')] - 0.06;
     }
     T.choice = E[L.length - 1] + 0.2;
     this.out = Infinity; this.len = Infinity;
   },
   // after the choice: its lines on the end of the script, timed from now
   branch(go) {
-    const t = this.clock(), T = this.T, E = this.E, B = this.cast(go === 'confront' ? this.CONFRONT : this.AROUND), i0 = this.LINES.length;
-    if (go === 'around' && this.kinds.length === 6) {
+    const t = this.clock(), T = this.T, E = this.E, i0 = this.LINES.length;
+    const solo = this.kinds.length === 2;
+    let B = this.cast(go === 'confront' ? this.CONFRONT : this.AROUND);
+    if (solo) B = this.cast(go === 'confront' ? [
+      { who: 'hero', mood: 'determined', text: "Sable? Could you show me how to dodge that?", pre: 0.6 },
+      ...this.CONFRONT.slice(3),
+    ] : [
+      { who: 'hero', mood: 'neutral', text: "I'll take the other tunnel.", pre: 0.4 },
+      { id: 'caught', who: 'sable', mood: 'neutral', text: 'You can come out now.', pre: 0.9 },
+      { who: 'hero', mood: 'surprised', text: "You could see me?" },
+      { id: 'cart', who: 'sable', mood: 'bored', text: "I could hear you. That cart squeaks.", friends: { hero: 'sweat' } },
+      { id: 'run', who: 'hero', mood: 'embarrassed', text: "Sorry. I'll get out of your way." },
+      this.AROUND.find(l => l.id === 'part'),
+    ]);
+    else if (go === 'around' && this.kinds.length === 6) {
       const i = B.findIndex(l => l.id === 'cart');
-      B[i] = { ...B[i], text: "There's five of you behind one cart." };
+      B[i] = { ...B[i], text: "Since the five of you tried to hide behind one cart." };
+    }
+    if (go === 'confront' && this.sableRematch) {
+      B[0] = { ...B[0], text: solo ? "Sable? How about another round?" : "Sable? Can we try that dodge again?" };
     }
     this.LINES = this.LINES.concat(B); this.go = go; T.b = t;
     if (go === 'confront') {
@@ -217,6 +282,9 @@ const Crossroads = Object.assign(Object.create(CampScene), {
         return { x: 250 + 7 * step, y: 286, dir: 1, on: 0, gone: 0 };
       }
     }
+    if (k === 'archer' && t >= T.listen && t < T.back) {
+      return { x: 250, y: 286, dir: -1, on: 0, gone: 0 };
+    }
     const off = { archer: 0.25, hero: 0.2, duelist: 0.12, mage: 0.06, healer: 0 }[k] || 0;
     if (this.go === 'around' && t > T.leave) {
       const lag = { healer: 0, mage: 0.15, duelist: 0.3, hero: 0.45, archer: 0.6 }[k] || 0;
@@ -236,7 +304,9 @@ const Crossroads = Object.assign(Object.create(CampScene), {
   // ---------------------------------------------------------------- Sable
   // her practice at time t: the pose, how far she has stepped, and how many fast cuts so far
   kata(t) {
-    const t0 = this.T.pan - 1.5;
+    const t0 = this.T.pan - 1.5, cut = this.T.cut;
+    // The rest of the party sees her in precisely the same pose either side of the cut.
+    if (cut != null) t -= clamp(t - cut + 0.23, 0, 0.46);
     let u = Math.max(0, t - t0);
     const loops = Math.floor(u / XR_KATA_LEN), cutsPer = XR_KATA.filter(k => k.cut).length;
     u -= loops * XR_KATA_LEN;
@@ -249,18 +319,19 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     }
     return { p: castPose(SA_POSES.hang), dx: 0, cuts };
   },
-  // she practises until she stops (and again, going round, once they've gone); otherwise she stands
+  // Her practice stops when she addresses them.
   practising(t) { return t < this.T.stop; },
   sableDx(t) {
     const T = this.T, K = this.kata(Math.min(t, T.stop));
     return K.dx * (1 - this.up(t, T.stop, 0.7));
   },
-  // her back to them while she practises; round to face them; and back again, going round
-  sableDir(t) { return t > this.T.turn ? -1 : 1; },
+  // She can hear them leaving. She only turns if they ask her for a round.
+  sableDir(t) { return this.go === 'confront' && t > this.T.turn ? -1 : 1; },
   sablePose(t) {
     const T = this.T;
     const K = this.kata(Math.min(t, T.stop));
     let p = poseMix(K.p, castPose(SA_POSES.hang), this.up(t, T.stop, 0.7));
+    if (this.go !== 'confront') return p;
     // round to face them: a dip as she turns, her head coming up to look straight at the cart
     p.drop += 1.5 * this.ev(t, T.turn - 0.25, T.turn + 0.25, 0.15, 0.25);
     p.tip = lerp(p.tip, -2, this.up(t, T.turn + 0.2, 0.6));
@@ -284,8 +355,17 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       const flinch = ev(t, signal + 0.06, signal + 0.48, 0.12, 0.28);
       p.tip -= 8 * flinch;
       p.lean -= 2 * flinch;
-      const hug = Math.max(0.5 * low, tense, flinch);
+      const recoil = T.cut == null ? 0 : ev(t, T.cut + 0.1, T.cut + 0.44, 0.14, 0.56);
+      p.lean -= 3 * recoil; p.tip -= 8 * recoil;
+      const hug = Math.max(0.5 * low, tense, flinch, recoil);
       p.fear = 0.8 * hug; p.bx -= 3 * hug; p.by -= 2 * hug; p.br += 14 * hug;
+      if (T.ask != null) {
+        const ask = ev(t, T.ask - 0.18, T.ask + 0.9, 0.28, 0.4);
+        const glance = ev(t, T.glance, T.glance + 1.1, 0.26, 0.3);
+        if (t >= T.ask - 0.2 && t < T.back) p.look = 1;
+        p.lean += 3 * ask; p.tip += 9 * glance - 6 * ask;
+        p.by -= 3 * ask; p.br += 14 * ask;
+      }
       return p;
     }
     if (k === 'duelist') {
@@ -297,8 +377,22 @@ const Crossroads = Object.assign(Object.create(CampScene), {
         const pull = ev(t, T.catch + 0.4, T.release, 0.25, 0.25);
         p.lean += 3 * watch - 3 * pull; p.tip -= 4 * watch + 5 * pull;
         p.tip += 8 * ev(t, T.tryAgain, T.hide, 0.4, 0.22);
-        p.tip += 6 * ev(t, T.hide + 0.08, T.hide + 0.21, 0.1, 0.22);
-        if (pull) this.reach(p, 'l', pull, C, C.x - 5, C.y - 21 + 8 * low);
+        const duck = ev(t, T.cut, T.cut + 0.36, 0.12, 0.3);
+        p.drop += 4 * duck; p.lean -= 3 * duck;
+        p.tip += 10 * duck + 9 * ev(t, T.cut + 0.58, T.cut + 1.25, 0.29, 0.4);
+        if (T.back != null) p.tip += 9 * ev(t, T.back - 1.5, T.back - 0.98, 0.31, 0.4);
+        // He feels the tug before he turns. Keep the point down on his
+        // outside as he turns back, clear of Tess and the hanging chain.
+        const check = ev(t, T.catch + 0.13, T.catch + 0.32, 0.1, 0.24);
+        p.tip -= 8 * check;
+        p.lean -= 2 * check;
+        // His point scrapes the floor on the turn. Sable hears it too.
+        const nick = ev(t, T.scrape, T.scrape + 0.16, 0.08, 0.28);
+        p.tip += 7 * nick; p.rHy -= 3 * nick;
+        const lower = ev(t, T.sneak + 0.35, T.release + 2.19, 0.58, 0.48);
+        p.wa = lerp(p.wa, 90 + 6 * ev(t, T.catch + 0.38, T.release + 1.82, 0.28, 0.3), lower);
+        p.rHx = lerp(p.rHx, -3, lower);
+        p.rHy -= 3 * lower;
       }
     } else if (k === 'archer') {
       p = castPose(ARCH_POSES.idle);
@@ -309,22 +403,44 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       p.lean -= 2 * notice;
       const press = this.up(t, signal + 0.09, 0.29);
       if (hand > 0) this.reach(p, 'r', hand, C, C.x - 10 - 3 * press, C.y - 36 + 18 * press);
+      if (T.listen != null) {
+        const turn = ev(t, T.listen - 0.18, T.listen, 0.18, 0.22) + ev(t, T.back - 0.18, T.back, 0.18, 0.22);
+        p.tip += 6 * turn + 8 * ev(t, T.back - 0.9, T.back - 0.59, 0.19, 0.3);
+        p.drop += 2 * turn; p.lean += 2 * ev(t, T.show - 0.4, T.show + 0.8, 0.35, 0.45);
+      }
       if (T.sneak != null) {
         const grab = ev(t, T.catch - 0.04, T.release, 0.22, 0.18);
         p.lean += 4 * grab; p.tip -= 5 * grab; p.ff += 5 * grab;
         p.tip += 7 * ev(t, T.hide - 0.08, T.hide + 0.14, 0.14, 0.32);
-        if (grab) this.reach(p, 'r', grab, C, C.x + 12, C.y - 25 + 8 * low);
+        // Keep her grip through the flinch, then look him over.
+        p.drop += 2.8 * ev(t, T.cut + 0.04, T.cut + 0.32, 0.12, 0.45);
+        p.tip += 11 * ev(t, T.cut + 0.25, T.release - 0.55, 0.32, 0.48);
       }
       if (tense > 0) this.reach(p, 'r', tense * 0.9, C, C.x - C.dir * 5, C.y - 33);
     } else if (k === 'healer') {
       p = castPose(HEAL_POSES.idle);
       p.lean -= 1 * tense; p.tip -= 2 * tense;
+      if (T.cut != null) {
+        const gasp = ev(t, T.cut + 0.13, T.cut + 0.54, 0.13, 0.56);
+        p.lean -= 3 * gasp; p.tip -= 9 * gasp;
+      }
     }
     if (!p) return null;
     this.castWalk(p, C.gone, C.on);
     // crouched behind the cart: down low, leaning into it
     p.drop += 9 * low; p.lean += 2 * low; p.tip += 2 * low;
     p.drop += C.on > 0.1 ? 0 : breath({ duelist: 2, archer: 1, healer: 4 }[k] || 0);
+    if (T.sneak != null && (k === 'duelist' || k === 'archer')) {
+      // Resolve contact after both crouches. A hand relative to Tess's
+      // own feet would slide off Simon as he tries to look up again.
+      const hold = ev(t, T.catch - 0.04, T.release, 0.22, 0.18);
+      if (hold) {
+        const simon = this.place('duelist', t);
+        const x = simon.x - 4, y = simon.y - 20 + 9 * this.low('duelist', t)
+          + 4 * ev(t, T.cut, T.cut + 0.36, 0.12, 0.3);
+        this.reach(p, k === 'archer' ? 'r' : 'l', hold, C, x, y);
+      }
+    }
     return p;
   },
 
@@ -339,6 +455,10 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     // down on one knee behind the cart (going round, crouched as he backs away)
     if (low > 0.01) p = poseMix(p, flat(stn(7, 0, 1, 0, [5, -3], [-4, 3]), KNEE, SIDE_L, 0.3), low * (this.go === 'around' && C.on > 0.05 ? 0.6 : 1));
     const br = Math.sin(t * TAU / 3.4); p.stt += br * 0.3;
+    if (T.cut != null) {
+      const duck = this.ev(t, T.cut + 0.08, T.cut + 0.35, 0.13, 0.48);
+      p.leanF += 0.14 * duck; p.stt -= 3 * duck;
+    }
     return { x: C.x, y: C.y, ang: C.dir > 0 ? 0 : Math.PI, p, walking: C.on > 0.05, ladle: null, glance: false };
   },
   seated() { return false; },
@@ -354,7 +474,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     const steps = Math.min(30, Math.floor((t - S.t) * 60 + 1e-6));
     for (let i = 1; i <= steps; i++) {
       const u = S.t + i / 60, h = this.heroAt(u), h0 = this.heroAt(u - 1 / 60), q = toRig(h), q0 = toRig(h0);
-      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(h.p);
+      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(this.listeningHero(h, u));
       r.update(1 / 60);
     }
     S.t += steps / 60;
@@ -390,6 +510,9 @@ const Crossroads = Object.assign(Object.create(CampScene), {
       [T.sneak - 1.4, { x: 236, y: 266, z: 2.4 }],
       [T.sneak + 0.4, { x: 240, y: 247, z: 2.15 }],
       [T.release + 1.5, { x: 240, y: 247, z: 2.15 }]);
+    if (T.ask != null) keys.push(
+      [T.ask - 0.3, { x: 221, y: 254, z: 2.55 }],
+      [Math.min(T.back, T.choice - 2.6), { x: 221, y: 254, z: 2.55 }]);
     // Land on the wide shot before the first valid press (choice + 0.35).
     // Otherwise either branch could insert a key before the zoom had ended.
     keys.push(
@@ -416,6 +539,79 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     return t > T.duck ? null : 'event';
   },
 
+  // The slash, not the text speed, cues the double take.
+  listenersAt(t) {
+    const age = this === Crossroads ? t - this.T.cut : NaN;
+    if (age >= 0 && age < 1.1) return this.replies({ friends: { duelist: 'notice', mage: 'notice' } }, age);
+    return CampScene.listenersAt.call(this, t);
+  },
+
+  // A hanging hoist just outside the cart. The cut passes through the
+  // space Simon has just ducked out of. The broken links stay on the road.
+  drawHoist(q, t) {
+    if (this.T.cut == null) return;
+    const dt = t - this.T.cut, x = 286, y = 248;
+    // The dust starts travelling up just before Tess moves. The motes
+    // hang still for the same half second as Sable, then fall normally.
+    const recoil = this.T.catch - 0.87;
+    const rise = this.up(t, recoil, this.T.cut - recoil - 0.23);
+    const fall = Math.max(0, dt - 0.23);
+    const dustTime = Math.min(t, recoil) - 3.5 * rise + fall;
+    q.save();
+    for (let i = 0; i < 27; i++) {
+      const u = (dustTime * 0.18 + hash2(i, 9, 13) + 10) % 1;
+      const dx = (hash2(i, 7, 14) - 0.5) * 46 + 3 * Math.sin(i + 7 * u);
+      q.globalAlpha = Math.min(1, u * 7, (1 - u) * 6) * (0.56 + 0.42 * rise * (1 - this.up(fall, 0, 1.1)));
+      q.fillStyle = i % 3 ? '#ffd9a1' : '#ffffe2';
+      q.fillRect(Math.round(x + dx), Math.round(y - 55 + u * 78), 1 + (i % 4 === 0), 1 + (i % 4 === 0));
+    }
+    q.restore();
+    const link = (cx, cy, i, angle = 0) => {
+      q.save(); q.translate(Math.round(cx), Math.round(cy)); q.rotate(angle);
+      const w = i % 2 ? 2 : 1;
+      q.fillStyle = '#191722'; q.fillRect(-w - 1, -3, 2 * w + 2, 7);
+      q.fillStyle = '#908797'; q.fillRect(-w, -2, 2 * w, 5);
+      q.fillStyle = '#d8c6a6'; q.fillRect(-w, -2, 1, 4);
+      if (w === 2) { q.fillStyle = '#282233'; q.fillRect(-1, -1, 2, 3); }
+      q.restore();
+    };
+    for (let i = 1; i <= 50; i++) {
+      const sway = dt < 0 ? 0 : 4 * Math.sin(dt * 12) * Math.exp(-dt * 2.4);
+      link(x + sway * Math.max(0, 1 - i / 12), y - 4 * i, i);
+    }
+    for (let i = 0; i < 7; i++) {
+      const u = Math.max(0, dt - 0.09), drop = 43 - i * 4;
+      const hit = Math.sqrt(drop / 219), bounce = Math.max(0, u - hit);
+      const dx = Math.min(u, hit) * 9 + Math.sin(i * 2) * this.up(u, hit - 0.05, 0.2) * 6;
+      const dy = Math.min(drop, 219 * u * u) - Math.max(0, 39 * bounce - 158 * bounce * bounce);
+      link(x + dx, y + 4 * i + dy, i, this.up(u, hit - 0.07, 0.21) * (i % 2 ? 1.4 : -1.2));
+    }
+    const scrape = t - this.T.scrape;
+    if (scrape >= 0 && scrape < 0.28 && this.seats.duelist?.p) {
+      const p = this.seats.duelist.p, C = this.P.duelist;
+      const tip = duelBlade(duelRig(p), p)[1];
+      q.save(); q.globalAlpha = 1 - this.up(scrape, 0.1, 0.18);
+      for (let i = 0; i < 5; i++) {
+        q.fillStyle = i % 2 ? '#ffda82' : '#fff4cc';
+        q.fillRect(Math.round(C.x + C.dir * tip.x + (i - 1) * scrape * 16),
+          Math.round(C.y + tip.y + scrape * (98 * scrape - 27 - 4 * i)), 1, 2);
+      }
+      q.restore();
+    }
+    if (dt < 0 || dt > 0.52) return;
+    q.save(); q.translate(x, y); q.rotate(0.14);
+    const fade = 1 - this.up(dt, 0.075, 0.18);
+    q.globalAlpha = fade;
+    q.fillStyle = '#7746b3'; q.fillRect(-23, -2, 45, 4);
+    q.fillStyle = '#fff5dc'; q.fillRect(-19, -1, 39, 1);
+    for (let i = 0; i < 8; i++) {
+      q.globalAlpha = 1 - this.up(dt, 0.14 + i * 0.025, 0.2);
+      q.fillStyle = i % 2 ? '#ffd87a' : '#fff1cf';
+      q.fillRect(Math.round(dt * 42 * Math.cos(i * 2.4)), Math.round(dt * (88 * dt - 30 + 31 * Math.sin(i * 2.4))), 1, 2);
+    }
+    q.restore();
+  },
+
   // ---------------------------------------------------------------- one frame
   draw(ctx) {
     const t = this.t = this.clock(), T = this.T;
@@ -425,6 +621,11 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     const cuts = this.practising(t) ? this.kata(t).cuts : this.cutN;
     if (this.cutN !== null && cuts !== this.cutN && this.practising(t) && t > T.pan) Sfx.play('rvSwish');
     this.cutN = cuts;
+    if (T.cut != null) {
+      this.cue('blade', T.scrape, 'ting');
+      this.cue('tick', T.cut - 0.23, 'saTick');
+      this.cue('hoist', T.cut, 'rvSnap');
+    }
     this.cue('turn', T.turn, 'saTick');
     if (this.go === 'confront') { this.cue('rise', T.rise, 'step'); this.cue('stance', T.stance, 'rvSwish'); }
     if (this.go) this.cue('fade', this.out, 'whoosh');
@@ -445,6 +646,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     Lens.chunky(q => this.drawCartShadow(q));
     for (const s of all) { const L = Light.at(s.at.x); sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh); }
     for (const s of all) { const L = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.yDraw ?? s.at.y, { shade: L.shade, rimL: L.rimL, rimR: L.rimR }); }
+    if (this.T.cut != null) Lens.chunky(q => this.drawHoist(q, t));
     Lens.chunky(q => this.drawCart(q));
     this.drawReaction(beat);
     Stage.drawFront(g);

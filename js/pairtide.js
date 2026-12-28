@@ -85,8 +85,8 @@ MOVES.tideHymn = (function () {
   B.sort((p, q) => p.at - q.at);
   return {
     name: 'Tide Hymn', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, el: 'water', hops: true, ranged: true,
-    hint: 'With Celestia. Deals massive damage across all enemies. Press the keys while you both charge up.',
-    note: "Heals the whole party and cures 1 bad effect on each. Once per fight. Uses both full ultimate rings and Celestia's turn. Both must be in the front three.",
+    hint: "Call a whale with Celestia's song. It deals massive damage to all enemies. Enter the keys in order.",
+    note: 'Heal the party and cure 1 ailment per ally. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
     lead: [[0.14, 'gather', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [TH.pose - 0.25, 'gather', 0.1], [TH.pose, 'hold', 0.08, 'in'], [TH.pose + 0.3, 'ready', 0.15]],
     blows: B,
     tail: [[TH.finish - TH.heal - 0.6, 'idle', 0.3]], end: 0.9,

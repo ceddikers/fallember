@@ -9,7 +9,7 @@ if (typeof FOE_TONES !== 'undefined') twnPut(FOE_TONES, { nightclerk: ["#4e3008"
 
 // ---------------------------------------------------------------- the Night Clerk
 if (typeof FOE_TELLS !== 'undefined') Object.assign(FOE_TELLS, {
-  nckKey: '{N} takes out his keys', nckSign: '{N} needs your signature', nckFloor: '{N} is going up', nckRing: '{N} calls the staff on all of you', nckFee: '{N} adds up what you owe', nckHall: '{N} lays the carpet under everyone', nckOut: '{N} shows you to your room', nckDoors: '{N} opens the whole hotel on all of you',
+  nckKey: '{N} takes out his keys', nckSign: '{N} needs your signature', nckFloor: '{N} slips through a door', nckRing: '{N} sets the staff on all of you', nckFee: '{N} adds up what you owe', nckHall: '{N} lays the carpet under everyone', nckOut: '{N} shows you to your room', nckDoors: '{N} unleashes the hotel on all of you',
 });
 if (typeof FOE_SHAPES !== 'undefined') {
   const NCK_BOARD = ['#241008', '#54301a', '#8c5630', '#bc8450', '#ecc890']; const K = (V, o) => { const n = o.b.def.nk; if (n === 'up') o.put('enKey', { R: 50, a: -0.6 }); else if (n === 'jab') o.put('enPierce', { R: 42 }); else if (n === 'slap') o.put('enHand', { R: 40, T: TWN_EN.linen }); else if (n === 'kick') o.put('enCrack', { R: 42, T: TWN_EN.blue }); else if (n === 'smash') o.put('enKey', { R: 54, a: 0.7 }); else if (n === 'wrap') o.put('enWhorl', { R: 36, T: TWN_EN.cream }); else if (n === 'ink') o.put('enBlot', { R: 34, T: TWN_EN.blue }); else if (n === 'tear') o.put('enTear', { R: 52, T: TWN_EN.cream }); else if (n === 'door' || n === 'leaf') o.put('enDoor', { R: 46, T: TWN_EN.wood }); else if (n === 'rug') o.put('enRug', { R: 46, T: TWN_EN.red }); else if (n === 'fall') o.put('a4Splint', { R: 48, y: 'floor', n: 7, fan: 2.7, T: NCK_BOARD, life: 0.85 }); else if (n === 'tall') o.put('a4Splint', { R: o.last ? 66 : 48, y: 'floor', n: o.last ? 9 : 7, fan: 2.9, wide: o.last ? 1.3 : 1, T: NCK_BOARD, life: o.last ? 1 : 0.8 }); else if (n === 'leap') o.put('enCrack', { R: 46, T: TWN_EN.blue }); else o.put('enKey', { R: 46, a: n === 'up' ? -0.8 : n === 'down' ? 0.6 : 0.1 }); };
@@ -26,7 +26,7 @@ if (typeof clbStatuses === 'function') { const s0 = clbStatuses; clbStatuses = f
 // ---------------------------------------------------------------- the Bath Attendant: hot is rose and amber, cold is blue, and the marks they leave say so too
 if (typeof FOE_TONES !== 'undefined') twnPut(FOE_TONES, { bathhand: ['#4a2438', '#9c5468', '#dc9484', '#fcd0a4', '#fff0d0'] });
 if (typeof FOE_TELLS !== 'undefined') Object.assign(FOE_TELLS, {
-  bthBucket: '{N} swings the bucket', bthScrub: '{N} thinks you missed a spot', bthStones: '{N} shovels hot stones', bthPlunge: '{N} picks you up gently', bthWhip: '{N} wrings out a towel', bthBreath: '{N} breathes in for all of you', bthRinse: '{N} rinses everyone', bthBig: '{N} gives all of you a bath',
+  bthBucket: '{N} swings the bucket', bthScrub: '{N} thinks you missed a spot', bthStones: '{N} shovels hot stones', bthPlunge: '{N} picks you up gently', bthWhip: '{N} wrings out a towel', bthBreath: '{N} draws in steam to scald all of you', bthRinse: '{N} rinses everyone', bthBig: '{N} gives all of you a bath',
 });
 if (typeof FOE_SHAPES !== 'undefined') {
   const HOT = ['#4a2438', '#9c5468', '#dc9484', '#fcd0a4', '#fff0d0'], COLD = ['#0e2c50', '#2060a0', '#409cd4', '#80ccf0', '#d4f2ff'], SOAP = ['#2c3c60', '#54709c', '#8ca8d0', '#c4d8f0', '#f0f8ff'], WHIP = ['#14244c', '#2c5094', '#5080c0', '#88b0e0', '#c8e0f8'], SUDS = ['#24345c', '#4c68a0', '#88a8d8', '#c0dcf8', '#ffffff'], WD = TWN_EN.wood;
@@ -43,7 +43,7 @@ if (typeof clbStatuses === 'function') { const s0 = clbStatuses; clbStatuses = f
 // ---------------------------------------------------------------- the Porter
 if (typeof FOE_TONES !== 'undefined') twnPut(FOE_TONES, { porter: ['#3c1c08', '#8c5420', '#cc8c40', '#f8d48c', '#fff6d8'] });
 if (typeof FOE_TELLS !== 'undefined') Object.assign(FOE_TELLS, {
-  ptrTake: '{N} would like to carry that for you', ptrBacks: '{N} is coming through, all of you', ptrHat: '{N} has some hatboxes', ptrTrunk: '{N} puts the trunk down', ptrTop: '{N} is losing his balance',
+  ptrTake: '{N} would like to carry that for you', ptrBacks: '{N} barges through all of you', ptrHat: '{N} balances a pile of hatboxes', ptrTrunk: '{N} puts the trunk down', ptrTop: '{N} is losing his balance',
 });
 if (typeof FOE_SHAPES !== 'undefined') {
   const K = (V, o) => { const n = o.b.def.pt; if (n === 'pluck') o.put('enTag', { R: 40 }); else if (n === 'bump') o.put('enBelly', { R: 46, T: TWN_EN.blue }); else if (n === 'hat') o.put('enLid', { R: 40, T: TWN_EN.red }); else if (n === 'jack') o.put('enSpring', { R: 44, T: TWN_EN.red }); else if (n === 'trunk') o.put('a4Splint', { R: 50, y: 'floor', dy: -4, a: -Math.PI * 0.68, fan: 2.1, n: 7, wide: 1.15, dir: o.dir < 0 ? 1 : -1, T: ['#241008', '#5c3418', '#9c6430', '#c89050', '#f0d090'], life: 0.8 }); else if (n === 'pile') o.put('enPile', { R: 58, T: TWN_EN.brass }); else if (n === 'last') o.put('enLid', { R: 38, T: TWN_EN.blue }); };
@@ -58,7 +58,7 @@ if (typeof clbStatuses === 'function') { const s0 = clbStatuses; clbStatuses = f
 // ---------------------------------------------------------------- the Barber
 if (typeof FOE_TONES !== 'undefined') twnPut(FOE_TONES, { barber: ['#3c0a14', '#8c1c2c', '#d83c40', '#ff9484', '#fff0ec'] });
 if (typeof FOE_TELLS !== 'undefined') Object.assign(FOE_TELLS, {
-  brbChair: '{N} has a chair free', brbLather: '{N} whips up some foam', brbTrim: '{N} takes a little off the top', brbShave: '{N} sharpens his razor', brbPole: '{N} picks up his pole', brbTowel: '{N} has a towel, a hot one',
+  brbChair: '{N} has a chair free', brbLather: '{N} whips up some foam', brbTrim: '{N} takes a little off the top', brbShave: '{N} sharpens his razor', brbPole: '{N} picks up his pole', brbTowel: '{N} unrolls a steaming towel',
 });
 if (typeof FOE_SHAPES !== 'undefined') {
   const ST = ['#1c2844', '#405c88', '#7898c0', '#b4cce4', '#ecf6ff'], SUD = ['#24345c', '#4c68a0', '#88a8d8', '#c0dcf8', '#ffffff'], A = [-0.9, 0.5, -0.15, 1.1, -0.5, 0.2];
@@ -122,7 +122,7 @@ if (typeof clbStatuses === 'function') { const s0 = clbStatuses; clbStatuses = f
 // ---------------------------------------------------------------- the House Band
 if (typeof FOE_TONES !== 'undefined') twnPut(FOE_TONES, { bandfiddle: ['#4c1408', '#a03c10', '#f08c34', '#ffd088', '#fff6dc'], bandcello: ['#141c50', '#2c4490', '#5c84dc', '#a8ccff', '#ffffff'], banddrum: ['#4c0c18', '#a0202c', '#e85048', '#ffa890', '#fff0e4'] });
 if (typeof FOE_TELLS !== 'undefined') Object.assign(FOE_TELLS, {
-  bndBow: '{N} hops in and saws at you', bndPluck: '{N} pulls the strings right back', bndSolo: '{N} gets to his favourite part', bndLow: '{N} plays it down through the floor', bndWalk: "{N}'s chair goes for a walk", bndSpike: '{N} gets up', bndRoll: '{N} plays on whatever is in front of him', bndRim: '{N} has a joke for you', bndBass: '{N} takes the big drum off', bndLast: 'All three of them play their last song to everyone',
+  bndBow: '{N} hops in and saws at you', bndPluck: '{N} pulls the strings right back', bndSolo: '{N} gets to his favourite part', bndLow: '{N} plays a note through the floor', bndWalk: "{N}'s chair goes for a walk", bndSpike: '{N} gets up', bndRoll: '{N} plays on whatever is in front of him', bndRim: '{N} has a joke for you', bndBass: '{N} takes the big drum off', bndLast: 'They play their last song to everyone',
 });
 if (typeof FOE_SHAPES !== 'undefined') {
   const S = BND_IN && { VR: ['#3c1008', '#843010', '#c86c24', '#e8a860', '#f8e0b0'], GT: ['#6c4020', '#a87840', '#d8b078', '#f0dcb0', '#fffaf0'], DP: ['#101840', '#24407c', '#4c70bc', '#8cb0e8', '#e0ecff'], BS: ['#4c2404', '#84480c', '#bc8420', '#e4b84c', '#f8ecb8'], RD: ['#3c0a14', '#841c28', '#c04040', '#e88c78', '#fcd8c8'], WD: ['#30160a', '#683a1a', '#a87038', '#d4a870', '#f4deb4'], ST: ['#283048', '#58688c', '#a8b8d8', '#e0ecff', '#ffffff'] };

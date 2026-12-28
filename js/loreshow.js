@@ -29,7 +29,7 @@ const LoreShow = {
     uiText(KITS.archer.name.toUpperCase() + ' LEARNED' + (F.loreNew.length > 1 ? '  ' + (this.i + 1) + ' OF ' + F.loreNew.length : ''), tx, y + 14, { color: C[1], track: 1 });
     popWord(g, M.name.toUpperCase(), tx, y + 18, uiTextW(M.name) > 110 ? 2 : 3, s - 0.08, '#e8ffd8', null, { outline: INK });
     const hy = y + 68, hint = uiWrapLines(M.hint || '', W - 112).slice(0, 2); g.globalAlpha *= clamp((s - 0.28) / 0.15, 0, 1);
-    hint.forEach((l, i) => uiText(l, tx, hy + i * 10, { color: CREAM })); if (hint.length < 2) uiText('It costs ' + (M.cost || 0) + ' Focus. Find it under Skills, in Lore.', tx, hy + 10, { color: HY.dim });
+    hint.forEach((l, i) => uiText(l, tx, hy + i * 10, { color: CREAM })); if (hint.length < 2) uiText(moveCostTag(M) + '  ·  Find it in Skills under Lore.', tx, hy + 10, { color: HY.dim });
     g.restore(); arrow(px + 6, clamp(1 - (s - 2.4) / 0.4, 0.0, 1));
     if (s > 0.5) uiText('"' + L.says + '"', AW / 2, y + H + 16, { color: HY.cream, edge: 'line', align: 'center' });
     g.restore();

@@ -10,19 +10,22 @@ const TPHist = (() => {
   // ---------------------------------------------------------------- what a move did
   // every card on the table and in the hands: where it is and its number
   function look(G) {
-    const at = {}; G.pots.forEach((P, p) => P.sides.forEach((side, w) => side.forEach(c => { at[c.uid] = { id: c.id, v: c.v, pin: !!c.pin, p, w, dark: P.sealed && w === 1 }; })));
+    const at = {}; G.pots.forEach((P, p) => P.sides.forEach((side, w) => side.forEach((c, i) => { at[c.uid] = { i, id: c.id, v: c.v, pin: !!c.pin, p, w, dark: P.sealed && w === 1 }; })));
     G.hands.forEach((H, w) => H.forEach(c => { at[c.uid] = { id: c.id, v: c.v, pin: false, p: -1, w }; })); return { at, chips: G.pots.map(P => P.chips), won: G.won.slice() };
   }
   // B: look() from before it. r: { pl, t, p, from, c (the card itself), dark, fx (the others it changed), chips (what each pot gained), got (chips taken at once) }
   function record(B, G, pl, a, mover) {
-    const A = look(G), r = { pl, t: a.t, p: a.t === 'move' ? a.to : a.p, from: a.t === 'move' ? a.p : -1, c: null, dark: false, had: a.p == null ? 0 : B.chips[a.p], fx: [], chips: G.pots.map((P, p) => P.chips - B.chips[p]), got: null, t0: Proto.t, tn: G.tn ? G.tn[0] + G.tn[1] : 0 }, cut = {}, sunk = {}; for (const q of G.sunk || []) sunk[q.uid] = q;
+    const A = look(G), r = { pl, swap: a.swap != null, t: a.t, p: a.t === 'move' ? a.to : a.p, from: a.t === 'move' ? a.p : -1, c: null, dark: false, had: a.p == null ? 0 : B.chips[a.p], fx: [], chips: G.pots.map((P, p) => P.chips - B.chips[p]), got: null, t0: Proto.t, tn: G.tn ? G.tn[0] + G.tn[1] : 0 }, cut = {}, sunk = {}; for (const q of G.sunk || []) sunk[q.uid] = q;
     // (drew: how many cards it drew. mixed: how many went from the hand into the deck. copy: another of it lies in the deck now)
     { const D = (G.drew || []).filter(q => !q.turn), K = G.sunk || []; r.drew = D.length; r.mixed = K.filter(q => q.hand).length; r.copy = K.some(q => q.copy); r.off = !!G.off && !!mover && G.home === mover.uid; }
     for (const [, uid, n] of G.did || []) cut[uid] = (cut[uid] || 0) + n;
-    const one = (uid, b, z) => { const q = { id: z ? z.id : b.id, uid: +uid, was: b.id, v0: b.v, v1: z ? z.v : b.v, cut: cut[uid] || 0, w: b.w, p: b.p, pin: !!z && z.pin, froze: !!z && z.pin && !b.pin, gone: sunk[uid] && b.p >= 0 ? 'deck' : !z ? 'eaten' : z.p < 0 && b.p >= 0 ? 'hand' : '', came: !!z && z.p >= 0 && b.p >= 0 && z.p !== b.p }; q.up = q.gone ? 0 : q.v1 - q.v0 + q.cut; if (q.came) q.p = z.p; return q; };
+    const one = (uid, b, z) => { const q = { id: z ? z.id : b.id, uid: +uid, was: b.id, v0: b.v, v1: z ? z.v : b.v, cut: cut[uid] || 0, w: b.w, p: b.p, pin: !!z && z.pin, froze: !!z && z.pin && !b.pin, gone: sunk[uid] && b.p >= 0 ? 'deck' : !z ? 'eaten' : z.p < 0 && b.p >= 0 ? 'hand' : '', came: !!z && z.p >= 0 && b.p >= 0 && z.p !== b.p }; if (q.gone === 'eaten' && (a.t === 'attack' || q.cut)) { q.gone = 'out'; q.v1 = 0; }
+      if (q.gone === 'eaten' && r.swap && b.p === a.p && b.w === pl && b.i === a.swap) q.gone = 'discard';
+      q.up = q.gone ? 0 : q.v1 - q.v0 + q.cut; if (q.came) q.p = z.p; return q; };
     for (const uid in B.at) { const b = B.at[uid], z = A.at[uid]; if (mover && +uid === mover.uid) { r.c = Object.assign(one(uid, b, z), { p: r.p, came: false, gone: '' }); r.c.up = r.c.v1 - r.c.v0 + r.c.cut; continue; } if (b.p < 0) { if (z && !sunk[uid] && z.p < 0 && z.v !== b.v && (a.t === 'play' || a.t === 'move')) { const q = one(uid, b, z); r.fx.push(Object.assign(q, { hand: true, hid: b.w === 1 })); } continue; } const q = one(uid, b, z); if (q.gone || q.cut || q.up || q.froze || q.came) { q.dark = b.dark; r.fx.push(q); } }          // (hand: a card that was changed in a hand. hid: in theirs, so which one it was is never shown)
     if (a.t === 'fold' && houseIs(G, 'forge')) for (const q of r.fx) if (q.gone) q.up = 1;          // (by the Smith's rule they come back stronger)
-    r.fx.sort((x, y) => (x.p === r.p ? -1 : x.p) - (y.p === r.p ? -1 : y.p)); r.down = !!r.c && G.pots[r.p].sealed;
+    r.fx.sort((x, y) => (x.p === r.p ? -1 : x.p) - (y.p === r.p ? -1 : y.p)); r.locked = !!r.c && r.c.id === 'xMagistrate' && !!G.pots[r.p].locked[1 - pl] && !G.pots[r.p].raised;
+    r.down = !!r.c && G.pots[r.p].sealed;
     r.dark = !!r.c && pl === 1 && a.t === 'play' && G.pots[a.p].sealed; if (r.dark) r.c.dark = true;          // (they laid it face down: which card it was is never shown)
     if (a.t === 'fold') for (const w of [0, 1]) if (G.won[w] > B.won[w]) r.got = { w, n: G.won[w] - B.won[w] };
     return r;
@@ -43,7 +46,7 @@ const TPHist = (() => {
       g.fillStyle = lin([0, 'rgba(255,236,200,0.16)'], [0.3, 'rgba(255,236,200,0)'], [0.62, 'rgba(10,4,6,0)'], [1, 'rgba(10,4,6,0.45)']); g.fillRect(x, y, TW, h);
     }
     { const y1 = r.pl ? y + 0.9 : y + h - 3.1; g.fillStyle = 'rgba(12,5,6,0.75)'; g.fillRect(x, r.pl ? y1 + 2.2 : y1 - 0.7, TW, 0.7); g.fillStyle = col; g.fillRect(x, y1, TW, 2.2); g.fillStyle = 'rgba(255,244,214,0.45)'; g.fillRect(x, y1, TW, 0.6); } g.restore();
-    if (!r.c) uiText({ fold: 'FOLD', raise: 'RAISE', stay: 'STAY' }[r.t], x + TW / 2 + 0.5, y + (r.pl ? 10.5 : 9), { color: on ? HOT[0] : '#f0d9b0', align: 'center' });
+    if (!r.c) uiText({ coin: '+1', choose: 'PICK', attack: 'ATK', fold: 'FOLD', raise: 'RAISE', stay: 'STAY' }[r.t], x + TW / 2 + 0.5, y + (r.pl ? 10.5 : 9), { color: on ? HOT[0] : '#f0d9b0', align: 'center' });
     if (r.t === 'move') { const ax = x + TW - 7, ay = y + h - 8.5; g.fillStyle = INK; g.beginPath(); g.moveTo(ax - 5, ay - 5.5); g.lineTo(ax + 6, ay); g.lineTo(ax - 5, ay + 5.5); g.fill(); g.fillStyle = HOT[1]; g.beginPath(); g.moveTo(ax - 3.4, ay - 3.4); g.lineTo(ax + 3.4, ay); g.lineTo(ax - 3.4, ay + 3.4); g.fill(); }          // (it moved)
   }
   // Draws the line, and says which move is being pointed at (or was tapped, or chosen with the keys)
@@ -76,7 +79,7 @@ const TPHist = (() => {
   function mark(q, x, y, z, k, vis, i, tags) {
     if (k < 0.05) return; const thin = vis < 30, b = q.dark ? [] : q.maybe ? ['-?'] : [q.cut ? -q.cut : 0, q.up].filter(Boolean), cx = x + (thin ? vis / 2 + 2 : CW * z / 2), cy = y + CH * z * 0.56 + (thin && i % 2 ? 13 : 0), two = b.length > 1;
     b.forEach((n, j) => badge(n, cx + (two && !thin ? (j ? 11 : -11) * z : 0), cy + (two && thin ? j * 15 - 7 : 0), (thin ? 0.62 : Math.min(1, z)) * k));
-    const s = q.off || q.gone === 'deck' ? 'INTO DECK' : q.draws ? `DRAW ${q.draws}` : q.gone === 'eaten' ? 'EATEN' : q.gone ? 'TO HAND' : q.froze ? 'FROZEN' : q.came ? 'COMES TOO' : ''; if (!s) return;
+    const s = q.off || q.gone === 'deck' ? 'INTO DECK' : q.draws ? `DRAW ${q.draws}` : q.gone === 'out' ? 'OUT' : q.gone === 'discard' ? 'REPLACED' : q.gone === 'eaten' ? 'EATEN' : q.gone ? 'TO HAND' : q.froze ? 'FROZEN' : q.came ? 'COMES TOO' : ''; if (!s) return;
     // (on a card mostly under another, the word goes just below its number and over everything else)
     const under = thin && tags, w = uiTextW(s) + 8, tx = Math.round(under ? x - 1 : x + CW * z / 2 - w / 2), ty = Math.round(under ? y + 16 : y + CH * z - 13), f = () => { slab(UI.g, tx, ty, w, 11, 3, INK); slab(UI.g, tx, ty + 10, w, 1, 0, HOT[2]); uiText(s, tx + w / 2 + 1, ty + 8, { color: HOT[0], align: 'center' }); };
     if (under) tags.push(f); else f();
@@ -86,7 +89,7 @@ const TPHist = (() => {
   function fromTo(a, b, cx, y) { const wa = uiTextW(String(a)), wb = uiTextW(String(b)), x = Math.round(cx - (wa + wb + 11) / 2); uiText(String(a), x, y, { color: HY.dim }); arrow(x + wa + 3, y - 3.5, 3, HY.dim); uiText(String(b), x + wa + 11, y, { color: b > a ? GOOD : b < a ? BAD : CREAM }); }
   function chip(x, y) { const g = UI.g; for (let i = 0; i < 2; i++) { const y2 = y - i * 2.6; g.fillStyle = INK; g.beginPath(); g.ellipse(x, y2 + 0.8, 6, 3, 0, 0, 7); g.fill(); g.fillStyle = i ? '#a8a296' : '#6e1420'; g.beginPath(); g.ellipse(x, y2 + 0.5, 5.2, 2.3, 0, 0, 7); g.fill(); g.fillStyle = i ? '#f0ece0' : '#c45050'; g.beginPath(); g.ellipse(x, y2 - 0.4, 5.2, 2.1, 0, 0, 7); g.fill(); } }
   // a card with what was done to it: its new number in the corner, the change over its face, and under it the old number and the new
-  const says = (q, r) => [q === r.c && r.down ? 'FACE DOWN' : '', q === r.c && r.t === 'play' && q.id === 'xMagistrate' && !r.down ? 'LOCKED IT' : '', q === r.c && r.off || q.gone === 'deck' ? 'INTO DECK' : q.gone === 'eaten' ? 'EATEN' : q.gone || q === r.c && r.home ? 'TO HAND' : '', q === r.c && r.mixed ? `SHUFFLED IN ${r.mixed}` : '', q === r.c && r.copy ? 'COPY IN DECK' : '', q === r.c && r.drew ? `DREW ${r.drew}` : '', q.froze ? 'FROZEN' : '', q.came ? 'CAME TOO' : '', q.hand ? 'IN HAND' : '', q.p >= 0 && q.p !== r.p && r.t !== 'fold' ? POTNAME[q.p].toUpperCase() + ' POT' : ''].filter(Boolean);
+  const says = (q, r) => [q === r.c && r.down ? 'FACE DOWN' : '', q === r.c && r.t === 'play' && r.locked && !r.down ? 'LOCKED IT' : '', q === r.c && r.off || q.gone === 'deck' ? 'INTO DECK' : q.gone === 'out' ? 'OUT' : q.gone === 'discard' ? 'REPLACED' : q.gone === 'eaten' ? 'EATEN' : q.gone || q === r.c && r.home ? 'TO HAND' : '', q === r.c && r.mixed ? `SHUFFLED IN ${r.mixed}` : '', q === r.c && r.copy ? 'COPY IN DECK' : '', q === r.c && r.drew ? `DREW ${r.drew}` : '', q.froze ? 'FROZEN' : '', q.came ? 'CAME TOO' : '', q.hand ? 'IN HAND' : '', q.p >= 0 && q.p !== r.p && r.t !== 'fold' ? POTNAME[q.p].toUpperCase() + ' POT' : ''].filter(Boolean);
   const moved = q => !q.gone && !q.dark && !q.hid && q.v0 !== q.v1, under = (q, r) => (moved(q) ? 1 : 0) + says(q, r).length;
   function shown(M, q, r, x, y, z, k) {
     const g = UI.g, cx = x + CW * z / 2, dark = q.dark; card(g, { id: q.id, v: q.v1, uid: q.uid, pin: q.pin }, x, y, Object.assign({ z, free: true, dim: q.gone === 'eaten' || q.gone === 'deck' }, dark || q.hid ? { back: M.backOf(1) } : null));
@@ -96,7 +99,7 @@ const TPHist = (() => {
   function draw(M, r) {
     if (!r) return; const g = UI.g, wide = Stage.wide, age = Proto.t - M.histAt, k = back(age, 0.16, 1.2), pot = p => POTNAME[p].toUpperCase(), C = r.c, grew = C && C.was !== C.id;
     // the words over it: who, and into which pot
-    const word = (r.pl ? 'OPPONENT ' : 'YOU ') + { play: 'PLAYED', move: 'MOVED', fold: 'FOLDED', raise: 'RAISED', stay: 'STAYED IN' }[r.t], plain = r.t === 'raise' ? (r.chips[r.p] ? `${r.had} chips are now ${r.had * 2}.` : `From ${r.had} chips to ${r.had * 2}.`) : r.t === 'stay' ? `The pot has ${r.had * 2} chips now, and nobody can fold it.` : '', room = { w: Math.min(W - 12, wide ? M.L.tw - 6 : W - 12), h: (wide ? H : M.L.ry) - 14 };
+    const word = (r.pl ? 'OPPONENT ' : 'YOU ') + { attack: 'ATTACKED', play: r.swap ? 'REPLACED' : 'PLAYED', move: 'MOVED', fold: 'FOLDED', raise: 'RAISED', stay: 'STAYED IN' }[r.t], plain = r.t === 'raise' ? (r.chips[r.p] ? `${r.had} chips are now ${r.had * 2}.` : `From ${r.had} chips to ${r.had * 2}.`) : r.t === 'stay' ? `${r.had * 2} chips. Pays after ${r.pl ? 'their' : 'your'} reply turn.` : '', room = { w: Math.min(W - 12, wide ? M.L.tw - 6 : W - 12), h: (wide ? H : M.L.ry) - 14 };
     // (as large as there is room for: a card can change every card you have)
     const rows = [1, 0].map(w => r.fx.filter(q => q.w === w)).filter(q => q.length), chips = r.chips.map((n, p) => [n, p]).filter(q => q[0]).sort((a, b) => (a[1] === r.p ? -1 : a[1]) - (b[1] === r.p ? -1 : b[1])); let z = 1, zc = 1.5, per, cw, rh, gw, gh, mw, mh, w, h;
     for (const s of [1, 0.75, 0.6, 0.5]) { z = s; zc = !C ? 0 : rows.length && (s < 1 || !wide) ? 1 : 1.5; cw = Math.max(CW * z + 7, ...r.fx.flatMap(q => says(q, r)).map(s => uiTextW(s) + 5)); mw = C ? CW * zc + (grew ? CW + 16 : 0) : 0; mh = C ? CH * zc + under(C, r) * 10 + chips.length * 13 + 8 : 0; per = Math.max(1, Math.floor((room.w - 24 - mw - (C ? 24 : 0)) / cw)); rh = rows.map(q => CH * z + 12 + Math.max(...q.map(c => under(c, r))) * 10);

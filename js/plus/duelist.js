@@ -37,8 +37,8 @@ Object.assign(MOVES, {
   // A Mark for each clean Q; every Q clean: Haste.
   arabesque: {
     name: 'Arabesque', who: 'duelist', reach: 44, cost: 2, delay: 1, kind: 'press', sweep: true, markBuild: true, perfectK: 0.3, power: 0.85,
-    hint: 'Deals medium damage to one enemy in 3 hits.',
-    note: 'Each clean hit adds 1 Mark. If every hit is clean, he gets Haste for 1 turn.',
+    hint: 'Three dancing cuts deal medium damage to one enemy.',
+    note: 'Each clean hit adds 1 Mark. Land all 3 cleanly for 1 turn of Haste.',
     lead: [[0.08, 'ready', 0.07], [0.3, 'abIn', 0.2, 'out']],
     blows: [
       { at: 0.78, input: 'q', wt: 4, str: 0.92, mark: 1, wind: -0.2, sfx: 'windA', glide: true,
@@ -60,8 +60,8 @@ Object.assign(MOVES, {
   // he blinks home (blink: seconds after the landing), as he does after Coup.
   fleche: {
     name: 'Fleche', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', sweep: true, markBuild: true, perfectK: 0.45, dashAt: -2, blink: 1.16,
-    hint: 'Deals medium damage to one enemy.',
-    note: "A good hit adds 1 Mark, a clean hit 2 and a gold hit 3.",
+    hint: 'One thrust deals medium damage to one enemy.',
+    note: 'Add 1 Mark on a good hit, 2 on a clean hit or 3 on gold.',
     lead: [[0.12, 'ready', 0.12], [0.46, 'fcLoad', 0.3, 'out'], [0.66, 'fcArm', 0.18, 'out']],
     blows: [
       { at: 1.12, input: 'q', wt: 7, str: 1.76, mark: 2, goldMore: 1,
@@ -82,8 +82,8 @@ Object.assign(MOVES, {
   // Vulnerable for 2 turns.
   deathSpiral: {
     name: 'Death Spiral', who: 'duelist', reach: 44, cost: 3, delay: 1.2, kind: 'press', string: true, noCut: true, dashAt: -2, blink: 0.7,
-    hint: 'Deals medium damage to one enemy.',
-    note: 'Uses up all Marks: the last hit deals +50% damage for each. Finish every key to make the enemy Vulnerable for 2 turns.',
+    hint: 'Spend all Marks on one enemy. The last hit gains 50% damage per Mark.',
+    note: 'Finish the keys to make it Vulnerable for 2 turns. It takes 30% more damage.',
     lead: [[0.08, 'ready', 0.07], [0.44, 'dsGl', 0.3, 'out'], [0.66, 'dsIn', 0.16]],
     blows: [
       // the keys; the last one in, he spins up, faster and faster, arms out then pulled in, and stops dead

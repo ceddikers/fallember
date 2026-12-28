@@ -52,15 +52,15 @@ const GATE_FACE = { hero: ['hero', 'smirk'], mage: ['mage', 'happy'], duelist: [
 // who, mood: the face drawn beside the line (js/portraits.js): the one the line is about. Keepers stand on
 // the right of the line, looking left at it; the party on the left, looking right.
 const HEARTH_LINES = [
-  { id: 'first', who: 'hero', mood: 'neutral', when: c => c.runs >= 1, text: 'The town at the bottom of the cliff road is pretty much empty now. Only two fires are still lit, the forge and this one.' },
-  { id: 'mage', who: 'mage', mood: 'happy', opens: 'mage', when: c => c.met, text: 'Sophie, the girl from the shrine, ate at this fire tonight. Looks like she\'s staying. From now on, she goes up the road with him.' },
-  { id: 'fall', who: 'hero', mood: 'hurt', when: c => !c.won && !c.home, text: 'He fell on the road, and the ember in his sword carried him home again.' },
+  { id: 'first', who: 'hero', mood: 'neutral', when: c => c.runs >= 1, text: 'You used to be able to tell who was home by the smoke. Now there are just two fires in town, the forge and this one.' },
+  { id: 'mage', who: 'mage', mood: 'happy', opens: 'mage', when: c => c.met, text: 'Sophie asked if she could leave a few books by the fire. She filled a whole shelf. Looks like she\'s staying.' },
+  { id: 'fall', who: 'hero', mood: 'hurt', when: c => !c.won && !c.home, text: 'The ember brought him home. He woke up with his hand still wrapped round the hilt.' },
   { id: 'elite', who: 'charm', mood: 'holdup', opens: 'stall', when: c => c.elites >= 1, text: 'Word got around that one of the big ones on the road is dead. A charm-maker came up from the valley to see it for herself, and she opened a stall by the Gate.' },
   { id: 'print', who: 'smith', mood: 'appraise', when: c => c.prints >= 1, text: 'A blueprint came home in the pack. The smith read it twice and didn\'t give it back.' },
   { id: 'relic', who: 'hero', mood: 'surprised', when: c => c.relics >= 1, text: 'Something old came home in one piece. Nobody in town knows who made it.' },
   { id: 'clear', who: 'scholar', mood: 'excited', opens: 'archive', when: c => c.wins >= 1, text: 'The road is safe as far as the first rise now. A scholar came to town to write about everything that lives up there, and opened the Archive.' },
-  { id: 'fall3', who: 'hero', mood: 'determined', when: c => c.falls >= 3, text: 'He\'s fallen three times now. At least he knows where the monsters on the road are waiting.' },
-  { id: 'clear3', who: 'hero', mood: 'smirk', when: c => c.wins >= 3, text: 'He\'s cleared the first rise three times now, and the road keeps going up past it.' },
+  { id: 'fall3', who: 'hero', mood: 'determined', when: c => c.falls >= 3, text: 'Third time he\'s fallen. The smith was still up when he got back. They sat by the fire till it was light.' },
+  { id: 'clear3', who: 'hero', mood: 'smirk', when: c => c.wins >= 3, text: 'He used to go straight to bed when he made it back. Now he sits up half the night telling everyone how it went.' },
   // (2026-12-23) nothing was said here after area 1. Small things, from the fires and the people who come by; the big ones have scenes of their own
   { id: 'fall10', who: 'hero', mood: 'hurt', when: c => c.falls >= 10, text: 'He\'s fallen ten times now. Somebody leaves soup by the fire for when he wakes up. Nobody will say who.' },
   { id: 'painter', who: 'smith', mood: 'appraise', when: c => c.felled('inkmaster'), text: 'There\'s a picture of them nailed up outside the Forge. They look ten feet tall in it. The painter was sitting on the ground at the time.' },
@@ -96,7 +96,7 @@ function bookSorted() {
   bookSorted.key = key; bookSorted.for = Bank.seen; return (bookSorted.L = L.map((k, i) => [k, i]).sort((a, b) => at[a[0]] - at[b[0]] || a[1] - b[1]).map(q => q[0]));
 }
 // where the blueprint of a piece is found, by its rarity
-const PRINT_FROM = { 2: 'Its blueprint drops from any enemy, now and then, and from elites.', 3: 'Its blueprint drops from elites and bosses.', 4: 'Its blueprint drops from bosses.', 5: 'Its blueprint drops from bosses.' };
+const PRINT_FROM = { 2: 'Regular enemies and elites can drop this blueprint.', 3: 'Its blueprint drops from elites and bosses.', 4: 'Its blueprint drops from bosses.', 5: 'Its blueprint drops from bosses.' };
 
 const Town = {
   mode: 'street', sels: {}, slot: 'weapon', arm: null, msg: null, n: 0, visit: 0, flash: null,
@@ -191,13 +191,13 @@ const Town = {
     if (m === 'pick') return this.owned(this.slot).filter(p => fitsWho(GEAR[p.id], Bank.who)).map(p => ({ piece: p, act: () => { Forge.wear(this.slot, p.uid); Sfx.play('equip'); this.open('kit', true); } }))
       .concat([{ label: 'Nothing', none: true, act: () => { Forge.wear(this.slot, null); Sfx.play('unequip'); this.open('kit', true); } }]);
     if (m === 'forge') return [
-      { label: 'Craft', text: 'Make a new piece from a blueprint, materials and embers.', act: () => { Sfx.play('ui'); this.from = 'forge'; this.open('craft'); } },
-      { label: 'Temper', text: 'Raise stats. Rare and better gear gains a perk at +5. Clear Areas 1 to 4 to ascend weapons and armor.', act: () => { Sfx.play('ui'); this.open('temper'); } },
-      { label: 'Break down', text: 'Take a piece apart for half its materials.', act: () => { Sfx.play('ui'); this.open('break'); } },
+      { label: 'Craft', text: 'Spend materials and embers to craft gear from a blueprint.', act: () => { Sfx.play('ui'); this.from = 'forge'; this.open('craft'); } },
+      { label: 'Temper', text: 'Raise stats and improve Rare or better gear at +5. Clear Areas 1 to 4 to ascend weapons and armor.', act: () => { Sfx.play('ui'); this.open('temper'); } },
+      { label: 'Break down', text: 'Recover half the materials from a crafted piece. Embers are spent.', act: () => { Sfx.play('ui'); this.open('break'); } },
     ];
     if (m === 'stall') return [
-      { label: 'Craft', text: 'Make a charm from a blueprint, materials and embers.', act: () => { Sfx.play('ui'); this.from = 'stall'; this.open('craft'); } },
-      { label: 'Trade up', text: TRADE_N + ' materials of one monster make one of its next grade.', act: () => { Sfx.play('ui'); this.open('trade'); } },
+      { label: 'Craft', text: 'Spend materials and embers to craft a charm from a blueprint.', act: () => { Sfx.play('ui'); this.from = 'stall'; this.open('craft'); } },
+      { label: 'Trade up', text: TRADE_N + ' matching materials for 1 of the next grade.', act: () => { Sfx.play('ui'); this.open('trade'); } },
     ];
     if (m === 'trade') return Object.keys(ITEMS).filter(id => tradeOf(id) && itemHad(id)).map(          // (v0.56.0: only parts come across)
       id => ({ trade: id, to: tradeOf(id), act: () => this.trade(id) }));
@@ -733,17 +733,17 @@ const Town = {
       }
     } else if (m === 'forge') {
       head('THE SMITH');
-      y = uiWrap('A recipe is a blueprint, materials and embers. What comes out is always the same: the luck is in finding the materials, never in the forge.', x, y, tw, { color: HY.body }) + 6;
-      y = uiWrap('He knows the common pieces. Every other blueprint has to be found on a run and brought home.', x, y, tw, { color: HY.dim }) + 4;
-      y = uiWrap(townOpen('stall') ? 'Swords and armor are made here. Charms are made at the stall by the Gate.' : 'Until the charm-maker comes, he makes charms too.', x, y, tw, { color: HY.dim }) + 8;
+      y = uiWrap('Bring the smith materials and embers for the piece you want. The stats you see are the ones you get.', x, y, tw, { color: HY.body }) + 6;
+      y = uiWrap('He already knows the common recipes. Bring home blueprints to unlock more.', x, y, tw, { color: HY.dim }) + 4;
+      y = uiWrap(townOpen('stall') ? 'He makes weapons and armor. For charms, visit the stall by the Gate.' : 'Until the charm-maker comes, he makes charms too.', x, y, tw, { color: HY.dim }) + 8;
       line(); y = this.drawMade(x, y, tw, G => G.slot !== 'charm' || !townOpen('stall'));
       line(); head('AT HOME');
       const B = itemList(Bank.items), fit = Math.max(2, Math.floor((318 - y) / 14)) * 2;
       if (B.length) { uiItems(B.slice(0, B.length > fit ? fit - 1 : fit), x, y, { w: tw, cols: 2 }); if (B.length > fit) uiText('and ' + (B.length - fit + 1) + ' more', x + Math.floor(tw / 2), y + (fit / 2 - 1) * 14, { color: HY.dim }); } else uiWrap('No materials yet. Monsters drop them. Clear the area, or go home with H on the map, to bring them all back. If you fall, you keep the common materials and one more item.', x, y, tw, { color: HY.faint });
     } else if (m === 'stall') {
       head('THE CHARM-MAKER');
-      y = uiWrap('Charms fit anyone. They are made here from a blueprint, materials and embers, as at the Forge. Tempering and breaking down are still the smith\'s work.', x, y, tw, { color: HY.body }) + 6;
-      y = uiWrap(TRADE_N + ' materials of one monster can be traded for one of its next grade: common for rare, rare for epic. Nothing trades into the rarest materials.', x, y, tw, { color: HY.dim }) + 8;
+      y = uiWrap('Anyone can wear a charm. Craft one here, then visit the Forge to temper it or break it down.', x, y, tw, { color: HY.body }) + 6;
+      y = uiWrap(TRADE_N + ' matching Common parts buy 1 Rare part. Trade the same number of Rare parts for 1 Epic part.', x, y, tw, { color: HY.dim }) + 8;
       line(); y = this.drawMade(x, y, tw, G => G.slot === 'charm');
       line(); head('AT HOME');
       const B = itemList(Bank.items), fit = Math.max(2, Math.floor((318 - y) / 14)) * 2;
@@ -763,7 +763,7 @@ const Town = {
       const K = KITS[r.kind], S = Object.assign({}, STATS0, K.stats), D = dropsOfFoe(r.kind);
       if (!r.met) {
         head('? ? ?');
-        uiWrap('Not met yet. A page is written the first time he fights it.', x, y, tw, { color: HY.faint });
+        uiWrap('Fight this enemy to add it to the Archive.', x, y, tw, { color: HY.faint });
       } else {
         // (polish, 2026-12-23) its picture at the top right, and where it is met; the numbers stand beside it
         const AN = typeof archerNote === 'function' && archerNote(r.kind), PW = 56, at = bookPlace(r.kind), nw = tw - PW - 10, boss = foeRank(r.kind) > 1;
@@ -890,7 +890,7 @@ const Town = {
       const c3 = Math.floor(tw / 3);
       [['HP', Math.round(K.hp * (sc.hp || 1))], ['STR', Math.round(S.str * (sc.str || 1))], ['DEF', S.def], ['RES', S.res], ['SPD', S.spd], ['Stagger', K.stagger]].forEach(([a, b], i) => { const cx = x + (i % 3) * c3, cy = y + Math.floor(i / 3) * 11; uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + c3 - 12, cy, { color: HY.cream, align: 'right' }); });
       y += 27; line();
-      y = uiWrap('A rematch: the whole party as it is now, with its gear and skills, and every ultimate ready. No boons. Nothing is won or lost but your best time.', x, y, tw, { color: HY.body }) + 6;
+      y = uiWrap('Bring the whole party with their current gear and skills. All ultimates start ready. There are no boons or rewards.', x, y, tw, { color: HY.body }) + 6;
       { const F1 = ((Bank.story || {}).yardFast || {})[yardKey(q)], F2 = k === 'rival' ? 0 : ((Bank.story || {}).fast || {})[sameFoe(k)]; if (F1 || F2) line(); if (F1) { uiText('Fastest in the Yard', x, y, { color: HY.dim }); uiText(WinPlaque.clock(F1), x + tw, y, { color: '#ffe08c', align: 'right' }); y += 12; } if (F2) { uiText('Fastest on the road', x, y, { color: HY.dim }); uiText(WinPlaque.clock(F2), x + tw, y, { color: HY.cream, align: 'right' }); y += 12; } }
     } else if (m === 'yard' && r) {
       const def = FIGHTS[r.fight], kinds = [];
@@ -1027,8 +1027,8 @@ const Town = {
 const AREA_VIEW = { 1: 'area.road', 2: 'area.steppe', 3: 'area.top' };
 // the first time the party sets out for an area, its painting with a few lines before the map (once per save)
 const AREA_VIEW_LINES = {
-  1: [{ text: 'The road starts at the town gate and climbs the mountain. Shrines, a frozen lake, an old abbey up on the ridge.' },
-    { text: 'Nobody who went past the top of it ever came back down. That\'s where he\'s going.' }],
+  1: [{ text: 'From our roof you could follow the road past the shrine, across the lake, all the way up to the Abbey.' },
+    { text: 'We used to count the lights in the windows. He\'d make me start over every time one moved.' }],
   2: [{ text: 'Past the mountain, everything is burnt flat. The ash is still warm under your boots.' },
     { text: 'The hole in the sky looks bigger from out here. And somewhere past the hills there\'s a dragon, and it\'s been eating the embers that fall.' }],
 };

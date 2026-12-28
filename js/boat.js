@@ -8,13 +8,13 @@
 // To try it: tools/film.html?fight=a5Lean&boat=bell,redsail,patch (any of the ids of BOAT_PARTS).
 
 const BOAT_PARTS = {
-  bell:       { name: 'Brass Bell', text: 'In every fight, the enemy due to act first has to wait a little longer.', says: ['duelist', 'Finally, some class. I will be the only one who rings it.'] },
-  redsail:    { name: 'Red Sail', text: 'The party deals 8% more damage. On the boat, hits going downhill do 10% more on top.', says: ['sister', 'Red. Obviously red. Why is anybody still talking?'] },
-  patch:      { name: 'Vegetable Patch', text: 'Everyone heals 6% after each fight.', says: ['archer', 'Somebody planted cabbages in a bathtub. I like this person.'] },
-  anchor:     { name: 'Second Anchor', text: "The first time a big hit pushes someone's turn back in each fight, it doesn't.", says: ['healer', 'It is very heavy. I find that comforting in an anchor.'] },
-  stove:      { name: 'Good Stove', text: 'Potions and food heal half as much again.', says: ['mage', 'This one has an oven! I can make the bread with the bits in.'] },
-  basket:     { name: "Look-out's Basket", text: 'You can see what every Unknown stop on the map is.', says: ['rival', "Fine. I'll sit in the basket."] },
-  figurehead: { name: 'Figurehead', text: "Each act, everyone's ultimate fills twice as fast until they have used it once.", says: ['duelist', 'She looks at me as if I owe her money. I adore her.'] },
+  bell:       { name: 'Brass Bell', text: 'At the start of each fight, delay the first enemy by 60% of a turn.', says: ['duelist', 'May I? Just once. All right, twice.'] },
+  redsail:    { name: 'Red Sail', text: 'The party deals 8% more damage. Add 10% more when fighting downhill.', says: ['sister', 'Red. Obviously red. Why is anybody still talking?'] },
+  patch:      { name: 'Vegetable Patch', text: 'Everyone recovers 6% of max HP after each fight.', says: ['archer', 'Somebody planted cabbages in a bathtub. I like this person.'] },
+  anchor:     { name: 'Second Anchor', text: "Once per fight, stop the first push that would delay an ally by 20% of a turn or more.", says: ['healer', 'I like a heavy anchor. I can sleep.'] },
+  stove:      { name: 'Good Stove', text: 'Healing items restore 50% more HP in combat.', says: ['mage', 'This one has an oven! I can make the bread with the bits in.'] },
+  basket:     { name: "Look-out's Basket", text: 'Reveal every Unknown stop on the map.', says: ['rival', "Fine. I'll sit in the basket."] },
+  figurehead: { name: 'Figurehead', text: "Each ally charges their first ultimate of the act twice as fast.", says: ['duelist', 'She looks at me as if I owe her money. I adore her.'] },
   ring:       { name: 'Rubber Ring', text: 'Once a run, someone who would be knocked out gets back up with 30% HP.', says: ['hero', "It's shaped like a duck."] },
   lantern:    { name: 'Spare Lantern', text: 'Everyone starts each fight with 1 more Focus.', says: ['archer', 'Two lamps. Now I can read the chart and see where I\'m going.'] },
 };
@@ -45,7 +45,16 @@ const Boat = {
       draw(g, open) {
         const B = o.ids[clamp(RunUI.sel, 0, o.ids.length - 1)], own = o.wreck ? [B] : Boat.parts().concat([B]), w = UIA.now(), P = Boat.pic({ set: o.wreck ? 0 : 1, parts: own, hot: Math.floor(w * 2.2) % 2 ? B : null, wreck: o.wreck }), k = uiEase(open - 0.2, 0.35), bob = o.wreck ? 0 : Math.round(2 * Math.sin(w * 1.1));
         const x = Math.round(UW - 236 + (1 - k) * 20), y = 128; g.save(); g.globalAlpha *= k; g.drawImage(P.c, x, y + bob); for (let i = 0; i < 26; i++) { const r = hash2(i, 1, 5301), X = x + 8 + r * 208, Y = y + 164 + Math.floor(hash2(i, 2, 5301) * 14), L = 6 + Math.round(12 * hash2(i, 3, 5301) + 4 * Math.sin(w * 1.4 + i)); uiBox(X, Y, L, 1, i % 4 ? '#2c6c88' : '#8ad8d8'); } g.restore();
-        const s = BOAT_PARTS[B].says; if (!o.wreck && s) { const nm = s[0] === 'sister' ? 'HIS SISTER' : s[0] === 'rival' ? 'THE RIVAL' : KITS[s[0]].name.toUpperCase(); uiText(nm, x + 6, 104, { color: HY.gold, edge: 'line' }); uiWrap('"' + s[1] + '"', x + 6, 116, 222, { color: HY.body, edge: 'line' }, 11); }
+        const voice = BOAT_PARTS[B].says;
+        const s = !voice || ['sister','rival','hero'].includes(voice[0]) || Run.s?.party?.some(p=>p.kind===voice[0]) ? voice : ({
+          bell:['sister',"How loud do you think it is?"],
+          patch:['hero',"How did they get the bathtub up here?"],
+          anchor:['rival',"I could lift that. With a bit of help."],
+          stove:['sister',"I want the first loaf. Both ends."],
+          figurehead:['hero',"She's got my nose."],
+          lantern:['sister',"One for the chart and one for my book."],
+        })[B];
+        if (!o.wreck && s) { const nm = s[0] === 'sister' ? 'HIS SISTER' : s[0] === 'rival' ? 'THE RIVAL' : KITS[s[0]].name.toUpperCase(); uiText(nm, x + 6, 104, { color: HY.gold, edge: 'line' }); uiWrap('"' + s[1] + '"', x + 6, 116, 222, { color: HY.body, edge: 'line' }, 11); }
       } };
     App.screen = 'run'; RunUI.event = ev; RunUI.open('event');
   },

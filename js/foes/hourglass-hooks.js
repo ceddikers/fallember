@@ -1,0 +1,21 @@
+'use strict';
+// THE HOURGLASS (area 6 act 1, common; docs/plan/84-area-6-designs.md and 85-area-6-build.md). What it is hooked into, loaded last. Names of its own start with hgl.
+if (typeof FOE_WORD !== 'undefined') Object.assign(FOE_WORD, { hourglass: 'It' });
+if (typeof sfkHook === 'function') {
+  const win = R => (V, o) => hglPane(o, { R: o.last ? R * 1.16 : R, a: 0, life: o.last ? 0.6 : 0.5 }), gr = (V, o) => { const S = o.a.sf, i = o.b.def.hglK || 0; return o.put('hglGr', { R: 46, a: S && S.aim ? -S.aim[i] * D2R : -0.3, life: 0.55 }); }, nk = (V, o) => o.put('hglShut', { R: 66, life: 0.6, hitBehind: null, a: Math.PI / 2 }), by = (...L) => (V, o) => L[Math.min(o.b.def.hglK || 0, L.length - 1)](V, o);
+  sfkHook('hourglass', { tones: HGL_ST, drops: ['netCork', 'raceRibbon', 'holedStone', 'starterBell'], note: "Remember what it does to you, because you're getting it again. When it goes up on its hands the same move's coming back, last hit first. Break it while it's up there and it forgets.",
+    tells: { hglRun: '{N} tumbles through you', hglGrain: '{N} cuts through all of you', hglNeck: '{N} pulls {T} through itself', hglOver: '{N} flips the room over on everyone', hglRunR: '{N} tumbles back', hglGrainR: '{N} reverses its cuts through everyone', hglNeckR: '{N} pulls {T} back through the glass' },
+    shapes: { hglRun: win(44), hglRunR: ['hglShut', { R: 48, life: 0.6 }], hglGrain: gr, hglGrainR: gr, hglNeck: by(nk, win(58)), hglNeckR: by(nk, (V, o) => o.put('hglShut', { R: 58, life: 0.6 })), hglOver: (V, o) => { if (!o.b.def.hglF) return hglPane(o, { R: 60, a: 0, life: 0.55 }); if (o.a.hglBg && Fx.list.includes(o.a.hglBg)) return null; const w = sfkRow(V.F); return (o.a.hglBg = o.put('hglShut', { x: w.cx, y: w.cy - 26 - o.y, R: 164 / o.k, life: 1.1, hitBehind: null })); } },
+    snd: { hglRun: 'fhClub', hglRunR: 'fhClub', hglGrain: 'fhBlade', hglGrainR: 'fhBlade', hglNeck: 'fhClub', hglNeckR: 'fhClub', hglOver: 'fhClub' }, hits: { hglRun: 4, hglRunR: 4, hglGrain: 2, hglGrainR: 2, hglNeck: 2, hglNeckR: 2, hglOver: 4 } });
+}
+if (typeof clbIcons === 'function') clbIcons(A => { const P = { g: '#ffd878', d: '#0c0a14', w: '#c8e4f4', s: '#8c6038', r: '#ff8c5c' }; A.hglDn = { pal: P, rows: ['ggggggg', '.wdddw.', '..wdw..', '...g...', '..wgw..', '.wdddw.', 'ggggggg'] }; A.hglUp = { pal: P, rows: ['rrrrrrr', '.wdddw.', '..wdw..', '...r...', '..w.w..', '.w.r.w.', 'rrrrrrr'] }; });
+if (typeof ART !== 'undefined') for (const k of ['hourglass']) if (ART[k]) ART[k].blurK = (v, t) => { const F = View.F, a = F && F.act, t0 = F && F.arrive && F.arrive[v.u.id], on = (a && a.actor === v.u) || (t0 != null && t < t0 + 3) ? 0.25 : 1, d = clamp(t - (v.sfBt ?? t), 0, 0.1); v.sfBt = t; v.sfBl = (v.sfBl ?? 1) + clamp(on - (v.sfBl ?? 1), -d * 3, d * 1.6); return v.sfBl; };
+// where somebody is while it's got them, or while everything's the wrong way up (hourglass-fx.js: hglMove before their mark's put over them, hglAfter after it)
+if (typeof View !== 'undefined') {
+  { const g0 = View.tagOf, ask = (f, V, v, t) => { try { f(V, v, t); } catch (e) { if (!f.no) { f.no = 1; console.error(e); } } }; View.tagOf = function (v, t) { ask(hglMove, this, v, t); const r = g0.apply(this, arguments); ask(hglAfter, this, v, t); if (hglIs(v.u) && !v.u.down) ask(hglWarm, this, v, t); return r; }; for (const k in g0) View.tagOf[k] = g0[k]; }
+  { const c0 = View.contactAt; View.contactAt = function (a) { const c = a && a.sf && hglIs(a.actor) && a.target && this.F ? hglWhere(a, a.target, this.F.t) : null; return c || c0.apply(this, arguments); }; for (const k in c0) View.contactAt[k] = c0[k]; }
+}
+// (nobody's in the water while the water's on the ceiling)
+if (typeof a6WetDraw === 'function') { const w0 = a6WetDraw; a6WetDraw = function (g, t) { const F = typeof View !== 'undefined' && View.F, a = F && F.act; return a && a.sf && a.sf.k === 'ov' && hglIs(a.actor) && hglHow(a.sf, hglZ(a, t)) !== 'n' ? undefined : w0.apply(this, arguments); }; }
+// (and nobody's heels kick up dust where they aren't)
+if (typeof Fx !== 'undefined' && Fx.dust) { const d0 = Fx.dust; Fx.dust = function (o) { const F = typeof View !== 'undefined' && View.F, a = F && F.act, g = a && a.target; return a && a.sf && hglIs(a.actor) && g && Math.abs(o.x - g.x) < 9 && hglWhere(a, g, F.t) ? o : d0.apply(this, arguments); }; }

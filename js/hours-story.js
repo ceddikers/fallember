@@ -13,21 +13,26 @@ if (typeof A5_LINES !== 'undefined') Object.assign(A5_LINES, {
   hrDark: a5Write((add, h, one) => {
     const e = one('duelist', 'mage', 'archer', 'healer') || 'hero', t = one('archer', 'healer', 'mage', 'duelist') || 'hero';
     add('more', 'raft3', 'x', 'There\'s plenty more. It\'s all fish, but there\'s plenty.');
-    add('his', 'sister', 'x', 'Can I have his?');
+    add('his', 'sister', 'happy', "Can I have yours?", { friends: { [e]: 'look' },cueWord:'yours' });
     add('eat', e, 'neutral', 'I\'m eating it.');
-    add('slow', 'sister', 'x', 'You\'re eating it really slowly.', { hold: 0.5 });
+    add('slow', 'sister', 'teasing', 'You\'re eating it really slowly.', { friends: { [e]: 'duck' }, cueWord: "slowly", hold: 0.5 });
     // (a bell, a long way off, once)
-    add('what', 'sister', 'x', 'What was that?', { pre: 2.6 });
-    add('lamps', 'raft1', 'x', 'LAMPS!', { pre: 0.7, hold: 0.3 });
+    add('what', 'sister', 'surprised', 'What was that?', { pre: 2.6 });
+    add('lamps', 'raft1', 'x', 'LAMPS!', { friends: { archer: 'recoil' }, pre: 0.7, hold: 0.3 });
     // (and they go out, from the far end of the town to this one)
     add('many', 'raft1', 'x', 'How many was it?', { pre: 6.2 });
     add('one', 'raft3', 'x', hrsBeat('odile') ? "One. That's odd. I thought the woman from the theater was asleep." : "Just one. That's the woman from the theater. She doesn't usually come this far.");
     add('up', t, 'worried', 'Why\'d you put the lamps out?', { pre: 0.4 });
-    add('dots', 'raft3', 'x', "They follow the light. Oh, love, you're still lit up.", { pre: 0.5, hold: 0.8 });
-    add('sorry', 'sister', 'x', 'Sorry. I don\'t know how to stop it.', { pre: 1.6, hold: 0.8 });
+    add('dots', 'raft3', 'x', "They follow the light. Oh, love, you're still lit up.", { friends: { hero: 'lean' }, cueWord: "lit", pre: 0.5, hold: 0.8 });
+    add('sorry', 'sister', 'worried', 'Sorry. I don\'t know how to stop it.', { friends: { healer: 'bow' }, cueWord: "stop", pre: 1.6, hold: 0.8 });
     add('here', 'hero', 'worried', 'Here. Try my coat.', { pre: 1.0 });
-    add('bet', 'sister', 'x', 'Is that better?', { pre: 1.8, hold: 0.8 });
-    add('no', 'raft3', 'x', 'It\'s coming through the buttonholes.', { pre: 0.8, hold: 1.6 });
+    add('bet', 'sister', 'worried', 'Is that better?', { pre: 1.8, hold: 0.8 });
+    add('no', 'raft3', 'x', 'It\'s coming through the buttonholes.', { friends: { mage: 'look' }, cueWord: "buttonholes", pre: 0.8, hold: 1.6 });
+    const friend = one('mage','archer','healer','duelist') || 'raft3';
+    add('away','sister','quiet',"Maybe I should go and sit over there.");
+    add('stay',friend,friend==='raft3' ? 'x':'worried',({mage:"No, stay there. {hero}, scoot over.",archer:"Stay put. {hero}, give us a bit of room.",healer:"You stay there, love. We'll come to you.",duelist:"Stay there. I've got a coat too.",raft3:"Stay where you are, love. Bunch up a bit. That's it."})[friend]);
+    add('now','sister','neutral',"Can you still see me?",{pre:1.25});
+    add('hidden',friend==='raft3' ? 'raft1':'raft3','x',friend==='raft3' ? "Can't see a thing past you two." : "All I can see is a lot of backs.",{friends:{hero:'breath',mage:'soft'},hold:0.8});
   }),
   // ---------------------------------------------------------------- the six of them
   hrMeet: a5Write((add) => {
@@ -42,7 +47,7 @@ if (typeof A5_LINES !== 'undefined') Object.assign(A5_LINES, {
     add('she', 'hester', 'x', 'A girl died on the mountain and got her body back. She\'s over there on a boat, having seconds.', { pre: 0.8 });
     if (od) add('how', 'odile', 'x', 'Well, I died too. Where\'s my supper?');
     else if (guest) add('how', guest, 'x', ot ? 'Forgive me, but how did she get her body back?' : 'How did she get back?');
-    add('sword', 'hester', 'x', 'Her brother carried her in his sword. If he took her back to the mountain, he could take us, too.');
+    add('sword', 'hester', 'x', "Her brother carried her in his sword. He's here with her. What's to stop him taking one of us home?");
     if (ot) add('warm', 'otto', 'x', 'I went under their boat to make sure. You can feel the warmth of her feet through the boards.', { hold: 0.6 });
     if (nl) add('wrm', 'nell', 'x', ot ? "My cat used to sleep on my feet. I wonder who she's sleeping on now." : "If I got home, I could see my cat.", { pre: 0.6, hold: 0.8 });
     // (a long way out, somebody's hitting the sea)
@@ -61,107 +66,113 @@ if (typeof A5_LINES !== 'undefined') Object.assign(A5_LINES, {
     add('b1', 'cabinboy', 'x', 'He says put her under the beds.');
     add('mast', 'admiralblue', 'x', 'Tell HIM she goes up the MAST! Where we can see what\'s coming!');
     add('b2', 'cabinboy', 'x', 'He says put her up the mast.');
-    add('me', 'sister', 'x', 'Tell them both I can hear them.');
-    add('b3', 'cabinboy', 'x', 'She says... Oh, you can tell them yourself. I\'m tired.');
+    add('me', 'sister', 'determined', 'Tell them both I can hear them.', { friends: { hero: 'soft' } });
+    add('b3', 'cabinboy', 'x', 'She says... Oh, you can tell them yourself. I\'m tired.', { friends: { healer: 'bow' }, cueWord: "tired" });
     add('want', 'hero', 'neutral', 'How do you know when it\'s safe to put the lamps back on?');
-    add('b4', 'cabinboy', 'x', 'I wait till the footsteps stop. Then I count to a hundred. Twice.');
-    add('cant', 'sister', 'x', 'What if they stop right here?', { pre: 0.6 });
+    add('b4', 'cabinboy', 'x', 'I wait till the footsteps stop. Then I count to a hundred. Twice.', { friends: { archer: 'look' }, cueWord: "Twice" });
+    add('cant', 'sister', 'worried', 'What if they stop right here?', { pre: 0.6 });
     add('b5', 'cabinboy', 'x', 'I was sort of hoping you\'d know what to do.', { pre: 0.7, hold: 0.8 });
     // (it strikes. Once)
     add('c1', 'cabinboy', 'x', 'One.', { pre: 1.9, hold: 0.3 });
     // (twice)
     add('c2', 'cabinboy', 'x', '...Two.', { pre: 1.5, hold: 0.5 });
-    add('boy', 'admiralred', 'x', 'Boy. Get behind me.', { pre: 1.4 });
+    add('boy', 'admiralred', 'x', 'Boy. Get behind me.', { friends: { mage: 'recoil' }, cueWord: "behind", pre: 1.4 });
     add('us', 'admiralblue', 'x', 'Behind us.', { pre: 0.4, hold: 0.6 });
-    add('white', o, 'surprised', 'That\'s salt. The whole canal\'s turned white.', { pre: 1.8 });
+    add('white', o, 'surprised', 'That\'s salt. The whole canal\'s turned white.', { friends: { hero: 'lean' }, cueWord: "white", pre: 1.8 });
     add('walk', 'hero', 'determined', 'There\'s a man walking straight toward us.', { pre: 1.4, hold: 1.0 });
+    add('water', 'brack', 'x', 'Please. Has anybody got a drink of water?', { pre: 0.6 });
+    add('cup', 'cabinboy', 'x', 'Here. You can have mine.');
+    add('careful', 'brack', 'x', "Don't come any closer. Just tip a little out.", { friends: { hero: 'lean' } });
+    add('salt', 'cabinboy', 'x', "It turned to salt. Look, even in the cup!", { pre: 1.2, friends: { mage: 'recoil' } });
+    add('throat', 'brack', 'x', "It's like that in my mouth. I want to go home.", { hold: 0.65 });
+    add('bring', 'brack', 'x', 'Let me in that sword. You did it for her.');
+    add('cantdo', 'hero', 'worried', "I don't know how. I didn't even know she was in there.");
+    add('hand', 'brack', 'x', 'Give it here, then.');
+    add('away', 'sister', 'worried', "{hero}, don't let him touch it!", { friends: { hero: 'recoil' }, cueWord: 'touch' });
   }),
   // ---------------------------------------------------------------- after him
   hrCast: a5Write((add, h, one) => {
-    add('dead', 'cabinboy', 'x', 'Is he dead?');
-    add('slp', one('healer', 'archer', 'mage', 'duelist') || 'hero', 'neutral', 'He\'s asleep. Listen, he\'s snoring.', { hold: 0.6 });
+    add('dead', 'cabinboy', 'x', 'Is he going to get up again?');
+    add('slp', one('healer', 'archer', 'mage', 'duelist') || 'hero', 'neutral', 'He\'s asleep. Listen, he\'s snoring.', { friends: { hero: 'breath' }, cueWord: "snoring", hold: 0.6 });
     add('where', 'admiralred', 'x', 'How many more are coming?');
-    add('idk', 'sister', 'x', 'I heard two bells. Does that mean there\'s another one?', { pre: 0.5 });
-    add('twl', 'cabinboy', 'x', 'There\'s six of them. It rings for the hour they died. He\'s the one who died at two.', { pre: 0.7, hold: 0.8 });
-    add('find', 'admiralblue', 'x', 'Then cut us loose. They can find one town in the dark. Let them try finding a thousand boats.', { pre: 1.0 });
+    add('idk', 'sister', 'worried', 'I heard two bells. Does that mean there\'s another one?', { pre: 0.5 });
+    add('twl', 'cabinboy', 'x', 'There\'s six of them. It rings for the hour they died. He\'s the one who died at two.', { friends: { healer: 'recoil' }, pre: 0.7, hold: 0.8 });
+    add('find', 'admiralblue', 'x', 'Then cut us loose. They can find one town in the dark. Let them try finding a thousand boats.', { friends: { archer: 'look' }, cueWord: "thousand", pre: 1.0 });
     add('boy', 'admiralred', 'x', 'Boy, tell him...', { pre: 0.7 });
     add('end', 'admiralred', 'x', '...You there. In the blue. Would you take that end?', { pre: 1.1 });
     add('got', 'admiralblue', 'x', 'I\'ve got it.', { pre: 0.8 });
-    add('bed', 'cabinboy', 'x', 'Can I go to bed?');
+    add('bed', 'cabinboy', 'x', 'Can I go to bed?', { pre: 0.8, friends: { hero: 'soft', healer: 'soft' }, cueWord: "bed" });
     add('yes', 'admiralred', 'x', 'Yes.');
     add('yes2', 'admiralblue', 'x', 'Yes.');
     add('one', one('archer', 'duelist', 'mage', 'healer') || 'sister', 'neutral', 'That last rope\'s ours. Go on, untie it.', { pre: 1.8 });
     // (the last rope: one press; then the whole town comes undone, seen from above)
-    add('look', 'sister', 'x', 'Look, they\'re all casting off!', { pre: 5.4 });
+    add('look', 'sister', 'surprised', 'Look, they\'re all casting off!', { friends: { duelist: 'lean' }, cueWord: "casting", pre: 5.4 });
     add('see', 'raft1', 'x', 'You get that lighthouse lit! We\'ll see it from anywhere!', { pre: 2.2, hold: 2.6 });
   }),
   // ---------------------------------------------------------------- act 3: there's a light
   a5Rocks: a5Write((add, h, one) => {
-    const t = one('archer', 'mage', 'healer', 'duelist') || 'sister', m = one('mage', 'healer', 'duelist') || 'sister';
-    add('see', t, 'shout', 'There! There it is! There\'s a light!');
+    const t = one('archer', 'mage', 'healer', 'duelist') || 'sister', m = ['mage','healer','duelist'].find(k => h(k) && k !== t) || 'hero';
+    add('see', t, 'surprised', 'There! There it is! There\'s a light!', { friends: { hero: 'look' } });
     add('for', 'hero', 'shout', 'Where?');
-    add('light', t, 'shout', 'Dead ahead! The yellow one!');
-    add('isnt', m, 'shout', 'I thought it went out!');
-    add('lit', 'sister', 'x', 'Maybe somebody\'s home!');
-    add('gap', 'rival', 'shout', 'It\'s MOVING!', { pre: 0.9 });
+    add('light', t, 'determined', 'Dead ahead! The yellow one!');
+    add('isnt', m, 'worried', 'I thought it went out!');
+    add('lit', 'sister', 'happy', 'Maybe somebody\'s home!');
+    add('gap', 'rival', 'shout', 'It\'s MOVING!', { friends: { mage: 'recoil' }, cueWord: 'MOVING', pre: 0.9 });
     add('wht', 'hero', 'shout', 'What?', { pre: 0.2 });
-    add('way', 'rival', 'shout', 'I\'ve been staring at that thing for an hour so I won\'t be sick! It MOVES! Lighthouses don\'t MOVE!', { pre: 0.2 });
-    add('oh', 'hero', 'surprised', 'Then what\'s it standing on?', { pre: 0.5 });
+    add('way', 'rival', 'shout', 'I\'ve been staring at that thing for an hour so I won\'t be sick! It MOVES! Lighthouses don\'t MOVE!', { friends: { healer: 'lean' }, cueWord: "sick", pre: 0.2 });
+    add('oh', 'hero', 'surprised', 'Then where\'s the tower?', { friends: { archer: 'look' }, cueWord: "tower", pre: 0.5 });
   }),
   // ---------------------------------------------------------------- before Nell
   hrSize: a5Write((add, h, one) => {
     const a = one('healer', 'archer', 'mage', 'duelist') || 'hero';
-    add('goes', 'sister', 'x', 'What goes in the middle?');
-    add('did', 'keeper', 'x', 'The lamp did.');
-    add('fits', 'sister', 'x', 'It\'s my size!', { pre: 2.0 });
-    add('pose', one('duelist', 'mage') || 'hero', 'smirk', h('duelist') ? 'Chin up. Give the boats something to look at.' : h('mage') ? "Hold your arms out. I want to see what happens." : 'Go on, give us a wave.');
-    add('like', 'sister', 'x', 'Like this?', { pre: 0.3 });
-    add('again', one('mage', 'duelist', 'healer') || 'hero', 'happy', 'Do it again! The other arm!', { pre: 2.6 });
+    add('goes', 'sister', 'neutral', "Is this where the lamp went?");
+    add('did', 'keeper', 'neutral', 'Right in the middle. Mind the glass.');
+    add('fits', 'sister', 'happy', 'It\'s my size!', { friends: { mage: 'soft' }, pre: 2.0 });
+    add('pose', one('duelist', 'mage') || 'hero', h('mage') && !h('duelist') ? 'happy' : 'smirk', h('duelist') ? 'Chin up. Give the boats something to look at.' : h('mage') ? "Hold your arms out. I want to see what happens." : 'Go on, give us a wave.');
+    add('like', 'sister', 'teasing', 'Like this?', { friends: { duelist: 'nod' }, pre: 0.3 });
+    add('again', one('mage', 'duelist', 'healer') || 'hero', h('mage') ? 'happy' : h('duelist') ? 'laughing' : h('healer') ? 'smile' : 'half', 'Do it again! The other arm!', { pre: 2.6 });
     add('bright', a, 'neutral', 'You can see all the way down to the rocks.', { pre: 2.6, hold: 1.2 });
-    add('eleven', 'keeper', 'x', 'Eleven hundred boats. They could all see you from here.', { pre: 1.4 });
-    add('would', 'keeper', 'x', 'Would you stay up there tonight? Just till I get them in?', { pre: 0.5 });
-    add('ok', 'sister', 'x', 'Sure. Wake me up if I start to nod off.', { pre: 0.5 });
+    add('eleven', 'keeper', 'surprised', 'All those boats out there... They can see you!', { friends: { hero: 'look' }, cueWord: "boats", pre: 1.4 });
+    add('would', 'keeper', 'neutral', 'Would you stay up there tonight? Just till I get them in?', { friends: { hero: 'look', archer: 'tilt' }, cueWord: "tonight", pre: 0.5 });
+    add('ok', 'sister', 'happy', 'Sure. Wake me up if I start to nod off.', { friends: { hero: 'bow' }, cueWord: "Wake", pre: 0.5 });
     add('no', 'hero', 'determined', 'And tomorrow night?', { pre: 0.2 });
-    add('stand', 'sister', 'x', '{hero}, I can manage one night.');
-    add('no2', 'hero', 'determined', 'I know you can. I\'m asking him.');
-    add('hurt', 'keeper', 'x', 'Well, the boats will have to get back again. I\'d be here with you, of course.');
-    add('come', 'hero', 'determined', 'She wants to go across too. Who\'s going to light the way for her?', { pre: 0.3 });
-    add('sorry', 'keeper', 'x', 'Oh. I didn\'t think to ask where you were going. I\'m sorry, love.', { pre: 0.6 });
+    add('stand', 'sister', 'determined', '{hero}, I can manage one night.');
+    add('no2', 'hero', 'determined', 'I know you can. I\'m asking him.', { friends: { healer: 'look' }, cueWord: "him" });
+    add('hurt', 'keeper', 'sad', 'They\'d have to get back, too. I\'d stay up with you.');
+    add('come', 'hero', 'determined', 'She wants to go across too. Who\'s going to light the way for her?', { friends: { mage: 'bow' }, cueWord: "her", pre: 0.3 });
+    add('sorry', 'keeper', 'sad', 'Oh. I never asked you, did I? I\'m sorry, love.', { friends: { hero: 'breath' }, cueWord: "sorry", pre: 0.6 });
     // (it strikes four)
-    add('four', a, 'worried', 'Four bells. Someone\'s here.', { pre: 4.4 });
-    add('lock', 'keeper', 'x', 'I locked that door.', { pre: 0.5 });
+    add('four', a, 'worried', 'Four bells. Someone\'s here.', { friends: { hero: 'look', archer: 'lean' }, cueWord: "bells", pre: 4.4 });
+    add('lock', 'keeper', 'surprised', 'I locked that door.', { pre: 0.5 });
     add('stair', 'atdoor', 'x', 'Sorry. There are a lot of stairs.', { pre: 1.8, hold: 0.9 });
-    add('please', 'atdoor', 'x', "Could I borrow your brother? I need him to take me home.");
-    add('offer', 'sister', 'x', "You can come with us. There's room.");
-    add('room', 'atdoor', 'x', "Oh. I meant in his sword. The way he carried you.");
-    add('step', 'hero', 'worried', "I don't know how to do that. Please, stay where you are.");
-    add('sorry2', 'atdoor', 'x', "Then put the sword down and step back. I'll try it myself.", { pre: 0.5, hold: 0.8 });
+    add('please', 'atdoor', 'x', "Could I borrow your brother? I need him to take me home.", { friends: { mage: 'recoil' }, cueWord: "brother" });
+    add('offer', 'sister', 'happy', "You can come with us. There's room.");
+    add('room', 'atdoor', 'x', "Oh. I meant in his sword. The way he carried you.", { friends: { hero: 'recoil' }, cueWord: 'sword' });
+    add('tried', 'sister', 'worried', "I tried to get back in. When the boat went down.", { pre: 0.75, friends: { hero: 'look' } });
+    add('when', 'hero', 'worried', typeof Bank !== 'undefined' && Bank.story?.['cut.a5Ashore'] ? 'Is that what happened to your hands?' : 'You did?',{pre:0.4});
+    add('cold', 'sister', 'quiet', "I held on with both hands. It was just a sword.", { pre: 0.6, hold: 1.05 });
+    add('pull','hero','worried',"I thought you were trying to pull me out.");
+    add('too','sister','quiet',"I was doing that too.",{pre:0.5,hold:0.8,friends:{hero:'bow'}});
+    add('turn', 'atdoor', 'x', "Please, let me try. I want to go home.",{pre:1.2,hold:0.5});
+    add('step', 'hero', 'worried', "Look what it did to her hands. Please, stay where you are.", { friends: { healer: 'look' }, cueWord: "stay" });
+    add('sorry2', 'atdoor', 'x', "Then put the sword down. I'll do it myself.", { friends: { duelist: 'recoil' }, cueWord: "sword", pre: 0.5, hold: 0.8 });
   }),
   // ---------------------------------------------------------------- after her
   hrTurn: a5Write((add, h, one) => {
     const c = one('healer', 'archer', 'mage', 'duelist') || 'hero', m = one('mage', 'duelist', 'healer', 'archer') || 'hero', t = one('archer', 'mage', 'duelist') || 'hero';
-    add('bed', 'keeper', 'x', 'She\'s in my bed. Kept asking if I\'d let the cat in. I told her I had.');
-    add('wall', 'sister', 'x', 'Sorry about your wall.', { pre: 0.5 });
-    add('air', 'keeper', 'x', 'It\'s rather nice. I\'d forgotten what it smells like out there.', { pre: 0.6, hold: 0.8 });
-    add('watch', 'sister', 'x', 'I can show them the way once, can\'t I? Give it a turn.', { pre: 1.0 });
+    add('bed', 'keeper', 'neutral', 'She\'s asleep in my bed. The cat\'s got most of the pillow.');
+    add('wall', 'sister', 'worried', 'Sorry about your wall.', { pre: 0.5 });
+    add('air', 'keeper', 'laugh', 'It\'s rather nice. I\'d forgotten what it smells like out there.', { friends: { hero: 'soft' }, cueWord: "smells", pre: 0.6, hold: 0.8 });
+    add('watch', 'sister', 'determined', 'I can show them the way once, can\'t I? Give it a turn.', { pre: 1.0 });
     // (one press, and the light goes round once)
     add('beach', t, 'surprised', 'That\'s a beach.', { pre: 12.6, hold: 0.8 });
     add('there', m, 'surprised', 'There\'s somebody out ahead of us. In that little boat, look!', { pre: 1.0 });
-    add('row', t, 'neutral', 'He\'s holding a lamp over his head.', { pre: 1.6 });
-    add('him', c, 'sad', h('healer') ? "I know how heavy that is. He used to let me carry it." : "That's him. That's the man from the Abbey.", { pre: 1.0, hold: 1.8 });
+    add('row', t, 'neutral', 'He\'s holding a lamp over his head.', { friends: { healer: 'look' }, cueWord: "lamp", pre: 1.6 });
+    add('him', c, 'sad', h('healer') ? "I know how heavy that is. He used to let me carry it." : "That's him. That's the man from the Abbey.", { friends: { mage: 'bow' }, pre: 1.0, hold: 1.8 });
     // (the last thing it goes over, right out at the edge)
     add('her', 'rival', 'neutral', 'Who\'s that?', { pre: 2.6 });
-    add('eyes', t, 'worried', 'She\'s looking right into the light. Did she just nod at us?', { pre: 2.4, hold: 2.4 });
-    add('huh', 'sister', 'x', '{hero}? Look at my hand.', { pre: 4.4, hold: 0.6 });
-    add('hurt', 'hero', 'worried', 'Does it hurt?', { pre: 0.5 });
-    add('no', 'sister', 'x', 'No. It\'s funny. I can see your face right through it.', { hold: 0.9 });
-    add('not', 'keeper', 'x', 'No more turns, love. Come and sit down.', { pre: 1.6 });
-    add('did', 'keeper', 'x', 'The night the light went out, I took the lamp with me. The Harbour Master missed a move. I thought she\'d fallen in.', { pre: 0.5 });
-    add('find', 'hero', 'neutral', 'You went looking for her?');
-    add('cold', 'keeper', 'x', 'I did. Then the sea went down the hole and took the lamp off my boat. She was home in bed with a cold.', { pre: 0.7, hold: 0.8 });
-    add('go', 'keeper', 'x', 'Take my boat. Bring the lamp back, and I\'ll see you across myself.', { pre: 0.5 });
-    add('way', t, 'neutral', t === 'hero' ? "I know the way this time." : "Which way, Captain?", { pre: 2.6 });
-    add('str', 'hero', 'determined', 'Straight ahead.', { pre: 0.6, hold: 2.4 });
+    add('eyes', t, 'worried', 'She\'s looking right into the light. Did she just nod at us?', { friends: { mage: 'look' }, cueWord: "nod", pre: 2.4, hold: 2.4 });
+    a5LeaveTower(add,h,one);
   }),
 });
 
@@ -169,28 +180,44 @@ if (typeof A5S !== 'undefined' && A5S.Base && typeof A5_SCENES !== 'undefined' &
   const Base = A5S.Base, { px } = A4S, on01 = (t, a, d) => smooth(clamp((t - a) / Math.max(0.01, d), 0, 1)), G = typeof HRS_G !== 'undefined' ? HRS_G : ['#2c1c0c', '#6c4418', '#b07c2c', '#e8b858', '#ffe8a8', '#fffcec'];
   { const N = castTags({ odile: 'ODILE', brack: 'BRACK', otto: 'OTTO', nell: 'NELL', gunnar: 'GUNNAR', hester: 'HESTER', atdoor: HRS_WHO.atdoor }); for (const k in N) if (k in HRS_WHO) Object.defineProperty(Base.NAMES, k, { value: N[k], enumerable: true, configurable: true, writable: true }); } Object.assign(Base.RIGHT, { odile: true, brack: false, otto: true, nell: false, gunnar: true, hester: true, atdoor: true });
   // a scene that stands on another one: everything it doesn't say itself is the other's
-  const on = (id, from, o) => { const P = from ? A5_SCENES[from] : Base; A5_SCENES[id] = ANIM_SCENES[id] = Object.defineProperties(Object.create(P), Object.getOwnPropertyDescriptors(Object.assign({ ID: id }, o))); if (typeof CUTSCENES !== 'undefined' && !CUTSCENES[id]) CUTSCENES[id] = [{ pic: 'area4', desc: '', lines: A5_LINES[id](() => true, (...k) => k[0]).map(L => ({ who: L.who, mood: L.mood, text: L.text })) }]; return ANIM_SCENES[id]; };
+  const on = (id, from, o) => { const P = from ? A5_SCENES[from] : Base; A5_SCENES[id] = ANIM_SCENES[id] = Object.defineProperties(Object.create(P), Object.getOwnPropertyDescriptors(Object.assign({ ID: id }, o)));
+    A4S.illustrate(ANIM_SCENES[id]);
+    return ANIM_SCENES[id];
+  };
   // the hour, struck: n of them, a second apart, starting at t
   const bells = (n, t, o = {}) => Array.from({ length: n }, (_, i) => ['hb' + i, t + i * (o.gap || 0.9), 'hrsBell']);
 
   // ================================================================ every lamp in the town
   on('hrDark', null, {
+    noBlade:true, stowRapier:true,
     FIELD: 'raftmarket', OTHERS: ['sister', 'raft1', 'raft2', 'raft3', 'raft4'], FROM: 'stand', FIRST: 2.8, FOCUS: 330, Z: 1.6, TAIL: 1.6,
     AT: { hero: [236, 304], sister: [282, 306], mage: [204, 280], duelist: [330, 310], archer: [170, 300], healer: [252, 276], raft1: [452, 300], raft2: [410, 276], raft3: [366, 278], raft4: [496, 286] },
     TM() { const l = this.eAt('lamps', 0.1); return { bell: this.sAt('what', -2.3), wide: l, dark: l + 4.6 }; },
     fieldAt(t) { return t >= this.TM().dark ? 'raftdark' : 'raftmarket'; },
     // (they've moved when the picture comes back: all of them away from her, and nobody meant to)
-    ways() { const d = this.TM().dark, n = d + 0.01, w = {}, P = { hero: [170, 292], sister: [120, 280], mage: [250, 270], duelist: [282, 296], archer: [226, 304], healer: [206, 264], raft3: [348, 282], raft1: [424, 298], raft2: [404, 270], raft4: [476, 282] }; for (const k in P) w[k] = [[d, ...this.AT[k]], [n, ...P[k]]]; const c = this.sAt('here', -0.8); w.hero.push([c, 170, 292], [c + 0.8, 142, 288]); return w; },
+    ways() { const d = this.TM().dark, n = d + 0.01, w = {}, P = { hero: [170, 292], sister: [120, 280], mage: [250, 270], duelist: [282, 296], archer: [226, 304], healer: [206, 264], raft3: [348, 282], raft1: [424, 298], raft2: [404, 270], raft4: [476, 282] }; for (const k in P) w[k] = [[d, ...this.AT[k]], [n, ...P[k]]]; const c = this.sAt('here', -0.8); w.hero.push([c, 170, 292], [c + 0.8, 142, 288]);
+      if (this.li('stay') >= 0) {
+        const a = this.sAt('stay',0.45);
+        w.hero.push([a,142,288],[a+0.7,138,296]);
+        if (this.LINES[this.li('stay')].who==='raft3') w.raft3.push([a,...P.raft3],[a+1.7,155,271]);
+        const at = {mage:[146,269],archer:[164,287],duelist:[193,280],healer:[170,257]};
+        for (const k of Object.keys(at)) if (this.here(k)) {
+          const start = a + (this.LINES[this.li('stay')].who === k ? 0 : 0.45);
+          w[k].push([start,...P[k]],[start+1.35,...at[k]]);
+        }
+      }
+      return w;
+    },
     face(k, t) { const T = this.TM(); return /^raft/.test(k) ? (t > T.bell && t < T.wide ? 1 : -1) : k === 'sister' ? 1 : t > T.dark ? (t > this.sAt('sorry', 0.4) ? -1 : 1) : ['mage', 'archer', 'healer', 'hero'].includes(k) ? 1 : t > T.bell ? 1 : -1; },
     acts() { const T = this.TM(); return { sister: [[0, 'idle', 0], [this.sAt('bet', -1.1), 'braced', 0.4], [this.sAt('bet', 0.3), 'idle', 0.4]], raft1: [[0, 'idle', 0], [T.bell + 0.3, 'up', 0.3], [T.dark, 'down', 0]], raft2: [[0, 'idle', 0], [T.dark, 'down', 0]], raft3: [[0, 'idle', 0], [T.dark, 'down', 0], [this.sAt('dots', -0.2), 'idle', 0.6]], raft4: [[0, 'idle', 0], [T.bell + 0.5, 'up', 0.3], [T.dark, 'down', 0]] }; },
-    shots() { const T = this.TM(); return [[0, 330, 200, 1.2], [2.6, 320, 236, 1.6], [this.sAt('his', -0.2), 296, 240, 1.75], [T.bell - 0.1, 310, 240, 1.75], [T.bell + 1.2, 340, 232, 1.5], [T.wide, 372, 232, 1.7], [T.dark - 0.02, 372, 232, 1.7], [T.dark, 380, 230, 1.7], [this.sAt('up', -0.3), 320, 230, 1.6], [this.eAt('dots'), 300, 230, 1.6], [this.sAt('sorry', -0.9), 180, 226, 1.7], [this.sAt('here', -0.6), 140, 236, 2.0], [this.sAt('no', -0.4), 250, 226, 1.4], [this.len, 320, 190, 1.0]]; },
+    shots() { const T = this.TM(); return [[0, 330, 200, 1.2], [2.6, 320, 236, 1.6], [this.sAt('his', -0.2), 296, 240, 1.75], [T.bell - 0.1, 310, 240, 1.75], [T.bell + 1.2, 340, 232, 1.5], [T.wide, 372, 232, 1.7], [T.dark - 0.02, 372, 232, 1.7], [T.dark, 380, 230, 1.7], [this.sAt('up', -0.3), 320, 230, 1.6], [this.eAt('dots'), 300, 230, 1.6], [this.sAt('sorry', -0.9), 180, 226, 1.7], [this.sAt('here', -0.6), 140, 236, 2.0], [this.sAt('no', -0.4), 250, 226, 1.4], [this.sAt('stay',-0.35),190,232,1.65],[this.sAt('now'),170,233,1.85],[this.eAt('hidden'),215,235,1.55],[this.len, 320, 190, 1.0]]; },
     // the table, and what's on it. One lamp in the middle, and the hand that goes over it
     under(q, t) { const T = this.TM(); if (t >= T.dark) return; const y = 292; for (let i = 0; i < 230; i++) { const x = 216 + i, c = Math.min(i, 229 - i) < 2; px(q, x, y - 12, 1, 5, c ? '#2c1810' : i % 34 === 0 ? '#5c3820' : '#a87040'); px(q, x, y - 12, 1, 1, '#e0a868'); px(q, x, y - 7, 1, 2, '#4c2c1c'); } for (const x of [224, 436]) { px(q, x, y - 5, 4, 14, '#4c2c1c'); } for (let i = 0; i < 6; i++) { const x = 236 + i * 38 - (i > 2 ? 0 : 6); px(q, x - 6, y - 15, 13, 4, '#38507c'); px(q, x - 5, y - 16, 11, 1, '#d8c090'); px(q, x - 6, y - 15, 13, 1, '#88b0dc'); for (let j = 0; j < 3; j++) { const u = (t * 0.5 + j / 3 + i * 0.2) % 1; q.globalAlpha = 0.3 * (1 - u) * (t < T.bell + 1 ? 1 : 0.5); px(q, x + 2 * Math.sin(u * 6 + i), y - 18 - 16 * u, 2, 2, '#fff4e0'); } q.globalAlpha = 1; } },
     over(q, t) {
       const T = this.TM(); if (t < T.dark) { const x = 347, y = 278, h = on01(t, T.bell + 1.7, 0.2), lit = 1 - h; px(q, x - 4, y - 11, 9, 11, '#1c1210'); px(q, x - 3, y - 10, 7, 9, lit > 0.4 ? '#ffd070' : '#302420'); if (lit > 0.4) px(q, x - 1, y - 8, 3, 5, '#ffffff'); px(q, x - 3, y - 13, 7, 2, '#8c6840'); if (h > 0) { const r = this.P.raft3; px(q, x - 6, y - 14 - 6 * (1 - h), 13, 5, '#d8a080'); px(q, x - 6, y - 14 - 6 * (1 - h), 13, 1, '#f4c8a4'); void r; } return; }
       // his coat round her, and it comes out through the buttonholes
       const C = this.P.sister, k = on01(t, this.sAt('bet', -1.0), 0.4); if (!C || k <= 0) return; const X = C.x, Y = C.y - (C.lift || 0), top = Y - 25 + 6 * (1 - k), cw = j => (j < 4 ? 3.4 + j * 0.95 : 7 + Math.pow((j - 4) / 18, 1.4) * 4.6); for (let j = 0; j < 22; j++) { const w = cw(j), sw = j > 8 ? 0.8 * Math.sin(t * 2.2 + j * 0.3) * (j - 8) / 14 : 0; px(q, X - w - 1 + sw, top + j, w * 2 + 2, 1, '#0c0610'); px(q, X - w + sw, top + j, w * 2, 1, '#7c1c28'); px(q, X - w + sw, top + j, w * 0.5, 1, '#b43038'); px(q, X + w * 0.55 + sw, top + j, w * 0.45, 1, '#50121e'); if (j > 6 && (j + 2) % 5 < 3) px(q, X - w * 0.3 + sw, top + j, 1, 1, '#50121e'); } px(q, X - 5, top - 1, 11, 2, '#0c0610'); px(q, X - 4, top - 1, 9, 2, '#d84844'); px(q, X - 12, top + 22, 25, 1, '#0c0610');
-      const f = 0.85 + 0.15 * Math.sin(t * 5); for (let i = 0; i < 5; i++) { px(q, X + 1, top + 4 + i * 4, 2, 2, '#fffbe0'); q.globalAlpha = 0.5 * k * f; for (let j = 1; j < 26; j++) { q.globalAlpha = 0.34 * k * f * (1 - j / 26); px(q, X + 2 + j, top + 4 + i * 4 + (i - 2) * j * 0.13, 1, 1 + j * 0.12, '#ffe8a8'); } q.globalAlpha = 1; } q.globalAlpha = 0.8 * k; px(q, X - 10, top + 23, 21, 1, '#fff0c0'); q.globalAlpha = 1;
+      const f = 0.85 + 0.15 * Math.sin(t * 5); for (let i = 0; i < 5; i++) { px(q, X + 1, top + 4 + i * 4, 2, 2, '#fffbe0'); q.globalAlpha = 0.5 * k * f; for (let j = 1; j < 26 - 22 * on01(t,this.sAt('stay',0.6),1.1); j++) { q.globalAlpha = 0.34 * k * f * (1 - j / 26); px(q, X + 2 + j, top + 4 + i * 4 + (i - 2) * j * 0.13, 1, 1 + j * 0.12, '#ffe8a8'); } q.globalAlpha = 1; } q.globalAlpha = 0.8 * k; px(q, X - 10, top + 23, 21, 1, '#fff0c0'); q.globalAlpha = 1;
     },
     glows(t) { if (!(t >= this.TM().dark)) return []; const C = this.P.sister || { x: 120, y: 280 }, k = 1 - 0.5 * on01(t, this.sAt('bet', -1.0), 0.4) + 0.12 * Math.sin(t * 5); return [{ x: C.x, y: C.y - 26, r: 210, soft: 70, col: [255, 216, 150], a: 0.7 * k * on01(t, this.TM().dark, 0.7) }]; },
     // the whole town, from the water: it comes along the line of lights as fast as somebody can run
@@ -252,13 +279,14 @@ if (typeof A5S !== 'undefined' && A5S.Base && typeof A5_SCENES !== 'undefined' &
 
   // ================================================================ before Brack
   on('hrTwo', 'a5Hats', {
+    cast: voices,
     FIRST: 3.4, TAIL: 0.5, WAIT: {}, TM() { return { one: this.sAt('c1', -1.7), two: this.sAt('c2', -1.3), dark: this.eAt('c2', 0.35), salt: this.sAt('white', -1.6) }; },
     AT: { hero: [286, 292], sister: [250, 276], mage: [214, 306], duelist: [184, 268], archer: [232, 262], healer: [160, 298], rival: [140, 272], admiralred: [70, 266], admiralblue: [566, 270], cabinboy: [352, 290] },
     fieldAt(t) { return t >= this.TM().dark ? 'raftdark' : 'raftcanal'; },
-    ways() { const T = this.TM(), d = T.dark, n = d + 0.01, w = {}, P = { hero: [190, 288], sister: [96, 276], mage: [128, 304], duelist: [212, 268], archer: [166, 262], healer: [84, 300], rival: [240, 280], admiralred: [262, 300], admiralblue: [286, 280], cabinboy: [214, 304] }; for (const k in P) w[k] = [[d, ...this.AT[k]], [n, ...P[k]]]; const c = this.sAt('boy', -0.6); w.cabinboy.push([c, 214, 304], [c + 0.9, 172, 302]); return w; },
+    ways() { const T = this.TM(), d = T.dark, n = d + 0.01, w = {}, P = { hero: [190, 288], sister: [96, 276], mage: [128, 304], duelist: [212, 268], archer: [166, 262], healer: [84, 300], rival: [240, 280], admiralred: [262, 300], admiralblue: [286, 280], cabinboy: [214, 304] }; for (const k in P) w[k] = [[d, ...this.AT[k]], [n, ...P[k]]]; const c = this.sAt('boy', -0.6); const a = this.sAt('cup'), b = this.sAt('salt'); w.cabinboy.push([c, 214, 304], [c + 0.9, 172, 302], [a,172,302], [a+1.7,244,306], [b,244,306], [b+0.55,232,306]); w.hero.push([this.sAt('bring'),190,288],[this.sAt('bring',1.6),267,285]); return w; },
     face(k, t) { const d = this.TM().dark; if (t > d) return k === 'cabinboy' && t < this.sAt('us', 0.6) && t > this.sAt('boy', -0.6) ? -1 : 1; return k === 'admiralred' ? 1 : k === 'admiralblue' ? -1 : k === 'cabinboy' ? (t > this.sAt('mast', -0.2) && t < this.sAt('b2') ? 1 : t > this.TM().one - 0.1 ? 1 : -1) : null; },
     acts() { const T = this.TM(), sh = L => [[0, 'idle', 0]].concat(L.flatMap(id => [[this.sAt(id, -0.05), 'shout', 0.2], [this.eAt(id, -0.3), 'idle', 0.4]])); return { admiralred: sh(['below']).concat([[T.dark, 'idle', 0], [this.sAt('boy', -0.2), 'haul', 0.4]]), admiralblue: sh(['mast']).concat([[T.dark, 'idle', 0], [this.sAt('us', -0.3), 'haul', 0.4]]), cabinboy: [[0, 'idle', 0]].concat(['b1', 'b2', 'b3', 'b4', 'b5', 'c1', 'c2'].flatMap(id => [[this.sAt(id), 'talk', 0.25], [this.eAt(id), 'idle', 0.4]])), sister: [[0, 'idle', 0], [T.salt, 'braced', 0.4]], rival: [[0, 'idle', 0], [T.dark + 0.8, 'settle', 0.5]] }; },
-    shots() { const T = this.TM(), R = [120, 214, 1.7], B = [520, 214, 1.7], M = [320, 236, 1.8], at = (id, P) => [this.sAt(id, -0.15), ...P]; return [[0, 320, 160, 1.0], [3.2, 320, 180, 1.1], at('below', R), at('b1', M), at('mast', B), at('b2', M), at('me', [262, 230, 1.9]), at('b3', [330, 240, 2.1]), at('want', [310, 236, 1.9]), at('b4', [340, 240, 2.1]), at('cant', [256, 230, 2.1]), at('b5', [350, 242, 2.3]), [T.one, 330, 200, 1.3], [T.two, 330, 190, 1.2], [T.dark - 0.02, 340, 220, 1.7], [T.dark, 250, 206, 1.35], [this.sAt('boy', -0.2), 220, 232, 1.9], [this.eAt('us', 0.2), 250, 220, 1.6], [T.salt, 420, 190, 1.3], [this.sAt('walk', -0.4), 440, 180, 1.5], [this.len, 440, 178, 1.7]]; },
+    shots() { const T = this.TM(), R = [120, 214, 1.7], B = [520, 214, 1.7], M = [320, 236, 1.8], at = (id, P) => [this.sAt(id, -0.15), ...P]; return [[0, 320, 160, 1.0], [3.2, 320, 180, 1.1], at('below', R), at('b1', M), at('mast', B), at('b2', M), at('me', [262, 230, 1.9]), at('b3', [330, 240, 2.1]), at('want', [310, 236, 1.9]), at('b4', [340, 240, 2.1]), at('cant', [256, 230, 2.1]), at('b5', [350, 242, 2.3]), [T.one, 330, 200, 1.3], [T.two, 330, 190, 1.2], [T.dark - 0.02, 340, 220, 1.7], [T.dark, 250, 206, 1.35], [this.sAt('boy', -0.2), 220, 232, 1.9], [this.eAt('us', 0.2), 250, 220, 1.6], [T.salt, 420, 190, 1.3], [this.sAt('walk', -0.4), 440, 180, 1.5], [this.sAt('water'), 397, 189, 1.4], at('cup', [276,213,1.32]), at('salt', [252,227,1.6]), at('throat', [338,203,1.29]), [this.len,306,205,1.25]]; },
     camera(t) {
       const T = this.TM();
       if (t < T.one) return A5_SCENES.a5Hats.camera.call(this, t);
@@ -276,6 +304,18 @@ if (typeof A5S !== 'undefined' && A5S.Base && typeof A5_SCENES !== 'undefined' &
     },
     darkAt(t) { const d = this.TM().dark; return t < d - 0.7 ? 0 : t < d ? clamp((t - d + 0.7) / 0.6, 0, 1) * 0.96 : 0.96 * clamp(1 - (t - d) / 0.8, 0, 1); },
     glows(t) { const T = this.TM(); if (!(t >= T.dark)) return []; const C = this.P.sister || { x: 96, y: 276 }; return [{ x: C.x, y: C.y - 26, r: 230, soft: 80, col: [255, 216, 150], a: 0.62 * on01(t, T.dark, 0.7) + 0.05 * Math.sin(t * 5) }]; },
+    over(q,t) {
+      const boy = this.P.cabinboy, start = this.sAt('cup'), end = this.eAt('salt');
+      if (!boy || t < start || t > end + 0.4) return;
+      const age = t - this.sAt('salt', -1.1);
+      q.save(); q.globalAlpha = on01(t,start,0.35)*(1-on01(t,end,0.4));
+      q.translate(Math.round(boy.x+10),Math.round(boy.y-23)); q.rotate(this.ev(age,0,0.8,0.3,0.55)*1.2);
+      px(q,-4,-4,8,8,'#4a3032'); px(q,-3,-3,6,6,'#d1a86b'); px(q,-4,-4,8,2,age<0.6?'#94d7ff':'#fffdee'); q.restore();
+      for(let i=0;i<19;i++){
+        const v = age-i*0.045;
+        if(v>0 && v<0.42) px(q, boy.x+15+13*v, boy.y-25+135*v*v,2,2,v<0.16?'#91c8e2':'#ffffff');
+      }
+    },
     // the canal goes white from the far end, towards them, and something black is coming up the middle of it
     under(q, t) {
       const T = this.TM(), s = t - T.salt; if (s < 0) return; const k = clamp(s / 3.0, 0, 1), W = ['#5c7ca8', '#a8c4e0', '#e4f0fa', '#ffffff'], X0 = 430; for (let y = 159; y < 207; y++) { const v = (y - 159) / 48, w = (50 + 640 * k) * (0.35 + 0.65 * v) * k; for (let x = Math.max(-20, X0 - w); x < Math.min(AW + 20, X0 + w); x += 3) { const e = clamp((w - Math.abs(x - X0)) / (20 + 50 * v), 0, 1), n = flbNoise((x + 400) / 11, y / 2.4, 8121); if (n > 0.22 + 0.8 * e) continue; const c = clamp(Math.floor(n * 3 + 0.5 + (hash2(Math.round(x / 3), y, 8123) > 0.93 ? 1 : 0) + v * 0.6), 0, 3); px(q, x, y, 3, 1, W[c]); } }
@@ -305,12 +345,15 @@ if (typeof A5S !== 'undefined' && A5S.Base && typeof A5_SCENES !== 'undefined' &
   on('hrSize', 'a5Size', {
     cast: voices,
     TAIL: 0.9, TM() { return { on: this.sAt('fits', -0.9), rise: Infinity, bell: this.sAt('four', -4.0), dn: this.sAt('sorry', -0.7) }; },
-    ways() { const W = A5_SCENES.a5Size.ways.call(this), T = this.TM(); W.keeper = [[this.sAt('eleven', -0.6), 440, 260], [this.sAt('eleven', 0.8), 402, 252], [this.sAt('lock', -0.8), 402, 252], [this.sAt('lock', 0.6), 356, 246]]; W.sister.push([T.dn, 320, 195], [T.dn + 0.5, 268, 250]); W.hero.push([this.sAt('stair', -1.0), 296, 248], [this.sAt('stair', 0.1), 326, 254]); return W; },
+    ways() { const W = A5_SCENES.a5Size.ways.call(this), T = this.TM(); W.keeper = [[this.sAt('eleven', -0.6), 440, 260], [this.sAt('eleven', 0.8), 402, 252], [this.sAt('lock', -0.8), 402, 252], [this.sAt('lock', 0.6), 356, 246]]; W.sister.push([T.dn, 320, 195], [T.dn + 0.5, 268, 250]); W.hero.push([this.sAt('stair', -1.0), 296, 248], [this.sAt('stair', 0.1), 326, 254]); W.sister.push([this.sAt('offer',-0.3),268,250],[this.sAt('offer',0.6),296,238]); return W; },
     place(k, t) { const T = this.TM(), C = this.where(k, t); if (k === 'sister') { if (t < T.dn) return A5_SCENES.a5Size.place.call(this, k, t); C.lift = 14 * (1 - on01(t, T.dn, 0.5)) + 16 * Math.sin(Math.PI * clamp((t - T.dn) / 0.5, 0, 1)); } return C; },
-    face(k, t) { const T = this.TM(); return t > T.bell + 0.4 ? 1 : k === 'keeper' ? -1 : k === 'sister' && t > T.dn ? 1 : A5_SCENES.a5Size.face.call(this, k, t); },
+    face(k, t) { const T = this.TM(); if (k === 'hero' && t >= this.sAt('tried',0.45) && t < this.sAt('turn',0.1)) return -1; return t > T.bell + 0.4 ? 1 : k === 'keeper' ? -1 : k === 'sister' && t > T.dn ? 1 : A5_SCENES.a5Size.face.call(this, k, t); },
+    touch(p,k,t) {
+      if (k === 'sister') this.clasp(p,this.ev(t,this.sAt('tried',-0.6),this.eAt('too'),0.75,0.6));
+    },
     lit(t) { const T = this.TM(); return t > T.dn ? Math.max(0, 0.4 - (t - T.dn)) : A5_SCENES.a5Size.lit.call(this, t); },
-    acts() { const K = A5_SCENES.a5Size.acts.call(this), T = this.TM(); K.sister.push([T.dn, 'hopA', 0.12], [T.dn + 0.5, 'land', 0.08], [T.dn + 0.8, 'idle', 0.4], [this.sAt('stair', 0.2), 'braced', 0.4]); K.keeper = [[0, 'idle', 0], [this.sAt('eleven', -0.4), 'capOff', 0.5], [this.eAt('sorry', 0.2), 'idle', 0.5]]; K.rival = [[0, 'idle', 0], [this.sAt('stair', -0.6), 'settle', 0.4]]; return K; },
-    shots() { const T = this.TM(); return [[0, 320, 120, 1.0], [3.4, 300, 200, 1.4], [T.on, 320, 170, 1.7], [this.sAt('pose', -0.2), 270, 210, 1.55], [this.sAt('like'), 320, 164, 1.75], [this.sAt('again', 0.8), 320, 160, 1.6], [this.sAt('again', 2.4), 320, 130, 1.15], [this.eAt('bright'), 310, 170, 1.3], [this.sAt('eleven', -0.6), 390, 214, 1.8], [this.sAt('ok', -0.2), 320, 176, 2.1], [this.sAt('no', -0.05), 296, 210, 2.1], [this.sAt('stand', -0.1), 316, 180, 1.9], [this.sAt('hurt', -0.1), 390, 214, 1.8], [this.sAt('come', -0.05), 300, 210, 2.2], [this.sAt('sorry', -0.2), 380, 214, 1.9], [T.bell - 0.1, 372, 212, 1.8], [T.bell + 0.6, 320, 180, 1.2], [this.sAt('four', -0.4), 300, 206, 1.6], [this.sAt('lock', 0.4), 380, 208, 1.8], [this.sAt('stair', -1.0), 460, 206, 1.5], [this.len, 500, 206, 1.7]]; },
+    acts() { const K = A5_SCENES.a5Size.acts.call(this), T = this.TM(); K.sister.push([T.dn, 'hopA', 0.12], [T.dn + 0.5, 'land', 0.08], [T.dn + 0.8, 'idle', 0.4], [this.sAt('stair', 0.2), 'braced', 0.4], [this.sAt('offer', -0.7), 'idle', 0.42]); K.keeper = [[0, 'idle', 0], [this.sAt('eleven', -0.4), 'capOff', 0.5], [this.eAt('sorry', 0.2), 'idle', 0.5]]; K.rival = [[0, 'idle', 0], [this.sAt('stair', -0.6), 'settle', 0.4]]; return K; },
+    shots() { const T = this.TM(); return [[0, 320, 120, 1.0], [3.4, 300, 200, 1.4], [T.on, 320, 170, 1.7], [this.sAt('pose', -0.2), 270, 210, 1.55], [this.sAt('like'), 320, 164, 1.75], [this.sAt('again', 0.8), 320, 160, 1.6], [this.sAt('again', 2.4), 320, 130, 1.15], [this.eAt('bright'), 310, 170, 1.3], [this.sAt('eleven', -0.6), 390, 214, 1.8], [this.sAt('ok', -0.2), 320, 176, 2.1], [this.sAt('no', -0.05), 296, 210, 2.1], [this.sAt('stand', -0.1), 316, 180, 1.9], [this.sAt('hurt', -0.1), 390, 214, 1.8], [this.sAt('come', -0.05), 300, 210, 2.2], [this.sAt('sorry', -0.2), 380, 214, 1.9], [T.bell - 0.1, 372, 212, 1.8], [T.bell + 0.6, 320, 180, 1.2], [this.sAt('four', -0.4), 300, 206, 1.6], [this.sAt('lock', 0.4), 380, 208, 1.8], [this.sAt('stair', -1.0), 460, 206, 1.5], [this.sAt('offer'), 348, 198, 1.52], [this.sAt('tried'), 302, 197, 1.9], [this.eAt('too'), 304, 197, 1.88], [this.sAt('turn',0.55), 375, 195, 1.45], [this.len, 391, 192, 1.5]]; },
     darkAt(t) { const T = this.TM(); return 0.34 * on01(t, T.bell, 2.6); },
     cuesOf() { const T = this.TM(); return A5_SCENES.a5Size.cuesOf.call(this).concat(bells(4, T.bell), [['dw', this.sAt('stair', -0.8), 'edgHeavy'], ['dw2', this.sAt('stair', -0.2), 'edgHeavy']]); },
   });

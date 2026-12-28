@@ -440,7 +440,7 @@ const SOUNDS = {
   // ---- (v0.57.3) the counters' slow-motion strikes, one voice each (Sfx.COUNTER_VOICE). Slowed sound: pitches low and
   // bent down, long tails, a breath drawn in before the hit.
   // the hero: the fire drawn in along the blade, a deep heavy cut through it, the fire roaring after
-  cxSwellFire(S, t, d) {
+  cxSwellFire(S, t, d = 0.4) {
     S.swell(t, d, { f0: 180, f1: 2600, gain: 0.2 });
     S.tone(t, d, { type: 'sine', f0: 55, f1: 110, gain: 0.12, attack: d * 0.9 });
   },
@@ -452,7 +452,7 @@ const SOUNDS = {
   },
   cxTailHero(S, t) { S.tone(t, 1.2, { type: 'sine', f0: 110, f1: 55, gain: 0.06, attack: 0.05 }); },
   // the duelist: a thin high whistle drawn in, a ringing "shing" of the thrust, a glassy shimmer hanging on
-  cxSwellSteel(S, t, d) {
+  cxSwellSteel(S, t, d = 0.4) {
     S.swell(t, d, { f0: 2000, f1: 7000, gain: 0.12, type: 'bandpass', q: 2 });
     S.tone(t, d, { type: 'sine', f0: 1320, f1: 2640, gain: 0.03, attack: d * 0.9 });
   },
@@ -466,11 +466,11 @@ const SOUNDS = {
   cxTailDuelist(S, t) { S.ring(t, { f: 5274, dur: 1.0, gain: 0.02, parts: [1, 1.5, 2.01], bend: 0.97 }); },
   // the archer: the bow creaking as it bends (slowed, a groan of wood), a breath of air, the string's deep twang as the
   // arrow goes, the arrow whistling off and striking
-  cxDrawBow(S, t, d) {
+  cxDrawBow(S, t, d = 0.4) {
     S.scrape(t, { dur: d + 0.06, f0: 500, f1: 900, q: 5, gain: 0.12, flutter: 22, peak: 0.85 });
     S.tone(t, d, { type: 'triangle', f0: 70, f1: 95, gain: 0.05, attack: d * 0.8 });
   },
-  cxSwellAir(S, t, d) { S.swell(t, d + 0.02, { f0: 900, f1: 5000, gain: 0.1 }); },
+  cxSwellAir(S, t, d = 0.4) { S.swell(t, d + 0.02, { f0: 900, f1: 5000, gain: 0.1 }); },
   cxHitArcher(S, t) {
     S.pluck(t, { f: 98, gain: 0.2, dur: 1.4 });
     S.tone(t, 0.9, { type: 'triangle', f0: 196, f1: 147, gain: 0.06 });
@@ -480,7 +480,7 @@ const SOUNDS = {
   },
   cxTailArcher(S, t) { S.tone(t, 0.8, { type: 'sine', f0: 1760, f1: 1320, gain: 0.015, attack: 0.05 }); },
   // the healer: a chord of voices rising as the lantern is tolled up, a great low bell as it flares, its hum after
-  cxSwellChoir(S, t, d) {
+  cxSwellChoir(S, t, d = 0.4) {
     for (const f of [262, 330, 392]) S.tone(t, d + 0.03, { type: 'sine', f0: f, f1: f * 1.004, gain: 0.03, attack: d * 0.9 });
     S.swell(t, d, { f0: 600, f1: 4000, gain: 0.07, type: 'bandpass', q: 1.5 });
   },
@@ -492,7 +492,7 @@ const SOUNDS = {
   },
   cxTailHealer(S, t) { for (const f of [392, 494, 587]) S.tone(t, 1.4, { type: 'sine', f0: f, f1: f, gain: 0.018, attack: 0.1 }); },
   // the mage: a rune humming up through her book, the cold burst of the lance, the ice ringing after
-  cxSwellRune(S, t, d) {
+  cxSwellRune(S, t, d = 0.4) {
     S.tone(t, d + 0.03, { type: 'sine', f0: 330, f1: 660, gain: 0.05, attack: d * 0.85 });
     S.tone(t, d + 0.03, { type: 'triangle', f0: 495, f1: 990, gain: 0.025, attack: d * 0.85 });
     S.swell(t, d, { f0: 1500, f1: 8000, gain: 0.1, type: 'highpass', q: 0.8 });
@@ -988,6 +988,16 @@ const SOUNDS = {
   turnUp(S, t) { S.tone(t, 0.08, { type: 'triangle', f0: 660 * S.vary(0.01), gain: 0.035, attack: 0.004 }); S.tone(t + 0.06, 0.12, { type: 'triangle', f0: 990 * S.vary(0.01), gain: 0.035, attack: 0.004 }); },
   // (v0.85.1) a Focus pip lights
   focusUp(S, t) { S.tone(t, 0.06, { type: 'sine', f0: 1320 * S.vary(0.02), gain: 0.03, attack: 0.002 }); },
+  // A soft glass chime as the ember changes seats in the save list.
+  // During a fast sweep keep the touch, but let only the first note ring out.
+  slotChime(S, t) {
+    const gap = t - (S.lastSlotTone ?? -Infinity);
+    if (gap >= 0 && gap < 0.055) return;
+    S.lastSlotTone = t;
+    const quick = gap >= 0 && gap < 0.21;
+    S.tone(t, quick ? 0.13 : 0.32, { f0: 784, f1: 781, gain: quick ? 0.036 : 0.062, attack: 0.006, air: 0.12 });
+    if (!quick) S.tone(t + 0.021, 0.22, { f0: 1175, gain: 0.025, attack: 0.009, air: 0.19 });
+  },
   uiMove(S, t) { S.burst(t, { dur: 0.008, f: 4200, q: 3, gain: 0.07, air: 0, vary: 0.08 }); S.ring(t, { f: 2637 * S.vary(0.02), dur: 0.09, gain: 0.018, parts: [1, 2.76], vary: 0.02 }); },
   // back is lower and falls; a refusal is two dull knocks
   uiBack(S, t) { S.swish(t, { dur: 0.12, f0: 3600, fp: 2600, f1: 1100, q: 2, gain: 0.08, peak: 0.2, pan: -0.2 }); S.burst(t + 0.1, { dur: 0.015, f: 1400, q: 2, gain: 0.07, air: 0 }); },

@@ -1,0 +1,85 @@
+'use strict';
+// THE LONG SPEAR (area 6 act 2, common; docs/plan/84-area-6-designs.md and 85-area-6-build.md). Its body: poses, paint, how it comes in and how it falls. Names of its own start with lgs.
+// The approved drawing is tools/area6looks/longspear.js; this is that one with its numbers turned into pose numbers. His feet are in the same two places in every one of them. What's painted here is the spear from its foot to his front hand; all the rest of it is in js/foes/longspear-fx.js.
+const LGS = {
+  red: a5R(['#10030a', '#2a0610', '#540c16', '#8a181c', '#c83a2a', '#ff9064', '#ffe6cc']), redF: a5R(['#0c0208', '#1e040c', '#3c0810', '#641218', '#942a24']), gold: a5R(['#44200a', '#8c501a', '#d89838', '#ffdc84', '#fffce0']), cloth: a5R(['#08060e', '#120e1a', '#221a2a', '#382c3c', '#5c4c58']), clothF: a5R(['#06040a', '#0e0a14', '#1a1420', '#2a2030']),
+  skin: a5R(['#34181c', '#6c3c34', '#a86c50', '#d8a47c', '#f8d8b0']), hair: a5R(['#5c5468', '#948ca0', '#c8c4cc', '#f0ece8', '#ffffff']), sand: a5R(['#3c2c48', '#6c5060', '#a87c70', '#dcac88', '#fcdcb0', '#fff4dc']),
+  face: a5Pal({ a: '#6c3c34', s: '#945844', S: '#c08460', T: '#e4b48c', b: '#f0ece8', k: '#180c10', i: '#ffb84c', w: '#fff0c0', q: '#a8664c' }),
+}, LGS_L = ['#12030a', '#34060e', '#6c0e14', '#ac1e1c', '#e44a2c', '#ff9c70', '#fff0e0'], LGS_G = ['#4c240a', '#9c5c1c', '#e4a43c', '#ffe08c', '#fffce4'], lgsCalm = () => typeof Settings !== 'undefined' && Settings.motion === 'reduced';
+// lx ly: his front hand. sp: which way the spear goes from there (0 straight at you, below 0 up, above 0 down). gd: how far behind it the other hand is. bt: how much of the spear there is behind that one. am: how much he's aiming at somebody
+// be: his beard streams out behind him. md: how high the sand's drifted up round him. sd: sand on his hat. rg: where the gold rings are
+const LGS_B = { fl: 1, lean: 0, drop: 0, jy: 0, go: 0, gait: 0, sw: 0, cu: 0, ht: 0, hx: -2, hy: -39, cx: 1, cy: -60, cl: 9, ff: 21, ffu: 0, fb: -25, fbu: 0, tip: 4, rx: -9, ry: -44, lx: 23, ly: -53, er: -1, el: 1, sp: -13, gd: 33, bt: 34, am: 0, be: 0.12, md: 1, sd: 0, rg: 0, eye: 1 }, LGS_POSES = { idle: Object.assign({}, LGS_B) };
+{
+  const W = (n, o, b) => (LGS_POSES[n] = Object.assign({}, b ? LGS_POSES[b] : LGS_B, o));
+  W('iB', { hy: -38.4, cx: 2, cy: -58.8, cl: 11, tip: 13, lx: 24, ly: -51, sp: -6 });
+  W('guard', { hx: -5, hy: -37, cx: -5, cy: -57.6, cl: 0, tip: 2, lx: 17, ly: -62, sp: -40, gd: 28, bt: 30, be: 0.2 }); W('hurt', { hx: -7, hy: -37.6, cx: -15, cy: -56.6, cl: -22, tip: -20, lx: 9, ly: -56, sp: -30, gd: 24, be: 0.7, eye: 0 });
+  W('daze', { hx: 4, hy: -33, cx: 15, cy: -50, cl: 42, tip: 26, lx: 34, ly: -47, sp: -84, gd: 15, bt: 32, be: 0, eye: 0 });
+  // straight ahead. wS pulled back, tS as far as his arms go
+  W('wS', { hx: -9, hy: -35.4, cx: -13, cy: -55.4, cl: -8, tip: 4, lx: 7, ly: -53, sp: 0, gd: 28, bt: 30, am: 1, be: 0.1 }); W('tS', { hx: 9, hy: -33.6, cx: 19, cy: -51, cl: 32, tip: 0, lx: 53, ly: -50, sp: 0, gd: 15, bt: 24, am: 1, be: 1 }); W('po', { hx: 5, hy: -35, cx: 11, cy: -53.6, cl: 20, tip: 2, lx: 41, ly: -51, sp: 2, gd: 20, bt: 22, am: 0.6, be: 0.6 });
+  // over his shoulder. yk: and he drags it round
+  W('wH', { hx: -8, hy: -36, cx: -11, cy: -56.4, cl: -12, tip: 6, lx: 12, ly: -77, sp: 6, gd: 26, bt: 34, am: 0.7, be: 0.1 }); W('yk', { hx: -7, hy: -35.6, cx: -13, cy: -55, cl: -26, tip: -10, lx: 13, ly: -60, sp: -14, gd: 22, bt: 28, be: 0.9 });
+  // into the sand by his feet
+  W('uW', { hx: -1, hy: -40, cx: 3, cy: -61.6, cl: 6, tip: 16, lx: 29, ly: -66, sp: 66, gd: 24, bt: 34 }); W('uT', { hx: 3, hy: -32.6, cx: 12, cy: -51, cl: 32, tip: 18, lx: 35, ly: -25, sp: 66, gd: 19, bt: 26, be: 0.5 }); W('uP', { hx: 1, hy: -35, cx: 8, cy: -54, cl: 22, tip: 16, lx: 33, ly: -34, sp: 66, gd: 19, bt: 24 }); W('uQ', { hx: -1, hy: -37, cx: 4, cy: -57, cl: 14, tip: 14, lx: 31, ly: -46, sp: 66, gd: 20, bt: 24 }); W('ou', { hx: -1, hy: -37, cx: 5, cy: -57, cl: 15, tip: 14, lx: 32, ly: -40, sp: 66, gd: 22, bt: 24 });
+  // it goes where his wrists tell it to
+  W('fL', { hx: -3, hy: -36.6, cx: -1, cy: -57, cl: -2, tip: -8, lx: 28, ly: -69, sp: -16, gd: 22, bt: 26, be: 0.5 }); W('fR', { hx: 4, hy: -35, cx: 10, cy: -53.4, cl: 22, tip: 10, lx: 41, ly: -40, sp: 14, gd: 20, bt: 26, be: 0.3 });
+  // all of him behind it
+  W('bA', { hx: -8, hy: -35.4, cx: -13, cy: -55, cl: -10, tip: 0, lx: 6, ly: -53, sp: -15, gd: 26, bt: 34 }); W('bB', { hx: -12, hy: -32, cx: -21, cy: -50.4, cl: -22, tip: -4, lx: -4, ly: -48, sp: -17, gd: 24, bt: 36, be: 0 }); W('bC', { hx: 10, hy: -32.6, cx: 22, cy: -49.6, cl: 38, tip: -10, lx: 56, ly: -58, sp: -16, gd: 15, bt: 24, be: 1 }); W('bP', { hx: 8, hy: -32, cx: 17, cy: -50, cl: 32, tip: -8, lx: 50, ly: -58, sp: -15, gd: 20, bt: 22, be: 0.85 });
+  W('wA', { hx: 3, hy: -35, cx: 7, cy: -55, cl: 14, tip: 6, lx: 39, ly: -62, sp: -15, gd: 26, bt: 22, be: 0.3 }); W('wr', { hx: 1, hy: -35.4, cx: 2, cy: -56, cl: 4, tip: 12, lx: 34, ly: -65, sp: -15, gd: 24, bt: 22, be: 0.2 }); W('wP', { hx: -12, hy: -32, cx: -22, cy: -50, cl: -34, tip: -18, lx: 5, ly: -58, sp: -13, gd: 20, bt: 34, be: 1 });
+  // hand over hand. ot: he's waiting, and it's still out there
+  W('pl', { hx: -8, hy: -35.6, cx: -14, cy: -55, cl: -20, tip: 8, lx: 11, ly: -48, sp: 10, gd: 20, bt: 34, be: 0.3 }); W('ot', { hx: -2, hy: -38, cx: 4, cy: -58, cl: 13, tip: 10, lx: 27, ly: -45, sp: 26, gd: 25, bt: 28 });
+  // he's been standing here for a very long time
+  W('coA', { hx: 0, hy: -40, cx: 3, cy: -60.6, cl: 10, tip: 40, lx: 27, ly: -57, sp: -87, gd: 13, bt: 44, md: 3.1, sd: 1, eye: 0 }); W('coB', { tip: -2, md: 2.2, sd: 0.3, eye: 1, cy: -61.4, cl: 6 }, 'coA');
+  // and he still is
+  W('kA', { hx: 3, hy: -36, cx: 12, cy: -54.6, cl: 28, tip: 12, lx: 33, ly: -55, sp: -85, gd: 14, bt: 40, be: 0, eye: 0 }); W('kB', { hx: 0, hy: -40, cx: 3, cy: -60.8, cl: 9, tip: 16, lx: 27, ly: -57, sp: -87, gd: 13, bt: 44, be: 0, eye: 1 }); W('kC', { tip: 44, eye: 0, cl: 13, cy: -60, md: 1.4 }, 'kB'); W('kD', { tip: 46, cl: 14, cy: -59.6, md: 3.5, sd: 1 }, 'kC');
+  for (const n in LGS_POSES) { const p = LGS_POSES[n]; for (const c of ['wk', 'wg', 'hid', 'roll']) if (p[c] == null) p[c] = 0; if (p.piv == null) p.piv = 40; }
+}
+const LGS_RIG = { sw: 9.6, sy: -8.6, ua: 16, fa: 15.6, th: 22, ca: 22, hw: 5, nk: -12.4, hd: -7.6 };
+// both hands are on it, always
+const lgsHands = p => { const a = p.sp * D2R; p.rx = p.lx - Math.cos(a) * p.gd; p.ry = p.ly - Math.sin(a) * p.gd; return p; };
+// plates of lacquer, one over the next: light along the top of each, dark under it
+const lgsLame = (y0, h, sl = 0, x0 = 0) => (x, y) => { const v = (((y - y0 - (x - x0) * sl) / h) % 1 + 1) % 1; return v < 0.2 ? 0.26 : v < 0.36 ? 0.08 : v > 0.82 ? -0.34 : -0.04; };
+// a straight piece of the spear. rg: where the rings are, counted from the front hand
+function lgsRod(at, a, b, rg) { prPart(); const p0 = at(a), p1 = at(b), L = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1, nx = -(p1.y - p0.y) / L, ny = (p1.x - p0.x) / L, up = ny > 0 ? -1 : 1, T = LGS_L.map(PK), D = LGS_G.map(PK); for (let s = 0; s <= L; s += 0.5) { const u = a + s, q = at(u), bd = (((rg - u) % 23) + 23) % 23 < 3; for (let j = -2.4; j <= 2.4; j += 0.4) { const v = j / 2.4 * -up, c = bd ? D[v < -0.5 ? 3 : v < 0 ? 4 : v < 0.5 ? 2 : 1] : T[v < -0.6 ? 4 : v < -0.2 ? 6 : v < 0.2 ? 4 : v < 0.65 ? 3 : 1]; prDot({ x: q.x + nx * j, y: q.y + ny * j }, c); } } }
+const lgsBox = (p, G) => { const X = [G.hL.x, G.hR.x, G.hd.x, G.sR.x, G.eR.x], u = castAt(G.hL, p.sp), z = u(-p.gd - p.bt), md = Math.max(1, p.md); return [Math.floor(Math.min(-62, ...X, z.x) - 26), Math.floor(Math.min(G.hd.y - 26, G.hL.y - 12, z.y - 6, -12 * md) - 4), Math.ceil(Math.max(54, ...X, z.x) + 26), 8]; };
+function lgsPaint(p) {
+  const R = LGS, G = a5eRig(lgsHands(p), LGS_RIG), { C, h, hd } = G, AN = p.sp, T = p.ht || 0, sw = p.sw || 0, be = clamp(p.be, 0, 1.2), tn = Math.round((p.tip || 0) / 4) * 4, cs = Math.cos(tn * D2R), sn = Math.sin(tn * D2R), Q = (x, y) => ({ x: hd.x + x * cs - y * sn, y: hd.y + x * sn + y * cs }), sh = castAt(G.hL, AN); prBegin(...lgsBox(p, G));
+  // his far arm, out along the spear
+  a5eSleeve(G.sL, G.eL, G.hL, 5, R.clothF, { k: 0.6, m: { amb: 0.04 } }); a5Mass([['c', clbMix(G.eL, G.hL, 0.16), clbMix(G.eL, G.hL, 0.8), 4.6, 3.7]], R.redF, { dir: 1.2, len: 6, wid: 1.4, grain: 0.1, amb: 0.1, tone: lgsLame(G.hL.y - 3, 4, 0.2, G.hL.x) }); a5Palm(G.hL, AN, R.skin, 0.95);
+  for (const [s, k, a, far] of [[5, G.kF, G.aF, 1], [-5, G.kB, G.aB, 0]]) { const Tc = far ? R.clothF : R.cloth; a5eTrouser(h(s, 0), k, a, far ? 7.6 : 8.4, Tc, { k: 0.5, r2: 0.7, m: { amb: far ? 0.04 : 0.12 } }); a5Mass([['c', clbMix(k, a, 0.16), clbMix(k, a, 0.96), far ? 5 : 5.6, far ? 4 : 4.6]], far ? R.redF : R.red, { dir: 1.5, len: 9, wid: 1.6, grain: 0.1, amb: far ? 0.04 : 0.14, tone: lgsLame(0, 5, s > 0 ? 0.3 : -0.4) }); a5Mass([['c', clbOff(k, -0.4, -0.4), clbOff(k, 1, 0.6), far ? 5 : 5.8, far ? 4.6 : 5.4]], far ? R.redF : R.red, { grain: 0.06, amb: 0.16 }); }
+  // the skirts of the armor: long plates, one behind, one each side, one in front
+  for (const [P, y0, sl, Rr, am] of [[[h(-3, -4), h(-13, -2), [-27 - sw * 0.6, -17, 1], [-17 - sw * 0.7, -12, 1], h(-3, 10)], p.hy - 11, -0.5, R.redF, 0.04], [[h(3, -4), h(10, -3), [23 - sw * 0.4, -22, 1], [12 - sw * 0.5, -15, 1], h(1, 10)], p.hy - 7, 0.5, R.redF, 0.1], [[h(-9, -5), h(7, -5), [10 - sw * 0.5, -18, 1], [-1 - sw * 0.6, -12, 1], [-15 - sw * 0.6, -13, 1]], p.hy - 5, 0.1, R.red, 0.12]]) a5Mass([['p', a5Sp(P.map(q => (Array.isArray(q) ? q : a5ePt(q))), 5), 4, 0.7]], Rr, { dir: 1.5, len: 8, grain: 0.08, amb: am, tone: lgsLame(y0, 5.2, sl) });
+  // his chest
+  { const o = C(0, 0); a5Mass([['p', a5Sp([a5ePt(C(-3, -13)), a5ePt(C(-10.4, -10)), a5ePt(C(-11, 0)), a5ePt(C(-9, 8)), a5ePt(h(-9.4, -1)), a5ePt(h(8.6, -2)), a5ePt(C(9.6, 6)), a5ePt(C(11.4, -2)), a5ePt(C(9.6, -10)), a5ePt(C(3, -13))], 6), 9, 0.9]], R.red, { dir: 1.4, len: 10, grain: 0.08, amb: 0.08, tone: lgsLame(o.y - 12, 6.2, Math.tan(clamp(p.cl, -40, 44) * D2R), o.x) }); }
+  for (const x of [-5, 1, 7]) a5Ln([C(x, -9), C(x - 0.6, 6)], R.gold.t[2]); a5Mass([['p', [h(-10, -5), h(9, -6.6), h(9.6, -1), h(-10, 1)], 2.6, 0.8]], R.cloth, { dir: 0, len: 7, grain: 0.24, amb: 0.2 }); a5Mass([['c', h(-9.6, -2.4), h(9.4, -3.6), 1.1, 1.1]], R.gold, { grain: 0.1, amb: 0.2 });
+  // the spear, and his hands on it
+  a5Palm(G.hR, AN, R.skin, 1); lgsRod(sh, -p.gd - p.bt, 7, p.rg || 0); a5Grip(G.hL, AN, R.skin, 0.95, 1, 1);
+  // his head: a wide flat hat of the same lacquer, white brows, a white beard in the wind
+  const B = (x, y, m) => { const q = Q(x, y), w = Math.sin(T * (3 + 4 * be) + x * 0.3 + y * 0.2) * m; return { x: q.x - m * (be * 17 + sw * 0.9) + w * 0.6, y: q.y - m * be * 9 + (1 + 2 * be) * w }; };
+  a5Mass([['c', C(0.6, -11), Q(-1, 4), 3, 3]], R.skin, { grain: 0, amb: 0 }); a5Mass([...a5Lock([B(3, 5, 0), B(1, 10, 0.2), B(-6, 13, 0.6), B(-15, 13, 1)], 3.6, 0.6), ...a5Lock([B(5, 5, 0), B(4, 11, 0.25), B(-1, 16, 0.6), B(-8, 19, 1)], 3.2, 0.6)], R.hair, { dir: 2.5, len: 7, wid: 1.05, grain: 0.36, amb: 0.1 });
+  a5Mass([['c', Q(-4, -2), Q(0, -3.6), 6.4, 6]], R.hair, { dir: 1.8, len: 6, wid: 1.05, grain: 0.3, amb: 0.02 }); a5eFace(hd, R.face, p.eye < 0.5 ? 'shut' : 'hard', tn);
+  a5Mass([...a5Lock([B(6.6, 3.8, 0), B(4, 5.4, 0.1), B(2, 9, 0.3), B(-3, 11, 0.6)], 2.6, 0.6), ...a5Lock([B(3, 4, 0), B(1.4, 7, 0.2), B(-4, 9, 0.5)], 2.4, 0.6)], R.hair, { dir: 2.4, len: 7, wid: 1.05, grain: 0.32, amb: 0.24 });
+  { const f = clbFrame(Q(-0.8, -7.4), 5 + tn), tp = f(0, -14); a5Mass([['p', [f(-23, 2), f(-12, 3.4), f(2, 4), f(14, 3.2), f(23, 1), f(10, -0.6), f(-12, -0.4)], 2, 0.4]], R.redF, { grain: 0.1, amb: -0.1 }); a5Mass([['p', a5Sp([a5ePt(f(-24, 1.4), 1), a5ePt(f(-11, -5.6)), a5ePt(f(-2, -12.6)), a5ePt(f(1.6, -12.8)), a5ePt(f(11, -6.4)), a5ePt(f(24, 0.6), 1), a5ePt(f(2, 2.6))], 6), 6, 0.9]], R.red, { dir: (x, y) => Math.atan2(y - tp.y, x - tp.x), len: 12, wid: 1.6, grain: 0.14, amb: 0.12 }); a5Ln([f(-23, 1.4), f(-10, 2), f(2, 2.4), f(12, 1.8), f(23, 0.6)], R.gold.t[3]); for (const [x, y] of [[-11, -2], [0, -4.6], [11, -2.6]]) a5Ln([f(x * 0.3, -11), f(x, y)], R.red.t[0]); prPart(); prEll(f(0, -13), 2.2, 1.8, R.gold);
+    if (p.sd > 0.1) { const n = p.sd, e = (x, y) => a5ePt(f(x, y - 3.4 * n)); a5Mass([['p', a5Sp([a5ePt(f(-21, 0.6), 1), e(-11, -5), e(-3, -12), e(2, -12), e(10, -5.6), a5ePt(f(21, 0), 1), a5ePt(f(9, -4)), a5ePt(f(0, -8.6)), a5ePt(f(-10, -3.4))], 5), 2.4, 0.7]], R.sand, { dir: 0.3, len: 6, grain: 0.34, amb: 0.2 }); } }
+  // near arm, and its great square of shoulder plate
+  a5eSleeve(G.sR, G.eR, G.hR, 5.6, R.cloth, { k: 0.6, m: { amb: 0.12 } }); a5Mass([['c', clbMix(G.eR, G.hR, 0.16), clbMix(G.eR, G.hR, 0.82), 5.2, 4.2]], R.red, { dir: 1.2, len: 6, wid: 1.4, grain: 0.1, amb: 0.18, tone: lgsLame(G.hR.y - 8, 4.2, -0.3, G.hR.x) }); a5Grip(G.hR, AN, R.skin, 1, 1, 1);
+  { const q = C(-12, -15), a = p.cl * 0.5 * D2R, ux = -0.72 * Math.cos(a) - 0.7 * Math.sin(a), uy = -0.72 * Math.sin(a) + 0.7 * Math.cos(a); a5Mass([['p', a5Sp([a5ePt(C(-3.6, -13.4)), a5ePt(C(-12, -15), 1), a5ePt(C(-22, -4), 1), a5ePt(C(-20, 6), 1), a5ePt(C(-8, 1), 1), a5ePt(C(-3, -6))], 5), 6, 0.9]], R.red, { dir: 2.2, len: 9, grain: 0.08, amb: 0.14, tone: (x, y) => { const v = (((x - q.x) * ux + (y - q.y) * uy) / 4.4 % 1 + 1) % 1; return v < 0.2 ? 0.3 : v > 0.8 ? -0.34 : -0.02; } });
+    if (p.sd > 0.4) a5Mass([['p', a5Sp([a5ePt(C(-4, -13.6)), a5ePt(C(-12, -18.4)), a5ePt(C(-21, -6)), a5ePt(C(-13, -13))], 5), 2, 0.7]], R.sand, { dir: 0.4, len: 5, grain: 0.34, amb: 0.2 }); }
+  // the sand that's come up round him, year after year, and what grows in it
+  const md = p.md, mu = Math.max(0, md - 1), my = (x, y) => (y >= 0 ? y : y * (1 - 0.3 * Math.min(1, mu)) - mu * 15 * Math.pow(Math.max(0, 1 - (x + 3) * (x + 3) / 2900), 1.25)), mx = x => x * (1 + 0.1 * mu * Math.min(1, x * x / 1600));
+  a5Mass([['p', a5Sp([[-58, 3, 1], [-40, -3], [-31, -11], [-22, -12], [-10, -4], [4, -3], [15, -9], [24, -10], [34, -3], [50, 3, 1]].map(q => [mx(q[0]), my(q[0], q[1]), q[2] && mu < 0.1 ? 1 : 0]), 6), 7, 0.6]], R.sand, { dir: 0.06, len: 9, wid: 1.2, grain: 0.3, amb: 0.16, folds: [{ p: [[-34, my(-34, -8)], [-16, my(-16, -4)], [4, 0], [30, -3]], w: 3, d: 0.14 }] });
+  const G3 = ['#4c3448', '#8c6468', '#e0b48c'].map(PK); for (let i = 0; i < 26; i++) { const k = z => hash2(i, z, 211), x = k(1) < 0.6 ? -44 + 30 * k(2) : 14 + 22 * k(2), y = my(x, -1 - 6 * k(3)), l = 5 + 10 * k(4), ln = -0.2 - 0.6 * k(5) + 0.12 * Math.sin(T * 2.2 + i * 0.7) - 0.02 * sw; prPart(); prNoRim(); for (let j = 0; j < l; j++) prDot({ x: x + ln * j * j / l, y: y - j }, G3[j > l * 0.6 ? 2 : j > l * 0.3 ? 1 : 0]); }
+}
+a6Art('longspear', 2, LGS_POSES, lgsPaint, { piv: 40, hitY: 50, hitX: 0, hz: 20, stride: 46, lit: { dim: 0.08, wash: 0.26, sun: '#ffd49c', cool: '#a070b8' }, smooth: { hold: { tip: 0.6, cl: 0.4 } }, wants: v => v.u.lgsOut && !v.u.down, wantPose: v => (v && v.lgsK && v.lgsK.m === 'under' ? 'ou' : 'ot'),
+  live(p, q, k) {
+    // he breathes, and every so often he runs the spear out through his hands a little way, and in again
+    const L = 9.2, z = ((q % L) + L) % L, on = smooth(clamp((z - 4.4) / 0.9, 0, 1)) * (1 - smooth(clamp((z - 7.4) / 0.9, 0, 1))), B = LGS_POSES.iB, I = LGS_POSES.idle; if (on > 0) for (const n in LGS_POSES.guard) if (typeof B[n] === 'number' && n !== 'fl' && n !== 'hid') p[n] = lerp(p[n], lerp(I[n], B[n], on), k);
+    const s = Math.sin(q * 1.4); p.cy -= 0.7 * s * k; p.ly -= 0.6 * Math.sin(q * 1.4 - 0.7) * k; p.sp += 1.3 * Math.sin(q * 0.8) * k; p.tip += 1.2 * Math.sin(q * 0.9 + 1) * k; p.be += (0.07 * Math.sin(q * 0.7) + 0.05 * Math.sin(q * 1.9)) * k;
+  },
+  state(v, p, t, a) {
+    const F = View.F, S = v.lgsSp && v.lgsSp.F === F ? v.lgsSp : (v.lgsSp = { F, t, a: 0, va: 0, cx: p.cx, b: p.be }), dt = clamp(t - S.t, 0, 0.06);
+    if (dt > 0) { const vx = clamp((p.cx - S.cx) / dt * 0.8, -400, 400), A = 1.2 * Math.sin(t * 0.9) + vx * 0.03; S.va += ((A - S.a) * 100 - S.va * 10) * dt; S.a += S.va * dt; S.b = lerp(S.b, p.be, 1 - Math.exp(-dt * (p.be > S.b ? 14 : 4))); S.cx = p.cx; } S.t = t; p.sw = clamp(S.a, -14, 14); p.be = clamp(S.b, 0, 1.2); p.ht = Math.floor(t * 20) / 20; p.eye = p.eye > 0.5 ? 1 : 0;
+    // he's got his eye on somebody
+    if (p.am > 0.02 && a && a.sf && a.sf.to && !v.u.down) { const m = p.fl > 0.5 ? -1 : 1, q = a.sf.to; p.sp = lerp(p.sp, Math.atan2(q.y - v.y - p.ly, Math.max(20, m * (q.x - v.x - m * p.lx))) / D2R, clamp(p.am, 0, 1)); }
+    lgsHands(p); { const K = v.lgsK; if (K) K.sl = v.lgsSl != null ? smooth(clamp((t - v.lgsSl) / 0.8, 0, 1)) : 0; } const G = a5eRig(p, LGS_RIG), c = p.sp * D2R; v.lgsH = jgWorld(v, p, G.hL); v.lgsD = { x: (p.fl > 0.5 ? -1 : 1) * Math.cos(c), y: Math.sin(c) }; v.lgsP = p; if (typeof lgsEach === 'function') lgsEach(v, p, F, t, a);
+  },
+  art: { tall: 98, wide: 64, front: 34, mass: 1.1, camTall: 112, face: { x: 5, y: -83, size: 38 }, hurt: (q, p) => { const Q = LGS_POSES.hurt, o = { lean: p.lean - 3, eye: 0 }; for (const k of ['hx', 'cx', 'cy', 'cl', 'tip', 'be']) if (k in p) o[k] = p[k] + (Q[k] - p[k]) * 1.05; return o; } } });

@@ -175,15 +175,18 @@ const Rv2Score = Object.assign(Object.create(Rv2Base), {
   ID: 'rivalScore',
   script() {
     return [
-      { id: 'there', who: 'rival', mood: 'grin', text: 'There you are! I swept the whole ring for this. Took me all morning.' },
-      { id: 'swept', who: 'hero', mood: 'deadpan', text: 'You swept.' },
+      { id: 'there', who: 'rival', mood: 'grin', friends: { mage: 'tilt' }, cueWord: "swept", text: 'There you are! I swept the whole ring for this. Took me all morning.' },
+      { id: 'swept', who: 'hero', mood: 'deadpan', text: "All this? How'd you know we were coming?" },
+      { id: 'early', who: 'rival', mood: 'grin', text: "I didn't. I've swept it three mornings running." },
+      { id: 'wait', who: 'hero', mood: 'half', text: "How long have you been waiting for a rematch?" },
+      { id: 'since', who: 'rival', mood: 'serious', text: "Since the walk home.", friends: { mage: 'soft' } },
       { id: 'score', who: 'rival', mood: 'posing', text: rv2ScoreLine() },
       { id: 'sit', who: 'rival', mood: 'generous', others: true, text: 'Rest of you, sit outside the stones. This one\'s just us.' },
-      { id: 'heal', who: 'healer', mood: 'neutral', text: 'You heard him. Everyone sit down.' },
-      { id: 'hair', who: 'archer', mood: 'grin', text: 'Aim for the hair!' },
-      { id: 'nine', who: 'duelist', mood: 'smirk', text: 'He poses before every swing. I counted nine before he hit me.' },
-      { id: 'here', who: 'mage', mood: 'happy', text: "We're right here! Okay, we're sitting down. But right here." },
-      { id: 'hear', who: 'rival', mood: 'annoyed', text: 'I can hear all of you.' },
+      { id: 'heal', who: 'healer', mood: 'neutral', friends: { duelist: 'look' }, cueWord: "sit", text: 'You heard him. Everyone sit down.' },
+      { id: 'hair', who: 'archer', mood: 'grin', friends: { duelist: 'soft' }, text: 'Aim for the hair!' },
+      { id: 'nine', who: 'duelist', mood: 'smirk', friends: { hero: 'tilt' }, cueWord: "poses", text: 'He poses before every swing. I counted nine before he hit me.' },
+      { id: 'here', who: 'mage', mood: 'happy', text: this.here('duelist') ? "Okay, that's one! Do we count the jump off the rock?" : "Okay, I'm sitting! You can hit him now!" },
+      { id: 'hear', who: 'rival', mood: 'annoyed', react: 'sweat', friends: { mage: 'duck', duelist: 'soft' }, cueWord: "hear", text: this.here('duelist') && this.here('mage') ? "I can hear you counting." : "I can hear you." },
       { id: 'ready', who: 'rival', mood: 'serious', text: 'No going easy this time. Even fight. Ready, Matchstick?' },
     ];
   },
@@ -262,11 +265,10 @@ const Rv2Score = Object.assign(Object.create(Rv2Base), {
           if (c > 0.5 && q < 0) p.lHy += Math.floor((t * 4) % 2);
         }
         if (k === 'mage') {
-          // "We're right here!": both hands up, waving; "But right here.": the book hugged
-          const wv = ev(t, this.S_('here') - 0.1, A('here', 'Okay') - 0.05, 0.2, 0.3), q = t - this.S_('here');
+          const wv = ev(t, this.S_('here') - 0.1, A('here', '!') + 0.1, 0.2, 0.3), q = t - this.S_('here');
           this.toward(p, { lEx: 4, lEy: -26, lHx: 6 + 2 * Math.sin(q * 13), lHy: -34, rEx: -3, rEy: -24, rHx: -4 - 2 * Math.sin(q * 13 + 1), rHy: -31, tip: -6 }, wv);
           p.drop -= wv * Math.max(0, Math.sin(q * 11)) * 0.9;
-          const hug = ev(t, A('here', 'But') - 0.1, this.E_('here') + 0.3, 0.25, 0.4); p.tip += 6 * hug;
+          const hug = ev(t, A('here', '!') + 0.1, this.E_('here') + 0.3, 0.25, 0.4); p.tip += 6 * hug;
         }
         // "I can hear all of you.": they go quiet, heads down a little
         const sh = ev(t, this.S_('hear') + 0.2, this.E_('hear') + 0.4, 0.3, 0.5); p.tip += 5 * sh;
@@ -304,6 +306,9 @@ const Rv2Score = Object.assign(Object.create(Rv2Base), {
       [A('there', 'Took') + 0.3, BACK, 0.45],
       [this.E_('there') - 0.4, rvq('idle'), 0.5],
       [this.S_('swept') + 0.5, PROUD, 0.35],
+      [A('early', 'three') + 0.2, SWEEP, 0.4],
+      [this.E_('early') + 0.1, rvq('idle'), 0.45],
+      [this.S_('since') + 0.3, rvq('idle', { tip: 6, lean: 3 }), 0.4],
       [this.S_('score') + 0.35, rvq('poseB', { fire: 0.9 }), 0.4, 'out'],
       [this.S1('sit') + 0.25, rvq('idle'), 0.4],
       [A('sit', 'Rest') + 0.35, SHOO, 0.3],
@@ -352,14 +357,21 @@ const Rv2Score = Object.assign(Object.create(Rv2Base), {
       [T.see, { x: 492, y: 216, z: 2.7 }],
       [T.land + 0.3, { x: 470, y: 228, z: 2.5 }],
       [T.walk + T.walkD * 0.6, { x: 400, y: 236, z: 2.15 }],
-      [T.arr + 0.4, { x: 318, y: 242, z: 1.95 }],
-      [this.S_('score') + 0.2, { x: 318, y: 242, z: 2.0 }],
+      [T.arr + 0.4, { x: 306, y: 256, z: 1.52 }],
+      [this.S_('score') + 0.2, { x: 309, y: 256, z: 1.54 }],
       [this.S_('score') + 1.2, { x: 372, y: 238, z: 2.6 }],
       [this.E_('score') - 0.2, { x: 374, y: 238, z: 2.6 }],
-      [this.E_('score') + 0.8, { x: 276, y: 246, z: 1.85 }],
-      [this.S1('hear', 'ready') + 0.2, { x: 276, y: 246, z: 1.85 }],
-      [this.S_('ready') + 1.0, { x: 316, y: 242, z: 2.3 }],
-      [this.len, { x: 320, y: 242, z: 2.45 }],
+      [this.E_('score') + 0.95, { x: 307, y: 254, z: 1.46 }],
+      // Pan to the seated hecklers before they start. The active
+      // portrait covers the outside quarter of the screen.
+      ...(this.anyHere() ? [
+        [this.E_('sit') - 1.3, { x: 307, y: 254, z: 1.46 }],
+        [this.E_('sit') + 0.25, { x: 175, y: 274, z: 1.62 }],
+        [this.S_('hear') - 1.3, { x: 175, y: 274, z: 1.62 }],
+        [this.S_('hear'), { x: 322, y: 254, z: 1.56 }],
+      ] : []),
+      [this.S_('ready') + 1.0, { x: 323, y: 256, z: 1.65 }],
+      [this.len, { x: 327, y: 258, z: 1.7 }],
     ], t);
   },
   // the fallen stone he waits on: a low slab lying at the back of the ring, its top lit gold by the sun behind it
@@ -407,6 +419,8 @@ const Rv2Again = Object.assign(Object.create(Rv2Base), {
       this.V.last === 'won'
         ? { id: 'hi', who: 'rival', mood: 'grin', text: 'Matchstick! Back for more? Last time went great. For me.' }
         : { id: 'hi', who: 'rival', mood: 'serious', text: 'There you are. I\'ve been practicing every day since. Ask anyone.' },
+        { id: 'rematch', who: 'hero', mood: 'half', text: this.V.last === 'won' ? "You'd think I'd forgotten. What's the score now?" : "I saw that last swing. That's new." },
+        ...(this.V.last === 'won' ? [] : [{ id: 'new', who: 'rival', mood: 'grin', text: "You like it? Wait till you see the rest." }]),
       { id: 'score', who: 'rival', mood: 'posing', text: rv2ScoreLine() },
       { id: 'rules', who: 'rival', mood: 'grin', text: 'Same rules. Just us. Unless you want help.' },
     ];
@@ -494,11 +508,12 @@ const Rv2Again = Object.assign(Object.create(Rv2Base), {
       [T.kataEnd - 2.6, { x: 384, y: 234, z: 2.5 }],
       [this.S1('again', 'hi') + 0.8, { x: 266, y: 244, z: 1.75 }],
       [T.turn - 0.4, { x: 290, y: 242, z: 1.8 }],
-      [T.spin + 0.4, { x: 330, y: 240, z: 2.15 }],
+      [T.spin + 0.4, { x: 312, y: 254, z: 1.55 }],
+      [this.S_('rematch') + 0.5, { x: 298, y: 255, z: 1.56 }],
       [this.S_('score') + 1.0, { x: 372, y: 238, z: 2.6 }],
       [this.E_('score') - 0.2, { x: 372, y: 238, z: 2.6 }],
-      [this.S_('rules') + 1.2, { x: 276, y: 246, z: 1.85 }],
-      [this.len, { x: 280, y: 246, z: 1.9 }],
+      [this.S_('rules') + 1.2, { x: 319, y: 255, z: 1.56 }],
+      [this.len, { x: 319, y: 255, z: 1.58 }],
     ], t);
   },
   cueList() {
@@ -516,10 +531,12 @@ const Rv2Together = Object.assign(Object.create(Rv2Base), {
   ID: 'rivalTogether',
   script() {
     return [
-      { id: 'all', who: 'rival', mood: 'annoyed', text: 'All of you? I swept this for two people.' },
-      { id: 'bits', who: 'mage', mood: 'happy', text: 'We\'ll stand on the swept bits!' },
-      { id: 'bits', who: 'duelist', mood: 'smirk', without: 'mage', text: 'Count the poses for me.' },
-      { id: 'fine', who: 'rival', mood: 'grin', text: 'Fine. More people to watch me win.' },
+      { id: 'all', who: 'rival', mood: 'annoyed', react: 'alert', text: 'All of you? I swept this for two people!' },
+      { id: 'bits', who: 'mage', mood: 'happy', friends: { archer: 'soft' }, text: 'We\'ll stand on the swept bits!' },
+      { id: 'bits', who: 'duelist', mood: 'smirk', without: 'mage', text: 'You missed a bit over here.' },
+      { id: 'help', who: 'hero', mood: 'half', text: "We'll help you sweep up afterwards." },
+      { id: 'deal', who: 'rival', mood: 'posing', text: "You heard him. I'm holding you to that.", friends: { duelist: 'laugh' } },
+      { id: 'fine', who: 'rival', mood: 'grin', text: 'Fine. More room on that side. Come on!' },
     ];
   },
   plan() {
@@ -596,9 +613,11 @@ const Rv2Together = Object.assign(Object.create(Rv2Base), {
     return this.camTrack([
       [0, { x: 250, y: 246, z: 2.0 }],
       [T.walk.duelist + 1.6, { x: 280, y: 244, z: 1.85 }],
-      [this.S_('all') + 0.6, { x: 300, y: 242, z: 1.95 }],
-      [this.S_('fine') + 0.4, { x: 312, y: 242, z: 2.05 }],
-      [this.len, { x: 316, y: 242, z: 2.2 }],
+      [this.S_('all') + 0.6, { x: 310, y: 260, z: 1.45 }],
+      [this.S_('help'), { x: 272, y: 260, z: 1.36 }],
+      [this.S_('deal'), { x: 310, y: 260, z: 1.42 }],
+      [this.S_('fine') + 0.4, { x: 315, y: 259, z: 1.52 }],
+      [this.len, { x: 320, y: 259, z: 1.6 }],
     ], t);
   },
   cueList() { const T = this.T; return [['zap', this.S_('fine') + 0.4, 'rvZap'], ['glint', this.S_('fine') + 1.2, 'rvGlint'], ['ig', T.square + 0.5, 'rvIgnite']]; },
@@ -747,28 +766,40 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
   // the soup's own hero (the ladle), seated the whole time
   heroSprite: CampScene.heroSprite,
     script() {
-    const V = this.V, { him, you } = rv2Score(), won = V.won;
+    const V = this.V, won = V.won, score = rv2Score();
+    // A standalone replay can start without a previous duel on the board.
+    const him = score.him || (!score.you && !won ? 1 : 0), you = score.you || (!score.him && won ? 1 : 0);
     const L = [
-      { id: 'host1', who: 'healer', mood: 'surprised', text: 'There\'s someone out there. Oh, it\'s just him.' },
-      { id: 'host1', who: 'mage', mood: 'surprised', without: 'healer', text: 'Someone\'s out there. Oh! Okay, it\'s just him.' },
-      { id: 'bowl', who: 'rival', mood: 'generous', text: 'I brought my own bowl. Don\'t make it weird.' },
+      { id: 'host1', react: 'notice', who: 'healer', mood: 'surprised', text: 'There\'s someone out there. Oh, it\'s just him.' },
+      { id: 'host1', react: 'notice', who: 'mage', mood: 'surprised', without: 'healer', text: 'Someone\'s out there. Oh! Okay, it\'s just him.' },
+      { id: 'hide', who: 'duelist', mood: 'smirk', text: 'Quick. Hide the pot.', friends: { mage: 'duck' }, cueWord: 'Hide' },
+      { id: 'bowl', who: 'rival', mood: 'generous', friends: { healer: 'look' }, text: this.here('duelist') ? "I can see the pot, Simon. Is there any left? I brought my own bowl." : "Is there any left? I brought my own bowl." },
+      { id: 'welcome', who: 'hero', mood: 'half', text: "I was wondering when you'd smell it." },
       { id: 'host2', who: 'healer', mood: 'smile', text: 'There\'s plenty. Go ahead and sit.' },
       { id: 'host2', who: 'mage', mood: 'happy', without: 'healer', text: 'There\'s lots! Sit anywhere. Not there, that\'s hot.' },
     ];
     if (won) {
       L.push({ id: 'score', who: 'rival', mood: 'grin', text: `So it's ${rv2Num(Math.max(him, you))} to ${rv2Num(Math.min(him, you))}. ${you > him ? 'You. ' : you === him ? 'Even. ' : ''}Which is fine. Scores go up and down. Mine mostly goes up.` });
-      L.push({ id: 'steal', who: 'rival', mood: 'laughing', text: V.caught ? 'That catch, though. You threw my own bolt back at me. I\'m stealing that.' : 'That last cut, though. Where did you learn that? I\'m stealing it.' });
+      L.push({ id: 'steal', who: 'rival', mood: 'laughing', friends: { duelist: 'look' }, cueWord: "stealing", text: V.caught ? 'That catch, though. You threw my own bolt back at me. I\'m stealing that.' : 'That last cut, though. Where did you learn that? I\'m stealing it.' });
     } else L.push({ id: 'score', who: 'rival', mood: 'serious', text: `That was close. Closer than ${rv2Num(him)} to ${rv2Num(you)} makes it sound.` });
     L.push(
       // (his long line in two breaths, as he'd say it)
-      { id: 'up', who: 'rival', mood: 'grin', text: 'Where are you all going anyway? Up? Everyone goes up.' },
-      { id: 'bird', who: 'rival', mood: 'grin', text: 'I went up once. There was a bird the size of a house. I came back down. Not scared. The bird just had a lot going on.' },
+      { id: 'trail', who: 'hero', mood: 'neutral', text: won ? "I'll show you tomorrow. I'm heading up the ridge early." : "Next time I'll get you. Then I'm going up the ridge." },
+      { id: 'up', who: 'rival', mood: 'grin', text: 'Are you going all the way up? Past the nest?' },
+      { id: 'whyNest', who: 'hero', mood: 'neutral', text: 'Yeah. Why?' },
+      { id: 'bird', who: 'rival', mood: 'grin', friends: { mage: 'notice', duelist: 'tilt' }, cueWord: 'house', text: 'There\'s a bird up there the size of a house. I came down so fast I passed a rock I\'d kicked loose. And before you ask, I wasn\'t running. It was downhill.' },
+      { id: 'safe', who: 'hero', mood: 'worried', text: "Were you up there on your own?" },
+      { id: 'company', who: 'rival', mood: 'quiet', text: "Yeah. Most days I am." },
       { id: 'quiet', text: 'For a while the only sound is his spoon scraping the bowl.', pre: 1.2 },
-      { id: 'look', text: 'He looks at {hero}\'s sword, and then at his own.', pre: 0.4 },
-      { id: 'yours', who: 'rival', mood: 'quiet', text: 'Does yours ever say anything?', pre: 0.5 },
+      { id: 'look', text: 'He glances at {hero}\'s sword, then down at his own. This time {hero} notices.', pre: 0.4 },
+      { id: 'yours', who: 'rival', mood: 'quiet', friends: { hero: 'bow' }, text: 'Does yours ever say anything?', pre: 0.5 },
       { id: 'no', who: 'hero', mood: 'neutral', text: 'Why? Does yours?', pre: 0.3 },
-      { id: 'mine', who: 'rival', mood: 'serious', text: 'Sometimes I run my hand along here and it gets warm. Do you think the embers can hear us?' },
-      { id: 'never', who: 'rival', mood: 'quiet', text: 'I mean, I talk to mine. Gets pretty quiet up there. Is there any more soup?', pre: 0.6 },
+      { id: 'mine', who: 'rival', mood: 'serious', friends: { healer: 'soft' }, cueWord: "warm", text: 'Sometimes I run my hand along here and it gets warm. Do you think the embers can hear us?' },
+      { id: 'answer', who: 'hero', mood: 'neutral', text: "I don't know. What do you say to it?", friends: { healer: 'look' } },
+      { id: 'never', who: 'rival', mood: 'quiet', friends: { duelist: 'tilt' }, cueWord: "soup", text: 'What I did that day. Who I ran into. Is there any more soup?', pre: 0.6 },
+      { id: 'more', who: 'hero', mood: 'half', text: "Yeah. Bring your bowl over." },
+      { id: 'invite', who: 'hero', mood: 'neutral', text: this.anyHere() ? "You can just come and sit with us, you know. Even if we've eaten." : "If you see my fire, come and sit with me. Even if I've eaten.", friends: { mage: 'soft' } },
+      { id: 'accept', who: 'rival', mood: 'quiet', text: "...I might do that." },
       { id: 'morn', text: won && V.give ? 'He eats two more bowls. In the morning he\'s gone. The bowl is washed and left by the fire, with a whetstone in it.'
         : 'In the morning he\'s gone. The bowl is washed and left by the fire.' });
     return L;
@@ -779,7 +810,7 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
     T.in = 1.0; T.edge = T.in + this.walkLen(RV2B.in, 28);
     this.wait = (i, t) => {
       const id = this.LINES[i].id;
-      if (id === 'host1') return Math.max(t, T.in + 1.6);
+      if (id === 'host1' || id === 'hide') return Math.max(t, T.in + 1.6);
       if (id === 'bowl') { t = Math.max(t, T.edge + 0.3); T.lift = t + 0.1; return t; }
       if (id === 'host2') {
         if (host === 'mage') { T.go = this.E[i - 1] + 0.1; T.hotArr = T.go + this.walkLen([RV2B.edge, RV2B.hot], 26); return Math.max(t, T.hotArr - 1.2); }
@@ -838,6 +869,11 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
     const p = Object.assign({}, Camp.pose(k, t));
     const look = Math.max(ev(t, T.in + 1.2, this.S_('quiet') + 0.4, 0.6, 0.8), ev(t, this.S_('yours') - 0.1, T.dark, 0.5, 0.5));
     const hush = ev(t, this.S_('quiet') + 0.2, this.S_('yours'), 0.5, 0.4);
+    if (k === 'duelist') {
+      const warn = ev(t, this.S_('hide'), this.E_('hide') - 0.1, 0.25, 0.45);
+      this.toward(p, { lHx: 7, lHy: -25, lean: 4, tip: 4 }, warn);
+      p.tip += 9 * ev(t, A('bowl', 'Simon'), A('bowl', 'left'), 0.25, 0.45);
+    }
     if (k === 'mage') { p.tip = lerp(p.tip, -1, look); p.look = look > 0.5 ? 1 : p.look; p.tip += 4 * hush; }
     else { p.tip = (p.tip || 0) - 3 * look + 3 * hush; }
     if (k === this.host) {
@@ -876,8 +912,8 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
     const K = [
       [0, STAND],
       [T.lift + 0.35, SHOW, 0.35],
-      [A('bowl', 'Don') + 0.1, SHOW, 0.2],
-      [A('bowl', 'weird') + 0.3, STAND, 0.45],
+      [A('bowl', 'bowl') + 0.1, SHOW, 0.2],
+      [this.E_('bowl') + 0.25, STAND, 0.45],
     ];
     if (this.host === 'mage') K.push([T.down + 0.5, LOW, 0.5], [T.hop + 0.02, LOW, 0.05], [T.hop + 0.2, rvq('idle', { drop: -1, tip: -8, lean: -2, lEx: 8, lEy: -22, lHx: 11, lHy: -26, fire: 0.25 }), 0.18, 'out'], [T.go2 + 0.2, STAND, 0.35]);
     K.push(
@@ -892,9 +928,9 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
     );
     else K.push([this.S_('score') + 0.3, DOWN, 0.5], [this.E_('score') - 0.1, HEELS, 0.5]);
     K.push(
-      [A('up', 'Up') - 0.05, HEELS, 0.1], [A('up', 'Up') + 0.25, LIFT, 0.3], [A('up', 'Everyone') + 0.2, HEELS, 0.4],
+      [A('up', 'up') - 0.05, HEELS, 0.1], [A('up', 'up') + 0.25, LIFT, 0.3], [A('up', 'nest') + 0.2, HEELS, 0.4],
       [A('bird', 'bird') - 0.1, HEELS, 0.1], [A('bird', 'size') + 0.1, WIDE, 0.4], [A('bird', 'house') + 0.3, WIDE, 0.2], [A('bird', 'came') + 0.2, HEELS, 0.4],
-      [A('bird', 'Not') - 0.05, HEELS, 0.05], [A('bird', 'Not') + 0.25, LIFT, 0.3], [A('bird', 'The bird') + 0.2, HEELS, 0.4],
+      [A('bird', 'before') - 0.05, HEELS, 0.05], [A('bird', 'before') + 0.25, LIFT, 0.3], [A('bird', 'running') + 0.2, HEELS, 0.4],
       [this.S_('quiet') + 0.7, DOWN, 0.9],
       [T.set + 0.55, SET, 0.55],
       [T.lookSw - 0.05, Object.assign({}, HEELS, { tip: 4, lHx: 6, lHy: -12, lEy: -13 }), 0.5],
@@ -913,14 +949,14 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
     if (t > T.full + 0.8 && t < this.S_('quiet') + 0.5) {
       const u = (t - T.full - 0.8) % 4.6, e = ev(u, 0.2, 1.3, 0.3, 0.35);
       const busy = Math.max(ev(t, A('score', 'Mine') - 0.1, this.E_('score'), 0.1, 0.2), won ? ev(t, pointAt - 0.3, A('steal', 'stealing') + 0.5, 0.1, 0.2) : 0,
-        ev(t, A('up', 'Up') - 0.2, A('up', 'Everyone') + 0.5, 0.1, 0.2), ev(t, A('bird', 'size') - 0.3, A('bird', 'The bird') + 0.5, 0.1, 0.2));
+        ev(t, A('up', 'up') - 0.2, A('up', 'nest') + 0.5, 0.1, 0.2), ev(t, A('bird', 'size') - 0.3, A('bird', 'running') + 0.5, 0.1, 0.2));
       p = poseMix(p, EAT, e * (1 - busy));
     }
     // the bowl held under the ladle while the hero fills it
     if (this.bowl) { const hold = ev(t, T.hold, T.full, 0.3, 0.3); if (hold > 0) this.rvReach(p, C, this.bowl.x - 1, this.bowl.y + 4, hold); }
     if (C.on > 0.01) this.castWalk(p, C.gone, C.on);
     // laughing at his own story (the bird); a breath now and then
-    const lg = ev(t, A('bird', 'lot') - 0.1, this.E_('bird'), 0.2, 0.3); p.drop += lg * (Math.floor(t * 7) % 2);
+    const lg = ev(t, A('bird', 'downhill') - 0.1, this.E_('bird'), 0.2, 0.3); p.drop += lg * (Math.floor(t * 7) % 2);
     p.breath = 0;
     return p;
   },
@@ -1004,16 +1040,17 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
     return this.camTrack([
       [0, { x: 326, y: 230, z: 2.5 }],
       [T.in + 0.6, { x: 330, y: 232, z: 2.45 }],
-      [T.edge, { x: 378, y: 238, z: 2.3 }],
-      [T.sit, { x: 366, y: 240, z: 2.4 }],
+      [T.edge, { x: 391, y: 238, z: 1.98 }],
+      [this.S_('welcome'), { x: 367, y: 239, z: 1.68 }],
+      [T.sit, { x: 365, y: 240, z: 2.1 }],
       [T.hArr + 0.2, { x: 344, y: 242, z: 2.6 }],
       [T.full + 0.4, { x: 344, y: 242, z: 2.6 }],
-      [T.hSit + 0.8, { x: 340, y: 240, z: 2.45 }],
-      [this.S_('quiet') + 0.4, { x: 340, y: 240, z: 2.45 }],
-      [T.lookMine, { x: 366, y: 244, z: 2.85 }],
-      [this.E_('mine'), { x: 362, y: 244, z: 2.85 }],
-      [T.rStand + 0.2, { x: 344, y: 242, z: 2.6 }],
-      [T.dark + 1.3, { x: 342, y: 242, z: 2.6 }],
+      [T.hSit + 0.8, { x: 338, y: 240, z: 2.02 }],
+      [this.S_('quiet') + 0.4, { x: 338, y: 240, z: 2.04 }],
+      [T.lookMine, { x: 349, y: 240, z: 2.22 }],
+      [this.E_('mine'), { x: 342, y: 240, z: 2.18 }],
+      [T.rStand + 0.2, { x: 335, y: 240, z: 2.02 }],
+      [T.dark + 1.3, { x: 332, y: 239, z: 2.12 }],
     ], t);
   },
 
@@ -1042,6 +1079,7 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
       const dx = s.at.x - F.x, sway = 1 + 0.07 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
       sprShadow(g, s.st, s.at.x, s.at.y, morn ? 0.3 : Math.sign(dx || 1) * 0.95 * sway, morn ? 0.12 : 0.16, morn ? 0.3 : 0.5);
     }
+    const beat = morn ? null : this.stageReaction(t, all);
     const B = this.bowlAt(t);
     Lens.chunky(q => {
       if (!morn) { Camp.drawStars(q, t); Camp.drawLantern(q, t); Camp.drawCandle(q, t); }
@@ -1052,7 +1090,7 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
     for (const s of all) {
       const nearL = s.k === 'hero' && this.seats.hero && this.seats.hero.hands && this.seats.hero.hands.nearL;
       if (s.k === 'hero' && !morn && !nearL) Lens.chunky(q => this.drawCarried(q, t, I));
-      campSprite(g, s.st, s.at.x, s.at.y - (s.at.lift || 0), morn ? 0.6 : I);
+      campSprite(g, s.st, s.at.x, (s.yDraw ?? s.at.y) - (s.at.lift || 0), morn ? 0.6 : s.k === 'mage' ? 0.78 * I : I);
       if (s.k === 'hero' && !morn && nearL) Lens.chunky(q => this.drawCarried(q, t, I));
       if (s.k === 'rival') { const fn = this.afterOf('rival'); if (fn) Lens.chunky(fn); if (B && !B.ground) Lens.chunky(q => rv2dBowl(q, B.x, B.y, B.full, t, false)); }
     }
@@ -1060,7 +1098,7 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
     g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
     const blob = (x, y, r, col, a) => { g.globalAlpha = a; g.drawImage(Light.grad(col), x - r, y - r, r * 2, r * 2); };
     if (!morn) {
-      blob(F.x, F.y - 12, 42, [255, 140, 60], 0.32 * I); blob(F.x, F.y - 6, 14, [255, 210, 140], 0.32 * I);
+      blob(F.x, F.y - 12, 35, [255, 140, 60], 0.23 * I); blob(F.x, F.y - 6, 14, [255, 210, 140], 0.32 * I);
       blob(L.x, L.y + 2, 12, [255, 200, 120], 0.35); blob(CAMP.candle.x, CAMP.candle.y - 3, 6, [255, 200, 120], 0.3);
       if (this.here('mage')) blob(Camp.SEATS.mage.x - 6, Camp.SEATS.mage.y - 10, 8, [160, 200, 255], 0.07 + 0.03 * Math.sin(t * 1.7));
       blob(408, 128, 20, [150, 160, 220], 0.12);
@@ -1073,6 +1111,7 @@ const Rv2Bowl = Object.assign(Object.create(Rv2Base), {
         for (let j = 0; j < h; j++) q.fillRect(Math.round(x + lean * j), base - j, j < h - 3 ? 2 : 1, 1);
       }
     });
+    this.drawReaction(beat);
     Lens.end(ctx, { tilt: 0.5 });
     Lens.focus = f0;
     uiBegin(); this.drawUI(t); uiEnd(ctx);

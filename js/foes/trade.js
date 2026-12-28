@@ -70,23 +70,23 @@ const trMenu = () => {
   const M = Menu, key = code => code === 'KeyC' || (App.padUsed && code === 'KeyA');
   const nth = (F, u) => { const L = F.forecast ? F.forecast(8) : [], i = L.indexOf(u); return i > 0 ? 'GOES ' + ['', '2ND', '3RD', '4TH', '5TH', '6TH', '7TH', '8TH'][i] : 'LATER'; };
   const who = (F, what) => { const u = F.turn, L = trWho(F, u, what); a5List(L.map(h => ({ label: h.name, note: what === 'turn' ? nth(F, h) : what === 'focus' ? h.focus + ' FOCUS' : what === 'fx' ? (trBad(h).map(k => TR_NAME[k]).join(', ') || 'NOTHING BAD') : TR_THINGS[what].note ? TR_THINGS[what].note(F, h) : '',
-    hint: what === 'turn' ? h.name + ' goes now, and ' + u.name + ' goes when ' + h.name + ' would have' : what === 'focus' ? u.name + ' gets ' + h.focus + ' Focus, ' + h.name + ' gets ' + u.focus : what === 'fx' ? u.name + ' gets ' + (trBad(h).map(k => TR_NAME[k].toLowerCase()).join(', ') || 'nothing bad') + ', ' + h.name + ' gets ' + (trBad(u).map(k => TR_NAME[k].toLowerCase()).join(', ') || 'nothing bad') : TR_THINGS[what].name,
+    hint: what === 'turn' ? h.name + ' acts now. ' + u.name + ' takes their place in the turn order' : what === 'focus' ? u.name + ' gets ' + h.focus + ' Focus, ' + h.name + ' gets ' + u.focus : what === 'fx' ? u.name + ' gets ' + (trBad(h).map(k => TR_NAME[k].toLowerCase()).join(', ') || 'nothing bad') + ', ' + h.name + ' gets ' + (trBad(u).map(k => TR_NAME[k].toLowerCase()).join(', ') || 'nothing bad') : TR_THINGS[what].name,
     go: () => { trDo(F, what, h); if (F.phase !== 'menu') Menu.mode = null; } })), { from: () => open(F) }); };
   const open = F => { const u = F.turn, row = (id, label, hint, why) => { const L = trWho(F, u, id); return { label, hint, why, ok: L.length > 0, go: () => { who(F, id); return null; } }; };
-    a5List([row('turn', 'Turn places', 'Swap places in the turn order with a friend. They go now', u.trStuck ? u.name + ' is stuck in place' : 'Nobody can swap places right now'), row('fx', 'Bad effects', 'Swap every bad effect with a friend', 'Neither of them has anything bad'), row('focus', 'Focus', 'Swap Focus with a friend', 'They all have the same Focus')].concat(Object.keys(TR_THINGS).filter(k => trWho(F, u, k).length).map(k => row(k, TR_THINGS[k].name, TR_THINGS[k].hint || TR_THINGS[k].name, '')))); };
+    a5List([row('turn', 'Turn places', 'Swap turns with an ally. They act immediately', u.trStuck ? u.name + ' is stuck in place' : 'Nobody can swap places right now'), row('fx', 'Bad effects', 'Trade all your bad effects for an ally\'s', 'No bad effects to trade'), row('focus', 'Focus', 'Swap Focus with a friend', 'Everyone has the same Focus')].concat(Object.keys(TR_THINGS).filter(k => trWho(F, u, k).length).map(k => row(k, TR_THINGS[k].name, TR_THINGS[k].hint || TR_THINGS[k].name, '')))); };
   M.trOpen = open; const kk = M.key; M.key = function (code) { if (this.mode === 'main' && key(code) && trCan(App.F, App.F.turn)) { open(App.F); return true; } return kk.call(this, code); };
   const cl = M.click; M.click = function (x, y, b) { const R = this.trR; if (this.mode === 'main' && b === 0 && R && x >= R[0] && x < R[0] + R[2] && y >= R[1] && y < R[1] + R[3] && trCan(App.F, App.F.turn)) { open(App.F); return; } return cl.call(this, x, y, b); };
   const dr = M.draw; M.draw = function (t) {
     const r = dr.call(this, t), F = App.F; this.trR = null; if (this.mode !== 'main' || !trCan(F, F && F.turn)) return r; const x = 446, y = 18;
-    cueKey(x, y, 13, { letter: App.padUsed ? (typeof PAD_NAME !== 'undefined' ? PAD_NAME.KeyA : 'LT') : 'C', next: true }); uiText('TRADE', x + 12, y + 4, { color: HY.gold, edge: 'line' }); this.trR = [x - 10, y - 8, 54, 18]; Tips.add(...this.trR, 'TRADE', 'Once a round, swap turn places, bad effects or Focus with a friend. It doesn\'t use the turn up.'); return r;
+    cueKey(x, y, 13, { letter: App.padUsed ? (typeof PAD_NAME !== 'undefined' ? PAD_NAME.KeyA : 'LT') : 'C', next: true }); uiText('TRADE', x + 12, y + 4, { color: HY.gold, edge: 'line' }); this.trR = [x - 10, y - 8, 54, 18]; Tips.add(...this.trR, 'TRADE', 'Swap turns, bad effects or Focus with an ally. You can still act after trading Focus or bad effects.'); return r;
   };
 };
 if (typeof Menu !== 'undefined') trMenu(); else document.addEventListener('DOMContentLoaded', () => { if (typeof Menu !== 'undefined') trMenu(); });
 if (typeof COACH !== 'undefined') {
   COACH.trade = { who: 'sister', face: 'calm', title: 'TRADE', pages: [
-    'Nobody here has any money. They swap. So we can too. Press C, once a round, on anybody\'s turn.',
-    'You can swap places in the turn order, or your bad effects, or your Focus. It\'s free. Simon has already tried to swap a hat.',
-    'They\'ll try it on you as well. If somebody puts a hand out, press as the hands meet. Clean, and you get the good half.',
+    'Nobody here has any money. They swap. We can too! Press C to Trade once a round. I checked. Hats don\'t count.',
+    'Trade your Focus or your bad effects and you can still act. Trade turns and the other person goes right now.',
+    'Watch out for their hands! Press when they meet. GOOD stops the deal. CLEAN gets you the better half.',
   ] };
   if (typeof COACH_SHOWN !== 'undefined') COACH_SHOWN.add('trade');
   const up0 = Coach.update; Coach.update = function (F) { const r = up0.call(this, F); if (!this.on && F && !F.over && !App.auto && F.phase === 'menu' && Menu.mode === 'main' && App.runKind && App.runKind !== 'lesson' && trCan(F, F.turn)) this.tryF(F, 'trade'); return r; };

@@ -50,8 +50,8 @@ const fsPass = (k, extra) => Object.assign({ at: FS.passes[k], input: 'press', h
 
 MOVES.firestorm = {
   name: 'Firestorm', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
-  hint: 'With Sophie. Deals massive damage across all enemies. Press the keys while you both charge up.',
-  note: "Once per fight. Uses both full ultimate rings and Sophie's turn. Both must be in the front three.",
+  hint: "Call down Sophie's storm and cut through every enemy for massive damage. Enter the keys in order.",
+  note: 'The last hit delays the target. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
   dashAt: FS.passes[0] - 0.08,
   // her three keys; his catch; his four dashes; her last key; his strike from the sky
   qte: { groups: [[0, 1, 2], [3], [4, 5, 6, 7], [8], [9]] },          // (indices among the presses: autos don't count)
@@ -136,8 +136,10 @@ MOVES.firestorm = {
           const d2 = q - (p + 0.21); if (d2 >= 0 && d2 < 0.05 && p !== P[3]) fl = Math.max(fl, 0.5);          // a second flicker
         }
         const dl = q - LF; if (dl >= 0) fl = Math.max(fl, dl < 0.06 ? 1.25 : Math.max(0, 1 - (dl - 0.06) / 0.5) * 0.95 + 0.05);
-        L.strobe = env * Math.max(0, 1 - Math.min(1, fl) - (dl >= 0 ? smooth(dl / 0.5) : 0));
-        L.flash = env * Math.min(1.25, fl) * 0.75;
+        // Keep the fork and the exit of each dash visible between strikes.
+        const calm = Settings.motion === 'reduced';
+        L.strobe = calm ? 0 : .62 * env * Math.max(0, 1 - Math.min(1, fl) - (dl >= 0 ? smooth(dl / 0.5) : 0));
+        L.flash = calm ? 0 : env * Math.min(1.25, fl) * 0.52;
       }
       return L;
     },
@@ -190,7 +192,7 @@ function pairPartner(F, u, m) {
 // why the pair move can't be used now (null: it can)
 function pairWhyNot(F, u, m) {
   const p = pairPartner(F, u, m), name = KITS[m.pair.who].name;
-  if (F.pairUsed && F.pairUsed[Object.keys(MOVES).find(k => MOVES[k] === m)]) return 'Used this fight. A pair move is once a fight';
+  if (F.pairUsed && F.pairUsed[Object.keys(MOVES).find(k => MOVES[k] === m)]) return 'You already used ' + m.name + ' this fight.';
   if (!p) return name + ' must be in the front three, standing';
   const busy = PAIR_BUSY.find(id => fxHas(p, id));
   if (busy) return name + ' can\'t act right now';

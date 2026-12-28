@@ -30,11 +30,13 @@ const FN_HEARD = ['Heard that one!', 'And another!', 'Oh, very nice!', "That's t
   const N = 360, R0 = { ff: 12.5, fb: 4.5, ffy: 14.5, fby: 0, air: 10, lean: -3, lEx: 7, lEy: -19, lHx: 5, lHy: -15.5, seat: 1, ht: -14, hx: -1, hy: 1, face: 2 }, A = (n, o) => sixPoseAdd(n, Object.assign({}, R0, o));
   const DOWN = { ht: 24, hx: 0.5, hy: 4.5, face: 3 };
   // over his shoulder at something behind him, the hat still down: the barrel swings under and comes to rest; the kick
-  A('gOver', Object.assign({}, DOWN, { tip: 6, rEx: -2, rEy: -30, rHx: -6, rHy: -34, wa: 180 + N, gs: -1 }));
-  A('gKick', Object.assign({}, DOWN, { tip: 10, lean: -2, rEx: 0, rEy: -30, rHx: -1, rHy: -36, wa: 206 + N, gs: -1 }));
+  // Keep the grip clear of his cheek. His elbow takes the recoil while
+  // his wrist stays behind his shoulder, even with the brim pulled low.
+  A('gOver', Object.assign({}, DOWN, { tip: 6, rEx: -4, rEy: -32, rHx: -12, rHy: -31, wa: 179 + N, gs: -1 }));
+  A('gKick', Object.assign({}, DOWN, { tip: 10, lean: -2, rEx: -3, rEy: -32, rHx: -10, rHy: -33, wa: 199 + N, gs: -1 }));
   // the same with his hat up (walking past him)
-  A('gOver2', { tip: 2, rEx: -2, rEy: -30, rHx: -7, rHy: -32, wa: 148 + N, gs: -1 });
-  A('gKick2', { tip: 6, lean: -2, rEx: 0, rEy: -30, rHx: -2, rHy: -35, wa: 178 + N, gs: -1 });
+  A('gOver2', { tip: 2, rEx: -4, rEy: -31, rHx: -12, rHy: -31, wa: 148 + N, gs: -1 });
+  A('gKick2', { tip: 6, lean: -2, rEx: -3, rEy: -32, rHx: -10, rHy: -33, wa: 172 + N, gs: -1 });
   // talking: the pistol waved at them, both hands open, leaning down to them, the thumb at the post behind him
   A('gWave', { tip: -4, rEx: 1, rEy: -22, rHx: 10, rHy: -27, wa: -44 + N });
   A('gWave2', { tip: 2, rEx: 1, rEy: -20, rHx: 12, rHy: -22, wa: -14 + N });
@@ -58,15 +60,15 @@ const Fence = Object.assign(Object.create(Painter), {
   NAMES: castTags({ sixshot: 'SIX-SHOT' }),
   FIRST: [
     { id: 'quiet', who: 'mage', mood: 'neutral', text: "Why'd you stop talking? I liked that story." },
-    { id: 'what', who: 'hero', mood: 'surprised', text: 'Was that a shot?' },
+    { id: 'what', who: 'hero', mood: 'surprised', friends: { mage: 'recoil' }, text: 'Was that a shot?' },
     { id: 'him', who: 'archer', mood: 'neutral', text: "That man on the fence. He's not even looking." },
-    { id: 'four', who: 'sixshot', text: 'Four left! Good morning!' },
+    { id: 'four', who: 'sixshot', friends: { mage: 'recoil' }, cueWord: "left", text: 'Four left! Good morning!' },
     { id: 'five', who: 'sixshot', text: "Oh, there's five of you! That's a lot better than the morning I was having." },
     { who: 'mage', mood: 'worried', text: 'Were you shooting at us?' },
-    { id: 'no', who: 'sixshot', text: "No, no, at the cups! I've been on this road a month looking for somebody faster than me, and cups is all there is." },
+    { id: 'no', who: 'sixshot', friends: { archer: 'lean', hero: 'breath' }, cueWord: "cups", text: "No, no, at the cups! I've been on this road a month looking for somebody faster than me, and cups is all there is." },
     { who: 'duelist', mood: 'smirk', text: 'Faster at what?' },
     { id: 'bet', who: 'sixshot', text: 'Anything you like! First one to make the other sit down wins.' },
-    { who: 'archer', mood: 'neutral', text: "I could hit those cups. Hold my bag, will you?" },
+    { who: 'archer', mood: 'neutral', friends: { duelist: 'tilt' }, cueWord: "hit", text: "I could hit those cups. Hold my bag, will you?" },
     { id: 'cold', who: 'sixshot', text: "Could you? Well, there's four left and I've got all day." },
   ],
   AGAIN: {
@@ -75,7 +77,7 @@ const Fence = Object.assign(Object.create(Painter), {
       { id: 'four', who: 'sixshot', text: "There you are! I've been practising that last shot you got me with." },
       { id: 'post', who: 'sixshot', text: "Look at the post. Your notches are on the left." },
       { who: 'duelist', mood: 'smirk', text: () => gunTally() },
-      { id: 'cold', who: 'sixshot', text: "For now! Same bet. Or there's the cups, if you're tired." },
+      { id: 'cold', who: 'sixshot', text: "Plenty of room on that post. Same bet? Or there's the cups, if you're tired." },
     ],
     lost: [
       { id: 'quiet', who: 'mage', mood: 'worried', text: "Oh no, it's him again." },
@@ -105,7 +107,7 @@ const Fence = Object.assign(Object.create(Painter), {
   },
   BET: [
     { id: 'ok', who: 'hero', mood: 'determined', text: "All right, you're on.", pre: 0.3 },
-    { id: 'rule', who: 'sixshot', text: "Good! So I get six shots, and then I have to stop and load. That's when you want to come at me." },
+    { id: 'rule', who: 'sixshot', friends: { archer: 'look', healer: 'look' }, cueWord: "six", text: "Good! So I get six shots, and then I have to stop and load. That's when you want to come at me." },
     { who: 'mage', mood: 'surprised', text: 'Why are you telling us that?' },
     { id: 'hat', who: 'sixshot', text: "It's no fun if you don't know! Go on, spread out. I'll shut my eyes till you're ready." },
   ],
@@ -119,7 +121,7 @@ const Fence = Object.assign(Object.create(Painter), {
     { id: 'me', who: 'archer', mood: 'determined', text: "I'll shoot your cups.", pre: 0.2 },
     { id: 'deal', who: 'sixshot', text: "Twenty gold says you can't hit four. I'll throw the fifth one if you get that far." },
     { id: 'look', who: 'archer', mood: 'neutral', text: "Aren't you going to watch?" },
-    { id: 'hear', who: 'sixshot', text: "I can hear a cup. Go on, whenever you're ready." },
+    { id: 'hear', who: 'sixshot', friends: { archer: 'tilt' }, text: "I can hear a cup. Go on, whenever you're ready." },
   ],
   CUPS5: [
     { id: 'all', who: 'sixshot', text: "All five! Nobody gets the one I throw. Here, seventy gold. I'm not even cross." },
@@ -135,9 +137,9 @@ const Fence = Object.assign(Object.create(Painter), {
     { who: 'sixshot', text: "They are! I've never fixed them, they get everybody." },
   ],
   WALK: [
-    { id: 'no', who: 'hero', mood: 'neutral', text: "We'll pass, thanks. I want to get to the end of that story.", pre: 0.2 },
+    { id: 'no', who: 'hero', mood: 'neutral', text: () => Fence.past?.how === 'walked' ? "We're walking. Leave my bottle alone this time." : Fence.past ? "We'll pass today. See you on the way down." : "We'll pass, thanks. I owe Sophie the end of a story.", pre: 0.2 },
     { id: 'fine', who: 'sixshot', text: "Hey, wait, where are you going? We haven't even started!" },
-    { id: 'hey', who: 'hero', mood: 'surprised', text: 'Hey! That was my water bottle!' },
+    { id: 'hey', who: 'hero', mood: 'surprised', friends: { mage: 'recoil' }, text: () => Fence.past?.how === 'walked' ? "I JUST bought that one!" : 'Hey! That was my water bottle!' },
     { id: 'stop', who: 'sixshot', text: 'It was empty, I could hear it! And look, you stopped!' },
     { id: 'on', who: 'hero', mood: 'half', text: "Well, we're going again." },
     { id: 'bye', who: 'sixshot', text: "Oh, come on! I've got nobody else to play with!" },
@@ -236,7 +238,13 @@ const Fence = Object.assign(Object.create(Painter), {
     this.HK = K.sort((a, b) => a.t - b.t);
   },
   himPose(t) {
-    const q = sixQ(t), p = Object.assign({}, poseAt(this.HK, SIX_POSES, 'aSit', q)), T = this.T;
+    // The first draw past a shot can already be several ticks into recoil.
+    // Show the aimed pose on the same frame as the muzzle flash.
+    const T = this.T;
+    let q = sixQ(t);
+    if (t >= T.shot && t < T.shot + 0.16 && !this.cues.oshot) q = T.shot;
+    if (this.go === 'walk' && t >= T.bang && t < T.bang + 0.16 && !this.cues.obang) q = T.bang;
+    const p = Object.assign({}, poseAt(this.HK, SIX_POSES, 'aSit', q));
     for (const c in SIX_SWITCH) if (p[c] != null) p[c] = c === 'face' ? Math.round(p[c]) : p[c] > 0.5 ? 1 : 0;
     const b = Math.floor(q * 10) % 20 < 10 ? 0 : 1; p.rHy += b * 0.6; p.tip += b * 1.5;
     // the muzzle under the brim for as long as it is pushing it (as ARRIVE.sixshot does)
@@ -256,8 +264,9 @@ const Fence = Object.assign(Object.create(Painter), {
     if (!w.done || !this.go) return Object.assign(w, { dir: 1 });
     if (this.go === 'cups' && k === 'archer') return Object.assign(this.walk(t, T.step, [[x, y], [366, 298], FNP.shoot], 30), { dir: 1 });
     if (this.go === 'fight') {
-      // ("spread out": him and the duelist to the front, the rest back a little)
-      const d = { archer: [-38, -5], mage: [-40, 3], hero: [64, 6], duelist: [58, 7], healer: [3, -3] }[k];
+      // Fan out in the order they arrived. Crossing the two ranks put
+      // Simon's rapier through Sophie as she tried to get behind him.
+      const d = { archer: [31, -8], mage: [16, 11], hero: [4, -14], duelist: [-12, 9], healer: [-28, -10] }[k];
       return Object.assign(this.walk(t, this.word('hat', 'spread') + 0.3 + off, [[x, y], [x + d[0], y + d[1]]], XR.V * 1.1), { dir: 1 });
     }
     if (this.go === 'walk') {
@@ -298,6 +307,11 @@ const Fence = Object.assign(Object.create(Painter), {
     else if (k === 'healer') p = poseMix(castPose(HEAL_POSES.idle), castPose(HEAL_POSES.ready), arm);
     if (!p) return null;
     this.castWalk(p, C.gone, C.on);
+    // Keep his point down while the line opens up, then lift it clear.
+    if (k === 'duelist' && arm) {
+      const space = this.up(t, this.word('hat','spread') + 0.62, 0.65);
+      p.wa = lerp(p.wa, 67, arm * (1 - space));
+    }
     p.drop += (C.on > 0.1 ? 0 : breath({ duelist: 2, archer: 1, healer: 4 }[k] || 0)) + 5 * f; p.lean -= 1.5 * f; p.tip += 8 * f;
     return p;
   },
@@ -307,11 +321,11 @@ const Fence = Object.assign(Object.create(Painter), {
     let p = flat(S.st, H.side, SIDE_L, 0.04 + 0.06 * C.on);
     const sw = Math.sin(TAU * S.ph); p.hRf += 2 * C.on * sw; p.hLf -= 2 * C.on * sw;
     if (f > 0.01) p = poseMix(p, flat(stn(8, 0, 1, 0, [4, -3], [-4, 3]), H.side, { f: 7, s: -4, u: 88 }, 0.2), Math.min(1, f));
-    const arm = this.go === 'fight' ? this.up(t, this.St('ok') + 1.2, 0.45) * (1 - C.on) : 0;
+    const arm = this.go === 'fight' ? this.up(t, this.word('hat','spread') + 0.6, 0.45) * (1 - C.on) : 0;
     if (arm) p = poseMix(p, GCH.poses.idle, arm);
     p.sth += 2.4 * (1 - arm) * (1 - f);
     if (C.on < 0.02) { p.stOn = 0; p.lunge = arm > 0.4 ? 1 : 0; }
-    this.heroDrawn = this.go === 'fight' && t > this.St('ok') + 1.4;
+    this.heroDrawn = this.go === 'fight' && arm > 0.48;
     return { x: C.x, y: C.y, ang: 0, p, walking: C.on > 0.05, ladle: null, glance: false };
   },
   sprite(kind, t) {
@@ -328,7 +342,11 @@ const Fence = Object.assign(Object.create(Painter), {
   // the cup of shot i, standing: its middle
   cupAt(i) { const c = FNP.cups[i]; return { x: c[0], y: c[1] - c[2] - 4 }; },
   // the one he throws: where it is, s after it left his hand. At the top as her draw reaches the mark
-  flyAt(s) { const D = FN_DRAW[4], top = D - 0.14, x0 = 398, y0 = 236, y1 = 168, g = 2 * (y0 - y1) / (top * top), u = s - 0.14; return { x: x0 + 98 * u / top, y: y0 - g * top * u + g * u * u / 2 }; },
+  flyAt(s) {
+    const hand = this.himPt(sixRig(SIX_POSES.gToss).handL);
+    const x0 = hand.x - 1, y0 = hand.y - 2, u = (s - 0.14) / (FN_DRAW[4] - 0.14);
+    return { x: lerp(x0, 496, u), y: 168 + (y0 - 168) * (1 - u) ** 2 };
+  },
   // the key goes down: she draws. It comes up: she lets go
   draw1() {
     const G = this.game, t = this.clock(); if (!G || this.phase !== 'cups' || G.st !== 'wait' || t < G.at) return;
@@ -397,7 +415,14 @@ const Fence = Object.assign(Object.create(Painter), {
     const iP = this.li('post'); if (iP >= 0) { K(this.S[iP] + 0.2, 356, 240, 1.95); K(this.S[iP] + 1.1, 400, 236, 2.8); K(this.E[iP] - 0.1, 400, 236, 2.8); K(this.E[iP] + 0.8, 350, 240, 1.95); }
     const iB = this.li('bet'); if (iB >= 0) { K(this.S[iB] - 0.2, 356, 240, 1.95); K(this.S[iB] + 0.8, 384, 238, 2.3); K(this.E[iB], 384, 238, 2.3); K(this.E[iB] + 0.9, 360, 240, 1.95); }
     K(T.choice - 0.95, 356, 240, 1.95); K(T.choice + 0.3, 362, 182, 1.5);
-    if (this.go === 'fight') { K(T.b, 362, 182, 1.5); K(this.St('rule'), 366, 242, 1.9); K(this.St('rule') + 1.2, 388, 238, 2.3); K(T.down - 0.4, 388, 238, 2.3); K(T.down + 1, 376, 242, 1.9); }
+    if (this.go === 'fight') {
+      const spread = this.word('hat', 'spread');
+      K(T.b, 362, 182, 1.5); K(this.St('rule'), 353, 242, 1.86);
+      K(this.St('rule') + 1.2, 364, 243, 1.96);
+      // Make room behind Simon before Celestia takes her step back.
+      K(spread - 1.3, 364, 243, 1.96);
+      K(spread + 0.4, 328, 241, 1.84); K(T.down + 1, 326, 241, 1.84);
+    }
     if (this.go === 'walk') { K(T.b, 362, 182, 1.5); K(T.go + 0.8, 362, 242, 1.8); K(T.bang - 0.6, 452, 243, 1.9); K(T.bang + 0.12, 454, 245, 2.02); K(T.go2, 454, 243, 1.9); K(T.go2 + 2, 462, 238, 1.65); }
     if (this.go === 'cups') {
       K(T.b, 362, 182, 1.5); K(T.step + 0.6, 372, 242, 1.9); K(T.step + 4, 410, 241, 1.95); K(T.game - 1.0, 412, 241, 1.95); K(T.game + 0.2, 492, 244, 1.7);
@@ -431,7 +456,7 @@ const Fence = Object.assign(Object.create(Painter), {
     if (this.phase === 'cups') this.step();
     if (this.phase === 'branch' && t >= this.len) { this.end(); return; }
     this.cue('cloth', T.hat + 0.1, 'sixCloth'); this.cue('click', T.hat + 0.46, 'sixClick'); this.cue('spin', T.shot - 0.3, 'sixCloth');
-    if (this.go === 'fight') { this.cue('hat', T.down + 0.5, 'sixHat'); this.cue('draw', this.St('ok') + 1.5, 'rvSwish'); }
+    if (this.go === 'fight') { this.cue('hat', T.down + 0.5, 'sixHat'); this.cue('draw', this.word('hat','spread') + 0.85, 'rvSwish'); }
     if (this.go === 'cups') this.cue('cup', T.cup, 'sixTink');
     if (this.go) this.cue('fade', this.out, 'whoosh');
     const c = this.camera(t), SX = 640, SY = 324, f0 = Lens.focus;
@@ -454,6 +479,7 @@ const Fence = Object.assign(Object.create(Painter), {
     Lens.chunky(q => this.drawHis(q, t));
     for (const s of all) if (s.k !== 'sixshot') one(s);
     Lens.chunky(q => this.drawFx(q, t));
+    this.drawReaction(this.stageReaction(t, all));
     Stage.drawFront(g);
     Lens.end(ctx, { tilt: 0.85 }); Lens.focus = f0;
     uiBegin(); this.drawUI(t); uiEnd(ctx);
@@ -472,7 +498,7 @@ const Fence = Object.assign(Object.create(Painter), {
   },
   // what is in his hand: his own cup, once he has it out
   drawHis(q, t) {
-    const T = this.T, S = this.seats.sixshot, p = S && S.p, thrown = this.game && this.game.shots[4]; if (!p || this.go !== 'cups' || t < T.cup || (thrown && t > thrown.a + 0.14)) return;
+    const T = this.T, S = this.seats.sixshot, p = S && S.p, thrown = this.game && this.game.shots[4]; if (!p || this.go !== 'cups' || t < T.cup || (thrown && t - thrown.a >= 0.14)) return;
     const G = sixRig(p), h = this.himPt(G.handL); this.tin(q, h.x - 1, h.y - 2, p.tip < -9 && p.lHy < -27 ? -0.9 : 0);
   },
   drawFx(q, t) {

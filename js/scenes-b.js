@@ -118,7 +118,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
     const steps = Math.min(30, Math.floor((t - S.t) * 60 + 1e-6));
     for (let i = 1; i <= steps; i++) {
       const u = S.t + i / 60, h = this.heroAt(u), h0 = this.heroAt(u - 1 / 60), q = toRig(h), q0 = toRig(h0);
-      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(h.p);
+      r.x = q.x; r.y = q.y; r.vx = (q.x - q0.x) * 60; r.vy = (q.y - q0.y) * 60; r.thU = r.thL = h.ang; r.t = gcPose(this.listeningHero(h, u));
       r.update(1 / 60);
     }
     S.t += steps / 60;
@@ -151,7 +151,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
     const p = this.listeningPose(kind, t, this.pose(kind, t)), cloth = A.cloth ? View.clothOf(S.v, p, t) : null;
     S.p = p;
     const key = Object.values(p).map(n => (typeof n === 'number' ? Math.round(n * 4) : n)).join() + (cloth ? '|' + cloth.key : '');
-    if (key !== S.key) { A.draw(p, S.st, { cloth }); S.key = key; S.flip = null; }
+    if (key !== S.key) { A.draw(p, S.st, { cloth, noBlade: (kind === 'rival' && !!this.stowRivalBlade) || (kind === 'duelist' && !!this.stowRapier) }); S.key = key; S.flip = null; }
     if (C.dir < 0) { if (!S.flip) S.flip = sprFlip(S.st, S.m); return S.m; }
     return S.st;
   },
@@ -305,18 +305,20 @@ const StrangerScene = Object.assign(Object.create(SceneB), {
     { id: 'pilgrims', who: 'mage', mood: 'surprised', text: 'Pilgrims? Where do they all go? Oh, sorry. Hi.' },
     { id: 'abbey', who: 'stranger', mood: 'smile', need: 'mage', text: 'To the Abbey, a little higher up. We leave a lamp burning in the window. You\'re welcome to stay.' },
     { id: 'abbey', who: 'stranger', mood: 'smile', without: 'mage', text: 'There\'s an Abbey a little higher up. We leave a lamp burning in the window. You\'re welcome to stay.' },
-    { id: 'up', who: 'hero', mood: 'neutral', text: 'We\'re going all the way up. I\'m going to close that hole.' },
-    { id: 'arm', who: 'stranger', mood: 'concerned', need: 'mage', text: 'Before you do, may I have a look at that arm? You haven\'t moved it since the shell came down.' },
-    { id: 'fine', who: 'mage', mood: 'flustered', text: 'Oh, it\'s fine. See? Ow. Okay, yes, please.' },
+    { id: 'up', who: 'hero', mood: 'neutral', need: 'mage', friends: { mage: 'look' }, cueWord: "hole", text: 'We\'re going all the way up. I\'m going to close that hole.' },
+    { id: 'up', who: 'hero', mood: 'neutral', without: 'mage', text: "Thanks. I'm going all the way up, though. I want to close that hole." },
+    { id: 'arm', who: 'stranger', mood: 'concerned', need: 'mage', friends: { mage: 'duck' }, cueWord: "arm", text: 'Before you do, may I have a look at that arm? You haven\'t moved it since the shell came down.' },
+    { id: 'fine', who: 'mage', mood: 'flustered', friends: { hero: 'lean' }, cueWord: 'Ow', text: 'Oh, it\'s fine. See? Ow. Okay, yes, please.' },
     { id: 'take', who: 'stranger', mood: 'smile', need: 'mage', text: 'There. Keep it warm tonight. And take some of this with you, would you?' },
     { id: 'take', who: 'stranger', mood: 'lantern', without: 'mage', text: 'Then would you take this, for the road?' },
     { id: 'what', who: 'hero', mood: 'half', text: 'What is it?' },
-    { id: 'ash', who: 'stranger', mood: 'lantern', text: 'Ash from our lamps. If someone goes down, this\'ll get them back on their feet. Use it when you need it. We\'ve plenty.' },
+    { id: 'ash', who: 'stranger', mood: 'lantern', text: 'Ash from our lamps. If someone goes down, this\'ll get them back on their feet.' },
     { id: 'thx', who: 'hero', mood: 'neutral', text: "Thanks. I'll bring the rest back." },
-    { id: 'fog', who: 'stranger', mood: 'concerned', need: 'mage', text: 'Oh, no, thank you. I\'d much rather you came back in one piece. Stay together in that fog.' },
+    { id: 'fog', who: 'stranger', mood: 'concerned', need: 'mage', friends: { mage: 'soft' }, text: 'Oh, no, thank you. I\'d much rather you came back in one piece. Stay together in that fog.' },
     { id: 'fog', who: 'stranger', mood: 'concerned', without: 'mage', text: 'Oh, no, thank you. I\'d much rather you came back in one piece. Do be careful in that fog.' },
     { id: 'nice', who: 'mage', mood: 'happy', text: 'Look, I can move it again! He was really nice, right?' },
-    { id: 'name', who: 'mage', mood: 'worried', text: 'Oh no, I never asked his name.' },
+    { id: 'name', who: 'mage', mood: 'worried', friends: { hero: 'tilt' }, cueWord: "name", text: 'Oh no, I never asked his name.' },
+    { id: 'nice', who: 'hero', mood: 'worried', without: 'mage', text: "Wait. I didn't get his name." },
   ],
 
   // ---------------------------------------------------------------- the clock
@@ -633,12 +635,12 @@ const RivalMeet = Object.assign(Object.create(RivalBase), {
   SCRIPT: [
     { id: 'hold', who: 'rival', mood: 'shout', text: 'Hold it! Is that an ember blade? You\'ve got one too?' },
     { id: 'move', who: 'hero', mood: 'deadpan', text: 'Yeah. Can you move?' },
-    { id: 'best', who: 'rival', mood: 'posing', text: 'Best sword on the mountain, right here.' },
-    { id: 'deal', who: 'rival', mood: 'grin', text: 'So here\'s the deal, Matchstick. You and me, and you just have to last as long as you can.' },
-    { id: 'careful', who: 'duelist', mood: 'cold', text: 'Careful, he\'s actually good. Look how light he is on his feet.' },
-    { id: 'have', who: 'mage', mood: 'worried', text: "You don't have to fight him. Do you have to fight him?" },
-    { id: 'kind', who: 'hero', mood: 'half', need: 'mage', text: 'Yeah, kind of.' },
-    { id: 'kind', who: 'hero', mood: 'half', need: 'duelist', without: 'mage', text: 'I can see that.' },
+    { id: 'best', who: 'rival', mood: 'posing', friends: { mage: 'tilt' }, text: 'What, and miss this? Best sword on the mountain, right here.' },
+    { id: 'deal', who: 'rival', mood: 'grin', friends: { duelist: 'look' }, text: 'Come on, Matchstick. You and me! Let\'s see how long you last.' },
+    { id: 'careful', who: 'duelist', mood: 'cold', friends: { hero: 'lean' }, cueWord: 'feet', text: 'Careful. Look at his feet. He can get to you from there.' },
+    { id: 'have', who: 'mage', mood: 'worried', friends: { duelist: 'tilt' }, cueWord: 'around', text: "We could just walk around him, couldn't we?" },
+    { id: 'kind', who: 'hero', mood: 'half', need: 'mage', friends: { mage: 'duck', duelist: 'soft' }, cueWord: 'fast', text: 'We could. I want to see how fast he is.' },
+    { id: 'kind', who: 'hero', mood: 'half', need: 'duelist', without: 'mage', friends: { duelist: 'soft' }, text: 'From there? I want to see that.' },
     { id: 'kind', who: 'hero', mood: 'half', without: ['mage', 'duelist'], text: 'Fine.' },
   ],
   plan() {
@@ -666,7 +668,7 @@ const RivalMeet = Object.assign(Object.create(RivalBase), {
     const T = this.T, ev = this.ev, A = (id, w) => this.atId(id, w);
     if (k === 'mage') return this.memberPose(k, t, p => {
       const st = ev(t, this.S_('hold') - 0.05, this.S_('hold') + 0.7, 0.1, 0.4); p.lean -= 1.5 * st; p.tip -= 6 * st;
-      // "Do you have to fight him?": hands together at her chin, her head on one side at the hero
+      // A way round him? Hands together at her chin, her head on one side at the hero
       const hv = ev(t, this.S_('have') - 0.1, this.E_('kind') + 0.3, 0.3, 0.5); this.toward(p, { lEx: 2, lEy: -22, lHx: 1, lHy: -27, tip: 6 }, hv);
       const sad = ev(t, this.S_('kind') + 0.2, this.len, 0.3, 0.3); p.tip += 6 * sad;
     });
@@ -744,11 +746,13 @@ const RWP = { hero: [292, 282], rival: [372, 284], rivalBack: [392, 284], off: [
 const RivalWon = Object.assign(Object.create(RivalBase), {
   SCRIPT: [
     { id: 'call', who: 'rival', mood: 'laughing', text: 'Ha! Okay! That\'s enough. I\'m calling it.' },
-    { id: 'score', who: 'rival', mood: 'grin', text: 'That\'s one to nothing, me. Don\'t argue. I was going easy on you. Mostly.' },
-    { id: 'take', who: 'rival', mood: 'generous', text: 'Here, take this. Nobody\'s lasted that long before. You\'re my rival now, Matchstick.' },
-    { id: 'ask', who: 'hero', mood: 'deadpan', text: 'I didn\'t ask for a rival.' },
-    { id: 'bye', who: 'rival', mood: 'laughing', text: 'You didn\'t have to! See you up the road!' },
-    { id: 'always', who: 'mage', react: 'notice', mood: 'surprised', text: 'Is he always like that?' },
+    { id: 'claim', who: 'rival', mood: 'grin', friends: { duelist: 'tilt' }, cueWord: "me", text: "That's one to nothing, me." },
+    { id: 'object', who: 'hero', mood: 'surprised', text: "You just gave up." },
+    { id: 'score', who: 'rival', mood: 'grin', text: "Don't be ridiculous. I went easy on you. Mostly.", friends: { mage: 'shake' }, cueWord: 'Mostly' },
+    { id: 'take', who: 'rival', mood: 'generous', friends: { mage: 'look', duelist: 'soft' }, cueWord: "rival", text: 'Here, take this. I haven\'t had that much fun in years. You\'re my rival now, Matchstick.' },
+    { id: 'ask', who: 'hero', mood: 'deadpan', friends: { duelist: 'laugh' }, cueWord: "ask", text: 'I didn\'t ask for a rival.' },
+    { id: 'bye', who: 'rival', mood: 'laughing', friends: { duelist: 'shake' }, text: 'You didn\'t have to! See you up the road!' },
+    { id: 'always', who: 'mage', react: 'notice', mood: 'surprised', friends: { hero: 'tilt' }, cueWord: "always", text: 'Is he always like that?' },
     { id: 'yes', who: 'duelist', mood: 'bored', need: 'mage', text: 'Every time I\'ve run into him, yeah.' },
     { id: 'yes', who: 'hero', mood: 'half', need: 'mage', without: 'duelist', text: 'Probably.' },
   ],
@@ -785,7 +789,7 @@ const RivalWon = Object.assign(Object.create(RivalBase), {
       const sh = ev(t, this.S_('yes') - 0.1, this.E_('yes'), 0.3, 0.4); p.drop -= sh > 0.5 ? 1 : 0; p.tip += 6 * sh;
     });
     const C = this.P.rival;
-    // out of the parry, a skip back, the blade lowered; leaning on it, chin up; the finger wagged ("Don't argue");
+    // out of the parry, a skip back, the blade lowered; leaning on it, chin up; the finger wagged ("Don't be ridiculous");
     // the free hand into his coat and the toss; the point at the hero; a two-finger salute; side-on as he turns; gone
     const TOSSW = rvP('poseA', { lEx: 5, lEy: -21, lHx: 2, lHy: -22, lean: -1, tip: -4 });
     const TOSS = rvP('poseA', { lEx: 10, lEy: -23, lHx: 16, lHy: -27, lean: 2, tip: -4 });
@@ -824,9 +828,11 @@ const RivalWon = Object.assign(Object.create(RivalBase), {
     const T = this.T, ev = this.ev, w = { x: RWP.hero[0], y: RWP.hero[1], on: 0, gone: 0 };
     let { p, S } = this.heroStand(t, w);
     // still on guard at first, breathing hard; the pouch caught, looked at; hand down
-    const g = 1 - this.up(t, this.S_('score') + 0.4, 0.8);
+    const g = 1 - this.up(t, this.S_('claim') + 0.4, 0.8);
     if (g > 0) p = poseMix(p, this.heroFlat(S.st, { f: 6, s: -5, u: 74 }, this.SIDE_L, 0.12), g);
     p.stt += Math.sin(t * TAU / 1.4) * 0.6 * g;
+    const objection = ev(t, this.S_('object') - 0.1, this.S_('score') + 0.25, 0.35, 0.55);
+    if (objection > 0) p = poseMix(p, this.heroFlat(S.st, { f: 15, s: -1, u: 76 }, this.SIDE_L, 0.15), objection);
     const c = ev(t, T.catch - 0.35, this.S_('ask') + 0.6, 0.3, 0.6);
     if (c > 0) p = poseMix(p, this.heroFlat(S.st, { f: 22, s: 3, u: 94 }, this.SIDE_L, 0.06), c);
     const h = ev(t, this.S_('ask') + 0.4, this.len, 0.5, 0.5);
@@ -870,20 +876,24 @@ const RivalLost = Object.assign(Object.create(RivalBase), {
   SCRIPT: [
     { id: 'notbad', who: 'rival', mood: 'laughing', text: 'Ha! Not bad! You held on longer than most.' },
     { id: 'breath', who: 'hero', mood: 'hurt', text: 'You\'re not even out of breath.' },
-    { id: 'nope', who: 'rival', mood: 'grin', text: 'Nope! I\'m just that good.' },
-    { id: 'drink', who: 'rival', mood: 'generous', text: 'Here, drink that. You look awful, and people are gonna think I was mean about it.' },
-    { id: 'score', who: 'rival', mood: 'posing', text: 'One to nothing, Matchstick.' },
+    { id: 'nope', who: 'rival', mood: 'grin', text: "Nope! Just... give me a second.", friends: { mage: 'tilt' }, cueWord: 'second' },
+    { id: 'drink', who: 'rival', mood: 'generous', friends: { mage: 'lean' }, cueWord: "drink", text: 'Here, drink that. You look awful, and people are gonna think I was mean about it.' },
+    { id: 'score', who: 'rival', mood: 'posing', friends: { mage: 'bow' }, text: 'One to nothing! Get some rest, Matchstick. I want a rematch.' },
     { id: 'dots', who: 'hero', mood: 'sad', text: '...' },
-    { id: 'helps', who: 'duelist', mood: 'neutral', text: 'If it helps, he beat me too. I didn\'t last as long as you did.' },
+    { id: 'helps', who: 'duelist', mood: 'neutral', friends: { hero: 'breath' }, text: 'If it helps, he beat me too. I didn\'t last as long as you did.' },
     { id: 'helps', who: 'mage', mood: 'worried', without: 'duelist', text: 'Are you okay? Here, let me help you up.' },
-    { id: 'go', who: 'hero', mood: 'determined', text: 'I\'m fine. Let\'s keep going.' },
+    { id: 'ask', who: 'hero', mood: 'hurt', need: 'duelist', text: "How long did you last?" },
+    { id: 'admit', who: 'duelist', mood: 'neutral', text: "He was still telling me the rules.", friends: { hero: 'soft' }, cueWord: 'rules' },
+    { id: 'go', who: 'hero', mood: 'half', need: 'duelist', text: "Thanks, Simon.", pre: 0.5 },
+    { id: 'go', who: 'hero', mood: 'hurt', need: 'mage', without: 'duelist', text: "Yeah. Give me your hand, would you?" },
+    { id: 'go', who: 'hero', mood: 'hurt', without: ['mage', 'duelist'], text: "How did he get behind me?" },
   ],
   plan() {
     this.S = []; this.E = []; this.C = []; const T = this.T = {};
     this.wait = (i, t) => {
       const id = this.LINES[i].id;
       if (i === 0) return Math.max(t, 1.4);
-      if (id === 'drink') { T.walk = this.S_('nope') + 0.5; T.there = T.walk + this.walkLen([RLP.rival, RLP.crouch], 30); return Math.max(t, T.there - 0.3); }
+      if (id === 'drink') { T.walk = this.E_('nope') - 0.4; T.there = T.walk + this.walkLen([RLP.rival, RLP.crouch], 30); return Math.max(t, T.there - 0.3); }
       if (id === 'score') { T.give = this.at(i - 1, 'drink') + 0.4; T.got = T.give + 0.6; T.rise = this.E[i - 1] - 0.3; return t; }
       if (id === 'dots') { T.turn = this.E[i - 1] - 0.4; T.leave = T.turn + 0.5; return Math.max(t, T.leave + 0.6); }
       if (id === 'helps') { T.friend = this.S[i - 1] + 0.3; }
@@ -937,6 +947,9 @@ const RivalLost = Object.assign(Object.create(RivalBase), {
     const lg = ev(t, this.S_('notbad'), A('notbad', 'You'), 0.2, 0.3); p.drop += lg * (Math.floor(t * 8) % 2);
     const st = (n, a, b) => { const w = ev(t, a, b, 0.15, 0.3); if (w > 0) p = this.rvIdle(p, t, w, { stance: n, since: a }); };
     st('poseA', 0.6, T.walk);
+    // His grin lasts only as long as it takes to run out of air.
+    const winded = ev(t, A('nope', 'Just'), T.walk - 0.24, 0.4, 0.35);
+    this.toward(p, { tip: 13, lean: 5, drop: 3 + Math.sin(t * TAU / 0.8), lEx: 5, lEy: -13, lHx: 7, lHy: -8 }, winded);
     st('poseD', T.rise + 0.5, T.turn);
     return p;
   },
@@ -995,14 +1008,14 @@ const BearerScene = Object.assign(Object.create(RivalBase), {
         { id: 'him', who: 'mage', react: 'notice', mood: 'surprised', text: "Wait, it's him! The guy with the lantern!" },
         { id: 'found', who: 'stranger', mood: 'thankful', text: "I heard the ice break. So this is where he was. Thank you for finding him." },
         { id: 'cold', who: 'hero', mood: 'worried', text: "His sword's cold." },
-        { id: 'is', who: 'stranger', mood: 'sad', text: "It is. The ember in it went out years ago. That can happen when a bearer doesn't come home." },
-        { who: 'hero', mood: 'worried', text: "...They can go out?" },
-        { id: 'safe', who: 'stranger', mood: 'asking', text: "They can. May I take it somewhere safe?" },
+        { id: 'is', who: 'stranger', mood: 'sad', friends: { hero: 'bow' }, text: "It is. The ember in it went out years ago. That can happen when a bearer doesn't come home." },
+        { who: 'hero', mood: 'worried', friends: { duelist: 'bow' }, cueWord: "out", text: "...They can go out?" },
+        { id: 'safe', who: 'stranger', mood: 'asking', friends: { duelist: 'look' }, text: "They can. May I take it somewhere safe?" },
         { id: 'where', who: 'duelist', mood: 'cold', alt: ['mage', 'hero'], text: "Safe where?" },
-        { id: 'abbey', who: 'stranger', mood: 'smile', text: "The Abbey. We look after them there. Someone ought to." },
+        { id: 'abbey', who: 'stranger', mood: 'smile', friends: { mage: 'look' }, cueWord: "Abbey", text: "The Abbey. We look after them there. Someone ought to." },
         { who: 'hero', mood: 'neutral', text: "Okay." },
         { id: 'see', who: 'stranger', mood: 'lantern', text: "Would you like to come and see them one day?" },
-        { id: 'maybe', who: 'hero', mood: 'half', text: "...Maybe." },
+        { id: 'maybe', who: 'hero', mood: 'half', friends: { mage: 'bow' }, cueWord: "Maybe", text: "...Maybe." },
         { id: 'sleep', who: 'stranger', mood: 'smile', text: "Thank you. Mind the cracks on your way back, and do get some sleep." },
   ],
   plan() {

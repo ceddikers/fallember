@@ -334,5 +334,16 @@ Orchestra only, First Light somewhere in every one. Nobody has listened to them 
 Scald, Lode, Nadir, the Black Peacock, the Golem, the Cloud Eel, Lord Haru). The second one starts at half health with a two-bar rise and one hit, and has First Light with the choir in it.
 Five more in js/songs/arena-songs-end.js for The Last: two for the Ash Knight, two for the Four Lights, and one for ???'s last form, which is a piano alone. The Four Lights' tune is First Light's first four notes, one to a bar over dark chords. Its second song starts quietly when it turns out to be morning and then plays all of First Light, both halves (the part called whole).
 
+Iron's songs are in js/songs/arena-songs-iron.js. Terminus: "Count the Cars" (two notes the same, then three, then four, over the knock of the wheels) and "Last Stop".
+Latch: "Door After Door" (a waltz in E minor, every bar starts one step higher, and four clicks go across two bars before the bell) and "Every Door There Is".
+Marrow: "Something Knocking" (a lullaby in 6/8, F-sharp minor, with a music box: something knocks two, three, four, five times under a held note, and in the next bar the tune does the same) and "It Wants Out".
+Pulse: "Count Along" (C minor, 150 bpm: every bar goes three steps up and then jumps, and the big drum counts one, two, three, four with it) and "Top Gear" (180 bpm).
+Mantle: "Breathe In" (B minor, then D minor, 138 bpm: a tune goes up for one bar and comes down again backwards in the next, and the drums swell in and fade out with it) and "Breathe Out" (164 bpm).
+Light's songs are in js/songs/arena-songs-light.js. Salvo: "See It First" (G minor, then A minor, 156 bpm: a high short note, then nothing, and the answer comes a little later every bar, with the big drum) and "Then Hear It" (178 bpm).
+Weir: "Thirty Years Under It" (A minor, then B minor, 144 bpm: every bar comes down the same stairs to the same E, the higher it starts the longer it takes, and the big drum's at the bottom) and "The Water's Still Coming" (166 bpm).
+Margin: "Every Panel's Bigger" (C-sharp minor, then D-sharp minor, 152 bpm: four notes to a bar and each one's longer than the last, with a bigger drum under every one) and "Off the Page" (174 bpm).
+Gambit: "Three Moves Ahead" (B-flat minor, then C minor, 100 bpm: a clock that ticks once for every square, and the tune's made of knight's moves, two on and one across) and "The Other Board" (120 bpm).
+Lancet: "The Light Goes Round" (E-flat minor, then F minor, 3/4, 138 bpm: a wheel turning in three, and glass notes that climb a scale and get to E-flat on the first beat, which is the note you block on) and "The Whole Window" (164 bpm).
+
 All of them are put together by js/songs/arena-parts.js: you give it the tune, the broad tune, the chords and the figure only that boss has, and it makes the parts. Which boss plays what: `AR_SONG` in js/arena.js.
 The other remade bosses play the song they have on the road. Nobody has listened to them yet.

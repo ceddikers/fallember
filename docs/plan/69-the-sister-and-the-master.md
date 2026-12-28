@@ -208,6 +208,8 @@ then her, head over heels, then feet first with a long flame behind her, bigger 
 all the way, the stars rush past her, and the landing lights the whole picture for a moment. She lands on one of them, and the ring of fire from the landing goes out over
 the other two, half a second each. So it's three presses against a party of three.
 
+**Her nights (2026-12-28).** The user asked for better visuals across all of her moves and animations. First Light had places in it and the other six had one blank blue, so each of them has a sky now (`js/foes/sister-nights.js`): the old ring over the sea, at its own hour of the night before First Light. What she does shows in the sky (each cut lets in more morning, the stars go round when she does, the clouds open like the bird's wings). The skies are painted once in numbered tones and the colors are worked out again for each picture, so one painting can be lit by the moon and then by her. A new move of hers needs an entry in `SisNights.NIGHT` with `floor`, `veil`, `make()` and `draw(a, t)`, under the move's `sis` name. Her flinch, her afterimages, her dust and what she does standing about are in `js/foes/sister-look.js`. What changed for the player: docs/changelog.md, sister-looks-2026-12-28.
+
 ### Each spar
 
 | | Spar 1 | Spar 2 | Spar 3 |
@@ -420,3 +422,11 @@ tells and the auto-battle taught each move as it's built.
   stronger. If spar 1 and spar 2 feel alike when played, spar 2 goes and talk 2 follows a harder act 3 instead.
 - **Her calls over everything else.** Move name, tell line, her call, the presses. The call replaces the tell line in this
   fight, so there is never one more thing to read.
+
+**She was stretching (2026-12-28).** The user: "ash's sister's movement can feel like shes stretching instead of moving sometimes". Measured on the picture, then fixed in her own files: her hair has a fixed length (`hair()` in `js/foes/sister.js`), a foot never goes further off than her leg reaches (`sisKnees`), her whole body goes into a cut at one speed (`sisStroke`, in place of Ash's `ashStroke`), and `SisLegs` in `js/foes/sister-look.js` runs her legs while she covers ground in a held pose. New poses go through `sisPose`, which does the knees by itself.
+
+**Cute but powerful (2026-12-28).** The user: "her front facing is derpy, improve visuals and naturalness of all of her movements to make them cute but powerful". `js/foes/sister-motion.js` (`SisGo`) takes over `poseAt` for `SIS_POSES` only: it goes through poses without stopping, overshoots and settles, breathes in holds and shakes before a cut, and it is exact at every key, so a blow still lands on its drawn pose. It also does the run's steps, the weight in jumps and landings, and shorter legs seen from the front. `sisUp` in `js/foes/sister.js` lifts her hips and chest in every low pose; a pose that should stay on the floor says `low: 1`. Any new pose needs no extra work.
+
+**A redraw closer to her portrait (2026-12-28), in the game.** The user: "can make her model look more like her sprite work? dont put it in the gmae yet", and of the standing picture: "whatever this is, i like it". Then: "Put it in". It is `js/foes/sister-redraw.js`, loaded after `sister-motion.js`; `tools/sister-redraw.html` shows it next to the old look. It wraps `ART.sister.draw` and leaves her poses and timing alone, so every place that draws her gets it. It has two color sets: `DAY`, and `FIRE` for the body made of fire in the first spar (`sisAblaze` lights the edges afterwards). A change to her colors goes in both. `SISRE.on = false` brings the old look back.
+
+**Her name is Wren (2026-12-28).** The user: "yeah i like Wren", "only once shes introduced, otherwise Ash's Sister". Ash says it in `a4Up` (area 4's opening), or at the next fire for a save past that (`WREN_TALK`, js/camp4.js). `nameIn()` in js/names.js turns `{sister}`, `{sis}`, `{Sis}` and `{hsis}` into the right words, before and after. Big lettering (the selected menu row) doesn't go through `nameIn()`, so fill the name in where the label is made.

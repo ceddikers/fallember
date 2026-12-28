@@ -26,23 +26,25 @@ const CampNight = Object.assign(Object.create(CampScene), {
   DIR: { hero: 1, mage: -1 },
 
   LINES: [
-    { who: 'mage', mood: 'happy', text: "See the little one? That's Pip. The one that bit me doesn't get a name.", pre: 1.4 },
-    { who: 'hero', mood: 'neutral', text: "You know they're both duskwings, right?" },
-    { who: 'mage', mood: 'pout', text: 'I know what they are. I\'m still calling it Pip.' },
-    { who: 'mage', mood: 'neutral', text: "Pip's been following me since the shrine. Have you been up this road before?", pre: 0.9 },
+    { who: 'mage', mood: 'happy', friends: { hero: 'soft' }, cueWord: "bit", text: "See the little one? That's Pip. The one that bit me doesn't get a name.", pre: 1.4 },
+    { who: 'hero', mood: 'half', text: "How can you tell them apart?" },
+    { who: 'mage', mood: 'neutral', friends: { hero: 'lean' }, text: "Pip's got a white tail. See? He's still following us." },
+    { who: 'mage', mood: 'neutral', text: "You knew where they'd come from, too. Have you been up this road before?", pre: 0.9 },
     { who: 'hero', mood: 'neutral', text: "Second time up." },
-    { who: 'mage', mood: 'surprised', text: "How'd you learn to hit them in midair? I can barely see them." },
-    { who: 'hero', mood: 'half', text: "I watch where they're going. If I try to follow them, I miss.", cps: 14 },
+    { who: 'mage', mood: 'surprised', friends: { hero: 'look' }, cueWord: "midair", text: "Is that how you knew where to swing? You hit one in midair!" },
+    { who: 'hero', mood: 'half', text: "I just held my sword up. I think he was as surprised as I was.", friends: { mage: 'soft' }, cueWord: 'surprised', cps: 16 },
     { who: 'hero', mood: 'smirk', text: "Here. Try a little first." },
-    { who: 'mage', mood: 'happy', text: 'Oh. Thank you. It\'s... hot.' },
+    { who: 'mage', mood: 'surprised', friends: { hero: 'lean' }, text: 'Oh. Thank you. It\'s... hot.' },
     { who: 'hero', mood: 'half', text: 'Good?' },
-    { who: 'mage', react: 'sweat', mood: 'flustered', text: 'Yes! Good. It\'s very... thick.' },
-    { who: 'mage', mood: 'neutral', text: "I should get this down before I forget. First day. Met a swordsman on his way up.", cps: 18 },
-    { who: 'hero', mood: 'deadpan', text: 'You\'re writing about me.', pre: 0.5 },
-    { who: 'mage', mood: 'flustered', text: "Just a little bit! Don't look yet. I haven't got your face right." },
+    { who: 'mage', react: 'sweat', mood: 'flustered', friends: { hero: 'duck' }, cueWord: "thick", text: 'Yes! Good. It\'s very... thick.' },
+    { who: 'mage', mood: 'neutral', friends: { hero: 'lean' }, cueWord: "swordsman", text: "Let's see. First day. Met a swordsman at the shrine. He made me...", cps: 18 },
+    { who: 'hero', mood: 'worried', friends: { mage: 'duck' }, text: "Are you writing down what you thought of the soup?", pre: 0.5 },
+    { who: 'mage', mood: 'flustered', text: "Just that you made it! Don't look yet. I haven't got your face right." },
+    { who: 'hero', mood: 'half', text: "Can I see when it's done?", pre: 0.55 },
+    { who: 'mage', mood: 'happy', friends: { hero: 'soft' }, cueWord: 'tomorrow', text: "If you sit still for me tomorrow." },
   ],
 
-  // Count each departure from the Yard, and the climb before the game begins (the opening: "So I'll just go back up"; the master: "same as last time").
+  // Count the earlier trip when the Master came after him. It wasn't a fall.
   setup() {
     const n = (typeof Bank !== 'undefined' ? Bank.runs : 0) + 2;
     this.LINES[4].text = n < CN_ORD.length ? CN_ORD[n] + ' time up.' : 'This makes ' + n + '.';
@@ -115,7 +117,7 @@ const CampNight = Object.assign(Object.create(CampScene), {
     p.rHx += 3 * pip; p.rHy -= 9 * pip + 1.5 * pip * Math.sin((t - S[0]) * 9); p.rEy -= 3 * pip;
     // "doesn't get a name.": chin up, looking away
     const snub = ev(t, at(0, 'doesn'), E[0] - 0.2, 0.2, 0.4); p.tip -= 3 * snub; p.lean -= 1 * snub;
-    // "I'm still calling it Pip.": the book hugged to her a moment
+    // She's been keeping track of Pip in the book.
     const hug = ev(t, at(2, 'still') - 0.1, E[2] - 0.1, 0.25, 0.4);
     p.bx -= 3 * hug; p.by -= 3 * hug; p.br += 18 * hug; p.lHx -= 3 * hug; p.lHy -= 3 * hug;
     // "How long...": leaning in across the fire; "And you just walk up and hit things?": her free hand chops the air
@@ -209,7 +211,7 @@ const CampNight = Object.assign(Object.create(CampScene), {
     p.leanF += 0.3 * Math.sin(Math.PI * k);
     o.lad = lerp(70, 44 + 13 * stir * Math.sin(wv), k);
     // "I heard that.": a look across at her, still stirring
-    o.glance = ev(t, S[12] - 0.25, E(13), 0.1, 0.1) > 0.5;
+    o.glance = ev(t, S[12] - 0.25, E(15), 0.1, 0.1) > 0.5;
     o.p = p; return o;
 
     function E(i) { return CampNight.E[i]; }

@@ -172,42 +172,42 @@ const GLOSSARY = [
 
   // ------------------------------------------------------------ Characters
   { tab: 'Characters', cat: '{hero}' },
-  { id: 'heat', name: 'Heat', icon: 'heat', short: 'More damage and more Burn the hotter he gets.',
-    full: 'Every clean press in his attacks and every clean block adds half an ember of Heat. He can hold 5 embers. More Heat means more damage. His hits can also Burn the enemy: a 10% chance, plus 6% for each ember (40% with all 5). Stronger moves have a bigger chance, up to 3 times as much. Getting hit takes away 2 embers. Using skills doesn\'t.' },
+  { id: 'heat', name: 'Heat', icon: 'heat', short: "Boosts damage and Burn chance.",
+    full: "Each CLEAN attack press or block adds half an ember, up to 5. Taking a hit costs 2 embers. Heat increases damage and raises the basic Burn chance from 10% to 40%, adding 6% per ember. Some moves triple that chance. Using skills doesn't spend Heat." },
   { tab: 'Characters', cat: 'Sophie, mage' },
-  { id: 'echoes', name: 'Echoes', icon: 'echoes', short: 'Leftover magic for her next spells.',
-    full: 'When she casts a spell with every key in time, it leaves an Echo of that element. She can hold 4. Some spells consume an Echo to get stronger: Frost Lance consumes a Water Echo to make the enemy\'s next turn come later. Each spell\'s card says which Echo it leaves and which it consumes. Spiral Weave consumes all of them.' },
+  { id: 'echoes', name: 'Echoes', icon: 'echoes', short: "Store an element for another spell.",
+    full: "Hit every key GOOD or CLEAN to store an Echo of the spell's element. Sophie can hold 4. Check the spell card to see which Echo it creates and which it uses. Frost Lance spends a Water Echo to delay the target. Spiral Weave spends all stored Echoes." },
   { id: 'sunder', name: 'Sunder', icon: 'plate', short: 'Her spells break plates.',
     full: 'Some of her spells break plates off a shelled enemy. Clean presses break more. With fewer plates, the enemy takes more damage from the party.' },
   { tab: 'Characters', cat: 'Simon, duelist' },
-  { id: 'marks', name: 'Marks', icon: 'marks', short: 'Lowers its dodging. Finishers use them.',
-    full: 'His cuts put Marks on an enemy, up to 5. Pressing in the exact middle makes a golden Mark, which counts as 2. Each Mark makes the enemy worse at dodging. His finishers use up all the Marks.' },
-  { id: 'pinned', name: 'Evasion pinned', icon: 'pinned', short: 'Can\'t dodge. Every hit lands.',
-    full: 'His Marks took away all of its dodging. Every hit lands until the Marks are used.' },
-  { id: 'finishers', name: 'Finishers', icon: 'marks', short: 'Use up every Mark at once.',
-    full: 'Finishers use up every Mark. Coup does more damage for each one. Rend gives the enemy Bleeding, more for each Mark and 1 turn longer for each golden Mark. Expose makes the enemy Exposed and makes him Keen. Golden Marks make those crits hit harder.' },
+  { id: 'marks', name: 'Marks', icon: 'marks', short: "Reduce evasion and power up finishers.",
+    full: "Simon's cuts leave up to 5 Marks on a foe. Each Mark makes it harder to dodge. Hit the narrow gold zone to leave a golden Mark. It counts as 2 when Simon spends his Marks on a finisher." },
+  { id: 'pinned', name: 'Evasion pinned', icon: 'pinned', short: "The target cannot dodge.",
+    full: "Simon's Marks have reduced the target's evasion to zero. Spend the Marks and it can dodge again." },
+  { id: 'finishers', name: 'Finishers', icon: 'marks', short: "Spend all Marks on one foe.",
+    full: "Coup deals extra damage per Mark. Rend inflicts stronger Bleeding per Mark and adds 1 turn per golden Mark. Expose makes the target Exposed and Simon Keen. Golden Marks increase critical damage." },
   { id: 'unmasked', name: 'Unmasked', icon: 'unmasked', unit: 'turn', short: 'Bigger crits. Can\'t make Marks.',
     full: 'When an enemy has all 5 Marks, he takes off his mask. His crits hit much harder and his basic attack changes, but he can\'t make new Marks. The mask goes back on when no enemy has Marks, or after a few turns.' },
   { tab: 'Characters', cat: 'Tess, archer' },
-  { id: 'steady', name: 'Steady', icon: 'steady', short: 'Her shots hit harder. Full means a sure crit.',
-    full: 'Each clean release adds Steady. More Steady means more damage. A clean shot at full Steady is always a critical hit and uses it all up. A missed release loses it all, and getting hit takes 1 away.' },
+  { id: 'steady', name: 'Steady', icon: 'steady', short: "At full Steady, a CLEAN shot always crits.",
+    full: "Each CLEAN release adds Steady, increasing shot damage. A CLEAN shot at full Steady spends it all for a guaranteed critical hit. Taking a hit costs 1 Steady. A missed release normally costs all of it." },
   // (plan 70) what an upgrade leaves on someone
-  { id: 'upOpen', name: 'Open Target', icon: 'upOpen', short: 'The next ally to attack it lands critical hits.',
-    full: 'Tess landed a critical hit on it. The next ally to attack it lands critical hits too. From her Open Target upgrade.' },
-  { id: 'upLit', name: 'In the Light', icon: 'upLit', short: 'The next ally to hit it heals.',
-    full: 'Celestia hit it. The next ally to hit it heals for 20% of the damage they deal. From her Follow the Light upgrade.' },
+  { id: 'upOpen', name: 'Open Target', icon: 'upOpen', short: "The next ally to attack this foe lands critical hits.",
+    full: "Tess landed a critical hit with Open Target equipped. The next ally to attack this foe lands critical hits too." },
+  { id: 'upLit', name: 'In the Light', icon: 'upLit', short: "The next ally to hit this foe recovers HP.",
+    full: "Celestia hit this foe with Follow the Light equipped. The next ally to hit it recovers HP equal to 20% of the damage they deal." },
   { id: 'upPassed', name: 'Passed On', icon: 'upPassed', short: 'The next ally to attack deals 25% more damage.',
     full: 'Sophie used an Echo. The next ally to attack deals 25% more damage. From her Pass It On upgrade.' },
-  { id: 'studied', name: 'Studied', icon: 'studied', short: 'Tess can learn a move from it.',
-    full: 'Use Study with a clean release and Tess watches that enemy for the rest of the fight. If it uses its special move while she is in the fight and standing, she learns that move when you win. You find it under Skills, in Lore.' },
+  { id: 'studied', name: 'Studied', icon: 'studied', short: "Win to learn a move you witnessed.",
+    full: "Get a CLEAN release on Study. Keep Tess on her feet and on the field when that foe uses its special move. Win the fight to add the move to Lore under Skills." },
   { tab: 'Characters', cat: 'Celestia, healer' },
-  { id: 'resonance', name: 'Resonance', icon: 'resonance', short: 'Her heals heal more.',
-    full: 'Clean notes in her attack and her songs add Resonance, up to 6. Each one makes her heals 6% bigger. Most of her heals use some of it up. With the Warm Lantern, she also heals whoever has the lowest HP at the start of her turn.' },
+  { id: 'resonance', name: 'Resonance', icon: 'resonance', short: "Each point adds 6% to healing.",
+    full: "CLEAN notes in attacks and songs give Celestia Resonance, up to 6. Most heals spend some of it. With Warm Lantern and at least 1 Resonance, she also heals the ally with the lowest HP percentage at the start of her turn." },
 
   // ------------------------------------------------------------ Battle
   { tab: 'Battle', cat: 'Timing' },
-  { id: 'presses', name: 'Clean and good', short: 'How good your timing was.',
-    full: 'Every attack and every block ends with a timed press, and each press gets one of three grades. CLEAN: right on time. The most damage, and in a basic attack it earns Focus. GOOD: a little early or late. Less damage, no Focus. MISS: too early, too late, or the wrong key. Half damage, and most sword attacks stop there. A clean block takes no damage. Block every hit of an attack clean to counter. (PERFECT only means one thing: Simon hitting the tiny gold zone in the middle of his bar.)' },
+  { id: 'presses', name: 'Clean and good', short: "What CLEAN, GOOD and MISS mean.",
+    full: "CLEAN gives the most damage and earns Focus on basic attacks. GOOD deals less damage and earns no Focus. A MISS or wrong key usually deals half damage and can end a sword attack early. A CLEAN block stops all damage. Block every hit CLEAN to counter. Simon gets PERFECT when he hits the narrow gold zone." },
   { id: 'effects', name: 'Effects from hits', short: 'Block in time to stop them.',
     full: "Some attacks carry an effect, like Poison, Sleep, Haste or pushing a turn back. An enemy's effect only lands if you don't block or dodge in time. A party member's effects only happen if no press of the move is missed. After a miss, the move only does damage. Some moves need every press clean." },
   // (v0.87.5, the user: "maybe some debuffs can have a 'curable' tag ... and we can glossary these terms")
@@ -348,6 +348,11 @@ const GlossNote = {
   dy: 0, dyAt: 0,
   under(now) { const C = typeof FOE_CARD !== 'undefined' && FOE_CARD, dt = clamp(now - this.dyAt, 0, 0.1), up = C && plateClock() - C.t >= 0 && plateClock() - C.t < 0.1 && C.y + C.h > 92 ? C.y + C.h + 5 - 96 : 0; this.dyAt = now; if (now - this.t0 < 0.05) this.dy = up; this.dy += (up - this.dy) * Math.min(1, dt * 18); return Math.round(this.dy); },
   draw(now) {
+    // Keep a newly learned entry queued through the pose, damage card and return wipe.
+    if (App.screen === 'fight' && App.F?.act?.move?.pair?.area) {
+      if (this.cur) this.t0 = now;
+      return;
+    }
     if (typeof Coach !== 'undefined' && (Coach.on || Coach.tipLive())) return;          // (waits until a lesson, or the note offering one, is gone)
     // (three or more met at once, as in the first lesson, make one note: "4 pages added to the Glossary")
     if (!this.cur && this.q.length) { this.cur = this.q.length > 2 ? this.q.splice(0).length : this.q.shift(); this.t0 = now; }

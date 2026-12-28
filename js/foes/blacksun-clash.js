@@ -203,7 +203,9 @@ function blkClashPose(V, v, a, t) {
     return { p, dx: Math.round(r.dx * (1 - k * out)), dy: -Math.round(14 * bk), dz: 0, smear: null };
   };
   // the interface and its notes are away from when his fire leaves him until the whole scene is over (main.js drawHud asks)
+  const sh0 = View.sceneHide;          // (2026-12-25: it used to put away whoever asked before it: the Harbour Master's lighthouse and his own rise)
   View.sceneHide = function (F, t) {
+    const z = sh0 ? sh0.apply(this, arguments) || 0 : 0; if (z > 0) return z;
     const a = F && F.act, m = this.scHid; if (a && a.id === 'blkClash' && a.blows[8] && !F.over) { const k = smooth(clamp((t - a.t0 - 2.3) / 0.35, 0, 1)); this.scHid = { F, t, k }; return k; }
     return m && m.F === F && t >= m.t ? m.k * (1 - smooth(clamp((t - m.t - 0.1) / 0.4, 0, 1))) : 0;
   };

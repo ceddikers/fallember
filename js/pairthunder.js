@@ -60,8 +60,8 @@ MOVES.thunderline = (function () {
     keys: [[TL.aim - TL.pop, 'stormUp', 0.12], [-0.02, 'stormDown', 0.04, 'in'], [0.25, 'stormDownF', 0.12, 'out'], [TL.after - TL.pop + 0.5, 'settle', 0.35], [TL.home - TL.pop, 'ready', 0.2]] });
   return {
     name: 'Thunderline', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, el: 'storm', hops: true,
-    hint: 'With Tess. Deals massive damage across all enemies. Press the keys while you both charge up.',
-    note: "Delays every enemy's next turn. Uses up all Marks: the last hit deals +100% damage for each. Once per fight. Uses both full ultimate rings and Tess's turn. Both must be in the front three.",
+    hint: "Send lightning down Tess's arrows. Hit all enemies and delay their turns. Enter the keys in order.",
+    note: 'Spend all Marks on the last hit for +100% damage per Mark. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
     lead: [[0.14, 'gather', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [TL.pose - 0.25, 'gather', 0.1], [TL.pose, 'stormUp', 0.05, 'in'], [TL.pose + 0.4, 'wishCall', 0.15]],
     blows: B,
     tail: [[TL.finish - TL.pop - 0.6, 'idle', 0.3]], end: 0.9,

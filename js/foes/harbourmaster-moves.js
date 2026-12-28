@@ -73,7 +73,7 @@ function hbmLatePlan(F, a) {
 }
 function hbmRopePlan(F, a) {
   const u = a.actor, A = twnAll(F, a), G = jgBeat(F, a, HBM_BT.hbmRope), C = [0.86, 0.86 + G[0], 0.86 + G[0] + G[1]], T = C[2] + G[2], Q = A.slice().sort((p, q) => q.x - p.x || p.y - q.y), gap = 0.0, K = [[0.2, 'run', 0.16], [0.42, 'run', 0]]; C.forEach((t, i) => K.push([t - 0.12, 'coA', i ? 0.16 : 0.24], [t, 'coC', 0.06, 'in'], [t + 0.1, 'coC', 0])); K.push([C[2] + 0.16, 'coD', 0.1, 'in'], [T + 0.3, 'coD', 0]);
-  a.hbm = { C, T, X: u.x + 26 }; twnSet(F, a, { P: [[0.06, u.x, 0], [0.46, u.x + 50, 9, 'walk']], fl: [[0, 0], [0.5, 1]], home: { at: 0.6, dur: 0.44 } }, K, Q.map((h, i) => twnB(a, T + i * gap, h, Object.assign({ pk: 'rope', far: true }, HBM_HV, { str: 1.05 }))));
+  a.hbm = { C, T, X: u.x + 26 }; twnSet(F, a, { P: [[0.06, u.x, 0], [0.46, u.x + 50, 9, 'walk']], fl: [[0, 0], [0.5, 1]], home: { at: 0.6, dur: 0.44 } }, K, Q.map((h, i) => twnB(a, T + i * gap, h, Object.assign({ pk: 'rope', far: true, crash: true }, HBM_HV, { str: 1.05 }))));
 }
 function hbmMinePlan(F, a) {
   const u = a.actor, g = twnOnly(a), [g1, g2] = jgBeat(F, a, HBM_BT.hbmMine), A = 1.6, B = A + g1, C = B + g2, y = twnGy(a, g, 1), X = g.x + 44; a.hbm = { g, A, B, C, un: 0.5 };

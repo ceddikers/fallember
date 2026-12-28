@@ -50,8 +50,8 @@ if (typeof BOON_ICONS !== 'undefined') {
 // ---------------------------------------------------------------- New Moon, for the healer
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.newMoon = NEW_WEAPONS.newMoon = { name: 'New Moon', slot: 'weapon', who: 'healer', rar: 4, relic: true, own: 'THE MOON REAPER', stat: { mag: 26, hp: 30 },
-    fx: { moonClear: 3 }, text: 'Every 3rd heal with it also cures one bad effect.',
-    fx5: { moonClear: 2 }, text5: 'Every 2nd heal with it also cures one bad effect.', embers: 200 };
+    fx: { moonClear: 3 }, text: 'Every 3rd heal from Celestia removes 1 harmful effect.',
+    fx5: { moonClear: 2 }, text5: 'Every 2nd heal from Celestia removes 1 harmful effect.', embers: 200 };
   ITEMS.relic_newMoon = { name: 'Relic: New Moon', rar: 4, kind: 'relic', gear: 'newMoon' };
 }
 // its picture in the bags and shops: the sickle, and the lamp off the end of it
@@ -104,18 +104,18 @@ ROAD_EVENTS.moonmaid = {
       { say: 'The girl with the scythe is out on the hill again. She waves with her free hand.' },
       { name: mrpHer, text: P.how === 'lost' ? 'Oh, good evening. You grew back.' : "Good evening. I sharpened it this time. I think that's where I went wrong." },
       { who: 'archer', mood: 'tired', text: "You're still planting wheat on people? What's wrong with the soil here?" },
-      { name: mrpHer, text: "Dig down a finger's width and you hit rock. I tried the whole hillside." },
+      { name: mrpHer, mood: 'quiet', text: "Dig down a finger's width and you hit rock. I tried the whole hillside." },
     ];
     return [
       { say: "A girl is out on the hill in the dark, swinging a scythe at bare ground. It's longer than she is tall." },
       { who: 'mage', mood: 'worried', text: "Excuse me, are you cutting something? I can't see it." },
-      { name: 'THE GIRL', text: "Just practising. This used to be wheat as far as you could see." },
+      { name: 'THE GIRL', mood: 'quiet', friends: { mage: 'bow' }, text: "Just practising. This used to be wheat as far as you could see." },
       { name: mrpHer, text: "I'm Selka. I worked my way along this road every harvest. Thirty farms, if you count the little ones." },
-      { who: 'hero', mood: 'tired', text: "We haven't seen a single farm." },
-      { name: mrpHer, text: "No, they've been gone a long time. I had to find somewhere else to sow. Did you know wheat will grow on people?" },
+      { who: 'hero', mood: 'worried', text: "We haven't seen a single farm." },
+      { name: mrpHer, friends: { mage: 'bow' }, cueWord: "gone", text: "No, they've been gone a long time. I had to find somewhere else to sow. Did you know wheat will grow on people?" },
       { name: mrpHer, text: "I could show you, if you'd let me. Just a handful of seed each. It hardly hurts." },
       { who: 'archer', mood: 'surprised', text: "Then what's the scythe for?" },
-      { name: mrpHer, text: "Oh, this is for when you're ripe. You can cut it back yourself before then, if you're quick." },
+      { name: mrpHer, friends: { archer: 'look' }, cueWord: "when", text: "Oh, this is for when you're ripe. You can cut it back yourself before then, if you're quick." },
     ];
   },
   choices: [
@@ -128,7 +128,7 @@ ROAD_EVENTS.moonmaid = {
             { who: 'mage', mood: 'worried', text: "Should we have left you some? I thought we were supposed to cut it." },
             { name: mrpHer, text: "You did just fine. I used to pay extra for hands that quick. Here, have another stone." });
           else L.push({ name: mrpHer, text: "That's enough for one night. Give me a hand up, would you?" },
-            { who: 'archer', mood: 'hurt', text: "Hang on. Would somebody hold my bow? There's something growing inside my boot." },
+            { who: 'archer', mood: 'hurt', friends: { hero: 'look' }, cueWord: 'hold', text: "Hang on. Would somebody hold my bow? There's something growing inside my boot." },
             { name: mrpHer, text: "Pull it out by the roots or it'll come right back." });
           if (s && s.mrpStaff) L.push({ name: mrpHer, text: "That lantern of yours would fit on my mother's sickle. She used to hang hers here when we worked after dark. Would you take it?" },
             { who: 'healer', mood: 'surprised', text: "I can't take your mother's sickle." },
@@ -146,16 +146,16 @@ ROAD_EVENTS.moonmaid = {
           return [
             { name: mrpHer, text: "There. All in before the frost. Thank you, you've been a lovely field." },
             { who: 'hero', mood: 'hurt', text: 'You said it hardly hurt.' },
-            { name: mrpHer, text: "I've never asked the wheat." },
+            { name: mrpHer, friends: { hero: 'tilt' }, cueWord: 'wheat', text: "I've never asked the wheat." },
             { say: 'She leaves a loaf of bread beside each of you. It is very good bread.' },
           ];
         }, gain: 'Nothing gained. Everyone is left badly hurt' } },
     { label: "Say you're not ready", fx: s => mrpKeep('walked'),
       after: [
-        { who: 'hero', mood: 'tired', text: "We'll pass, thanks. It's a long walk and my friends will have to carry me if this goes wrong." },
+        { who: 'hero', mood: 'neutral', text: "We'll pass, thanks. It's a long walk and my friends will have to carry me if this goes wrong." },
         { name: mrpHer, text: "All right. Let me have a look at you before you go, though." },
         { say: 'She walks along with you for a mile, looking each of you over.' },
-        { name: mrpHer, text: 'The one in the mask is nearly there. The one with the bow needs rain.' },
+        { name: mrpHer, friends: { duelist: 'look' }, cueWord: 'mask', text: 'The one in the mask is nearly there. The one with the bow needs rain.' },
         { who: 'archer', mood: 'surprised', text: 'I need what?' },
         { say: 'At the bottom of the hill she tips her water flask over Tess, says good night and goes back to work.' },
       ],

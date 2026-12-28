@@ -22,19 +22,19 @@ Object.assign(FIGHT_MODS, {
 MOD_KIND.chargeStag = 'mul';
 const ASH_GEAR = {
   ashCoat:   { name: 'Ash Coat', slot: 'armor', rar: 3, stat: { hp: 150, def: 14, res: 10 },
-    fx: { burnLess: 0.5 }, text: 'Burn hurts the wearer half as much.', fx5: { burnLess: 0.75 }, text5: 'Burn hurts the wearer a quarter as much.',
+    fx: { burnLess: 0.5 }, text: 'The wearer takes 50% less damage from Burn.', fx5: { burnLess: 0.75 }, text5: 'The wearer takes 75% less damage from Burn.',
     needs: [['burntCloth', 4], ['singedPelt', 3], ['maskShard', 1]], embers: 200 },
   waxCoat:   { name: 'Wax Coat', slot: 'armor', rar: 3, stat: { hp: 130, def: 10, res: 18 },
-    fx: { grounded: 1 }, text: "The wearer can't have more than 2 Static, so it never Stuns them.", fx5: { grounded: 2 }, text5: "The wearer can't have more than 1 Static, so it never Stuns them.",
+    fx: { grounded: 1 }, text: "Static caps at 2 stacks and can't Stun the wearer.", fx5: { grounded: 2 }, text5: "Static caps at 1 stack and can't Stun the wearer.",
     needs: [['chargedWool', 4], ['glassEye', 1], ['wireTail', 2]], embers: 200 },
   scaleVest: { name: 'Scale Vest', slot: 'armor', rar: 3, stat: { hp: 160, def: 24 },
-    fx: { placeLess: 1 }, text: 'A burning place under the wearer goes out after 1 turn.', fx5: { placeLess: 2 }, text5: "Burning places can't light under the wearer.",
+    fx: { placeLess: 1 }, text: 'Fire under the wearer goes out after 1 turn.', fx5: { placeLess: 2 }, text5: "The ground under the wearer can't catch fire.",
     needs: [['softScale', 4], ['stovePlate', 3], ['milkFang', 1]], embers: 200 },
   clayMask:  { name: 'Clay Mask', slot: 'charm', rar: 3, stat: { res: 12, hp: 50 },
-    fx: { noBlind: 1 }, text: "The wearer can't be Blinded.", fx5: { noBlind: 2 }, text5: "The wearer can't be Blinded or Silenced.",
+    fx: { noBlind: 1 }, text: 'The wearer is immune to Blind.', fx5: { noBlind: 2 }, text5: 'The wearer is immune to Blind and Silence.',
     needs: [['maskShard', 2], ['burntCloth', 3]], embers: 160 },
   glassFork: { name: 'Glass Fork', slot: 'charm', rar: 3, stat: { spd: 4, crit: 4 },
-    fx: { boltMore: 0.5 }, text: 'Static the wearer throws back hits 50% harder.', fx5: { boltMore: 1 }, text5: 'Static the wearer throws back hits twice as hard.',
+    fx: { boltMore: 0.5 }, text: 'Reflected Static deals 50% more damage.', fx5: { boltMore: 1 }, text5: 'Reflected Static deals double damage.',
     needs: [['caughtBolt', 1], ['copperWire', 3]], embers: 180 },
   jackalEye: { name: "Jackal's Eye", slot: 'charm', rar: 3, stat: { str: 8, mag: 8 },
     fx: { kinMore: 0.25 }, text: "The wearer's Kindle gauge fills 25% faster.", fx5: { kinMore: 0.5 }, text5: "The wearer's Kindle gauge fills 50% faster.",
@@ -43,10 +43,10 @@ const ASH_GEAR = {
 Object.assign(GEAR, ASH_GEAR);
 for (const id in ASH_GEAR) ITEMS['bp_' + id] = { name: 'Blueprint: ' + ASH_GEAR[id].name, rar: ASH_GEAR[id].rar, kind: 'print', gear: id };
 // (two of the weapons say what they now do)
-Object.assign(GEAR.hollowbrand, { text: 'While he is Kindled, each cut in time puts 1 more Burn on the enemy.', text5: 'While he is Kindled, each cut in time puts 2 more Burn on the enemy.' });
-Object.assign(GEAR.pinionBow, { fx: { secondMark: 1 }, text: 'Her basic attack shoots a third arrow.', fx5: { secondMark: 1.5 }, text5: 'Her basic attack shoots a third arrow, and it hits 50% harder.' });
-Object.assign(GEAR.glassFolio, { text: 'Her storm spells mark the enemy. Her next spell on it deals 25% more.', text5: 'Her storm spells mark the enemy. Her next spell on it deals 40% more.' });
-Object.assign(GEAR.ramhornBow, { text: 'Her clean shots fill the stagger bar 30% more.', text5: 'Her clean shots fill the stagger bar 50% more.' });
+Object.assign(GEAR.hollowbrand, { text: 'While Kindled, each GOOD or CLEAN hit adds 1 Burn.', text5: 'While Kindled, each GOOD or CLEAN hit adds 2 Burn.' });
+Object.assign(GEAR.pinionBow, { fx: { secondMark: 1 }, text: 'Tess fires a 3rd arrow with her basic attack.', fx5: { secondMark: 1.5 }, text5: 'Tess fires a 3rd arrow with her basic attack. It deals 50% more damage.' });
+Object.assign(GEAR.glassFolio, { text: "Sophie's Storm spells mark the target. Her next spell against it deals 25% more damage.", text5: "Sophie's Storm spells mark the target. Her next spell against it deals 40% more damage." });
+Object.assign(GEAR.ramhornBow, { text: "Tess's CLEAN shots deal 30% more stagger.", text5: "Tess's CLEAN shots deal 50% more stagger." });
 
 // ---------------------------------------------------------------- where they come from
 // Their blueprints drop only on the steppe, and there they come up first. Hollowbrand and the other Dragon's Coal pieces

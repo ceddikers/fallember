@@ -28,8 +28,8 @@ Object.assign(MOVES, {
   // Lullaby: lull (engine.js, plan 17) puts them to sleep for that many turns. calm: the blow strikes no one (view.js).
   lullaby: {
     name: 'Lullaby', who: 'healer', ranged: true, cost: 2, delay: 1, kind: 'song', noCut: true, all: true,
-    hint: 'Puts every enemy to Sleep for 2 turns if every note is clean.',
-    note: 'If a note is only good, just the nearest enemy sleeps. Clean notes add Resonance.',
+    hint: 'Hit every note to put one enemy to Sleep for 2 turns.',
+    note: 'All clean notes put every enemy to Sleep. Each clean note adds 1 Resonance.',
     song: { start: 0.5, rest: 0.7, pats: [[0, 0.6, 1.2], [0, 0.4, 1.2], [0, 0.8, 1.2]], notes: [[69, 66, 62], [62, 66, 69], [66, 69, 62]], callKeys: HPL_LULL_CALL },
     lead: [[0.14, 'lulReady', 0.12]],
     blows: [
@@ -44,8 +44,8 @@ Object.assign(MOVES, {
   // has closed over them and melted down onto them.
   sanctuary: {
     name: 'Sanctuary', who: 'healer', ranged: true, cost: 0, resCost: 3, delay: 1, kind: 'song', noCut: true, ally: true, party: true,
-    hint: 'Gives the whole party Regen and Protect for 3 turns. Costs 3 Resonance.',
-    note: 'They heal 6% of max HP each turn and take 33% less physical damage.',
+    hint: 'Hit every note for 3 turns of Regen and Protect on the party.',
+    note: 'Everyone heals 6% of max HP each turn and takes 33% less physical damage.',
     song: { start: 0.45, rest: 0.6, pats: [[0, 0.4, 0.8, 1.0], [0, 0.4, 0.6, 1.0], [0, 0.2, 0.6, 1.0]], notes: [[74, 78, 81, 86], [71, 76, 79, 83], [76, 79, 83, 88]], callKeys: HPL_SAN_CALL },
     lead: [[0.14, 'sanG0', 0.14]],
     blows: [
@@ -61,8 +61,8 @@ Object.assign(MOVES, {
   // Lantern Comet: a quick call of three; the answers are her spin (coil, turn, throw), the comet leaves on the third.
   lanternComet: {
     name: 'Lantern Comet', who: 'healer', ranged: true, cost: 2, delay: 1, kind: 'song', noCut: true,
-    hint: 'Deals medium damage to one enemy.',
-    note: 'If every note is clean, Blinds the enemy for 3 turns. Clean notes add Resonance.',
+    hint: 'Hurl light at one enemy for medium damage.',
+    note: 'Each clean note adds 1 Resonance. Get them all clean to Blind it for 3 turns.',
     song: { start: 0.4, rest: 0.5, pats: [[0, 0.2, 0.4], [0, 0.25, 0.45], [0, 0.2, 0.45]], notes: [[81, 86, 90], [78, 83, 90], [86, 83, 90]], callKeys: HPL_COMET_CALL },
     lead: [[0.14, 'ready', 0.12]],
     blows: [

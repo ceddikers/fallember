@@ -31,27 +31,27 @@ const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   FIRST: [
     { id: 'see', who: 'mage', mood: 'surprised', text: 'Is there a show on?' },
     { id: 'half', who: 'hero', mood: 'half', text: "I can't see anyone watching it." },
-    { id: 'part', who: 'juggler', text: 'AND NOW, LADIES AND GENTLEMEN, THE PART WITH THE KNIVES!', cps: 26 },
+    { id: 'part', who: 'juggler', friends: { hero: 'look' }, cueWord: "LADIES", text: 'AND NOW, LADIES AND GENTLEMEN, THE PART WITH THE KNIVES!', cps: 26 },
     { id: 'who', who: 'archer', mood: 'neutral', text: "Who's she talking to?" },
-    { id: 'chairs', who: 'duelist', mood: 'neutral', text: 'The chairs, I think.' },
+    { id: 'chairs', who: 'duelist', mood: 'neutral', friends: { mage: 'bow', healer: 'bow' }, cueWord: "chairs", text: 'The chairs, I think.' },
     { id: 'kind', who: 'juggler', text: "THANK YOU! THANK YOU! YOU'RE VERY KIND!", cps: 26 },
-    { id: 'bowed', who: 'mage', mood: 'worried', text: "She still bowed. I'd feel awful doing that to a row of empty chairs." },
-    { id: 'good', who: 'duelist', mood: 'neutral', text: "When I was starting out I'd put my coat in a chair. It helped." },
+    { id: 'bowed', who: 'mage', mood: 'worried', friends: { duelist: 'soft' }, text: "She still bowed. I'd feel awful doing that to a row of empty chairs." },
+    { id: 'good', who: 'duelist', mood: 'neutral', friends: { archer: 'look' }, text: "When I was starting out I'd put my coat in a chair. It helped." },
   ],
   SIT: [
     { id: 'feet', who: 'healer', mood: 'tired', text: "Well, there are chairs, and my feet hurt.", pre: 0.2 },
     { id: 'oh', who: 'juggler', text: 'Oh.', hold: 0.5 },
     { id: 'purpose', who: 'juggler', text: 'Are you sitting there? On purpose?' },
     { id: 'again', who: 'mage', mood: 'happy', text: 'Yes! Can you do the knives again?' },
-    { id: 'better', who: 'juggler', text: "I've got better than the knives." },
+    { id: 'better', who: 'juggler', friends: { mage: 'lean' }, cueWord: "better", text: "I've got better than the knives." },
     { id: 'now', who: 'juggler', text: 'Thanks. Um. What do I do now?' },
-    { id: 'bow', who: 'duelist', mood: 'half', text: 'You bow.' },
-    { id: 'more', who: 'juggler', text: "Right! Yes. It's just that there's more, after the bow. I've never got to do it, because it needs people." },
+    { id: 'bow', who: 'duelist', mood: 'neutral', text: 'You bow.' },
+    { id: 'more', who: 'juggler', friends: { duelist: 'soft' }, text: "Right! Yes. It's just that there's more, after the bow. I've never got to do it, because it needs people." },
     { id: 'what', who: 'hero', mood: 'neutral', text: 'To do what?' },
     { id: 'throw', who: 'juggler', text: 'I throw you everything, and you throw it back.' },
     { id: 'miss', who: 'archer', mood: 'neutral', text: 'And if we miss one?' },
-    { id: 'hits', who: 'juggler', text: "It hits you. I'm sorry about that. I'm saying it now in case I forget later." },
-    { id: 'iron', who: 'mage', mood: 'worried', text: 'Is that a cannonball in there?' },
+    { id: 'hits', who: 'juggler', friends: { mage: 'recoil' }, text: "It hits you. I'm sorry about that. I'm saying it now in case I forget later." },
+    { id: 'iron', who: 'mage', mood: 'worried', friends: { hero: 'recoil' }, cueWord: "cannon", text: 'Is that a cannonball in there?' },
     { id: 'one', who: 'juggler', text: "There's only one!" },
     { id: 'move', who: 'hero', mood: 'half', text: 'Okay. Everybody move your chairs back.' },
     { id: 'tonight', who: 'juggler', text: 'LADIES AND GENTLEMEN! TONIGHT ONLY!', cps: 26 },
@@ -59,17 +59,17 @@ const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   LESSON: [
     { id: 'can', who: 'mage', mood: 'happy', text: 'Excuse me! Could you teach us that?', pre: 0.2 },
     { id: 'oh', who: 'juggler', text: 'Oh! How long have you been standing there?' },
-    { id: 'since', who: 'duelist', mood: 'half', text: 'Since the knives.' },
+    { id: 'since', who: 'duelist', mood: 'smirk', text: 'Since the knives.' },
     { id: 'fine', who: 'juggler', text: "That's all right, then. The start's not very good." },
     { id: 'you', who: 'juggler', text: 'You, with the scarf. Come here and put your hands out.' },
     { id: 'look', who: 'juggler', text: "I throw it, you catch it just as it gets to you, and you throw it back. They don't all fall the same way." },
-    { id: 'me', who: 'hero', mood: 'worried', text: "Hang on, she asked for the lesson! Why me?" },
+    { id: 'me', who: 'hero', mood: 'worried', friends: { mage: 'duck' }, text: "Hang on, she asked for the lesson! Why me?" },
     { id: 'near', who: 'juggler', text: "You're nearest!" },
   ],
   WALK: [
     { id: 'busy', who: 'hero', mood: 'half', text: "She's busy. Let's just go past.", pre: 0.2 },
     { id: 'quiet', who: 'healer', mood: 'neutral', text: 'Quietly, please.' },
-    { id: 'from', who: 'juggler', text: 'AND NOW, LADIES AND GENTLEMEN, FROM THE BEGINNING!', cps: 26 },
+    { id: 'from', who: 'juggler', friends: { hero: 'look' }, text: 'AND NOW, LADIES AND GENTLEMEN, FROM THE BEGINNING!', cps: 26 },
     { id: 'seen', who: 'mage', mood: 'worried', text: "I think she's seen us." },
     { id: 'keep', who: 'archer', mood: 'neutral', text: "She hasn't. Keep walking." },
     { id: 'five', who: 'juggler', text: "THERE'S ROOM AT THE FRONT FOR ALL OF YOU!", cps: 26 },
@@ -294,7 +294,8 @@ const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     else { k(this.St('hi') - 0.3, 400, 216, 1.45); k(this.St('hi') + 0.6, ...HER); k(this.En('hi') - 0.2, ...HER); k(this.En('hi') + 0.6, ...ALL); const c = Math.min(this.St('came'), this.past.how === 'lesson' ? this.St('rec') : Infinity); if (c < 1e6) { k(c + 0.6, ...ALL); k(c + 1.5, 352, 200, 2.6); k(Math.min(this.En('came'), this.En('rec')) - 0.1, 352, 200, 2.6); } }
     k(T.choice - 0.95, ...(this.first ? THEM : ALL)); k(T.choice + 0.3, ...W); if (this.go) k(T.b, ...W);
     if (this.go === 'fight') { k(T.sit + 0.8, ...THEM); k(T.saw - 0.5, ...THEM); k(T.saw + 0.25, ...HER); k(this.St('again') + 0.2, ...HER); k(this.St('again') + 0.9, ...ALL); k(T.show, ...ALL); k(T.show + 1.2, 432, 206, 1.42); k(T.showE - 1.7, 432, 206, 1.42); k(T.showE - 0.3, 452, 232, 1.95); k(T.clap - 0.1, 452, 232, 2.0); k(T.clap + 0.7, ...THEM); k(this.St('now') - 0.1, ...THEM); k(this.St('now') + 0.7, ...ALL); k(this.St('more') + 0.2, ...ALL); k(this.St('more') + 1, ...HER); k(this.En('more'), ...HER); k(this.St('what') + 0.7, ...ALL); k(this.St('tonight') - 0.8, ...ALL); k(this.St('tonight') + 0.2, 450, 228, 1.8); k(this.out, 450, 224, 1.9); }
-    if (this.go === 'lesson') { k(T.b + 0.8, ...ALL); k(T.learn, ...ALL); k(T.learn + 2, 398, 214, 1.44); if (isFinite(this.out)) { k(this.G.over + 0.5, 398, 214, 1.44); k(this.G.over + 1.6, ...ALL); } }
+    // Read-ahead temporarily sets a finite out point before the juggling game exists.
+    if (this.go === 'lesson') { k(T.b + 0.8, ...ALL); k(T.learn, ...ALL); k(T.learn + 2, 398, 214, 1.44); if (this.G && this.G.over != null) { k(this.G.over + 0.5, 398, 214, 1.44); k(this.G.over + 1.6, ...ALL); } }
     if (this.go === 'walk') { k(T.b + 0.8, ...ALL); k(T.past, ...ALL); k(T.stop - 0.2, 388, 236, 1.62); k(T.stop + 0.5, 420, 232, 1.62); k(T.run, 420, 232, 1.62); k(T.run + 2.4, 452, 226, 1.7); }
     const F = { x: lead + 96, y: 226, z: 1.6 }; if (t < K[0][0]) return F; K[0][1] = F; let i = K.length - 1; while (i > 0 && t < K[i][0]) i--; const a = K[i], b = K[Math.min(i + 1, K.length - 1)], u = a === b ? 1 : smooth(clamp((t - a[0]) / Math.max(0.01, b[0] - a[0]), 0, 1));
     return { x: lerp(a[1].x, b[1].x, u), y: lerp(a[1].y, b[1].y, u), z: lerp(a[1].z, b[1].z, u) };

@@ -60,8 +60,7 @@ for (const first of [0, 1]) {
 }
 for (const trick of TP.TRICKS) assert.equal(C.canBoost(C.trickGame(trick), 0), false);
 
-// Empty boards can still have future plays. Exhaustion and full boards end
-// immediately, including when folds and raises would otherwise still be legal.
+// Empty boards can still have future plays. A full board can still have attacks.
 const empty = () => C.newGame([], [], 0);
 {
   const S = C.newGame(Array(12).fill('s6'), Array(12).fill('s6'), 0);
@@ -84,9 +83,14 @@ const empty = () => C.newGame([], [], 0);
   S.pots[1].sides[0].pop();
   S.turn = 1;
   C.advance(S);
-  assert.ok(!S.over && S.turn === 0);
+  assert.ok(!S.over && S.turn === 1);
+  end(S);
+  S.mana[0] = 2;
   C.apply(S, 0, { t: 'play', p: 1, i: 0 });
   C.advance(S);
+  assert.ok(!S.over && C.legal(S, 0).some(a => a.t === 'attack'));
+  S.tn = [7, 7]; S.mana = [7, 7]; S.decks = [[], []]; S.acted = false;
+  end(S); end(S);
   assert.ok(S.over && S.pots.every(p => !p.open));
   const score = S.won.slice();
   C.advance(S);
@@ -113,6 +117,9 @@ const empty = () => C.newGame([], [], 0);
   S.pots[0].sides[0].push(C.inst('l2'));
   S.pots[0].sides[1].push(C.inst('s4'));
   assert.ok(C.canRaise(S, 0, 0));
+  C.advance(S);
+  assert.ok(!S.over);
+  C.apply(S, 0, C.legal(S, 0).find(a => a.t === 'attack'));
   C.advance(S);
   assert.ok(S.over);
 }
@@ -154,6 +161,10 @@ for (const id of ['xTicket', 'xHunter']) {
   }
   assert.ok(S.pots[0].sides.every(side => side.length === 1 && side[0].sent));
   C.advance(S);
+  assert.ok(!S.over);
+  end(S); // just played, defending only
+  C.apply(S, S.turn, C.legal(S, S.turn).find(a => a.t === 'attack'));
+  C.advance(S);
   assert.ok(S.over);
 }
 
@@ -192,8 +203,12 @@ G.pots[2].sides[1].push(C.inst('s4'));
 checkEnd(false);
 G.pots[0].sides[1].push(C.inst('b1'));
 assert.ok(C.canRaise(G, 0, 0));
+checkEnd(true); // a free attack
+leaf.sleep = G.tn[0];
 checkEnd(false);
 G.mana[0] = 2;
-for (const p of G.pots) while (p.sides[0].length < 3) p.sides[0].push(C.inst('b1'));
+for (const p of G.pots) while (p.sides[0].length < 3) p.sides[0].push({...C.inst('b1'), sleep:G.tn[0]});
+checkEnd(true); // a replacement
+for (const p of G.pots) p.swapped = 1;
 checkEnd(false);
 console.log('Mana, bonus, Leaf moves, End Turn, passes and board exhaustion passed.');

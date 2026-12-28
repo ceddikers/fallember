@@ -70,10 +70,11 @@ const RS_HEART = { up: 115, w: 17, h: 44 };          // the great diamond: how h
 const RS_PILLAR = 96;          // how high her pillar lifts her
 // where the diamond's middle is (art y): hanging over them, bobbing
 function rsHeartY(P, q) { return P.G - RS_HEART.up + Math.round(Math.sin(q * 3) * 2); }
-// his back-flip perch and where his dash ends (out past them, off the edge for a wide pack): a straight line from
+// his back-flip perch and where his dash ends, leaving room for the skid and frost flick: a straight line from
 // one to the other through the diamond's heart
 function rsDashLine(P) {
-  const px = Math.round(P.cx - 150), ex = Math.round(P.cx + 170), pu = Math.round(RS_HEART.up * (ex - px) / (ex - P.cx));
+  const ex = Math.min(578,Math.round(P.cx + 136)), px = Math.round(P.cx - .88*(ex-P.cx));
+  const pu = Math.round(RS_HEART.up * (ex - px) / (ex - P.cx));
   return { px, pu, ex };
 }
 
@@ -133,8 +134,8 @@ MOVES.rimeSpiral = (function () {
   const presses = B.filter(b => b.input === 'press').length;
   return {
     name: 'Rime Spiral', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'frost', hops: true,
-    hint: 'With Simon. Deals massive damage across all enemies. Press the keys while you both charge up.',
-    note: "Adds Marks, then uses them all up: the last hit deals +100% damage for each. It can Freeze every enemy for 1 turn. Once per fight. Uses both full ultimate rings and Simon's turn. Both must be in the front three.",
+    hint: 'Build an ice ramp for Simon. Hit all enemies, add Marks and Freeze them for 1 turn. Enter the keys in order.',
+    note: 'Spend all Marks on the last hit for +100% damage per Mark. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
     qte: { groups: Array.from({ length: presses }, (_, i) => [i]) },
     lead: [[0.14, 'gather', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [RS.pose - 0.25, 'stormUp', 0.14, 'out'], [RS.pose, 'flOpen', 0.04, 'in'], [RS.pose + 0.25, 'flOpen', 0.1], [RS.pose + 0.7, 'ready', 0.25]],
     blows: B,

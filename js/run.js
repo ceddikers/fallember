@@ -51,7 +51,7 @@ const BOONS = {
   heldBreath:  { tier: 1, name: 'Held Breath',    text: 'Tess starts each fight with 3 Steady.', mod: { steadyStart: 3 }, set: true, for: 'archer' },
   trueFlight:  { tier: 2, name: 'True Flight',    text: "Each point of Steady makes Tess's shots deal 4% more.", mod: { steadyMore: 0.04 }, for: 'archer' },
   evensong:    { tier: 1, name: 'Evensong',       text: 'Celestia starts each fight with 3 Resonance.', mod: { chimeStart: 3 }, set: true, for: 'healer' },
-  warmLantern: { tier: 2, name: 'Warm Lantern',   text: "At the start of each of Celestia's turns, her lantern heals whoever has the lowest HP, more for each Resonance she has.", mod: { glowMore: 0.5 }, set: true, for: 'healer' },
+  warmLantern: { tier: 2, name: 'Warm Lantern',   text: "With Resonance, Celestia heals the ally with the lowest HP percentage each turn. More Resonance heals more.", mod: { glowMore: 0.5 }, set: true, for: 'healer' },
   // (v0.27.0) boons about how you play, ideas taken from Expedition 33's Pictos, Dead Cells, Slay the Spire and
   // Darkest Dungeon (the user: "more universal boons are good! gameplay based ones are good, too"). Our own
   // names and numbers; each one leans on the presses.
@@ -62,14 +62,14 @@ const BOONS = {
   glassEdge:   { party: true, tier: 2, name: 'Glass Edge',     text: 'Risky: the party deals 30% more damage, but every timing window is 20% smaller.', mod: { glassMul: 1.3, glassTight: 0.8 }, set: true },
   // (2026-12-15, the user: "why does ash have shatterpoint, a boon for marks?": Simon's alone now)
   shatter:     { tier: 2, name: 'Shatterpoint',   text: 'When Simon breaks an enemy, he gets 2 Focus and the Marks on it double.', mod: { breakFocus: 2, breakMarks: 1 }, set: true, for: 'duelist' },
-  firstLight:  { tier: 1, name: 'Opening Bell',   text: 'The first attack of each fight deals 50% more damage.', mod: { firstMul: 0.5 } },
+  firstLight:  { tier: 1, name: 'Opening Bell',   text: "Deal 50% more damage on your first turn in each fight.", mod: { firstMul: 0.5 } },
   reapersDue:  { tier: 1, name: "Reaper's Due",   text: 'Knocking out an enemy gives 1 Focus and heals 5% of max HP.', mod: { killFocus: 1, killHeal: 0.05 } },
-  wallBack:    { tier: 2, name: 'Back to the Wall', text: 'Below 33% HP, hits deal 35% more damage.', mod: { lowMul: 0.35 }, set: true },
+  wallBack:    { tier: 2, name: 'Back to the Wall', text: "Deal 35% more damage while below a third of your max HP.", mod: { lowMul: 0.35 }, set: true },
   coverCall:   { tier: 1, name: 'Covering Call',  text: 'When one hero counters, everyone else gains 1 Focus.', mod: { coverFocus: 1 }, set: true, party: true },
   // one each for the hero and the three newest (the duelist's about his string's gamble)
   bankedFire:  { tier: 1, name: 'Banked Fire',    text: 'Starts each fight with 2 embers of Heat.', mod: { heatStart: 4 }, set: true, for: 'hero' },
-  hedge:       { tier: 1, name: 'Gilded Edge',    text: "Simon's gold zone (where a press lays a golden Mark) is 50% wider.", mod: { perfectMore: 0.2 }, set: true, for: 'duelist' },
-  allIn:       { tier: 2, name: 'Golden Hour',    text: "Simon's golden Marks count as 3 Marks in a finisher, not 2.", mod: { goldMark: 1 }, set: true, for: 'duelist' },
+  hedge:       { tier: 1, name: 'Gilded Edge',    text: "Simon has a 50% wider window to land golden Marks.", mod: { perfectMore: 0.2 }, set: true, for: 'duelist' },
+  allIn:       { tier: 2, name: 'Golden Hour',    text: "Each golden Mark counts as 3 Marks when Simon uses a finisher.", mod: { goldMark: 1 }, set: true, for: 'duelist' },
   pitch:       { tier: 1, name: 'Perfect Pitch',  text: "When every press in one of Celestia's songs is clean, she gets 1 more Resonance.", mod: { songMore: 1 }, set: true, for: 'healer' },
   // (v0.27.1) more (the user: "add even more boons")
   bloodPrice:  { tier: 1, name: 'Blood Price',    text: 'A critical hit heals 3% of max HP, once per turn.', mod: { critHeal: 0.03 } },
@@ -107,6 +107,8 @@ function placeEnemies(kinds) {
   if (kinds[0] === 'handR') { at[0] = [486, 0]; at[1] = [470, -162]; }          // (plan 54) one on the floor, one in the sky (HND_AT, js/foes/hands.js)
   { const i = kinds.indexOf('linewalker'); if (i >= 0) { at[i] = [kinds.length > 1 ? 396 : 384, -4]; if (kinds.length === 2) at[1 - i] = [502, 12]; } }          // (plan 75) up on a rope, his face was behind the party's panels: he stands in nearer, and the other one goes behind
   { const i = kinds.indexOf('kneeler'); if (i >= 0) { at[i] = kinds.length > 1 ? [524, -22] : [500, -20]; if (kinds.length === 2) at[1 - i] = [436, 14]; } }          // (area 6) further back, so there's room under her for the one in the water
+  { const i = kinds.indexOf('struck'); if (i >= 0 && kinds.length === 1) at[i] = [486, 0]; }          // (area 6) further off, so there's room for its trees
+  { const i = kinds.indexOf('lastarcher'); if (i >= 0) { at[i] = kinds.length > 1 ? [532, -34] : [496, -28]; if (kinds.length === 2) at[1 - i] = [440, 16]; } }          // (area 6) up on a dune of their own, behind whoever's with them
   if (kinds[0] === 'outrider') at[1] = at[0] = [452, 0];          // (plan 56) she is sitting on it
   return kinds.map((k, i) => ({ kind: k, x: at[i][0], y: FIGHT_Y + at[i][1] + (k === 'duskwing' ? -6 : 0) })).map(e => (e.kind === 'shellbeast' ? Object.assign(e, { x: 430 }) : e));   // (the shell beast is long: it stands further in)
 }
@@ -693,6 +695,16 @@ const Run = {
     { const kp = kind === 'elite' && typeof keepOf === 'function' ? keepOf(foes) : null; if (kp && BOONS[kp] && !this.owns(kp)) { this.gain(kp); RunUI.reward.keep = kp; } }
     if (kind === 'boss' && (s.act || 1) === 1 && typeof Stranger !== 'undefined') Stranger.after(s, RunUI.reward);
     if (kind === 'boss' && typeof act2BossDown === 'function') act2BossDown(s);          // (v0.51.0) the stranger takes the cold sword, once          // (v0.50.0) the kind stranger, once
+    // Carry a non-final boss's aftermath into the ordinary reward sequence.
+    // Consume the pending cut here so it can't surface at a later area's boss.
+    if (kind === 'boss' && s.bossAfterCut) {
+      const id = s.bossAfterCut;
+      s.bossAfterCut = null;
+      if (!Bank.story['cut.' + id]) {
+        s.afterCut = id;
+        Bank.story['cut.' + id] = true;
+      }
+    }
     if (kind === 'boss') actCleared(s);          // (v0.47.0) on to the camp between acts, then the next act
     // (v0.19.0) a cutscene after the fight (the shrine: the two of them, after), then the reward
     if (typeof RoadEv !== 'undefined' && RoadEv.afterFight(s)) return;          // (v0.63.0) a road event's fight: its after-talk, then the spoils
@@ -810,8 +822,11 @@ const RunUI = {
     if (this.mode === 'rest') {
       const rk = typeof restShare === 'function' ? restShare(s, REST_HEAL + (s.restMore || 0)) : REST_HEAL + (s.restMore || 0);          // (plan 37: Burning Pact, nothing)
       const heal = Math.round(s.hpMax * rk), party = (s.party || []).length;
-      return [{ label: party ? `Rest: everyone heals ${Math.round(rk * 100)}% of max HP` : `Rest: heal ${heal} HP`, heal: rk, act: () => RestScene.start('rest', rk) },          // (2026-12-15: played at the fire, js/restscene.js)
-        { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false), learn = () => { let got = null; if (o.length) { Run.gain(o[0]); got = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } this.open('map'); this.msg = got; };
+      // The last conversation of the night follows Talk and any preparation.
+      // Rest still plays its own settle animation. Training resolves before the story.
+      const nightfall = next => Run.lastCamp ? Run.lastCamp(next) : next();
+      return [{ label: party ? `Rest: everyone heals ${Math.round(rk * 100)}% of max HP` : `Rest: heal ${heal} HP`, heal: rk, act: () => nightfall(() => RestScene.start('rest', rk)) },          // (2026-12-15: played at the fire, js/restscene.js)
+        { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false), learn = () => { let got = null; if (o.length) { Run.gain(o[0]); got = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } nightfall(() => { this.open('map'); this.msg = got && { ...got, t0: App.wall }; }); };
           if (!(o.length && typeof TrainReel !== 'undefined' && TrainReel.start(o[0], () => { BoonFly.at = { x: 195, y: 222, w: 400, h: 44 }; learn(); BoonFly.at = null; }))) learn(); } }]
         // (2026-12-13) the skills each fighter carries, free as well
         .concat(prep)
@@ -994,6 +1009,12 @@ const RunUI = {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.kind === 'talk') CampTalk.drawTalk(); return; }
     if (this.mode === 'event' && this.event && this.event.road && RoadEv.phase === 'scene') return;          // (v0.65.0) the crossroads draws its own          // (v0.45.0) only the talk, over the fire
     this.icons = []; this.whoRows = [];
+    if (this.mode === 'event' && this.event?.road) RoadEv.reactionTick();
+    if (this.mode === 'event' && this.event?.road && RoadEv.inSkit()) {
+      this.itemHits = [];
+      RoadEv.draw(1);
+      return;
+    }
     if (this.mode === 'map') this.drawMap(t);
     else if (this.mode === 'pack') this.drawMenu(t);
     else this.drawChoices(t);
@@ -1209,7 +1230,8 @@ const RunUI = {
           slab(g, bx, by + oy, 58, 50, 6, '#1e1516'); if (bust) g.drawImage(bust, bx + 3, by + 2 + oy);
           slab(g, bx - 2, by + 40 + oy, 58, 11, 3, CREAM);
           const nm = ((KITS[kd] && KITS[kd].name) || kd).toUpperCase().replace(/^THE /, '');
-          uiText(uiTextW(nm) > 50 ? nm.split(' ').pop() : nm, bx + 4, by + 49 + oy, { color: INK });
+          const sh = ((KITS[kd] && KITS[kd].plaque) || '').toUpperCase().replace(/^THE /, '');          // (2026-12-27) a long name with a short one of its own: that, not its last word (THE COLOSSUS NOBODY'S SEEN was SEEN)
+          uiText(uiTextW(nm) > 50 ? (sh && uiTextW(sh) <= 50 ? sh : nm.split(' ').pop()) : nm, bx + 4, by + 49 + oy, { color: INK });
         });
       } else uiText(type === 'unknown' ? 'IT TURNS OVER WHEN YOU GO' : type === 'moon' ? 'A HARD FIGHT, IF YOU WANT IT' : type === 'trader' ? 'BUY WHAT YOU CAN PAY FOR' : type === 'event' ? 'IT MAY COME TO A FIGHT' : 'NO FIGHT HERE', x + 24, y + 96, { color: HY.faint, track: 1 });
       const after = [...new Set((M.edges[cur.id] || []).map(id => (RUN_STOP[this.shownType(M.nodes[id])] || RUN_STOP.fight).k))];

@@ -11,6 +11,9 @@
 
 const TalkFaces = {
   img: {},
+  hasMood(who, mood) {
+    return PORTRAIT_LAYOUT[who]?.moods.includes(mood) || (who === 'duelist' && mood === 'worried');
+  },
   get(size) {
     if (!this.img[size]) { const im = new Image(); im.src = PORTRAIT_PNG[size]; this.img[size] = im; }
     const im = this.img[size];
@@ -21,6 +24,70 @@ const TalkFaces = {
   face(who) { return PORTRAIT_LAYOUT[who] ? PORTRAIT_LAYOUT[who].face : 1; },
 };
 TalkFaces.get(64); TalkFaces.get(32);
+
+// The eyes, mouth and bead of sweat from duelist-shaken, fitted to
+// Simon's neutral cells and mapped to his own palette at each size.
+// Keeping the small strip separate preserves the generated sheets.
+const SimonWorry = new Image();
+SimonWorry.src = 'data:image/png;base64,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';
+function drawConcern(g, size, x, y) {
+  if (!SimonWorry.complete || !SimonWorry.naturalWidth) return;
+  if (size === 32) g.drawImage(SimonWorry, 56, 0, 12, 11, x + 16, y + 12, 12, 11);
+  else if (size === 64) g.drawImage(SimonWorry, 33, 0, 23, 19, x + 32, y + 25, 23, 19);
+  else g.drawImage(SimonWorry, 0, 0, 33, 28, x + 70, y + 42, 33, 28);
+}
+
+// Illustrated pages and road cards. Keep the speaker's name and portrait
+// clear while one or two friends turn up on the opposite edge.
+function uiListener(owner, line, typed, length, right, top, leftEdge, rightEdge) {
+  if (owner.listener?.line !== line) owner.listener = { line };
+  const beat = owner.listener;
+  if (!line.friends || !Run.s) return;
+  if (!beat.cast) {
+    const word = line.cueWord, str = word && nameIn(line.text || line.say || '');
+    const j = word ? str.indexOf(word) : -1;
+    beat.start = j < 0 ? length : j + word.length;
+    const speaker = line.who === 'duelistBare' ? 'duelist' : line.who;
+    beat.cast = Object.keys(line.friends).filter(k => k !== speaker && TalkFaces.has(k)
+      && (k === 'hero' || Run.s.party?.some(p => p.kind === k))).slice(0, 2);
+    beat.span = beat.cast.length === 2 ? 0.65 : 0.48;
+  }
+  if (!beat.cast.length || typed < beat.start) return;
+  beat.at ??= App.wall;
+  const motion = uiMotion();
+  for (const [i, who] of beat.cast.entries()) {
+    const t = App.wall - beat.at - (motion ? 0.14 + i * 0.17 : 0);
+    if (t < 0 || t >= 1.7) continue;
+    const type = line.friends[who];
+    const mood = listenerMood(who, type);
+    const enter = smooth(t / 0.16);
+    const leave = beat.queued ? smooth((t - 0.22) / 0.12) : smooth((t - 1.22) / 0.48);
+    const kick = motion ? Math.sin(Math.PI * clamp(t / 0.32, 0, 1)) : 0;
+    const lift = type === 'recoil' ? 5 * kick : type === 'nod' || type === 'bow' ? -3 * kick
+      : type === 'laugh' && motion ? 2 * Math.abs(Math.sin(Math.PI * clamp(t / 0.48, 0, 1) * 2)) : 0;
+    // A listener directly over the nameplate looks like the speaker.
+    // Leave the left end free for the whole tag, including long NPC names.
+    const lean = type === 'lean' ? 3 * kick : type === 'recoil' ? -2 * kick : 0;
+    const x = right ? rightEdge - 54 - 38 * i - lean : leftEdge + 148 + 38 * i + lean;
+    UI.g.save();
+    UI.g.globalAlpha *= enter * (1 - leave);
+    uiPortrait(who, mood, x, top - 45 + (motion ? 5 * (1 - enter) : 0) - lift, 32,
+      { flip: TalkFaces.face(who) !== (right ? -1 : 1) });
+    UI.g.restore();
+  }
+}
+
+function listenerMood(who, type) {
+  if (type === 'laugh') return { hero: 'smirk', mage: 'giggle', healer: 'amused' }[who] || 'laughing';
+  const faces = {
+    hero: ['half', 'surprised', 'worried', 'embarrassed', 'deadpan'],
+    mage: ['happy', 'surprised', 'worried', 'flustered', 'neutral'],
+    archer: ['grin', 'surprised', 'worried', 'neutral', 'neutral'],
+    healer: ['smile', 'surprised', 'worried', 'tired', 'teasing'],
+    duelist: ['smirk', 'surprised', 'worried', 'flustered', 'sly'],
+  };
+  return faces[who]?.[{ soft: 0, look: 1, recoil: 1, bow: 2, duck: 3, tilt: 4 }[type]] || 'neutral';
+}
 
 // (polish, 2026-12-23) Not every face was drawn for everyone: some forty lines asked for one the speaker doesn't have ("tired" for the
 // hero, "worried" for the duelist), and a blank look came up. The nearest one they do have now.
@@ -38,7 +105,8 @@ function moodCol(L, mood) {
 function uiPortrait(who, mood, x, y, size, o = {}) {
   const L = PORTRAIT_LAYOUT[who];
   if (!L) return;
-  const g = UI.g, s = size === 32 ? 32 : 64, col = moodCol(L, mood);
+  const worried = who === 'duelist' && mood === 'worried';
+  const g = UI.g, s = size === 32 ? 32 : 64, col = moodCol(L, worried ? 'neutral' : mood);
   x = Math.round(x); y = Math.round(y);
   // the frame: a dark square, lighter toward the top, and an ember line along the bottom
   uiBox(x - 1, y - 1, s + 2, s + 2, HY.coal[0]);
@@ -50,6 +118,7 @@ function uiPortrait(who, mood, x, y, size, o = {}) {
     if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
     if (o.flip) { g.translate(x + s, y); g.scale(-1, 1); g.drawImage(im, col * s, L.row * s, s, s, 0, 0, s, s); }
     else g.drawImage(im, col * s, L.row * s, s, s, x, y, s, s);
+    if (worried) drawConcern(g, s, o.flip ? 0 : x, o.flip ? 0 : y);
     g.restore();
   }
   uiBox(x - 1, y + s, s + 2, 1, HY.hot[3]);
@@ -84,7 +153,8 @@ const TalkBust = {
     if (this.cache[key]) return this.cache[key];
     const L = this.layout()[who], im = this.sheet();
     if (!L || !im) return null;
-    const W = this.W, H = this.H, col = moodCol(L, mood), c = document.createElement('canvas');
+    const worried = who === 'duelist' && mood === 'worried';
+    const W = this.W, H = this.H, col = moodCol(L, worried ? 'neutral' : mood), c = document.createElement('canvas');
     c.width = W + 2; c.height = H + 1;
     const q = c.getContext('2d', { willReadFrequently: true });          // (2026-12-13: made in plain memory, so the huge sheet never goes to the graphics card)
     // the outline: the cut-out in near-black, one pixel out each way, then the picture over it
@@ -94,6 +164,10 @@ const TalkBust = {
     sq.globalCompositeOperation = 'source-in'; sq.fillStyle = '#0b0809'; sq.fillRect(0, 0, W, H);
     for (const [dx, dy] of [[0, 1], [2, 1], [1, 0]]) q.drawImage(sil, dx, dy);
     q.drawImage(im, col * W, L.row * H, W, H, 1, 1, W, H);
+    if (worried) {
+      if (!SimonWorry.complete || !SimonWorry.naturalWidth) return c;
+      drawConcern(q, W, 1, 1);
+    }
     return (this.cache[key] = c);
   },
 };

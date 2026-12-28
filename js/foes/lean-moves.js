@@ -17,11 +17,11 @@ const LN_KINDS = new Set(['octopus', 'rocketeer', 'theeight', 'swordfish', 'walr
 const LN_DOWN = 0.25, LN_UP = 1 / 6, LN_BAG = [1, -1, 0, 1, -1], LN_BIG = [0, 0, 1, 0, 0];
 // at the wheel, once a fight. pick: they ask which
 const LN_WHEEL = {
-  hero: { text: 'The deck leans your way, steeply', short: 'STEEP' },
-  mage: { text: 'The deck leans your way, and a wave takes every bad effect off everyone, enemies too', short: 'A WAVE' },
-  duelist: { text: 'Holds the deck where it is for 2 more rounds', short: 'HELD' },
-  archer: { text: 'You choose: your way or flat, for 2 rounds', short: 'YOU CHOOSE', pick: true },
-  healer: { text: 'The deck goes flat for 2 rounds, and everyone in the party heals 8%', short: 'FLAT' },
+  hero: { text: 'Tilt the deck steeply in your favor. The party hits downhill for 50% more damage', short: 'STEEP' },
+  mage: { text: 'Tilt the deck your way. A wave washes bad effects off both sides', short: 'A WAVE' },
+  duelist: { text: 'Hold the current tilt for 2 more rounds', short: 'HELD' },
+  archer: { text: 'Keep the deck flat or tilted your way for 2 rounds', short: 'YOU CHOOSE', pick: true },
+  healer: { text: 'Level the deck for 2 rounds and restore 8% of each ally\'s max HP', short: 'FLAT' },
 };
 const leanOn = F => !!(F && F.ln && F.ln.on), lnSide = u => (u.side === 'hero' ? 1 : -1), lnK = (F, u) => (leanOn(F) ? F.roll * lnSide(u) : 0);
 const lnMul = (k, more) => (k > 0 ? 1 + (LN_DOWN + (more || 0)) * k : k < 0 ? 1 + LN_UP * k : 1);

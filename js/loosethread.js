@@ -24,9 +24,9 @@ Object.assign(FIGHT_MODS, {
 });
 const TAILOR_BOONS = ['tlrMend', 'tlrOffcut', 'tlrSeams'];
 if (typeof BOONS !== 'undefined') Object.assign(BOONS, {
-  tlrMend:   { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Invisible Mending', text: 'A clean block also heals that fighter for 6% of their max HP.', mod: { blockHeal: 0.06 } },
-  tlrOffcut: { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Offcut', text: "The first time a fighter loses more than a third of their max HP to one hit, half of it comes back on their next turn. Once each a fight.", mod: { offcut: 0.5 } },
-  tlrSeams:  { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Room in the Seams', text: 'The next time you pick a boon, you can take two of them. Once.', mod: { seamRoom: 1 } },
+  tlrMend:   { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Invisible Mending', text: 'Each CLEAN block restores 6% of the fighter\'s max HP.', mod: { blockHeal: 0.06 } },
+  tlrOffcut: { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Offcut', text: "Lose over a third of max HP in one hit to recover half the loss next turn. Once per fighter per fight.", mod: { offcut: 0.5 } },
+  tlrSeams:  { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Room in the Seams', text: 'Take 2 boons at your next boon choice.', mod: { seamRoom: 1 } },
   kScarf:    { party: true, keep: true, set: true, tier: 2, name: 'A Mended Scarf', text: 'Ash takes 8% less damage.', mod: { mendScarf: LT_SCARF } },
 });
 if (typeof BOON_ICONS !== 'undefined') {
@@ -43,8 +43,8 @@ if (typeof BOON_ICONS !== 'undefined') {
   for (const id in I) { BOON_ICONS[id] = I[id].map(r => r.padEnd(15, '.').slice(0, 15)); if (typeof boonIconCache !== 'undefined') delete boonIconCache[id]; }
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'offcut', name: 'Offcut', icon: 'offcut', short: 'Half of that hit comes back on their next turn.', full: 'Comes from the Offcut boon. This fighter lost more than a third of their max HP to one hit. Half of what it took comes back when their next turn starts. It happens once a fight for each fighter.' },
-  { id: 'uncut', name: 'Open Cut', icon: 'uncut', short: 'The next hit on this enemy deals more damage.', full: "Comes from the Uncut Book. Sophie's spell left a cut that hasn't closed. The next hit from anyone deals more damage and closes it." },
+  { id: 'offcut', name: 'Offcut', icon: 'offcut', short: 'Recover half the HP lost to that hit next turn.', full: 'That hit cost over a third of this fighter\'s max HP. Offcut restores half the loss at the start of their next turn. Once per fighter per fight.' },
+  { id: 'uncut', name: 'Open Cut', icon: 'uncut', short: 'The next hit on this enemy deals more damage.', full: "Sophie's spell opened this cut. The first hit of the next attack that lands here deals extra damage and closes the cut." },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 if (typeof STATUS_ART !== 'undefined') {
   STATUS_ART.offcut = { pal: { r: '#e8485c', w: '#f6f1e6', y: '#ffd27a' }, rows: ['w.....w', '.w...w.', '..w.w..', '...y...', '..y.y..', '.rrr...', 'rrwrr..'] };
@@ -72,7 +72,7 @@ if (typeof giftStatuses === 'function') { const gs0 = giftStatuses; giftStatuses
 // ---------------------------------------------------------------- THE UNCUT BOOK: a grimoire nobody has read. Its pages are still joined at the edges, and it is held shut by a needle
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.uncutBook = NEW_WEAPONS.uncutBook = { name: 'The Uncut Book', slot: 'weapon', who: 'mage', rar: 4, relic: true, own: 'THE TAILOR', stat: { mag: 52, crit: 6 },
-    fx: { uncut: 0.2 }, text: 'Her spells leave a cut on the enemy that stays open. The next hit on it, from anyone, deals 20% more damage and closes it.', fx5: { uncut: 0.3 }, text5: 'Her spells leave a cut on the enemy that stays open. The next hit on it, from anyone, deals 30% more damage and closes it.', embers: 360 };
+    fx: { uncut: 0.2 }, text: 'Sophie\'s spells leave an open cut. The next attack that lands on that enemy deals 20% more damage on its first hit.', fx5: { uncut: 0.3 }, text5: 'Sophie\'s spells leave an open cut. The next attack that lands on that enemy deals 30% more damage on its first hit.', embers: 360 };
   ITEMS.relic_uncutBook = { name: 'Relic: The Uncut Book', rar: 4, kind: 'relic', gear: 'uncutBook' };
   if (typeof WEAPON_LOOKS !== 'undefined') WEAPON_LOOKS.uncutBook = { cover: ['#0a0a24', '#1a1a4c', '#3c3890', '#a8a0f0'], trim: ['#5a0c18', '#b01c30', '#ff4c60', '#ffc8cc'], corners: 'none', emblem: 'none', crystal: ['#3a3478', '#8a80e0', '#e0dcff', '#ffffff'], page: ['#8a86a0', '#c8c4d8', '#f2f0fa', '#ffffff'], shape: 'rect', w: 1.06, h: 1.14, x: ['ltNeedle'], glow: '#b0a8ff' };
   if (typeof lookBookX === 'function') { const bx = lookBookX; lookBookX = function (at, R, L, w, h, lit, open) {

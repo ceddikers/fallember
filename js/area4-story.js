@@ -29,136 +29,277 @@ const A4_LINES = {
   a4Ask(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); }, E = (id, text, o) => L.push(Object.assign({ id, voice: 'ember', text }, o || {}));
     add('here', 'hero', 'neutral', 'Well? You said to ask you again when we got here.');
-    E('think', 'I want to go through. Will you come with me?');
-    add('thru', 'hero', 'worried', 'Through the wound?');
+    E('think', 'I want to go through. Will you come with me?', { friends: { hero: 'look' } });
+    add('thru', 'hero', 'neutral', "Yeah. How do we get through there?");
     E('was', 'I remember trying to get to the other side. There were people ahead of me. Then we all got stuck.');
     add('arm', 'stranger', 'asking', 'I\'ve tried reaching through. I couldn\'t feel anything. Just cold water, right up to my shoulder.');
-    add('hand', one('archer', 'mage', 'duelist', 'healer') || 'hero', 'worried', 'What about that hand?');
-    add('big', one('mage', 'healer', 'duelist') || 'stranger', 'surprised', 'I can see it from here! It\'s still got hold of the edge.', { hold: 0.3 });
+    const warning=one('archer','mage','duelist','healer') || 'hero';
+    add('hand', warning, 'worried', 'What about that hand?', { friends: { mage: 'lean', hero: 'look' }, cueWord: "hand" });
+    const eye=['mage','healer','duelist','archer'].find(k=>h(k)&&k!==warning) || 'stranger';
+    add('big', eye, eye==='stranger'?'asking':'surprised', "I can see it from here! It's still got hold of the edge.", { hold: 0.3 });
     E('stop', 'I wonder if he can hear us. I\'ve been yelling at him to let go for years.');
     add('ask', 'hero', 'determined', 'Maybe we\'d have better luck talking to him from the other side.');
-    if (h('duelist')) { add('ask2', 'duelist', 'smirk', 'You\'re doing the talking. He nearly took my head off.'); add('nice', 'hero', 'deadpan', 'He missed.'); }
+    if (h('duelist')) {
+      add('ask2', 'duelist', 'worried', "You're doing the talking. He nearly took my head off.");
+      add('nice', 'hero', 'half', "I'll do it. You can stand behind me.", { friends:{duelist:'duck'} });
+    }
     add('if', 'stranger', 'sad', 'And if he does let go? The wound will close. I can\'t get all these people out in time.');
     add('know', 'hero', 'neutral', 'Could you hold it open? Just long enough for us to find a way to get them through?');
     add('stay', 'stranger', 'smile', 'I can try. Give me a shout before he lets go, would you?');
-    E('ready', 'All right, hang on to me. Actually, hang on to him. Here we go!');
+    if (h('duelist')) {
+      add('roof', 'duelist', 'sad', Bank.story.campActPair ? 'Remember that ember I told you about? The one that came through our roof?' : 'An ember came through the roof of our theater once. Burned the whole place down.', { pre: 0.85, friends: { archer: 'look', hero: 'look' } });
+      add('someone', 'duelist', 'worried', 'Do you think that was somebody?', { pre: 0.45, hold: 0.75 });
+      add('unsure', h('archer') ? 'archer' : 'hero', 'worried', "I don't know.", { pre: 0.65 });
+      add('tickets', 'duelist', 'sad', "I used to think if I'd been inside, I could've put it out.", { friends: { mage: 'bow' }, hold: 0.65 });
+      if (h('archer')) add('inside', 'archer', 'worried', "I'm glad you were outside, Simon.", { pre: 0.4, friends: { duelist: 'bow' }, cueWord: 'outside' });
+      if (h('archer')) {
+        add('quietly', 'duelist', 'sad', "...Me too.", { hold: 0.5 });
+        add('together', 'archer', 'neutral', "Here. Want to go down together?", { pre: 0.7, friends: { duelist: 'look' } });
+        add('please', 'duelist', 'sad', 'Yeah. Please.');
+      } else {
+        add('inside','hero','worried',"I'm glad you weren't in there, Simon.",{hold:0.6});
+        add('please','duelist','sad',"Can I hang on to you on the way down?");
+        add('handhere','hero','neutral',"Here. I've got you.",{friends:{duelist:'nod'}});
+      }
+    } else if (h('archer')) {
+      add('roof', 'archer', 'worried', "I came up here so nobody else would have to run from those things.", { pre: 0.7 });
+      add('unsure', 'hero', 'worried', "I still want it shut, Tess.");
+      add('please', 'archer', 'neutral', "Then let's get them out of there.", { hold: 0.55 });
+    }
+    if (h('mage')) {
+      add('falling', 'mage', 'worried', "Look, there's another one coming down.", { friends: { hero: 'look' }, cueWord: 'another' });
+      add('mark', 'mage', 'worried', 'It landed by the road.', { pre: 1.15, friends: { hero: 'look' } });
+      add('page', 'mage', 'neutral', "I'll put it on the map.", { hold: 0.45 });
+      add('where', 'hero', 'worried', "Can I see?");
+      add('friend', 'mage', 'neutral', "See that tree on the bend? It landed just past there.");
+      add('knowtree', 'hero', 'half', "The one that looks like a chicken.");
+      add('samebird', 'mage', 'happy', "I thought it was just me.", { friends: { hero: 'soft' }, hold: 0.55 });
+    }
+    E('ready', one('archer','duelist','mage','healer') ? 'Ready? Everybody hang on to somebody. {hero}, you hang on to me.' : 'Ready? {hero}, hang on tight.', { friends: { healer: 'breath' }, cueWord: 'hang', pre: 0.9 });
     return L;
   },
   a4Up(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); }, other = one('mage', 'archer', 'healer', 'duelist');
-    add('sick', one('mage', 'healer', 'archer'), 'dizzy', 'We were going up. Why did we come out on the floor?');
+    add('sick', one('mage', 'healer', 'archer'), 'flustered', 'We were going up. Why did we come out on the floor?');
     if (h('duelist')) { add('feet', 'duelist', 'smirk', 'I landed on my feet, if anyone was looking.'); add('nobody', one('archer', 'healer', 'mage'), 'neutral', 'Nobody was looking.'); }
-    add('all', 'hero', 'worried', 'Is everybody okay?');
-    add('sword', 'hero', 'surprised', 'My sword\'s gone out. She\'s not in it.', { pre: 0.5, hold: 0.3 });
+    add('all', 'hero', 'worried', other ? 'Is everybody okay?' : 'Hey. We made it. You all right in there?');
+    if(h('healer'))add('check','healer','neutral', "I think so. How about you?");
+    add('sword', 'hero', 'surprised', 'My sword\'s gone out. She\'s not in it.', { react: 'alert', friends: { mage: 'recoil', healer: 'look' }, cueWord: "out", pre: 0.5, hold: 0.3 });
     add('hey', 'hero', 'worried', 'Hey! Where are you? Can you hear me?');
-    add('down', 'sister', 'x', 'Down here! Give me a hand! {hero}, I\'ve got hands!');
+    add('down', 'sister', 'happy', 'Down here! Give me a hand! {hero}, I\'ve got hands!', { friends: { hero: 'bow' } });
     add('dots', 'hero', 'surprised', '...', { pre: 1.6 });
-    add('what', 'sister', 'x', 'What? What is it? Is it my hair?');
+    add('what', 'sister', 'surprised', 'What? What is it? Is it my hair?');
     add('you', 'hero', 'half', 'You\'re here.');
-    add('look', 'sister', 'x', 'I\'m here! Look, I\'ve got feet! I left a footprint! {hero}, I left a FOOTPRINT!');
+    add('look', 'sister', 'laugh', 'I\'m here! Look, I\'ve got feet! I left a footprint! {hero}, I left a FOOTPRINT!', { friends: { mage: 'soft' } });
     if (other) {
       add('hi', other, other === 'mage' ? 'happy' : 'neutral', { mage: 'Hi! I\'m Sophie!', archer: 'Hi. I\'m Tess.', healer: 'Hello. I\'m Celestia.', duelist: 'Hi. Simon. You might have heard of me.' }[other]);
-      add('know', 'sister', 'x', { mage: 'I know who you are! I\'ve been listening to you talk for months!', archer: 'I know! You\'re the one who\'s nice to him when he\'s asleep!', healer: 'I know! I love your songs. I do the low part, you just can\'t hear me!', duelist: 'I know. I\'ve heard you practise that.' }[other]);
-      if (other === 'archer') add('not', 'archer', 'flustered', 'I\'m not.');
+      add('know', 'sister', 'happy', { mage: 'I know who you are! I\'ve been listening to you talk for months!', archer: 'I know! You\'re the one who\'s nice to him when he\'s asleep!', healer: 'I know! I love your songs. I do the low part, you just can\'t hear me!', duelist: 'I know. I\'ve heard you practise that.' }[other]);
+      if (other === 'mage') {
+        add('heard', 'mage', 'flustered', "Oh. Even when I was practising what to say to you?", { friends: { hero: 'look' }, cueWord: 'practising' });
+        add('intro', 'sister', 'teasing', "I liked the bit about the frogs.", { friends: { mage: 'duck', hero: 'soft' }, cueWord: 'frogs' });
+        add('private','mage','flustered', "{hero}! You said she was asleep!");
+        add('secret','hero','half', "She said good night!");
+        add('first','sister','happy', "I wanted to hear the rest! Can I see the drawings later?");
+        add('show','mage','happy', "Yeah! I'll show you when we stop.", { friends:{hero:'soft'},hold:0.5 });
+      }
+      if (other === 'archer') add('not', 'archer', 'sulking', "I'm nice to him when he's awake, too.", { friends:{hero:'soft'} });
     }
-    add('tall', 'sister', 'x', 'You got so tall. When did you get so tall?');
+    // Her name (js/names.js): the first time any of them hears it. Until he says it she is ASH'S SISTER over her own lines. The two of them bicker over it
+    // (the user, of a sad first version: "way too serious, i want it more as a playful? natural relationship")
+    if (other) {
+      const asks = (other === 'mage' ? one('archer', 'duelist', 'healer') : ['healer', 'duelist'].find(k => h(k) && k !== other)) || other;
+      add('nmAsk', asks, asks === 'mage' ? 'surprised' : 'neutral', { archer: 'So what do we call you?', duelist: "I didn't catch your name.", healer: "What's your name, by the way?", mage: "Wait, what's your name?" }[asks]);
+      add('nmTold', 'sister', 'surprised', "He didn't tell you?", { friends: { hero: 'look' } });
+      add('nmJust', asks, asks === 'mage' ? 'surprised' : 'neutral', { archer: 'He just says "my sister."', duelist: 'He only ever says "my sister."', healer: 'He always says "my sister."', mage: 'No! He just says "my sister"!' }[asks]);
+      add('nmHey', 'sister', 'surprised', "{hero}! I've got a name!", { friends: { hero: 'duck' }, cueWord: 'name' });
+      add('nmKnow', 'hero', 'deadpan', "I know you've got a name.");
+      add('nmThen', 'sister', 'teasing', 'So tell them!');
+      add('nmWren', 'hero', 'smirk', 'This is Wren. She turned our goat pink.', { friends: { mage: 'look', duelist: 'tilt' }, cueWord: 'pink' });
+      add('nmHi', 'sister', 'laugh', 'That was an accident! Hi!', { friends: { mage: 'laugh', archer: 'laugh' }, cueWord: 'accident', hold: 0.4 });
+    } else {
+      add('nmWren', 'hero', 'deadpan', 'Wren. That was my foot.');
+      add('nmHi', 'sister', 'laugh', 'Oops! Sorry!', { hold: 0.4 });
+    }
+    add('tall', 'sister', 'surprised', 'Wait. You got so tall! When did you get so tall?', { friends: { hero: 'soft' }, cueWord: "tall", pre: 0.45 });
     add('ages', 'hero', 'half', 'It\'s been a while.');
-    add('sea', one('archer', 'mage', 'healer', 'duelist') || 'hero', 'neutral', 'There are boats over there, lying on their sides. I think this is the bottom of the sea.');
-    add('where', 'sister', 'x', 'Then where\'s the sea?');
+    add('measure', 'sister', 'teasing', "You used to stand on your toes to see over my shoulder.");
+    add('still', 'hero', 'half', "You'd crouch down and pretend I was taller.", { friends: { mage: 'soft' } });
+    add('caught', 'hero', 'half', "There. You're doing it again.", { hold: 0.65 });
+    add('sea', one('archer', 'mage', 'healer', 'duelist') || 'hero', 'surprised', "Hang on. Those are boats over there. Are we on the bottom of the sea?",{pre:0.85});
+    add('where', 'sister', 'surprised', 'Then where\'s the sea?');
     add('lights', one('archer', 'duelist', 'mage', 'healer') || 'hero', 'neutral', 'I don\'t know, but there are lights on past the boats. That\'s a town.');
-    add('race', 'sister', 'x', 'Race you!');
+    add('race', 'sister', 'laugh', 'Race you!', { friends: { archer: 'look' }, cueWord: "Race" });
     add('she', 'hero', 'half', '...She\'s going to do that the whole way.');
+    { const n = L.findIndex(l => l.id === 'nmWren'); L.forEach((l, i) => { if (l.who === 'sister') l.tag = i < n ? '{HERO}\'S SISTER' : 'WREN'; }); }
     return L;
   },
   a4Bread(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); }, cook = one('healer', 'archer', 'mage', 'duelist');
-    add('is', 'sister', 'x', 'Is anybody going to eat that?');
-    add('mine', cook || 'hero', 'neutral', cook ? 'That was mine. It\'s fine, have it.' : 'That\'s my dinner. You can have it.');
-    add('good', 'sister', 'x', 'This is so good. What is it?');
+    add('is', 'sister', 'neutral', 'Is anybody going to eat that?');
+    add('mine', cook || 'hero', 'neutral', ({
+      healer: "Go on. Careful, the middle's hot.",
+      archer: "I was. Here, take it.",
+      mage: "Oh! Did I miss you? Here.",
+      duelist: "After you. Leave me a corner, would you?"
+    })[cook] || "You can have mine.");
+    add('good', 'sister', 'surprised', 'This is so good. What is it?', { friends: { healer: 'soft' }, cueWord: "good" });
     add('bread', cook || 'hero', cook === 'mage' ? 'surprised' : 'neutral', 'It\'s bread.');
-    add('love', 'sister', 'x', 'I love bread! I forgot about bread! Is there butter?');
-    if (h('mage')) { add('last', 'mage', 'worried', 'When did you last eat something?'); add('morn', 'sister', 'x', 'The morning I left. I had an apple. I was going to eat something proper when I got to the top.'); add('oh', 'mage', 'sad', '...Oh.'); add('butter', 'mage', 'determined', 'I\'ll get the butter.'); }
-    else { add('last', 'hero', 'neutral', 'When did you last eat?'); add('morn', 'sister', 'x', 'The morning I left. I had an apple. I was going to eat something proper when I got to the top.'); add('oh', 'hero', 'worried', '...There\'s butter in my bag.'); }
-    add('not', 'sister', 'x', 'You\'re not eating.');
+    add('love', 'sister', 'laugh', 'I love bread! I forgot about bread! Is there butter?', { friends: { mage: 'soft' } });
+    // A stop at the stranded boat can give her dinner before this fire.
+    add('last', h('mage') ? 'mage' : 'hero', 'worried', h('mage') ? 'Do you remember the last thing you ate at home?' : 'What did you have the day you went up?');
+    add('morn', 'sister', 'happy', "That morning? An apple. I didn't even sit down.", { friends: { mage: 'bow', healer: 'bow' }, cueWord: 'morning' });
+    if (h('mage')) {
+      add('oh', 'mage', 'sad', '...Oh.', { hold: 0.45 });
+      add('butter', 'mage', 'determined', "I'll get the butter.");
+    } else add('oh', 'hero', 'worried', "...There's butter in my bag.");
+    add('half', 'sister', 'neutral', "Here. I saved you the end.");
+    add('take', 'hero', 'neutral', "You have it.");
+    add('not', 'sister', 'worried', "But you're not eating.");
     add('no', 'hero', 'neutral', 'I\'m not hungry.');
-    add('stare', 'sister', 'x', 'You\'re just staring at me.');
+    add('stare', 'sister', 'teasing', 'You\'re just staring at me.', { friends: { hero: 'duck' }, cueWord: "staring" });
     add('chew', 'hero', 'half', 'You chew really loud.');
-    add('years', 'sister', 'x', 'I\'ve got years to catch up on! Give me yours, then.');
+    add('years', 'sister', 'laugh', 'I\'ve got years to catch up on!', { friends: { healer: 'soft' } });
     return L;
   },
   a4Early(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); };
     add('oh', 'pilot', 'x', 'Oh! There you are! Stop there, don\'t come straight at me, it\'s soft in the middle.');
     add('every', 'pilot', 'x', 'I\'ve been out here with the lamp every single night. I\'d started to think I\'d got the wrong beach.');
-    add('hi', 'sister', 'x', 'Hi! Is that the town?');
+    add('hi', 'sister', 'happy', 'Hi! Is that the town?');
     add('town', 'pilot', 'x', 'That\'s the town! Your beds are made and there\'s soup on. Come on, all of you. Stay by the light and step where I step.');
     add('wait', 'hero', 'neutral', 'Hang on. You were waiting for us?');
-    add('for', 'pilot', 'x', 'For anybody! Hold still a second, love, let me have a look at your face.');
-    add('oh2', 'pilot', 'x', '...You\'re breathing.', { pre: 1.1, hold: 0.7 });
+    add('for', 'pilot', 'x', 'For anybody! Hold still a second, love, let me have a look at your face.', { friends: { archer: 'lean' } });
+    add('oh2', 'pilot', 'x', '...You\'re breathing.', { friends: { hero: 'tilt' }, pre: 1.1, hold: 0.7 });
     add('yeah', 'hero', 'deadpan', 'Yeah?');
-    add('allb', 'pilot', 'x', h('mage') || h('archer') || h('healer') || h('duelist') ? 'You\'re ALL breathing! Not you, my darling, you\'re lovely, you go on in. But them? Oh, no. No, no, no.' : 'Not you, my darling, you\'re lovely, you go on in. But him? Oh, no. No, no, no.');
+    add('allb', 'pilot', 'x', h('mage') || h('archer') || h('healer') || h('duelist') ? "You're ALL breathing! Back up, please. Off the path!" : "Back up, love. Off the path!", { friends: { mage: 'alert', hero: 'recoil' }, cueWord: 'Back' });
+    add('me', 'sister', 'surprised', 'Me too?');
+    add('pass', 'pilot', 'x', "Oh, no, sweetheart. You can go straight on in. He has to stay here.");
     add('what', one('archer', 'duelist', 'mage', 'healer') || 'hero', 'worried', 'What\'s wrong with breathing?');
-    add('early', 'pilot', 'x', 'Love, once you go in, you might not get back out. How am I supposed to explain that to your families?');
-    add('take', 'hero', 'neutral', 'She\'s my family. I\'m going with her.');
+    add('early', 'pilot', 'x', 'Love, once you go in, you might not get back out. How am I supposed to explain that to your families?', { friends: { hero: 'bow' } });
+    add('turn', 'sister', 'worried', "{hero}? I can go the rest of the way on my own, if you want.", { pre: 0.6, friends: { hero: 'look' } });
+    add('alone', 'hero', 'worried', "No. You did that last time.", { pre: 0.4, friends: { mage: 'bow' },hold:0.65 });
+    add('family', 'hero', 'determined', "She's my family. I'm going with her.", { friends: { healer: 'soft' }, cueWord:'family', pre:0.55 });
+    const friend=one('mage','archer','duelist','healer');
+    if(friend){
+      add('others','hero','worried', "You can wait for us here, though.");
+      add('which',friend,'neutral',({mage:"How long?",archer:"How long do you reckon you'll be?",duelist:"How long are we talking?",healer:"For how long?"})[friend]);
+      add('answer','hero','worried', "I don't know.");
+      add('coming',friend,friend==='mage'?'worried':'neutral',({
+        mage:"I don't want to sit here wondering if you're coming back. I'm coming too.",
+        archer:"I hate waiting. Which bit did she say was soft?",
+        duelist:"I think I'd rather take my chances with you.",
+        healer:"Well, I can't look after either of you from here."
+      })[friend],{friends:{hero:'look'},hold:0.5});
+    }
+    add('take','hero','neutral',friend ? "Can you let us through, please?" : "Please let me through.",{pre:0.6});
     add('home', 'pilot', 'x', 'Oh, sweetheart. I\'m sorry. You\'ll have to get past me first.');
     return L;
   },
   a4Lamp(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); };
     add('allr', 'pilot', 'x', 'All right. All right, I\'m done. My knees are done.');
-    add('ok', 'sister', 'x', 'Are you okay?');
+    add('ok', 'sister', 'worried', 'Are you okay?');
     add('hit', 'pilot', 'x', 'First people in all this time, and I hit them with the lamp.');
-    add('nob', one('healer', 'mage', 'archer', 'duelist') || 'hero', 'worried', 'How long have you been out here waiting?');
-    add('boats', 'pilot', 'x', 'Nine years. We used to send boats out every night. Then one night the whole sea just ran away.');
+    add('check', 'sister', 'determined', "Let me see. You've got sand in that cut.", { pre: 0.55 });
+    add('who', 'pilot', 'x', "You're looking after me?", { hold: 0.45 });
+    add('still', 'sister', 'teasing', "Well, I'm trying to. Hold still.", { friends: { healer: 'soft' }, cueWord: 'trying' });
+    add('nob', one('healer', 'mage', 'archer', 'duelist') || 'hero', 'worried', 'You said we were the first. How long have you been waiting?', { pre: 0.55 });
+    add('boats', 'pilot', 'x', 'Nine years. We used to send boats out every night. Then one night the whole sea just ran away.', { friends: { healer: 'bow' } });
     add('hole', 'hero', 'neutral', 'Down the hole we came through? There\'s a man with both hands in it.');
-    add('him', 'pilot', 'x', 'Oh, bless him. When the boats couldn\'t go out, he got down on his knees and started fishing people out himself.');
-    add('him2', one('archer', 'duelist', 'mage', 'healer') || 'hero', 'surprised', 'He was trying to HELP?');
+    add('him', 'pilot', 'x', 'Oh, bless him. When the boats couldn\'t go out, he got down on his knees and started fishing people out himself.', { friends: { archer: 'look' } });
+    add('him2', one('archer', 'duelist', 'mage', 'healer') || 'sister', 'surprised', 'He was trying to pull us out?', { friends: { hero: 'look' }, cueWord: "pull" });
+    add('mistake', 'hero', 'worried', "We hit him. Every time he reached for us.", { pre: 0.6, friends: { archer: 'bow', duelist: 'bow' }, hold: 0.65 });
+    if(h('duelist')){
+      add('both','duelist','worried',"I thought he was going to crush you.");
+      add('knew','hero','worried',"So did I.",{hold:0.65});
+    }
     add('let', 'hero', 'neutral', 'I need to talk to him. Can you get me up there?');
     add('she', 'pilot', 'x', 'You want the Harbour Master, love. She\'s on the pier, straight through town.');
-    if (h('healer')) { add('lamp', 'pilot', 'x', 'Here, you have this, you\'ve got the hands for it. I know the way in the dark.'); add('sure', 'healer', 'thankful', 'Are you sure? What if someone comes?'); add('shout', 'pilot', 'x', 'Then I\'ll shout.'); }
+    if (h('healer')) { add('lamp', 'pilot', 'x', 'Here, you have this, you\'ve got the hands for it. I know the way in the dark.'); add('sure', 'healer', 'worried', 'Are you sure? What if someone comes?'); add('shout', 'pilot', 'x', 'Then I\'ll shout.'); }
     else add('wipe', 'pilot', 'x', 'Go on, before I change my mind.');
-    add('feet', 'pilot', 'x', 'And wipe your feet! They\'ve only just done the floors!');
+    add('feet', 'pilot', 'x', 'And wipe your feet! They\'ve only just done the floors!', { friends: { mage: 'duck' }, cueWord: "wipe" });
     return L;
   },
   a4Doors(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); }, a = one('mage', 'healer', 'archer', 'duelist');
     add('names', a || 'hero', a === 'mage' ? 'surprised' : 'neutral', 'There\'s a name on every door.');
-    add('who', one('archer', 'duelist', 'healer') || 'sister', 'neutral', 'Anybody we know?');
-    if (h('mage')) { add('no', 'mage', 'neutral', 'No. No. No... Oh.'); add('me', 'mage', 'surprised', 'It says "Sophie. Two candles. Doesn\'t like the dark."', { hold: 0.4 }); add('lots', 'hero', 'neutral', 'Lots of people are called Sophie.'); add('two', 'mage', 'worried', 'I do have two candles, though.'); }
-    if (h('duelist')) { add('small', 'duelist', 'neutral', 'I\'ve found mine. It\'s quite small.'); add('sm2', one('archer', 'mage', 'healer') || 'hero', 'neutral', 'What is?'); add('room', 'duelist', 'cold', 'The room. It\'s all mirror and no bed. {hero}, how big is yours?'); add('nolook', 'hero', 'deadpan', 'I\'m not looking.'); }
-    if (h('healer')) add('warm', 'healer', 'neutral', 'I felt the sheets in this one. They\'ve been warmed.');
-    add('friend', 'sister', 'x', 'There\'s one for your friend with the hair! It\'s got a really good view!');
+    add('who', ['archer', 'duelist', 'healer'].find(k => h(k) && k !== a) || 'sister', 'neutral', 'Anybody we know?');
+    if (h('mage')) { add('no', 'mage', 'neutral', 'No. No. No... Oh.'); add('me', 'mage', 'surprised', 'It says "Sophie. Two candles. Doesn\'t like the dark."', { friends: { hero: 'lean', healer: 'bow' }, cueWord: "candles", hold: 0.4 }); add('lots', 'hero', 'neutral', 'Lots of people are called Sophie.'); add('candles', 'mage', 'worried', 'I do have two candles, though.', { friends: { duelist: 'bow' } });
+      add('candle', 'hero', 'worried', "I know. You always leave one by my boots so I can find them.", { friends: { mage: 'soft' }, cueWord: 'boots' });
+      add('close', 'mage', 'worried', "Will you come over here? I don't want to look in there by myself.");
+      add('stay', 'hero', 'half', "Sure. I'm right here.", { hold: 0.45 });
+      add('inside', 'mage', 'worried', "There's only one by the bed.", { pre: 0.8 });
+      add('other', 'hero', 'worried', "Where's the other one?");
+      add('boots', 'mage', 'worried', "Down here. Right where you take your boots off.", { friends: { hero: 'bow' }, pre: 0.45, hold: 0.65 });
+      add('shut', 'hero', 'worried', "Shall I shut it?");
+      add('please', 'mage', 'worried', "Please.", { hold: 0.65 });
+    }
+    if (h('duelist')) {
+      add('small', 'duelist', 'neutral', h('mage') ? "Sophie? Do you want to know what's in mine?" : "Well, I've found mine.");
+      add('sm2', one('mage', 'archer', 'healer') || 'hero', 'neutral', h('mage') ? "Go on." : "What's in there?");
+      add('room', 'duelist', 'cold', "Six mirrors. You'd think I could have a bed instead of one of them.", { friends: { mage: 'soft', archer: 'tilt' }, cueWord: 'Six' });
+      if(h('mage')){
+        add('howmany','mage','neutral',"Did you look in all six?");
+        add('allof','duelist','neutral',"Well, I had to check the back of my head.",{friends:{mage:'laugh'},cueWord:'back'});
+      }
+      add('yours', 'duelist', 'neutral', "What did you get, {hero}?");
+      add('nolook', 'hero', 'deadpan', "I'm not looking.");
+    }
+    if (h('healer')) {
+      add('warm', 'healer', 'neutral', "They've even warmed the sheets.");
+      if(h('archer')){
+        add('out','archer','worried', "Celestia? Come out of there.");
+        add('heel','healer','smile', "Tess, I've still got one foot in the street.");
+        add('two','archer','neutral', "Good. Let's have the other one.", {friends:{healer:'soft'}});
+      }
+    }
+    add('friend', 'sister', 'happy', 'There\'s one for your friend with the hair! It\'s got a really good view!', { friends: { hero: 'look' } });
     add('dont', 'hero', 'half', 'Don\'t tell him that.');
-    add('mine', 'sister', 'x', 'Oh. Here\'s me.', { pre: 1.2 });
+    add('mine', 'sister', 'quiet', 'Oh. Here\'s me.', { friends: { hero: 'bow' }, cueWord: "me", pre: 1.2 });
     add('is', 'hero', 'neutral', 'Is it nice?');
-    add('light', 'sister', 'x', 'They left the light on.', { pre: 0.5, hold: 0.8 });
+    add('light', 'sister', 'surprised', 'They left the light on.', { pre: 0.5, hold: 0.8 });
+    add('waited', 'hero', 'worried', "Do you think somebody's in there?");
+    add('lefton', 'sister', 'quiet', "No. I think they left it on for me.", { pre: 0.55, friends: { hero: 'bow' } });
     add('go', 'hero', 'worried', 'Do you want to go in?');
-    add('noty', 'sister', 'x', 'Not yet. Come on, it\'s this way.', { pre: 0.8 });
+    add('noty', 'sister', 'determined', 'Not yet. Come on, it\'s this way.', { friends: { healer: 'soft' }, pre: 0.8 });
     return L;
   },
   a4Laid(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); };
     add('forty', one('archer', 'duelist', 'mage', 'healer') || 'hero', 'neutral', 'There are forty made beds on this street, and we\'re sleeping on the road.');
     add('you', 'hero', 'neutral', one('archer', 'duelist', 'mage', 'healer') ? 'You can have one.' : "You sure you don't want yours?");
-    add('nope', one('archer', 'duelist', 'mage', 'healer') || 'sister', 'neutral', 'I\'m good.');
+    add('nope', one('archer', 'duelist', 'mage', 'healer') || 'sister', 'neutral', 'I\'m good.', { friends: { healer: 'tilt' }, cueWord: "good" });
     if (h('duelist')) {
       add('home', 'duelist', 'neutral', 'First thing I do when we\'re home, I\'m putting on a show. All of us in it.');
-      add('part', 'sister', 'x', 'Who am I?');
-      add('lead', 'duelist', 'smirk', 'You\'re the lead. You\'ve got the hair for it. {hero} can be a tree.');
-      add('tree', 'hero', 'deadpan', 'I\'ve been a tree. I was good.');
-      add('cost', 'sister', 'x', 'Can I have a sword fight? On a roof? And then I...');
+      add('part', 'sister', 'happy', 'Who am I?');
+      add('lead', 'duelist', 'smirk', 'You\'re the lead. You\'ve got the hair for it. {hero} can be a tree.', { friends: { mage: 'lean' }, cueWord: "lead" });
+      add('tree', 'hero', 'deadpan', 'I\'ve been a tree. I was good.', { friends: { duelist: 'tilt' } });
+      add('cost', 'sister', 'happy', 'Can I have a sword fight? On a roof? And then I...', { friends: { hero: 'look' }, cueWord: "sword" });
       add('when', 'duelist', 'neutral', 'And then you what?', { pre: 0.7 });
     } else {
       add('home', one('mage', 'healer', 'archer') || 'hero', 'neutral', 'First thing I do when we\'re home, I\'m sleeping for two days.');
-      add('part', 'sister', 'x', 'I\'m going to go and see that goat! And I\'m going to sit on the roof, and...');
+      add('part', 'sister', 'happy', 'I\'m going to go and see that goat! And I\'m going to sit on the roof, and...');
       add('when', 'hero', 'neutral', 'And what?', { pre: 0.7 });
     }
-    add('soup', 'sister', 'x', 'I keep doing that. Making plans for when we get home.');
-    add('today', 'hero', 'worried', 'I do too.');
-    add('every', 'sister', 'x', 'I went back to my room. They\'d laid the table for one. There was even a bowl of soup.', { hold: 0.5 });
-    add('sit', 'hero', 'neutral', 'Did you sit down?');
-    add('did', 'sister', 'x', 'Just for a minute. It was nice and warm in there. Then I heard you outside.', { pre: 0.5 });
-    add('bread', 'sister', 'x', 'I brought the bread out with me. Want half?', { pre: 0.9 });
+    add('soup', 'sister', 'quiet', 'I keep doing that. Making plans for when we get home.', { friends: { hero: 'bow', duelist: 'bow' } });
+    add('today', 'hero', 'worried', "I nearly asked if you still wanted the bed by the window.", { pre: 0.65 });
+    add('bunk', 'sister', 'quiet', "I do.", { friends: { hero: 'soft' }, hold: 0.8 });
+    if (h('duelist')) {
+      add('roofpart', 'duelist', 'neutral', "Would you still like to do the fight?");
+      add('here', 'sister', 'surprised', "Here?");
+      const bell = h('archer') ? 'archer' : 'hero';
+      add('here2', 'duelist', 'neutral', "What do you mean, here? We're on a roof. It's nearly midnight.", { friends: { hero: 'soft' } });
+      add('tiles', 'duelist', 'smirk', "Somewhere below us, a clock begins to strike...", { friends: { archer: 'look' }, cueWord: 'clock' });
+      add('chime', bell, 'neutral', "Bong.", { pre: 0.55, friends: { duelist: 'nod' } });
+      add('small', 'sister', 'determined', "Ha! Got you!", { pre: 0.2, friends: { duelist: 'recoil' }, cueWord: 'Got' });
+      add('wound', 'duelist', 'flustered', "Already? I've got a whole speech.", { pre: 0.45 });
+      add('lastwords', 'sister', 'teasing', "You can say it while you're dying.");
+      add('again', bell, bell === 'hero' ? 'half' : 'grin', "Bong.", { pre: 0.5, friends: { sister: 'laugh', mage: 'laugh' }, hold: 1.05 });
+    }
+    add('every', 'sister', 'quiet', "I went back to that room, you know. While you were getting the fire going.", { pre: 0.85, hold: 0.5 });
+    add('sit', 'hero', 'worried', "I wondered where you'd got to. Did you go in?");
+    add('did', 'sister', 'quiet', "Just for a minute. They'd set a place for me. I was going to eat in there, but I could hear you out here.", { friends: { hero: 'soft' }, cueWord: "minute", pre: 0.5 });
+    add('bread', 'sister', 'happy', 'I brought the bread out with me. Want half?', { pre: 0.9 });
     return L;
   },
   a4Dinner(h, one) {
@@ -166,106 +307,137 @@ const A4_LINES = {
     add('eve', 'host', 'x', 'Good evening! And right on time. May I take your coats?');
     add('not', 'hero', 'neutral', 'We\'re not staying. We\'re just trying to get to the pier.');
     add('course', 'host', 'x', 'Of course you are. After dinner.');
-    if (h('duelist')) { add('what', 'duelist', 'neutral', 'What\'s for dinner?'); add('sim', one('archer', 'healer', 'mage') || 'hero', 'neutral', 'Simon.'); add('ask', 'duelist', 'neutral', 'I\'m only asking.'); }
+    if (h('duelist')) { add('what', 'duelist', 'neutral', 'What\'s for dinner?', { friends: { archer: 'look' } }); add('sim', one('archer', 'healer', 'mage') || 'hero', 'neutral', 'Simon.'); add('ask', 'duelist', 'neutral', 'I\'m only asking.'); }
     add('lock', 'host', 'x', 'Excuse me, there\'s a terrible draught.', { hold: 0.7 });
-    add('did', one('healer', 'archer', 'mage') || 'hero', 'worried', 'Did he just lock that?');
-    add('sorry', 'hero', 'neutral', 'Sorry. It looks really nice, but we have to go.');
+    add('did', one('healer', 'archer', 'mage') || 'hero', 'worried', 'Did he just lock us in?', { react: 'alert', friends: { hero: 'recoil' } });
+    add('sorry', 'hero', 'neutral', 'Could you unlock it, please? We need to get to the pier.');
     add('sixty', 'host', 'x', 'I lay sixty places every night. Every morning I put them all away again. Sixty!');
-    add('soup', 'host', 'x', 'And tonight somebody finally walks in, and they want to leave before the SOUP?');
-    add('think', 'sister', 'x', '{hero}, I think you should sit down.');
+    add('soup', 'host', 'x', 'And tonight somebody finally walks in, and they want to leave before the SOUP?', { friends: { healer: 'bow' }, cueWord: "somebody" });
+    add('think', 'sister', 'worried', '{hero}, I think you should sit down.', { friends: { hero: 'lean' } });
+    add('offer', 'hero', 'neutral', "I'll sit down if you unlock the door.");
+    add('cold', 'host', 'x', "You'll be gone the minute I turn my back.", { hold: 0.35 });
+    add('key', 'hero', 'determined', 'Give me the key.', { pre: 0.45, friends: { duelist: 'look' } });
     add('rule', 'host', 'x', 'Nobody goes away hungry. It\'s the only rule I\'ve got.');
     return L;
   },
   a4Chairs(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); };
     add('nice', 'host', 'x', 'Oh. So that\'s what they\'re like.');
-    add('what', one('duelist', 'mage', 'archer', 'healer') || 'hero', 'neutral', 'What what\'s like?');
-    add('chair', 'host', 'x', 'The chairs. I\'ve never had a minute.');
-    add('good', 'sister', 'x', 'This soup\'s amazing.');
-    add('ate', 'hero', 'deadpan', 'Were you eating that the whole time?');
-    add('only', 'sister', 'x', 'Only the soup. And the fish. He was busy!');
-    add('really', 'host', 'x', 'You liked it? You really liked it? Nobody\'s ever told me!');
-    add('sec', 'sister', 'x', 'Can I have the recipe?', { pre: 0.4 });
-    add('back', 'host', 'x', 'There\'s a door behind the curtain. It goes straight out on to the pier.');
-    if (h('mage')) { add('sign', 'host', 'x', 'Would you sign the book first? People are meant to sign on the way out. Nobody\'s ever gone out.'); add('put', 'mage', 'surprised', 'What do I write?'); add('like', 'host', 'x', 'Whatever you like! I don\'t mind!'); add('wrote', 'mage', 'happy', '"Lovely soup. Bit of a fight."'); }
+    add('what', one('duelist', 'mage', 'archer', 'healer') || 'hero', 'neutral', 'What are?');
+    add('chair', 'host', 'x', 'The chairs. I\'ve never had a minute.', { friends: { duelist: 'bow' }, cueWord: "chairs" });
+    add('taste', 'sister', 'neutral', "Have you tried the soup?");
+    add('own', 'host', 'x', "I made it, my dear.");
+    add('taste2', 'sister', 'determined', "I know. Have you had any?");
+    add('taste3', 'host', 'x', "...No. I suppose I haven't.", { friends: { healer: 'bow' }, hold: 0.45 });
+    add('good', 'sister', 'happy', "You should. It's really good.", { friends: { hero: 'look' } });
+    add('ate', 'hero', 'deadpan', 'Were you eating that the whole time?', { friends: { mage: 'notice' }, cueWord: 'eating' });
+    add('only', 'sister', 'teasing', "I had to keep moving my bowl. You nearly stepped in it.", { friends: { duelist: 'soft', archer: 'tilt' }, cueWord: "stepped" });
+    add('really', 'host', 'x', "You don't think it's a bit salty?");
+    add('sec', 'sister', 'happy', "No! Can I have the recipe?", { friends: { healer: 'soft' }, cueWord: "recipe", pre: 0.4 });
+    add('back', 'host', 'x', "I'll write it down. Oh! The key. Catch!", { hold: 1.0, friends: { hero: 'look' }, cueWord: 'key' });
+    add('pier', 'host', 'x', "Straight through that curtain for the pier.");
+    add('bowl','hero','neutral',"Could I have some of that soup first?");
+    add('you','host','x',"I thought you were in a hurry.");
+    add('door','hero','half',"Well, I've got the key now.",{friends:{duelist:'soft'}});
+    add('sitdown','host','x',"Oh. Well, pull up a chair, then.",{pre:0.5,hold:0.8});
+    if (h('mage')) { add('sign', 'host', 'x', 'Before you go, would you sign the book? People are meant to sign on the way out. Nobody\'s ever gone out.'); add('put', 'mage', 'surprised', 'What do I write?'); add('like', 'host', 'x', 'Whatever you like! I don\'t mind!'); add('wrote', 'mage', 'happy', '"Lovely soup. Bit of a fight."', { friends: { hero: 'soft', duelist: 'laugh' }, cueWord: 'fight' }); }
     else add('again', 'host', 'x', 'Do come back. Not soon. But do.');
     return L;
   },
   a4Back(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); }, t = one('archer', 'healer', 'mage', 'duelist') || 'hero', far = typeof Bank !== 'undefined' && Bank.story && Bank.story.a4Stone;
     add('whoa', one('duelist', 'mage', 'healer', 'archer') || 'sister', 'surprised', 'Whoa! Is it supposed to do that?', { react: 'notice' });
-    add('hold', 'hero', 'determined', 'Hold on to the rail!');
+    add('hold', 'hero', 'determined', 'Hold on to the rail!', { react: 'alert', friends: { mage: 'recoil' } });
     add('stop', one('mage', 'healer', 'archer') || 'sister', 'worried', 'It\'s stopped. What was that?');
-    add('rope', 'sister', 'x', 'It\'s the ropes. Somebody\'s pulling on them. Look, they go all the way out to that hill.');
+    add('rope', 'sister', 'surprised', 'It\'s the ropes. Somebody\'s pulling on them. Look, they go all the way out to that hill.');
     add('hill', one('mage', 'healer', 'duelist') || 'hero', 'neutral', 'What hill?', { hold: 0.6 });
-    add('moved', one('healer', 'mage', 'duelist') || 'sister', 'surprised', 'It moved. Hills don\'t move.', { pre: 1.4 });
+    add('moved', one('healer', 'mage', 'duelist') || 'sister', 'surprised', 'It moved. Hills don\'t move.', { friends: { archer: 'lean' }, cueWord: "moved", pre: 1.4 });
     add('back', t, 'neutral', 'That\'s not a hill. That\'s somebody\'s back.', { hold: 0.9 });
     add('five', t, 'neutral', 'Five.', { pre: 1.0 });
     add('fwhat', t === 'hero' ? 'sister' : 'hero', 'neutral', 'Five what?');
-    add('fing', t, 'neutral', far ? 'Fingers. The one that grabbed us only had four. And that long stone on the sand, with the line across the end. That was a fingernail.' : 'Fingers. The hand that grabbed us only had four, I counted. The other one\'s got five.');
-    add('ew', far ? one('mage', 'duelist', 'healer') || 'sister' : null, 'surprised', 'I sat on it!', { react: 'jump' });
-    add('knees', 'sister', 'x', 'He\'s on his knees. He\'s got both arms down that hole, right up to here.');
+    add('fing', t, 'neutral', far ? 'Fingers. The one that grabbed us only had four. And that long stone on the sand, with the line across the end. That was a fingernail.' : 'Fingers. The hand that grabbed us only had four, I counted. The other one\'s got five.', { friends: { hero: 'bow', mage: 'look' } });
+    if (far) {
+      const reply = ['mage', 'duelist', 'healer'].find(k => k !== t && h(k)) || (t === 'hero' ? 'sister' : 'hero');
+      const memory = far.choice;
+      const line = memory === 'rest' ? 'I sat on it!' :
+        memory === 'dig' ? (h('archer') ? 'Tess, are you sure that was a crab?' : 'We dug under his fingernail!') :
+        memory === 'climb' ? 'We could see the boats from the top of his finger!' : "Oh, so that's why it was warm!";
+      add('ew', reply, 'surprised', line, { react: 'jump' });
+    }
+    add('knees', 'sister', 'worried', 'He\'s on his knees. He\'s got both arms down that hole, right up to here.', { friends: { healer: 'bow' }, cueWord: "knees" });
     add('long', 'hero', 'neutral', 'How long do you think he\'s been like that?');
-    add('dunno', 'sister', 'x', 'I don\'t know. My arms hurt just looking at him.');
+    add('dunno', 'sister', 'quiet', 'I don\'t know. My arms hurt just looking at him.', { friends: { hero: 'look' }, cueWord: "arms" });
     return L;
   },
   a4Edge(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); };
-    add('slow', 'sister', 'x', 'You\'re walking really slowly, you know.');
+    add('slow', 'sister', 'teasing', 'You\'re walking really slowly, you know.');
     add('not', 'hero', 'neutral', 'I\'m not.');
-    add('are', 'sister', 'x', 'You are. You stopped to look at a bucket.');
+    add('are', 'sister', 'teasing', 'You are. You stopped to look at a bucket.', { friends: { hero: 'duck' } });
     add('buck', 'hero', 'deadpan', 'It was a good bucket.', { pre: 0.4 });
-    add('dots', 'sister', 'x', '...', { pre: 0.5 });
+    add('dots', 'sister', 'quiet', '...', { pre: 0.5 });
     add('when', 'hero', 'neutral', 'Can I ask you something?', { pre: 0.9 });
-    add('mm', 'sister', 'x', 'Mm?');
+    add('mm', 'sister', 'neutral', 'Mm?');
     add('stay', 'hero', 'neutral', 'When we get to the other side, you\'re staying, aren\'t you?', { hold: 0.7 });
-    add('yeah', 'sister', 'x', 'Yeah. I think so.', { pre: 1.1, hold: 0.6 });
+    add('yeah', 'sister', 'quiet', 'Yeah. I think so.', { friends: { hero: 'bow' }, pre: 1.1, hold: 0.6 });
     add('ok', 'hero', 'neutral', 'Okay.', { pre: 1.0 });
-    add('mad', 'sister', 'x', 'Are you mad?');
+    add('mad', 'sister', 'worried', 'Are you mad?');
     add('no', 'hero', 'neutral', 'No. I only just got you back on Tuesday.', { pre: 0.5 });
-    add('is', 'sister', 'x', 'Is it Tuesday?');
+    add('is', 'sister', 'surprised', 'Is it Tuesday?', { friends: { hero: 'tilt' }, cueWord: "Tuesday" });
     add('idk', 'hero', 'half', 'I don\'t know.');
-    add('ex', 'sister', 'x', 'Tomorrow we can walk slowly. I\'ll look at the buckets with you.', { pre: 0.8 });
+    add('ex', 'sister', 'happy', 'Tomorrow we can walk slowly. I\'ll look at the buckets with you.', { friends: { hero: 'soft' }, cueWord: "Tomorrow", pre: 0.8 });
     return L;
   },
   a4List(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); };
     add('list', 'harbourmaster', 'x', 'Names.');
     add('hero', 'hero', 'neutral', '{hero}. Are you the Harbour Master?');
-    add('noton', 'harbourmaster', 'x', 'You\'re not down here. Hang on. Did you come up by yourselves?');
+    add('noton', 'harbourmaster', 'x', 'You\'re not on my list. Hang on. Did you come up by yourselves?');
     add('let', 'hero', 'neutral', 'Yeah. We need your help getting the others out. Can you get him to let go?');
-    add('know', 'harbourmaster', 'x', 'You do know what he\'s doing down there? I keep a list of everyone he brings up.');
-    add('nine', 'harbourmaster', 'x', 'It\'s been nine years. I\'ve crossed off one name.');
-    add('one', 'sister', 'x', 'Every nine years? ONE?');
-    add('best', 'harbourmaster', 'x', 'You try picking up an ember with fingers that size! He\'s terrified he\'ll crush somebody.', { hold: 0.4 });
-    add('sea', 'hero', 'neutral', 'If he lets go, the sea can fill back up. You could send the boats out again.');
-    add('and', 'harbourmaster', 'x', 'And what\'s going to keep that hole from closing on everybody down there?', { pre: 0.3 });
+    add('know', 'harbourmaster', 'x', "Let go? Here. See how many names are on this list? They're all still down there.");
+    add('nine', 'harbourmaster', 'x', "In nine years I've crossed off one name. Yours, love.", { friends: { hero: 'look', mage: 'bow' }, cueWord: "years" });
+    add('one', 'sister', 'surprised', "Just me?", { friends: { hero: 'bow' }, hold: 0.5 });
+    add('others', 'sister', 'worried', "The others were right beside me. Why couldn't he get them too?", { friends: { hero: 'look' } });
+    add('best', 'harbourmaster', 'x', "You saw his hands. He's scared he'll crush them if he tries to pick them up.", { friends: { hero: 'look' }, cueWord: "crush", hold: 0.4 });
+    add('near', 'hero', 'worried', "Could you hear them?", { pre: 0.45 });
+    add('reach', 'sister', 'quiet', "One of them kept asking me if I was all right.", { friends: { hero: 'bow', mage: 'bow' }, hold: 0.85 });
+    if (h('healer')) {
+      add('him','healer','worried',"What did you say?");
+      add('told','sister','quiet',"I said yes. She kept asking. I don't think she could hear me.",{pre:0.6,hold:0.8,friends:{hero:'bow'}});
+    }
+    add('sea', 'hero', 'determined', "We can't leave them there. If he lets go, the water comes back. You could send the boats out again.", { pre: 0.45 });
+    add('and', 'harbourmaster', 'x', 'And what\'s going to keep that hole from closing on everybody down there?', { friends: { archer: 'lean' }, pre: 0.3 });
     add('dots', 'hero', 'worried', "A friend of mine. He said he'd try.", { pre: 0.6 });
-    add('what', 'harbourmaster', 'x', 'Try? Which name would you like me to cross off if he can\'t do it? Get off my pier.');
+    add('what', 'harbourmaster', 'x', "Try? And if he can't, I lose every last person on this list. Get off my pier.", { friends: { hero: 'bow' }, cueWord: "lose" });
+    add('wait', 'hero', 'worried', "Just let me talk to him. I won't ask him to let go.", { pre: 0.6 });
+    add('no', 'harbourmaster', 'x', "You take one more step and I'll put you off it myself.", { friends: { mage: 'recoil' } });
     return L;
   },
   a4Sea(h, one) {
     const L = [], add = (id, who, mood, text, o) => { if (who) L.push(Object.assign({ id, who, mood, text }, o || {})); }, t = one('archer', 'mage', 'healer', 'duelist') || 'hero';
     add('tell', 'harbourmaster', 'x', 'All right, you can talk to him. Good luck. I\'ve been trying to get his attention for nine years.');
     add('hand', t, 'neutral', 'Wait a second. What happened to his finger?');
-    add('years', 'harbourmaster', 'x', 'Down on the sand, the night the water went. He\'s never let go long enough to look for it.');
-    add('stone', t, 'surprised', 'It\'s by the boats. It\'s that long grey stone, we walked right past it!');
-    add('hey', t, 'shout', 'HEY! I know where your finger is!', { pre: 0.5 });
-    add('arms', 'sister', 'x', 'Wait! We haven\'t told him to let go yet!', { pre: 1.6, hold: 1.6 });
-    add('back', one('mage', 'healer', 'duelist') || 'sister', 'happy', 'It still fits!', { pre: 3.4, hold: 0.5 });
-    add('shut', 'hero', 'worried', 'HEY! Can you hear me down there? It\'s closing!', { pre: 0.9 });
-    add('stop', 'sister', 'x', 'It stopped! What\'s that in the gap?', { pre: 1.8 });
-    add('swords', 'hero', 'surprised', 'The swords from the Abbey. He\'s wedged them in.');
+    add('years', 'harbourmaster', 'x', 'He lost it the night the sea drained out. It\'s down on the sand somewhere. He\'s never let go long enough to look for it.');
+    const seen = typeof Bank !== 'undefined' && Bank.story && Bank.story.a4Stone;
+    add('stone', t, 'surprised', seen ? "We know where it is! It's down by the boats!" : "There, by the boats! I thought that was a rock!", { friends: { mage: 'look' } });
+    add('hey', t, 'surprised', 'HEY! I know where your finger is!', { pre: 0.5 });
+    add('arms', 'sister', 'worried', 'Wait! He needs that hand to pick it up!', { friends: { archer: 'duck' }, pre: 1.6, hold: 1.6 });
+    add('back', one('mage', 'healer', 'duelist') || 'sister', h('mage') ? 'happy' : h('healer') ? 'smile' : 'surprised', 'It still fits!', { pre: 3.4, hold: 0.5 });
+    add('shut', 'hero', 'worried', 'HEY! Can you hear me down there? It\'s closing!', { react: 'alert', pre: 0.9 });
+    add('stop', 'sister', 'surprised', 'It stopped! What\'s that in the gap?', { pre: 1.8 });
+    add('swords', 'hero', 'surprised', 'The swords from the Abbey. He\'s wedged them in.', { friends: { healer: 'look' }, cueWord: "swords" });
     add('got', 'stranger', 'lantern', 'A little more warning next time, please! I don\'t know how long these will hold!');
+    add('brace', 'stranger', 'sad', "One's bending already! Get him to put a finger in here!", { hold: 0.5 });
+    add('catch', 'sister', 'determined', "There! Just there! Yes, hold it like that!", { friends: { hero: 'lean' } });
     add('listen', 'harbourmaster', 'x', 'Be quiet, all of you. Listen.', { pre: 0.6, hold: 1.0 });
-    add('water', 'sister', 'x', 'Is that water?', { pre: 1.6, hold: 2.2 });
-    add('float', 'harbourmaster', 'x', 'They float. Would you look at that. They all still float.', { pre: 2.2 });
+    add('water', 'sister', 'surprised', 'Is that water?', { friends: { mage: 'lean' }, cueWord: "water", pre: 1.6, hold: 2.2 });
+    add('float', 'harbourmaster', 'x', 'They float. Would you look at that. They all still float.', { friends: { hero: 'breath' }, cueWord: "float", pre: 2.2 });
     add('so', 'hero', 'neutral', 'How soon can you get the boats out?');
     add('dark', 'harbourmaster', 'x', 'We can\'t. The lighthouse went dark the night we lost the water. Without it, I can\'t get a single boat across.');
     add('far', 'hero', 'neutral', 'Then we\'ll go and get it lit. Which way?');
-    add('sail', 'sister', 'x', one('duelist', 'mage', 'archer', 'healer') ? 'Hold on, {hero}. Can any of you sail?' : 'Hang on, {hero}. Can you sail?', { pre: 0.5 });
+    add('sail', 'sister', 'happy', one('duelist', 'mage', 'archer', 'healer') ? 'Hold on, {hero}. Can any of you sail?' : 'Hang on, {hero}. Can you sail?', { pre: 0.5 });
     add('played', one('duelist', 'mage', 'archer', 'healer') || 'hero', 'neutral', h('duelist') ? 'I\'ve played a sailor.' : 'No.');
-    add('do', 'sister', 'x', h('duelist') ? 'That\'ll do!' : 'Me neither! Come on!');
+    add('do', 'sister', 'laugh', h('duelist') ? 'That\'ll do!' : 'Me neither! Come on!', { friends: { duelist: 'nod' } });
     return L;
   },
 };
@@ -279,6 +451,31 @@ const a4Lines = (id, s) => { const h = a4Here(s); return A4_LINES[id](h, (...k) 
 const A4_SCENES = {};
 if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
   const LIT = { x: 0, y: 0 };
+  function guestPortrait({who,mood},top,alpha,right=false){
+    if(who==='strangerlast')return uiTalkBust('stranger',mood,right,top,{alpha});
+    if((who!=='sister' && who!=='keeper') || typeof Skit==='undefined')return;
+    const pic=Skit.portrait(who==='keeper'?'THE KEEPER':who,mood);
+    if(!pic)return;
+    const g=UI.g;
+    g.save();g.globalAlpha*=alpha;
+    g.translate(right?AW-26:26,top);
+    if(right)g.scale(-1,1);
+    g.drawImage(pic,0,-142,142,142);
+    g.restore();
+  }
+  A4S.guestPortrait = guestPortrait;
+  // Rebuild on opening. Party, boat name and previous encounters can all
+  // change between registering a scene and reading its illustrated version.
+  A4S.illustrate = scene => {
+    if (typeof CUTSCENES === 'undefined' || CUTSCENES[scene.ID]) return;
+    const others = scene.OTHERS;
+    CUTSCENES[scene.ID] = [{ pic:'area4', field:scene.FIELD, desc:'', guestPortrait, get lines() {
+      const s = typeof Run !== 'undefined' && Run.s;
+      const view = Object.create(scene);
+      view.here = k => !s || k==='hero' || others.includes(k) || (s.party||[]).some(p=>p.kind===k);
+      return view.script(s || null).map(l=>l.who && scene.NAMES[l.who] ? {...l,tag:l.tag || scene.NAMES[l.who]} : l);
+    }}];
+  };
   const A4Base = Object.assign(Object.create(Rv2Base), {
     NAMES: castTags(A4S.NAMES), RIGHT: { stranger: true, rival: true }, OTHERS: ['sister'], FIELD: 'shore', FOCUS: 330, Z: 1.75, FROM: 'walk', AT: {},
     variant() { return {}; },
@@ -374,7 +571,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       const A = ART[kind]; if (kind !== 'sister' || !A || !A.live) return Rv2Base.sprite.call(this, kind, t);
       const C = this.P.sister, S = this.seats.sister = this.seats.sister || { v: { x: 0, y: 0, lift: 0, u: { id: 9, side: 'hero', kind: 'sister' } }, st: {}, m: {} }, v = S.v, p = this.pose('sister', t);
       if (S.t != null && t < S.t) v.gc = null; S.t = t; v.x = C.x; v.y = C.y; v.lift = C.lift || 0; v.flip = C.dir < 0; S.p = p; const live = A.live(v, p, t, null, null); if (this.solid) live.solid = this.solid(t); if (this.grow) live.grow = this.grow(t);
-      const key = live.key + '|' + (live.solid || 0) + '|' + (live.grow == null ? 1 : live.grow.toFixed(2)); if (key !== S.key) { S.key = key; A.draw(p, S.st, { live, noBlade: this.ID === 'a4Edge' }); S.flip = null; }
+      const key = live.key + '|' + (live.solid || 0) + '|' + (live.grow == null ? 1 : live.grow.toFixed(2)); if (key !== S.key) { S.key = key; A.draw(p, S.st, { live, noBlade: this.noBlade || this.ID === 'a4Edge' || this.ID === 'a4Up' || this.ID === 'a4Early' || this.ID === 'a4Bread' || this.ID === 'a4Laid' }); S.flip = null; }
       if (C.dir < 0) { if (!S.flip) S.flip = sprFlip(S.st, S.m); return S.m; } return S.st;
     },
     afterOf(k) { return k === 'rival' && this.OTHERS.includes('rival') ? Rv2Base.afterOf.call(this, k) : null; },
@@ -387,8 +584,35 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       const z = this.Z + 0.1 * Math.min(1, t / 8); return { x: lerp(x, sx, 0.38) + drift, y: Math.min(y - 42, 360 - 181 / z), z };
     },
     // her voice while she is still in his sword: no box and no name, the words alone in warm light (js/cutscene.js, js/stranger3-story.js)
+    // Take the outgoing picture before the dialogue layer is composited,
+    // so a reveal during a dissolve can't leave a second subtitle behind.
+    blendShot(t, at, duration) {
+      if (!App.live || !App.canvas || !uiMotion() || !Number.isFinite(at)) return;
+      const age = t - at;
+      if (age < -0.12) return;
+      if (age < 0) {
+        const frame = this.still ||= document.createElement('canvas');
+        if (frame.width !== AW || frame.height !== AH) { frame.width = AW; frame.height = AH; }
+        frame.getContext('2d').drawImage(App.canvas, 0, 0, AW, AH);
+        this.stillAt = at;
+        return;
+      }
+      if (!this.still || this.stillAt !== at) return;
+      this.blendStart ??= App.wall;
+      const elapsed = App.wall - this.blendStart;
+      if (elapsed >= duration || age > duration * 3) {
+        this.still = this.blendStart = null;
+        return;
+      }
+      UI.g.save();
+      UI.g.globalAlpha = 1 - smooth(elapsed / duration);
+      UI.g.drawImage(this.still, 0, 0);
+      UI.g.restore();
+    },
     drawUI(t) {
+      this.cutaways?.(t);
       const N = this.lineAt(t), mine = N && N.L.voice === 'ember';
+      if (N && !mine) guestPortrait(N.L, AH-SCB.BAR-70, N.a, true);
       if (mine) { this.lineAt = () => null; try { Rv2Base.drawUI.call(this, t); } finally { delete this.lineAt; } } else Rv2Base.drawUI.call(this, t);
       if (!mine) return; const g = UI.g, y = AH - SCB.BAR - 60; g.save(); g.globalAlpha = 0.5 * N.a; uiBox(0, y - 8, AW, 46, '#05040a'); g.globalAlpha = N.a;
       const rows = uiWrapLines(N.L.text, 380, {}); let left = N.n, y0 = y + (rows.length > 1 ? 4 : 11); rows.forEach((r, i) => { if (left <= 0) return; const w = uiTextW(r); uiText(r.slice(0, left), Math.round((AW - w) / 2), y0 + i * 14, { color: '#ffc890', edge: 'line' }); left -= r.length + 1; }); g.restore();
@@ -397,10 +621,14 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       for (const k of this.kinds) { const C = this.P[k]; if (!C || !(C.on > 0.4) || k === 'hero') continue; const n = Math.floor(C.gone / 17); this.stepN = this.stepN || {}; if (this.stepN[k] != null && n !== this.stepN[k] && k === 'sister') Sfx.play('step'); this.stepN[k] = n; }
       if (this.cuesOf) for (const [id, at, snd, fx] of this.cuesOf()) if (isFinite(at)) this.cue(id, at, snd, fx);
     },
-    start(s, E, then) { this.stepN = null; if (this.before) this.before(s); Rv2Base.start.call(this, s, E, i => { if (this.after) this.after(s); then(i); }); },
+    start(s, E, then) { this.stepN = this.still = this.blendStart = null; if (this.before) this.before(s); Rv2Base.start.call(this, s, E, i => { if (this.after) this.after(s); then(i); }); },
   });
   A4S.Base = A4Base;          // (area 5's scenes are on the same base: js/area5-story.js)
-  const scene = (id, o) => { A4_SCENES[id] = ANIM_SCENES[id] = Object.assign(Object.create(A4Base), { ID: id }, o); if (typeof CUTSCENES !== 'undefined' && !CUTSCENES[id]) CUTSCENES[id] = [{ pic: 'area4', desc: '', lines: a4Lines(id, null).map(L => ({ who: L.who, voice: L.voice, mood: L.mood, text: L.text })) }]; return ANIM_SCENES[id]; };
+  const scene = (id, o) => {
+    A4_SCENES[id] = ANIM_SCENES[id] = Object.assign(Object.create(A4Base), { ID: id }, o);
+    A4S.illustrate(ANIM_SCENES[id]);
+    return ANIM_SCENES[id];
+  };
   // little things drawn by hand
   const px = (q, x, y, w, h, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
   // a jump on the spot: how high, t seconds into it
@@ -419,11 +647,48 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
   scene('a4Ask', {
     FIELD: 'woundin', OTHERS: ['stranger'], FOCUS: 470, Z: 1.6, AT: { hero: [262, 288], mage: [198, 306], duelist: [192, 262], archer: [156, 280], healer: [128, 296], stranger: [392, 290] }, WAIT: { arm: 0.3, hand: 0.6, stay: 0.3, ready: 0.5 }, TAIL: 1.4,
     // up at the wound when they look at it: something has hold of both its edges
-    shots() { const a = this.sAt('arm', -0.4), h = this.sAt('hand', -0.5), b = this.sAt('stop', -0.2), c = this.sAt('ask', -0.4); return [[0, 262, 238, 1.5], [3, 268, 246, 1.65], [a, 282, 246, 1.65], [a + 1.2, 236, 200, 1.4], [h, 226, 196, 1.4], [h + 1.3, 168, 120, 2.0], [b, 164, 116, 2.1], [b + 0.9, 200, 178, 1.55], [c, 200, 180, 1.55], [c + 1.0, 292, 246, 1.65], [this.eAt('ready', -1.4), 280, 246, 1.75], [this.len, 256, 232, 1.9]]; },
+    shots() { const a = this.sAt('arm', -0.4), h = this.sAt('hand', -0.5), b = this.sAt('stop', -0.2), c = this.sAt('ask', -0.4); return [[0, 262, 238, 1.5], [3, 268, 246, 1.65], [a, 282, 246, 1.65], [a + 1.2, 236, 200, 1.4], [h, 226, 196, 1.4], [h + 1.3, 168, 120, 2.0], [b, 164, 116, 2.1], [b + 0.9, 200, 178, 1.55], [c, 200, 180, 1.55], [c + 1.0, 292, 246, 1.65], ...this.companionShots(), [this.eAt('ready', -1.4), 262, 247, 1.75], [this.len, 256, 232, 1.9]]; },
+    companionShots() {
+      const shots = [];
+      if (this.li('roof') >= 0) {
+        shots.push([this.sAt('roof', 0.45), 206, 246, 1.76], [this.eAt('please'), 203, 251, 1.83]);
+      }
+      if (this.li('page') >= 0) {
+        shots.push([this.sAt('page'), 212, 255, 1.83], [this.sAt('friend'), 227, 256, 1.95],
+          [this.eAt('samebird'), 230, 256, 1.95]);
+      }
+      return shots;
+    },
     named(k, n) { return k === 'stranger' ? Object.assign({}, KS_POSES.idle, { lg: 0.7 }) : A4Base.named.call(this, k, n); },
-    hands: { arm: ['stranger', { lEx: 9, lEy: -50, lHx: 19, lHy: -56, tip: -6 }], if: ['stranger', { lean: 5, tip: 14, drop: 2 }], stay: ['stranger', { rHx: 12, rHy: -54, sa: -36, lean: -2, tip: -6, lg: 1 }], big: ['all', { tip: -9 }], hand: ['all', { tip: -7 }] },
+    touch(p, k, t) {
+      if (k !== 'mage' || this.li('page') < 0) return;
+      // Hold the book between them for Ash's reply too. Sophie traces the bend with her finger.
+      const open = this.ev(t, this.sAt('page', 0.8), this.eAt('samebird', -0.4), 0.48, 0.58);
+      const point = this.ev(t, this.sAt('friend'), this.eAt('friend'), 0.36, 0.4);
+      const pose = { bx: 10, by: -20, bo: 1, br: -8, lEx: 6, lEy: -17, lHx: 12, lHy: -19,
+        rEx: 2, rEy: -17, rHx: 6 + 5 * point, rHy: -19 - 4 * point, tip: 6 };
+      for (const key in pose) p[key] = lerp(p[key], pose[key], open);
+    },
+    hands: { together: ['archer', { lHx: 13, lHy: -22, lEx: 7, lEy: -24, tip: 3 }], please: ['duelist', { tip: 8, lean: 3 }], mark: ['mage', { tip: 14, lean: 4 }], arm: ['stranger', { lEx: 9, lEy: -50, lHx: 19, lHy: -56, tip: -6 }], if: ['stranger', { lean: 5, tip: 14, drop: 2 }], stay: ['stranger', { rHx: 12, rHy: -54, sa: -36, lean: -2, tip: -6, lg: 1 }], big: ['all', { tip: -9 }], hand: ['all', { tip: -7 }] },
     // the last thing: everyone holds on to him, and the light takes them up
-    ways() { const g = this.eAt('ready', 0.1) - 1.6; return { mage: [[g, 198, 306], [g + 1, 244, 298]], duelist: [[g + 0.1, 192, 262], [g + 1.1, 248, 276]], archer: [[g + 0.1, 156, 280], [g + 1.3, 234, 284]], healer: [[g, 128, 296], [g + 1.4, 226, 293]] }; },
+    ways() {
+      const g = this.eAt('ready', 0.1) - 1.6, a = this.sAt('unsure'), together = this.li('together') >= 0;
+      // Give Sophie room to open her book, then let Ash come to her.
+      const map = this.li('page') >= 0, page = this.sAt('page'), see = this.sAt('where');
+      const steps = map ? {
+        mage: [[page,198,306],[page+0.85,215,294],[g,215,294],[g+1,244,298]],
+        hero: [[see,262,288],[see+0.78,242,291],[g,242,291],[g+0.75,262,288]],
+      } : { mage: [[g,198,306],[g+1,244,298]] };
+      const path = (x,y,dx,dy) => together ? [[a,x,y],[a+1.05,x+dx,y+dy],[g,x+dx,y+dy]] : [[g,x,y]];
+      return { ...steps, duelist: [...path(192,262,16,-10),[g+1.1,248,268]], archer: [...path(156,280,6,3),[g+1.3,221,276]], healer: [[g,128,296],[g+1.4,226,293]] };
+    },
+    face(k,t) {
+      if (t >= this.sAt(this.any('roof','mark')) && t < this.sAt('ready')) {
+        if (k === 'hero' || (k === 'duelist' && this.li('together') >= 0 && t >= this.sAt('unsure'))) return -1;
+        if (k === 'archer') return 1;
+      }
+      return k === 'stranger' ? -1 : 1;
+    },
     heroDo(p, S, t) { const up = this.ev(t, this.eAt('ready', -0.8), this.len, 0.5, 0.5); return up > 0 ? poseMix(p, this.heroFlat(S.st, { f: 8, s: -3, u: 92 }, this.SIDE_L, 0.05), up) : p; },
     over(q, t) {
       const H = this.heroHand(), k = Math.max(this.ev(t, this.sAt('think', -0.2), this.eAt('was', 0.2), 0.5, 0.6), this.ev(t, this.sAt('stop', -0.2), this.eAt('stop', 0.2), 0.5, 0.6), this.ev(t, this.sAt('ready', -0.2), this.len, 0.4, 0.5)); if (H && k > 0) lamp(q, H.x, H.y - 6, 26 * k, t);
@@ -438,14 +703,40 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
 
   // ================================================================ out of the hole
   scene('a4Up', {
-    FIELD: 'shore', FROM: 'stand', FIRST: 2.0, FOCUS: 320, Z: 1.8, TAIL: 1.6, AT: { hero: [286, 292], sister: [338, 279], mage: [214, 306], duelist: [226, 262], archer: [176, 279], healer: [146, 298] },
+    FIELD: 'shore', FROM: 'stand', FIRST: 2.0, FOCUS: 320, Z: 1.8, TAIL: 1.6, AT: { hero: [286, 292], sister: [338, 279], mage: [214, 306], duelist: [204, 247], archer: [169, 281], healer: [146, 298] },
     WAIT: { sword: 0.4, down: 0.4, dots: 0.4, know: 0, sea: 0.3 },
     // she isn't there till her hand comes up out of the light; then she runs at him, and then everywhere
     ways() {
       const u = this.sAt('down', 1.6), l = this.sAt('look', 0.3), hi = this.any('hi'), r = this.sAt('race', 0.5), W = [[-1, 338, 279], [u + 1.1, 338, 279], [u + 1.7, 312, 288], [this.eAt('you', -0.2), 312, 288], [l + 0.7, 392, 296], [l + 1.4, 332, 268], [l + 2.0, 314, 286]];
-      if (hi) { const o = this.LINES[this.li('hi')].who, P = this.W[o][0], h = this.sAt('know', -0.4); W.push([h, 314, 286], [h + 1.3, P[1] + 30, P[2] - 1], [this.sAt('tall', -0.3), P[1] + 30, P[2] - 1], [this.sAt('tall', 0.7), 262, 286]); } W.push([r, hi ? 262 : 314, 286], [r + 2.6, 720, 280]); return { sister: W };
+      if (!hi) {
+        W.push([r,314,286],[r+2.6,720,280]);
+        return { sister: W };
+      }
+      // He makes room for her to run over to the person saying hello.
+      const o = this.LINES[this.li('hi')].who, P = this.W[o][0], hello = this.sAt('hi'), h = this.sAt('know', -0.25);
+      const x = P[1] + 32, y = P[2] - 1;
+      W.push([h,314,286],[h+0.53,289,307],[h+1.42,x,y],
+        [this.sAt('tall',-0.45),x,y],[this.sAt('tall',0.7),258,291],
+        [r,258,291],[r+0.53,311,307],[r+2.85,720,280]);
+      return { sister: W, hero: [[hello,286,292],[hello+0.72,301,262],
+        [this.sAt('tall',-0.55),301,262],[this.sAt('tall',0.55),294,288],
+        [this.sAt('race',-0.2),294,288],[r,287,266]] };
     },
-    face(k, t) { return k === 'sister' ? (t < this.sAt('look') ? -1 : this.li('hi') >= 0 && t > this.sAt('know') && t < this.sAt('tall', -0.3) ? -1 : t > this.sAt('tall') ? 1 : -1) : k === 'mage' && t < this.sAt('all') ? 1 : null; },
+    face(k, t) {
+      const met = this.li('hi') >= 0;
+      if (k === 'sister') return met && t >= this.sAt('nmHey', -0.2) && !(t > this.sAt('nmHi', 0.95) && t < this.sAt('tall', -0.45)) ? 1 : -1;          // (round to him to complain; "Hi!" is for the others)
+      if (k === 'hero' && met && t >= this.sAt('know',0.16) && t < this.sAt('race',0.94)) return -1;
+      return null;
+    },
+    touch(p, k, t) {
+      if (k !== 'sister') return;
+      const measure = this.ev(t, this.sAt('measure'), this.eAt('measure', -0.15), 0.55, 0.5);
+      const crouch = this.ev(t, this.sAt('still',0.4), this.sAt('caught',0.65), 0.6, 0.7);
+      p.hLf = lerp(p.hLf, 17, measure);
+      p.hLu = lerp(p.hLu, 93, measure);
+      p.sth -= 4 * crouch;
+      p.stt += 2 * crouch;
+    },
     place(k, t) {
       const C = this.where(k, t); if (k !== 'sister') return C; const u = this.sAt('down', 1.3), up = smooth(clamp((t - u) / 1.0, 0, 1)); C.lift = -46 * (1 - up) + hop(t - u - 1.0, 5) + hop(t - this.sAt('look'), 9, 3) + (this.li('know') >= 0 ? hop(t - this.sAt('know', 1.3), 6, 2) : 0); if (t < u) C.a = 0; C.a = C.a == null ? smooth(clamp((t - u) / 0.25, 0, 1)) : C.a; return C;
     },
@@ -462,30 +753,107 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
 
   // ================================================================ before and after the Pilot
   scene('a4Early', {
-    FIELD: 'shoreboss', OTHERS: ['sister', 'pilot'], FOCUS: 360, Z: 1.5, WAIT: { oh: 0.4, hi: 0.1, early: 0.2 }, AT: { pilot: [452, 288] }, FIRST: 3.0,
-    ways() { const c = this.sAt('for', -0.2); return { pilot: [[-1, 700, 286], [0.6, 700, 286], [3.4, 470, 288], [c, 470, 288], [c + 1.6, 330, 288], [this.sAt('oh2', 0.9), 330, 288], [this.sAt('oh2', 1.9), 392, 288], [this.sAt('take'), 392, 288], [this.sAt('home', 0.4), 452, 288]] }; },
-    face(k, t) { return k === 'pilot' ? -1 : null; },
+    FIELD: 'shoreboss', OTHERS: ['sister', 'pilot'], FOCUS: 360, Z: 1.5, WAIT: { oh: 0.4, hi: 0.1, early: 0.2 }, AT: { pilot: [430, 288], sister: [242, 254], duelist: [181, 249], hero: [279, 290] }, FIRST: 3.0,
+    ways() { const c = this.sAt('for', -0.2); const W = { sister: [[this.sAt('turn', -0.35), 242, 254], [this.sAt('turn', 0.58), 242, 272]], pilot: [[-1, 700, 286], [0.6, 700, 286], [3.4, 424, 288], [c, 424, 288], [c + 1.6, 330, 288], [this.sAt('oh2', 0.9), 330, 288], [this.sAt('oh2', 1.9), 392, 288], [this.sAt('take'), 392, 288], [this.sAt('home', 0.4), 428, 288]] };
+      const i = this.li('which');
+      if (i >= 0) {
+        const k = this.LINES[i].who, p = this.AT[k] || A4S.at[k];
+        W[k] = [[this.eAt('answer', -0.45), ...p], [this.sAt('coming', 0.85), 244, 310]];
+      }
+      return W;
+    },
+    face(k, t) {
+      if (k === 'hero' && ((t >= this.sAt('turn', 0.3) && t < this.sAt('family', -0.1)) ||
+          (t >= this.sAt('others', -0.3) && t < this.sAt('take', -0.1)))) return -1;
+      return k === 'pilot' ? -1 : null;
+    },
     acts() { return { pilot: [[0, 'arW', 0], [3.2, 'arW', 0], [3.6, 'arU', 0.3], [this.eAt('every'), 'arU', 0], [this.sAt('town'), 'arH', 0.3], [this.eAt('town'), 'idle', 0.3], [this.sAt('for', 1.2), 'arP', 0.4], [this.sAt('oh2'), 'arP', 0], [this.sAt('oh2', 0.8), 'arH2', 0.3], [this.sAt('allb', 0.2), 'arH', 0.25], [this.sAt('early'), 'arU', 0.2], [this.eAt('early'), 'idle', 0.3], [this.eAt('home', -1.0), 'arU', 0.3]], sister: [[0, 'idle', 0], [this.sAt('hi'), 'bounce', 0.15], [this.eAt('hi'), 'idle', 0.3]] }; },
     cuesOf() { return [['a', 1.0, 'pltStep'], ['b', 1.6, 'pltStep'], ['c', 2.2, 'pltStep'], ['d', 2.8, 'pltStep'], ['bell', 3.4, 'pltBell'], ['lift', this.sAt('for', 1.2), 'pltFlare'], ['drop', this.sAt('early'), 'pltBell']]; },
   });
   scene('a4Lamp', {
+    noBlade: true, stowRapier: true,
     FIELD: 'shoreboss', OTHERS: ['sister', 'pilot'], FROM: 'stand', FIRST: 1.6, FOCUS: 360, Z: 1.8, AT: { pilot: [388, 290], hero: [282, 290], sister: [322, 276], mage: [226, 306], duelist: [222, 264], archer: [182, 280], healer: [252, 300] },
-    acts() { return { pilot: [[0, 'fSit', 0], [this.sAt('ok'), 'fHat', 0.4], [this.sAt('boats'), 'fSit', 0.4], [this.eAt('she', -1.2), 'fWave', 0.4], [this.eAt('she', 0.2), 'fSit', 0.4], [this.sAt(this.any('lamp', 'wipe')), 'fWave', 0.4], [this.eAt(this.any('lamp', 'wipe')), 'fHat', 0.4], [this.sAt('feet', 0.3), 'fWave', 0.25]], sister: [[0, 'idle', 0], [this.sAt('ok', -0.3), 'kneel', 0.35], [this.eAt('hit'), 'idle', 0.4]] }; },
+    ways() {
+      const W = { sister: [[0.4,322,276], [1.32,353,279], [this.sAt('hole'),353,279], [this.sAt('hole',1.18),317,271]] };
+      if (this.here('healer')) W.healer = [[this.eAt('she',-1.0),252,300],[this.sAt('lamp',0.95),355,304]];
+      return W;
+    },
+    face(k,t) {
+      if (k==='hero' && t>=this.sAt('both') && t<this.sAt('let')) return -1;
+      if (k==='sister' && t>=this.eAt('boats') && t<this.sAt('him2')) return -1;
+      return null;
+    },
+    touch(p,k,t) {
+      if (k==='sister') {
+        const check=this.ev(t,this.sAt('check',-0.4),this.eAt('still'),0.65,0.7);
+        const dab=this.ev(t,this.sAt('still',0.2),this.sAt('still',0.66),0.28,0.48);
+        p.hLf=lerp(p.hLf,37-5*dab,check);
+        p.hLu=lerp(p.hLu,51+6*dab,check);
+        p.leanF+=0.12*check;
+      }
+      if (k==='pilot') {
+        const wait=this.ev(t,this.eAt('hit',-0.4),this.eAt('still'),0.52,0.6);
+        p.lHx=lerp(p.lHx,18,wait); p.lHy=lerp(p.lHy,-33,wait);
+        p.tip+=19*wait; p.lean+=11*wait;
+      }
+    },
+    hands: { lamp: ['healer', { lHx: 12, lHy: -26, lEx: 7, lEy: -20, tip: 6 }, 1.0], sure: ['healer', { tip: -4 }] },
+    acts() { return { pilot: [[0, 'fSit', 0], [this.sAt('ok'), 'fHat', 0.4], [this.sAt('boats'), 'fSit', 0.4], [this.eAt('she', -1.2), 'fWave', 0.4], [this.eAt('she', 0.2), 'fSit', 0.4], [this.sAt(this.any('lamp', 'wipe')), 'fWave', 0.4], [this.eAt(this.any('lamp', 'wipe')), 'fHat', 0.4], [this.sAt('feet', 0.3), 'fWave', 0.25]], sister: [[0, 'idle', 0], [this.sAt('ok', 0.2), 'kneel', 0.5], [this.sAt('hole',-0.25), 'idle', 0.6]] }; },
   });
 
   // ================================================================ the town
+  // Carry the point above shoulder height while walking in company.
+  function carryRapier(p) {
+    p.wa = -69; p.rHx = 10; p.rHy = -19; p.rEx = 4; p.rEy = -16;
+  }
   scene('a4Doors', {
-    FIELD: 'harbourtown', FOCUS: 330, Z: 1.6, AT: { hero: [292, 292], sister: [406, 278], mage: [236, 300], duelist: [206, 266], archer: [168, 284], healer: [140, 298] }, WAIT: { names: 0.2, me: 0.6, light: 0.6 }, TAIL: 1.6,
+  RIGHT: { archer:true, healer:true },
+    noBlade: true,
+    FIELD: 'harbourtown', FOCUS: 330, Z: 1.6, AT: { hero: [292, 292], sister: [422, 278], mage: [236, 300], duelist: [190, 266], archer: [156, 284], healer: [128, 298] }, WAIT: { names: 0.2, me: 0.6, light: 0.6 }, TAIL: 1.6,
     ways() {
-      const W = {}, m = this.any('mine'), g = this.sAt('noty', 0.8);
-      if (this.li('no') >= 0) W.mage = [[this.sAt('no', -0.3), 236, 300], [this.sAt('no', 0.8), 286, 252], [this.sAt('no', 1.2), 286, 252], [this.sAt('me', -0.4), 368, 250], [this.eAt('two'), 368, 250], [this.eAt('two', 1.6), 318, 300]];
-      if (this.li('small') >= 0) W.duelist = [[this.sAt('small', -2.4), 206, 266], [this.sAt('small', -1.0), 254, 252], [this.eAt('room'), 254, 252]];
-      W.sister = [[this.sAt('friend', -1.6), 406, 278], [this.sAt('friend', -0.4), 452, 268], [this.sAt('mine', -0.9), 452, 268], [this.sAt('mine', 0.2), 512, 262], [g, 512, 262], [g + 2.4, 700, 284]]; W.hero = [[this.sAt('is', -1.2), 292, 292], [this.sAt('is', -0.1), 452, 288], [g + 1.4, 452, 288], [g + 3.4, 560, 288]]; void m; return W;
+      const W = {}, g = this.sAt('noty', 0.8);
+      if (this.li('no') >= 0) W.mage = [[this.sAt('no', -0.3), 236, 300], [this.sAt('no', 0.8), 286, 252], [this.sAt('no', 1.2), 286, 252], [this.sAt('me', -0.4), 390, 250], [this.sAt('is', 0.2), 390, 250], [this.sAt('is', 1.9), 286, 302]];
+      if (this.li('small') >= 0) W.duelist = [[this.sAt('small', -2.4), 190, 266], [this.sAt('small', -1.0), 239, 252]];
+      if (this.here('healer')) {
+        const w = this.sAt('warm'), back = this.eAt(this.any('two','warm'));
+        W.healer = [[w-1.55,128,298],[w-0.1,133,245],[back-0.55,133,245],[back+0.55,110,294]];
+        if (this.here('archer')) W.archer = [[this.sAt('out',-0.2),156,284],[this.sAt('out',0.62),177,267],[back,177,267],[back+0.8,159,284]];
+      }
+      W.sister = [[this.sAt('friend', -1.6), 422, 278], [this.sAt('friend', -0.4), 452, 268], [this.sAt('mine', -0.9), 452, 268], [this.sAt('mine', 0.2), 512, 262], [g, 512, 262], [g + 2.4, 700, 284]];
+      W.hero = [[this.sAt('is', -1.7), 292, 292], [this.sAt('is', -0.1), 452, 288], [g + 1.4, 452, 288], [g + 3.4, 560, 288]];
+      if (this.li('close') >= 0) W.hero.unshift(
+        [this.eAt('close', -0.95), 292, 292], [this.sAt('stay', 0.1), 343, 258],
+        [this.eAt('please', 0.2), 343, 258], [this.eAt('please', 1.45), 292, 292]);
+      return W;
     },
-    STAY: false, face(k, t) { return k === 'sister' ? (t > this.sAt('friend') && t < this.sAt('mine', -0.9) ? -1 : 1) : null; },
+    STAY: false, face(k, t) {
+      if (k === 'mage' && t >= this.sAt('me', -0.35) && t < this.sAt('friend')) return -1;
+      if (k === 'hero' && t >= this.sAt('small') && t < this.eAt('nolook')) return -1;
+      if (k === 'archer' && t >= this.sAt('warm',0.2) && t < this.eAt('two')+0.6) return -1;
+      if (k === 'hero' && t >= this.sAt('warm') && t < this.eAt(this.any('two','warm'))) return -1;
+      if (k === 'duelist' && !this.here('mage') && this.here('archer') && t >= this.sAt('sm2') && t < this.sAt('room', 0.8)) return -1;
+      if (k === 'sister' && ((t > this.sAt('friend') && t < this.sAt('mine', -0.9)) ||
+          (t >= this.sAt('waited') && t < this.sAt('noty', 0.8)))) return -1;
+      return null;
+    },
+    touch(p, k, t) {
+      if (k === 'duelist') carryRapier(p);
+      if (k !== 'mage') return;
+      const peek = this.ev(t, this.eAt('stay'), this.eAt('boots'), 0.6, 0.5);
+      p.lean += 3 * peek;
+      p.tip += 12 * this.ev(t, this.sAt('boots', -0.45), this.eAt('boots'), 0.5, 0.4);
+    },
     acts() { return { sister: [[0, 'idle', 0], [this.sAt('friend'), 'hopA', 0.15], [this.sAt('friend', 0.6), 'bounce', 0.2], [this.eAt('friend'), 'idle', 0.3]] }; },
     hands: { names: ['mage', { tip: -6 }], me: ['mage', { lEx: 7, lEy: -24, lHx: 13, lHy: -26 }], room: ['duelist', { lEx: 7, lEy: -22, lHx: 14, lHy: -22 }], light: ['sister', {}] },
-    shots() { const m = this.sAt('mine', -0.6); return [[0, 250, 236, 1.45], [2.4, 280, 244, 1.65], [this.sAt('friend', -0.8), 350, 242, 1.6], [m, 440, 240, 1.8], [this.sAt('light'), 486, 236, 2.2], [this.eAt('go'), 484, 236, 2.3], [this.sAt('noty', 1.2), 480, 240, 1.9]]; },
+    shots() {
+      // Come back down the street with Tess, keeping both women clear of the portrait.
+      return [[0,250,236,1.45],[2.4,280,244,1.65],
+        [this.sAt('stay'),330,239,1.85],[this.eAt('please'),330,239,1.85],
+        [this.sAt('small',0.25),300,238,1.75],[this.eAt('nolook',-0.9),292,238,1.72],
+        [this.sAt('warm',0.4),194,236,1.85],[this.eAt(this.any('two','warm'),-0.35),185,238,1.9],
+        [this.sAt('friend',0.85),353,242,1.6],[this.sAt('mine',-0.6),440,240,1.8],
+        [this.sAt('light'),486,236,2.2],[this.eAt('go'),484,236,2.3],[this.sAt('noty',1.2),480,240,1.9]];
+    },
     glows() { return [{ x: 520, y: 240, r: 110, soft: 60, col: [255, 214, 140], a: 0.35 * this.up(this.t || 0, this.sAt('mine'), 1.2) }]; },
     // the fronts of the houses, right along the street, a door every few steps and a name on each. Hers has its light on
     under(q, t) {
@@ -496,33 +864,179 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
           // the door
           const d = x + 27, D = [['#2e5a6a', '#4a8494', '#1c3c4a'], ['#7a2e3a', '#a84a52', '#521e2a'], ['#2f6048', '#4c8a66', '#1e4232'], ['#6a4a8a', '#8c6cae', '#483064'], ['#8a5a26', '#b8803c', '#5c3a18'], ['#c89a40', '#ecc468', '#8a6420']][b]; r(d - 4, 62, 34, 88, '#d8cfc0'); r(d - 4, 62, 34, 2, '#fff8e8'); r(d - 4, 148, 34, 2, '#8a8078'); r(d, 66, 26, 82, D[0]); r(d, 66, 1, 82, D[1]); for (const [a, c] of [[3, 72], [14, 72], [3, 106], [14, 106]]) { r(d + a, c, 9, 28, D[2]); r(d + a, c + 27, 9, 1, D[1]); } r(d + 22, 104, 2, 3, '#ffe08c'); r(d + 5, 92, 16, 9, '#e8c878'); r(d + 5, 92, 16, 1, '#fff6d0'); r(d + 5, 100, 16, 1, '#8a6424'); for (let i = 0; i < 4 + (b % 3); i++) r(d + 7 + i * 2, 95 + (i % 2), 1, 3, '#5a3a18'); r(d + 11, 54, 4, 6, '#3a3040'); r(d + 10, 58, 6, 2, '#5a5060'); } }
       const L = Light.at(300); void L; q.globalAlpha = 0.97; q.drawImage(st, X0, Y - H); q.globalAlpha = 1;
+      // Sophie cracks the purple door. The second candle is on the floor.
+      if (this.li('stay') >= 0) {
+        const open = this.ev(t, this.eAt('stay', -0.4), this.sAt('please', 0.35), 0.8, 0.6);
+        if (open > 0) {
+          const gap = Math.round(open * 17), x = X0 + 3 * 79 + 23, y = Y - H + 66;
+          px(q, x, y, 26, 82, '#291a29');
+          q.drawImage(st, x - X0, 66, 26, 82, x, y, 26 - gap, 82);
+          if (gap > 8) {
+            const cx = x + 21;
+            lamp(q, cx, Y - 14, (gap - 8) * 1.8, t);
+            px(q, cx - 1, Y - 11, 3, 8, '#efc493');
+            px(q, cx, Y - 15, 1, 4, '#ffef9a');
+          }
+        }
+      }
+      // Celestia keeps one foot outside. Leave the door ajar until
+      // she's back by Tess, even if Sophie also saw her two candles.
+      if (this.li('warm') >= 0) {
+        const u = this.ev(t, this.sAt('warm', -0.78), this.eAt(this.any('two','warm')), 0.62, 0.75);
+        if (u > 0) {
+          const x=X0+23, y=Y-H+66, crack=Math.round(14*u);
+          px(q,x,y,26,82,'#f5b96f');
+          q.drawImage(st,23,66,26,82,x,y,26-crack,82);
+          lamp(q,x+22,Y-6,25*u,t);
+        }
+      }
       // the step lamps: every one is dark but hers
       const hx = X0 + 5 * 79 - 4 + 40, on = this.up(t, this.sAt('mine', -1.2), 0.9), f = 1 + 0.04 * Math.sin(t * 11); lamp(q, hx, Y - H + 57, 15 + 24 * on * f, t); px(q, hx - 2, Y - H + 54, 5, 6, '#fff2c0'); q.globalAlpha = 0.5 * on; for (let y = 0; y < 26; y++) { const w = 13 + y * 0.8; px(q, hx - w, Y + y, w * 2, 1, y % 3 ? '#e8a850' : '#ffd080'); if (y > 12) q.globalAlpha = 0.5 * on * (1 - (y - 12) / 14); } q.globalAlpha = 1;
     },
   });
   // ================================================================ before and after the Host
   scene('a4Dinner', {
-    FIELD: 'diningroom', OTHERS: ['sister', 'host'], FOCUS: 400, Z: 1.55, AT: { host: [430, 288] }, WAIT: { not: 0.1, did: 0.2 },
-    ways() { const c = this.sAt('lock', 0.4); return { host: [[-1, 640, 287], [0.3, 640, 287], [2.0, 400, 288], [c, 400, 288], [c + 1.6, 66, 254], [this.sAt('did', -0.3), 66, 254], [this.sAt('did', 1.4), 430, 288]] }; },
-    face(k, t) { return k === 'host' ? (t > this.sAt('lock', 0.3) && t < this.sAt('did', -0.2) ? -1 : -1) : null; },
+    FIELD: 'diningroom', OTHERS: ['sister', 'host'], FOCUS: 400, Z: 1.46,
+    // Stagger both sword bearers above the others, including when the whole
+    // group turns to follow the Host to the door.
+    AT: { host: [408, 288], hero: [291, 288], sister: [243, 253], duelist: [183, 249], archer: [137, 284], healer: [108, 297] }, WAIT: { not: 0.1, did: 0.65, sixty: 0.5, rule: 0.6 },
+    ways() { const c = this.sAt('lock', 0.4); return { host: [[-1, 640, 287], [0.3, 640, 287], [2.0, 400, 288], [c, 400, 288], [c + 1.6, 66, 254], [this.sAt('did', -0.3), 66, 254], [this.sAt('did', 1.4), 408, 288]] }; },
+    face(k, t) { return k === 'host' ? (t > this.sAt('did', -0.3) && t < this.sAt('did', 1.4) ? 1 : -1) : t > this.sAt('lock', 1.5) && t < this.sAt('did', 0.9) ? -1 : null; },
     acts() { return { host: [[0, 'run', 0], [1.9, 'run', 0], [2.2, 'bow', 0.3], [this.sAt('eve', 1.4), 'bowB', 0.3], [this.eAt('eve'), 'idle', 0.3], [this.sAt('course'), 'look', 0.3], [this.eAt('course'), 'idle', 0.3], [this.sAt('sixty'), 'look', 0.3], [this.sAt('soup'), 'idle', 0.2], [this.eAt('soup', -0.9), 'guard', 0.15], [this.sAt('rule'), 'idle', 0.4], [this.eAt('rule', -0.6), 'bow', 0.3]] }; },
     cuesOf() { return [['in', 1.4, 'hstChink'], ['lock', this.sAt('lock', 2.0), 'nckKey'], ['lock2', this.sAt('lock', 2.05), 'edgHeavy'], ['soup', this.eAt('soup', -0.9), 'hstChink']]; },
   });
   scene('a4Chairs', {
-    FIELD: 'diningroom', OTHERS: ['sister', 'host'], FROM: 'stand', FIRST: 1.6, FOCUS: 400, Z: 1.8, AT: { host: [404, 290], hero: [290, 290], sister: [338, 278], mage: [246, 304], duelist: [226, 264], archer: [186, 281], healer: [160, 298] },
+    noBlade: true,
+    FIELD: 'diningroom', OTHERS: ['sister', 'host'], FROM: 'stand', FIRST: 1.6, FOCUS: 400, Z: 1.8, AT: { host: [404, 290], hero: [283, 285], sister: [348, 278], mage: [248, 302], duelist: [206, 259], archer: [171, 276], healer: [136, 298] },
+    ways() {
+      const W = { sister: [[this.sAt('taste', -0.6),348,278], [this.sAt('taste', 0.4),365,282]] };
+      if (this.li('put') >= 0) {
+        W.hero = [[this.sAt('sign', 0.6),283,285], [this.sAt('sign', 1.5),272,259]];
+        W.mage = [[this.sAt('put', -1.95),248,302], [this.sAt('put', -0.3),318,302]];
+      }
+      return W;
+    },
+    face(k,t) {
+      if (k === 'sister' && ((t >= this.sAt('ate') && t < this.eAt('only')) || t >= this.sAt('put'))) return -1;
+      if (k === 'hero' && t >= this.sAt('sign') && this.where('mage',t).x < 272) return -1;
+      return null;
+    },
+    heroDo(p, S, t) {
+      const catchKey = this.ev(t, this.toss()-0.1, this.sAt('pier',0.3), 0.48, 0.68);
+      if (catchKey) p=poseMix(p,this.heroFlat(S.st,{f:25,s:4,u:78},this.SIDE_L,0.08),catchKey);
+      const sit = this.ev(t, this.sAt('sitdown',0.7), this.sAt(this.any('sign','again'),-0.1),0.55,0.55);
+      return sit ? poseMix(p, a4Sit(t), sit) : p;
+    },
+    toss() { return this.eAt('back',-1.15); },
+    cuesOf() { return [['catch',this.toss()+0.72,'nckKey']]; },
+    writing(t) {
+      if (this.li('wrote') < 0) return 0;
+      return this.ev(t, this.eAt('like', -0.65), this.sAt('wrote', 0.75), 0.48, 0.45);
+    },
+    touch(p, k, t) {
+      if (k === 'duelist') carryRapier(p);
+      if (k === 'host') {
+        const a=this.toss(), wave=this.ev(t,a-0.34,a+0.25,0.34,0.62);
+        p.rHx+=16*wave; p.rHy-=31*wave; p.tip-=14*wave;
+      }
+      if (k === 'sister') {
+        const sip = this.ev(t, this.eAt('taste3', -0.65), this.sAt('good', 0.1), 0.48, 0.4);
+        const hold = this.ev(t, this.sAt('taste', 0.5), this.eAt('only'), 0.5, 0.5);
+        p.hLf = lerp(p.hLf, 18 - 8 * sip, hold);
+        p.hLu = lerp(p.hLu, 49 + 17 * sip, hold);
+        p.hLs = lerp(p.hLs, -4, hold);
+      }
+      if (k === 'mage') {
+        const w = this.writing(t);
+        p.lean += 3 * w; p.tip += 12 * w;
+        p.lHx = lerp(p.lHx, 12 + 2 * Math.sin(11 * t), w);
+        p.lHy = lerp(p.lHy, -21 + Math.sin(19 * t), w);
+        p.lEx = lerp(p.lEx, 8, w);
+      }
+    },
     acts() { return { host: [[0, 'flSit', 0], [this.sAt('really'), 'flSit', 0]], sister: [[0, 'idle', 0], [this.sAt('good'), 'bounce', 0.2], [this.eAt('good'), 'idle', 0.3], [this.sAt('only'), 'bounce', 0.2], [this.eAt('only'), 'idle', 0.3]] }; },
-    under(q) { const x = 404, y = 290; px(q, x + 9, y - 44, 3, 44, '#6a3a20'); px(q, x + 10, y - 44, 1, 44, '#c08848'); px(q, x + 7, y - 46, 7, 3, '#e0b060'); for (const j of [-38, -31]) px(q, x + 5, y + j, 5, 2, '#8a5028'); px(q, x - 10, y - 18, 21, 4, '#b02c40'); px(q, x - 10, y - 18, 21, 1, '#f07078'); px(q, x - 10, y - 14, 21, 2, '#6a3a20'); px(q, x - 9, y - 12, 2, 12, '#6a3a20'); },
-    // the bowl she's got hold of
-    over(q, t) { const C = this.P.sister, d = this.ev(t, this.sAt('good', -0.4), this.eAt('only', 0.4), 0.3, 0.4); if (d <= 0 || !C) return; const x = C.x + 3, y = C.y - 24 - 5 * d * Math.max(0, Math.sin(t * 2.4)); q.globalAlpha = d; px(q, x - 5, y, 11, 4, '#e8e0f0'); px(q, x - 4, y + 4, 9, 1, '#a89ab8'); px(q, x - 4, y, 9, 1, '#e0a050'); px(q, x - 1 + Math.sin(t * 3), y - 4 - (t * 5 % 4), 1, 2, '#fff4e0'); q.globalAlpha = 1; },
+    under(q,t) {
+      const chair = (x,y) => {
+        px(q, x + 9, y - 44, 3, 44, '#6a3a20');
+        px(q, x + 10, y - 44, 1, 44, '#c08848');
+        px(q, x + 7, y - 46, 7, 3, '#e0b060');
+        for (const j of [-38, -31]) px(q, x + 5, y + j, 5, 2, '#8a5028');
+        px(q, x - 10, y - 18, 21, 4, '#b02c40');
+        px(q, x - 10, y - 18, 21, 1, '#f07078');
+        px(q, x - 10, y - 14, 21, 2, '#6a3a20');
+        px(q, x - 9, y - 12, 2, 12, '#6a3a20');
+
+      };
+      chair(404,290);
+      const pull = this.up(t,this.sAt('sitdown',-0.15),0.85);
+      q.save();
+      q.translate(316-34*pull,285); q.scale(-1,1);
+      chair(0,0);
+      q.restore();
+    },
+    over(q, t) {
+      // The Host gives up the key before Ash asks to stay. Let the arc
+      // clear his sister's head and end in Ash's raised hand.
+      const a=this.toss(), H=this.heroHand(), P=this.seats.host?.p;
+      if (P && H && t>a-0.55 && t<this.eAt('pier')) {
+        const hand=hstRigOf(P).hand, u=clamp((t-a)/0.72,0,1);
+        const x=lerp(this.P.host.x-hand.x,H.x,u), y=lerp(this.P.host.y+hand.y,H.y,u)-132*u*(1-u);
+        q.save();
+        q.translate(Math.round(x),Math.round(y));
+        q.rotate(u*TAU);
+        px(q,-2,-2,5,5,'#986628'); px(q,-1,-2,3,4,'#ffdc77'); px(q,0,-1,1,2,'#604128');
+        px(q,0,2,1,6,'#ffd681'); px(q,1,5,2,2,'#e3a948');
+        q.restore();
+      }
+      const C = this.P.sister, hand = this.seats.sister?.st.hand;
+      if (C && hand) {
+        const x = C.x + C.dir * hand.x, y = C.y + hand.y - 4;
+        px(q, x - 5, y, 11, 3, '#e8e0f0'); px(q, x - 4, y + 3, 9, 1, '#a89ab8');
+        px(q, x - 4, y, 9, 1, '#e0a050');
+        px(q, x - 1 + Math.sin(t * 3), y - 3 - (t * 5 % 4), 1, 2, '#fff4e0');
+      }
+      if (!this.here('mage')) return;
+      // The visitors' book is on a stand. Sophie keeps her own book tucked in.
+      px(q, 332, 288, 4, 15, '#6b3821'); px(q, 327, 302, 14, 2, '#ad6736');
+      px(q, 323, 285, 22, 4, '#8b4b26'); px(q, 324, 280, 20, 7, '#8f2535');
+      for (const x of [325, 334]) px(q, x, 280, 8, 6, '#ffedc5');
+      const ink = this.up(t, this.eAt('like', -0.15), 0.78);
+      if (ink) px(q, 326, 282, 6 * ink, 1, '#543842');
+      if (this.writing(t) > 0.45) {
+        const h = ART.mage.palmAt(this.seats.mage.p);
+        const x = this.P.mage.x + h.x, y = this.P.mage.y + h.y;
+        for (let j = -2; j <= 6; j++) px(q, x + j * 0.55, y - j, j > 1 ? 3 : 1, 1, j > 1 ? '#f3d590' : '#40252e');
+      }
+    },
   });
 
   // ================================================================ the pier
   scene('a4Back', {
+    noBlade: true, AT: { duelist: [171, 257], archer: [135, 279], healer: [104, 296], mage: [202, 297] },
     FIELD: 'longpier', FOCUS: 330, Z: 1.5, WAIT: { whoa: 0.4, hill: 0.2 }, FIRST: 3.0, TAIL: 1.5,
     // the planks tip as the rope goes tight, and everyone goes with them
     tilt(t) { const a = this.sAt('whoa', -0.5), b = this.sAt(this.any('stop', 'rope'), -0.4), m = this.sAt('moved', -0.7); return 1 * this.ev(t, a, b, 0.35, 0.7) + 0.4 * this.ev(t, m, m + 1.6, 0.4, 0.8); },
-    touch(p, k, t) { const w = this.tilt(t); if (w <= 0 || !('lean' in p)) return; p.lean -= 7 * w; p.tip -= 6 * w; if ('drop' in p) p.drop += 3 * w; },
-    place(k, t) { const C = this.where(k, t); C.x += 16 * this.tilt(t) * (k === 'duelist' ? 1.5 : 1); return C; },
+    touch(p, k, t) {
+      if (k === 'duelist') carryRapier(p);
+      if (k === 'sister') {
+        const reach = this.ev(t, this.sAt('knees', 0.5), this.eAt('knees'), 0.6, 0.55);
+        p.hLf = lerp(p.hLf, 22, reach); p.hLu = lerp(p.hLu, 80, reach);
+      }
+      const w = this.tilt(t);
+      if (w <= 0 || !('lean' in p)) return;
+      p.lean -= 7 * w; p.tip -= 6 * w; if ('drop' in p) p.drop += 3 * w;
+    },
+    // Both the hero rig and the party sprites query where() for their footing.
+    where(k, t) {
+      const C = A4Base.where.call(this, k, t);
+      C.x += 16 * this.tilt(t) * (k === 'duelist' ? 1.5 : 1);
+      return C;
+    },
+    face(k, t) {
+      if (k === 'hero' && t >= this.sAt('five') && t < this.eAt('dunno')) return -1;
+      if (k === 'sister' && t >= this.sAt('five') && t < this.sAt('knees')) return -1;
+      return null;
+    },
     heroDo(p, S, t) { const w = clamp(this.tilt(t), 0, 1); return w > 0 ? poseMix(p, this.heroFlat(S.st, { f: 15, s: 6, u: 40 }, { f: 12, s: -8, u: 38 }, -0.18), w) : p; },
     shots() { const h = this.sAt('hill', -0.3); return [[0, 250, 232, 1.4], [2.6, 224, 242, 1.6], [h, 300, 236, 1.5], [h + 1.4, 400, 142, 1.12], [this.sAt('moved', -0.3), 410, 138, 1.16], [this.sAt('five', -0.6), 416, 134, 1.24], [this.sAt('five', 0.8), 240, 246, 1.9], [this.sAt('knees', -0.2), 330, 210, 1.35], [this.eAt('knees'), 350, 196, 1.3], [this.sAt('long'), 270, 244, 1.8]]; },
     // the hill moves: everything roosting on it goes up at once, and grit runs off it into the fog
@@ -530,12 +1044,23 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       const m = this.sAt('moved', -0.8), T = t - m, w = this.tilt(t); if (T > 0 && T < 7) { for (let i = 0; i < 26; i++) { const H = j => hash2(i, j, 1201), d = 0.5 * H(1), u = T - d; if (u <= 0) continue; const x = 285 + 330 * H(2) - (60 + 90 * H(3)) * u, y = 62 + 40 * H(4) - (34 + 30 * H(5)) * u, f = Math.sin(t * 16 + i * 2) > 0; px(q, x, y, 2, 1, '#e8f0f0'); px(q, x - 3, y + (f ? -2 : 1), 3, 1, '#c8d4dc'); px(q, x + 2, y + (f ? -2 : 1), 3, 1, '#c8d4dc'); } for (let i = 0; i < 60; i++) { const H = j => hash2(i, j, 1301), u = T - H(1) * 1.4; if (u <= 0 || u > 1.5) continue; const x = 300 + 300 * H(2), y = 70 + 40 * H(3) + 70 * u * u; q.globalAlpha = 0.7 * (1 - u / 1.5); px(q, x, y, 1 + 2 * H(4), 2, '#8a94a0'); } q.globalAlpha = 1; }
       void w; },
     cuesOf() { return [['creak', this.sAt('whoa', -0.9), 'hvCreak'], ['pull', this.sAt('whoa', -0.4), 'hvTight'], ['mov', this.sAt('moved', -0.9), 'hvCreak'], ['mv2', this.sAt('moved', -0.4), 'hbmRumble'], ['gull', this.sAt('moved', -0.6), 'step']]; },
-    // it all shakes, once, when it does
-    place(k, t) { const C = this.where(k, t); C.x += 16 * this.tilt(t) * (k === 'duelist' ? 1.5 : 1); return C; },
   });
   scene('a4List', {
-    FIELD: 'pierend', OTHERS: ['sister', 'harbourmaster'], FOCUS: 400, Z: 1.5, AT: { harbourmaster: [446, 288] }, WAIT: { hero: 0.1, best: 0.1, dots: 0.3 },
-    ways() { return { harbourmaster: [[-1, 446, 288]] }; }, face(k) { return k === 'harbourmaster' ? -1 : null; },
+    noBlade: true,
+    FIELD: 'pierend', OTHERS: ['sister', 'harbourmaster'], FOCUS: 400, Z: 1.5, AT: { harbourmaster: [446, 288], mage: [202, 296], duelist: [171, 257], archer: [135, 279], healer: [104, 296] }, WAIT: { hero: 0.1, best: 0.1, dots: 0.3 },
+    touch(p, k) { if (k === 'duelist') carryRapier(p); },
+    camera(t) {
+      const c = A4Base.camera.call(this, t);
+      // Keep the Harbour Master in shot while Ash makes his last appeal.
+      c.x = Math.max(c.x, 478 - AW / (2 * c.z));
+      return c;
+    },
+    ways() { const a = this.eAt('no', -0.6); return { hero: [[a,262,288],[a+0.54,276,288]], harbourmaster: [[-1,446,288],[a+0.3,446,288],[a+0.88,424,288]] }; },
+    face(k, t) {
+      if (k === 'harbourmaster') return -1;
+      if (k === 'hero' && t >= this.sAt('near', -0.3) && t < this.sAt('sea', -0.15)) return -1;
+      return null;
+    },
     acts() { return { harbourmaster: [[0, 'flLook', 0], [this.sAt('list', -0.2), 'idle', 0.35], [this.sAt('noton'), 'ltA', 0.3], [this.eAt('noton', -0.6), 'ltB', 0.2], [this.eAt('noton'), 'idle', 0.3], [this.sAt('know'), 'ltA', 0.3], [this.eAt('nine'), 'idle', 0.3], [this.sAt('best'), 'wsB', 0.15], [this.eAt('best'), 'idle', 0.3], [this.sAt('what', 0.4), 'ltA', 0.3], [this.eAt('what', -1.0), 'wsB', 0.2]], sister: [[0, 'idle', 0], [this.sAt('one'), 'bounce', 0.15], [this.eAt('one'), 'idle', 0.3]] }; },
     cuesOf() { return [['t1', this.sAt('noton', 0.4), 'hbmTick'], ['t2', this.sAt('noton', 0.8), 'hbmTick'], ['p', this.eAt('what', -1.0), 'hbmPip'], ['r', this.sAt('nine', 0.2), 'hbmRumble']]; },
   });
@@ -557,10 +1082,92 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     // well to the left of the crack in the sand: sat on it, she was too bright to see
     AT: { hero: [162, 292], sister: [254, 294], mage: [122, 306], duelist: [108, 274], archer: [294, 276], healer: [318, 302] }, fire: [208, 296], FOCUS: 234,
     camera(t) { return { x: 212 + 3 * Math.sin(t * 0.3), y: 252, z: 1.9 + 0.12 * Math.min(1, t / 20) }; },
-    // the loaf in her hands, going down fast
-    more(q, t) { const C = this.P.sister, a = this.sAt('mine', 0.9); if (t < a || !C) return; const eat = clamp((t - a) / 14, 0, 0.9), w = Math.round(10 * (1 - eat)) + 2, up = this.ev(t, this.sAt('good', -0.8), this.sAt('good', 0.1), 0.2, 0.2) + this.ev(t, this.eAt('love', -0.6), this.eAt('love', 0.6), 0.2, 0.2) + this.ev(t, this.sAt('chew', -0.6), this.eAt('chew', 0.4), 0.2, 0.2); const x = C.x - 9, y = C.y - 15 - 6 * up; px(q, x - w / 2, y, w, 4, '#c8843c'); px(q, x - w / 2, y, w, 1, '#ffca80'); px(q, x - w / 2 + 1, y + 3, w - 2, 1, '#8a5424'); },
+    // Lift the same hand that carries the bread. Hold out the heel until Ash
+    // declines, and take the last bite when he teases her about chewing.
+    breadPose(t) {
+      const reach = this.ev(t, this.sAt('half', -0.2), this.eAt('take'), 0.55, 0.65);
+      const bites = [this.sAt('good', -0.75), this.eAt('love', -0.75), this.sAt('chew', -0.65)];
+      let lift = 0, width = 11;
+      for (const a of bites) {
+        lift += this.ev(t, a, a + 0.58, 0.34, 0.38);
+        if (t > a + 0.49) width -= 4;
+      }
+      return { reach, lift, width };
+    },
+    touch(p, k, t) {
+      if (k !== 'sister') return;
+      const { reach, lift } = this.breadPose(t);
+      const hold = this.ev(t, this.sAt('mine', 0.35), this.eAt('chew'), 0.55, 0.55);
+      p.hLf = lerp(p.hLf, 14 - 5 * lift + 12 * reach, hold);
+      p.hLu = lerp(p.hLu, 51 + 20 * lift + 6 * reach, hold);
+      p.hLs = lerp(p.hLs, -4, hold);
+      p.stt += 1.4 * reach + 0.65 * lift;
+    },
+    more(q, t) {
+      const C = this.P.sister, hand = this.seats.sister?.st.hand;
+      if (!C || !hand || t < this.sAt('mine', 0.8)) return;
+      const { width: w } = this.breadPose(t);
+      if (w < 2) return;
+      const x = C.x + C.dir * hand.x - Math.floor(w / 2), y = C.y + hand.y - 3;
+      px(q, x, y, w, 4, '#c8843c');
+      px(q, x, y, w, 1, '#ffca80');
+      px(q, x + 1, y + 3, w - 2, 1, '#8a5424');
+    },
     hands: { mine: [['healer', { lEx: 7, lEy: -24, lHx: 14, lHy: -22 }], ['archer', { rEx: 7, rEy: -24, rHx: 14, rHy: -22 }]] } }));
-  scene('a4Laid', camp({ FIELD: 'harbourtown', WAIT: { soup: 0.5, sit: 0.2 }, more(q, t) { const C = this.P.sister; if (!C || t < this.sAt('bread', -0.2)) return; const x = C.x - 10, y = C.y - 16; px(q, x - 6, y, 12, 4, '#d8b078'); px(q, x - 6, y, 12, 1, '#fff0c8'); px(q, x - 7, y + 3, 14, 3, '#e8e4f4'); px(q, x - 7, y + 5, 14, 1, '#a8a0c0'); } }));
+  scene('a4Laid', camp({ FIELD: 'harbourtown', WAIT: { soup: 0.5, sit: 0.2 },
+    // Their stage is the space across the fire. Simon raises an empty
+    // hand for his entrance. She gets him on the very first stroke.
+    stowRapier: true, noBlade: true,
+    sits(k,t) {
+      if (k!=='duelist') return 1;
+      return 1-this.ev(t,this.sAt('here2',-0.22),this.sAt('again',0.08),0.85,0.62);
+    },
+    acts() {
+      const K=[[0,'kneel',0]];
+      if (this.li('here2')>=0) K.push([this.sAt('tiles',0.25),'idle',0.75],
+        [this.sAt('chime',0.28),'ready',0.52],[this.sAt('small',0.36),'n1c',0.29],
+        [this.sAt('wound',0.12),'idle',0.72],[this.eAt('again',-0.35),'kneel',0.9]);
+      return {sister:K};
+    },
+    heroDo(p,S,t) {
+      const q=a4Sit(t);
+      const hold=this.ev(t,this.sAt('soup'),this.eAt('bunk'),0.95,0.86);
+      q.leanF+=hold*0.12; q.hRu-=5*hold;
+      const play=this.ev(t,this.sAt('here2'),this.eAt('again'),0.65,0.85);
+      q.hd=Math.PI*0.38*play;
+      return q;
+    },
+    camera(t) {
+      const stage=this.ev(t,this.sAt('here2',-0.6),this.eAt('again',-0.1),1.4,1.9);
+      const home=this.ev(t,this.sAt('soup'),this.sAt(this.any('here2','every')),1.7,1.2);
+      return { x:305-11*stage, y:251-12*stage, z:1.93-0.23*stage+0.34*home };
+    },
+    touch(p, k, t) {
+      if (k==='duelist') {
+        const intro=this.ev(t,this.sAt('tiles',-0.4),this.sAt('small'),0.75,0.28);
+        const hit=this.ev(t,this.sAt('small',0.28),this.sAt('wound'),0.23,0.48);
+        const heart=this.ev(t,this.sAt('small',0.36),this.eAt('again'),0.36,0.72);
+        const bow=this.ev(t,this.sAt('again',0.34),this.eAt('again',-0.12),0.55,0.8);
+        p.lHx=lerp(p.lHx,12,intro); p.lHy=lerp(p.lHy,-39,intro); p.lEy=lerp(p.lEy,-29,intro);
+        p.rHx=lerp(p.rHx,2,heart); p.rHy=lerp(p.rHy,-25,heart);
+        p.lean+=6*bow-5*hit; p.tip+=18*bow-12*hit-9*intro;
+      }
+      if (k==='archer') {
+        for (const id of ['chime','again']) p.tip+=8*this.ev(t,this.sAt(id),this.sAt(id,0.26),0.23,0.36);
+      }
+      if (k !== 'sister') return;
+      const reach = this.up(t, this.sAt('bread', -0.4), 0.8);
+      p.hLf = lerp(p.hLf, 26, reach); p.hLu = lerp(p.hLu, 39, reach);
+      p.stt += 1.2 * reach;
+    },
+    more(q, t) {
+      const C = this.P.sister, hand = this.seats.sister?.st.hand;
+      if (!C || !hand || t < this.sAt('bread', -0.35)) return;
+      const x = C.x + C.dir * hand.x, y = C.y + hand.y - 4;
+      px(q, x - 6, y, 12, 4, '#bd7436'); px(q, x - 5, y - 1, 10, 2, '#ffcf83');
+      px(q, x - 7, y + 3, 14, 2, '#e8e4f4'); px(q, x - 5, y + 5, 10, 1, '#a8a0c0');
+    },
+  }));
   // the end of the planks: just the two of them, their legs over the side, no sea under them
   scene('a4Edge', { FIELD: 'longpier', FROM: 'stand', FIRST: 2.6, FOCUS: 300, Z: 2.1, TAIL: 2.4, AT: { hero: [292, 296], sister: [326, 296], mage: [60, 280], duelist: [76, 262], archer: [40, 270], healer: [30, 290] }, face(k) { return k === 'sister' ? 1 : null; },
     sits(k) { return 1; }, acts() { return { sister: [[0, 'kneel', 0]] }; },
@@ -595,29 +1202,56 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
   // the finger: a long grey stone with a line across the end of it. x, y the end that was broken; ang the way it points
   const FG = {};
   function a4Finger(q, x, y, ang, k = 1) { const A = Math.round(ang / 6) * 6; clbStamp(q, FG[A] = FG[A] || {}, 'f' + A, [-64, -64, 64, 64], () => { const R = STONE(), u = castAt({ x: 0, y: 0 }, A); prPart(); prCap(u(0), u(20), 10, 9.4, R); prPart(); prCap(u(19), u(38), 9.4, 8.6, R); prPart(); prCap(u(37), u(50), 8.6, 7.4, R); prPart(); prPoly([u(46, -5.6), u(57, -4), u(57, 4), u(46, 5.6)], clbRamp(['#6a7078', '#a0a6a6', '#ccd0c8', '#e8eae0', '#ffffff']), 0.6); for (const d of [19, 37]) prLine(u(d, -8), u(d, 8), R.d, true); prLine(u(-3, -7), u(4, 6), R.d, true); }, x, y, { rim: '#ffe8b8', alpha: k }); }
+  // Keep the same hand and the same contact point when we return to the pier.
+  A4S.brace = (q, cache, reach) => {
+    if (reach<=0) return;
+    const p=gntPose('gnPoint');
+    gntDraw(q, cache, p, 367-236+65*(1-reach), 210-246-238*(1-reach));
+  };
   // sea water, from the line Y down to the edge of the planks, and what shows on it
   function a4Water(q, t, Y, x0, x1) {
     const B = 212, C = ['#dff6ee', '#7cc0b8', '#3c8088', '#2a6474', '#1f4e62', '#183e54', '#133248']; if (Y >= B || x1 <= x0) return; x0 = Math.round(x0); x1 = Math.round(x1);
     for (let y = Math.round(Y); y < B; y++) { const d = y - Y, c = d < 1 ? 0 : d < 2 ? 1 : 2 + Math.min(4, Math.floor(d / 6)); px(q, x0, y, x1 - x0, 1, C[c]); const n = 5 + Math.floor(d / 5); for (let i = 0; i < n; i++) { const w = 6 + 16 * hash2(i, y, 31) + d * 0.3, X = ((hash2(i, y, 33) * (AW + 80) + t * (6 + d * 0.6) * (hash2(y, 2, 35) < 0.5 ? 1 : -1)) % (AW + 80) + AW + 80) % (AW + 80) - 40, a = Math.max(x0, X), b = Math.min(x1, X + w); if (b > a && Math.sin(t * 1.6 + i * 3 + y) > -0.2) px(q, a, y, b - a, 1, C[Math.max(1, c - 1 - (i % 5 === 0 ? 1 : 0))]); } }
   }
   scene('a4Sea', {
+    noBlade: true,
     FIELD: 'pierface', OTHERS: ['sister', 'harbourmaster', 'stranger'], FROM: 'stand', FIRST: 2.2, FOCUS: 400, Z: 1.6, TAIL: 5.5, AT: { harbourmaster: [408, 290], hero: [292, 292], sister: [330, 278], mage: [240, 306], duelist: [228, 264], archer: [262, 278], healer: [190, 296], stranger: [212, 268] },
     WAIT: { arms: 1.4, stop: 0.4, listen: 0.5 },
     before() { for (const f of ['woundin', 'pierface']) if (!Stage.cache[f]) Stage.warmOne(f); this.L = {}; this.R = {}; },
     // the two places: out on the pier, and down in the wound for his two lines
-    cut(t) { return t > this.sAt('swords', -0.5) && t < this.eAt('got', 0.35); },
+    cut(t) { return t > this.sAt('swords', -0.5) && t < this.eAt('brace', 0.35); },
+    // The hero rig bypasses place(). Keep him off the wound stage as well.
+    heroSprite(t) {
+      if (!this.cut(t)) return A4Base.heroSprite.call(this, t);
+      this.P.hero = this.place('hero', t);
+      return null;
+    },
+    cutaways(t) {
+      this.blendShot(t, this.sAt('swords', -0.5), 0.24);
+      this.blendShot(t, this.eAt('brace', 0.35), 0.28);
+    },
     place(k, t) { const C = this.where(k, t), c = this.cut(t); if (k === 'stranger' ? !c : c) C.a = 0; if (k === 'archer') { const h = this.li('hey') >= 0 ? hop(t - this.sAt('hey', 0.05), 7, 2) : 0; C.lift = h; } if (k === 'sister') C.lift = hop(t - this.sAt('arms'), 8, 3); return C; },
-    face(k) { return k === 'harbourmaster' || k === 'stranger' ? -1 : null; },
+    face(k, t) {
+      if (k === 'harbourmaster' || k === 'stranger') return -1;
+      if (k === 'sister' && t >= this.sAt('sail', -0.25)) return -1;
+      if (k === 'hero' && t >= this.sAt('played') && this.here('duelist')) return -1;
+      return null;
+    },
     ways() { const e = this.sAt('water', -0.2); return { hero: [[e, 292, 292], [e + 1.2, 330, 276]], sister: [[e, 330, 278], [e + 0.7, 362, 270]], archer: [[this.sAt('hey', -0.9), 262, 278], [this.sAt('hey', -0.1), 366, 268], [e, 366, 268], [e + 1.4, 300, 268]], mage: [[e + 0.2, 240, 306], [e + 1.8, 270, 284]] }; },
-    acts() { const D = this; return { harbourmaster: [[0, 'flKnee', 0], [this.sAt('tell', -0.3), 'flKnee', 0], [this.sAt('tell', 0.8), 'flUp', 0.5], [this.sAt('years'), 'flTell', 0.4], [this.eAt('years'), 'flLook', 0.4], [this.sAt('listen'), 'idle', 0.3], [this.sAt('float', -0.4), 'flLook', 0.5], [this.sAt('dark'), 'flTell', 0.4], [this.eAt('dark'), 'flLook', 0.5]], sister: [[0, 'idle', 0], [this.sAt('arms'), 'hopA', 0.12], [this.sAt('arms', 1.3), 'idle', 0.3], [this.sAt('sail'), 'bounce', 0.15], [this.eAt('sail'), 'idle', 0.3], [this.sAt('do'), 'hopA', 0.12], [this.sAt('do', 0.5), 'up', 0.2]], stranger: [[0, Object.assign({}, KS_POSES.idle, { rHx: 12, rHy: -52, lHx: 14, lHy: -44, sa: -30, lean: 7, tip: -4, lg: 1 }), 0]] }; void D; },
-    touch(p, k, t) { if (k === 'stranger' && this.cut(t)) { p.lean += 1.2 * Math.sin(t * 40); p.tip += 1.5 * Math.sin(t * 33); } },
+    acts() { const D = this; return { harbourmaster: [[0, 'flKnee', 0], [this.sAt('tell', -0.3), 'flKnee', 0], [this.sAt('tell', 0.8), 'flUp', 0.5], [this.sAt('years'), 'flTell', 0.4], [this.eAt('years'), 'flLook', 0.4], [this.sAt('arms', -0.7), 'sgHaul', 0.28], [this.sAt('shut'), 'flLook', 0.46], [this.sAt('listen'), 'idle', 0.3], [this.sAt('float', -0.4), 'flLook', 0.5], [this.sAt('dark'), 'flTell', 0.4], [this.eAt('dark'), 'flLook', 0.5]], sister: [[0, 'idle', 0], [this.sAt('arms'), 'hopA', 0.12], [this.sAt('arms', 1.3), 'idle', 0.3], [this.sAt('sail'), 'bounce', 0.15], [this.eAt('sail'), 'idle', 0.3], [this.sAt('do'), 'hopA', 0.12], [this.sAt('do', 0.5), 'up', 0.2]], stranger: [[0, Object.assign({}, KS_POSES.idle, { rHx: 12, rHy: -52, lHx: 14, lHy: -44, sa: -30, lean: 7, tip: -4, lg: 1 }), 0]] }; void D; },
+    touch(p, k, t) {
+      if (k === 'duelist') carryRapier(p);
+      if (k === 'stranger' && this.cut(t)) { p.lean += 1.2 * Math.sin(t * 40); p.tip += 1.5 * Math.sin(t * 33); }
+    },
     hands: { stone: ['archer', { rEx: 8, rEy: -27, rHx: 18, rHy: -29 }] },
     times2() { const b = this.sAt('back'); return { up: this.sAt('arms', -1.3), over: this.sAt('arms', 0.9), boom: b - 2.7, ret: b - 2.2, on: b - 0.35, shut: this.sAt('shut', -0.7), stop: this.sAt('stop', -0.9), sea: this.sAt('water', -1.3), pull: this.eAt('do', 0.2) }; },
     // how much of the hole is still open: 1, down to a hand's width
     gap(t) { const T = this.times2(); return 1 - 0.86 * smooth(clamp((t - T.shut) / Math.max(0.5, T.stop - T.shut), 0, 1)); },
     shots() {
-      const T = this.times2(), c0 = this.sAt('swords', -0.5), c1 = this.eAt('got', 0.35), e = 0.002; return [[0, 330, 236, 1.45], [2, 340, 244, 1.6], [this.sAt('hey', -0.4), 340, 244, 1.6], [this.sAt('hey', 0.5), 372, 196, 1.35], [T.up, 384, 180, 1.3], [T.over, 360, 170, 1.15], [T.boom, 340, 176, 1.12], [T.ret + 0.4, 368, 172, 1.25], [T.on, 372, 160, 1.5], [this.eAt('back', 0.2), 372, 164, 1.45], [T.shut, 380, 184, 1.4], [T.stop, 400, 200, 1.75], [c0 - e, 400, 202, 1.8],
-        [c0, 190, 158, 1.75], [c1 - e, 184, 164, 1.95], [c1, 350, 236, 1.6], [this.sAt('listen', 0.4), 352, 230, 1.6], [T.sea, 356, 214, 1.4], [T.sea + 2.4, 340, 190, 1.15], [this.eAt('water', 0.4), 340, 196, 1.2], [this.sAt('so', -0.2), 350, 222, 1.4], [this.sAt('dark'), 380, 222, 1.45], [this.sAt('sail', -0.3), 340, 232, 1.6], [T.pull, 336, 230, 1.5], [T.pull + 4.4, 320, 180, 1.02], [this.len + 9, 320, 180, 1.02]];
+      const T = this.times2(), c0 = this.sAt('swords', -0.5), c1 = this.eAt('brace', 0.35), e = 0.002; return [[0, 330, 236, 1.45], [2, 340, 244, 1.6], [this.sAt('hey', -0.4), 340, 244, 1.6], [this.sAt('hey', 0.5), 372, 196, 1.35], [T.up, 384, 180, 1.3], [T.over, 360, 170, 1.15], [T.boom, 340, 176, 1.12], [T.ret + 0.4, 368, 172, 1.25], [T.on, 372, 160, 1.5], [this.eAt('back', 0.2), 372, 164, 1.45], [T.shut, 380, 184, 1.4], [T.stop, 400, 200, 1.75], [c0 - e, 400, 202, 1.8],
+        // Start with the swords, then follow the lantern down to his face.
+        [c0, 215, 173, 1.25], [c0 + 2.3, 212, 195, 1.5], [c1 - e, 206, 208, 1.7],
+        [c1, 350, 236, 1.6], [this.sAt('listen', 0.4), 352, 230, 1.6], [T.sea, 356, 214, 1.4], [T.sea + 2.4, 340, 190, 1.15], [this.eAt('water', 0.4), 340, 196, 1.2], [this.sAt('so', -0.2), 350, 222, 1.4], [this.sAt('dark'), 380, 222, 1.45], [this.sAt('sail', -0.3), 340, 232, 1.6], [T.pull, 336, 230, 1.5], [T.pull + 4.4, 320, 180, 1.02], [this.len + 9, 320, 180, 1.02]];
     },
     // the picture: which place, and his eyes (wide when it fits; looking at what he's doing before that)
     render(ctx, t) { const c = this.cut(t), T = this.times2(); this.FIELD = c ? 'woundin' : 'pierface'; this.FOCUS = c ? 190 : 400; const e0 = window.PIR_EYES; if (!c && ((t > T.up && t < T.over) || (t > T.on && t < T.on + 3))) window.PIR_EYES = 1; try { A4Base.render.call(this, ctx, t); } finally { window.PIR_EYES = e0; } },
@@ -627,6 +1261,8 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       const g = this.gap(t); { const h = 46 * g, s0 = q.globalAlpha; for (let i = 0; i < 5; i++) { q.globalAlpha = 0.1 + 0.04 * i; q.fillStyle = ['#ffe090', '#ffe8a8', '#fff0c0', '#fff6d8', '#ffffff'][i]; const H = h * (1 - i * 0.18); q.beginPath(); q.moveTo(206, 206); q.quadraticCurveTo(420, 206 - H * 2, 660, 206); q.fill(); } q.globalAlpha = s0; if (g < 0.99) { px(q, 214, 204, 430, 1, '#ffffff'); if (t > T.stop - 0.05 && t < T.sea + 3) for (let i = 0; i < 7; i++) { const x = 262 + i * 48, f = t - T.stop, fl = f < 0.5 ? 1 : 0.5 + 0.3 * Math.sin(t * 20 + i * 2); q.globalAlpha = fl; px(q, x - 1, 204 - 9 * fl, 3, 10, '#bfe4ff'); px(q, x, 204 - 14 * fl, 1, 15, '#ffffff'); } q.globalAlpha = 1; } }
       this.sea(q, t, T);
       this.big(q, t, T);
+      const held = this.up(t,this.sAt('catch',-0.28),1.15);
+      A4S.brace(q,this.R,held);
     },
     // his hands. The right comes up out of the light first; then both of them are over the town; then they're back, with a finger in one of them
     big(q, t, T) {
@@ -649,7 +1285,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     inside(q, t) {
       const c0 = this.sAt('swords', -0.5), s = t - c0, j = 0.8 * Math.sin(t * 38); for (let y = 40; y < 168; y++) { const u = (y - 40) / 128, w = 17 * Math.sin(Math.PI * u) * 0.9; const cr = 0.42 + 0.05 * Math.sin(y * 0.4 + t * 3); px(q, 150 - w - 3 + j * 0.4, y, w * (1 - cr) + 3, 1, y % 5 ? '#4a3468' : '#64487e'); px(q, 150 + w * cr + j * 0.4, y, w * (1 - cr) + 3, 1, y % 5 ? '#4a3468' : '#64487e'); px(q, 150 - w * cr + j * 0.4, y, 1, 1, '#ffd890'); px(q, 150 + w * cr + j * 0.4, y, 1, 1, '#ffd890'); }
       CSW_IDS.slice(0, 7).forEach((id, i) => { const y = 62 + i * 15, d = i % 2 ? 1 : -1, X = 150 - d * 15 + j * d; cswDraw(q, id, X, y, d > 0 ? 0 : 180, 'lit', t + i * 0.3); lamp2(q, 150, y, 9 + 2 * Math.sin(t * 13 + i), 0.55); });
-      for (let i = 0; i < 30; i++) { const H = k => hash2(i, k, 1501), z = (t * (1.1 + H(1)) + H(2)) % 1; q.globalAlpha = 1 - z; px(q, 150 + (H(3) - 0.5) * 70 * z, 60 + 100 * H(4) + 40 * z * z, 1, 2, i % 2 ? '#dff2ff' : '#ffffff'); } q.globalAlpha = 1; if (s < 0.25) { q.globalAlpha = 1 - s / 0.25; q.fillStyle = '#ffffff'; q.fillRect(0, 0, AW, AH); q.globalAlpha = 1; }
+      for (let i = 0; i < 30; i++) { const H = k => hash2(i, k, 1501), z = (t * (1.1 + H(1)) + H(2)) % 1; q.globalAlpha = 1 - z; px(q, 150 + (H(3) - 0.5) * 70 * z, 60 + 100 * H(4) + 40 * z * z, 1, 2, i % 2 ? '#dff2ff' : '#ffffff'); } q.globalAlpha = 1;
     },
     // the water: a white front from the right that runs the whole length of the picture; then it comes up, and everything that was lying down gets up
     sea(q, t, T) {
@@ -679,7 +1315,7 @@ if (typeof Run !== 'undefined' && typeof ACTS !== 'undefined' && ACTS[10] && !Ru
   Run.start = function (...a) {
     if (typeof Ember === 'undefined' || typeof App === 'undefined' || App.area !== 4 || seen('a4Up')) return st0.apply(this, a);
     const es0 = Ember.start;
-    Ember.start = function (then) { Ember.start = es0; const s = Run.s; if (!s || s.act !== 10) return es0.call(this, then); mark('a4Up'); Cutscene.play('a4Ask', () => Cutscene.play('a4Up', () => then())); };
+    Ember.start = function (then) { Ember.start = es0; const s = Run.s; if (!s || s.act !== 10) return es0.call(this, then); mark('a4Up'); Cutscene.play('a4Ask', () => Cutscene.play('a4Up', () => { Bank.story.campActWren = true; Bank.save(); then(); })); };
     try { return st0.apply(this, a); } finally { Ember.start = es0; }
   };
   Run.start.area4 = true;

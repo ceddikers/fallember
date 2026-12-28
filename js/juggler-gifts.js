@@ -100,8 +100,8 @@ if (typeof clbAuto === 'function') { const ca = clbAuto; clbAuto = function (F, 
 // ---------------------------------------------------------------- THE LONG THROW: a bow made to be thrown, a ball on each end of it
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.longThrow = NEW_WEAPONS.longThrow = { name: 'The Long Throw', slot: 'weapon', who: 'archer', rar: 4, relic: true, own: 'THE JUGGLER', stat: { str: 28, crit: 5 },
-    fx: { longThrow: 0.4 }, text: "When every press of one of her attacks is clean, one arrow stays in the air, up to 5. They all come down on her next skill's target, each for 40% of her Loose's damage.",
-    fx5: { longThrow: 0.6 }, text5: "When every press of one of her attacks is clean, one arrow stays in the air, up to 5. They all come down on her next skill's target, each for 60% of her Loose's damage.", embers: 200 };
+    fx: { longThrow: 0.4 }, text: "Time every press CLEAN to leave 1 arrow in the air, up to 5. Each hits Tess's next skill target for 40% of Loose's damage.",
+    fx5: { longThrow: 0.6 }, text5: "Time every press CLEAN to leave 1 arrow in the air, up to 5. Each hits Tess's next skill target for 60% of Loose's damage.", embers: 200 };
   if (typeof IT_ART !== 'undefined') { IT_ART.longthrow = '.ccc......./cwcc.CC..../.cc.w..CC../....w...CC./....w....C./.llllllllww/....w....C./....w...CC./.oo.w..CC../oyoo.CC..../.ooo.......'; IT_SPECIAL.longThrow = 'longthrow'; }
   ITEMS.relic_longThrow = { name: 'Relic: The Long Throw', rar: 4, kind: 'relic', gear: 'longThrow' };
 }

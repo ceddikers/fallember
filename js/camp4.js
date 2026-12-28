@@ -16,7 +16,13 @@ const CAMP4 = {
 };
 const Camp4 = {
   pic: {},
-  act() { const s = typeof Run !== 'undefined' && Run.s; return s && CAMP4[s.act] && FIELDS[CAMP4[s.act].field] ? s.act : 0; },
+  // The intermission after the raft is still aboard. The wreck happens
+  // at the first map stop, so neither the stairs nor their talks exist yet.
+  placeAct(s) { return s.act===15 && s.actCamp ? 13 : s.act; },
+  act() {
+    const s = typeof Run !== 'undefined' && Run.s, n = s && this.placeAct(s);
+    return CAMP4[n] && FIELDS[CAMP4[n].field] ? n : 0;
+  },
   sister() { return typeof SisStep !== 'undefined' && this.act() > 0 && !(Run.s && Run.s.sisAway) && !!ART.sister; },
   // the place with their things in it
   bg(n) {
@@ -68,7 +74,11 @@ if (typeof Camp !== 'undefined' && !Camp.render.four) {
   Camp.sprite = function (kind, t) {
     if (kind !== 'sister') return sp0.call(this, kind, t);
     const A = ART.sister, S = this.seats.sister = this.seats.sister || { v: { x: 306, y: 219, lift: 0, u: { id: 9, side: 'hero', kind: 'sister' } }, st: {}, m: {} }, v = S.v, p = POSE(t); if (S.t != null && (t < S.t || t > S.t + 1)) v.gc = null; S.t = t; S.p = p;
-    const live = A.live(v, p, t, null, null); if (live.key !== S.key) { S.key = live.key; A.draw(p, S.st, { live }); S.flip = null; } return S.st;
+    if (this.play?.seats.sister) this.play.pose(kind, p);
+    const live = A.live(v, p, t, null, null), key = live.key + (this.play?.seats.sister ? '|talk' : '');
+    if (key !== S.key) { S.key = key; A.draw(p, S.st, { live, noBlade: !!this.play?.seats.sister }); S.flip = null; }
+    if (this.play?.seats.sister?.dir < 0) { if (!S.flip) S.flip = sprFlip(S.st, S.m); return S.m; }
+    return S.st;
   };
   // (she is right behind the flames, and white all over: less of the fire on her, or she burns out to pink)
   const cs0 = campSprite; campSprite = function (g, st, x, y, I) { const Q = Camp.SEATS.sister; return cs0(g, st, x, y, Camp.away && x === Q.x && y === Q.y ? I * 0.55 : I); };
@@ -94,104 +104,115 @@ const CAMP4_TALKS = {
       ['archer', 'neutral', "You don't have to pay me back for lunch."],
       ['hero', 'half', "I know. You like the burnt bits."],
       ['archer', 'surprised', "How'd you know that?"],
-      ['sister', 'neutral', "He watches what everybody leaves. He used to swap plates with me halfway through."],
+      ['sister', 'neutral', "He watches what everybody leaves. He used to swap plates with me halfway through.", { hero: 'duck' }],
       ['archer', 'neutral', "I thought he liked the burnt bits."],
-      ['sister', 'neutral', "He hates them."],
+      ['sister', 'neutral', "He hates them.", { archer: 'look' }],
     ] },
     { id: 'prints', need: [], lines: [
       ['sister', 'neutral', "Stop a second. Look behind us."],
       ['hero', 'worried', "Is somebody coming?"],
-      ['sister', 'neutral', "No. Look next to yours. That's me."],
+      ['sister', 'neutral', "No. Look next to yours. That's me.", { hero: 'bow' }],
       ['hero', 'neutral', "Oh."],
       ['sister', 'neutral', "I tried walking right in your steps but your legs got too long."],
       ['hero', 'half', "Try again. I'll go slower."],
-      ['sister', 'neutral', "No, I like it like that. You can tell there's two of us."],
+      ['sister', 'neutral', "No, I like it like that. You can tell there's two of us.", { hero: 'breath' }],
     ] },
     { id: 'proper', need: ['mage'], lines: [
       ['sister', 'neutral', "Sophie? You never told me how that story ended."],
       ['mage', 'surprised', "What story?"],
-      ['sister', 'neutral', "The one about the girl who stole a horse. You were telling it to him and he fell asleep."],
-      ['mage', 'happy', "Oh! I thought nobody was listening."],
+      ['sister', 'neutral', "The one about the girl who stole a horse. You were telling it to him and he fell asleep.", { mage: 'look' }],
+      ['mage', 'neutral', "Oh! I thought nobody was listening."],
       ['sister', 'neutral', "I was. Did she get home?"],
       ['mage', 'happy', "Here, sit by me. You've missed a whole wedding."],
+      ['sister','surprised',"She married him?"],
+      ['mage','giggle',"No! Give me a chance to tell it!"],
     ] },
     { id: 'tree', need: ['duelist', 'archer'], lines: [
-      ['duelist', 'surprised', 'Hang on. You could hear us? The whole time you were in there?'],
-      ['sister', '', 'All of it!'],
-      ['duelist', 'flustered', '...Even when I was practising?'],
-      ['sister', '', '"Good people! Dry your eyes! It is I!"', { duelist: 'sweat', archer: 'notice' }],
-      ['archer', 'neutral', 'He does what?'],
-      ['sister', '', 'Every morning. He does it to a tree.', { archer: 'laugh' }],
-      ['duelist', 'flustered', "It's a warm-up."] ] },
+      ['duelist','surprised',"Hang on. When you say you could hear us, do you mean the whole time?"],
+      ['sister', 'happy', 'All of it!'],
+      ['duelist', 'flustered', '...Even when I was practising?', { archer: 'tilt' }],
+      ['sister', 'teasing', '"Good people! Dry your eyes! It is I!"', { duelist: 'sweat', archer: 'notice' }],
+      ['archer','grin',"Who on earth was he talking to?"],
+      ['sister','teasing',"A tree. A different one every morning.",{archer:'laugh'}],
+      ['duelist','flustered',"It's a warm-up! I need somewhere to look."],
+      ['archer','neutral',"I'll listen, if you like."],
+      ['duelist','surprised',"You'd get up that early?"],
+      ['archer','grin',"Simon, you wake me up anyway.",{duelist:'sweat'}] ] },
     { id: 'sleep', need: ['healer'], lines: [
-      ['sister', '', "How do you go to sleep? I've forgotten how you do it."],
+      ['sister', 'worried', "How do you go to sleep? I've forgotten how you do it."],
       ['healer', 'smile', 'You lie down and shut your eyes.'],
-      ['sister', '', 'Okay.'],
-      ['sister', '', "It's not working."],
+      ['sister', 'determined', 'Okay.'],
+      ['sister', 'worried', "It's not working."],
       ['healer', 'amused', 'You have to stop talking as well.'],
-      ['sister', '', '...'],
-      ['sister', '', 'How long for?'] ] },
+      ['sister', 'quiet', '...'],
+      ['sister', 'neutral', 'How long for?', { healer: 'laugh' }] ] },
     { id: 'lamp', need: ['archer'], lines: [
-      ['archer', 'neutral', "There's somebody out there with a lamp."],
+      ['archer', 'neutral', "There's somebody out there with a lamp.", { hero: 'look' }],
       ['hero', 'neutral', 'Coming this way?'],
       ['archer', 'neutral', "No. They walk up the sand, and then they turn round and walk back. That's four times now."],
-      ['hero', 'neutral', 'Maybe they dropped something.'],
-      ['archer', 'neutral', "I'll stay up."],
-      ['hero', 'neutral', 'Wake me up if they stop.'],
-      ['archer', 'neutral', 'I will.'] ] },
+      ['hero','neutral',"Maybe they dropped something."],
+      ['archer','neutral',"Maybe. I'll stay up."],
+      ['hero','worried',"Wake me in an hour. I'll take over."],
+      ['archer','neutral',"All right."],
+      ['hero','neutral',"Tess."],
+      ['archer','grin',"I will. Go to sleep.",{hero:'soft'}] ] },
   ],
   11: [
     { id: 'waltz', road: ['danceClass', 0], need: ['duelist'], lines: [
       ['sister', 'neutral', "Simon? Will you count for me again?"],
       ['duelist', 'neutral', "Of course. Who are you dancing with?"],
-      ['sister', 'neutral', "Him."],
+      ['sister', 'neutral', "Him.", { hero: 'notice' }],
       ['hero', 'deadpan', "I was going to bed."],
       ['sister', 'neutral', "Just once around. I'll show you where your feet go."],
-      ['duelist', 'smirk', "She can lead. She's very good."],
+      ['duelist', 'smirk', "She can lead. She's very good.", { hero: 'breath' }],
       ['hero', 'half', "...All right. Can we do it over here where there's a bit more room?"],
     ] },
     { id: 'windowseat', need: [], lines: [
       ['sister', 'neutral', "I could get used to having a whole bed again."],
       ['hero', 'half', "You'll still end up in mine. You used to kick me right up against the wall."],
-      ['sister', 'neutral', "That was because you took the side by the window."],
-      ['hero', 'neutral', "You wanted to watch the rain?"],
-      ['sister', 'neutral', "No. I wanted you to rub my feet till I fell asleep."],
-      ['hero', 'half', "...Come on then. Boots off."],
+      ['sister', 'teasing', "You made me sleep on the side by the window!"],
+      ['hero', 'neutral', "You wanted to watch the rain."],
+      ['sister', 'quiet', "I did. But my feet were freezing and you were warm.", { hero: 'soft' }],
+      ['hero', 'half', "Cold again? Come here, then. Boots off."],
     ] },
     { id: 'ribbon', need: ['duelist', 'archer'], lines: [
       ['duelist', 'neutral', "Do you think she'd like this one? The blue?"],
       ['archer', 'grin', "It's for her? I thought it was for you."],
       ['duelist', 'neutral', "She was looking at them all the way down the street."],
-      ['archer', 'neutral', "She wanted the green one. It's the same colour as the door at home."],
+      ['archer', 'neutral', "She wanted the green one. It's the same colour as the door at home.", { duelist: 'look' }],
       ['duelist', 'surprised', "How do you know that?"],
-      ['archer', 'grin', "I asked her, Simon. Give me half, we'll go get it together."],
+      ['archer', 'grin', "I asked her, Simon. I'll put in half. Come on, we'll go get it together.", { duelist: 'nod' }],
     ] },
     { id: 'beds', need: ['duelist', 'archer', 'healer'], lines: [
       ['duelist', 'bored', "There must be a hundred empty beds in this street. Why are we in a tent?"],
       ['archer', 'neutral', 'They all have somebody\'s name on the door.'],
-      ['duelist', 'neutral', 'So? For one night I could be a Margaret.'],
-      ['archer', 'neutral', 'Go on, then.'],
+      ['duelist', 'neutral', 'So? For one night I could be a Margaret.', { archer: 'tilt' }],
+      ['archer', 'grin', 'Go on, then.'],
       ['duelist', 'neutral', '...'],
       ['duelist', 'flustered', "I'm fine here, actually."],
-      ['healer', 'amused', 'Then move over.'] ] },
+      ['healer', 'amused', 'Then move over.', { duelist: 'duck' }] ] },
     { id: 'low', need: ['healer'], lines: [
-      ['healer', 'smile', 'You said you do the low part. When I sing.'],
-      ['sister', '', 'Yeah! Nobody could hear me in there, so I did it as loud as I wanted.'],
+      ['healer', 'neutral', 'You used to sing along with me? The low part?'],
+      ['sister', 'happy', 'Yeah! Nobody could hear me in there, so I did it as loud as I wanted.'],
       ['healer', 'smile', "Do it now. I'll start you off."],
-      ['sister', '', 'What, out loud?'],
-      ['healer', 'amused', 'It helps.'],
-      ['sister', '', "...What if I'm really bad?"],
+      ['sister', 'surprised', 'What, out loud?'],
+      ['healer', 'smile', 'Well, I want to hear you this time.'],
+      ['sister', 'worried', "...What if I'm really bad?", { healer: 'soft' }],
       ['healer', 'smile', "Then it's a good job the street's empty."],
-      ['sister', '', "Okay. But don't look at me."] ] },
+      ['sister', 'quiet', "Okay. But don't look at me."] ] },
     { id: 'knock', need: ['mage'], lines: [
       ['mage', 'neutral', 'I knocked on one of the doors.'],
       ['hero', 'surprised', 'Why?'],
-      ['mage', 'pout', 'It felt rude not to!', { hero: 'laugh' }],
+      ['mage', 'flustered', 'It felt rude not to!', { hero: 'laugh' }],
       ['hero', 'neutral', 'Did anybody answer?'],
-      ['mage', 'sad', "No. But there was a kettle on. It'd nearly boiled dry."],
-      ['hero', 'neutral', '...'],
-      ['mage', 'worried', 'I took it off the heat. Was that okay?'],
-      ['hero', 'half', "Yeah. That was okay."] ] },
+      ['mage', 'sad', "No. But there was a kettle on. It'd nearly boiled dry.", { hero: 'bow' }],
+      ['hero','worried',"You went in?"],
+      ['mage','worried',"Just to take it off the heat. Was that okay?"],
+      ['hero','neutral',"Yeah. I'd have done the same."],
+      ['mage','worried',"I keep thinking I left the door open."],
+      ['hero','neutral',"Come on. We'll go check."],
+      ['mage','surprised',"You don't even know which one."],
+      ['hero','half',"Well, you're coming with me, aren't you?",{mage:'soft'}] ] },
   ],
   12: [
     { id: 'fare', need: [], lines: [
@@ -200,7 +221,7 @@ const CAMP4_TALKS = {
       ['hero', 'worried', "I keep thinking we ought to have money for the boat."],
       ['sister', 'neutral', "I thought you were going to argue with whoever's in charge until they let us on."],
       ['hero', 'worried', "What if it doesn't work?"],
-      ['sister', 'neutral', "Well. How much do you think we can get for two buttons?"],
+      ['sister', 'neutral', "Well. How much do you think we can get for two buttons?", { hero: 'soft' }],
     ] },
     { id: 'coatSketch', need: ['mage'], lines: [
       ['mage', 'neutral', "If I draw you from here, is that all right?"],
@@ -208,54 +229,60 @@ const CAMP4_TALKS = {
       ['mage', 'neutral', "He's asleep."],
       ['sister', 'neutral', "I know. That's how I want him."],
       ['mage', 'neutral', "Why?"],
-      ['sister', 'neutral', "Look at his hand. He's still hanging on to my coat."],
+      ['sister', 'neutral', "Look at his hand. He's still hanging on to my coat.", { mage: 'lean' }],
+      ['mage','happy',"I'll do his hand first, in case he moves."],
+      ['sister','quiet',"Can I watch? I never get his hair right."],
+      ['mage','giggle',"I used to get it all wrong too. See that bit sticking up? Start there."],
     ] },
     { id: 'pier', need: ['mage', 'archer'], lines: [
-      ['mage', 'neutral', "What do I write for today? I don't know what this place is called."],
+      ['mage', 'neutral', "I need a name for this page. Where are we, exactly?"],
       ['hero', 'neutral', 'The pier.'],
-      ['mage', 'pout', 'The pier of what, though?'],
+      ['mage', 'neutral', 'The pier of what, though?'],
       ['hero', 'neutral', 'Does it have to be of something?'],
-      ['mage', 'determined', "They're always of something!"],
-      ['archer', 'neutral', "Write that it's cold."],
+      ['mage', 'surprised', "They're always of something!"],
+      ['archer', 'neutral', "Write that it's cold.", { mage: 'look' }],
       ['mage', 'happy', '...The Cold Pier. Oh, I like that.'] ] },
     { id: 'please', need: ['duelist', 'healer'], lines: [
       ['duelist', 'neutral', "So this Harbour Master. What are you going to say to her?"],
-      ['hero', 'neutral', "I'm going to ask her to ask him to let go."],
+      ['hero', 'neutral', "I'll ask her to help us talk him into letting go."],
       ['duelist', 'neutral', 'And when she says no?'],
       ['hero', 'neutral', "I'll ask her again."],
-      ['duelist', 'surprised', "That's the plan? That's all of it?"],
-      ['hero', 'neutral', 'I could say please.'],
+      ['duelist', 'surprised', "And the third time?"],
+      ['hero', 'neutral', 'I could say please.', { duelist: 'shake' }],
       ['healer', 'amused', 'I would start with please.'] ] },
     { id: 'cloak', need: ['archer'], lines: [
       ['archer', 'worried', "You're shaking."],
-      ['sister', '', 'Am I? Oh! I am! I thought it was the pier.'],
+      ['sister', 'surprised', 'Am I? Oh! I am! I thought it was the pier.', { archer: 'lean' }],
       ['archer', 'neutral', 'Here.'],
-      ['sister', '', "That's your cloak, though."],
+      ['sister', 'worried', "That's your cloak, though."],
       ['archer', 'neutral', "I've got another one."],
-      ['sister', '', 'Where?'],
-      ['archer', 'neutral', '...Somewhere. Put it on.'] ] },
+      ['sister', 'neutral', 'Where?', { archer: 'duck' }],
+      ['archer', 'worried', '...Somewhere. Put it on.'] ] },
   ],
   0: [
     { id: 'endpiece', need: [], lines: [
       ['sister', 'neutral', "Are you going to eat that?"],
       ['hero', 'neutral', "I was saving it for you. You always liked the heel."],
-      ['sister', 'neutral', "I liked it because you'd scrape the burnt bit off for me."],
+      ['sister', 'neutral', "I liked it because you'd scrape the burnt bit off for me.", { hero: 'bow' }],
       ['hero', 'neutral', "Give it back then."],
       ['sister', 'neutral', "You're going to get crumbs in your bed."],
       ['hero', 'smirk', "I'm doing it over yours."],
     ] },
     { id: 'snore', need: [], lines: [
-      ['sister', '', 'Your snoring got worse, you know.'],
+      ['sister', 'teasing', 'Your snoring got worse, you know.'],
       ['hero', 'deadpan', "I don't snore."],
-      ['sister', '', 'I was on your back for years! You snore.', { hero: 'sweat' }],
+      ['sister', 'determined', 'I was on your back for years! You snore.', { hero: 'sweat' }],
       ['hero', 'neutral', '...Is it loud?'],
-      ['sister', '', "I can't sleep without it now. So hurry up and lie down."] ] },
+      ['sister', 'quiet', "I can't sleep without it now. So hurry up and lie down.", { hero: 'soft' }] ] },
   ],
 };
 if (typeof CampTalk !== 'undefined' && !CampTalk.talk.four) {
   CampTalk.NAMES.sister = CampTalk.NAMES.sister || 'HIS SISTER';
   Camp4.next = function (s) {          // the talk this fire gets: a new one, or one not heard for the longest
-    const B = Bank.story, H = Object.values(B.c4Heard || {}), L = CAMP4_TALKS[s.act].concat(CAMP4_TALKS[0]).filter(T => campRoadMatch(s, T) && T.need.every(k => CampTalk.here(s, k)));
+    const B = Bank.story, H = Object.values(B.c4Heard || {});
+    const L = CAMP4_TALKS[Camp4.placeAct(s)].concat(CAMP4_TALKS[0]).filter(T =>
+      campRoadMatch(s, T) && T.need.every(k => CampTalk.here(s, k)) &&
+      !(s.rivalAway && T.lines.some(([who]) => who === 'rival')));
     return L.find(T => !H.includes(T.id)) || L.slice().sort((a, b) => H.lastIndexOf(a.id) - H.lastIndexOf(b.id))[0];
   };
   const tk0 = CampTalk.talk, ct0 = CampTalk.canTalk;
@@ -263,7 +290,29 @@ if (typeof CampTalk !== 'undefined' && !CampTalk.talk.four) {
   CampTalk.talk = function () {
     const s = Run.s, T = Camp4.act() && Camp4.sister() ? Camp4.next(s) : null; if (!T) return tk0.call(this);
     s.talked = s.actCamp ? 'camp' + s.act : s.at; const B = Bank.story; B.c4Heard = Object.values(B.c4Heard || {}).filter(i => i !== T.id).concat(T.id); Bank.save();
-    this.say(T.lines.map(([who, mood, text, friends]) => ({ who, mood: mood || 'neutral', text, friends })));
+    this.say(T.lines.map(([who, mood, text, friends]) => ({ who, mood: mood || 'neutral', text, friends })), null, T.id);
   };
   CampTalk.talk.four = true;
+}
+// ---------------------------------------------------------------- HER NAME, for a save that met her before she had one (2026-12-28; js/names.js). A new save hears it on the bottom of the sea
+// (js/area4-story.js a4Up); this one hears it at the first fire she's at. The line with `named` on it is where her tag changes.
+const WREN_TALK = has => {
+  const k = ['mage', 'archer', 'healer', 'duelist'].find(has), S = (mood, text, o) => Object.assign({ who: 'sister', mood, text }, o), H = (mood, text, o) => Object.assign({ who: 'hero', mood, text }, o);
+  if (!k) return [H('deadpan', "Wren. You're hogging the fire.", { named: true }), S('laugh', "I'm cold! I forgot about cold!"), H('half', 'Move over, then.')];
+  const ask = { mage: ['flustered', "I drew you, and I went to write your name under it, and... I don't know it.", 'He just says "my sister."'], archer: ['neutral', 'This is a bit late, but what do we call you?', 'He just says "my sister."'], healer: ['neutral', "I should've asked this ages ago. What's your name?", 'He always says "my sister."'], duelist: ['flustered', "This is embarrassing. What's your name?", 'He only ever says "my sister."'] }[k];
+  return [{ who: k, mood: ask[0], text: ask[1] }, S('surprised', "He didn't tell you?", { friends: { hero: 'look' } }), { who: k, mood: 'neutral', text: ask[2] }, S('surprised', "{hero}! I've got a name!", { friends: { hero: 'duck' }, cueWord: 'name' }), H('deadpan', "I know you've got a name."), S('teasing', 'So tell them!'), H('smirk', 'This is Wren. She turned our goat pink.', { named: true }), S('laugh', 'That was an accident!')]
+    .concat(k === 'mage' ? [{ who: 'mage', mood: 'happy', text: 'With a W?' }, S('happy', 'Yeah! Draw the goat, too!')] : []);
+};
+if (typeof CampTalk !== 'undefined' && !CampTalk.arrive.wren) {
+  if (typeof CAMP_PLAYS !== 'undefined') {
+    for (const k of ['mage', 'archer', 'healer', 'duelist']) CAMP_PLAYS['wren_' + k] = { cast: [k, 'sister', 'hero'], actions: [[1, k, 'lean'], [2, 'sister', 'face', k], [4, 'sister', 'face', 'hero'], [4, 'hero', 'duck'], [5, 'hero', 'rub'], [6, 'sister', 'lean'], [7, 'hero', 'face', k], [8, 'sister', 'startle']].concat(k === 'mage' ? [[9, 'mage', 'lean'], [10, 'sister', 'face', 'mage'], [10, 'sister', 'nod']] : []) };
+    CAMP_PLAYS.wren_none = { cast: ['hero', 'sister'], actions: [[1, 'hero', 'face', 'sister'], [2, 'sister', 'face', 'hero'], [2, 'sister', 'startle'], [3, 'hero', 'lean']] };
+  }
+  const ar0 = CampTalk.arrive;
+  CampTalk.arrive = function (s) {
+    ar0.apply(this, arguments);
+    if (this.on || Bank.story.campActWren || !Camp4.act() || !Camp4.sister()) return;
+    const has = k => this.here(s, k); this.say(WREN_TALK(has), 'Wren', 'wren_' + (['mage', 'archer', 'healer', 'duelist'].find(has) || 'none'));
+  };
+  CampTalk.arrive.wren = true;
 }

@@ -73,7 +73,8 @@ const F62 = (() => {
   // the guard: once every page script has run, any hit that moved is an error (the reworks change poses only)
   if (on && typeof window !== 'undefined') window.addEventListener('load', () => {
     const bad = [];
-    for (const id in before) { const m = MOVES[id]; const now = m && Array.isArray(m.blows) ? m.blows.map(b => b.at).join(',') : ''; if (now !== before[id]) bad.push(id + ': ' + before[id] + ' -> ' + now); }
+    for (const id in before) { const m = MOVES[id]; if (m && m.restaged) continue;          // (plan 89: a pair move staged again on js/pairkit.js, its hits moved on purpose)
+      const now = m && Array.isArray(m.blows) ? m.blows.map(b => b.at).join(',') : ''; if (now !== before[id]) bad.push(id + ': ' + before[id] + ' -> ' + now); }
     if (bad.length) { console.error('anim62-foes: a hit moved in ' + bad.join('; ')); throw new Error('anim62-foes: a hit moved in ' + bad.join('; ')); }          // (thrown too, so tools/motion62-run.js lists it)
   });
   return F;

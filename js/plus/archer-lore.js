@@ -14,8 +14,8 @@
 Object.assign(MOVES, {
   tetherShot: {
     name: 'Tether Shot', who: 'archer', lore: 'sackhead', ranged: true, cost: 2, delay: 1.1, kind: 'hold', noCut: true, ts: true,
-    hint: 'Deals medium damage to one enemy in 2 hits.',
-    note: "The second hit can't be dodged, and Slows the enemy for 2 turns.",
+    hint: 'Slow one enemy with a pair of shots.',
+    note: "The second can't be dodged. Time both to Slow the enemy for 2 turns, or 1 on a boss.",
     lead: [[0.2, 'tsKnot', 0.14], [0.42, 'tsKnot2', 0.1]],
     blows: [
       { at: 1.24, input: 'hold', wt: 8, str: 1.0, shaft: true, ts: 1, fly: 0.09, wind: -0.8, sfx: 'draw', notch: 0.62,
@@ -33,8 +33,8 @@ Object.assign(MOVES, {
   // (Two blows: the shot into the floor is judged; the burst lands on its own as well as it went.)
   burrowShot: {
     name: 'Burrow Shot', who: 'archer', lore: 'rockjaw', ranged: true, cost: 2, delay: 1, power: 1.2, kind: 'hold', noCut: true, bs: true,
-    hint: 'Deals medium damage to one enemy.',
-    note: "Can't be dodged. A clean shot Blinds the enemy for 3 turns.",
+    hint: "A shot from below that can't be dodged.",
+    note: 'Medium damage. A clean shot Blinds the enemy for 3 turns.',
     lead: [[0.14, 'bsStep', 0.14]],
     blows: [
       { at: 0.95, input: 'hold', beat: true, wt: 0, shaft: true, bs: 1, wind: -0.7, sfx: 'draw', notch: 0.55,
@@ -51,8 +51,8 @@ Object.assign(MOVES, {
   // the notch she shoots it there. It comes down hard enough to crack the floor.
   popFly: {
     name: 'Pop Fly', who: 'archer', lore: 'ogre', ranged: true, cost: 3, delay: 1.3, kind: 'hold', noCut: true, pf: true,
-    hint: 'Deals heavy damage to one enemy. Shoot it into the air, then shoot it again at the top.',
-    note: "Fills the stagger bar a lot. The last hit delays the enemy's next turn.",
+    hint: 'Launch one enemy and shoot it at the top.',
+    note: 'Heavy damage and high stagger. Time both shots to delay its next turn.',
     lead: [[0.14, 'pfCrouch', 0.14]],
     blows: [
       { at: 0.95, input: 'hold', beat: true, wt: 0, shaft: true, pf: 1, wind: -0.7, sfx: 'draw', notch: 0.56,
@@ -71,8 +71,8 @@ Object.assign(MOVES, {
   // into a crouch inside it. It stays round her, drifting, until she shoots out of it.
   mistVeil: {
     name: 'Mist Veil', who: 'archer', lore: 'stalker', ranged: true, cost: 2, delay: 0.8, kind: 'hold', noCut: true, ally: true, party: true, self: true, mv: true,
-    hint: 'Hides her until her next turn. Enemies attack someone else.',
-    note: 'Her next shot is a critical hit if it lands. Fails if you miss the timing.',
+    hint: 'Hide Tess until her next turn.',
+    note: 'Time the release to hide. Attack next for a guaranteed crit on any shot that lands.',
     lead: [[0.12, 'mvTurn', 0.14]],
     blows: [
       { at: 0.85, input: 'hold', beat: true, wt: 0, veil: true, mv: 1, wind: -0.62, sfx: 'draw', notch: 0.55,
@@ -87,8 +87,8 @@ Object.assign(MOVES, {
   // deer that gallop across the floor through every enemy, hoofprints of light behind them, and leap away into motes.
   ghostHerd: {
     name: 'Ghost Herd', who: 'archer', lore: 'stag', ranged: true, cost: 3, delay: 1.2, kind: 'hold', all: true, noCut: true, gh: true,
-    hint: 'Deals medium damage to every enemy in 2 hits.',
-    note: 'A clean shot Slows every enemy for 2 turns.',
+    hint: 'Send the herd through every enemy twice.',
+    note: 'Medium damage. A clean shot Slows them for 2 turns, or 1 on a boss.',
     lead: [[0.14, 'ghRaise', 0.16]],
     blows: [
       { at: 1.0, input: 'hold', beat: true, wt: 0, gh: 1, wind: -0.74, sfx: 'draw', notch: 0.56,
@@ -105,8 +105,8 @@ Object.assign(MOVES, {
   // of ice grow up round it into a coffin that closes over its head.
   rimeCoffin: {
     name: 'Rime Coffin', who: 'archer', lore: 'bearer', ranged: true, cost: 3, delay: 1.3, kind: 'hold', noCut: true, el: 'frost', rc: true,
-    hint: 'Deals medium damage to one enemy.',
-    note: 'A clean shot Freezes the enemy for 2 turns: it loses its turns.',
+    hint: 'Freeze one enemy with a clean shot.',
+    note: 'Medium damage. Freeze lasts 2 turns. A physical hit shatters the ice for 50% extra damage.',
     lead: [[0.12, 'rcBreathe', 0.16], [0.5, 'rcBreathe2', 0.14]],
     blows: [
       { at: 1.3, input: 'hold', wt: 12, str: 2.2, mag: 0.5, shaft: true, rc: 1, fly: 0.09, inflict: { id: 'frozen' }, cleanOnly: true, wind: -0.72, sfx: 'draw', notch: 0.5,
@@ -121,8 +121,8 @@ Object.assign(MOVES, {
   // and she sets her heel and drags it down.
   snareLine: {
     name: 'Snare Line', who: 'archer', lore: 'roof', ranged: true, cost: 2, delay: 1.1, power: 1.25, kind: 'hold', noCut: true, sn: true,
-    hint: 'Deals medium damage to one enemy.',
-    note: 'Pulls a flying or climbing enemy down for 2 turns. Any other enemy: delays its next turn.',
+    hint: 'Pull one enemy down or delay its turn.',
+    note: "Medium damage. Ground a flying or climbing enemy for 2 turns. Delay it if it's already down.",
     lead: [[0.12, 'snWhirl', 0.12], [0.3, 'snWhirl2', 0.1], [0.46, 'snWhirl', 0.1], [0.62, 'snWhirl2', 0.1]],
     blows: [
       { at: 1.45, input: 'hold', wt: 10, str: 2.0, shaft: true, sn: 1, fly: 0.11, ground: 2, wind: -0.64, sfx: 'draw', notch: 0.52,
@@ -137,8 +137,8 @@ Object.assign(MOVES, {
   // shuddering with it, and goes quiet all at once.
   knell: {
     name: 'Knell', who: 'archer', lore: 'bwtall', ranged: true, cost: 3, delay: 1.2, kind: 'hold', all: true, noCut: true, kn: true,
-    hint: 'Deals light damage to every enemy.',
-    note: 'A clean shot Silences every enemy for 3 turns: no spells or songs.',
+    hint: 'Silence all enemies with a clean shot.',
+    note: 'Light damage. Silence stops spells and songs for 3 turns.',
     lead: [[0.12, 'knTap', 0.12], [0.3, 'knTap2', 0.06], [0.44, 'knListen', 0.14]],
     blows: [
       { at: 1.25, input: 'hold', wt: 8, str: 1.0, mag: 0.8, shaft: true, kn: 1, fly: 0.1, inflict: { id: 'silence' }, cleanOnly: true, wind: -0.66, sfx: 'draw', notch: 0.52,
@@ -153,8 +153,8 @@ Object.assign(MOVES, {
   // hangs over their head. If they fall, the lantern burns up and brings them back.
   keptLight: {
     name: 'Kept Light', who: 'archer', lore: 'stranger', ranged: true, cost: 3, delay: 1.0, kind: 'hold', ally: true, noCut: true, kl: true,
-    hint: 'Gives one ally Revive.',
-    note: 'Revive: if they fall, they get back up once with 25% HP. Fails if you miss the timing.',
+    hint: 'Give one ally a second chance.',
+    note: 'Time the release to grant Revive. If they fall, they get back up once with 25% of max HP.',
     lead: [[0.12, 'klCup', 0.14], [0.36, 'klBlow', 0.1]],
     blows: [
       { at: 1.15, input: 'hold', wt: 0, grant: { id: 'revive' }, kl: 1, fly: 0.24, wind: -0.62, sfx: 'draw', notch: 0.52,
@@ -169,8 +169,8 @@ Object.assign(MOVES, {
   // quick as breathing, each hanging beside the first; then she snaps her fingers. Time starts, and all four land at once.
   stillSecond: {
     name: 'Still Second', who: 'archer', lore: 'sable', ranged: true, cost: 4, delay: 1.5, kind: 'hold', noCut: true, ss: true,
-    hint: 'Deals massive damage to one enemy in 4 hits.',
-    note: "Delays the enemy's next turn.",
+    hint: 'Hit one enemy 4 times and delay its turn.',
+    note: 'Massive damage. A clean shot doubles the delay.',
     lead: [[0.12, 'ssReady', 0.14]],
     blows: [
       { at: 1.0, input: 'hold', beat: true, wt: 0, ss: 1, wind: -0.7, sfx: 'draw', notch: 0.5,
@@ -192,8 +192,8 @@ Object.assign(MOVES, {
   // target, flickering; she brings her arm down at it like a judge, and a branching bolt comes down.
   thunderhead: {
     name: 'Thunderhead', who: 'archer', lore: 'kite', ranged: true, cost: 3, delay: 1.3, power: 1.4, kind: 'hold', noCut: true, el: 'storm', th: true,
-    hint: 'Deals medium damage to one enemy.',
-    note: 'A clean shot Stuns the enemy: it loses its next turn.',
+    hint: 'Stun one enemy with a clean shot.',
+    note: 'Medium damage. A Stunned enemy loses its next turn.',
     lead: [[0.12, 'thSet', 0.14]],
     blows: [
       { at: 0.95, input: 'hold', beat: true, wt: 0, th: 1, wind: -0.7, sfx: 'draw', notch: 0.55,
@@ -211,7 +211,7 @@ LORE.stag = { name: 'White Stag', from: 'sg2Tracks', move: 'ghostHerd', says: 'R
 LORE.bearer = { name: 'Frozen Bearer', from: 'fgCoffin', move: 'rimeCoffin', says: 'Cold enough to keep. Good.' };
 LORE.roof = { name: 'Thing on the Roof', from: 'rfSnatch', move: 'snareLine', says: 'Down here. With the rest of us.' };
 LORE.bwtall = { name: 'Bell Warden', from: 'bwPeal', move: 'knell', says: 'Hear that? Now nobody talks.' };
-LORE.stranger = { name: 'The Stranger', from: 'vgKeep', move: 'keptLight', says: 'A lantern to keep you. Not to keep you in.' };
+LORE.stranger = { name: 'The Stranger', from: 'vgKeep', move: 'keptLight', says: "If you fall, look for my light. I'll get you up." };
 LORE.sable = { name: 'Sable', from: 'saStop', move: 'stillSecond', says: "One second. That's all I need." };
 LORE.kite = { name: 'Storm Kite', from: 'ktBolt', move: 'thunderhead', says: 'Up, then down. Simple.' };
 LORE.stalker = { name: 'Mire Stalker', from: 'msHide', move: 'mistVeil', says: "Can't hit what you can't find." };

@@ -30,7 +30,7 @@ function sfkArt(k, POSES, draw, o = {}) {
   return A;
 }
 // something that stays on the stage all fight long, once for each fight. y: the floor line it's drawn on
-const sfkProp = (v, key, y, draw) => { const F = View.F, n = 'sfP_' + key; if (v[n] === F) return; v[n] = F; (View.props = View.props || []).push({ F, t0: -1e9, t1: 1e9, y, draw: (q, t) => { if (v.alpha > 0 || key[0] === '!') draw(q, t); } }); };
+const sfkProp = (v, key, y, draw) => { const F = View.F, n = 'sfP_' + key; if (v[n] === F) return; v[n] = F; (View.props = View.props || []).push({ F, of: v, t0: -1e9, t1: 1e9, y, draw: (q, t) => { if (v.alpha > 0 || key[0] === '!') draw(q, t); } }); };
 // what stands on still water, upside down in it: broken lines, less and less of it. lift: how far off the water it is
 function sfkMirror(q, st, x, y, flip, lift, t, o = {}) {
   if (!st || !st.c || !st.w) return; const n = Math.min(st.h, o.len || 90), from = Math.round(-st.oy) - 1, a0 = q.globalAlpha; q.save(); q.translate(Math.round(x), Math.round(y)); if (flip) q.scale(-1, 1); q.imageSmoothingEnabled = false;

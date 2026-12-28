@@ -20,50 +20,50 @@
 // 'fail' or nothing, for each event of the fight (and e = null once a frame). again: his line after a miss. turns: no tries, but let go after this many turns.
 const LESSONS = [
   { id: 'cuts', mood: 'lesson', turn: 'hero',
-    say: 'Your cuts land three times. Press as each one lands, not before. Attack.',
-    goal: 'Attack: Space as each of the three cuts lands.',
-    again: 'Too early, or too late. Watch the blade, not your hands.',
+    say: 'Choose Attack. Three cuts. Tap Space as each one lands.',
+    goal: 'Tap Space on each of the 3 hits.',
+    again: 'Keep your eyes on the blade. Try again.',
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'hero' && e.act.id === KITS.hero.basic
       ? (!e.act.cut && e.act.blows.every(b => b.grade === 'clean' || b.grade === 'good') ? 'done' : 'fail') : null },
   { id: 'block', mood: 'lesson', turn: 'golem', move: 'slam',
-    say: 'Now it swings at you. Space as the fist lands. Not when it draws back: when it lands.',
-    goal: 'Block: Space as the blow lands.',
+    say: 'His turn. Wait till that fist gets to you, then tap Space.',
+    goal: 'Tap Space to block as the hit lands.',
     again: 'You flinched. Wait for it.',
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
       ? (e.act.blows.every(b => b.key === 'act' && (b.grade === 'clean' || b.grade === 'good')) ? 'done' : 'fail') : null },
   { id: 'counter', mood: 'lesson', turn: 'golem', move: 'barrage',
-    say: 'Block every blow of a string clean and you answer it. The hammer comes late. Don\'t guess the beat.',
-    goal: 'Block all three blows clean, for a counter.',
-    again: 'One got through. Again.',
+    say: 'Block all three cleanly and you get a counter. Watch the hammer. That last swing comes late.',
+    goal: 'Get CLEAN on all 3 blocks to counter.',
+    again: 'Closer to the hit this time. Again.',
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
       ? (e.act.blows.every(b => b.key === 'act' && b.grade === 'clean') ? 'done' : 'fail') : null },
   { id: 'dodge', mood: 'neutral', turn: 'golem', move: 'pound',
-    say: 'Or step aside. Shift. A dodge takes nothing, but it never earns a counter.',
-    goal: 'Dodge the ground pound: Shift as the wave reaches you.',
+    say: 'See that wave? Tap Shift to dodge it. You avoid the damage, but you get no counter.',
+    goal: 'Tap Shift when the wave reaches you.',
     again: 'Shift, as the wave reaches you.',
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
       ? (e.act.blows.every(b => b.key === 'dodge' && (b.grade === 'clean' || b.grade === 'good')) ? 'done' : 'fail') : null },
   { id: 'focus', mood: 'lesson', turn: 'hero',
-    say: 'Clean cuts and clean blocks feed your Focus: the pips under your HP bar. Spend it. Skills, then Quick Slash.',
-    goal: 'Use a skill: Skills, then Quick Slash.',
+    say: 'See those dots under your HP? That\'s Focus. Clean hits and blocks fill it. Try spending some on Quick Slash.',
+    goal: 'Choose Skills, then Quick Slash.',
     again: 'A skill. Skills, then Quick Slash.',
     setup: F => { const h = lessonHero(F); h.focus = Math.max(h.focus, F.costOf(MOVES.quickSlash)); },
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'hero' ? (e.act.move.cost && !e.act.move.ult ? 'done' : 'fail') : null },
   { id: 'heat', mood: 'eyeopen', turn: null,
-    say: 'Land them clean and don\'t get hit, and the blade warms. That\'s Heat: every cut bites harder. Take a blow and it cools.',
-    goal: 'Build Heat to two embers.', turns: 8,
+    say: 'Feel the hilt getting warm? Clean hits and blocks build Heat. It makes your cuts stronger. Get hit and it cools.',
+    goal: 'Build 4 Heat to light 2 embers.', turns: 8,
     judge: F => (lessonHero(F).heat >= 4 ? 'done' : null) },
   { id: 'break', mood: 'lesson', turn: null,
-    say: 'Clean cuts shake it. Fill the stagger bar under its HP and it breaks: it loses a turn, and every blow hits harder.',
-    goal: 'Break it: fill its stagger bar.', turns: 10,
+    say: 'Fill the stagger bar under his HP and he\'ll lose a turn. Hit him while he\'s down. It hurts more.',
+    goal: 'Fill the golem\'s stagger bar to break him.', turns: 10,
     judge: F => (lessonFoe(F).broken ? 'done' : null) },
   { id: 'finish', mood: 'eyeopen', turn: null,
     say: 'Now finish it.',
-    goal: 'Win the sparring.',
+    goal: 'Defeat the golem.',
     setup: F => { lessonFoe(F).minHp = 0; },
     judge: F => (F.over === 'won' ? 'done' : null) },
 ];
-const LESSON_PRAISE = ['Good.', 'Better.', 'Like that. Every time.', 'Hm. Not bad.', 'Good. Remember it.', 'Again like that, on the road.', 'Good.'];
+const LESSON_PRAISE = ['Good.', 'Better.', 'Like that. Every time.', 'Hm. Not bad.', 'Good. Remember it.', 'Remember that on the road.', 'Good.'];
 const LESSON_LETGO = 'Close enough. The road will teach you the rest.';
 // (v0.56.0) The user: "the yard lessons should not advance until the player succeeds or exits, cause then they just gotta
 // restart anyway". A lesson is never let go: a miss is tried again until it is passed, and Escape leaves. Only the first
@@ -233,11 +233,12 @@ const Tutorial = {
 
 if (typeof CUTSCENES !== 'undefined') CUTSCENES.lessonsDone = [
   { pic: 'intro-yard', desc: 'A walled training yard at dawn: an old sword master, arms folded; the young swordsman facing a stone training golem.',
-    lines: [{ who: 'master', mood: 'impressed', text: "Good. You can take the road now." },
-      { who: 'hero', mood: 'half', text: "You mean it? We're done?" },
-      { who: 'master', mood: 'lesson', text: "For today. Come back to the Yard after your climb. I want to work on that backhand." },
-      { who: 'master', mood: 'neutral', text: "Don't worry about getting to the top today. See how far you get." },
-      { who: 'hero', mood: 'neutral', text: 'And if I fall again?' },
-      { who: 'master', mood: 'lesson', text: 'Then the ember brings you home, same as last time, and you start over.' },
-      { who: 'hero', mood: 'determined', text: 'Okay. I\'ll go today.' }] },
+    lines: [{ who: 'master', mood: 'impressed', text: "Good. Off you go." },
+      { who: 'hero', mood: 'half', text: "You're letting me go?" },
+      { who: 'master', mood: 'lesson', text: "I saw your bag by the gate." },
+      { who: 'master', mood: 'neutral', text: "If it gets dark before you reach the shrine, turn round." },
+      { who: 'hero', mood: 'worried', text: "You won't come after me this time?" },
+      { who: 'master', mood: 'lesson', text: 'No. If you fall, the ember will bring you home.' },
+      { who: 'master', mood: 'neutral', text: "Come back to the Yard tomorrow, would you? We still have to fix that backhand." },
+      { who: 'hero', mood: 'half', text: 'I\'ll be here.' }] },
 ];

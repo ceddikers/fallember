@@ -12,9 +12,13 @@ const TPDeck = (() => {
   const U = TPUI, F = TPFeel, { Stage, CW, CH, card, over, tap, num, GOOD } = U, { DRAW, priceOf } = TP.parts, { DEFS } = TP, calm = F.calm;
   const FLY = 0.38, MIX = 0.46, out = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3), inn = u => { u = clamp(u, 0, 1); return u * u * u; };
   let N = [0, 0], wait = new Set(), left = [[], []], mix = [-9, -9], hop = [-9, -9], seen = [0, 0], pin = false, openT = -9, was = false;
-  const M = () => TP.match, G = () => M() && M().G, on = () => { const g = G(); return !!(g && g.decks); }, small = 14 / CW;
+  const M = () => Proto.cur?.deckView || TP.match, G = () => M() && M().G, on = () => { const g = G(); return !!(g && g.decks); }, small = 14 / CW;
+  // Three Fields supplies a deckView. Classic keeps its own choreography.
+  const fields = () => !!Proto.cur?.deckView;
+  const peel = [-9, -9];
+  const paperStep = z => fields() && z < .4 ? .22 : Math.min(z * 1.7, 1.25);
 
-  function clear() { N = [0, 0]; wait = new Set(); left = [[], []]; mix = [-9, -9]; hop = [-9, -9]; seen = [0, 0]; pin = was = false; openT = -9; }
+  function clear() { N = [0, 0]; wait = new Set(); left = [[], []]; mix = [-9, -9]; hop = [-9, -9]; seen = [0, 0]; pin = was = false; openT = -9; peel.fill(-9); }
   // where a deck lies: its middle, and how large its cards are
   function at(w) { const m = M(), L = m.L; if (w) return { x: m.pileX || W - 20, y: m.theirY || 12, s: small }; const d = L && L.deck; return d ? { x: d.x + d.w / 2, y: d.y + d.h / 2, s: d.z } : { x: W - 40, y: H - 30, s: 0.7 }; }
   const hand = w => { const g = G(); return on() ? left[w].concat(wait.size ? g.hands[w].filter(c => !wait.has(c.uid)) : g.hands[w]) : g.hands[w]; };
@@ -27,8 +31,95 @@ const TPDeck = (() => {
   }
 
   // ---------------------------------------------------------------- one card out of a deck, or into it
+  // A crisp edge release on the right, then a softer double contact on felt.
+  // Play the whole opening as a single riffle, with one tick per pair of cards.
+  if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
+    tpPaperPull(S,t,{deal,foe,index}) {
+      const pan=foe?-.28:.32;
+      if (deal) {
+        S.burst(t,{dur:.023,f:3300-167*index,f1:1340,gain:.083,air:0,pan});
+        S.swish(t,{dur:.085,f0:1330,fp:3800,f1:820,gain:.045,peak:.4,pan:.13,air:.12});
+        return;
+      }
+      const v=foe?.58:1;
+      S.burst(t,{dur:.03,f:2210,f1:1100,q:1.5,gain:.112*v,air:0,pan});
+      S.scrape(t+.008,{dur:.102,f0:960,f1:3820,flutter:84,gain:.066*v,q:1.1,air:.15,pan});
+      S.swish(t+.054,{dur:.151,f0:930,fp:4130,f1:1460,gain:.086*v,peak:.54,pan:.18,air:.2});
+    },
+    tpPaperRest(S,t,foe) {
+      const v=foe?.45:1, pan=foe?-.16:.03;
+      S.burst(t,{dur:.046,f:1045,f1:380,q:1.12,gain:.119*v,pan,air:.08});
+      S.thump(t,{dur:.07,f0:268,f1:107,gain:.077*v,pan,air:.07});
+      S.burst(t+.014,{dur:.033,f:2510,f1:1420,gain:.055*v,pan,air:0});
+    }
+  });
+
+  function fieldTake(w,uid,f,d,deal) {
+    const T=calm?.08:deal?(w?.19:.30):w?.23:.42;
+    if (calm) {
+      // No turning, lifting or flashes. Reveal exactly when the count changes.
+      F.later(d+T,()=>{
+        N[f]=Math.max(0,N[f]-1);
+        wait.delete(uid);
+        if (!deal || !wait.size) F.say('tpPaperRest',deal?0:w);
+      });
+      return d+T;
+    }
+    F.later(d,()=>{
+      const m=M(), P=at(f), hand=m.G.hands[w];
+      const index=hand.findIndex(c=>c.uid===uid);
+      // The last card starts at felt height. A full pile starts at its top edge.
+      P.y-=Math.max(0,Math.min(16,N[f])-1)*paperStep(P.s);
+      N[f]=Math.max(0,N[f]-1);
+      peel[f]=Proto.t;
+      if (!deal || !w) F.say('tpPaperPull',{deal,foe:w,index});
+      if (w) {
+        // The Dealer's arriving card is always a back, including on the
+        // very last frame. Aim for its eventual slot even during the deal.
+        const step=Math.min(10,60/Math.max(1,hand.length-1));
+        const end=P.x+27+step*index;
+        F.ghost({id:'b1',v:0,uid},P,end,12,0,T,
+          {s1:small,up:1.4,big:.09,spin:.093,face:{back:m.backOf(1)}});
+        F.later(T,()=>{wait.delete(uid);if(!deal)F.say('tpPaperRest',w);});
+        return;
+      }
+      wait.delete(uid);
+      F.seat(uid,P.x,P.y,P.s);
+      F.fly(uid,{
+        d:T,flip:true,up:0,
+        path(b,u,from,x,y,z) {
+          // Fan out from the same corner and roll face up at the top of the arc.
+          // A solitary draw takes an extra beat above its slot, then drops in.
+          const reach=out(u/(deal?1:.72)), arc=Math.sin(Math.PI*u);
+          const lower=inn((u-.68)/.32);
+          const lift=deal?0:out(u/.58)*(1-lower);
+          b.x=lerp(from.x,x,reach);
+          b.y=lerp(from.y,y,reach)-(deal?14:8)*arc-20*lift*z;
+          b.s=lerp(from.s,z,reach)*(1+.139*lift);
+          b.r=arc*((deal?.18:.22)-u*.27);
+          b.h=0;
+          b.sh=arc*9+lift*6;
+          b.turn=clamp((u-.09)/(deal?.46:.37),0,1);
+        },
+        land(b) {
+          b.q=0;
+          if (deal && index!==hand.length-1) return;
+          F.say('tpPaperRest',w);
+          // Two little flecks from the corners. Keep the illustration clear.
+          if (!deal) for (const side of [-1,1]) {
+            F.spray(b.x+side*CW*b.s/2,b.y+CH*b.s*.24,
+              {n:3,a0:side<0?-2.32:-.82,spread:.84,v:68,g:154,life:.16,s:1.3,w:3,
+               col:['#fff3c5','#f3bb76','#964f2e']});
+          }
+        }
+      });
+    });
+    return d+T;
+  }
+
   // Card uid goes from deck f to the hand of w, d seconds from now. o: deal (the first hand: quick), up (it is stronger by so much for it). Returns when it is in the hand
   function take(w, uid, f, d, o = {}) {
+    if (fields()) return fieldTake(w,uid,f,d,!!o.deal);
     const T = calm ? 0.14 : o.deal ? (w ? 0.24 : 0.36) : w ? 0.36 : f !== w ? 0.74 : 0.58;
     F.later(d, () => {
       const m = M(), P = at(f); N[f] = Math.max(0, N[f] - 1); if (o.deal) { if (!w) F.say('tpDeal'); } else F.say('tpDraw', w);
@@ -51,9 +142,16 @@ const TPDeck = (() => {
 
   // ---------------------------------------------------------------- the moments
   // the first hands, d seconds from now (null: not yet. Both decks are whole). Whoever plays first draws for their turn after that: turn()
+  // The Fields mulligan already showed the player taking each card.
+  function seated() {
+    clear();
+    N=G().decks.map(cards=>cards.length);
+  }
   function deal(d) {
     const g = G(); clear(); if (!on()) return 0; N = [0, 1].map(w => g.decks[w].length + g.hands[w].length); const first = catch_(true).drew.map(q => q.uid); let end = d || 0;
-    for (const w of [0, 1]) { g.hands[w].forEach(c => wait.add(c.uid)); if (d != null) g.hands[w].filter(c => !first.includes(c.uid)).forEach((c, i) => { end = Math.max(end, take(w, c.uid, w, d + i * (calm ? 0.02 : 0.085) + (w ? 0.04 : 0), { deal: true })); }); } return end;
+    if (fields() && !calm && d!=null) peel.fill(Proto.t+d-.126);
+    const stride=calm?.02:fields()?.066:.085;
+    for (const w of [0, 1]) { g.hands[w].forEach(c => wait.add(c.uid)); if (d != null) g.hands[w].filter(c => !first.includes(c.uid)).forEach((c, i) => { end = Math.max(end, take(w, c.uid, w, d + i * stride + (w ? 0.04 : 0), { deal: true })); }); } return end;
   }
   // A turn begins. Returns when its card is in the hand. (A Shellback on the table grows by it, and that is seen as the card arrives)
   function turn(d) {
@@ -80,20 +178,37 @@ const TPDeck = (() => {
 
   // ---------------------------------------------------------------- the piles
   // n cards, one on another: each shows a thin edge of paper under the next, so you can see how many are left
-  function stack(x, y, z, n, back, u, m = 0) {
-    const g = UI.g, w = CW * z, h = CH * z, e = Math.min(z * 1.7, 1.25); g.save(); g.translate(x, y); g.fillStyle = 'rgba(4,2,6,0.5)'; g.beginPath(); g.roundRect(-w / 2 + 1.5, -h / 2 + 2, w + 1, h + 1, 2); g.fill();
+  function stack(x, y, z, n, back, u, flick) {
+    const g = UI.g, w = CW * z, h = CH * z, e = paperStep(z); g.save(); g.translate(x, y); g.fillStyle = 'rgba(4,2,6,0.5)'; g.beginPath(); g.roundRect(-w / 2 + 1.5, -h / 2 + 2, w + 1, h + 1, 2); g.fill();
     // (shuffled: every other card swings out to its own side and back in, the lowest first)
     const one = (i, top) => { const v = u < 1 ? clamp((u - i / n * 0.3) / 0.7, 0, 1) : 1, s = v < 1 ? Math.sin(v * Math.PI) : 0, d = i % 2 ? 1 : -1; g.save(); g.translate(d * s * w * 0.52, -i * e - s * 3); g.rotate(d * s * 0.16); if (top || s) { const [bw, bh] = w < 20 ? [18, 24] : [CW, CH]; g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(-w / 2, -h / 2); g.scale(w / bw, h / bh); CardFace.put(g, CardFace.back(bw, bh, back), 0, 0); g.restore(); } if (!top && !s) { g.fillStyle = i % 2 ? '#b9a88c' : '#e4d6ba'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 1.6); g.fill(); g.fillStyle = 'rgba(20,8,10,0.45)'; g.fillRect(-w / 2, h / 2 - 0.4, w, 0.4); } g.restore(); };
-    for (let i = 0; i < n; i++) one(i, i === n - 1); g.restore(); return (n - 1) * e;
+    for (let i=0;i<n;i++) {
+      const depth=n-i-1;
+      if (flick && depth<3) {
+        // The next back follows the outgoing card by a few pixels. Its two
+        // neighbours part by progressively less, revealing the paper edges.
+        const shift=flick*(depth===0?1:depth===1?-.6:.27);
+        g.save();
+        g.translate(w*.069*shift,-h*.028*Math.abs(shift));
+        g.rotate(shift*.064);
+        one(i,depth===0);
+        g.restore();
+      } else one(i,depth===0);
+    }
+    g.restore();
+    return (n-1)*e;
   }
-  const words = w => { const n = G().decks[w].length; return `${w ? "Your opponent's deck" : 'Your deck'}: ${n ? `${n} card${n === 1 ? '' : 's'}` : 'no cards left'}. ${w ? 'Your opponent draws' : 'You draw'} ${DRAW.turn === 1 ? 'a card' : `${DRAW.turn} cards`} at the start of every turn.`; };
+  const words = w => { const n = fields() ? N[w] : G().decks[w].length; return `${w ? "Your opponent's deck" : 'Your deck'}: ${n ? `${n} card${n === 1 ? '' : 's'}` : 'no cards left'}. ${w ? 'Your opponent draws' : 'You draw'} ${DRAW.turn === 1 ? 'a card' : `${DRAW.turn} cards`} at the start of every turn.`; };
   function draw(w, xo = 0, yo = 0) {
     if (!on()) return; const m = M(), P = at(w), t = Proto.t, g = UI.g, n = Math.min(N[w], 16), x = P.x + xo, y = P.y + yo, w1 = CW * P.s, h1 = CH * P.s, u = clamp((t - mix[w]) / MIX, 0, 1), a = t - hop[w], k = calm ? 0 : a >= 0 && a < 0.22 ? Math.sin(a / 0.22 * Math.PI) : 0, ov = over(x - w1 / 2 - 2, y - h1 / 2 - 8, w1 + 4, h1 + 12);
     if (!n) { TPLook.dent(U.snap(x - w1 / 2), U.snap(y - h1 / 2), w1, h1); }
-    const up = n ? stack(x, y - (ov && !w ? 1.5 : 0), P.s * (1 + 0.07 * k), n, m.backOf(w), u) : 0;
+    const age=(t-peel[w])/.126;
+    const flick=age>=0 && age<1?(w?1:-1)*Math.sin(Math.PI*age)*(1-age*age):0;
+    const up = n ? stack(x, y - (ov && !w ? 1.5 : 0), P.s * (1 + 0.07 * k), n, m.backOf(w), u, flick) : 0;
     if (w) { uiText(String(N[w]), x + w1 / 2 + 3, y + 3.5, { color: N[w] ? '#e8dcc4' : HY.dim }); if (ov) U.TIP = words(1); return; }
     // (how many: on a little plate over its foot)
     if (u >= 1 || !n) { const s = String(N[0]), pw = Math.max(15, uiTextW(s) + 13), py = y + h1 / 2 - 7; slabby(x - pw / 2, py, pw, 13, ov); num(g, s, x + 0.5, py + 1.5, 1, N[0] ? (k ? '#ffffff' : '#ffe6a8') : HY.dim, { align: 'center' }); }
+    if(fields() && m.s.opening)return;
     if (ov && !U.Drag && !U.Peek) { U.TIP = words(0); if (!was) openT = t; } const list = (ov && !Stage.touch || pin) && !U.Drag && !U.Peek && !m.ended() && m.introT == null; if (list && !(ov && was) && !pin) openT = t; was = ov;
     if (pin) tap(0, 0, W, H, 'deckveil', () => { pin = false; }, { pad: 0 }); tap(x - w1 / 2 - 2, y - h1 / 2 - 8, w1 + 4, h1 + 14, 'deck', () => { if (Stage.touch) { pin = !pin; openT = t; F.say('tpOver'); } }, { pad: 3 });
     if (list && G().decks[0].length && t - openT > (pin ? 0 : 0.25)) m.tags.push(() => leftIn(x, y - h1 / 2 - up - 10, t - openT - (pin ? 0 : 0.25)));
@@ -101,11 +216,11 @@ const TPDeck = (() => {
   function slabby(x, y, w, h, hot) { const g = UI.g; g.fillStyle = 'rgba(4,2,6,0.6)'; g.beginPath(); g.roundRect(x + 1, y + 1.5, w, h, 3); g.fill(); g.fillStyle = hot ? HOT[1] : '#a8722e'; g.beginPath(); g.roundRect(x, y, w, h, 3); g.fill(); g.fillStyle = '#1a0e10'; g.beginPath(); g.roundRect(x + 1, y + 1, w - 2, h - 2, 2.2); g.fill(); }
   // What is still in your deck, by what it costs. (Never in the order it lies in: nobody knows that)
   function leftIn(x, y, a) {
-    const g = UI.g, D = G().decks[0].concat(G().hands[0].filter(c => wait.has(c.uid))).slice().sort((p, q) => priceOf(p.id) - priceOf(q.id) || (DEFS[p.id].name < DEFS[q.id].name ? -1 : 1) || p.v - q.v), n = D.length, per = Math.min(n, Stage.wide ? 6 : 5), z = Stage.wide ? 0.8 : 0.72, gap = 5, cw = CW * z + gap, ch = CH * z + gap + 2, w = Math.max(per * cw - gap + 18, uiTextW('LEFT IN YOUR DECK') + 26), h = Math.ceil(n / per) * ch + 24, k = back(a, 0.18, 1.2), X = Math.round(clamp(x - w / 2, 5, W - w - 5)), Y = Math.round(Math.max(5, y - h - 5 + (1 - k) * 8));
+    const g = UI.g, D = G().decks[0].concat(G().hands[0].filter(c => wait.has(c.uid))).slice().sort((p, q) => p.field ? p.field.cost - q.field.cost || p.field.name.localeCompare(q.field.name) : priceOf(p.id) - priceOf(q.id) || (DEFS[p.id].name < DEFS[q.id].name ? -1 : 1) || p.v - q.v), n = D.length, per = Math.min(n, Stage.wide ? 6 : 5), z = Stage.wide ? 0.8 : 0.72, gap = 5, cw = CW * z + gap, ch = CH * z + gap + 2, w = Math.max(per * cw - gap + 18, uiTextW('LEFT IN YOUR DECK') + 26), h = Math.ceil(n / per) * ch + 24, k = back(a, 0.18, 1.2), X = Math.round(clamp(x - w / 2, 5, W - w - 5)), Y = Math.round(Math.max(5, y - h - 5 + (1 - k) * 8));
     g.save(); g.globalAlpha = ease(a, 0.1); g.fillStyle = 'rgba(5,4,10,0.7)'; g.fillRect(X + 4, Y + 5, w, h); g.fillStyle = HOT[2]; g.fillRect(X - 1.5, Y - 1.5, w + 3, h + 3); g.beginPath(); const px = clamp(x, X + 12, X + w - 12); g.moveTo(px - 7, Y + h + 1); g.lineTo(px, Y + h + 8); g.lineTo(px + 7, Y + h + 1); g.fill(); g.fillStyle = '#171012'; g.fillRect(X, Y, w, h); g.fillStyle = '#3a1c10'; g.fillRect(X, Y, w, 15); uiText('LEFT IN YOUR DECK', X + 9, Y + 11, { color: HOT[1] });
     D.forEach((c, i) => { const r = Math.floor(i / per), row = Math.min(per, n - r * per); card(g, c, X + (w - row * cw + gap) / 2 + (i % per) * cw, Y + 21 + r * ch, { z }); }); g.restore();
   }
 
-  return { on, clear, catch_, deal, turn, stage, home, bless, put, shuffle, take, hand, draw, at, get N() { return N; }, waits: uid => wait.has(uid), get busy() { return wait.size > 0; } };
+  return { on, clear, catch_, seated, deal, turn, stage, home, bless, put, shuffle, take, hand, draw, at, get N() { return N; }, waits: uid => wait.has(uid), get busy() { return wait.size > 0; } };
 })();
 window.TPDeck = TPDeck;

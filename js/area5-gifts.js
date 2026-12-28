@@ -17,15 +17,15 @@ const A5_SECRET_BOONS = { fairfoul: ['fairDay', 'foulDay', 'sameBeam'], modeller
 if (typeof BOONS !== 'undefined') {
   const B = (own, name, text, mod) => ({ party: true, tier: 2, set: true, own, name, text, mod });
   Object.assign(BOONS, {
-    fairDay:    B('FAIR AND FOUL', 'Set Fair', 'While nobody on the field has a bad effect, everyone deals 15% more damage.', { fairDay: 0.15 }),
-    foulDay:    B('FAIR AND FOUL', 'Here Comes the Rain', 'Enemies with a bad effect on them deal 15% less damage.', { foulDay: 0.15 }),
-    sameBeam:   B('FAIR AND FOUL', 'On the Same Beam', 'Once each fight, when a fighter drops below 30% HP, they trade HP with whoever has the most.', { sameBeam: 0.3 }),
+    fairDay:    B('FAIR AND FOUL', 'Set Fair', 'If no active ally has a bad effect, the party deals 15% more damage.', { fairDay: 0.15 }),
+    foulDay:    B('FAIR AND FOUL', 'Here Comes the Rain', 'Enemies with a bad effect deal 15% less damage.', { foulDay: 0.15 }),
+    sameBeam:   B('FAIR AND FOUL', 'On the Same Beam', 'Once per fight, an ally who falls below 30% HP swaps HP percentages with the healthiest ally if over 10 points apart.', { sameBeam: 0.3 }),
     inBottle:   B('THE MODEL MAKER', 'In a Bottle', 'Elites start each fight with 25% less HP.', { inBottle: 0.25 }),
     keepDry:    B('THE MODEL MAKER', 'Keep Dry', 'The first hit each fighter takes in a fight deals 45% less damage.', { keepDry: 0.45 }),
     smallParts: B('THE MODEL MAKER', 'Small Parts', 'Enemies below half HP deal 20% less damage.', { smallParts: 0.2 }),
-    whiteQueen: B('THE LODGER', 'The White Queen', 'Once each fight, whoever takes an enemy below half HP gets another turn right after.', { whiteQueen: 1 }),
-    pawnEnd:    B('THE LODGER', 'To the End of the Board', "At the start of a fighter's 6th turn in a fight, their ultimate is ready.", { pawnEnd: 6 }),
-    mateInOne:  B('THE LODGER', 'Mate in One', 'Attacks deal 60% more damage to enemies with less than 20% HP left.', { mateInOne: 0.6 }),
+    whiteQueen: B('THE LODGER', 'The White Queen', 'The first ally to knock an enemy below half HP each fight takes another turn immediately.', { whiteQueen: 1 }),
+    pawnEnd:    B('THE LODGER', 'To the End of the Board', "Each fighter starts their 6th turn with a full ultimate ring.", { pawnEnd: 6 }),
+    mateInOne:  B('THE LODGER', 'Mate in One', 'Attacks deal 60% more damage to enemies below 20% HP.', { mateInOne: 0.6 }),
   });
 }
 if (typeof BOON_ICONS !== 'undefined') {

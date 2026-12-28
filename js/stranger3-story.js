@@ -2,7 +2,7 @@
 // (plan 52 scenes 13 and 15, plan 54 section 3) The Stranger's second fight: what happens before it and after it.
 //   strangerSwords  they come into the wound and he is waiting, as he promised. He asks once for it to be left open, won't say
 //                   why yet, and shows them what he carried up. The fight opens with those swords coming down (js/foes/stranger3-stand-fx.js).
-//   area3Truth      the first win. He tells them what the embers are. Ash doesn't believe him and starts to pull the wound shut
+//   area3Truth      the first win. He tells them what the embers are. Ash tries to leave a gap just wide enough for them
 //                   with his sword: the embers go out by the hundred, and the voice in the sword shouts at him to let go. It is his
 //                   sister. He lets go, everything lights again, and she carries them all home.
 // Way in: Run.fight (below) and the boss's afterCut (js/area3.js). Viewer: tools/bridgeway.html?id=swords | swordsagain | truth
@@ -34,64 +34,86 @@ function s3SwordsLines(has, how) {
   add('edge', 'stranger', 'smile', 'There you are. Come in from the edge, it\'s a long way down.');
   if (who !== 'hero') {
     add('embers', who, who === 'mage' ? 'surprised' : 'neutral', 'Are those all embers?');
-    add('all', 'stranger', 'lantern', 'All of them. You can touch one, if you\'re gentle.');
+    add('all', 'stranger', 'lantern', 'All of them. You can touch one, if you\'re gentle.', { friends: { mage: 'lean' } });
   }
-  add('said', 'hero', 'neutral', "You promised you'd tell me what happens to the embers.");
-  add('will', 'stranger', 'smile', 'I did. Would you put your sword down first, please?');
-  add('use', 'hero', 'neutral', 'Last time I listened to you, you tried to stop me.');
-  add('ask', 'stranger', 'sad', 'I\'ll stop you again if I have to. If you close the wound, every one of these lights will go out.');
+  add('said', has('healer') ? 'healer' : 'hero', 'worried', has('healer') ? "You promised you'd tell us. What happened when you brought that sword up here? The one we heard singing." : "You promised. What happened to the sword you heard singing at the Abbey?");
+  add('will', 'stranger', 'sad', "Just about where you're standing, a light came out of it. It called me by my name.", { friends: { healer: 'lean', archer: 'look' }, cueWord: 'name' });
+  add('answer', 'hero', 'worried', "What did you say to it?");
+  add('listen', 'stranger', 'sad', "Nothing. I dropped the sword. By the time I picked it up, the light was gone.", { hold: 0.55 });
+  add('please', 'stranger', 'asking', "Would you put yours down, please?", { friends: { hero: 'look' }, cueWord: 'yours' });
+  add('use', 'hero', 'determined', "So you can take it back to the Abbey? No.");
+  add('ask', 'stranger', 'sad', 'I\'ll stop you again if I have to. If you close the wound, every one of these lights will go out.', { friends: { mage: 'bow' }, cueWord: "lights" });
   add('why', 'hero', 'neutral', 'And the monsters will stop coming down the mountain.');
-  add('stall', 'stranger', 'sad', 'Yes. But the ember in your sword will go out too. Have you thought about that?');
-  add('are', 'hero', 'deadpan', 'I can get home on foot.');
-  add('little', 'stranger', 'sad', "I know you can. I'm worried about who's carrying you.");
+  add('stall', 'stranger', 'sad', 'Yes. But the ember in your sword will go out too. Have you thought about that?', { friends: { hero: 'lean' }, cueWord: "too" });
+  add('are', 'hero', 'determined', "Then I'll walk home.");
+  if (typeof Bank !== 'undefined' && Bank.story.rival3Met) {
+    add('crawl', 'hero', 'worried', "Or crawl, if I have to.", { friends: { mage: 'bow', archer: 'bow' }, cueWord: 'crawl' });
+  }
+  add('little', 'stranger', 'sad', "I'm sure you'd manage. I'm worried about who'd be carrying you.", { friends: { healer: 'look' }, cueWord: "carrying" });
   if (has('healer')) {
-    add('dont', 'healer', 'worried', 'Please. Don\'t make me fight you again.');
-    add('big', 'stranger', 'sad', 'I\'m sorry, Celestia. Keep clear of the big one, will you?');
+    add('dont', 'healer', 'worried', 'Please. Don\'t make me fight you again.', { friends: { hero: 'bow' } });
+    add('big', 'stranger', 'sad', 'I\'m sorry, Celestia. Keep clear of the big one, will you?', { friends: { archer: 'tilt' }, cueWord: "big" });
   } else add('big', 'stranger', 'sad', 'Please keep clear of the big one.');
   add('what', first('archer', 'mage', 'duelist') || 'hero', 'surprised', 'The big what?');
-  add('carry', 'stranger', 'sad', 'You remember the swords at the Abbey? I brought seven up with me. Please don\'t make me take an eighth back.');
+  add('carry', 'stranger', 'sad', 'You remember the swords at the Abbey? I brought seven up with me. Please don\'t make me take an eighth back.', { friends: { duelist: 'recoil' }, cueWord: "seven" });
   return L;
 }
 function s3TruthLines(has) {
-  const { L, add, first, any } = s3Lines(has), E = (id, text) => L.push({ id, voice: 'ember', text });
-  add('how', 'stranger', 'sad', 'Did you ever wonder why that ember brings you home?');
-  add('sword', 'hero', 'neutral', 'That\'s what a live ember does.');
-  add('where', 'stranger', 'asking', 'I\'m afraid it isn\'t. I\'ve seen hundreds fall. Most of them don\'t move again.');
-  add('fell', 'hero', 'neutral', 'Then why does mine?');
-  if (any) add('before', first('mage', 'healer', 'archer', 'duelist'), has('mage') ? 'surprised' : 'neutral', 'Wait. You said you were worried about WHO was carrying him.');
+  const { L, add, first, any } = s3Lines(has), E = (id, text, o) => L.push({ id, voice: 'ember', text, ...o });
+  const B = typeof Bank !== 'undefined' && Bank.story, falls = B && Bank.falls && Bank.falls();
+  const chair = B && B.campAct8 && has('archer') && has('healer');
+  add('how', 'stranger', 'sad', falls ? "Did you ever wonder why that ember brings you home?" : "If you'd fallen on the way up, what would have brought you home?");
+  add('sword', 'hero', 'neutral', falls ? "That's what a live ember does." : "The ember in my sword. That's what they do.");
+  add('where', 'stranger', 'asking', 'I\'m afraid it isn\'t. I\'ve seen hundreds fall. Most of them don\'t move again.', { friends: { mage: 'lean' }, cueWord: "hundreds" });
+  add('fell', 'hero', 'neutral', falls ? 'Then why does mine?' : "How do you know mine would?");
+  if (any) add('before', first('mage', 'healer', 'archer', 'duelist'), has('mage') ? 'surprised' : 'neutral', "Wait. You said you were worried about who'd be carrying him. Who?", { friends: { hero: 'look' }, cueWord: 'who' });
   else { add('before', 'stranger', 'asking', "Who'd come all this way to bring you home?"); add('dunno', 'hero', 'neutral', "What do you mean, who?"); }
-  add('people', 'stranger', 'sad', "When someone dies on this mountain, the wound catches them. That's what an ember is. It's a person.");
+  add('people', 'stranger', 'sad', "When someone dies on this mountain, the wound catches them. That's what an ember is. It's a person.", { friends: { archer: 'bow', healer: 'bow' }, cueWord: "person" });
   if (any) add('those', first('archer', 'duelist', 'healer', 'mage'), 'worried', 'All of those?');
-  add('out', 'stranger', 'sad', (any ? 'Every one. ' : '') + "Close the wound and they'll be gone for good. Even the one in your sword.");
-  add('no', 'hero', 'determined', 'If that\'s true, why didn\'t you tell me at the Abbey? You\'d have said something.');
-  if (any) add('look', first('mage', 'healer', 'duelist', 'archer'), 'worried', 'They\'re going out! {hero}, they\'re all going out!');
+  add('out', 'stranger', 'sad', (any ? 'Every one. ' : '') + "Close the wound and they'll be gone for good. Even the one in your sword.", { friends: { duelist: 'bow' }, cueWord: 'sword' });
+  add('no', 'hero', 'worried', "What if I don't shut it all the way?");
+  add('gap', 'hero', 'determined', "I could leave a gap. Big enough for an ember. The monsters wouldn't fit.", { friends: { archer: 'look', healer: 'lean' }, cueWord: 'gap' });
+  add('stop', 'stranger', 'sad', "Wait. You won't be able to hold it there!", { friends: { mage: 'bow' } });
+  if (any) add('look', first('mage', 'healer', 'duelist', 'archer'), 'worried', 'They\'re going out! {hero}, they\'re all going out!', { friends: { archer: 'look' }, cueWord: "out" });
   else add('look', 'stranger', 'sad', 'Please, look up. They\'re going out.');
-  add('works', 'hero', 'determined', 'Wait, I can still stop it. I just have to...');
-  E('letgo', '{hero}! Let go! I\'m IN here!');
-  add('say', 'hero', 'surprised', 'Wait. Say that again. Say anything.');
-  E('elbow', 'Your elbow\'s sticking out again.');
+  add('works', 'hero', 'worried', "I'm trying to pull it loose! It's got my sword!");
+  E('letgo', '{hero}! Let go! I\'m IN here!', { cueWord: 'Let go', friends: { hero: 'recoil', mage: 'look' } });
+  add('say', 'hero', 'surprised', 'Say that again. Say anything.');
+  E('elbow', 'Your elbow\'s sticking out again.', { friends: { mage: 'recoil' }, cueWord: "elbow" });
   if (any) {
-    // (they have heard it say one word, at the nest: js/nest-story.js)
-    add('talk', first('mage', 'duelist', 'archer', 'healer'), 'surprised', typeof Bank !== 'undefined' && Bank.story && Bank.story.nestWord ? 'That\'s the voice we heard in the storm!' : 'Did your sword just talk?');
-    add('sis', 'hero', 'half', 'That\'s my sister.');
-    E('hi', 'Hi. I think I scared him.');
-    add('didnt', 'hero', 'worried', "I thought I'd forgotten what you sounded like.");
+    add('talk', first('mage', 'duelist', 'archer', 'healer'), 'worried', B && B.campAct5 ? "{hero}? Is that who you thought it was?" : B && B.nestWord ? "That's the voice from the storm. Who is she?" : "{hero}? Do you know her?");
+    add('sis', 'hero', 'half', 'That\'s my sister.', { friends: { mage: 'look', healer: 'bow' }, cueWord: "sister" });
   } else {
     add('talk', 'stranger', 'asking', 'Do you know her?');
     add('sis', 'hero', 'half', 'My sister.');
   }
+  E('hi', 'Hi.');
+  add('didnt', 'hero', 'worried', "I thought I'd forgotten what you sounded like.", { friends: { duelist: 'bow' }, cueWord: "forgotten" });
   add('long', 'hero', 'worried', 'How long have you been in there?');
-  E('woke', typeof Bank !== 'undefined' && Bank.falls && Bank.falls() ? "Since I died. I kept waking up on the way home with you." : "Since I died. I slept a lot. Sometimes I could hear you.");
+  E('woke', falls ? (falls === 1 ? "Since I died. I woke up when you fell. I had to get you home." : "Since I died. I kept waking up on the way home with you.") : "Since I died. I slept a lot. Sometimes I could hear you.");
   add('shut', 'hero', 'worried', 'And if I\'d shut it just now?');
-  E('gone', 'I\'d be gone, and so would they. He was telling you the truth.');
-  add('sorry', 'hero', 'worried', 'I nearly did it. You told me and I nearly did it anyway.');
-  add('same', 'stranger', 'smile', 'I should have told you at the Abbey. I\'m sorry I let you get this close.');
-  add('mon', first('archer', 'duelist', 'healer', 'mage') || 'hero', any ? 'worried' : 'neutral', 'But the monsters come out of it too. If it stays open, they keep coming.');
-  add('way', 'stranger', 'sad', 'I know. I\'ve spent years trying to get these people out first. I haven\'t managed it yet.');
-  add('old', 'hero', 'neutral', 'Did the old man know it was you?');
-  E('knows', 'He used to talk to me. Watch his ears when you ask him.');
+  E('gone', 'I\'d be gone, and so would they. He was telling you the truth.', { friends: { hero: 'bow' }, cueWord: "gone" });
+  add('sorry', 'hero', 'worried', "I'm sorry. I thought I could leave you room.");
+  E('heard', 'I know. I was scared too.');
+  add('missed', 'hero', 'worried', "I've missed you so much.");
+  E('too', "I've missed you too, {hero}.");
+  if (has('healer')) add('promise', 'healer', 'sad', "You knew that could be somebody he loved. Why didn't you tell him that at the Abbey?", { friends: { hero: 'bow' } });
+  else add('promise', 'hero', 'worried', "Why didn't you tell me at the Abbey? That it could be somebody I knew?");
+  add('same', 'stranger', 'sad', "I wanted you to turn round and go home. If I'd told you that, you'd have run all the way up here.", { friends: { healer: 'bow' }, cueWord: 'home' });
+  add('right', 'hero', 'worried', 'Yeah. I would have.');
+  add('fault', 'stranger', 'sad', "I should've told you anyway. I'm sorry.");
+  if (chair) {
+    add('mon', 'archer', 'worried', "Celestia? I told my aunt she could put that chair back at the table when we got home.", { friends: { healer: 'bow' }, cueWord: 'chair' });
+    add('aunt', 'healer', 'sad', "I'll come with you when you tell her.");
+    add('when', 'archer', 'worried', "Tell her what? How long do we have to leave it open?");
+  } else if (has('archer')) add('mon', 'archer', 'worried', "What do I tell the people back home? The monsters are still coming down.");
+  else add('mon', first('duelist', 'healer', 'mage') || 'hero', any ? 'worried' : 'neutral', "What do we do about the monsters? They'll keep coming through.");
+  add('way', 'stranger', 'sad', "I wish I knew. I've been trying to get these people out for years. Then we could close it.");
+  add('old', 'hero', 'neutral', "Maybe the old man knows how. He's the one who gave me this sword.");
+  add('knew', 'hero', 'worried', 'Wait. Did he know it was you?', { friends: { mage: 'lean' }, cueWord: 'know' });
+  E('knows', 'He used to talk to me. Watch his ears when you ask him.', { friends: { hero: 'look' }, cueWord: "ears" });
   add('carry', 'hero', 'determined', any ? 'Then let\'s go and ask him. Can you carry all of us?' : 'Then I\'m going to go and ask him. Can you get me home from up here?');
-  E('grab', any ? 'I\'ve only ever carried you. Everybody grab on to him. Not the scarf!' : 'Of course I can. Hang on to your scarf.');
+  E('grab', any ? (falls ? "I've only ever carried you. " : "Well, let's find out. ") + "Everybody grab on to him. Not the scarf!" : 'Of course I can. Hang on to your scarf.', { friends: { duelist: 'duck' } });
   add('you', 'hero', 'neutral', 'Are you coming?');
   add('stay', 'stranger', 'smile', 'No, somebody has to stand these up again. Go home' + (any ? ', all of you.' : '.'));
   E('hold', 'Hold on tight!');
@@ -99,7 +121,7 @@ function s3TruthLines(has) {
 }
 const s3Panel = (desc, L) => [{ pic: 'stranger-swords', desc, lines: L.map(l => ({ who: l.who, voice: l.voice, mood: l.mood, text: l.text })) }];
 const s3SwordsScene = (s, how) => Object.assign(s3Panel('Inside the wound: a round stone floor under a great light, embers hanging still all round it. The stranger stands on the far side with his lantern, and seven cold swords hang in the dark above him.', s3SwordsLines(k => rv2Has(s, k), how)), {});
-const s3TruthScene = s => s3Panel('The stranger is down on one knee in the ring. Ash hauls on the wound with his sword, and all round them the embers are going out.', s3TruthLines(k => rv2Has(s, k)));
+const s3TruthScene = s => s3Panel('The stranger kneels among the fallen swords. Only his own is still upright, buried point first in the stone. The embers burn overhead.', s3TruthLines(k => rv2Has(s, k)));
 
 if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
   // ---------------------------------------------------------------- what the two scenes share
@@ -142,6 +164,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
         const id = this.LINES[i].id;
         if (i === 0) return Math.max(t, T.there - 1.6);
         if (id === 'said') return t + 0.4;
+        if (id === 'crawl') return t + 0.7;
         if (id === 'little') return t + 0.35;
         if (id === 'carry') { T.show = t - 0.2; return t + 1.7; }
         return t;
@@ -159,6 +182,12 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       if (k !== 'stranger') return this.member(k, t, 0, p => {
         this.talk(p, k, t);
         p.tip -= 9 * ev(t, T.there - 0.5, this.S1('said', 'see') - 0.2, 0.6, 0.6);          // (all those lights)
+        if (k === 'healer' && this.li('dont') >= 0) {
+          // She reaches for him, then lets her hand fall as he apologizes.
+          const plead = ev(t, this.S_('dont') - 0.25, this.S_('big') + 0.4, 0.55, 0.7);
+          this.toward(p, { lEx: 7, lEy: -23, lHx: 14, lHy: -30, lean: 3, tip: -6 }, plead);
+          p.tip += 9 * ev(t, this.S_('big') + 0.5, T.show, 0.6, 0.4);
+        }
         const up = this.up(t, T.show + 0.3, 0.35); p.tip -= 8 * up; p.lean -= 1.5 * up;
       });
       const p = Object.assign({}, KS_POSES.idle), q = Math.floor(t * 30) / 30; p.rHy += 0.6 * Math.sin(q * 1.4); p.lg = 0.6 + 0.06 * Math.sin(q * 1.3); p.tip += 3 * Math.sin(q * 0.7);
@@ -232,17 +261,27 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
         const id = this.LINES[i].id;
         if (i === 0) return 2.6;
         if (id === 'those') return t + 0.7;
-        if (id === 'no') return t + 0.5;
+        if (id === 'no') return t + 1.1;
+        if (id === 'gap') return t + 0.35;
         if (id === 'look') { T.go = t - 0.15; T.at = T.go + this.walkLen([S3T.talk, S3T.mid], 44); T.raise = T.at - 0.1; T.touch = T.raise + 0.75; T.h1 = T.touch + 1.0; return T.h1 + 0.75; }
         if (id === 'works') { T.h2 = t + 0.1; return T.h2 + 0.4; }
         if (id === 'letgo') { T.h3 = t + 0.15; return T.h3 + 1.0; }
         if (id === 'say') { T.let = this.E[i - 1] - 0.55; T.land = T.let + 0.5; return T.let + 4.1; }
         if (id === 'elbow') return t + 0.45;
         if (id === 'talk') return t + 0.8;
+        if (id === 'hi') return t + 0.65;
+        if (id === 'didnt') return t + 1;
         if (id === 'long') return t + 0.35;
         if (id === 'sorry') return t + 0.7;
+        if (id === 'heard' || id === 'too') return t + 0.6;
+        if (id === 'missed') return t + 1.1;
+        if (id === 'promise') return t + 1.8;
+        if (id === 'right') return t + 1.15;
+        if (id === 'fault' || id === 'mon') return t + 0.7;
+        if (id === 'aunt') return t + 0.65;
         if (id === 'way') return t + 0.4;
         if (id === 'old') return t + 0.7;
+        if (id === 'knew') return t + 0.65;
         if (id === 'grab') { T.near = t + 0.3; return t; }
         if (id === 'hold') { T.sup = this.S[i - 1] + 0.9; T.col = t + 0.1; return Math.max(t + 0.7, T.near + 2.4); }
         return t;
@@ -274,7 +313,9 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
         const w = this.walk(t, T.sup + 0.8, [[S3S.end, 288], [440, 298], [466, 301]], 26); return { x: w.x, y: w.y, dir: 1, on: w.on, gone: w.gone };
       }
       const g = { duelist: 0, mage: 0.2, archer: 0.35, healer: 0.1 }[k], w = this.walk(t, T.near + g, [S3T.at[k], S3T.near[k]], 38), blow = 7 * this.ev(t, T.let, T.let + 0.3, 0.08, 0.9);
-      return { x: w.x - blow, y: w.y, dir: k === 'archer' || k === 'healer' ? (t > T.near + 2.2 ? -1 : 1) : 1, on: w.on, gone: w.gone, a: this.shown(t) };
+      const toCelestia = k === 'archer' && this.li('aunt') >= 0 && t >= this.S_('mon') - 0.28 && t < this.S_('when') + 0.55;
+      const toAsh = (k === 'archer' || k === 'healer') && t > T.near + 2.2;
+      return { x: w.x - blow, y: w.y, dir: toCelestia || toAsh ? -1 : 1, on: w.on, gone: w.gone, a: this.shown(t) };
     },
     shown(t) { return 1 - clamp((t - this.T.up + 0.32) / 0.3, 0, 1); },          // (gone into the fire)
     // ---- the acting
@@ -287,6 +328,14 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
         for (const at of [T.h1, T.h2, T.h3]) { const s = ev(t, at + 0.15, at + 0.35, 0.1, 0.6); p.lean += 3 * s; p.drop += 2 * s; }          // (dragged toward it at each pull)
         const b = ev(t, T.let, T.let + 0.6, 0.08, 1.0); p.lean -= 6 * b; p.drop += 5 * b; p.tip += 8 * b;
         p.tip -= 9 * ev(t, T.let + 1.5, T.let + 3.8, 0.6, 0.7);
+        // Once he's answered, give the siblings a little privacy.
+        const down = { mage: 0.5, duelist: 0, archer: 0.25, healer: 0.8 }[k];
+        p.tip += 8 * ev(t, this.S_('sorry') + down, this.S_('promise') - down, 0.7, 0.7);
+        if (k === 'healer' && this.li('aunt') >= 0) {
+          const lean = ev(t, this.E_('mon') - 0.5, this.S_('when') + 0.3, 0.65, 0.75);
+          p.lean += 2.4 * lean;
+          p.tip += 6 * lean;
+        }
         const n = up(t, T.near + 1.6, 0.5); p.lean += 2 * n; p.drop += 1.5 * n; p.tip += 5 * up(t, T.col, 0.4);
       });
       const p = Object.assign({}, KS_POSES.idle), C = this.P.stranger;
@@ -294,7 +343,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
         cwPoseSeq(p, [[0, 'cwLKnee'], [this.S_('how') - 0.6, 'cwLKnee'], [this.S_('how') + 0.1, 'cwLUp', 0.7], [T.h1 + 30, 'cwLUp']], t);
         // a hand up at them as he says it; both out as Ash starts to pull; his head down while it opens again
         const pe = ev(t, this.S_('people') + 0.5, this.E_('people') + 0.4, 0.6, 0.6); this.toward(p, { lEx: 8, lEy: -36, lHx: 18, lHy: -48, tip: -12 }, pe);
-        const no = ev(t, T.touch - 0.1, T.let + 0.1, 0.35, 0.3); this.toward(p, { lEx: 10, lEy: -34, lHx: 23, lHy: -40, rEx: 8, rEy: -30, rHx: 18, rHy: -34, lean: 9, tip: -2 }, no);
+        const no = ev(t, this.S_('stop'), T.let + 0.1, 0.35, 0.3); this.toward(p, { lEx: 10, lEy: -34, lHx: 23, lHy: -40, rEx: 8, rEy: -30, rHx: 18, rHy: -34, lean: 9, tip: -2 }, no);
         this.toward(p, { tip: 20, lean: 7 }, ev(t, T.let, T.let + 1.2, 0.08, 0.9)); this.toward(p, { tip: -10 }, ev(t, T.let + 1.6, T.let + 3.4, 0.5, 0.8));
         const sr = ev(t, this.S_('same') - 0.1, this.E_('same'), 0.3, 0.5); p.tip += 7 * Math.sin((t - this.S_('same')) * 3) * 0.4 * sr;
       } else {
@@ -324,8 +373,13 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
         x = lerp(S3T.mid[0], S3T.back[0], 1 - (1 - u) ** 2); y = lerp(S3T.mid[1], S3T.back[1], u); lift = 15 * 4 * u * (1 - u);
         const rise = this.S_('elbow') + 0.6;
         p = Object.assign({}, this.keys([[T.let, st({ f: 8, s: 2, u: 60 }, { f: 9, s: -2, u: 55 }, -0.45, 0.6, 1.2)], [T.let + 0.12, H('hurt'), 0.12, 'out'], [T.land, KN, 0.24, 'in'], [rise, KN], [rise + 0.7, LOOK, 0.7]], t));
-        p = poseMix(p, LOW, ev(t, this.S_('sorry') - 0.3, this.E_('way') + 0.2, 0.5, 0.5)); p = poseMix(p, LOW, ev(t, this.S_('you') - 0.2, this.E_('stay'), 0.4, 0.5));
-        const T2 = this.li('hi') >= 0 ? [this.S_('sis') - 0.25, this.E_('didnt') + 0.1] : [Infinity, Infinity];          // (round to the others, and back)
+        p = poseMix(p, LOW, ev(t, this.S_('sorry') - 0.3, this.E_('heard'), 0.5, 0.7));
+        // On her answer he draws the hilt back against his chest.
+        const close = ev(t, this.S_('missed') - 0.25, this.E_('too') + 0.65, 0.85, 0.9);
+        if (close > 0) p = poseMix(p, st({ f: 9, s: 4, u: 82 }, { f: 9, s: 0, u: 73 }, 0.13, 0, 1.18), close);
+        p = poseMix(p, LOW, ev(t, this.S_('promise') - 0.3, this.E_('way') + 0.2, 0.5, 0.5));
+        p = poseMix(p, LOW, ev(t, this.S_('you') - 0.2, this.E_('stay'), 0.4, 0.5));
+        const T2 = this.anyHere() ? [this.S_('sis') - 0.25, this.E_('sis') + 0.1] : [Infinity, Infinity];          // turn back to her as she answers
         const a = up(t, T2[0], 0.3) * (1 - up(t, T2[1], 0.35)); ang = Math.PI * a;
       }
       return { x, y, lift, ang, p, sheathed: t < T.raise, walking: w.on > 0.01, ladle: null, glance: false };
@@ -445,7 +499,12 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
         [this.E_('people') - 0.4, low], [this.S_('out') - 0.1, low], [this.S_('out') + 0.9, { x: 364, y: 248, z: 1.95 }], [this.S_('no') + 0.3, { x: 322, y: 252, z: 2.1 }], [T.go + 0.2, { x: 322, y: 250, z: 2.0 }],
         [T.touch, { x: 320, y: 214, z: 1.5 }], [T.touch + 0.6, { x: 320, y: 170, z: 1.13 }], [T.h1 + 0.05, wide], [this.S_('look') + 0.1, low], [this.S_('works') + 0.1, { x: 320, y: 224, z: 1.6 }], [this.S_('works') + 1.1, { x: 320, y: 209, z: 1.34 }],
         [T.h3 + 0.3, { x: 320, y: 190, z: 1.3 }], [this.S_('letgo') + 0.3, { x: 320, y: 232, z: 2.2 }], [T.let - 0.08, { x: 320, y: 230, z: 2.3 }], [T.let + 0.3, wide], [T.let + 2.7, { x: 320, y: 172, z: 1.1 }],
-        [this.S_('say') + 0.1, { x: 300, y: 254, z: 2.3 }], [this.E_('elbow'), { x: 296, y: 254, z: 2.4 }], [this.S_('talk') + 0.3, { x: 262, y: 252, z: 2.0 }], [this.S_('long') + 0.3, { x: 292, y: 254, z: 2.2 }], [this.S_('sorry') + 0.3, two], [this.S_('mon') + 0.3, { x: 290, y: 250, z: 1.75 }], [this.S_('way') + 0.4, { x: 366, y: 250, z: 1.95 }],
+        [this.S_('say') + 0.1, { x: 300, y: 254, z: 2.3 }], [this.E_('elbow'), { x: 296, y: 254, z: 2.4 }], [this.S_('talk') + 0.3, { x: 262, y: 252, z: 2.0 }], [this.S_('hi') + 0.3, { x: 292, y: 254, z: 2.2 }],
+        [this.S_('missed'), { x: 295, y: 254, z: 2.42 }], [this.E_('too') + 0.35, { x: 295, y: 254, z: 2.42 }],
+        [this.S_('promise') + 0.15, this.here('healer') ? { x: 284, y: 252, z: 1.58 } : two],
+        [this.S_('same') + 0.2, two], [this.S_('mon') + 0.3, { x: 263, y: 250, z: 1.78 }],
+        ...(this.li('aunt') >= 0 ? [[this.S_('aunt'), { x: 235, y: 250, z: 1.84 }], [this.S_('when') + 0.5, { x: 235, y: 250, z: 1.84 }]] : []),
+        [this.S_('way') + 0.4, { x: 366, y: 250, z: 1.95 }],
         [this.S_('old') + 0.3, { x: 300, y: 253, z: 2.1 }], [T.near + 0.8, { x: 300, y: 250, z: 1.85 }], [this.S_('stay') + 0.3, { x: 350, y: 250, z: 1.8 }], [T.col + 0.4, { x: 316, y: 236, z: 1.55 }], [T.up, { x: 310, y: 200, z: 1.25 }], [T.up + 0.8, { x: 300, y: 168, z: 1.1 }], [this.len, { x: 316, y: 176, z: 1.08 }],
       ], t);
       for (const [at, a, d] of [[T.h1 + 0.2, 4, 5], [T.h2 + 0.2, 5, 5], [T.h3 + 0.22, 6, 4], [T.let, 7, 3.4], [T.land, 3, 8], [T.up, 5, 5]]) { const q = t - at; if (q > 0 && q < 1.6) { const k = a * Math.exp(-q * d); c.x += k * Math.sin(q * 57); c.y += k * Math.cos(q * 43) * 0.8; } }

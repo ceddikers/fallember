@@ -28,21 +28,21 @@ function ciInput(kind) {
 Object.assign(MOVES, {
   // Simon: skates in, over the top of it in a turning jump, cuts on the way past, and comes home round the front
   inDuelist: {
-    name: 'Fashionably Late', who: 'duelist', comeIn: true, sweep: true, markBuild: true, reach: 26, ranged: true, noCut: true, hint: 'Runs in and hits one enemy.', note: 'A clean hit adds 1 Mark.',
+    name: 'Fashionably Late', who: 'duelist', comeIn: true, sweep: true, markBuild: true, reach: 26, ranged: true, noCut: true, hint: 'Simon lunges at one enemy as he joins the fight.', note: 'A clean hit adds 1 Mark.',
     lead: [[0.08, 'glF', 0.02], [0.6, 'glF', 0.1], [0.74, 'axCr', 0.07], [0.82, 'axA', 0.05, 'out'], [0.87, 'axB', 0.02], [0.92, 'axA2', 0.02], [0.97, 'axB2', 0.02]],
     blows: [{ at: 1.04, input: 'q', wt: 7, str: 1.35, mark: 1, wind: -0.16, sfx: 'windC', keys: [[0, 'axL', 0.03, 'in'], [0.12, 'axF', 0.06, 'out']] }],
     tail: [[0.3, 'axF', 0.1], [0.36, 'spA', 0.05], [0.41, 'spB', 0.02], [0.46, 'spTk', 0.02], [0.51, 'spTkB', 0.02], [0.57, 'glF', 0.05], [0.8, 'glF', 0.1], [0.9, 'dsStop', 0.06], [1.04, 'settle', 0.1], [1.14, 'idle', 0.1]], end: 1.14,
   },
   // Tess: runs in, drops onto one knee and slides, drawing as she goes, and lets go before she has stopped
   inArcher: {
-    name: 'On the Run', who: 'archer', comeIn: true, ranged: true, noCut: true, hint: 'Runs in and hits one enemy.', note: 'A clean hit adds 1 Steady.',
+    name: 'On the Run', who: 'archer', comeIn: true, ranged: true, noCut: true, hint: 'Tess fires at one enemy on the run.', note: 'A clean hit adds 1 Steady.',
     lead: [[0.08, 'drawLo', 0.02], [0.5, 'drawLo', 0.1], [0.62, 'fsSlide', 0.08, 'out']],
     blows: [{ at: 1.08, input: 'hold', wt: 7, str: 1.35, wind: -0.5, sfx: 'draw', arrow: 1, keys: [[-0.3, 'fsSlide', 0.1], [0, 'fsSlideL', 0.045, 'in'], [0.16, 'fsSlideL', 0.1]] }],
     tail: [[0.3, 'hdCrouch', 0.1], [0.42, 'fsHopL', 0.08, 'out'], [0.62, 'hdLand', 0.07], [0.78, 'settle', 0.12], [0.92, 'idle', 0.14]], end: 0.94,
   },
   // Sophie: a ball of light over her head that is much too big for her. One key as she gets her feet under it, and she throws it
   inMage: {
-    name: 'Catch!', who: 'mage', comeIn: true, qKeys: true, seq: 'Q', qte: { groups: [[0]] }, ranged: true, noCut: true, kind: 'attack', hint: 'Runs in and hits one enemy.', note: 'A clean press earns Focus.',
+    name: 'Catch!', who: 'mage', comeIn: true, qKeys: true, seq: 'Q', qte: { groups: [[0]] }, ranged: true, noCut: true, kind: 'attack', hint: 'Sophie sends a bolt ahead of her.', note: 'A clean press earns Focus.',
     lead: [[0.08, 'wishHold', 0.02], [0.6, 'wishHold', 0.1]],
     blows: [
       { at: 0.96, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', keys: [[-0.16, 'wishPull', 0.1], [0, 'wishPull', 0.04, 'in'], [0.07, 'wishDown', 0.05, 'in'], [0.16, 'wishDownF', 0.07, 'out']] },
@@ -53,7 +53,7 @@ Object.assign(MOVES, {
   // Celestia: running flat out, can't stop, goes right round with the lantern held out, and it lands on the enemy. Her bell rings on
   // the way in, and the press is the answer to it, as in all her songs
   inHealer: {
-    name: 'Coming Through', who: 'healer', comeIn: true, reach: 34, ranged: true, noCut: true, hint: 'Runs in and hits one enemy.', note: 'A clean note adds 1 Resonance.',
+    name: 'Coming Through', who: 'healer', comeIn: true, reach: 34, ranged: true, noCut: true, hint: 'Celestia strikes one enemy as she steps in.', note: 'A clean note adds 1 Resonance.',
     song: { start: 0.34, rest: 0.66, pats: [[0]], notes: [[81]], callKeys: () => [] },
     lead: [[0.08, 'cmReady', 0.02], [0.68, 'cmReady', 0.1], [0.84, 'cmWind', 0.1, 'out'], [0.9, 'cmSpinB', 0.05], [0.95, 'cmCoil', 0.04]],
     blows: [

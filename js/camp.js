@@ -298,7 +298,10 @@ const Camp = {
     blob(F.x, F.y + 1, 34, 0.5, [255, 210, 150], 0.6 * I);
     const lf = 0.93 + 0.07 * Math.sin(t * 7.1) * Math.sin(t * 2.9);
     blob(L.x, L.y + 2, 46, 1, [255, 196, 120], 0.55 * lf); blob(L.x, 230, 40, 0.4, [255, 190, 110], 0.4 * lf);
-    const C = CAMP.candle; blob(C.x, C.y - 3, 20, 1, [255, 190, 110], 0.4 * lf);
+    const C = CAMP.candle;
+    if (this.hasCampGear('mage')) blob(C.x, C.y - 3, 20, 1, [255, 190, 110], 0.4 * lf);
+    // Light from the lantern staff falls across the medicine bag.
+    if (this.titleParty && this.seatOf('healer')) blob(415, 237, 33, 0.72, [255, 208, 137], 0.78 * lf);
     if (this.seatOf('mage')) blob(this.SEATS.mage.x - 6, this.SEATS.mage.y - 9, 18, 1, [150, 190, 255], 0.16 + 0.04 * Math.sin(t * 1.7));
     q.globalAlpha = 1;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true;
@@ -308,6 +311,8 @@ const Camp = {
 
   // is this member at the fire now
   seatOf(kind) { return kind === 'hero' || (typeof Run !== 'undefined' && Run.s && (Run.s.party || []).some(p => p.kind === kind)); },
+  // Story camps keep their set dressing. The title packs for the active save.
+  hasCampGear(kind) { return !this.titleParty || this.seatOf(kind); },
 
   // ---------------------------------------------------------------- the party, seated
   // the poses: the hero's is a Gravecaller pose (js/hero-gc.js), the mage's her own channels with sit on
@@ -322,6 +327,7 @@ const Camp = {
       // breathing: the shoulders rise and fall with the hands, about every 3.4 s
       const br = Math.sin(t * TAU / 3.4);
       p.stt += br * 0.3; p.hRu += br * 0.8; p.hLu += br * 0.8;
+      if (this.titleParty) return p;
       // now and then he rubs his hands together over the fire's warmth
       const R = t % 9.7;
       if (R > 3 && R < 4.6) { const k = Math.sin((R - 3) * 18); p.hRs += k * 1.5; p.hLs -= k * 1.5; p.hRu += 1; p.hLu += 1; }
@@ -340,11 +346,12 @@ const Camp = {
         bx: 6, by: -14, bo: 1, br: -30, bf: 0, drop: 0, lean: 1, tip: 10, look: 0, glow: 0.35, palm: 0, sb: 0 });
       const q = Math.floor(t * 10) / 10;
       p.drop += Math.floor(q * 10) % 34 < 17 ? 0 : 1;
+      p.glow = 0.3 + 0.08 * Math.sin(t * 1.7);
+      if (this.titleParty) return p;
       const T = t % 7.1;
       if (T < 0.7) p.bf = T / 0.7;
       const U = t % 13.7;
       if (U > 9 && U < 11.6) { const k = Math.sin(Math.PI * clamp((U - 9) / 2.6, 0, 1)); p.tip = 10 - 14 * k; p.look = k > 0.5 ? 1 : 0; }
-      p.glow = 0.3 + 0.08 * Math.sin(t * 1.7);
       // (v0.45.0) saying her piece at the fire (js/camptalk.js): her head up from the book
       if (typeof CampTalk !== 'undefined') {
         const up = CampTalk.attention('mage');
@@ -361,16 +368,32 @@ const Camp = {
     const S = this.seats[kind] = this.seats[kind] || { v: { x: 0, y: 0, lift: 0, art: ART[kind === 'hero' ? 'heroGC' : kind] }, st: {}, m: {} };
     let p = this.pose(kind, t); if (!p) return null;
     if (this.replies?.length) p = CampScene.friendPose(p, this.replies.find(b => b.who === kind));
+    const mask = kind === 'duelist' && typeof CampTalk !== 'undefined' && CampTalk.mask;
+    if (mask) {
+      // Lift the far hand to the cheek. Change the head under cover of
+      // the hand, then hold the mask out during Celestia's reply.
+      const age = App.wall - mask.at, touch = CampScene.ev(age, 0, 0.21, 0.16, 0.32);
+      p.lHx += 3 * (age >= 0.16 ? mask.bare : !mask.bare) * (1 - touch);
+      p.lHy -= 9 * touch;
+      p.lEy -= 4 * touch;
+      p.tip -= 5 * touch;
+    }
     if (kind !== 'hero' && kind !== 'mage' && typeof CampTalk !== 'undefined') p.tip = (p.tip || 0) - 2 * CampTalk.attention(kind);          // (v0.49.0) whoever talks lifts their head
+    if (this.lesson) this.lesson.pose(kind, p);
+    const supper = this.supper?.seats[kind] && this.supper;
+    if (supper) supper.pose(kind, p);
+    const acting = this.play?.seats[kind];
+    if (acting) this.play.pose(kind, p);
     const A = S.v.art;
     let key;
     if (A.live) {
+      S.v.campGrip = !!acting?.grip;
       const live = A.live(S.v, p, t, false);
       // his sword is set down against the log; every 11 s or so he glances across at her for a moment (the head a
       // step round, held), then back into the fire
       live.f.sheathed = 'down';
-      const T = t % 11.3, glance = (T > 6 && T < 7.9) || (typeof CampTalk !== 'undefined' && CampTalk.attention('hero') > 0.4);          // (v0.45.0: and when he says his piece)
-      live.f.dH = glance ? (live.f.dB + 7) % 8 : live.f.dB;
+      const T = t % 11.3, glance = this.titleParty ? p.glance : (T > 6 && T < 7.9) || (typeof CampTalk !== 'undefined' && CampTalk.attention('hero') > 0.4);
+      if (!acting) live.f.dH = glance ? (live.f.dB + 7) % 8 : live.f.dB;
       key = live.key + (glance ? 'g' : '');
       // drawn with darker eyes: the fire's warm light pushed his red irises into a red smear (the user: "fix hero's
       // eyes"), so here they are a deep red that reads as eyes catching the light
@@ -382,21 +405,119 @@ const Camp = {
     } else {
       const cloth = View.clothOf(S.v, p, t);
       key = Object.values(p).map(n => Math.round(n * 4)).join() + (cloth ? '|' + cloth.key : '');
-      if (key !== S.key) A.draw(p, S.st, { cloth });
+      const bare = kind === 'duelist' && (supper?.callback || (!!mask && (App.wall - mask.at >= 0.16 ? mask.bare : !mask.bare)));
+      if (bare) key += '|bare';
+      const maskHand = bare && !supper?.maskDown;
+      if (supper) key += maskHand ? '|mask' : '|supper';
+      if (acting) key += '|acting';
+      if (key !== S.key) A.draw(p, S.st, { cloth, bare, maskHand, noBlade: !!supper || !!acting, firelight: true, restingRapier: !!this.titleParty });
     }
     if (key !== S.key) { S.key = key; S.flip = null; }
-    if (this.SEATS[kind].dir < 0) { if (!S.flip) S.flip = sprFlip(S.st, S.m); return S.m; }
+    if (this.seatFacing(kind) < 0) { if (!S.flip) S.flip = sprFlip(S.st, S.m); return S.m; }
     return S.st;
+  },
+  seatFacing(kind) {
+    if (this.play?.seats[kind]) return this.play.seats[kind].dir;
+    if (this.lesson) return this.lesson.seats[kind]?.dir ?? (kind === 'mage' && this.lesson.turned ? 1 : this.SEATS[kind].dir);
+    const pair = typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.kind === 'talk' && CampTalk.pair;
+    if (pair && pair.includes(kind)) {
+      const other = pair.find(k => k !== kind);
+      const dx = this.SEATS[other].x - this.SEATS[kind].x;
+      if (Math.abs(dx) > 12) return Math.sign(dx);
+    }
+    return this.SEATS[kind].dir;
+  },
+
+  // Small demonstrations at the fire. The painting at the end of the
+  // bond still gets the full move. All coordinates are in camp space.
+  bondEffect({ kind, at }) {
+    const t = App.wall - at;
+    if (t < 0 || t > 2.4) return;
+    const M = this.SEATS.mage, A = this.SEATS.hero, D = this.SEATS.duelist, T = this.SEATS.archer;
+    Lens.chunky(q => {
+      q.save();
+      const dot = (x, y, color, w = 1) => {
+        q.fillStyle = color; q.fillRect(Math.round(x), Math.round(y), w, 1);
+      };
+      const ice = '#99e8ff', white = '#fffce0', gold = '#ffb050';
+      q.globalAlpha = CampScene.ev(t, 0, 1.52, 0.12, 0.88);
+      if (kind === 'splash') {
+        // First a bead under the kettle, then the reflected fire comes
+        // round the rim. Keep the opening in the middle clear.
+        for (let i = 0; i < 24; i++) {
+          const a = t * 6 - i * 0.18, r = 2 + 8 * smooth(clamp(t / 0.7, 0, 1));
+          dot(341 + r * Math.cos(a), 246 + 0.33 * r * Math.sin(a) - 4 * t, i % 6 === 0 ? gold : i % 3 ? ice : white);
+        }
+      } else if (kind === 'zap' || kind === 'storm') {
+        // Tess sits almost directly behind Sophie. Route the arc around
+        // the open side of the book, clear of Sophie's face.
+        const to = kind === 'zap' ? A : T;
+        const x0 = M.x + this.seatFacing('mage') * (kind === 'zap' ? 7 : 14);
+        const x1 = to.x + this.seatFacing(kind === 'zap' ? 'hero' : 'archer') * (kind === 'zap' ? 8 : 17);
+        const y0 = M.y - 15, y1 = to.y - 16;
+        const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0));
+        q.globalAlpha *= 1 - smooth(clamp((t - 0.48) / 0.45, 0, 1));
+        for (let i = 0; i <= n * Math.min(1, t * 4); i++) {
+          const u = i / n, jitter = Math.sin(u * Math.PI) * (Math.sin(31 * u + Math.floor(t * 12)) * 1.7 - 4);
+          const x = lerp(x0, x1, u), y = lerp(y0, y1, u) + jitter;
+          dot(x, y + 1, '#957fff'); dot(x, y, i % 4 ? white : ice);
+        }
+      } else if (kind === 'glow') {
+        for (let i = 0; i < 12; i++) {
+          const a = t * 4 + i * 2.4, h = (t * 8 + i * 3.7) % 13;
+          dot(A.x + 9 + Math.sin(a) * h * 0.45, A.y - 13 - h, i % 3 ? gold : white);
+        }
+      } else if (kind === 'skate' || kind === 'frost') {
+        const ramp = kind === 'frost', dir = this.seatFacing('duelist');
+        for (let i = 0; i < Math.min(24, t * 25); i++) {
+          const y = D.y - (ramp ? i * i / 46 : Math.sin(i / 6) * 2);
+          dot(D.x + dir * (6 + i), y, i % 4 ? ice : white);
+        }
+      }
+      q.restore();
+    });
   },
 
   // The whole scene through the lens, framed close (zoomed 2) with the fire a little right of the middle of the
   // screen, clear of the run's side panel, the title above and the two choices below.
   draw(ctx, t) {
-    const F = CAMP.fire, z = CAMP.zoom, S = { x: 806, y: 438 }, f0 = Lens.focus;
+    const F = CAMP.fire, S = { x: 806, y: 438 }, f0 = Lens.focus;
+    const times = typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.supper;
+    const play = typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.play;
+    const lesson = typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.lesson;
+    if (!!(times || play || lesson) !== !!(this.supper || this.play || this.lesson) && typeof introSnap === 'function') {
+      this.dissolve = { image: introSnap(), at: t };
+    }
+    this.supper = times ? new CampSupper(times, t) : null;
+    this.play = play || null;
+    if (this.play) {
+      this.play.hear(App.wall, (App.wall - CampTalk.lt0) * CampTalk.CPS);
+      this.play.frame(t);
+    }
+    this.lesson = lesson ? new FrostLesson(lesson, t) : null;
+    const focus = this.lesson?.focus || 0, z = lerp(CAMP.zoom, 3.85, focus);
     Cam.zoom = z; Cam.ox = S.x - VW / 2 - (F.x * APX - VW / 2) * z; Cam.oy = S.y - VH / 2 - ((F.y - 12) * APX - VH / 2) * z;
+    if (focus) {
+      Cam.ox = lerp(Cam.ox, -(380 * APX - VW / 2) * z, focus);
+      Cam.oy = lerp(Cam.oy, -(228 * APX - VH / 2) * z, focus);
+    }
+    if (this.supper || this.play) {
+      const { x, y, zoom } = (this.supper || this.play).camera;
+      Cam.zoom = zoom;
+      Cam.ox = -(x * APX - VW / 2) * zoom;
+      Cam.oy = -(y * APX - VH / 2) * zoom;
+    }
     Lens.focus = 470;
     const g = Lens.begin(); this.render(g, t); Lens.end(ctx, { tilt: 0.5 });
     Lens.focus = f0;
+    if (this.dissolve) {
+      const { image, at } = this.dissolve;
+      if (!image || t - at >= 0.32) this.dissolve = null;
+      else {
+        ctx.save(); ctx.resetTransform(); ctx.globalAlpha = 1 - smooth((t - at) / 0.32);
+        ctx.drawImage(image, 0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
+      }
+    }
   },
 
   // ---------------------------------------------------------------- one frame
@@ -406,9 +527,15 @@ const Camp = {
     g.drawImage(this.bg, -CAMP.M, -CAMP.M);
     this.light(g, t, I);
     // who sits round the fire, and their sprites
-    const kinds = ['hero'].concat(typeof Run !== 'undefined' && Run.s ? (Run.s.party || []).map(p => p.kind) : []).filter(k => this.SEATS[k]);
-    this.replies = typeof CampTalk === 'undefined' ? [] : CampTalk.listenerBeats();
-    const sit = kinds.map(k => ({ k, seat: this.SEATS[k], st: this.sprite(k, t) })).filter(s => s.st).sort((a, b) => a.seat.y - b.seat.y);
+    // Only the two friends are still up for these private conversations.
+    const alone = this.play && ['sidegate', 'halfprice'].includes(this.play.id);
+    const kinds = this.titleParty || (alone ? this.play.cast : ['hero'].concat(typeof Run !== 'undefined' && Run.s ? (Run.s.party || []).map(p => p.kind) : []).filter(k => this.SEATS[k]));
+    this.replies = this.titleParty || typeof CampTalk === 'undefined' ? [] : CampTalk.listenerBeats();
+    if (!this.titleParty && typeof CampTalk !== 'undefined' && CampTalk.bond && CampTalk.speaker() === 'duelist') {
+      const bare = CampTalk.lines[CampTalk.i].who === 'duelistBare';
+      if (bare !== !!CampTalk.mask?.bare) CampTalk.mask = { at: App.wall, bare };
+    }
+    const sit = kinds.map(k => ({ k, seat: this.play?.seats[k] || this.supper?.seats[k] || this.lesson?.seats[k] || this.SEATS[k], st: this.sprite(k, t) })).filter(s => s.st).sort((a, b) => a.seat.y - b.seat.y);
     // their shadows, thrown away from the fire across the grass, swaying with it
     for (const s of sit) {
       const dx = s.seat.x - F.x, sway = 1 + 0.07 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
@@ -416,9 +543,23 @@ const Camp = {
     }
     // the lantern, the fire with its kettle and smoke, then the party
     Lens.chunky(q => { this.drawStars(q, t); this.drawLantern(q, t); this.drawFire(q, t, I); this.drawKettle(q, t, I); this.drawFish(q, t, I); this.drawCandle(q, t); });
-    for (const s of sit) campSprite(g, s.st, s.seat.x, s.seat.y, I);
+    for (const s of sit) {
+      // The joint rig resolves the two siblings' reach while drawing.
+      // Read from the unflipped sprite and reflect around the actor's feet.
+      if (this.play && s.seat.grip && (s.k === 'hero' || s.k === 'sister')) {
+        const h = this.seats[s.k].st.handAt;
+        if (h) s.seat.wrist = { x: s.seat.x + s.seat.dir * h.x, y: s.seat.y + h.y };
+      }
+      const light = this.play ? (this.play.seats[s.k] ? 1 : 0.6) : this.lesson && s.k === 'healer' ? 1 + 1.18 * this.lesson.focus : 1;
+      if (this.titleParty) s.st.fireRim = this.rimLight[s.k] || 0;
+      campSprite(g, s.st, s.seat.x, s.seat.y, I * light * (this.seatLight?.[s.k] || 1));
+    }
+    if (this.lesson) this.lesson.draw(g);
+    if (this.supper) this.supper.draw();
+    if (this.play) this.play.draw();
+    else if (!this.titleParty && typeof CampTalk !== 'undefined' && CampTalk.effect) this.bondEffect(CampTalk.effect);
     if (this.replies.length) {
-      const actors = sit.map(s => ({ k: s.k, at: s.seat }));
+      const actors = sit.map(s => ({ k: s.k, at: { ...s.seat, dir: this.seatFacing(s.k) } }));
       for (const mark of CampScene.friendMarks(this.replies, actors)) CampScene.drawReaction(mark);
     }
     // fireflies drifting by the trees and over the grass, glowing and going dark
@@ -438,11 +579,11 @@ const Camp = {
     // soft glow over it all, for the lens's bloom
     g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
     const blob = (x, y, r, col, a) => { g.globalAlpha = a; g.drawImage(Light.grad(col), x - r, y - r, r * 2, r * 2); };
-    blob(F.x, F.y - 12, 42, [255, 140, 60], 0.32 * I); blob(F.x, F.y - 6, 14, [255, 210, 140], 0.32 * I);
+    blob(F.x, F.y - 12, this.play ? 31 : 42, [255, 140, 60], 0.32 * I); blob(F.x, F.y - 6, 14, [255, 210, 140], 0.32 * I);
     blob(L.x, L.y + 2, 12, [255, 200, 120], 0.35); blob(L.x, L.y + 2, 4, [255, 230, 180], 0.3);
-    blob(CAMP.candle.x, CAMP.candle.y - 3, 6, [255, 200, 120], 0.3);
+    if (this.hasCampGear('mage')) blob(CAMP.candle.x, CAMP.candle.y - 3, 6, [255, 200, 120], 0.3);
     if (this.seatOf('mage')) blob(this.SEATS.mage.x - 6, this.SEATS.mage.y - 10, 8, [160, 200, 255], 0.07 + 0.03 * Math.sin(t * 1.7));
-    if (!this.away) blob(408, 128, 20, [150, 160, 220], 0.12);
+    if (!this.away) blob(this.moonX ?? 408, this.moonY ?? 128, 20, [150, 160, 220], 0.12);
     for (const f of flies) blob(f.x, f.y, 5, [200, 255, 120], 0.22 * f.a);
     g.restore();
     // grass close to the camera, dark against the light, framing the bottom
@@ -470,6 +611,7 @@ const Camp = {
   drawFish(q, t, I) {
     const F = CAMP.fire;
     for (const [bx, by, lean, s] of [[F.x - 19, F.y + 6, 0.4, 0], [F.x + 15, F.y + 7, -0.3, 1]]) {
+      if (s && this.titleParty?.length === 1) continue;
       for (let i = 0; i < 16; i++) { const x = Math.round(bx + lean * i), y = by - i; q.fillStyle = i < 2 ? '#3a2a1c' : '#7a5a34'; q.fillRect(x, y, 1, 1); }
       const tx = Math.round(bx + lean * 11), ty = by - 11, d = lean > 0 ? 1 : -1;
       const FISH = ['..aaa..', '.abbca.', 'abbbbcd', '.abbca.', '..aaa..'];
@@ -483,6 +625,7 @@ const Camp = {
 
   // the candle in its jar by her books: a small flame that leans and steadies
   drawCandle(q, t) {
+    if (!this.hasCampGear('mage')) return;
     const { x, y } = CAMP.candle, lean = Math.round(Math.sin(t * 1.9) * Math.sin(t * 4.3) * 0.8);
     q.fillStyle = '#f0e6d0'; q.fillRect(x - 1, y - 2, 2, 2);
     q.fillStyle = '#ffb050'; q.fillRect(x + lean, y - 4, 1, 2);
@@ -521,6 +664,15 @@ const Camp = {
     };
     logLine(F.x - 12, F.y + 1, F.x + 9, F.y - 3, 1);
     logLine(F.x - 9, F.y - 3, F.x + 12, F.y + 1, 2);
+    // On the title the ember passes over the logs before they catch.
+    if (!this.unlit) this.drawFlames(q, t, F, I);
+    // the front stones, lit hot from the fire behind them
+    for (const s of this.stones) if (s.front) for (let j = -2; j <= 0; j++) for (let i = -s.w; i <= s.w; i++) {
+      q.fillStyle = j === -2 ? '#e8b080' : j === -1 ? '#a8684a' : '#5a3430'; q.fillRect(s.x + i, s.y + j, 1, 1);
+    }
+  },
+
+  drawFlames(q, t, F, I) {
     // smoke going up from above the flames, thinning and drifting, drawn first so the flames stand in front
     for (let k = 0; k < 9; k++) {
       const ph = (t * 0.11 + k / 9) % 1, cy = F.y - 40 - ph * 70, cx = F.x + Math.sin(ph * 4 + k) * 5 + ph * 16, r = 2 + ph * 7;
@@ -531,24 +683,22 @@ const Camp = {
       }
     }
     // the flames: one body of heat rising off the logs, wispy at the top (skBlaze)
-    const x0 = F.x - 26, y0 = F.y - 52, W = 52, H = 53, seedT = Math.floor(t * 2);
+    // Give the title's one-off flare headroom without clipping its tips.
+    const H = this.titleParty ? 95 : 53, W = 52, x0 = F.x - 26, y0 = F.y + 1 - H, seedT = Math.floor(t * 2);
+    const length = 30 * (0.97 + 0.05 * I) * (1 - 0.45 * (this.low || 0)) + 46 * (this.flare || 0);
     skBlaze(q, x0, y0, W, H, (x, y) => {
       const dy = F.y - y;
       if (dy < -1 || dy > 5) return 0;
       const dx = (x - F.x) / ((10 - dy * 0.9) * (1 - 0.3 * (this.low || 0)));          // (2026-12-15) a rest lets it burn low (js/restscene.js)
       if (Math.abs(dx) >= 1) return 0;
       return (1 - dx * dx) * (0.9 + 0.1 * hash2(x >> 1, seedT, 45)) * (0.95 + 0.05 * I);
-    }, { len: 30 * (0.97 + 0.05 * I) * (1 - 0.45 * (this.low || 0)), wind: 0.02 * Math.sin(t * 0.5) + 0.006 * Math.sin(t * 1.3), seed: 7, t: t * 0.55, wisp: 0.6, minCool: 1 });
+    }, { len: length, wind: 0.02 * Math.sin(t * 0.5) + 0.006 * Math.sin(t * 1.3), seed: 7, t: t * 0.55, wisp: 0.6, minCool: 1 });
     // a few sparks lifting off the top and going out (sparks, not flames: the fire stays one body)
     for (let i = 0; i < 4; i++) {
       const life = 2.6 + hash2(i, 1, 47) * 1.6, c = Math.floor((t + hash2(i, 2, 47) * life) / life), ph = ((t + hash2(i, 2, 47) * life) % life) / life;
       if (hash2(i, c, 48) > 0.45 || ph > 0.8) continue;
       const x = Math.round(F.x + (hash2(i, c, 49) - 0.5) * 12 + Math.sin(ph * 5 + i) * 4 + ph * 6), y = Math.round(F.y - 26 - ph * 54);
       q.fillStyle = ph < 0.25 ? '#ffe2a0' : ph < 0.55 ? '#ff9a3a' : '#c0401c'; q.fillRect(x, y, 1, 1);
-    }
-    // the front stones, lit hot from the fire behind them
-    for (const s of this.stones) if (s.front) for (let j = -2; j <= 0; j++) for (let i = -s.w; i <= s.w; i++) {
-      q.fillStyle = j === -2 ? '#e8b080' : j === -1 ? '#a8684a' : '#5a3430'; q.fillRect(s.x + i, s.y + j, 1, 1);
     }
   },
 
@@ -564,6 +714,328 @@ const Camp = {
     }
   },
 };
+
+// Simon and Celestia's bonds and the later chin callback share the patch of
+// grass in front of the fire. Keep the regular camp seats untouched.
+class CampSupper {
+  constructor(times, t) {
+    this.t = t;
+    const age = k => t - (times[k] ?? Infinity);
+    const rise = (k, start, d) => smooth((age(k) - start) / d);
+    const pulse = (k, a, d) => rise(k, a, d * 0.45) - rise(k, a + d * 0.45, d * 0.55);
+    const meal = times.bring != null, voice = times.listen != null;
+    const walk = meal ? 1 - rise('bring', 0.12, 1.27) : 0;
+    const back = rise('back', 0.27, 1.05) - rise('closer', 0, 1) - rise('return', 0, 1);
+    this.seats = {
+      duelist: { x: 305 - 24 * back, y: 272, dir: 1 },
+      healer: { x: 330 + 32 * walk, y: 271 - 12 * walk, dir: -1 },
+    };
+    this.camera = { x: 317 + 10 * walk - 13 * back, y: 258 - 6 * walk - (voice ? 1 : 0), zoom: 4.7 - 0.65 * walk - 0.55 * back };
+    this.walk = walk;
+    this.kneel = meal ? rise('bring', 1.2, 0.6) : 1;
+    this.back = back;
+    this.voice = voice;
+    this.sit = voice ? rise('collect', 0, 0.65) : 1;
+    this.callback = times.call != null;
+    this.maskDown = this.callback || age('off') >= 0.71;
+    this.lower = pulse('off', 0.3, 0.84);
+    this.offer = rise('offer', 0, 0.63);
+    this.take = rise('take', 0.12, 0.7);
+    this.sip = rise('eat', 0.25, 0.5) - rise('eat', 1.04, 0.4);
+    this.shy = pulse('admit', 0, 0.7);
+    this.nod = pulse('promise', 0, 0.48) + pulse('agree', 0, 0.43);
+    this.point = pulse('caught', 0.04, 0.85) + pulse('chin', 0.1, 0.77);
+    this.wipe = pulse('wipe', 0.06, 0.78);
+    this.spill = (this.callback || age('eat') > 0.97) && age('wipe') < 0.41;
+    this.reach = rise('collect', 0.11, 0.43);
+    this.collect = rise('collect', 0.46, 0.52);
+    // Both rigs reach for one point. The rim stays level as she kneels.
+    const H = this.seats.healer;
+    if (meal) {
+      this.bowl = {
+        x: H.x - 8 - 5 * this.offer - 5 * this.take - 3 * this.sip,
+        y: H.y - 20 + 7 * this.kneel - 2 * this.offer + 3 * this.take - 6 * this.sip,
+      };
+    } else if (voice) {
+      this.bowl = { x: 323 - 9 * this.collect, y: 269 - 4 * this.collect - 5 * Math.sin(Math.PI * this.collect) };
+    }
+  }
+  pose(k, p) {
+    const seat = this.seats[k], simon = k === 'duelist';
+    const stride = simon ? this.back : this.walk;
+    if (simon ? this.voice : this.kneel < 1) {
+      const sit = simon ? this.sit : this.kneel;
+      p.drop *= sit;
+      p.ff = lerp(3, p.ff, sit); p.fb = lerp(-3, p.fb, sit);
+      CampScene.castWalk(p, -stride * (simon ? 24 : 34), Math.sqrt(Math.max(0, Math.sin(stride * Math.PI))));
+    }
+    if (simon) {
+      p.tip += 9 * this.shy + 6 * this.sip;
+      p.lean += 3 * this.offer - this.take + 4 * this.collect;
+      p.lHy += 8 * this.lower;
+      if (this.voice) {
+        p.rHy -= 4 * (1 - this.sit);
+        p.lHy -= 2 * (1 - this.sit);
+      }
+    } else {
+      p.tip += 8 * this.nod - 4 * this.point;
+      p.lean += 2 * (this.offer - this.take) + 3 * this.collect;
+      p.rHx = 4; p.rHy = -16 - 13 * this.point; p.rEy = -18 - 4 * this.point;
+    }
+    const reach = this.voice ? this.reach : simon ? this.offer : 1 - this.take;
+    if (this.bowl && reach) this.hold(p, seat, reach);
+    if (simon && this.wipe) {
+      p.rHx = lerp(p.rHx, 3, this.wipe); p.rHy = lerp(p.rHy, -27, this.wipe);
+      p.rEy = lerp(p.rEy, -21, this.wipe);
+    }
+    if (simon) {
+      const G = duelRig(p);
+      this.chin = { x: seat.x + G.headX + 9, y: seat.y + G.headY + 14 };
+    }
+  }
+  hold(p, seat, reach) {
+    const x = (this.bowl.x - seat.x) * seat.dir - Math.round(p.lean) * 0.6;
+    const y = this.bowl.y - seat.y - Math.round(p.drop);
+    for (const arm of ['r', 'l']) {
+      const near = arm === 'r';
+      p[arm + 'Hx'] = lerp(p[arm + 'Hx'], x + (near ? -3 : 1), reach);
+      p[arm + 'Hy'] = lerp(p[arm + 'Hy'], y + (near ? 2 : 3), reach);
+      p[arm + 'Ex'] = lerp(p[arm + 'Ex'], x * 0.45 - (near ? 3 : 0), reach);
+      p[arm + 'Ey'] = lerp(p[arm + 'Ey'], (y - 15) * 0.5, reach);
+    }
+  }
+  draw() {
+    Lens.chunky(q => {
+      const dot = (x, y, c, w = 1) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), w, 1); };
+      if (this.maskDown) {
+        dot(311, 270, '#271732', 7); dot(312, 269, '#c6a5b5', 5);
+        dot(312, 270, '#795283', 4); dot(314, 270, '#fff2ca');
+      }
+      const bowl = (x, y, full) => {
+        dot(x - 4, y, '#311b25', 9); dot(x - 4, y + 1, '#d78653', 9);
+        dot(x - 3, y + 2, '#a7553f', 7); dot(x - 2, y + 3, '#542638', 5);
+        dot(x - 3, y, full ? '#ffbe54' : '#61333c', 7); dot(x - 3, y + 1, '#ffe7a5', 2);
+        if (full) for (let i = 0; i < 2; i++) {
+          const a = (this.t * 0.87 + i * 0.5) % 1;
+          q.globalAlpha = 0.55 * Math.sin(a * Math.PI);
+          dot(x - 2 + i * 3 + Math.sin(7 * a), y - 2 - 6 * a, '#ffefcc');
+        }
+        q.globalAlpha = 1;
+      };
+      q.save();
+      if (this.spill && this.chin) {
+        dot(this.chin.x, this.chin.y, '#ac4b22', 2);
+        dot(this.chin.x, this.chin.y + 1, '#ffd071');
+      }
+      if (this.voice) bowl(314, 269, false);
+      if (this.callback) bowl(317, 267, false);
+      if (this.bowl) bowl(this.bowl.x, this.bowl.y, !this.voice);
+      q.restore();
+    });
+  }
+}
+
+// Only the first Sophie / Celestia bond. The two actors sit to the right
+// of the fire. Time each action from the line that prompted it, including
+// when the player stops reading for a while or reveals a line instantly.
+class FrostLesson {
+  constructor(times, t) {
+    this.t = t;
+    // In the close two-shot Tess's boots used to meet Sophie's head.
+    this.seats = { archer: { x: 331, y: 210, dir: 1 } };
+    const age = k => t - (times[k] ?? Infinity);
+    const rise = (k, a, d) => smooth(clamp((age(k) - a) / d, 0, 1));
+    const pulse = (k, a, d) => rise(k, a, d * 0.4) - rise(k, a + d * 0.4, d * 0.6);
+    this.focus = rise('snow', 0, 1.55) - rise('low', 0.57, 1.3);
+    this.turned = age('snow') >= 0.52 && age('low') < 1.25;
+    this.turn = pulse('snow', 0.34, 0.45) + pulse('low', 1.07, 0.45);
+    this.offer = rise('flake', 0, 0.43) - rise('deal', 0, 0.55)
+      + rise('show', 0, 0.5) - rise('freeze', 0, 0.48);
+    this.flake = rise('flake', 0.17, 0.66) - rise('deal', 0, 0.36)
+      + rise('show', 0.21, 0.74) - rise('freeze', 0, 0.3);
+    this.pitch = rise('pitch', 0, 0.39) - rise('high', 0.12, 0.41)
+      + rise('swap', 0.16, 0.42) - rise('again', 0, 0.35) + pulse('low', 0, 0.8);
+    this.voice = 0.55 * pulse('sing', 0, 0.45) + pulse('sing', 0.45, 0.65)
+      + 0.55 * pulse('duet', 0, 0.45) + pulse('duet', 0.45, 0.82);
+    this.harmony = pulse('duet', 0.44, 0.94);
+    this.shy = rise('laugh', 0, 0.26) - rise('swap', 0.12, 0.44);
+    this.copy = rise('palm', 0.15, 0.49) - rise('listen', 0, 0.48);
+    this.sing = age('sing'); this.duet = age('duet');
+    this.demo = age('show'); this.tryIt = age('copy');
+    this.blow = pulse('show', 0.18, 0.86);
+    this.follow = pulse('copy', 0, 0.82);
+    this.tug = pulse('stuck', 0.13, 0.47) + 0.7 * pulse('stuck', 0.62, 0.41);
+    this.lean = rise('help', 0, 0.45) - rise('thaw', 0.91, 0.51);
+    this.chuckle = pulse('giggle', 0, 0.35) + 0.68 * pulse('giggle', 0.33, 0.38)
+      + 0.45 * pulse('giggle', 0.74, 0.4) + 0.6 * pulse('steady', 0, 0.36);
+    this.catchLaugh = pulse('steady', 0.21, 0.33) + 0.7 * pulse('steady', 0.51, 0.34);
+    this.free = rise('thaw', 0.79, 0.26);
+    this.frost = rise('freeze', 0.28, 0.61) - this.free;
+    this.gather = rise('copy', 0.36, 0.35) - rise('freeze', 0.14, 0.34);
+    this.thaw = age('thaw');
+    this.moveStaff = rise('snow', 0.12, 0.93) - rise('low', 0.88, 0.84);
+    this.nod = pulse('please', 0.08, 0.45) + pulse('listen', 0.09, 0.43);
+    this.push = pulse('thaw', 0.34, 0.68);
+    this.surprise = pulse('what', 0, 0.46);
+    this.hush = rise('freeze', 0.32, 0.38) - rise('help', 0, 0.28);
+    this.sleeve = rise('freeze', 0.06, 0.39) - rise('thaw', 0.84, 0.35);
+  }
+  pose(kind, p) {
+    const arm = (w, ex, ey, x, y) => {
+      p.lEx = lerp(p.lEx, ex, w); p.lEy = lerp(p.lEy, ey, w);
+      p.lHx = lerp(p.lHx, x, w); p.lHy = lerp(p.lHy, y, w);
+    };
+    if (kind === 'mage') {
+      // Tuck the book in for the turn. Lift it off her knee again to
+      // lean across and warm the stuck cuff with her free hand.
+      const turn = this.turn, reach = this.lean;
+      p.bx = lerp(p.bx, 0, turn) - 5 * reach;
+      p.by -= 4 * turn + 3 * reach + 7 * this.shy; p.br += 28 * turn - 12 * reach + 20 * this.shy;
+      p.rHy -= 7 * this.shy;
+      p.bo = 1 - 0.8 * turn; p.bf *= 1 - this.focus;
+      if (turn > 0.58) p.look = 2;
+      else if (this.turned) p.look = 1;
+      p.tip = lerp(p.tip, 0, this.focus * 0.74) + 11 * turn - 13 * this.voice
+        + 10 * reach - 8 * this.surprise + 6 * this.hush;
+      p.drop += 1.5 * turn + 2 * reach - this.voice;
+      p.lean += 2 * this.offer + 5 * reach - 3 * this.hush - 2 * this.surprise + 2 * this.push;
+      p.tip += 9 * this.push + 10 * this.shy + 8 * this.blow + 9 * this.catchLaugh;
+      p.drop += 1.7 * this.catchLaugh;
+      p.lean += this.blow - 2 * this.shy;
+      arm(this.offer, 10, -17, 16, -24);
+      arm(this.shy, 6, -19, 9, -22);
+      p.palm = Math.max(this.flake, reach * 0.6);
+      arm(reach, 12, -18, 19 + 2 * this.push, -19);
+      const rig = mageRig(p);
+      this.hand = rig.handL;
+      this.sophie = { x: rig.headX + 15, y: rig.headY + 14 };
+    } else if (kind === 'healer') {
+      // Keep the staff planted in the other hand. Conduct, try the spell
+      // too low, then test the sleeve twice before laughing at herself.
+      p.lean += 2 * this.offer + 2 * this.copy - 3 * this.tug + this.chuckle;
+      p.tip += 6 * this.offer - 6 * this.voice + 14 * this.sleeve - 8 * this.chuckle;
+      p.drop += this.chuckle * 1.6 - this.tug;
+      // Put the lantern on her outside, leaving her free arm visible.
+      const carry = Math.sin(Math.PI * this.moveStaff);
+      p.rHx = lerp(p.rHx, -9 - p.lean * 0.6, this.moveStaff);
+      p.rEx -= 10 * this.moveStaff; p.rHy -= 4 * carry;
+      p.wa -= 10 * this.moveStaff; p.pull += 0.55 * carry;
+      p.tip += 9 * this.nod - 9 * this.harmony + 12 * this.follow;
+      p.lean += 2 * this.follow;
+      arm(this.pitch, 9, -18, 15, -22 - 6 * this.voice);
+      arm(this.copy, 9, -16, 15, -20 + this.sleeve * 3 - this.free * 6 - 3 * this.follow);
+      // The shoulder moves under tension but the frozen cuff stays low.
+      p.lHx += 2 * this.tug; p.lHy += this.tug;
+      const rig = healRig(p);
+      this.celestia = { x: rig.headX + 13, y: rig.headY + 14 };
+      this.cuff = rig.handL;
+      this.knee = rig.front.K;
+    }
+  }
+  draw(g) {
+    if (!this.hand || !this.cuff) return;
+    const t = this.t, M = Camp.SEATS.mage, H = Camp.SEATS.healer;
+    const mx = M.x + this.hand.x, my = M.y + this.hand.y;
+    const hx = H.x - this.cuff.x, hy = H.y + this.cuff.y;
+    const kx = H.x - this.knee.x, ky = H.y + this.knee.y;
+    const flake = this.flake, frost = this.frost, thaw = this.thaw;
+    const chips = thaw >= 0.87 && thaw < 1.49;
+    if (this.sing < 1.15 || this.duet < 1.51 || this.demo < 0.91 || this.tryIt < 0.82) {
+      Lens.chunky(q => {
+        q.save();
+        // On the retry the second voice enters just behind the first.
+        const note = (age, x, y, dir, color) => {
+          if (age < 0 || age > 0.91) return;
+          q.globalAlpha = Math.min(1, age * 8, (0.91 - age) * 4);
+          x = Math.round(x + dir * (4 + 11 * age));
+          y = Math.round(y - 11 * age);
+          q.fillStyle = color;
+          q.fillRect(x, y, 3, 2); q.fillRect(x + 2, y - 5, 1, 6); q.fillRect(x + 3, y - 5, 2, 2);
+        };
+        note(this.sing - 0.19, M.x + 8, M.y - 23, 1, '#ffd2a0');
+        note(this.duet - 0.1, M.x + 8, M.y - 23, 1, '#ffd2a0');
+        note(this.duet - 0.55, H.x - 9, H.y - 20, -1, '#bdeeff');
+        const breath = (age, x, y, endX, endY) => {
+          q.fillStyle = '#d3f5ff';
+          for (let i = 0; i < 6; i++) {
+            const u = (age - 0.055 * i) / 0.46;
+            if (u < 0 || u > 1) continue;
+            q.globalAlpha = 0.75 * Math.sin(u * Math.PI);
+            q.fillRect(Math.round(lerp(x, endX, u)), Math.round(lerp(y, endY, u) + Math.sin(i * 2 + 4 * u)), 2, 1);
+          }
+        };
+        breath(this.demo - 0.14, M.x + this.sophie.x, M.y + this.sophie.y, mx, my - 3);
+        breath(this.tryIt, H.x - this.celestia.x, H.y + this.celestia.y, hx, hy - 2);
+        q.restore();
+      });
+    }
+    // Cool light from the magic falls across the hands, not the text box.
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const glow = (x, y, a) => {
+      if (!a) return;
+      g.globalAlpha = 0.57 * a;
+      g.drawImage(Light.grad([65, 197, 255]), x - 16, y - 16, 32, 32);
+    };
+    glow(mx, my - 6, flake); glow(hx, hy, this.gather + frost * 0.68);
+    glow(kx, ky, frost * 0.36);
+    g.restore();
+    Lens.chunky(q => {
+      q.save();
+      const ice = '#88dffc', light = '#efffff', blue = '#3b81cf';
+      const dot = (x, y, c) => { q.fillStyle = c; q.fillRect(Math.round(x), Math.round(y), 1, 1); };
+      const star = (x, y) => {
+        for (const d of [-1, 1]) { dot(x + d, y, ice); dot(x, y + d, ice); }
+        dot(x, y, light);
+      };
+      if (flake > 0) {
+        const x = mx + 1, y = my - 2 - flake * 6 + Math.sin(3 * t);
+        // Six crystalline branches grow out from a single fleck.
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3 + 0.2 * Math.sin(t * 2);
+          const u = Math.cos(a), v = Math.sin(a);
+          for (let j = 1; j <= 6 * flake; j++) {
+            dot(x + j * u, y + j * v + 1, blue);
+            dot(x + j * u, y + j * v, j === 5 ? ice : light);
+            if (j === 4) for (const s of [-1, 1]) dot(x + j * u + v * s, y + j * v - u * s, ice);
+          }
+        }
+        star(x, y);
+        for (let i = 0; i < 10; i++) {
+          const a = t * 1.9 + i * 2.4, r = (8 + i % 4) * flake;
+          const dx = x + Math.cos(a) * r, dy = y + Math.sin(a) * r;
+          if (Math.sin(3 * t + i * 1.7) > 0.94) star(dx, dy);
+          else dot(dx, dy, i % 2 ? ice : light);
+        }
+      }
+      if (this.gather > 0) {
+        star(hx, hy - 3 * this.gather);
+        dot(hx + 2, hy, ice); dot(hx - 3, hy - 1, light);
+      }
+      if (frost > 0) {
+        // Branch from the fingertips across the cuff to the knee.
+        for (let i = 0; i <= 12 * frost; i++) {
+          const u = i / 12, x = lerp(hx, kx, u), y = lerp(hy, ky, u);
+          const w = 1 + (i * 7 % 3);
+          for (let j = -w; j <= w; j++) dot(x + j, y, j === -w ? light : (j + i) % 3 ? ice : blue);
+          if (i % 4 === 2) star(x + w, y - 1);
+        }
+      }
+      if (this.lean > 0.6 && frost) {
+        // Warm sparks travel from Sophie's fingertips to the frozen cuff.
+        for (let i = 0; i < 6; i++) {
+          const u = (t * 2 + i / 6) % 1, y = lerp(my, hy, u) - 3 * Math.sin(u * Math.PI);
+          dot(lerp(mx, hx, u), y, i % 2 ? '#ffb35e' : '#fff8bc');
+        }
+      }
+      if (chips) {
+        const u = (thaw - 0.87) / 0.62;
+        q.globalAlpha = 1 - u * u;
+        for (let i = 0; i < 9; i++) dot(kx + (i - 4) * 4 * u, ky - 4 + 22 * u * u - (7 + i % 3 * 5) * u, i % 2 ? light : ice);
+      }
+      q.restore();
+    });
+  }
+}
 
 // the hero's colours at the camp: his own, with the eyes darkened
 const CAMP_HERO_PAL = () => typeof Fits !== 'undefined' && Fits.worn('hero') ? CAMP.heroFit || (CAMP.heroFit = Object.assign({}, FIT_HERO.get(), { eye: '#120e16', iris: '#6a1a22', longCoat: false, scarfEnds: [[1.2, 0.3, 0.8]], chars: undefined, R: undefined })) : CAMP.heroPal || (CAMP.heroPal = Object.assign({}, GCH.pal, { eye: '#120e16', iris: '#6a1a22', scarfEnds: [[1.2, 0.3, 0.8], [-0.8, 0.42, 0.95]] }));
@@ -605,6 +1077,11 @@ function campSprite(g, st, x, y, I) {
     // pale cloth and pages near the fire would burn to flat white (her book was a white blob): over a knee the
     // colour is pulled down whole, so it keeps its hue and its shading
     const rgb = [0, 1, 2].map(c => s[a + c] * (AMB[c] + WARM[c] * k) + moon * [60, 70, 120][c]), mx = Math.max(...rgb);
+    // A little reflected light on dark hair and cloth along the fire-facing contour.
+    if (near && st.fireRim) {
+      const rim = st.fireRim * (1 - Math.min(1, mx / 185));
+      rgb[0] += rim; rgb[1] += rim * 0.47; rgb[2] += rim * 0.16;
+    }
     const sc = mx > 200 ? (200 + (mx - 200) * 0.35) / mx : 1;
     for (let c = 0; c < 3; c++) o[(j * w + i) * 4 + c] = Math.min(255, rgb[c] * sc);
     o[(j * w + i) * 4 + 3] = 255;

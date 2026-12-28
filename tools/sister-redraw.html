@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Ash's sister drawn after her portrait (js/foes/sister-redraw.js, in the game), next to the look before it. -->
+<meta charset="utf-8"><title>Ash's sister, redrawn</title>
+<style>
+  body { margin: 0; background: #1c1826; color: #e9e2f2; font: 16px/1.4 system-ui, sans-serif; } main { max-width: 1240px; margin: 0 auto; padding: 20px; } h1 { font-size: 22px; margin: 0 0 4px; } p { margin: 0 0 14px; color: #b9aecb; }
+  .row { display: grid; grid-template-columns: 1fr 1.25fr 1.25fr; gap: 14px; } figure { margin: 0; background: #2a2438; border-radius: 8px; overflow: hidden; } figcaption { padding: 8px 12px; font-weight: 600; } canvas { display: block; width: 100%; } canvas { image-rendering: pixelated; background: #5c5270; } .face { aspect-ratio: 1; background: #5c5270 url(../docs/look/portraits/skit-sister.webp) 0 0 / 400% 200%; }
+  nav { margin: 14px 0; display: flex; flex-wrap: wrap; gap: 8px; } button { font: inherit; padding: 8px 14px; border: 1px solid #6a5c88; border-radius: 6px; background: #332b45; color: inherit; cursor: pointer; } button[aria-pressed=true] { background: #ffc85a; color: #2a1c10; border-color: #ffc85a; } button:focus-visible { outline: 3px solid #fff; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr 1fr; } .row figure:first-child { grid-column: 1 / -1; } .face { max-width: 300px; } }
+</style>
+<main>
+  <h1>Ash's sister, redrawn to match her portrait</h1><p>The game uses the one on the right.</p>
+  <div class="row"><figure><figcaption>Her portrait</figcaption><div class="face" role="img" aria-label="Her portrait"></div></figure><figure><figcaption>Before</figcaption><canvas id="a" width="92" height="84"></canvas></figure><figure><figcaption>In the game now</figcaption><canvas id="b" width="92" height="84"></canvas></figure></div>
+  <nav id="n"></nav>
+</main>
+<script src="../js/core.js"></script><script src="../js/pix.js"></script><script src="../js/gc/hunter.js"></script>
+<script>
+  // (what her files ask the rest of the game for, empty)
+  var Fx = { kind() {} }, sisPathAt = () => null, SIS_PATH = {}; var poseAt = () => ({}); var App = { wall: 0, F: null }, View = { F: null, vis: [], reset() {}, poseOf() {}, ghostsOf() { return []; }, update() {} }, FX_KINDS = {}, ART = {}, KITS = {}, MOVES = {}, HEROES = {}, TUNE = {}, FIGHTS = {}, SFX = { play() {} };
+</script>
+<script src="../js/hero-gc.js"></script><script src="../js/foes/sister.js"></script><script src="../js/foes/sister-moves.js"></script><script src="../js/foes/sister-look.js"></script><script src="../js/foes/sister-motion.js"></script><script src="../js/foes/sister-redraw.js"></script>
+<script>
+  // each act: [pose, seconds to get there, how, seconds held], round and round
+  const ACTS = {
+    'Stand': [['up', 0.3, 'io', 1.4], ['gLean', 0.34, 'io', 0.6], ['gLean2', 0.24, 'io', 0.6], ['gLean', 0.24, 'io', 0.4], ['up', 0.3, 'io', 1]],
+    'Show off': [['gTw', 0.24, 'io', 0], ['gTw2', 0.52, 'io', 0], ['gPtB', 0.16, 'io', 0], ['gPt', 0.11, 'in', 0], ['gPt0', 0, '', 1.2], ['up', 0.34, 'io', 0.8]],
+    'Turn around': 'turn', 'Run': 'run',
+    'Three cuts': [['n0b', 0.3, 'io', 0.2], ['n1d', 0.12, 'out', 0.12], ['n1c', 0.13, 'in', 0.14], ['n1f', 0.09, 'out', 0.2], ['n2g', 0.16, 'io', 0.12], ['n2c', 0.13, 'in', 0.14], ['n2f', 0.12, 'out', 0.16], ['n3g0', 0.18, 'io', 0.14], ['n3c', 0.13, 'in', 0.12], ['n3f', 0.07, 'out', 0.5], ['up', 0.35, 'io', 0.6]],
+    'Big swing': [['n4s', 0.3, 'io', 0.3], ['n4g', 0.2, 'out', 0.2], ['n4c', 0.14, 'in', 0.16], ['n4f0', 0.12, 'out', 0.5], ['up', 0.4, 'io', 0.7]],
+    'Block': [['guard', 0.1, 'out', 0.7], ['up', 0.3, 'io', 0.6]], 'Get hurt': [['hurt', 0.07, 'out', 0.35], ['up', 0.35, 'io', 0.7]], 'Kneel': [['kneel', 0.3, 'io', 1.4], ['up', 0.4, 'io', 0.8]],
+  };
+  let act = 'Stand', t0 = 0; const nav = document.getElementById('n'), put = () => { for (const b of nav.children) b.setAttribute('aria-pressed', b.textContent === act); };
+  for (const k in ACTS) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { act = k; t0 = T; put(); }; nav.append(b); } put();
+  const poseNow = s => {
+    const A = ACTS[act], P = SIS_POSES; if (A === 'turn') { const q = Object.assign({}, P.up); q.face = 0; q.hd = Math.floor(s / 0.55) % 8 * Math.PI / 4; return q; }
+    if (A === 'run') { const u = 0.5 - 0.5 * Math.cos(s * 24); return poseMix2(P.runA, P.runB, u); }
+    if (!A.K) { const K = A.K = []; let u = 0; for (let r = 0; r < 3; r++) for (const [n, d, e, h] of A) { u += d; K.push({ t: u, pose: n, in: d, ease: e }); if (h) K.push({ t: u += h, pose: n, in: 0 }); } A.len = u / 3; }
+    return SisGo.at(A.K, P, A[A.length - 1][0], A.len + s % A.len);
+  };
+  const poseMix2 = (a, b, s) => { const o = {}; for (const c in b) o[c] = a[c] + (b[c] - a[c]) * s; return o; }; if (typeof poseMix === 'undefined') window.poseMix = poseMix2;
+  const SIDES = [['a', false], ['b', true]].map(([id, on]) => ({ g: document.getElementById(id).getContext('2d'), on, st: {}, v: { x: 0, y: 0, lift: 0, u: { id: 9, side: 'hero', kind: 'sister' } } }));
+  let T = 0, last = 0; const step = new URLSearchParams(location.search);
+  if (step.get('act')) { act = step.get('act'); put(); }
+  function draw(dt) {
+    T += dt; App.wall = T; const p = Object.assign({}, poseNow(T - t0)); if (!('shut' in p)) p.shut = 0;
+    for (const S of SIDES) { SISRE.on = S.on; if (ACTS[act] === 'run') S.v.x += dt * 190; const L = ART.sister.live(S.v, p, T, true, null); ART.sister.draw(p, S.st, { live: L }); const g = S.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 92, 84); g.fillStyle = '#4c4460'; g.fillRect(0, 69, 92, 15); sprDraw(g, S.st, 45, 72 - Math.round(p.jy || 0), {}); }
+  }
+  // ?still=1.2: one moment, for a picture
+  if (step.get('still')) { for (let i = 0; i < step.get('still') * 60; i++) draw(1 / 60); document.title = 'still'; } else requestAnimationFrame(function f(n) { const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; draw(dt); requestAnimationFrame(f); });
+</script>

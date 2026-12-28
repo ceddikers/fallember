@@ -11,8 +11,8 @@ Object.assign(MOVES, {
   // hits softer for two turns. (v0.57.2: was a push, the same job as Rising Ember's slam; now a different one.)
   searBrand: {
     name: 'Searing Brand', who: 'hero', reach: 58, cost: 2, delay: 1, power: 1.15, kind: 'press',
-    hint: 'Deals heavy damage to one enemy in 2 hits.',
-    note: 'The second hit makes it Weakened for 2 turns: it deals 30% less damage.',
+    hint: 'Two heavy cuts brand one enemy.',
+    note: 'Time both hits to Weaken it for 2 turns. It deals 30% less damage.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.56, input: 'press', wt: 5, str: 1.22, mag: 0.41, wind: -0.24, sfx: 'windA',
@@ -28,8 +28,8 @@ Object.assign(MOVES, {
   // where Last Ember has five: each one carries more, so a missed key costs more and a clean set is simpler.
   twinEmbers: {
     name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 0.8, power: ULT_POWER.hero, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
-    hint: 'Deals massive damage to one enemy in 3 hits. Press the two charge keys, then each cut key as the ember lands on it.',
-    note: 'Hit both charge keys in time for full power. A short wait: his next turn comes much sooner than after Last Ember.',
+    hint: 'Three cuts for massive damage. Press both charge keys, then each key as the ember lands.',
+    note: 'Time both charges for full power. Faster recovery than Last Ember.',
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     qte: { groups: [[0, 1], [2, 3, 4]] },
     lead: [[0.14, 'ulCall', 0.12]],
@@ -55,7 +55,7 @@ Object.assign(MOVES, {
   estoc: {
     markBuild: true,
     name: 'Estoc', who: 'duelist', reach: 46, cost: 2, delay: 1, power: 1.87, kind: 'press',
-    hint: 'Deals heavy damage to one enemy. Ignores 60% of its Plate.',
+    hint: "One heavy thrust ignores 60% of the target's Plate.",
     note: 'A clean hit adds 1 Mark, or 2 if the enemy is bleeding.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
@@ -141,4 +141,11 @@ function artsToggle(kind, id) {
   return true;
 }
 // (polish, 2026-12-23) what a move costs, in the words of the action menu. Celestia's heals said "0 FOCUS" everywhere but in a fight: they cost Resonance
-const moveCostTag = M => (M.ult ? 'ULTIMATE' : M.cost ? M.cost + ' FOCUS' : M.resCost ? M.resCost + ' RESONANCE' : 'FREE');
+const moveCostTag = M => {
+  if (M.ult) return 'ULTIMATE';
+  // Outside combat, count permanent discounts. Conditional ones still appear on the card.
+  const has = id => typeof Ups !== 'undefined' && Ups.has(M.who, id);
+  if (M.resCost) return (M.resCost - (has('saveYourBreath') ? 1 : 0)) + ' RESONANCE';
+  const cost = M === MOVES.study && has('goodEye') ? 0 : (M.cost || 0) - (M.lore && has('oldTricks') ? 1 : 0);
+  return cost > 0 ? cost + ' FOCUS' : 'FREE';
+};

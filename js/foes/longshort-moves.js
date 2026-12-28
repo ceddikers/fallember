@@ -28,7 +28,7 @@ const lshHim = (F, a) => lshYou(F, a.actor) || sfkOne(a);
 function lshSalutePlan(F, a) {
   const u = a.actor, g = sfkOne(a), [w] = jgBeat(F, a, LSH_BT.lshSalute), gy = sfkGy(a, g, -3), P = [[0, u.x, 0]], K = [[0.16, 'saA', 0.12, 'out'], [0.5, 'saA', 0], [0.62, 'saB', 0.07, 'snap']], x1 = g.x + LSH_AT.pin + 40, t = mntGo(P, 0.72, u.x, 0, x1, gy, mntN(u.x, x1), 0.15), T = t + 0.4 + w;
   P.push([T - 0.12, x1 + 4, gy], [T, g.x + LSH_AT.pin, gy, 'in'], [T + 0.3, g.x + LSH_AT.pin, gy]); K.push([t - 0.1, 'saB', 0], [t + 0.12, 'pnA', 0.14], [T - 0.14, 'pnA', 0], [T - 0.06, 'pnA2', 0.07], [T, 'pnB', 0.055, 'in']); const e = mntBack(P, T + 0.34, g.x + LSH_AT.pin, gy, u);
-  sfkSet(F, a, K, [sfkB(a, T, g, { wt: 11, str: 1.5, big: true })], { P, T, fl: [[0, 1]], past: true, home: { at: 9, dur: 1 } }); mntEnd(a, [[0.18, 'pnB', 0], [0.34, 'on', 0.12, 'out'], [e - T, 'on', 0], [e - T + 0.24, 'idle', 0.18]], e - T + 0.28);
+  sfkSet(F, a, K, [sfkB(a, T, g, { wt: 11, str: 1.15, big: true })], { P, T, fl: [[0, 1]], past: true, home: { at: 9, dur: 1 } }); mntEnd(a, [[0.18, 'pnB', 0], [0.34, 'on', 0.12, 'out'], [e - T, 'on', 0], [e - T + 0.24, 'idle', 0.18]], e - T + 0.28);
 }
 function lshTwoPlan(F, a) {
   const u = a.actor, g = lshHim(F, a), [w, gap] = jgBeat(F, a, LSH_BT.lshTwo), gy = sfkGy(a, g, -3), P = [[0, u.x, 0]], X = g.x + LSH_AT.lng, X2 = g.x + LSH_AT.sht, t = mntGo(P, 0.12, u.x, 0, X + 14, gy, mntN(u.x, X), 0.17), T = t + 0.34 + w, T2 = T + gap, K = [[0.1, 'on', 0.08], [t - 0.06, 'on', 0], [t + 0.14, 'loA', 0.18, 'out'], [T - 0.14, 'loA', 0], [T - 0.06, 'loA2', 0.07], [T, 'loB', 0.055, 'in'], [T + 0.12, 'loB', 0]];

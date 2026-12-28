@@ -120,7 +120,9 @@ KITS.strangerlast = { name: 'The Stranger', art: 'strangerlast', boss: true, hp:
   moves: ['slzStroke', 'slzBack', 'slzFeather', 'slzPush', 'slzPole', 'slzEasy', 'slzUp', 'slzHill', 'slzBreak'],
   ai: (F, u) => {
     const k = u.hp / u.hpMax, m = u.mem, P = F.slzP || 1; if (P > 1) return typeof slzAi2 === 'function' ? slzAi2(F, u) : sfkSay(u, 'slzEasy');
-    if (k <= SLZ_FLOOR + 1e-6 && !m.brk) { m.brk = true; return sfkSay(u, 'slzBreak'); }
+    // Use the same whole-HP floor as damage and turn priority. A rounded-up
+    // floor can sit above 62% forever, especially at levels between 30 and 50.
+    if (u.hp <= u.minHp && !m.brk) { m.brk = true; return sfkSay(u, 'slzBreak'); }
     if (!m.upG && slzDown(F)) { m.upG = true; return sfkSay(u, 'slzUp'); }
     if (k <= 0.76 && !m.hill) { m.hill = true; return sfkSay(u, 'slzHill'); }
     if (!m.n) return sfkSay(u, 'slzStroke'); if (m.last !== 'slzEasy' && m.n > 4 && sfkAgo(u, 'slzEasy') > 5 && F.rng() < 0.4) return sfkSay(u, 'slzEasy');
@@ -136,7 +138,7 @@ KITS.strangerlast = { name: 'The Stranger', art: 'strangerlast', boss: true, hp:
   // he steps in front of it
   const fd0 = fightDamage; fightDamage = function (from, to) { let n = fd0.apply(this, arguments); const F = CUR, a = F && F.act; if (a && slzIs(to) && from && from.side === 'hero' && (F.slzP || 1) === 1 && all(a)) { n = Math.max(1, Math.round(n * SLZ_STEP)); if (!a.slzSt) { a.slzSt = true; fightEmit(F, 'slzStep', { unit: to }); } } return n; };
   // the oar's nearly gone: it's his turn now
-  const en0 = fightEndAction; fightEndAction = function (F) { const r = en0.apply(this, arguments), u = slzHim(F), a = F.lastAct; if (!u || F.over || u.down) return r; const P = F.slzP || 1; if (P === 1 && !u.mem.brk && u.hp <= u.hpMax * SLZ_FLOOR + 1) { const lo = Math.min(...F.units.filter(q => !q.down && !q.off && q !== u).map(q => q.next)); u.next = Math.min(u.next, Math.max(F.now, lo - 0.01)); u.skip = false; u.broken = false; u.stag = 0; } if (a && a.id === 'slzBreak' && F.slzP === 1) { F.slzP = 2; u.minHp = Math.round(u.hpMax * 0.1); fightEmit(F, 'slzPart', { unit: u, n: 2 }); if (typeof slzSixOn === 'function') slzSixOn(F, u); } return r; };
+  const en0 = fightEndAction; fightEndAction = function (F) { const r = en0.apply(this, arguments), u = slzHim(F), a = F.lastAct; if (!u || F.over || u.down) return r; const P = F.slzP || 1; if (P === 1 && !u.mem.brk && u.hp <= u.minHp) { const lo = Math.min(...F.units.filter(q => !q.down && !q.off && q !== u).map(q => q.next)); u.next = Math.min(u.next, Math.max(F.now, lo - 0.01)); u.skip = false; u.broken = false; u.stag = 0; } if (a && a.id === 'slzBreak' && F.slzP === 1) { F.slzP = 2; u.minHp = Math.round(u.hpMax * 0.1); fightEmit(F, 'slzPart', { unit: u, n: 2 }); if (typeof slzSixOn === 'function') slzSixOn(F, u); } return r; };
   if (typeof autoValue === 'function') { const av0 = autoValue; autoValue = function (F, u, id, cmd, t, ctx) { const v = av0.apply(this, arguments); return t && slzIs(t) && v > 0 && (F.slzP || 1) === 1 && MOVES[id] && MOVES[id].all ? v * SLZ_STEP : v; }; }
   const mf0 = makeFight; makeFight = function (def) { const F = mf0.apply(this, arguments), u = slzHim(F); if (!u) return F; F.slzP = def.slzP || 1; F.slzI0 = def.slzI || 0; u.minHp = Math.round(u.hpMax * (F.slzP === 1 ? SLZ_FLOOR : F.slzP < 4 ? 0.1 : 0.05)); if (F.slzP > 1) { u.mem.brk = u.mem.hill = u.mem.upG = true; F.slzBroke = true; } if (F.slzP === 2 && typeof slzSixOn === 'function') slzSixOn(F, u); return F; };
   rfeReady(() => {

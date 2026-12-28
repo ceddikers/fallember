@@ -798,6 +798,7 @@ function drawHud(t) {
     : enemyTurn ? 'Space: block  ·  block every hit clean to counter  ·  Shift: dodge' : '';
   // (v0.30.2: centred in the room right of the party's panel, so a long hint no longer runs over its gauges)
   // (a long move hint wraps, its last line on the usual row and the rest above it)
+  if (line && enemyTurn && !Menu.mode && a.id === 'vgKeep') line += '  ·  CLEAN to stop Keeping';
   line = keyWords(line);          // (v0.56.0: the player's own keys)
   if (line) { const LN = uiWrapLines(line, AW - 196, { color: '#fff3d6', edge: 'line' }); LN.forEach((l, i) => uiText(l, Math.round((176 + AW) / 2), AH - 26 + offBot - (LN.length - 1 - i) * 11, { color: '#fff3d6', edge: 'line', align: 'center' })); }
 

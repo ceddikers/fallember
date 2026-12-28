@@ -273,7 +273,14 @@ const Bank = {
       for (const k in s.lore || {}) if (Array.isArray(s.lore[k])) this.lore[k] = s.lore[k].filter(id => typeof id === 'string' && (typeof MOVES === 'undefined' || MOVES[id]));
       if (s.arts && typeof s.arts === 'object') for (const k in s.arts) if (s.arts[k] && Array.isArray(s.arts[k].skills)) this.arts[k] = { skills: s.arts[k].skills.filter(x => typeof x === 'string'), left: Array.isArray(s.arts[k].left) ? s.arts[k].left.filter(x => typeof x === 'string') : [], ult: s.arts[k].ult, v: s.arts[k].v };
       // (v0.41.0) levels
-      for (const k in s.lv || {}) { const L = s.lv[k]; if (L && typeof L.lv === 'number') { const gain = {}; for (const st in L.gain || {}) if (typeof L.gain[st] === 'number') gain[st] = Math.max(0, Math.floor(L.gain[st])); this.lv[k] = { lv: clamp(Math.floor(L.lv), 1, 40), xp: Math.max(0, Math.floor(L.xp || 0)), gain }; } }
+      for (const k in s.lv || {}) {
+        const L = s.lv[k];
+        if (!L || typeof L.lv !== 'number') continue;
+        const gain = {};
+        for (const st in L.gain || {}) if (typeof L.gain[st] === 'number') gain[st] = Math.max(0, Math.floor(L.gain[st]));
+        const lv = clamp(Math.floor(L.lv), 1, Math.max(LV_MAX, 50));          // (a saved level above the cap stays)
+        this.lv[k] = { lv, xp: lv >= LV_MAX ? 0 : Math.max(0, Math.floor(L.xp || 0)), gain };
+      }
       if (Array.isArray(s.party)) this.party = s.party.filter(k => typeof k === 'string').slice(0, 4);
       // (a save from before the story: she came after the first run, and the area may have been cleared)
       if (!s.story) { if (this.runs > 0) this.story.metMage = true; if (this.wins > 0) this.story.cleared1 = true; }
@@ -391,8 +398,8 @@ const TOWN_WAITS = {
   tannery: 'The armorer is still out on the road',
 };
 
-// Trading up (section 7): "three materials of one rarity make one of the next, within the same monster's
-// line. Never into Mythic." Only a monster's parts have a line, so nothing reaches Legendary this way.
+// Trade three matching parts for one of the next grade. Area 6's lines
+// finish with a Legendary Heartstone. No trade makes a Mythic.
 const TRADE_N = 3;
 function tradeOf(id) {
   const I = ITEMS[id], L = I && I.kind === 'part' ? I.line || DROPS_OF[I.from] : null, i = L ? L.indexOf(id) : -1;

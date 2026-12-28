@@ -61,6 +61,8 @@ Sorted 2026-12-11. Status is as of that day.
 | 88-arena-salt-glass-last | The other three (fifteen fights), and one more new boss in reserve |
 | 89-pair-moves-storm | The ten pair moves staged again after the Naruto Storm team ultimates, on a new toolkit (js/pairkit.js), and then one full team move. Started 2026-12-26 |
 | 90-areas-1-to-3-again | The fights of areas 1 to 3 again, at the level of the Arena ("give those fights the same love"): bodies, hits, the place and one moment for each enemy. Rules unchanged. Weakest first; the table in the file says which are done. Started 2026-12-28 |
+| 92-campaign-balance | Codex's look at the whole road, area 1 to level 50: 2,440 fights before and after, XP for swapped and benched fighters, drops, three opening attacks. Built and online 2026-12-28 |
+| 93-endgame-tests | What came after it: the first Stranger's words, the final Stranger getting stuck, XP for beating area 6 again, the CRIT wheel. Built and online 2026-12-28 |
 
 ## Done (in done/)
 | Plan | What it was |

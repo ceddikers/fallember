@@ -4,6 +4,23 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="codex-balance-2026-12-28"></a>
+## Codex's balance work (2026-12-28, online since 2026-12-28)
+
+You said "push the rest of codex's balance work too". This is plans 92 and 93 (`docs/plan/92-campaign-balance.md`, `docs/plan/93-endgame-tests.md`), with every number and reason in them.
+
+- **XP:** anyone who was in the fight gets all of it, even after swapping out or falling. The bench still gets half, or all of it when they're 3 or more levels behind Ash.
+- **The last fight of area 6** pays twice the XP when you beat it again. The first time pays what it did.
+- **The final Stranger** could get stuck before his second part, and never move on. Fixed.
+- **CRIT on the bonus wheel** now gives +2% CRIT DMG for each number instead of +4%. What a fighter already has stays. The screen says that CRIT chance stops at 75%.
+- **Three opening attacks hit less hard:** the Walrus, Long and Short, and the Flock.
+- **Firebreak** costs 1 Focus instead of 2.
+- **Clearer words:** Hymn, Kept and Keeping in the first Stranger's fight, XP in the Glossary, and trading at the Stall. Area 6's materials said they came from area 3 there.
+
+**Fitted to the online game, where the top level is still 30:** Codex's save loader lowers a saved level to the cap. Online that would have cut any older save above 30, so the online one leaves those alone. **Not in it:** level 50, which goes up with Ash's new moves.
+
+**Checked on the exact copy that went up:** Codex's own tests pass (XP shares, CRIT spins, saves, drops, 150 opening attacks, and the final Stranger moving on at every level from 30 to 50). The bot played 672 fights over all six areas and won 614 of the 620 on the road, with none stuck. The changed screens were looked at one by one. Nobody has played it by hand.
+
 <a id="area6-gear-boons-songs-2026-12-28"></a>
 ## Area 6: gear, boons and songs (2026-12-28, online since 2026-12-28)
 
@@ -26,7 +43,7 @@ You said "then continue". This was the last of area 6's building list: what you 
 
 In the Stranger's last part, when he goes for the top, there's no music. There's none under the start of the goodbye on the hill either, or under the last picture.
 
-**Also online with it:** Codex's twelve area 6 materials with their trades at the Stall (`js/area6-gear.js`), and its rules for who drops them (part of `js/items.js`). Without those the smith couldn't make any of this. **The rules change areas 4 and 5 as well:** every material now drops at the odds of its own grade. Before, about half of theirs dropped at another grade's odds, and the Epic of eight enemies there never dropped (the Whaler, both Admirals, Brack, Nell, Hester, Fair and Foul). The rest of Codex's balance work isn't online yet.
+**Also online with it:** Codex's twelve area 6 materials with their trades at the Stall (`js/area6-gear.js`), and its rules for who drops them (part of `js/items.js`). Without those the smith couldn't make any of this. **The rules change areas 4 and 5 as well:** every material now drops at the odds of its own grade. Before, about half of theirs dropped at another grade's odds, and the Epic of eight enemies there never dropped (the Whaler, both Admirals, Brack, Nell, Hester, Fair and Foul). The rest of Codex's balance work went up later the same day, in the entry above.
 
 **Not built:** "First weapons" (it needs all five on the stage, which was turned down) and the three boons for Ash's sister's steps (she can only step in during acts 10 to 15).
 

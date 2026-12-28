@@ -21,7 +21,7 @@ const wlrNearX = F => sfkRow(F).x1 + 92;
 function wlrFlopPlan(F, a) {
   const u = a.actor, g = sfkOne(a), w = jgBeat(F, a, WLR_BT.wlrFlop), X = g.x + 58, gy = sfkGy(a, g, 1), go = 0.34 + wlrGo(u.x, X), up = go + 0.4, T = up + 0.3 + w;
   const K = [[0.2, 'up', 0.2, 'out'], [0.34, 'gal', 0.12], [go, 'gal', 0], [go + 0.14, 'low', 0.14], [up, 'rea', 0.24, 'out'], [T - 0.16, 'flA', Math.max(0.14, w + 0.06), 'out'], [T - 0.08, 'flA2', 0.08], [T, 'flB', 0.08, 'in']];
-  sfkSet(F, a, K, [sfkB(a, T, g, { wt: 13, str: 1.45, big: true })], { P: [[0.26, u.x, 0], [go, X + 6, gy, 'walk'], [up, X + 10, gy], [T - 0.1, X + 14, gy, 'out'], [T, X + 1, gy, 'in']], fl: [[0, 1]], T, up, home: WLR_HOME(u) });
+  sfkSet(F, a, K, [sfkB(a, T, g, { wt: 13, str: 1.2, big: true })], { P: [[0.26, u.x, 0], [go, X + 6, gy, 'walk'], [up, X + 10, gy], [T - 0.1, X + 14, gy, 'out'], [T, X + 1, gy, 'in']], fl: [[0, 1]], T, up, home: WLR_HOME(u) });
 }
 function wlrTusksPlan(F, a) {
   const u = a.actor, [A, B] = jgWho(F, a, 2), G = jgBeat(F, a, WLR_BT.wlrTusks), one = F.rng() < 1 / 3 && a.id === 'wlrTusks', at = g => g.x + 45, X = at(A), gy = sfkGy(a, A, 1), go = 0.34 + wlrGo(u.x, X), T1 = go + 0.52 + G[0], mv = A !== B, T2 = T1 + Math.max(mv ? 0.74 : 0, G[1]), yb = sfkGy(a, B, 1);

@@ -263,7 +263,7 @@ const COACH = {
   ] },
   // the first level-up, in three parts, each pointing at its piece of the slab
   lvRoll: { who: 'master', face: 'lesson', title: 'LEVELS', pages: [
-    { say: 'Winning gives experience (XP). The bench gets half. You keep it even if the run ends.', at: 'lv:xp' },
+    { say: 'Everyone who fought gets full XP, even after swapping out. You keep it when the run ends.', at: 'lv:xp' },
     { say: 'Each level, every stat rolls. The ones that win go up by 1 to 3. Each fighter grows best in their own stats.', at: 'lv:stats' },
     { say: 'The more points you get, the better the word: GOOD, then GREAT. PERFECT means every stat went up, and by a lot. It gets a second bonus spin.', at: 'lv:tier' },
   ] },

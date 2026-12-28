@@ -803,7 +803,13 @@ function makeFight(def, o = {}) {
 
 // (plan 44, The Long Brush) how much less a spell costs her for being another element than her last one
 const mixOff = (F, m, u) => (u && u.side === 'hero' && m.kind === 'cast' && m.el && u.lastEl && u.lastEl !== m.el ? modsOf(F, u).mixEl || 0 : 0);
-function fightEmit(F, type, data) { if (F.fxHold != null) F.fxHold = Math.max(F.fxHold, turnFxTime(type, data || {})); F.events.push(Object.assign({ type, t: F.t }, data)); }
+function fightEmit(F, type, data) {
+  // Voluntary swaps, fallen allies and scripted switches all pass here.
+  // The Black Sun uses a separate event when it calls in a replacement.
+  if ((type === 'swap' || type === 'blkCame') && data?.out?.side === 'hero') data.out.fought = true;
+  if (F.fxHold != null) F.fxHold = Math.max(F.fxHold, turnFxTime(type, data || {}));
+  F.events.push(Object.assign({ type, t: F.t }, data));
+}
 // Record accepted skill choices once per fighter. Free attacks, counters and other fighters' turns
 // never pass through here. Snapshot the bonus on the action so every hit gets the same multiplier.
 function fightSkillRun(F, u, a) {
@@ -1582,7 +1588,7 @@ function fightStrangerEnd(F, a) {
     const out = a.callOut, inn = (F.bench || []).filter(q => !q.down && q.hp > 0).sort((p, q) => q.hp / q.hpMax - p.hp / p.hpMax)[0], i = F.units.indexOf(out);
     if (inn && out.kind !== 'hero' && i >= 0) {
       const bi = F.bench.indexOf(inn);
-      out.fought = true; inn.id = out.id; inn.x = out.x; inn.y = out.y; F.units[i] = inn; F.bench[bi] = out; out.id = -1;
+      inn.id = out.id; inn.x = out.x; inn.y = out.y; F.units[i] = inn; F.bench[bi] = out; out.id = -1;
       inn.next = Math.max(F.now, out.next) + 100 / inn.spd * 0.3; inn.brace = false;
       fightEmit(F, 'swap', { out, inn, acting: false, slot: i, called: true });
     } else fightAfflict(F, out, 'stun', { n: 1, by: u });
@@ -2705,7 +2711,7 @@ function fightSwap(F, out, inn) {
   const acting = F.turn === out;
   F.swapLock = F.stats.turns + (acting ? 1 : 0);
   inn.id = out.id; inn.x = out.x; inn.y = out.y;
-  F.units[i] = inn; F.bench[bi] = out; out.fought = true; out.id = -1;
+  F.units[i] = inn; F.bench[bi] = out; out.id = -1;
   if (acting) { inn.next = F.now - 1e-6; F.turn = null; F.phase = 'gap'; F.gapT = F.t + SWAP_T; }
   else inn.next = Math.max(F.now, out.next);
   inn.brace = false;

@@ -22,7 +22,7 @@ const murOn = u => !!(u.murOne || u.broken || fxHelpless(u));
 function murSet(F, a, L, S) { const T = L.length ? Math.max(...L.map(b => b.L - a.t0)) : 0, h = Math.max(0.6, S.end - T); sfkSet(F, a, [[0.1, 'on', 0.1]], L, Object.assign({ P: [[0, a.actor.x, 0]], fl: [[0, 1]], past: true, home: { at: 9, dur: 1 } }, S)); mntEnd(a, [[0.05, 'on', 0], [h - 0.1, 'on', 0], [h + 0.1, 'idle', 0.2]], h + 0.12); }
 // SPEAR. T: when it's through them. p: how many times it draws back first
 const MUR_BT = { murSpear: [[1.34, 1], [1.86, 2], [1.56, 1]], murHand: [[1.3, 1.02], [1.62, 0.84], [1.3, 1.36]], murWall: [[0.62, 0.62], [0.5, 1.02], [0.98, 0.5]], murBird: [[0.52, 1.02, 0.52], [0.52, 1.36, 0.46], [0.74, 0.92, 0.52]] };
-function murSpearPlan(F, a) { const g = sfkOne(a), [T, p] = jgBeat(F, a, MUR_BT.murSpear); murSet(F, a, [sfkB(a, T, g, { wt: 14, str: 1.95, big: true, murS: true })], { m: 'spear', T, p, g, gx: g.x, gy: g.y, end: T + 1.9 }); }
+function murSpearPlan(F, a) { const g = sfkOne(a), [T, p] = jgBeat(F, a, MUR_BT.murSpear); murSet(F, a, [sfkB(a, T, g, { wt: 14, str: 1.05, big: true, murS: true })], { m: 'spear', T, p, g, gx: g.x, gy: g.y, end: T + 1.9 }); }
 // HAND. It shuts at T, and they're on the deck again at U
 function murHandPlan(F, a) { const g = sfkOne(a), [T, d] = jgBeat(F, a, MUR_BT.murHand), U = T + d; murSet(F, a, [sfkB(a, T, g, { wt: 8, str: 0.8, big: true, murG: true }), sfkB(a, U, g, { wt: 14, str: 1.25, big: true, murD: true })], { m: 'hand', T, U, g, gx: g.x, gy: g.y, end: U + 1.7 }); }
 // WALL. Three pieces of it, back to front: L[j] whose piece that is, when it comes down (T) and which of the three hits it is

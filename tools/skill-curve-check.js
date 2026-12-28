@@ -3,11 +3,57 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ctx = vm.createContext({ FX_KINDS: {}, assert: require('node:assert/strict'), console });
 for (const name of ['core', 'engine', 'moves', 'items', 'gear', 'party-moves', 'arts', 'levels',
-  'upgrades', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/healer', 'vfxgen', 'animgen', 'plus/hero2', 'plus/techniques']) {
+  'upgrades', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/healer', 'vfxgen', 'animgen', 'plus/hero2', 'plus/techniques',
+  'comein', 'foes/quickscale-moves']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', name + '.js'), 'utf8'), ctx, { filename: name + '.js' });
 }
 vm.runInContext(`{
   Bank.save = () => {};
+  // A swap changes the field, not who earned XP. Only reserves who never
+  // came in get half, and only while they're within two levels of Ash.
+  {
+    const record = lv => ({ lv, xp: 0, gain: {} });
+    Bank.lv = { hero: record(28), mage: record(28), duelist: record(27), healer: record(26), archer: record(25) };
+    const F = makeFight(withParty(FIGHTS.golem, [{kind:'mage'}], [{kind:'duelist'}, {kind:'healer'}, {kind:'archer'}]), {seed:7});
+    const xp = () => Levels.xpOf(F, 'boss');
+    // Use the last area's par with the unit test's default XP multiplier.
+    F.def = {...F.def, act: 3, area: 6};
+    const pays = (kind, share = 1) => Math.round(LV_XP.boss * (LV_XP_AREA[6] || 1) * share * lvXpK(Levels.level(kind), lvPar(3, 6)));
+    const all = halves => Object.fromEntries(['hero', 'mage', 'duelist', 'healer', 'archer'].map(k => [k, pays(k, halves.includes(k) ? 0.5 : 1)]));
+    assert(pays('hero') > 0);
+    assert.deepEqual(xp(), all(['duelist', 'healer']));
+    F.phase = 'menu';
+    F.turn = F.units[1];
+    assert(fightSwap(F, F.turn, F.bench[0]));
+    assert.deepEqual(xp(), all(['healer']));
+    const full = pays('mage'), archer = pays('archer');
+    Bank.lv.healer.xp = lvNeed(26) - pays('healer', 0.5);
+    const earned = Levels.award(F, 'boss', makeRng(7));
+    assert.equal(Bank.lv.mage.xp, full);
+    assert.equal(Bank.lv.archer.xp, archer);
+    assert.equal(Bank.lv.healer.lv, 27);
+    assert.equal(earned.length, 1);
+    assert.equal(earned[0].bench, true);
+    F.def = {...F.def, area: 1};
+    assert.equal(xp().archer, Math.round(LV_XP.boss * 0.1));
+    // A caught Quickscale pays its full bonus even in a low-level area.
+    F.units.push({ kind: 'quickscale', side: 'enemy', down: true });
+    assert.equal(xp().mage, xp().hero);
+    assert.equal(xp().archer, xp().hero);
+    assert.equal(xp().healer, xp().hero / 2);
+    F.units.at(-1).fled = true;
+    assert.equal(xp().mage, Math.round(LV_XP.boss * 0.1));
+    const G = makeFight({...withParty(FIGHTS.golem, [{kind:'mage'}], [{kind:'archer'}]), comeIn: true, act: 3, area: 6}, {seed:7});
+    G.units[1].down = true;
+    G.units[1].hp = 0;
+    ciFallen(G);
+    assert.equal(G.bench[0].kind, 'mage');
+    assert.equal(Levels.xpOf(G, 'boss').mage, full);
+    const ally = {kind:'duelist', side:'hero'};
+    fightEmit(G, 'blkCame', {out:ally});
+    assert.equal(Levels.benchShare(ally), 1);
+    Bank.lv = {};
+  }
   for (const k in ARTS) {
     const levels = Levels.order(k).map(id => LEARN[k][id].lv);
     assert.equal(levels.length, new Set(levels).size);
@@ -109,6 +155,7 @@ vm.runInContext(`{
   assert.deepEqual(Object.keys(heal(1, 'miss').fx), ['burn', 'poison', 'doom']);
   assert.deepEqual(Object.keys(heal(1, 'clean', 2).fx), ['doom']);
   assert.deepEqual(Object.keys(heal(0, 'clean', 2).fx), ['burn', 'doom']);
+  assert.equal(MOVES.firebreak.cost, 1);
   const ward = cast('firebreak', h => { h.heat = 4; });
   assert.equal(ward.h.ward.n, Math.ceil(ward.h.hpMax * 0.12));
   assert.equal(ward.h.heat, 2); // two clean hits also build one ember
@@ -264,5 +311,36 @@ vm.runInContext(`{
       assert(mode === 'secondWind' ? h.hp === 1 : h.down, mode);
     }
   }
-  console.log('Skill pacing, legacy saves, recruit introductions, equipment, move tradeoffs and six upgrade interactions passed.');
+  // A new spin on a character with older, larger CRIT bonuses. Rerolling or
+  // changing the stat must undo only the current spin, even above the chance cap.
+  {
+    Bank.lv = { hero: { lv: 45, xp: 0, gain: { crit: 87, cdmg: 116 } } };
+    const e = { kind: 'hero' }, g = Bank.lv.hero.gain;
+    for (const n of [1, 4, 2, 0]) {
+      Levels.bonus(e, 'crit', n);
+      assert.equal(g.crit, 87 + 2 * n);
+      assert.equal(g.cdmg, 116 + 2 * n);
+      assert.equal(critChance({ st: g }, true), CRIT_CAP / 100);
+    }
+    assert.equal(lvBonusLabel('crit', 2), '+4% CRIT and +4% CRIT DMG');
+    Levels.bonus(e, 'crit', 2);
+    Levels.bonus(e, 'str', 3);
+    assert.deepEqual(g, { crit: 87, cdmg: 116, str: 3 });
+  }
+  // Round-trip through the real decoder, isolated from the player's storage.
+  {
+    const record = (lv, xp = 0) => ({ lv, xp, gain: { hp: 790, crit: 87, cdmg: 116 } });
+    Bank.lv = { hero: record(50), mage: record(49, lvNeed(49) - 1), duelist: record(41, 200), healer: record(40), archer: record(12, 17) };
+    for (const lv of UP_LEVELS) Ups.set('hero', lv, UPS.hero[lv][0]);
+    const original = Bank.data(), saved = JSON.stringify(original);
+    globalThis.localStorage = { getItem: k => k === Bank.key ? saved : null };
+    Bank.lv = {};
+    Bank.story = {};
+    Bank.load();
+    for (const k in original.lv) if (original.lv[k].lv >= LV_MAX) original.lv[k].xp = 0;          // (nothing left to earn at the cap)
+    assert.deepEqual(Bank.lv, original.lv);
+    assert.equal(Ups.mine('hero').length, UP_LEVELS.length);
+    delete globalThis.localStorage;
+  }
+  console.log('XP shares, CRIT spins, save round trip, skill pacing, legacy saves, recruit introductions, equipment, move tradeoffs and six upgrade interactions passed.');
 }`, ctx);

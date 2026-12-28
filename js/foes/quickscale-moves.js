@@ -171,7 +171,7 @@ if (typeof dropsFor === 'function') {
   };
 }
 // Experience: about five fights' worth at the act's usual level (QS_XP: five fights of two common foes), never less
-// above that level (the usual falling-off for a fighter ahead of the act doesn't touch it); the bench half, as ever.
+// above that level (the usual falling-off for a fighter ahead of the act doesn't touch it). Use the normal reserve share.
 const QS_XP = 150;
 if (typeof Levels !== 'undefined' && Levels.xpOf) {
   const xo0 = Levels.xpOf;
@@ -184,7 +184,7 @@ if (typeof Levels !== 'undefined' && Levels.xpOf) {
     if (!caught) return out;
     const par = lvPar(F.def && F.def.act, F.def && F.def.area), k = kind => Math.max(1, lvXpK(this.level(kind), par));
     for (const u of F.units) if (u.side === 'hero') out[u.kind] = (out[u.kind] || 0) + Math.round(QS_XP * caught * k(u.kind));
-    for (const u of F.bench || []) if (!F.units.includes(u)) out[u.kind] = (out[u.kind] || 0) + Math.round(QS_XP * caught * LV_BENCH * k(u.kind));
+    for (const u of F.bench || []) if (!F.units.includes(u)) out[u.kind] = (out[u.kind] || 0) + Math.round(QS_XP * caught * this.benchShare(u) * k(u.kind));
     return out;
   };
 }

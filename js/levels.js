@@ -5,8 +5,8 @@
 // animation and zoom in and special text depending on how well their level rolled - or even do it superstar saga
 // style?" Then: "lets get the whole leveling system built".
 //
-//  - Experience from every run fight won (more from elites and bosses). Those on the stage get all of it, the bench
-//    half. It stays between runs, a fallen run's too.
+//  - Experience from every run fight won (more from elites and bosses). Anyone who took the field gets full credit.
+//    Reserves earn half unless they're catching up. Experience stays between runs, even after a fall.
 //  - A level rolls each stat on its own against the fighter's growth (Fire Emblem): great levels and poor ones, but
 //    never fewer than two stats up. Then the bonus (Superstar Saga): you pick a stat, a wheel of numbers spins, and a
 //    press in time lands on the bright one.
@@ -59,6 +59,7 @@ const LV_XP = { normal: 15, elite: 60, boss: 160 };
 // to be measured with whole runs once area 3 has its own foes (plan 52 step 11)
 const LV_XP_AREA = { 1: 1, 2: 2, 3: 4 };
 const LV_BENCH = 0.5;
+const LV_BENCH_GAP = 3;
 // (v0.59.0) The usual level of each act (what its boss is built for; area n adds 6 a level for each area before it).
 // The user: "fully develop the leveling system for balance". A fighter below it earns more experience (up to x2.5), so
 // late joiners and the bench catch up; one more than a level above it earns less (down to a tenth), so a run done
@@ -72,8 +73,10 @@ const lvXpK = (lv, par) => (lv < par ? Math.min(2.5, 1 + 0.35 * (par - lv)) : lv
 const LV_WHEEL = [2, 1, 2, 3, 1, 2, 4, 1, 2, 3];
 // (2026-12-22) DEF, RES and CRIT count for more: a point of each did so little that spinning for them won no more test
 // fights than not spinning at all. CRIT also brings LV_BONUS_CDMG points of CRIT DMG for each number.
-const LV_BONUS_UNIT = { hp: 10, def: 3, res: 3, crit: 2 }, LV_BONUS_CDMG = 4;          // (any other stat: one point a slot)
+// Plan 93. New spins give equal amounts of chance and damage. Earlier bonuses are stored as points and stay earned.
+const LV_BONUS_UNIT = { hp: 10, def: 3, res: 3, crit: 2 }, LV_BONUS_CDMG = 2;          // (any other stat: one point a slot)
 const lvBonusPts = (k, n) => n * (LV_BONUS_UNIT[k] || 1);
+const lvBonusLabel = (k, n) => '+' + lvBonusPts(k, n) + (k === 'crit' ? '% CRIT and +' + n * LV_BONUS_CDMG + '% CRIT DMG' : ' ' + STAT_NAME[k]);
 // (v0.56.0) the stat each one usually spins the wheel for, and the points it usually lands there (2.1 by chance;
 // players aim for the bright 4)
 const LV_MAIN = { hero: 'str', mage: 'mag', duelist: 'str', archer: 'str', healer: 'mag' }, LV_WHEEL_AVG = 2.4;
@@ -163,15 +166,24 @@ const Levels = {
   // what learning this level brings (move ids)
   learnedAt(kind, lv) { const T = LEARN[kind] || {}; return Object.keys(T).filter(id => T[id].lv === lv && !this.kept(id)); },
 
+  // Swapping out (including a forced swap) sets fought for this battle only.
+  // Compare with Ash before paying anyone. Act-based catch-up alone stops helping after level 30.
+  benchShare(u) {
+    return u.fought || this.level('hero') - this.level(u.kind) >= LV_BENCH_GAP ? 1 : LV_BENCH;
+  },
   // The experience a won fight gives each of its fighters: { kind: xp }.
   xpOf(F, fightKind) {
     let xp = 0;
     const E = F.units.filter(u => u.side === 'enemy'), isE = u => typeof ELITE_KIND !== 'undefined' && ELITE_KIND[u.kind], standIn = fightKind === 'elite' && !E.some(isE);          // (v0.77.0) an elite stop of plain kinds: its first is the elite
     E.forEach((u, i) => { xp += fightKind === 'boss' && i === 0 ? LV_XP.boss : isE(u) || (standIn && i === 0) ? LV_XP.elite : LV_XP.normal; });
+    // The finale takes about twice as long as either earlier boss. Pay a second
+    // boss share on repeat clears only, before ordinary reserve/level adjustments.
+    if (fightKind === 'boss' && F.def?.area === 6 && F.def.act === 3 && !F.def.arena && !F.def.duel &&
+        E[0]?.kind === 'strangerlast' && typeof Bank !== 'undefined' && Bank.story?.cleared6) xp += LV_XP.boss;
     xp *= LV_XP_AREA[(F.def && F.def.area) || 1] || 1;
     const out = {}, par = lvPar(F.def && F.def.act, F.def && F.def.area), k = kind => lvXpK(this.level(kind), par);
     for (const u of F.units) if (u.side === 'hero') out[u.kind] = Math.round(xp * k(u.kind));
-    for (const u of F.bench || []) if (!out[u.kind]) out[u.kind] = Math.round(xp * LV_BENCH * k(u.kind));
+    for (const u of F.bench || []) if (out[u.kind] == null) out[u.kind] = Math.round(xp * this.benchShare(u) * k(u.kind));
     return out;
   },
   // One level for a fighter, rolled (r: 0..1 dice). Applied to the record at once; the bonus comes later (bonus()).
@@ -739,7 +751,7 @@ const LevelShow = {
       if (f > 0) { g.save(); g.globalAlpha *= f * f * this.flash.a * (uiMotion() ? 1 : 0.4); uiBox(-12, -12, AW + 24, AH + 24, big ? '#ffffff' : HOT[0]); g.restore(); }
     }
     const more = this.owed() || this.skillI < E.learned.length - 1 || (!!this.upLv && !this.upHas) || this.i < this.q.length - 1;
-    const K = show ? ['', [['SPACE', 'skip']]] : P === 'pick' ? [STAT_NAME[this.S[this.sel]] + ': ' + lvSays(E.kind, this.S[this.sel]), [['UP DOWN', 'pick a stat'], ['SPACE', 'spin']]]
+    const K = show ? ['', [['SPACE', 'skip']]] : P === 'pick' ? [this.S[this.sel] === 'crit' ? 'CRIT chance caps at ' + CRIT_CAP + '%, including +' + CRIT_CLEAN + '% on clean hits. Even at the cap, this spin adds up to +' + (lvWheel(E.kind, 'crit') === LV_WHEEL_HIGH ? 2 : 4) * LV_BONUS_CDMG + '% CRIT DMG.' : STAT_NAME[this.S[this.sel]] + ': ' + lvSays(E.kind, this.S[this.sel]), [['UP DOWN', 'pick a stat'], ['SPACE', 'spin']]]
       : P === 'wheel' ? [this.risked ? 'Harder wheel. This number counts.' : 'Press early. The wheel slows down and passes a few more numbers.', [['SPACE', 'stop it']]]
       : P === 'risk' ? [this.riskSel ? 'One more spin, on a harder wheel. The new number counts, even if it is 0.' : 'Keep the number you have.', [['LEFT RIGHT', 'choose'], ['SPACE', this.riskSel ? 'risk it' : 'keep it']]]
       : P === 'up' ? (this.upHas ? [KITS[E.kind].name + ' has this in every run. You can change it for free in town.', [['SPACE', this.i < this.q.length - 1 ? 'next' : 'go on']]] : ['Pick one to keep in every run. You can change it for free in town.', [['LEFT RIGHT', 'choose'], ['SPACE', 'pick']]])

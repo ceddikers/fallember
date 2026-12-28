@@ -89,7 +89,7 @@ function nobLastHit(F) {
 }
 // whether this fight gives its experience even though it was lost (js/main.js): his first form pays the moment it falls
 const nobPays = F => !!F.nobFrom && F.nobFrom === 1 && nobForms(F).beat >= 1;
-{ const xp = Levels.xpOf; Levels.xpOf = function (F, kind) { if (!F.nobFrom) return xp.call(this, F, kind); const out = {}, n = nobPays(F) ? NOB_PAY.xp : 0; for (const u of F.units) if (u.side === 'hero') out[u.kind] = n; for (const u of F.bench || []) if (!out[u.kind]) out[u.kind] = Math.round(n * LV_BENCH); return out; }; }
+{ const xp = Levels.xpOf; Levels.xpOf = function (F, kind) { if (!F.nobFrom) return xp.call(this, F, kind); const out = {}, n = nobPays(F) ? NOB_PAY.xp : 0; for (const u of F.units) if (u.side === 'hero') out[u.kind] = n; for (const u of F.bench || []) if (out[u.kind] == null) out[u.kind] = Math.round(n * this.benchShare(u)); return out; }; }
 
 // ---------------------------------------------------------------- what he pays
 const NOB_PARTS = () => { const L = Object.keys(ITEMS).filter(id => ITEMS[id].rar === 3 && ITEMS[id].kind === 'part'), K = L.filter(id => Bank.seen && Bank.seen[ITEMS[id].from]); return K.length ? K : L; };          // (a rare one, from something they have met)

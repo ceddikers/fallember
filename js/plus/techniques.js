@@ -9,7 +9,7 @@
     LEARN[k][id] = { lv };
   }
   technique('firebreak', 28, {
-    name: 'Firebreak', who: 'hero', cost: 2, delay: 1.15, kind: 'press', reach: 53, el: 'fire',
+    name: 'Firebreak', who: 'hero', cost: 1, delay: 1.15, kind: 'press', reach: 53, el: 'fire',
     hint: 'Start with 2 embers and land both cuts cleanly to spend them on a ward.',
     note: 'The unwarded ally with the lowest HP percentage gets a 12% max HP ward until {hero} acts.',
     lead: [[0.09, 'ready', 0.08], [0.24, 'dash', 0.15, 'out']],

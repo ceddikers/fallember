@@ -81,10 +81,10 @@ const GLOSSARY = [
   { id: 'lampWard', name: 'Lamp Ward', icon: 'lampWard', short: 'Takes half damage while its lamps burn.',
     full: 'Lamps hang high above it. While any of them is lit, it takes half damage from everything. Swords do little damage to the lamps. Arrows and spells bring them down.' },
   // (plan 22, stranger) the Stranger rebuilt: his hymn's verses, and a kept ember
-  { id: 'hymn', name: 'Hymn', icon: 'hymn', unit: 'verse', short: 'At 3 verses he sings the Last Hymn.',
-    full: 'Each of his turns adds a verse to his hymn. At three verses, his next turn is the Last Hymn: one note at each of you, and anyone who does not block it falls asleep. Every song Celestia sings takes one verse away.' },
-  { id: 'kept', name: 'Kept', icon: 'kept', unit: 'turn', short: 'Someone is inside. Break it to free them.',
-    full: 'When one of you falls, the Stranger keeps them in a lantern over where they stood. Break the lantern and they come back with some of their HP. It hangs high, so swords do little to it. Arrows and spells do full damage. Revives don\'t work on them. If it is left for three of his turns, it goes dark and they are out for the rest of the fight.' },
+  { id: 'hymn', name: 'Hymn', icon: 'hymn', unit: 'verse', short: 'Songs delay the Last Hymn.',
+    full: 'The number shows how many verses he still needs for the Last Hymn. Each song Celestia sings takes a verse away. When he sings the Last Hymn, block or dodge your note to stay awake.' },
+  { id: 'kept', name: 'Kept', icon: 'kept', unit: 'turn', short: 'Free them with spells or arrows.',
+    full: 'The Stranger takes fallen allies into lanterns. Keeping can take a standing ally unless you block or dodge it CLEAN. Revives fail. Break the lantern with spells or arrows to bring them back at 30% HP. Swords do little. The number drops at the end of each of his turns. At zero, they are out for the rest of the fight.' },
   // (plan 54, the Stranger's second fight) his swords: the lit ones are in his next move; one knocked down lies cold; with four down he stands them up and is open
   { id: 'cwAsked', name: 'Asked', icon: 'cwAsked', short: 'Press clean next, or be Weakened.',
     full: 'The Stranger asked them something. If the first press of their next move is clean, nothing happens. If it isn\'t clean, or they Brace, they are Weakened for two turns.' },
@@ -257,7 +257,7 @@ const GLOSSARY = [
   { id: 'bonds', name: 'Bonds', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.bonds, short: 'Fight together, grow closer, unlock pair moves.',
     full: 'Every pair in the party has a bond. A won fight with both on the field gives 1 point (an elite 2, a boss 3), and every event gives 1 to each pair in the party. Points raise the rank from 1 to 5. Ranks help while both are on the field. Rank 1: both start fights with 1 more Focus. Rank 2: their ultimate rings fill 10% faster. Rank 3: 2 more Focus. Rank 4: 20% faster. If a fighter has two bonds on the field, only the better one counts. Ranks 1, 3 and 5 open a bond talk at a rest, and the rank 5 talk teaches a pair move. A pair move needs the ultimate rings of both fighters full, and empties both. The pips by each name on the map show their bond with {hero}.' },
   { id: 'levels', name: 'Levels and XP', short: 'Win fights to level up.',
-    full: 'Winning a fight gives experience (XP). Fighters on the field get all of it, the bench gets half, and you keep it even if the run ends. Each act has a usual level: fighters below it earn extra XP to catch up, and fighters well above it earn less. The Gate in town shows the level and XP of each fighter.' },
+    full: 'Everyone who took the field gets full XP, even after swapping out. Reserves get half, or full XP if they are 3 or more levels behind {hero}. Fighters below the usual level for the act earn extra XP. Those well above it earn less on earlier roads. You keep XP when a run ends. Check each fighter at the Gate.' },
   { id: 'stats', name: 'Stats', short: 'What STR, MAG and the others do.',
     full: 'HP is how much damage a fighter can take. STR makes physical attacks hit harder. MAG makes spells, songs and wards stronger. DEF lowers physical damage taken, and RES lowers magic damage taken. SPD brings turns sooner. CRIT is the chance of a critical hit. A move\'s card says which stat it scales with: more of that stat makes the move stronger. Only stats a fighter uses are shown for them.' },
   { id: 'lvRolls', name: 'Level-up rolls', short: 'Each stat has its own chance to rise.',

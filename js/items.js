@@ -50,7 +50,8 @@ const ITEMS = {
 };
 const ESSENCES = Object.keys(ITEMS).filter(id => ITEMS[id].kind === 'essence');
 
-// What each kind of monster drops: [common, rare, epic]. An elite kind rolls on the elite table.
+// The early lists are [common, rare, epic]. The sea and the last area list
+// materials in any order, sometimes with two of the same grade (partRolls).
 const DROPS_OF = {
   tusker: ['bristleHide', 'hookedTusk', 'boarIvory'],
   duskwing: ['duskFeather', 'hookedTalon', 'redCrest'],
@@ -99,6 +100,7 @@ function itemInfo(id) {
   }
   if (I.kind === 'relic' && G) return 'Equip ' + G.name + ' (' + G.slot + ') at the Gate. No crafting needed.';
   const what = I.where ? RARITY[I.rar].name + ' material. ' + I.where : I.kind === 'part' && I.from ? RARITY[I.rar].name + ' material from the ' + KITS[I.from].name.replace(/^The /, '') + '.' : I.kind === 'essence' ? 'Crafting essence found in treasure.' : I.kind === 'trophy' ? 'Crafting trophy dropped by a boss.' : RARITY[I.rar].name + ' crafting material.';
+  if (I.line?.includes('heartstone')) return what + ' Trade ' + TRADE_N + ' for 1 ' + ITEMS[tradeOf(id)].name + ' at the Stall.';
   const known = id2 => typeof Bank === 'undefined' || !Bank.knows || Bank.knows(id2) || (typeof Run !== 'undefined' && Run.s && Run.s.pack && Run.s.pack['bp_' + id2]);
   const uses = typeof GEAR === 'undefined' ? [] : Object.keys(GEAR).filter(g => known(g) &&
     ((GEAR[g].needs || []).some(n => n[0] === id) || (GEAR[g].last && Object.values(GEAR[g].last).includes(id))));
@@ -119,10 +121,39 @@ function dropTier(kind) {
   }
   return ELITE_KIND[kind] ? 'elite' : 'normal';
 }
+// Keep the extras already paid by these bosses. Bosses do not roll a common,
+// so that die is available without changing the rest of a seeded reward.
+const BOSS_EXTRA_PART = {
+  pilot: ['gullFeather', 1], host: ['goodLinen', 1], whaler: ['whaleRope', 1], brack: ['lanternPaper', 1],
+  nell: ['weatherGlass', 0.5], hester: ['frostBloom', 0.5], strangerlast: ['driftglass', 0.5],
+};
+// The Archive and the payout use the same odds. Two materials of a grade
+// share its one roll equally. A break and counters apply before that split.
+function partRolls(kind, tier, o = {}) {
+  const T = dropRow(kind, tier), D = DROPS_OF[kind] || [], k = o.broken ? DROP_SKILL.broken : 1;
+  const rolls = [
+    { ids: [], chance: T.common?.[0] || 0, count: T.common?.[1] || 1 },
+    { ids: [], chance: Math.min(1, T.rare * k + DROP_SKILL.counter * (o.counters || 0)), count: 1 },
+    { ids: [], chance: Math.min(1, T.epic * k), count: 1 },
+  ];
+  // Early enemies, including the climb's shared drops, use positional
+  // slots. The later enemy lists use parts with explicit trade lines.
+  const byGrade = D.some(id => ITEMS[id]?.line);
+  const extra = byGrade && tier === 'boss' && BOSS_EXTRA_PART[kind];
+  D.forEach((id, i) => {
+    if (extra && id === extra[0]) {
+      rolls[0] = { ids: [id], chance: Math.min(1, extra[1] * k), count: 1 };
+      return;
+    }
+    const slot = byGrade ? ITEMS[id]?.rar - 1 : i;
+    if (rolls[slot] && !(extra && slot === 0)) rolls[slot].ids.push(id);
+  });
+  return rolls;
+}
 function dropChance(kind, id) {
   if (kind === 'quickscale') return id === 'quicksilverScale' ? 1 : 0;          // (one each time it is caught)
-  const T = dropRow(kind, dropTier(kind)), i = (DROPS_OF[kind] || []).indexOf(id);
-  return i === 0 ? (T.common ? T.common[0] : 0) : i === 1 ? T.rare || 0 : i === 2 ? T.epic || 0 : 0;
+  const roll = partRolls(kind, dropTier(kind)).find(slot => slot.ids.includes(id));
+  return roll ? roll.chance / roll.ids.length : 0;
 }
 // a foe's materials, without any it can never drop
 const dropsOfFoe = kind => (DROPS_OF[kind] || []).filter(id => dropChance(kind, id) > 0);
@@ -138,14 +169,20 @@ function flameChance(tier, usual) {
   return Bank.story['cleared' + Math.ceil(s.act / 3)] ? 0.3 : 1;
 }
 function dropRoll(r, kind, tier, o = {}) {
-  const T = dropRow(kind, tier), D = DROPS_OF[kind] || [], out = [], k = o.broken ? DROP_SKILL.broken : 1;
+  const T = dropRow(kind, tier), out = [];
   const x = [r(), r(), r(), r(), r(), r(), r(), r(), r()], have = o.have || {};
   // a blueprint (never on a further roll: an untouched fight doesn't double them), and a relic
-  if (T.print && !o.again && x[5] < T.print) { const pool = printPool(tier, have); if (pool.length) { const id = pool[Math.floor(x[6] * pool.length)]; have[id] = true; out.push(['bp_' + id, 1]); } }
+  if (T.print && !o.again && x[5] < T.print) {
+    let pool = printPool(tier, have);
+    // Area filters can remove every Epic or better after the boss pool
+    // preferred them. Fall back to the Rares eligible in this area.
+    if (tier === 'boss' && !pool.length) pool = printPool('normal', have);
+    if (pool.length) { const id = pool[Math.floor(x[6] * pool.length)]; have[id] = true; out.push(['bp_' + id, 1]); }
+  }
   if (T.relic && !o.again && x[7] < T.relic) { const id = relicPick(x[8], have); if (id) { have[id] = true; out.push(['relic_' + id, 1]); } }
-  if (T.common && x[0] < T.common[0] && D[0]) out.push([D[0], T.common[1]]);
-  if (T.rare && x[1] < T.rare * k + DROP_SKILL.counter * (o.counters || 0) && D[1]) out.push([D[1], 1]);
-  if (T.epic && x[2] < T.epic * k && D[2]) out.push([D[2], 1]);
+  partRolls(kind, tier, o).forEach(({ ids, chance, count }, i) => {
+    if (ids.length && x[i] < chance) out.push([ids[Math.floor(x[i] / chance * ids.length)], count]);
+  });
   if (T.legend && x[3] < T.legend) out.push(['heartstone', 1]);
   if (T.mythic && x[4] < flameChance(tier, T.mythic)) out.push(['firstFlame', 1]);
   if (T.trophy && !o.again) out.push(['bossTrophy', 1]);

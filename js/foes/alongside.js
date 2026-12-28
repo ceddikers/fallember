@@ -148,13 +148,13 @@ if (typeof View !== 'undefined') { const c0 = View.camera; View.camera = functio
 if (typeof View !== 'undefined') { const dr0 = View.draw; View.draw = function (g, t) { const P = this.alPress, F = this.F; if (!P || P.F !== F || t < P.t0 || t > P.t1) return dr0.apply(this, arguments); const M = F.units.filter(u => u.side === 'enemy').map(u => [u, u.y]); for (const [u, y] of M) u.y = y + P.f(t - P.t0, u.x); try { return dr0.apply(this, arguments); } finally { for (const [u, y] of M) u.y = y; } }; for (const k in dr0) View.draw[k] = dr0[k]; }
 // ================================================================ the key, and the list
 const alUi = () => {
-  const M = Menu, key = code => code === 'KeyC' || (App.padUsed && code === 'KeyA'), open = F => a5List(F.al.two.map(id => ({ label: AL[id].name, note: AL[id].short, hint: AL[id].text + '. Free once per fight', go: () => alCall(F, id) })));
+  const M = Menu, key = code => code === 'KeyC' || (App.padUsed && code === 'KeyA'), open = F => a5List(F.al.two.map(id => ({ label: AL[id].name, note: AL[id].short, hint: AL[id].text + (F.mods && F.mods.twoCalls ? F.al.again ? '. Free. The other boat has already been' : '. Free, and the other boat can still come after' : '. Free once per fight'), go: () => alCall(F, id) })));
   const kk = M.key; M.key = function (code) { if (this.mode === 'main' && key(code) && alReady(App.F)) { open(App.F); return true; } return kk.call(this, code); };
   const cl = M.click; M.click = function (x, y, b) { const R = this.alR; if (this.mode === 'main' && b === 0 && R && x >= R[0] && x < R[0] + R[2] && y >= R[1] && y < R[1] + R[3] && alReady(App.F)) { open(App.F); return; } return cl.call(this, x, y, b); };
   const dr = M.draw; M.draw = function (t) {
     const r = dr.call(this, t), F = App.F; this.alR = null; if (this.mode !== 'main' || !alReady(F)) return r;
     const x = 590, y = 18; cueKey(x, y, 13, { letter: App.padUsed ? (typeof PAD_NAME !== 'undefined' ? PAD_NAME.KeyA : 'LT') : 'C', next: true }); uiText('CALL', x + 12, y + 4, { color: HY.gold, edge: 'line' });
-    this.alR = [x - 10, y - 8, 50, 18]; Tips.add(...this.alR, 'CALL SOMEBODY IN', 'Once a fight. Two boats are alongside. ' + F.al.two.map(id => AL[id].name + ': ' + AL[id].text.charAt(0).toLowerCase() + AL[id].text.slice(1) + '.').join(' '), 'alLamp'); return r;
+    this.alR = [x - 10, y - 8, 50, 18]; Tips.add(...this.alR, 'CALL SOMEBODY IN', (F.al.again ? 'One boat is still alongside. ' : F.mods && F.mods.twoCalls ? 'Twice a fight, once for each of the two boats alongside. ' : 'Once a fight. Two boats are alongside. ') + F.al.two.map(id => AL[id].name + ': ' + AL[id].text.charAt(0).toLowerCase() + AL[id].text.slice(1) + '.').join(' '), 'alLamp'); return r;
   };
 };
 if (typeof Menu !== 'undefined') alUi(); else document.addEventListener('DOMContentLoaded', () => { if (typeof Menu !== 'undefined') alUi(); });

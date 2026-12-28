@@ -4,6 +4,38 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="area6-gear-boons-songs-2026-12-28"></a>
+## Area 6: gear, boons and songs (2026-12-28, online since 2026-12-28)
+
+You said "then continue". This was the last of area 6's building list: what you can wear, what you can pick after a fight, and what you hear.
+
+**Gear, 22 pieces** (`js/area6-arms.js`; pictures, weapon shapes and effects in `js/area6-armsfx.js`):
+
+- Eleven the smith can make: the Keel (Ash), the Blank Book (Sophie), the Razor Shell (Simon), the Oar Bow (Tess), the Sea-Glass Lantern (Celestia), three armors (Beach Robe, Pebble Mail, Marram Cloak) and three charms (Flat Stone, Looking Stone, Bucket and Spade). Two mythics: Somebody's Shoes and the Keeper's Cap.
+- Six from the act bosses the first time you beat each: the White Page and Six O'Clock (Hester), Not Yet and the Gatepost (the Three), the Plain Sword and the Empty Lantern (the Stranger).
+- Three from the secret bosses: Gunnar's Wraps, the Dark Lantern, the Champion's Sword.
+- A few numbers differ from plan 83. The Gatepost gives 25% more stagger (20% in the plan). Gunnar's Wraps give 10% an attack (12%). The Flat Stone skips again on every 3rd attack, because once a fight was hardly noticed. The Razor Shell keeps 1 Mark when there's no other enemy.
+
+**Boons, nine, and two keepsakes** (`js/area6-boons.js`): Everybody Knows Somebody, All Together, Well-Trodden, In Your Footsteps, No Bench, Half a Step Behind, Nearly There, Up First, Nothing Twice. They're only offered in area 6, and the ones about boats or footprints only in the act that has them. Gunnar gives the Small Boat. The Smuggler gives the False Bottom: it hides your three best boons when a run ends, and the next run starts with one of them.
+
+**Songs, 36** (`js/songs/area6.js`; which plays when: `js/area6-music.js`): one for each act's map and one for its ordinary fights, twelve for the elites, the Three at the Gate, the Stranger's three parts, Gunnar, the Smuggler, the Champion at each age and then all of them backward, the last spar, and three for the story (the last camp, Ash's sister leaving, the jump). Hester already had hers. First Light is in all of them. Three listen to the fight:
+
+- **The dunes' ordinary fights**: five players, one for each fighter. When somebody falls, their line stops.
+- **The Stranger's six swords**: six players, one for each sword. Catch it, and its line stops.
+- **Nine Faces**: one tune and nine players. You hear whoever's face it has on.
+
+In the Stranger's last part, when he goes for the top, there's no music. There's none under the start of the goodbye on the hill either, or under the last picture.
+
+**Also online with it:** Codex's twelve area 6 materials with their trades at the Stall (`js/area6-gear.js`), and its rules for who drops them (part of `js/items.js`). Without those the smith couldn't make any of this. **The rules change areas 4 and 5 as well:** every material now drops at the odds of its own grade. Before, about half of theirs dropped at another grade's odds, and the Epic of eight enemies there never dropped (the Whaler, both Admirals, Brack, Nell, Hester, Fair and Foul). The rest of Codex's balance work isn't online yet.
+
+**Not built:** "First weapons" (it needs all five on the stage, which was turned down) and the three boons for Ash's sister's steps (she can only step in during acts 10 to 15).
+
+**Checked:** every effect by itself and all of it at once in three whole fights, drops and recipes, every piece in hand and in the bag in the real game, a win over each secret boss through to its prize, which song plays for every elite, boss, map and seven scenes in the real game, every bar and every note's range, how loud each section is next to the older songs, and all 6,559 sounds once with the sound on. Strength at 60% blocking: a full set of ordinary new gear hardly changes the elites and bosses, the best set makes them about a quarter shorter at most (6 to 8 fights each, so roughly).
+
+**Not checked:** nobody has listened to the songs. The notes, levels and timing are measured, not heard. Nobody has played a whole run in the new gear.
+
+**To look at and listen to:** double-click `Area6-Songs.html` in the main folder. It plays all 36, you can jump to any part, and for the three that listen to the fight you can switch fighters, swords and faces on and off. (`tools/music.html` only works from the local server.) The song titles are stand-ins.
+
 <a id="online-2026-12-28"></a>
 ## Put online: Wren, area 6 and Codex's finished work (2026-12-28)
 

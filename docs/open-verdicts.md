@@ -3,6 +3,16 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Area 6's gear, boons and songs (2026-12-28)
+
+Changelog: area6-gear-boons-songs-2026-12-28. Nothing here has been heard or played by anybody yet.
+
+- **The songs** (`Area6-Songs.html`, a double-click): do they fit? Which would you skip? The first ones to try: "Every Boat There Is" (the fleet), "Whose Is It" (Nine Faces), "Four Hundred and One" (the Champion), "A Really Good Apple" (the goodbye).
+- **The three that follow the fight**: do you notice a line stopping when somebody falls, or when a sword's caught?
+- **No music** when the Stranger goes for the top: is the quiet right?
+- **The gear**: is any piece an automatic pick? Is any one never worth making?
+- **The False Bottom** (one of your last run's boons at the start of the next): too strong?
+
 ## Pair moves and the team move (2026-12-27, being built)
 
 What it is: docs/plan/89-pair-moves-storm.md. Films of each were sent in chat on 2026-12-27. All of them have been worked on since, and only Sunfall has been filmed again (2026-12-28), because they don't want films until they ask. To see the others: `Ultimate-Preview.html`. Firestorm is approved; the others are measured against it.

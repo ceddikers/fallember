@@ -11,12 +11,12 @@ const smgPast = () => a5Past('darklantern'), smgMetHim = () => { const P = a5Pas
 {
   const D = (text, o) => Object.assign({ who: 'smuggler', name: 'THE SMUGGLER', mood: 'neutral', text }, o || {}), F = (who, mood, text, o) => Object.assign({ who, mood, text }, o || {});
   const won = {
-    fx: s => a5Spoils(s, 'darklantern', 'THE SMUGGLER DEFEATED', []),
+    fx: s => { a5Spoils(s, 'darklantern', 'THE SMUGGLER DEFEATED', ['darkLantern']); RE.keep(s, 'kFalseBottom'); },
     get after() {
       if ((smgPast().won || 0) > 1) return [D('Same time tomorrow?'), F('hero', 'neutral', 'No.'), D("That's what he said, the first time.")];
       return [F('healer', 'neutral', 'The ones who stayed behind. Who were they?'), D('Whoever got picked. It never took anybody long.'), { say: '{hero} goes and sits at the other end of the boat.' }, F('archer', 'neutral', 'You said no.', { friends: { mage: 'look' }, cueWord: 'no' }), F('hero', 'worried', 'I asked, though.')];
     },
-    gain: s => { const h = (s.a5Got || { h: 1 }).h; return `+${h} Heartstone${h > 1 ? 's' : ''}`; },
+    gain: s => a5GainText(s, '').replace(/  ·  one of $/, '') + '  ·  The False Bottom',
   };
   const lost = {
     fx: () => a5Keep('darklantern', 'lost'),
@@ -36,7 +36,7 @@ const smgPast = () => a5Past('darklantern'), smgMetHim = () => { const P = a5Pas
     ],
   };
   if (typeof DEST_EXTRA !== 'undefined') (DEST_EXTRA[SMG_ACT] = DEST_EXTRA[SMG_ACT] || []).push('smuggler');
-  if (typeof ROAD_GIVES !== 'undefined') { ROAD_GIVES.darklantern = ['heartstone']; ROAD_BOSS.darklantern = true; }
+  if (typeof ROAD_GIVES !== 'undefined') { ROAD_GIVES.darklantern = ['relic_darkLantern', 'heartstone']; ROAD_BOSS.darklantern = true; }
 }
 // her face in the talk: herself, from the stage, close to
 if (typeof TalkBust !== 'undefined') {

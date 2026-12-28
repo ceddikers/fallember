@@ -10,7 +10,8 @@
 //   events: 'ftpSoon' { unit, k, n (how much sooner) }, 'ftpWipe' { unit, how: 'block' | 'fell' | 'new' }, 'ftpGust' {}
 
 const FTP = { step: 0.08, max: 3, rounds: 4 };
-const ftpOn = F => !!(F && F.ftp && F.ftp.on), ftpMax = (F, u) => FTP.max + (u.side === 'hero' ? modsOf(F, u).trod || 0 : 0), ftpK = (F, u, v) => (ftpOn(F) && u && v && u.ftp && u.ftp.to === v.id ? Math.min(ftpMax(F, u), u.ftp.k + 1) : 0);
+const ftpOn = F => !!(F && F.ftp && F.ftp.on), ftpMax = (F, u) => FTP.max + (u.side === 'hero' ? modsOf(F, u).trod || 0 : 0), ftpHeld = (F, u, v) => { let k = u.ftp && u.ftp.to === v.id ? u.ftp.k : -1; if (u.side === 'hero' && modsOf(F, u).inSteps) for (const q of F.units) if (q !== u && q.side === 'hero' && !q.down && q.ftp && q.ftp.to === v.id) k = Math.max(k, q.ftp.k); return k; },          // (how far the line to v has got: their own, or with In Your Footsteps an ally's: js/area6-boons.js)
+  ftpK = (F, u, v) => { const k = ftpOn(F) && u && v ? ftpHeld(F, u, v) : -1; return k < 0 ? 0 : Math.min(ftpMax(F, u), k + 1); };
 const ftpSooner = (F, u, v) => FTP.step * ftpK(F, u, v);
 // who an action goes for, if it's one of the other side and nobody else
 function ftpAim(a) { const m = a && a.move; if (!m || !a.target || a.free || a.comeIn || m.all || m.ally || m.party || m.spread === 'row' || m.spread === 'sweep') return null; const S = new Set((a.blows || []).map(b => b.struckU || b.tgt).filter(Boolean)); if (S.size > 1) return null; const v = S.size ? [...S][0] : a.target; return v && v.side !== a.actor.side ? v : null; }
@@ -27,7 +28,7 @@ const ftpGustIn = F => FTP.rounds * Math.max(1, F.units.filter(u => u.side === '
     const a = F.act, u = a && a.actor, on = ftpOn(F) && u && !a.free, v = on ? ftpAim(a) : null, r = ea0.apply(this, arguments); if (!v || u.down || F.over) return r;
     const P = (a.blows || []).filter(b => b.grade && !(b.def && b.def.beat)), last = P[P.length - 1];
     if (u.side === 'enemy' && last && last.grade === 'clean') { ftpWipe(F, u, 'block'); return r; }
-    const k = ftpK(F, u, v), n = FTP.step * k; if (u.ftp && u.ftp.to !== v.id) ftpWipe(F, u, 'new'); u.ftp = v.down ? null : { to: v.id, k };
+    const k = ftpK(F, u, v), n = FTP.step * k; if (k > 0 && modsOf(F, u).inSteps && !(u.ftp && u.ftp.to === v.id && u.ftp.k + 1 >= k)) fightBoon(F, u, 'inSteps'); if (u.ftp && u.ftp.to !== v.id) ftpWipe(F, u, 'new'); u.ftp = v.down ? null : { to: v.id, k };
     if (k > 0 && u.next > F.now) { u.next = F.now + (u.next - F.now) * (1 - n); fightEmit(F, 'ftpSoon', { unit: u, k, n }); } return r;
   };
   // the gust, after every fourth round of the party's

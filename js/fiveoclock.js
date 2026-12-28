@@ -11,12 +11,12 @@ const gnrPast = () => a5Past('fiveoclock'), gnrName = () => (secFaced('fiveocloc
 {
   const D = (text, o) => Object.assign({ who: 'gunnar', name: gnrName(), mood: 'neutral', text }, o || {}), F = (who, mood, text, o) => Object.assign({ who, mood, text }, o || {});
   const won = {
-    fx: s => a5Spoils(s, 'fiveoclock', 'GUNNAR DEFEATED', []),
+    fx: s => { a5Spoils(s, 'fiveoclock', 'GUNNAR DEFEATED', ['gunnarWraps']); RE.keep(s, 'kSmallBoat'); },
     get after() {
       if ((gnrPast().won || 0) > 1) return [F('healer', 'worried', 'How are your hands?'), D('They hurt.'), F('healer', 'surprised', "They didn't before?"), D('No.')];
       return [{ say: "He sits down in the water. It only comes up to his ankles. His hands won't close." }, F('archer', 'neutral', 'Give me that one.'), { say: 'Tess unwinds the cloth and washes his hand. He lets her.' }, D("It's stopped."), F('archer', 'worried', 'Yes. Now the other one.', { friends: { healer: 'look' }, cueWord: 'other' }), { say: "He's asleep before she's finished." }];
     },
-    gain: s => { const h = (s.a5Got || { h: 1 }).h; return `+${h} Heartstone${h > 1 ? 's' : ''}`; },
+    gain: s => a5GainText(s, '').replace(/  ·  one of $/, '') + '  ·  The Small Boat',
   };
   const lost = {
     fx: () => a5Keep('fiveoclock', 'lost'),
@@ -37,7 +37,7 @@ const gnrPast = () => a5Past('fiveoclock'), gnrName = () => (secFaced('fiveocloc
     ],
   };
   if (typeof DEST_EXTRA !== 'undefined') (DEST_EXTRA[GNR_ACT] = DEST_EXTRA[GNR_ACT] || []).push('gunnar');
-  if (typeof ROAD_GIVES !== 'undefined') { ROAD_GIVES.fiveoclock = ['heartstone']; ROAD_BOSS.fiveoclock = true; }
+  if (typeof ROAD_GIVES !== 'undefined') { ROAD_GIVES.fiveoclock = ['relic_gunnarWraps', 'heartstone']; ROAD_BOSS.fiveoclock = true; }
 }
 // his face in the talk: himself, from the stage, close to
 if (typeof TalkBust !== 'undefined') {

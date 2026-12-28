@@ -339,7 +339,7 @@ The fleet has **Soup for Eleven Hundred** and **The Whale's Asleep**. The beach 
 
 ### Proposed item text
 
-These are draft cards for the equipment and boons in this plan and [plan 78, section 9](78-area-6.md#9-what-you-get). The dedicated Area 6 gear file is still empty. Check each number, resource and duration against the final effect before putting it in a shop.
+These are draft cards for the equipment and boons in this plan and [plan 78, section 9](78-area-6.md#9-what-you-get). **Built 2026-12-28** (js/area6-arms.js, js/area6-boons.js, songs in js/songs/area6.js), except First weapons and the three offers about Ash's sister. A few numbers changed on the way: the texts in those files are the right ones, and docs/changelog.md, area6-gear-boons-songs, lists what differs.
 
 | Material | In the bag |
 |---|---|

@@ -11,13 +11,13 @@ const lchPast = () => a5Past('lastchair'), lchName = () => (secFaced('lastchair'
 {
   const D = (text, o) => Object.assign({ who: 'champion', name: lchName(), mood: 'neutral', text }, o || {}), F = (who, mood, text, o) => Object.assign({ who, mood, text }, o || {});
   const won = {
-    fx: s => a5Spoils(s, 'lastchair', 'THE CHAMPION DEFEATED', []),
+    fx: s => a5Spoils(s, 'lastchair', 'THE CHAMPION DEFEATED', ['championSword']),
     get after() {
       if ((lchPast().won || 0) > 1) return [F('hero', 'half', 'Same time tomorrow?'), D('If I live that long.', { mood: 'laugh' })];
       return [D("Four hundred fights, and that's the one I'm telling people about.", { mood: 'laugh' }), F('duelist', 'neutral', 'Which part?'), D('The part where I nearly had you.'),
         { say: 'She gets up, brushes the sand off her nightgown and starts up the dune.' }, F('hero', 'surprised', 'Your sword!'), D('Leave it! It was always too heavy.')];
     },
-    gain: s => { const h = (s.a5Got || { h: 1 }).h; return `+${h} Heartstone${h > 1 ? 's' : ''}`; },
+    gain: s => a5GainText(s, '').replace(/  ·  one of $/, ''),
   };
   const lost = {
     fx: () => a5Keep('lastchair', 'lost'),
@@ -38,7 +38,7 @@ const lchPast = () => a5Past('lastchair'), lchName = () => (secFaced('lastchair'
     ],
   };
   if (typeof DEST_EXTRA !== 'undefined') (DEST_EXTRA[LCH_ACT] = DEST_EXTRA[LCH_ACT] || []).push('champion');
-  if (typeof ROAD_GIVES !== 'undefined') { ROAD_GIVES.lastchair = ['heartstone']; ROAD_BOSS.lastchair = true; }
+  if (typeof ROAD_GIVES !== 'undefined') { ROAD_GIVES.lastchair = ['relic_championSword', 'heartstone']; ROAD_BOSS.lastchair = true; }
 }
 // her face in the talk: herself, from the stage, close to
 if (typeof TalkBust !== 'undefined') {

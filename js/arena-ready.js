@@ -1,6 +1,6 @@
 'use strict';
 // THE ARENA'S READY-MADE RUNS (docs/plan/86-arena.md, section 3, 2026-12-26). One for each tournament, so there's always one to walk in with. They
-// show six ways to play, and a run you've built yourself should beat them: a finished run has 12 to 14 boons, these have 8 to 12.
+// show eight ways to play, and a run you've built yourself should beat them: a finished run has 12 to 14 boons, these have 8 to 12.
 //
 //   ArenaReady[id].make()   a run in the shape Arena.make builds (js/arena.js), new every time: ready: true, id (the tournament's), name, plays (how
 //                           to play it, two lines on the card), boons, gear, line-up, skills and an ultimate for everybody, by (the attack that
@@ -70,6 +70,30 @@ const AR_READY = {
       healer: { gear: 'deckLamp+2 diverSuit+3 nightCandle+3', arts: 'mendLight blessing benediction dazzle sanctuary', ult: 'daybreak' },
       duelist: { gear: 'marlinspike+2 stewardJacket+3 spyglass+3', arts: 'remise tierce coup estoc arabesque', ult: 'lastCurtain' },
       archer: { gear: 'ribBow+2 cloudCoat+4 coldRing+3', arts: 'pinShot galeShot heartseeker hawkDive quickdraw', ult: 'fallingStar' },
+    },
+  },
+  iron: {
+    name: 'Good Medicine', plays: "Celestia and Sophie keep everyone full. What's too much for one of them turns into a shield.",
+    boons: ['overflowingCup@healer', 'warmLantern@healer', 'lanternFire', 'coolHands@healer', 'springRain@mage', 'kMoonSheaf', 'kPaintedLine', 'kBoatCat', 'rhythm', 'untouched@hero'],
+    by: { id: 'kprTen', n: 4, kind: 'keeper' },
+    who: {
+      hero: { gear: 'whalebone+3 harbourCoat+2 tideTable+3', arts: 'risingEmber searBrand blazingRush backdraft', ult: 'furnace' },
+      healer: { gear: 'deckLamp+3 diverSuit+3 nightCandle+3', arts: 'mendLight vigil blessing benediction sanctuary', ult: 'daybreak' },
+      mage: { gear: 'shipsLog+3 patchCoat+3 prism5+3', arts: 'frostLance mend stoneWard riptide fireLark', ult: 'spiralWeave' },
+      duelist: { gear: 'marlinspike+3 stewardJacket+3 spyglass+3', arts: 'remise tierce coup estoc waltz', ult: 'lastCurtain' },
+      archer: { gear: 'ribBow+3 cloudCoat+4 coldRing+3', arts: 'pinShot galeShot heartseeker arrowRain quickdraw', ult: 'fallingStar' },
+    },
+  },
+  light: {
+    name: 'Out of the Way', plays: 'Dodge as much as you block. A dodge in time gives Focus, speed and a Mark, and it can start a counter.',
+    boons: ['lightStep@hero', 'lightStep@duelist', 'lightStep@archer', 'slipstream@hero', 'mirrorStep', 'riposteStep@duelist', 'copyStep@duelist', 'kKiteString', 'riposte@hero', 'copycat@hero', 'untouched@archer'],
+    by: { id: 'ygtFour', n: 4, kind: 'gatethorn' },
+    who: {
+      hero: { gear: 'whalebone+3 corkVest+3 shipsBell+2', arts: 'quickSlash searBrand phoenixSpiral wildfire', ult: 'twinEmbers' },
+      duelist: { gear: 'marlinspike+3 firstWatch+2 quickstep+4', arts: 'remise tierce coup arabesque fleche', ult: 'lastCurtain' },
+      archer: { gear: 'ribBow+3 cloudCoat+4 spyglass+3', arts: 'pinShot heartseeker arrowRain hawkDive quickdraw', ult: 'fallingStar' },
+      mage: { gear: 'heartGrimoire+4 patchCoat+3 tideTable+3', arts: 'frostLance mend tailwind stormLattice chainSpark', ult: 'spiralWeave' },
+      healer: { gear: 'glassFloat+4 diverSuit+3 secondHat+3', arts: 'mendLight blessing benediction dazzle lanternComet', ult: 'daybreak' },
     },
   },
   last: {

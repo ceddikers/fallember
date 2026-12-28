@@ -91,7 +91,11 @@ const ArenaUI = {
     TK.foot(say, pairs, T0.denyT); TK.version(); coverOpen(open, T0.backDir ? -1 : 1);
   },
   board(T0, rows, cur, open, selT) {
-    const g = UI.g, n = rows.length, step = n > 6 ? 31 : 36; TK.cmd(rows, { x: 24, y: 74, step, n: 2, n2: 3, w: 230, minW: 150, slope: -0.03, stag: 3 }, T0.sel, selT, open); if (!cur) return;
+    const g = UI.g, n = rows.length, step = n > 9 ? 23.5 : n > 8 ? 25 : n > 7 ? 28 : n > 6 ? 31 : 36; const many = n > 9, sp = many ? uiTextW('  ') - uiTextW(' ') || 3 : 3, R2 = many ? rows.map((r, i) => (i === T0.sel || !r.tag ? r : Object.assign({}, r, { tag: ' '.repeat(Math.max(1, Math.round(uiTextW(r.tag) / sp))) }))) : rows;
+    const n2 = cur && bigText(cur.k, 3, CREAM).tw + uiTextW(cur.tag || '') + T0.sel * 3 > 174 ? 2 : 3;
+    TK.cmd(R2, { x: 24, y: many ? 65 : 74, step, n: 2, n2, w: 230, minW: 150, slope: -0.03, stag: 3 }, T0.sel, selT, open);
+    // ten rows stand close enough to cover the feet of each other's tags, so those go on last
+    if (many && open > 0.45) rows.forEach((r, i) => { if (i === T0.sel || !r.tag) return; const x = 24 + i * 3 + Math.max(150, bigText(r.k, 2, CREAM, {}).tw + 34 + uiTextW(r.tag) + 14) - 12, y = 65 + i * step + (i > T0.sel ? (12 * n2 + 12 - step) * ease(UIK.t - selT, 0.18) : -3); uiText(r.tag, x, Math.round(y + 19 - (x - 24) * 0.03), { color: HOT[2], align: 'right' }); }); if (!cur) return;
     const x = 306, y = 58, w = 318, h = 262, ck = back(open - 0.05, 0.3), cx = Math.round(x + (1 - ck) * 200); TK.card(cx, y, w, h); const tx = cx + 20, tw = w - 36;
     if (cur.practice) { TK.head('PRACTICE', tx, y + 18); let yy = uiWrap('The whole fight, only its big move, or one attack over and over until you\'ve got it.', tx, y + 34, tw, { color: HY.body }) + 6; Arena.known().slice(-10).forEach((q, i) => this.frame(Arena.face(q.R), tx + (i % 5) * 56, yy + Math.floor(i / 5) * 62, 48, 54)); return; }
     if (cur.runs) { TK.head('YOUR RUNS', tx, y + 18); let yy = y + 34; for (const R of Arena.runs().slice(0, 12)) { uiText(Arena.name(R), tx, yy, { color: HY.cream }); uiText((R.lock ? 'locked  ·  ' : '') + R.boons.length + ' boons', tx + tw, yy, { color: HY.dim, align: 'right' }); yy += 13; } return; }

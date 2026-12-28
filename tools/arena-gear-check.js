@@ -4,17 +4,17 @@
 if (typeof LAB === 'undefined') {
   const fs = require('fs'), vm = require('vm'), path = require('path'), root = path.join(__dirname, '..');
   if (process.argv[2] === 'runs') {
-    const { spawnSync } = require('child_process'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), add = ['arena-gear', 'arena', 'arena-ui', 'arena-ready'].map(f => 'js/' + f + '.js').filter(f => fs.existsSync(path.join(root, f)) && !html.includes(f));
+    const { spawnSync } = require('child_process'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), add = ['arena-gear', 'arena-gear2', 'arena', 'arena-ui', 'arena-ready'].map(f => 'js/' + f + '.js').filter(f => fs.existsSync(path.join(root, f)) && !html.includes(f));
     const r = spawnSync(process.execPath, [path.join(__dirname, 'arena-lab.js'), __filename, '--boot', '--timeout=170'].concat(add.length ? ['--add=' + add.join(',')] : [], process.argv.slice(3)), { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' });
     process.stdout.write(r.stdout); process.exit(r.status || (/WRONG|PAGE ERROR/.test(r.stdout) ? 1 : 0));
   }
-  const ctx = { console, Math, process, ART: new Proxy({}, { get: () => ({}) }), EVENTS: {} }; vm.createContext(ctx);
+  const ctx = { console, Math, process, D2R: Math.PI / 180, ART: new Proxy({}, { get: () => ({}) }), EVENTS: {} }; vm.createContext(ctx);
   const foes = fs.readdirSync(path.join(root, 'js', 'foes')).filter(n => n.endsWith('-moves.js') && !/^ar-/.test(n)).map(n => 'foes/' + n.slice(0, -3));          // (the Arena's own super bosses aren't needed for these)
   for (const f of ['core', 'engine', 'moves', 'shellbeast-moves', ...foes, 'party-moves', 'arts', 'items', 'gear', 'weapons', 'levels', 'plus/hero', 'plus/mage', 'plus/duelist', 'plus/archer', 'plus/archer-lore', 'plus/healer', 'lessons', 'glossary', 'auto', 'acts', 'area2'])
     vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').replace(/^const /gm, 'var ').replace(/^let /gm, 'var '), ctx, { filename: f });
   vm.runInContext('if (typeof BOONS === "undefined") { var BOONS = {}; } if (typeof ITEMS === "undefined") { var ITEMS = {}; } if (typeof GEAR === "undefined") { var GEAR = {}; }', ctx);
   { const src = fs.readFileSync(path.join(root, 'js', 'foresee.js'), 'utf8'); vm.runInContext(src.slice(0, src.indexOf('\nMenu.predict')), ctx, { filename: 'foresee' }); }          // (the numbers in the menu, without the menu)
-  for (const f of ['armory', 'arena-gear']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), ctx, { filename: f });
+  for (const f of ['armory', 'arena-gear', 'arena-gear2']) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), ctx, { filename: f });
   vm.runInContext('(' + prizes.toString() + ')()', ctx, { filename: 'arena-gear-check' });
 } else return runs();
 
@@ -47,7 +47,7 @@ function prizes() {
   part('The rows', () => {
     const all = Object.values(ArenaGifts.LIST).flat(), miss = [];
     for (const id of all) { const G = GEAR[id]; if (!G) { miss.push(id + ' is missing'); continue; } if (!G.relic || G.own !== 'THE ARENA' || !G.text || !G.text5 || !G.fx5 || !G.embers) miss.push(id); for (const k of Object.keys(G.fx).concat(Object.keys(G.fx5))) if (!(k in FIGHT_MODS)) miss.push(id + ': ' + k); if (!ITEMS['relic_' + id]) miss.push(id + ' has no item'); if (JSON.stringify(G.fx) === JSON.stringify(G.fx5)) miss.push(id + ': +5 does nothing'); if (/[\u2013\u2014;]/.test(G.text + G.text5)) miss.push(id + ': punctuation'); }
-    ok(all.length === 21 && !miss.length, all.length + ' prizes, all with stats, a +5 and an item' + (miss.length ? ': ' + miss.join(', ') : ''));
+    ok(all.length === 27 && !miss.length, all.length + ' prizes, all with stats, a +5 and an item' + (miss.length ? ': ' + miss.join(', ') : ''));
     const got = new Set(); for (let i = 0; i < 400; i++) got.add(relicPick(i / 400, {})); ok(!all.some(id => got.has(id)) && got.size > 5, 'none of them drops on the road (' + got.size + ' others do)');
   });
 
@@ -57,6 +57,32 @@ function prizes() {
     const more = ((s1 - s0) - (t.stag - q0)) / e.stagMax; ok(near(more * 1000, 250, 0.02) && !w.agSt, 'a Focus skill throws all five: ' + pc(more) + ' of the bar on top of the skill'); ok(ev(F, 'agThrow').length === 1 && ev(F, 'agThrow')[0].hits.length === 5, 'and it shows');
     const G = mk('roadbreaker', { up: true }), g = foe(G); hit(G, G.W, 'barrage', b => (b.i < 2 ? 'clean' : 'miss')); ok(G.W.agSt === 2, 'a missed block sticks nothing'); g.stagMax = 100; g.stag = 0; g.stagMax = 1e6; const a0 = g.stag; go(G, G.W, SK.hero); const X = mk(null), x = foe(X); hit(X, X.W, 'barrage', b => (b.i < 2 ? 'clean' : 'miss')); x.stag = a0; go(X, X.W, SK.hero); ok(near((g.stag - x.stag) / 1000, 160, 0.03), '+5: ' + pc((g.stag - x.stag) / 1e6 / 2) + ' a stone');
     const H = mk('roadbreaker', { foes: ['golem', 'golem'] }), [h1, h2] = H.living('enemy'); hit(H, H.W, 'barrage'); H.W.agSt = 5; h1.stag = h1.stagMax * 0.93; go(H, H.W, SK.hero, 'clean', h1); const th = ev(H, 'agThrow')[0]; ok(th.hits.filter(q => q.unit === h1).length === 2 && th.hits.some(q => q.broke) && h1.skip && near(h2.stag / 1000, 150, 0.02), 'two fill the last 7% and break it, the other three go to the next one');
+  });
+  part('Dragon Tooth', () => {
+    const F = mk('dragonTooth'), T = mk(null, { on: 'hero' }), w = F.W; for (let i = 0; i < 4; i++) go(F, w, 'attack'); for (let i = 0; i < 4; i++) go(T, T.W, 'attack'); ok(w.agAir === 3 && ev(F, 'agIn').length === 3, 'four basic attacks, three breaths'); const a = did(go(F, w, SK.hero)), b = did(go(T, T.W, SK.hero));
+    ok(near(a / b * 1000, 1420, 0.02) && !w.agAir && ev(F, 'agFlame').length === 1, 'the next skill breathes them out: ' + pc(a / b) + ' of what it does'); const c = did(go(F, w, SK.hero)), d = did(go(T, T.W, SK.hero)); ok(near(c / d * 1000, 1000, 0.02), 'and the one after that does what it always does');
+    const G = mk('dragonTooth', { up: true }), H = mk(null, { on: 'hero' }); go(G, G.W, 'attack'); go(H, H.W, 'attack'); ok(near(did(go(G, G.W, SK.hero)) / did(go(H, H.W, SK.hero)) * 1000, 1190, 0.02), '+5: 19% a breath');
+  });
+  part('Engine Plate', () => {
+    const F = mk('enginePlate'), w = F.W, D = []; for (let i = 0; i < 3; i++) for (const b of hit(F, w, 'barrage', 'miss').blows) D.push(b.dmg); ok(D.length === 9 && D.every((d, i) => (i % 4 === 3 ? d === 0 : d > 0)), 'nine hits get through and the 4th and the 8th do nothing: ' + D.join(' ')); ok(ev(F, 'agPlate').length === 2, 'and it shows');
+    const G = mk('enginePlate', { up: true }), v = G.W; hit(G, v, 'barrage'); ok(!v.agBeat, 'clean blocks don\'t count'); const E = hit(G, v, 'barrage', 'miss').blows.map(b => b.dmg); ok(E[2] === 0 && E[1] > 0, '+5: every third one: ' + E.join(' '));
+  });
+  part('The Last Key', () => {
+    const F = mk('lastKey'), w = F.W, L = []; for (let i = 0; i < 6; i++) { turnTo(F, w); w.focus = 0; F.choose({ cmd: 'brace' }); end(F, 'clean'); menu(F); } const D = ev(F, 'agDoor'); ok(D.length === 2 && D.every(e => e.unit === w && e.n > 0), 'six turns of his, ' + D.length + ' doors, ' + D.map(e => e.n).join(' and ') + ' Focus'); ok(D[0].n === 2, 'two at a time');
+  });
+  part('The Middle Pane', () => {
+    const F = mk('middlePane'), T = mk(null, { on: 'duelist' }), w = F.W, A = [], B = []; for (let i = 0; i < 8; i++) { A.push(...go(F, w, 'attack').blows.filter(b => b.def.str && !b.def.beat && !(b.def.partner))); B.push(...go(T, T.W, 'attack').blows.filter(b => b.def.str && !b.def.beat && !(b.def.partner))); }
+    const two = A.map((b, i) => (b.dmg / B[i].dmg > 1.8 ? i + 1 : 0)).filter(Boolean); ok(two.length >= 1 && two.every((n, i) => n === 6 * (i + 1)), A.length + ' clean hits, and these do double: ' + two.join(' ')); ok(ev(F, 'agMid').length === two.length && ev(F, 'agPaneUp').length === A.length - two.length, 'and it shows, each pane too');
+    const G = mk('middlePane', { up: true }), v = G.W; go(G, v, 'attack', 'miss'); ok(!v.agPn, 'a missed press lights nothing'); let n = 0; while (!ev(G, 'agMid').length && n++ < 9) go(G, v, 'attack'); ok(ev(G, 'agPaneUp').length % 4 === 0 || v.agPn > 0, '+5: after four of them (' + ev(G, 'agPaneUp').length + ')');
+  });
+  part('Held Water', () => {
+    const F = mk('heldWater'), T = mk(null), w = F.W, a = took(hit(F, w, 'barrage', 'miss')), b = took(hit(T, T.W, 'barrage', 'miss')); ok(near(a / b * 1000, 650, 0.02) && near(w.agWet, b * 0.35, 0.02), 'three hits get through: ' + cm(a) + ' of ' + cm(b) + ', and ' + cm(w.agWet) + ' waits'); const h0 = w.hp, n = w.agWet; turnTo(F, w); ok(ev(F, 'agSpill').length === 1 && !w.agWet && near(h0 - w.hp, n, 0.05), 'it comes down on his next turn: ' + cm(h0 - w.hp));
+    const G = mk('heldWater'), g = G.W; hit(G, g, 'barrage', b => (b.i === 2 ? 'clean' : 'miss')); ok(!g.agWet && ev(G, 'agWash').length === 1, 'a clean block after two misses washes it away'); const U = mk('heldWater', { up: true }), V = mk(null); ok(near(took(hit(U, U.W, 'barrage', 'miss')) / took(hit(V, V.W, 'barrage', 'miss')) * 1000, 500, 0.02), '+5: half of it');
+    const L = mk('heldWater'), l = L.W; hit(L, l, 'pound', 'miss'); l.agWet = 5000; l.hp = 900; turnTo(L, l); ok(!l.down && l.hp === 1, 'it never takes the last of him');
+  });
+  part('Slow Light', () => {
+    const ULT = Object.keys(MOVES).find(k => MOVES[k].ult && MOVES[k].who === 'hero' && !MOVES[k].pair && (MOVES[k].blows || []).filter(b => b.str && !b.beat).length > 1) || KITS.hero.ult, F = mk('slowLight'), w = F.W, a = go(F, w, ULT), n = a.agAll || did(a); ok(w.agStar && w.agStar.n === 2 && ev(F, 'agStarUp').length === 1, MOVES[ULT].name + ' does ' + cm(n) + ', and its light is on the way');
+    turnTo(F, w); F.choose({ cmd: 'brace' }); end(F, 'clean'); ok(!ev(F, 'agStarIn').length, 'nothing on the first turn after it'); turnTo(F, w); const L = ev(F, 'agStarIn'); ok(L.length === 1 && near(L[0].hits.reduce((q, h) => q + h.dmg, 0), n * 0.25, 0.03), 'on the second one it gets here: ' + cm(L.length ? L[0].hits.reduce((q, h) => q + h.dmg, 0) : 0)); go(F, w, SK.hero); ok(!w.agStar, 'a skill sends nothing');
   });
   part('Quarry Mail', () => {
     const F = mk('quarryMail'), T = mk(null); const a = took(hit(F, F.W, 'barrage', 'miss')), b = took(hit(T, T.W, 'barrage', 'miss')); ok(near(a / b, 0.7, 0.02) || Math.abs(a / b - 0.7) < 0.01, 'the first Barrage: ' + cm(a) + ' for ' + cm(b) + ', ' + pc(a / b)); const c = took(hit(F, F.W, 'barrage', 'miss')), d = took(hit(T, T.W, 'barrage', 'miss')); ok(c === d, 'the second one does all of it');

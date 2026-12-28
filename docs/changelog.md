@@ -295,7 +295,7 @@ Bot fights, the same 120 on each version, Ash and Sophie: 1, 32 and 40 wins of 4
 Files: js/shellbeast.js, js/foes/sb2-fx.js, js/foes/sb2-moves.js, js/stage/foes.js and one line in js/foetells.js. To see it: tools/film.html with fight=sb2fall (Ash's first hits knock it over), fight=sb2cap (starts on its back) or fight=sb2ebb (The Sea Goes Out).
 
 <a id="arena-2026-12-26"></a>
-## The Arena (2026-12-26, the thirty fights are online since 2026-12-28, Iron and Light aren't yet)
+## The Arena (2026-12-26, all forty fights are online since 2026-12-28)
 
 A new place in town, open once area 1 is cleared. You pick a finished run, take its boons and gear in, and fight your way through a tournament. How it works is in docs/plan/86-arena.md and the fights are in 87 and 88.
 
@@ -312,7 +312,7 @@ What to check: whether the fights are fun once you know them, whether the hits a
 
 All five new ultimates are in. Win Stone and Ash can call the Old Mammoth. It walks in over the party, and every tap brings one of its feet down. Then it tears up the ground the enemies stand on, throws it above the clouds and stamps on it. Win Glass and Celestia can call the Black Peacock. You hear five notes and play them back, and the eyes in its tail fire in your rhythm. Win Fire and Simon can call the Lion and the Man. He holds the end of the lion's braid, and you press short, short, long, twice. Then he lets go, and it jumps over his shoulder with its mane on fire. Win Salt and Tess can call the Last Ammonite. It rolls in, unrolls and lies down next to her like a second bow. Its lights go on one by one while she draws, and when she lets go, it fires. The third time all fourteen are on. You pick them on the Skills screen. Win Sky and Sophie can call What Caught the Hills. Five hills come down on chains and hang in a ring round the enemies, and each of her five keys lays a hot chain through the middle. She plucks the chains like a harp. Then the hills shut around everyone, and the spider lands on top with the hill that has the bell tower.
 
-After the thirty come ten more anime fighters in two more tournaments, Iron and Light (86 section 1, 88). Both are finished since 2026-12-28, so the Arena has forty fights in eight tournaments now. These two aren't online yet:
+After the thirty come ten more anime fighters in two more tournaments, Iron and Light (86 section 1, 88). Both are finished and online since 2026-12-28, so the Arena has forty fights in eight tournaments now:
 - **Terminus** (Iron, first round): a conductor with a train lamp for a face who fights with a piece of track. Trains go past behind you, and he hits you as the last car goes by. Block a whole attack clean and it stamps his ticket. With three stamps he has to stop. At half his engine drives in and he fights from its roof. In the big move the trains go round over your heads, and then the engine comes out of the moon at all of you.
 - **Latch** (Iron, second round): someone who can unlock the air. Doors stand up in a row and click open from the far end toward you, and it hits when the last one opens. Each door's click is a step higher than the one before. Block a whole attack clean and a tooth breaks off their key. With three gone they're wide open. At half they put the key in the lock on their own chest and turn it. In the big move doors open all over the sky, and the last one is as big as the screen, with four locks.
 - **Marrow** (Iron, third round): a small woman with a coffin on a chain, and a giant's bones in it. The coffin knocks as many times as it's going to hit, in the same rhythm, and every knock leaves a glowing dent in the lid. Block a whole attack clean and the giant cracks. After three cracks it comes apart and she's wide open. At half the lid flies off, and its head and both its arms come out. In her big move the whole giant climbs out, hits eight times the way it knocked, and then she pulls it down on top of all three of you.
@@ -333,7 +333,7 @@ After the thirty come ten more anime fighters in two more tournaments, Iron and 
 - **Panes from her window are in the armorer's front window.** The lamp in the room shines through them onto the street.
 - **The Arena's list fits the screen again.** With eight tournaments, Practice and Your Runs, the last row went off the bottom.
 - **The ready-made runs for Iron and Light don't use secret boss boons any more.** You may not have met those bosses yet, and the other six runs never used any.
-- **Fixed: the Lion's ultimate could stand still for a moment** in the pull near its end. Two of Simon's poses came from a pair move that isn't in the online version, and one had been taken out since. They're the Arena's own now. The version online still has the bug.
+- **Fixed: the Lion's ultimate could stand still for a moment** in the pull near its end. Two of Simon's poses came from a pair move that isn't in the online version, and one had been taken out since. They're the Arena's own now. The first version online (fad71ca) had the bug.
 
 <a id="codex-2026-12-26"></a>
 ## Codex's work, put online together (2026-12-26)

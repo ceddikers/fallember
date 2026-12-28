@@ -1,0 +1,42 @@
+'use strict';
+// THE ARENA, IRON, THE LAST BOSS: INSIDE THE LAST DRAGON. Loads after fields-arena-people.js. Names start with mtf.
+//   FIELDS.ardragon      night, and its ribs standing up on both sides as far as its skull. There's a piece out of the mountains behind it: it did that itself, once
+//   FIELDS.ardragonlit   from the half on: there's light in the bones again
+//   FIELDS.ardragonend   after the big move: the sky's cut in two, right down to the mountains, and one of the ribs with it
+const MTF = { hz: 198, cx: 320 };
+{
+  const SK = axfR(['#02030a', '#040814', '#071024', '#0b1834', '#12284e', '#1e4274', '#3c70a8', '#84b8dc', '#e8f8ff']), BN = axfR(['#02030a', '#070b18', '#0e1628', '#18243c', '#283a58', '#42587a', '#7890b0', '#c0d4e8']), BL = axfR(['#02040e', '#061028', '#0c2048', '#143c78', '#2468b4', '#4ca0ec', '#a4dcff', '#ffffff']), DN = axfR(['#040818', '#0a1430', '#16284c', '#2c4870', '#587898', '#98a8b0', '#dcc8a8', '#fff0d0']);
+  const hz = MTF.hz, CX = MTF.cx + 8;
+  // a long bone laid along P (points, foot first): wd(u) how thick, f(u, v, x, y) a color, v from -1 to 1 across it
+  const bone = (g, P, wd, f) => { const W = g.canvas.width, H = g.canvas.height, M = new Map(), n = P.length - 1, at = t => { const i = Math.min(n - 1, Math.floor(t)), k = t - i, a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)], h = j => 0.5 * (2 * b[j] + (c[j] - a[j]) * k + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * k * k + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * k * k * k); return [h(0), h(1)]; }; let L = 0; for (let i = 0; i < n; i++) L += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); const N = Math.ceil(L * 2.2); for (let i = 0; i <= N; i++) { const u = i / N, [x, y] = at(u * n), [x2, y2] = at(Math.min(n, u * n + 0.02)), [x1, y1] = at(Math.max(0, u * n - 0.02)), A = Math.atan2(y2 - y1, x2 - x1), w = wd(u); for (let v = -w; v <= w; v += 0.5) { const X = Math.round(x - Math.sin(A) * v), Y = Math.round(y + Math.cos(A) * v); if (X >= 0 && Y >= 0 && X < W && Y < H) M.set(Y * W + X, [u, v / w]); } } const c = axfCv(W, H), q = c.getContext('2d'), I = q.createImageData(W, H), D = new Uint32Array(I.data.buffer); for (const [k, [u, v]] of M) D[k] = f(u, v, k % W, k / W | 0); q.putImageData(I, 0, 0); g.drawImage(c, 0, 0); };
+  // the mountains, and where they've been bitten through
+  const hill = x => { const h = 15 + 25 * axfN(x / 46, 3, 3301) + 9 * axfN(x / 11, 4, 3301), d = (x - 172) / 34; return Math.abs(d) < 1 ? Math.min(h, 4 + 30 * (1 - Math.sqrt(1 - d * d))) : h; };
+  // the cut: how far inside it (x, y) is. It starts at a point on the mountains and gets wider going up
+  const cut = (x, y) => { const v = (hz - 14 - y) / hz; if (v < 0) return -1; const c = CX - 26 - 120 * v, w = 3 + 118 * Math.pow(v, 1.25) + 7 * (axfN(x / 26, y / 9, 3303) - 0.5); return w - Math.abs(x - c); };
+  const sky = o => (x, y) => {
+    const dx = x - CX - 130, dy = y - 168, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy), m = axfN(a * 7 + 30, r / 60, 3305) * 0.6 + axfN(a * 19, r / 28, 3307) * 0.4, gl = Math.exp(-r / (o.lit ? 150 : 110)), v = clamp(y / hz, 0, 1), hl = hz - hill(x);
+    if (o.end) { const c = cut(x, y); if (c > 0 && y < hl) { if (c < 2) return PK('#a4dcff'); if (c < 5) return PK('#2468b4'); const s = hash2(x, y, 3309); if (s < 0.012 * (1.1 - v)) return PK(s < 0.004 ? '#ffffff' : '#a4c8f0'); return axfPick(DN, 0.5 + 6.2 * Math.pow(v, 2) + (axfN(x / 70, y / 60, 3311) - 0.5) * 1.2, x, y); } }
+    if (y > hl) { const n = axfN(x / 6 - y / 9, y / 7, 3313); return axfPick(SK, 0.3 + 1.1 * n + (y < hl + 2 ? (o.end ? 3 : 2) : 0) + 1.2 * gl, x, y); }
+    if (m < 0.44 && hash2(x, y, 3315) < 0.0032) return PK('#d8ecff'); return axfPick(SK, 0.7 + (o.lit ? 2.6 : 1.9) * gl + (m > 0.5 ? (m - 0.5) * (8 + 9 * gl) : 0) * (o.end ? 0.8 : 1) * clamp((r - 12) / 60, 0, 1) + 1.0 * v * v, x, y);
+  };
+  // a pair of ribs, s times as big. b: how much of the sky's between us and them
+  const ribs = (g, s, o, i) => { const fy = hz + 3 + 52 * Math.max(0, s - 0.3), b = clamp((0.95 - s) / 0.65, 0, 1); for (const d of [-1, 1]) { const j = i * 2 + (d > 0 ? 1 : 0), h = k => hash2(j, k, 3317) - 0.5, X = u => CX + d * u * s, off = o.end && d < 0 && s > 1; let P = [[X(168 + 8 * h(1)), fy], [X(206 + 10 * h(2)), fy - 62 * s], [X(208), fy - 128 * s], [X(168 + 16 * h(3)), fy - 184 * s], [X(104 + 26 * h(4)), fy - (218 + 14 * h(5)) * s]]; if (off) P = P.slice(0, 3);
+    const wd = u => (off ? 13 - 3 * u : 13.5 * Math.pow(1 - u * 0.86, 0.75) + (u < 0.05 ? 3 : 0)) * s; bone(g, P, wd, (u, v, x, y) => { const e = v * -d, n = axfN(u * 40 * s + j * 9, v * 2.2, 3319 + j), ck = o.lit && Math.abs(axfN(u * 9 + j * 5, v * 2.6 + 7, 3321 + j) + 0.16 * axfN(u * 60, v * 3, 3323) - 0.58) < 0.022; if (ck && Math.abs(v) < 0.86) return axfPick(BL, 4.6 + 1.6 * n, x, y); const R = o.lit ? BL : BN; let q = (o.lit ? 1.0 : 1.5) + 1.5 * (1 - Math.abs(v + 0.2 * d)) + (e > 0.62 ? 2.2 : e > 0.3 ? 0.7 : 0) + 1.3 * (n - 0.5) - (u > 0.96 ? 1 : 0); if (e < -0.86) q += 1; if (off && u > 0.985) q = 6.4; let c = axfPick(R, q, x, y); if (b > 0) c = axfMix(c, SK[3], b * 0.55); return c; }); } };
+  // its skull, far off, chin on the ground
+  const skull = (g, o) => { const x = CX + 6, y = hz + 2, R = o.lit ? BL : BN, c = q => (X, Y) => axfPick(R, q + 1.6 * (axfN(X / 5, Y / 2, 3331) - 0.5) - (Y - y + 20) * 0.03, X, Y); for (const [a, l] of [[-30, 34], [-12, 30]]) { const A = a * D2R; bone(g, [[x + 14, y - 23], [x + 14 + l * 0.5 * Math.cos(A), y - 24 + l * 0.8 * Math.sin(A)], [x + 14 + l * Math.cos(A), y - 28 + l * 0.8 * Math.sin(A)]], u => 3.4 * (1 - u * 0.86), (u, v, X, Y) => axfPick(R, 2.6 + (v < 0 ? 1.4 : 0), X, Y)); } axfPoly(g, [[x - 44, y - 7], [x - 36, y - 15], [x - 12, y - 18], [x + 2, y - 27], [x + 18, y - 26], [x + 26, y - 14], [x + 22, y - 6], [x - 6, y - 9], [x - 38, y - 5]], c(3)); axfPoly(g, [[x - 38, y - 3], [x - 4, y - 5], [x + 20, y - 4], [x + 14, y], [x - 34, y]], c(2)); axfPoly(g, [[x - 1, y - 18], [x + 5, y - 21], [x + 11, y - 19], [x + 6, y - 16.4]], () => PK(o.lit ? '#e89018' : '#02030a')); axfPoly(g, [[x - 38, y - 12], [x - 33, y - 14], [x - 32, y - 11]], () => PK('#02030a')); if (o.lit) axfGlow(g, x + 5, y - 18, 12, '#ffb828', 0.4); };
+  const S = [0.27, 0.36, 0.49, 0.68, 0.98, 1.5];
+  const place = o => (g, W, H) => {
+    g.drawImage(axfImg(W, H, sky(o)), 0, 0); if (o.end) axfGlow(g, CX - 26, hz - 6, 190, '#ffd8a0', 0.3, 0.42); else axfGlow(g, CX + 120, 150, 190, o.lit ? '#2468b4' : '#1c5cd0', o.lit ? 0.36 : 0.22);
+    skull(g, o); S.slice(0, 4).forEach((s, i) => ribs(g, s, o, i)); if (o.lit) for (const s of S.slice(0, 5)) for (const d of [-1, 1]) axfGlow(g, CX + d * 190 * s, hz - 60 * s, Math.round(60 * s + 12), '#2c8cf4', 0.26);
+    axfMirror(g, hz, { to: '#020510', dim: 0.4, edge: '#0a1834', k: 1.2 });
+    // the near ones stand on this side of the horizon
+    ribs(g, S[4], o, 4); ribs(g, S[5], o, 5); if (o.lit) for (const d of [-1, 1]) { axfGlow(g, CX + d * 204, 130, 80, '#2c8cf4', 0.22); axfGlow(g, CX + d * 306, 150, 90, '#2c8cf4', 0.2); }
+    // cracks in the ground, all of them running away from the middle
+    for (let i = 0; i < 15; i++) { const h = k => hash2(i, k, 3341), x = 20 + 610 * (i + 0.7 * h(1)) / 15, y = hz + 14 + 132 * h(2); let A = Math.atan2(y - hz + 30, x - CX), X = x, Y = y; const c = o.lit && h(5) > 0.4 ? '#2468b4' : '#0c1c38'; for (let k = 0; k < 5 + 6 * h(3); k++) { A += (hash2(i, 20 + k, 3341) - 0.5) * 0.9; const l = 5 + 7 * hash2(i, 40 + k, 3341), x2 = X + Math.cos(A) * l, y2 = Y + Math.sin(A) * l * 0.42; if (y2 < hz + 3) break; axfLn(g, X, Y + 1, x2, y2 + 1, '#010208'); axfLn(g, X, Y, x2, y2, c); X = x2; Y = y2; } }
+    // where it went through the floor too
+    if (o.end) { const A = [CX - 26, hz + 2], B = [214, H]; axfPoly(g, [[A[0] - 1, A[1]], [A[0] + 1, A[1]], [B[0] + 17, B[1]], [B[0] - 11, B[1]]], (x, y) => PK('#01030a')); axfLn(g, A[0] - 1, A[1], B[0] - 11, B[1], '#4c78a8'); axfLn(g, A[0] + 1, A[1], B[0] + 17, B[1], '#1e4274'); }
+  };
+  axfPlace('ardragon', { name: 'Inside the Last Dragon', sun: { x: 440, y: 150 }, sunCol: [120, 180, 255], amb: [0.94, 0.98, 1], paint: place({}) });
+  axfPlace('ardragonlit', { name: 'Inside the Last Dragon', sun: { x: 440, y: 150 }, sunCol: [100, 190, 255], amb: [0.92, 0.98, 1.02], paint: place({ lit: 1 }) });
+  axfPlace('ardragonend', { name: 'Inside the Last Dragon', sun: { x: 294, y: 170 }, sunCol: [255, 226, 180], amb: [1, 0.99, 0.98], paint: place({ end: 1 }) });
+}

@@ -3,7 +3,7 @@
 // done. Its screens are js/arena-ui.js, the runs lying ready js/arena-ready.js, what you can win js/arena-gear.js and js/arena-calls.js, the
 // fights themselves js/foes/ar-*.js (docs/plan/87 and 88).
 //
-//   ARENA       the six tournaments and their rounds
+//   ARENA       the eight tournaments and their rounds
 //   ArenaBook   what's kept, beside the save and not in it: finished runs, the tournament under way, how far each has been, the prizes
 //   Arena       a fight going on in here: the run it borrows, how a round starts, what happens after it, practice
 //
@@ -46,6 +46,21 @@ const ARENA = [
     { id: 'nadir', name: 'Nadir, Who Chained the Moon', kinds: ['arNadir'], field: 'armoon', now: { name: 'Brack', kinds: ['brack'], field: 'raftsalt', hp: 58000, str: 130, spd: 40 } },
     { id: 'peacock', name: 'The Black Peacock', kinds: ['arPeacock'], field: 'arglass', last: true },
   ] },
+  // (Iron and Light, 88 sections 7 and 8: each opens once the one before it is won, and only when all five of its fights are in)
+  { id: 'iron', name: 'Iron', area: 5, lv: 28, legs: 5, after: 'glass', rounds: [
+    { id: 'terminus', name: 'Terminus, on the Last Train', kinds: ['arTerminus'], field: 'arrail' },
+    { id: 'latch', name: 'Latch, With the Last Key', kinds: ['arLatch'], field: 'ardoors' },
+    { id: 'marrow', name: 'Marrow, Who Carries a Giant', kinds: ['arMarrow'], field: 'arcoffin' },
+    { id: 'pulse', name: 'Pulse, With the Engine Running', kinds: ['arPulse'], field: 'arpiston' },
+    { id: 'mantle', name: "Mantle, in the Last Dragon's Skin", kinds: ['arMantle'], field: 'ardragon', last: true },
+  ] },
+  { id: 'light', name: 'Light', area: 5, lv: 28, legs: 5, after: 'iron', rounds: [
+    { id: 'salvo', name: 'Salvo, Before the Bang', kinds: ['arSalvo'], field: 'arfuse' },
+    { id: 'weir', name: 'Weir, Who Never Left the Waterfall', kinds: ['arWeir'], field: 'arfalls' },
+    { id: 'margin', name: 'Margin, Between the Panels', kinds: ['arMargin'], field: 'arpages' },
+    { id: 'gambit', name: 'Gambit, Three Moves Ahead', kinds: ['arGambit'], field: 'arboard' },
+    { id: 'lancet', name: 'Lancet, out of the Window', kinds: ['arLancet'], field: 'archurch', last: true },
+  ] },
   { id: 'last', name: 'The Last', area: 6, lv: 30, legs: 5, rounds: [
     { id: 'ink', name: 'The Ink Master', kinds: ['arInk'], field: 'arpaper', now: { name: 'The Ink Master', kinds: ['inkmaster'], field: 'steppe', hp: 58000, str: 140 } },
     { id: 'shroud', name: 'The Shrouded Man, and the Night', kinds: ['arShroud'], field: 'arnight', now: { name: 'The Shrouded Man', kinds: ['shroud'], field: 'ridgenight', hp: 60000, str: 145 } },
@@ -56,7 +71,7 @@ const ARENA = [
 ];
 const arT = id => ARENA.find(T => T.id === id);
 // who has a song of their own (js/songs/arena-*.js): from its second half on it's the one with '-2'
-const AR_SONG = { arMammoth: 'ar-mammoth', arLion: 'ar-lion', arSpider: 'ar-spider', arAmmonite: 'ar-ammonite', arGale: 'ar-gale', arScald: 'ar-scald', arLode: 'ar-lode', arNadir: 'ar-nadir', arPeacock: 'ar-peacock', arGolem: 'ar-golem', arEel: 'ar-eel', arHaru: 'ar-haru',
+const AR_SONG = { arMammoth: 'ar-mammoth', arLion: 'ar-lion', arSpider: 'ar-spider', arAmmonite: 'ar-ammonite', arGale: 'ar-gale', arScald: 'ar-scald', arLode: 'ar-lode', arNadir: 'ar-nadir', arPeacock: 'ar-peacock', arTerminus: 'ar-terminus', arLatch: 'ar-latch', arMarrow: 'ar-marrow', arPulse: 'ar-pulse', arMantle: 'ar-mantle', arSalvo: 'ar-salvo', arWeir: 'ar-weir', arMargin: 'ar-margin', arGambit: 'ar-gambit', arLancet: 'ar-lancet', arGolem: 'ar-golem', arEel: 'ar-eel', arHaru: 'ar-haru',
   // the ones the road has too play what they play there, until they get their own (docs/plan/86-arena.md section 9)
   arStag: 'elite-stag', arShaft: 'elite-roof', arSable: 'boss-sable', arOutrider: 'boss-outrider', arSixshot: 'boss-sixshot', arSmith: 'elite-smith', arBlacksun: 'boss-blacksun', arSurveyor: 'elite-surveyor', arDrummer: 'boss-drummer', arDiver: 'elite-diver', arHare: 'elite-sleeper', arFell: 'elite-onefell', arGiant: 'boss-hands', arInk: 'boss-inkmaster', arShroud: 'boss-shroud', arKnight: 'ar-knight', arNobody: 'boss-nobody-4', arNobodyB: 'boss-nobody-4', arNobodyC: 'ar-nobody', arLights: 'ar-lights' };
 // what else a fight needs later on, for the ones that turn into somebody with a song of their own
@@ -100,7 +115,7 @@ const Arena = {
   last: null,          // the end of the last tournament: what beat them, or what they won
 
   // ------------------------------------------------ what's open
-  open(T) { return T.id === 'last' ? !!Bank.story.cleared6 && T.rounds.some(arBuilt) : !!Bank.story['cleared' + T.area]; },
+  open(T) { return T.after ? !!this.won(arT(T.after)) && T.rounds.every(arBuilt) : T.id === 'last' ? !!Bank.story.cleared6 && T.rounds.some(arBuilt) : !!Bank.story['cleared' + T.area]; },
   list() { return ARENA.filter(T => this.open(T)); },
   here() { return !!Bank.story.cleared1; },
   // how many of a tournament's rounds have been stood in front of

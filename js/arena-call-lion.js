@@ -109,6 +109,11 @@ function clnFires(q, T, S) {
   const E = S.mem.p[6], P5 = S.mem.p[5], hx = S.hero.x, end = 1 - smooth(clamp((T - S.len + 0.9) / 0.5, 0, 1)), low = smooth(clamp((T - P5 - 0.4) / 0.7, 0, 1)) * (T < E ? 1 : 0), big = T > E ? 0.7 * Math.exp(-(T - E) * 2.2) : 0; if (T < 0.9 || end <= 0) return; CLN_FIRES.forEach(([x, y, w], i) => {
     const k = smooth(clamp((T - 1.0 - Math.abs(x - 204) / 420) / 0.5, 0, 1)) * end * (1 - 0.62 * low); if (k < 0.06) return; const away = T > E && T < E + 0.7 ? 1 - (T - E) / 0.7 : 0, l = lerp(clamp((hx - x) / 110, -1, 1) * 0.36, clamp((x - S.mem.tie.x) / 80, -1, 1) * 0.8, away), e = LMNF.low(60 + i, x, y, Math.round(w * (1 + big * 0.5)), l, 0, Math.min(1.25, k * (1 + big)), T); q.drawImage(e.c, Math.round(x - e.x), Math.round(y - e.y)); });
 }
+// Simon's own poses for these: a walk, and the braid in his free hand, riding out to the side on it, holding it, pulling. (Copies: the pair moves had some like it, and those change)
+if (typeof ART !== 'undefined' && ART.duelist && ART.duelist.poses) (D => {
+  const sim = (n, o) => { D[n] = Object.assign({}, D.idle, { wk: 0 }, o); }; [[6, -3, 0, 0], [1.5, -1.5, 2.6, 0], [-3, 6, 0, 0], [-1.5, 1.5, 0, 2.6]].forEach(([ff, fb, ffy, fby], i) => sim('clnWalk' + i, { rEx: -4, rEy: -18, rHx: 1, rHy: -13, wa: 38, lEx: 4, lEy: -18, lHx: i === 0 ? 0 : i === 2 ? 7 : 4, lHy: -12, wb: 90, ff, fb, ffy, fby, drop: i % 2 ? 0 : 1, lean: 0.6 }));
+  sim('clnRide', { adv: 1, air: 0, ff: 8, fb: -7, drop: 6, lean: -3, tip: -2, rEx: -6, rEy: -18, rHx: -13, rHy: -17, lEx: 6, lEy: -20, lHx: 13, lHy: -22, wa: 172, bk: 1.1 }); sim('clnHand', { adv: 0, air: 0, ff: 5, fb: -4, drop: 1, lean: 4, tip: 5, rEx: -6, rEy: -17, rHx: -9, rHy: -11, lEx: 8, lEy: -20, lHx: 16, lHy: -21, wa: 118 }); sim('clnPull', { adv: 1, air: 0, ff: 5, fb: -6, drop: 2, lean: -2, tip: 2, rEx: -6, rEy: -17, rHx: -10, rHy: -12, lEx: 6, lEy: -20, lHx: 11, lHy: -21, wa: 122 });
+})(ART.duelist.poses);
 ArCallKit.add('callLion', {
   who: 'duelist', need: [], exit: 2.0, bars: 0.66, count: 'KEY', lamps: [0.3, 0.6],
   start(S) {

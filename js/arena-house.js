@@ -63,7 +63,7 @@ const ArHouse = {
   // what she says about it the first time, when she hands you the prize (js/arena-ui.js)
   SAY: {
     stone: "That tusk is going up next to my door. What should I make you out of the rest?", fire: "I'm hanging the braid up outside. It's still warm! What should I make you?", sky: "I've always wanted a bell on the roof. What should I make you?",
-    salt: "One of its lights is still on, look! That goes on my roof. What should I make you?", glass: "I'm putting this feather on the roof. You'll see it from the harbor! What should I make you?", last: "I needed a lamp over the door. What should I make you?",
+    salt: "One of its lights is still on, look! That goes on my roof. What should I make you?", glass: "I'm putting this feather on the roof. You'll see it from the harbor! What should I make you?", iron: "It still breathes! I'm putting it up on the roof, facing the street. What should I make you?", light: "Look at the colors! I'm putting it in my front window. What should I make you?", last: "I needed a lamp over the door. What should I make you?",
   },
   pics: {}, ramp: q => ({ d: PK(q[0]), m: PK(q[1]), l: PK(q[2]), h: PK(q[3]), sep: PK(q[0]), rgb: hexRGB(q[1]) }),
   pic(id) { if (this.pics[id]) return this.pics[id]; const D = this.DRAW[id]; prBegin(...D.box); D.draw(this.ramp); return (this.pics[id] = sprKeep({}, true, null, '#ffd6a8')); },
@@ -107,6 +107,28 @@ const ArHouse = {
       prPart(); for (let i = 0; i < N; i++) prCap(B[i], B[i + 1], 1.1 - 0.5 * i / N, 1.1 - 0.5 * i / N, Q); const e = B[N - 2];
       for (const [rx, ry, R] of [[7.2, 6.4, ['#5a3a12', '#a87428', '#e8b454', '#fff0b0']], [5.6, 4.8, ['#0c3a3c', '#1e8a80', '#54d8b8', '#e0fff0']], [3.4, 3, ['#1a0e3e', '#3a2080', '#7a4ad8', '#e0c0ff']]]) { prPart(); prEll(e, rx, ry, M(R)); }
     } },
+    // Iron: the head of the last dragon's skin, on the end of the roof, looking down the street. There's still some breath in it: the light in its eye and between its teeth gets brighter for as long as it gets darker
+    iron: { x: 1019, y: 152, box: [-34, -26, 20, 12], draw(M) {
+      const K = M(['#080a16', '#1a2240', '#38487a', '#8098d0']), D = M(['#05060e', '#10152a', '#222c50', '#4a5c90']), B = M(['#3a3630', '#857c6a', '#c8bfa4', '#fff8e0']), G = M(['#0a2c78', '#1c8cf4', '#8cd4ff', '#ffffff']), S = M(['#121018', '#34323e', '#66647a', '#c4c0d4']);
+      // the iron it stands on, and the skin hanging off the back of its neck
+      prPart(); prCap({ x: 6, y: 10 }, { x: 5, y: -2 }, 1.8, 1.6, S); prPart(); prPoly([{ x: 4, y: -10 }, { x: 13, y: -7 }, { x: 18, y: 1 }, { x: 16, y: 10 }, { x: 12, y: 4 }, { x: 9, y: 11 }, { x: 5, y: 3 }], D, 0.6);
+      // two long horns, back over its neck
+      for (const [dy, k] of [[2, D], [0, K]]) { const H = ArHouse.bend([[2, -11 + dy], [8, -16 + dy], [13, -20 + dy], [18, -25 + dy * 2]], 9, t => 2.1 * (1 - t) + 0.5); prPart(); for (let i = 0; i < 9; i++) prCap(H[i], H[i + 1], H[i].r, H[i + 1].r, k === K ? B : S); }
+      // the lower jaw, the light behind its teeth, and the head
+      prPart(); prPoly([{ x: 4, y: -2 }, { x: -8, y: 2.6 }, { x: -20, y: 5 }, { x: -25, y: 3.6 }, { x: -18, y: 1.4 }, { x: -8, y: -1.4 }], D, 0.7); prPart(); prPoly([{ x: 0, y: -4 }, { x: -9, y: -1.6 }, { x: -21, y: 1.4 }, { x: -20, y: 3 }, { x: -9, y: 1 }, { x: 1, y: -1.4 }], G, 0.3);
+      prPart(); prPoly([{ x: 6, y: -3 }, { x: 7, y: -9 }, { x: 2, y: -13 }, { x: -5, y: -12.4 }, { x: -11, y: -8.6 }, { x: -22, y: -6.6 }, { x: -29, y: -3.4 }, { x: -30, y: 0.4 }, { x: -26, y: 1.2 }, { x: -14, y: -1.6 }, { x: -4, y: -3.4 }], K, 0.9);
+      for (const [x, y] of [[-24, 1], [-19, 0], [-14, -1], [-9, -2]]) { prPart(); prNoRim(); prPoly([{ x: x - 1.2, y: y - 0.6 }, { x: x + 1.2, y: y - 0.8 }, { x, y: y + 2.8 }], B, 0.5); } for (let i = 0; i < 9; i++) prDot({ x: -3 + (i % 3) * 3, y: -10 + Math.floor(i / 3) * 2.4 + (i % 2) * 0.6 }, i % 2 ? K.l : K.d);
+      prLine({ x: -12, y: -7.4 }, { x: -4, y: -9.6 }, K.h, true); prDot({ x: -6, y: -8 }, G.h); prDot({ x: -5, y: -8 }, G.l); prDot({ x: -7, y: -7 }, G.m); prDot({ x: -28, y: -3 }, K.d);
+    } },
+    // Light: panes out of Lancet's window, put back together around the middle one, where the right-hand window was. The lamp in the room shines through them onto the street
+    light: { x: 1126, y: 199, box: [-19, -19, 19, 19], draw(M) {
+      const W = M(['#141018', '#383440', '#6c6878', '#b8b4c8']), LEAD = PK('#0c0a12'), C = [['#8c1430', '#e0324c', '#ff8c78', '#ffd8c4'], ['#143c98', '#2c78e8', '#78c0ff', '#dcf4ff'], ['#0c6444', '#20b070', '#80f0a8', '#e0ffe4'], ['#9c5a10', '#f0a028', '#ffd868', '#fff8d0'], ['#4a2494', '#8c50e0', '#c8a0ff', '#f0e4ff']].map(q => q.map(PK));
+      prPart(); prEll({ x: 0, y: 0 }, 17.4, 17.4, W); const HA = [0, 1, 2, 4, 1, 0, 2, 4, 1, 3], HB = [3, 4, 0, 3, 1];
+      for (let y = -16; y <= 16; y++) for (let x = -16; x <= 16; x++) { const r = Math.hypot(x, y); if (r > 15.3) continue; const a = Math.atan2(y, x) / TAU + 1.05, ring = r < 3.1 ? 0 : r < 8.6 ? 1 : 2, n = [1, 5, 10][ring], u = (a * n + (ring === 1 ? 0.5 : 0)) % n, i = Math.floor(u), f = Math.abs(u - i - 0.5), edge = ring && (0.5 - f) * TAU * r / n < 0.62 || r > 14.6 || Math.abs(r - 3.1) < 0.55 || Math.abs(r - 8.6) < 0.55;
+        // brightest in the middle, where the lamp is behind it; old glass, so no two spots are quite the same
+        const v = 2.7 - r * 0.1 + 0.9 * (hash2(x, y, 61) - 0.5) - (f > 0.36 ? 0.5 : 0); prDot({ x, y }, edge ? LEAD : C[ring === 0 ? 3 : ring === 1 ? HB[i % 5] : HA[i % 10]][clamp(Math.floor(v), 0, 3)]); }
+      for (const [x, y] of [[0, -17], [17, 0], [0, 17], [-17, 0]]) prDot({ x: x * 0.97, y: y * 0.97 }, W.h);
+    } },
     // The Last: one of the four lamps, over the door. It's nearly shut, and it still lights the step
     last: { x: 1085, y: 176, box: [-14, -14, 14, 13], draw(M) {
       const I = M(['#08080e', '#1c1c26', '#3a3a4a', '#74748c']), L = M(['#9ab4e8', '#dce8ff', '#ffffff', '#ffffff']); prPart(); prCap({ x: 0, y: -13 }, { x: 0, y: -8 }, 1.3, 1.6, I);
@@ -119,13 +141,13 @@ const ArHouse = {
   up: () => -Math.round(streetG(1085)),          // the house stands on ground this much higher than street-lit.js's own numbers say
   draw(g, cam, t) {
     if (1085 - cam < -120 || 1085 - cam > AW + 120 || typeof Arena === 'undefined' || !Arena.here()) return; const T = Math.floor(t * 12) / 12, oy = this.up();
-    for (const id of ['sky', 'glass', 'salt', 'stone', 'fire', 'last']) { if (!this.has(id)) continue;
+    for (const id of ['light', 'sky', 'glass', 'salt', 'iron', 'stone', 'fire', 'last']) { if (!this.has(id)) continue;
       for (const k of id === 'sky' ? ['sky', 'bell'] : [id]) { const D = this.DRAW[k], L = Street.litAt(D.x, cam), high = D.y < 160 ? 0.12 : 0, roll = k === 'bell' ? 0.13 * Math.sin(T * 1.9) * Math.max(0, Math.sin(T * 0.23)) : k === 'glass' ? 0.035 * Math.sin(T * 1.2) + 0.02 * Math.sin(T * 2.9) : k === 'fire' ? 0.025 * Math.sin(T * 1.05 + 1) : 0;
-        sprDraw(g, this.pic(k), D.x - cam, D.y + oy, { shade: Math.min(0.6, L.shade * (k === 'last' ? 0.3 : 0.8) + high), rimL: Math.min(0.42, L.rimL), rimR: Math.min(0.42, L.rimR), roll, piv: 0.001 }); } }
+        sprDraw(g, this.pic(k), D.x - cam, D.y + oy, { shade: Math.min(0.6, L.shade * (k === 'last' ? 0.3 : k === 'light' ? 0.12 : 0.8) + high), rimL: Math.min(0.42, L.rimL), rimR: Math.min(0.42, L.rimR), roll, piv: 0.001 }); } }
   },
   glow(cam, blob) {
     if (typeof Arena === 'undefined' || !Arena.here()) return; const oy = this.up(), f = 0.85 + 0.15 * Math.sin(App.wall * 3.1) * Math.sin(App.wall * 1.7);
-    if (this.has('fire')) blob(1031 - cam, 210 + oy, 11, [255, 120, 50], 0.4 * f); if (this.has('salt')) blob(1104.5 - cam, 156.5 + oy, 13, [110, 240, 220], 0.4 * f); if (this.has('last')) { blob(1085 - cam, 181 + oy, 15, [220, 232, 255], 0.6); blob(1085 - cam, 212 + oy, 44, [200, 216, 255], 0.26); }
+    if (this.has('fire')) blob(1031 - cam, 210 + oy, 11, [255, 120, 50], 0.4 * f); if (this.has('salt')) blob(1104.5 - cam, 156.5 + oy, 13, [110, 240, 220], 0.4 * f); if (this.has('iron')) { const b = 0.5 - 0.5 * Math.cos(App.wall * TAU / 7); blob(1013 - cam, 144 + oy, 5 + 4 * b, [90, 190, 255], 0.2 + 0.4 * b); blob(1005 - cam, 152 + oy, 8 + 7 * b, [60, 160, 255], 0.14 + 0.42 * b); } if (this.has('light')) { const k = 0.94 + 0.06 * Math.sin(App.wall * 2.3); blob(1126 - cam, 199 + oy, 24, [255, 214, 170], 0.3 * k); [[-20, 236, [255, 90, 110]], [-9, 240, [255, 200, 90]], [3, 237, [90, 160, 255]], [14, 241, [110, 240, 160]], [25, 237, [190, 130, 255]]].forEach(([x, y, c]) => blob(1122 + x - cam, y + oy, 13, c, 0.36 * k)); } if (this.has('last')) { blob(1085 - cam, 181 + oy, 15, [220, 232, 255], 0.6); blob(1085 - cam, 212 + oy, 44, [200, 216, 255], 0.26); }
   },
 };
 {

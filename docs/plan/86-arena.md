@@ -1,6 +1,6 @@
 # 86 · The Arena, six tournaments for the runs you've finished
 
-Written 2026-12-26. You said to build it, so it's being built in the order of section 11. What's in the game so far is in `docs/changelog.md`.
+Written 2026-12-26. You said to build it, and all of it is in the game since 2026-12-28. What's in it is in `docs/changelog.md`.
 
 You load a run you've already won, with its boons and gear as they were, and take it through a row of super bosses. There are six tournaments and thirty fights. Every tournament ends with a boss that's entirely new. Two more tournaments with ten new fighters come after those (at the end of section 1).
 
@@ -110,7 +110,8 @@ You said yes to all ten extra fighters, so they get two tournaments of their own
 - **Light teaches you to follow something across the screen.** A bang on its way, a gap in falling water, panels, chess squares and panes of glass lighting up.
 - They sit above Glass and below The Last in how hard they are. The Last is still the end.
 - The white lines on the horizon aren't in these two. They belong to the last boss.
-- Each one gets three pieces of gear to pick from, like the others, and its last boss comes when you call. I'll write those out when the fights are done.
+- Each one gets three pieces of gear to pick from, like the others, and its last boss comes when you call (7.1 and 7.2).
+- **Both are finished and open since 2026-12-28.** With them the Arena has forty fights.
 
 Their rules and big moves are at the end of 88.
 
@@ -151,7 +152,7 @@ There are no new boons between rounds, no shops and no gold. It's about the run 
 - About twenty-five boons do nothing in here (gold, shops, maps, campfires), and a few only work with their own area's rule, like the leaning deck. They're gray on the card, so you know before you choose.
 - **The runs you've won up to now weren't kept.** The game never stored them. So the first one you can bring is the next one you win.
 
-**Ready-made runs.** Each tournament has one, so you can always walk in. They're also there to show you six different ways to play:
+**Ready-made runs.** Each tournament has one, so you can always walk in. They're also there to show you eight different ways to play:
 
 | Tournament | How it plays | Its boons |
 |---|---|---|
@@ -160,6 +161,8 @@ There are no new boons between rounds, no shops and no gold. It's about the run 
 | Sky | One hit sets off the next | Open Shot, Loose Magic, Team Spirit, Pile On, Double Up, Everyone In, Easy Target, Opening Gambit |
 | Salt | Always swapping | Passing the Torch, Safe Landing, Open Seam, Fresh Legs, Glare, Tag Out |
 | Glass | Never the same skill twice | Changing Tides, Improvisation, Penny Pincher, Kindling, Hand to Hand, Lucky Charm |
+| Iron | Keep everyone full, and stay unhurt | Overflowing Cup, Warm Lantern, Lantern Fire, Cool Hands, Spring Rain, Sheaf of Moonwheat, Painted Line, The Cat, Unbroken Rhythm, Untouched |
+| Light | Dodge as much as you block | Light Step, Slipstream, Mirror Step, Riposte Step, Copy Step, Kite String, Riposte, Copycat Counter, Untouched |
 | The Last | Ultimates, over and over | Burning Pact, Last Light, Pier Lamp, Afterglow, Two by Two, Open Shot, Charge Up, Long Kindle, Bright and Proud |
 
 Each one also has a fixed line-up, skills, an ultimate for everybody, and gear that's normal for the area it opens after. None of its boons come from a secret boss, because you may not have met that one yet. A run you built yourself should beat it.
@@ -242,11 +245,13 @@ Like a summon in Final Fantasy. The new boss you just beat becomes another ultim
 | **Simon** | The Lion and the Man | He's got the end of the braid. It's one of his quick strings: short, short, long. A short one is a paw and a long one is a jump. On the finisher he lets go of all of it, and the lion comes over his shoulder |
 | **Sophie** | What Caught the Hills | Her keys up front, and each key lays a chain round the enemy. Then she plucks them, the shakes run in from every side, and it lands on top |
 | **Tess** | The Last Ammonite | It's lying along the ground next to her like a second bow. Its lights go on one by one while she holds. She lets go on the last one, and the ray goes through everything |
+| **Tess**, a second one (Iron) | The Last Dragon | It comes up out of the floor behind the party and puts its head down next to her. She draws and it breathes in, three times. Let go, and it takes as long to come out as it took to go in: straight, then along the floor so it comes up under them, then with its head right up |
+| **Simon**, a second one (Light) | The Glass Angel | Lancet's window stands up behind the enemies. Lights run in to the middle, and every time he thrusts, something comes out of it. Then the whole window lights up, he goes through the middle of it, and she comes out behind him before it breaks |
 | **Celestia** | The Black Peacock | Its fan goes up behind the party in the dark. Every stroke of her bell opens an eye. When she lowers the bell they all fire, in the beat she rang |
 
 The Ash Knight and the Four Lights don't come when you call. You get the weapons in 7.3 for them.
 
-**As built (2026-12-27).** All five are in: `js/arena-calls.js` has the moves and who gets which, `js/arena-call-kit.js` plays them, and each has its own `js/arena-call-*.js`. They run 13 to 16 seconds and do about 80 to 85% per enemy of what that fighter's own ultimate does to one. A boss with a body of its own is never thrown, it only rocks. You know one as soon as its tournament is won, so there's nothing extra in the save.
+**As built (2026-12-27).** All five are in: `js/arena-calls.js` has the moves and who gets which, `js/arena-call-kit.js` plays them, and each has its own `js/arena-call-*.js`. They run 13 to 16 seconds and do about 80 to 85% per enemy of what that fighter's own ultimate does to one. A boss with a body of its own is never thrown, it only rocks. You know one as soon as its tournament is won, so there's nothing extra in the save. Iron's (2026-12-28, `js/arena-call-dragon.js`) runs 19 seconds and does as much as her Ammonite. Light's (the same day, `js/arena-call-lancet.js`) runs 16 seconds and does about 85% of what his own ultimate does, to every enemy.
 
 ### 7.2 Every time you win: pick one of three
 
@@ -256,6 +261,8 @@ The Ash Knight and the Four Lights don't come when you call. You get the weapons
 | **Fire** | **Braided Bow** (Tess). Her first shot each turn also does 20% of the damage that whoever went before her just did | **Notched Plate** (armor). Each clean block takes 4% off what that enemy does to you, down to 30% less | **Shot Coin** (charm). Every critical hit you land throws a coin up, five at most. Your ultimate shoots them all out of the air, and each one makes it 8% stronger |
 | **Sky** | **Iron Thread** (Simon's sword). If whoever went before him pressed everything clean, his first hit is a critical | **White Line Coat** (armor). You can't be Slowed or pushed back, and after you block a whole attack clean your next turn comes 20% sooner | **Late Thunder** (charm). Every fourth clean block of yours brings lightning down as the enemy's next turn starts, as hard as a counter |
 | **Salt** | **One Light at a Time** (Celestia's lantern). A light goes on for every turn she stays on stage, and each adds 6% to everything she does, up to 30%. Swapping her out puts them out | **The Empty Suit** (armor). When you fall, it stays standing and takes the next three hits meant for the others | **Quiet Feet** (charm). After a turn with only clean presses, attacks aimed at one of you pick somebody else until your next turn |
+| **Iron** | **Dragon Tooth** (Ash's sword). Each basic attack draws in a breath, up to three. His next damaging skill breathes them out for 14% more each | **Engine Plate** (armor). Every 4th hit that gets through your guard does nothing | **The Last Key** (charm). Every 3rd turn you take, a door opens and gives you 2 Focus |
+| **Light** | **The Middle Pane** (Simon's rapier). His CLEAN hits light a pane each. With all five lit, his next CLEAN hit deals double damage and they go dark | **Held Water** (armor). 35% of each hit that gets through waits until your next turn, and one CLEAN block before then washes it all away | **Slow Light** (charm). Two turns after your ultimate, its light gets there and deals 25% of its damage again |
 | **Glass** | **The Book of Eyes** (Sophie). Every fourth spell plays the last three again, all at once, at a quarter of their strength | **Hand-Me-Down** (armor). Block a whole attack clean, and whoever goes next does 20% more | **The Second Shadow** (charm). Under half health, your shadow does every attack again at a fifth of its strength |
 
 Win again and you pick from what's left. When you've got all three, you get embers.
@@ -289,7 +296,7 @@ A Mythic weapon each time, and after all five, one thing more:
 
 It's called the Arena until you've got a better name.
 
-**As built (2026-12-27).** `js/arena-house.js`. She stands outside at her door like the other keepers of the town, rubbing a breastplate, holding it up to the light and knocking on it. The shops don't have painted rooms any more, so what comes off the bosses goes up on the outside of the house, where everybody in town can see it: the mammoth's tusk against the wall, the lion's braid under the eave with its end still glowing, the bell on the roof, a piece of the ammonite's shell with one light on, a peacock feather, and one of the four lamps over the door. The first time you win a tournament she says where it goes and asks what to make from the rest.
+**As built (2026-12-27).** `js/arena-house.js`. She stands outside at her door like the other keepers of the town, rubbing a breastplate, holding it up to the light and knocking on it. The shops don't have painted rooms any more, so what comes off the bosses goes up on the outside of the house, where everybody in town can see it: the mammoth's tusk against the wall, the lion's braid under the eave with its end still glowing, the bell on the roof, a piece of the ammonite's shell with one light on, a peacock feather, and one of the four lamps over the door. Since Iron, the head of the dragon's skin is on the end of the roof, and the light in it breathes. Since Light, the right-hand window is round and made of Lancet's panes, and its colors lie on the street. The first time you win a tournament she says where it goes and asks what to make from the rest.
 
 ---
 

@@ -51,7 +51,7 @@ What it is: docs/changelog.md, shell-beast-flip-2026-12-26.
 
 ## The Arena (2026-12-26, finished 2026-12-28)
 
-In the game now: the place itself with the armorer, the prizes, forty fights in eight tournaments, and seven bosses you can call as an ultimate. The first thirty fights are online since 2026-12-28. Iron and Light aren't yet, and online you can't open The Last, because it waits for area 6.
+In the game now: the place itself with the armorer, the prizes, forty fights in eight tournaments, and seven bosses you can call as an ultimate. All of it is online since 2026-12-28. The Last opens once area 6 is cleared.
 
 What it is: docs/plan/86-arena.md, the only file you need to read. The fights are in 87 and 88. docs/changelog.md says what's in. I've gone ahead with all of these, and every one can still be changed.
 

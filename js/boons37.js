@@ -89,7 +89,7 @@ Object.assign(BOONS, {
 }
 // the pick after a fight: after an elite or a boss, the party's card is a run-changer; after an act's boss, three
 // boss boons instead; with Not Yet, two cards
-const b37Left = (s, f) => Object.keys(BOONS).filter(id => f(BOONS[id]) && !BOONS[id].gone && !Run.owns(id));
+const b37Left = (s, f) => Object.keys(BOONS).filter(id => f(BOONS[id]) && !BOONS[id].gone && !Run.owns(id) && (typeof boonOpen !== 'function' || boonOpen(id)));
 {
   const pick0 = Run.pick;
   Run.pick = function (big) {

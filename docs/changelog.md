@@ -4,6 +4,28 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="runaways-2026-12-29"></a>
+## Five runaways, eleven road events, and boons that travel (2026-12-29, online since the same day)
+
+Three things you asked for at once. The details are in docs/plan/103-runaways.md.
+
+**A rare runaway in every area.** Area 1 had the Quickscale. Now each of the others has an animal of its own. They never attack. They have three turns, and then they're gone.
+
+- **Area 2, the Flintfoot:** a jerboa that hops off everything you throw at it. Attacks on all enemies are twice as likely to catch it.
+- **Area 3, the Winterstoat:** it dances, and it ends up a bit closer to you every turn. The closer it is, the easier it is to hit.
+- **Area 4, the Huefin:** a small cuttlefish that changes to an element's color every turn. An attack of that element always hits it.
+- **Area 5, the Stormpatter:** up in the wind, only arrows and spells reach it. Every other turn it comes down, and it's easy to hit there.
+- **Area 6, the Glasscrab:** it keeps one eye on each of the last two who attacked it. It doesn't see the third.
+
+Catch one and you get a lot of XP and a material that nothing else drops. The smith can turn each into a charm: the Flint Anklet, the Turncoat Collar, the Cuttlebone Brooch, the Storm Pin and the Third Eye. None of the five shows up at the Forge until you've caught the animal it's made from.
+
+**Boons you've unlocked show up everywhere.** An area's boons can turn up in any act once you've been to that area. A secret boss's boons can once you've beaten that boss, and a keepsake can once you've had it. On a save that has everything, about one pick in six or seven has one of these.
+
+**Eleven more road events in Area 6.** It had the fewest by far. Now there are seventeen.
+
+**Fixed on the way:** the Archive only knew Areas 1 to 3. Enemies from Areas 4 to 6 now say where they live, and they're sorted by act like the rest.
+
+
 <a id="codex-balance-2026-12-28"></a>
 ## Codex's balance work (2026-12-28, online since 2026-12-28)
 

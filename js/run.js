@@ -1451,7 +1451,7 @@ const RunUI = {
     if (m === 'event' && this.event.road) RoadEv.rowsH = total;          // (so what was said leaves room for the choices)
     const R = m === 'reward' && this.reward;
     const dropRows = R && !R.whoFor && !R.copyFor && R.drops?.length ? uiItems(R.drops, 0, 0, { w: W, measure: true }) : 0;
-    const dropY = dropRows && (R.keep || R.plain || R.pact || R.drops.some(([id]) => ITEMS[id]?.kind === 'relic')) ? 112 : 100;
+    const dropY = dropRows && (R.keep || R.plain || R.pact || R.note || R.drops.some(([id]) => ITEMS[id]?.kind === 'relic')) ? 112 : 100;
     const top = m === 'over' ? (rows[0] && rows[0].item ? 130 : 228) : m === 'event' ? (this.event.road ? RoadEv.top() : 150) : m === 'rest' ? 318 - total : m === 'smith' ? 116 : m === 'shop' ? 106 : m === 'well' ? 104 : m === 'reward' && this.reward.whoFor ? 134 : dropRows ? dropY + 2 + dropRows * 14 : 108;
     // (2026-12-12) a treasure or reward with long boons ran on under the footer and hid Take nothing: its rows close up to fit
     let gp = gap; const over = m === 'reward' ? top + total - 316 : 0;
@@ -1504,6 +1504,8 @@ const RunUI = {
         line('Choose a boon to copy for ' + KITS[R.copyFor].name, 96);
       } else if (R.plain || R.pact) {
         line(R.plain || 'Pick a boss boon with a cost', 96, R.pact ? '#ffd27a' : HY.body);
+      } else if (R.note) {          // (2026-12-29) one more thing to say under the payout, which stays (js/boons-everywhere.js)
+        line(R.note, 96, HY.body);
       } else if (R.drops?.some(([id]) => ITEMS[id]?.kind === 'relic')) {
         line('Equip relics at a campfire.', 96, HY.body);
       }

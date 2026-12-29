@@ -3,6 +3,16 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Five runaways, eleven road events, boons that travel (2026-12-29)
+
+What it is: docs/changelog.md, runaways-2026-12-29. To play one: `tools/playroad.html?fight=flintfoot` (or `winterstoat`, `huefin`, `stormpatter`, `glasscrab`).
+
+- **The five animals**: do you like how they look and move? Is any of them too easy or too annoying to catch?
+- **Their tricks**: can you work out how to catch each one from watching it and pointing at its icon?
+- **The charms**: is there one you'd never wear?
+- **The Area 6 events**: does any of them feel out of place that close to the end?
+- **The boons**: do the unlocked ones turn up often enough in other areas, or too often?
+
 ## Area 6's gear, boons and songs (2026-12-28)
 
 Changelog: area6-gear-boons-songs-2026-12-28. Nothing here has been heard or played by anybody yet.

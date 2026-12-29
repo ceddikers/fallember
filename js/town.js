@@ -82,7 +82,7 @@ function bookKinds() {
     .filter(k => { const n = KITS[k].name + (k === 'strangerII' ? 2 : ''); if (names[n]) return false; return (names[n] = true); });
 }
 // (polish, 2026-12-23) in the order they are met on the road, and where that is: 'Area 1, act 2' (nothing for one met everywhere)
-const bookActs = kind => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => ACTS[n] && typeof destKinds === 'function' && destKinds(n).some(k => samePage(k, kind)));
+const bookActs = kind => Object.keys(ACTS).map(Number).filter(n => n > 0).sort((a, b) => a - b).filter(n => ACTS[n] && typeof destKinds === 'function' && destKinds(n).some(k => samePage(k, kind)));
 const bookPlace = kind => { const L = bookActs(kind); return L.length && L.length < 3 ? 'Area ' + Math.ceil(L[0] / 3) + ', act ' + ((L[0] - 1) % 3 + 1) : L.length ? 'Area ' + Math.ceil(L[0] / 3) : ''; };
 // its face, large (twice its size, or as it is for one whose head is big): the same spot the turn order shows
 function bookFace(kind, x, y, w, h) {

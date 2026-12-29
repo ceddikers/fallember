@@ -128,6 +128,7 @@ for (const a of ACTLIST) {
   for (const t of ['elite', 'boss']) for (const enc of E[t] || []) for (const k of enc.kinds) addK(k, enc, t, t);
   if (a === 1) for (const st of STORY_STOPS) if (st[2] === 'elite' && st[3] && st[3].kinds) for (const k of st[3].kinds) addK(k, st[3], 'elite', 'first-run elite');
   if (a <= 3 && KITS.quickscale) addK('quickscale', { name: 'Quickscale', kinds: ['quickscale'] }, 'fight', 'visitor');
+  if (typeof RW_KINDS !== 'undefined') for (const k in RW_KINDS) if (RW_KINDS[k].area === Math.ceil(a / 3) && (!RW_KINDS[k].acts || RW_KINDS[k].acts.includes(a))) addK(k, { name: NAME(k), kinds: [k] }, 'fight', 'visitor');
   if (a >= 2 && KITS.hunter) addK('hunter', { name: 'Hunter', kinds: ['hunter'] }, 'fight', 'visitor');
 
   // ---- table 1

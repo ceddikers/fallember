@@ -29,12 +29,12 @@ BOONS.twoByTwo.ashNeeds = () => typeof pairLearned === 'function' && pairLearned
 BOONS.longKindle.ashNeeds = ashKindle;
 BOONS.brightProud.ashNeeds = ashKindle;
 
-// ---------------------------------------------------------------- the draw: area 2's boons only in area 2
+// ---------------------------------------------------------------- the draw: an area's boons, there or once it has been reached (js/boons-everywhere.js)
 {
   const draw0 = Run.draw;
   Run.draw = function (who, tier2, taken = []) {
     const s = this.s, here = typeof areaOf === 'function' ? areaOf(s) : 1;
-    const hide = Object.keys(BOONS).filter(id => !BOONS[id].gone && ((BOONS[id].area && BOONS[id].area !== here) || (BOONS[id].ashNeeds && !BOONS[id].ashNeeds())));
+    const hide = Object.keys(BOONS).filter(id => !BOONS[id].gone && (typeof boonOpen === 'function' ? !boonOpen(id) : (BOONS[id].area && BOONS[id].area !== here) || (BOONS[id].ashNeeds && !BOONS[id].ashNeeds())));
     hide.forEach(id => { BOONS[id].gone = true; });
     try { return draw0.call(this, who, tier2, taken); } finally { hide.forEach(id => { delete BOONS[id].gone; }); }
   };

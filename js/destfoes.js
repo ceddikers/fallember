@@ -25,6 +25,7 @@ function destKinds(id) {
   for (const t of ['early', 'late', 'elite', 'boss']) for (const f of E[t] || []) for (const k of f.kinds || []) add(k);
   if (id === 1 && typeof STORY_STOPS !== 'undefined') for (const st of STORY_STOPS) for (const k of (st[3] && st[3].kinds) || []) add(k);
   for (const k of DEST_EXTRA[id] || []) add(k);
+  if (typeof RW_KINDS !== 'undefined' && typeof areaOf === 'function') for (const k in RW_KINDS) if (RW_KINDS[k].area === Math.ceil(id / 3) && (!RW_KINDS[k].acts || RW_KINDS[k].acts.includes(id))) add(k);          // (plan 103) areas 2 to 6 have a rare runaway of their own
   return out;
 }
 

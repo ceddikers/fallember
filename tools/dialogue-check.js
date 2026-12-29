@@ -455,7 +455,7 @@ function checkDialogue() {
     assert(!seat.waiting && seat.arrival === 2,id);
     assert.deepEqual(cast.seats.map(a=>a.x),places);
   }
-  for (const id of ['stones','chick','soup','cart','candles','bridge','bellTower','lantern','frozenPond','cottage','goats','sap','coldCamp','soupLine','sleepingWhale','shoePairs','lastScoop','appleTin','rollDown']) {
+  for (const id of ['stones','chick','soup','cart','candles','bridge','bellTower','lantern','frozenPond','cottage','goats','sap','coldCamp','soupLine','sleepingWhale','shoePairs','lastScoop','appleTin','rollDown','haroldHat','whoseMap','oneOar','holdThis','castle','theQueue','bandstand','oneTooMany','pathNest','onePlank','kite']) {
     const e = ROAD_EVENTS[id];
     checkActing(id,e.talk);
     for (const c of e.choices) for (const r of [c,c.win,c.lose,c.won,c.lost]) if (r?.after) checkActing(id,r.after);

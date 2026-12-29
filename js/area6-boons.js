@@ -72,7 +72,7 @@ if (typeof BOONS !== 'undefined') {
 }
 // ---------------------------------------------------------------- over the run: the wins of this act, and what's under the boards
 // which three are hidden: the best, and the newest of those. Nothing that only means something in one area, and no keepsakes
-const a6Hide = s => [...new Set((s.boons || []).slice().reverse())].filter(e => { const B = boonOf(e); return B && !B.keep && !B.area && !B.gone; }).map((e, i) => [e, i]).sort((a, b) => (boonOf(b[0]).tier || 1) - (boonOf(a[0]).tier || 1) || a[1] - b[1]).slice(0, 3).map(q => q[0]);
+const a6Hide = s => [...new Set((s.boons || []).slice().reverse())].filter(e => { const B = boonOf(e); return B && !B.keep && !(B.area && B.ashNeeds) && !B.gone; }).map((e, i) => [e, i]).sort((a, b) => (boonOf(b[0]).tier || 1) - (boonOf(a[0]).tier || 1) || a[1] - b[1]).slice(0, 3).map(q => q[0]);
 if (typeof Run !== 'undefined' && Run.afterFight && typeof RunUI !== 'undefined') {
   const af0 = Run.afterFight; Run.afterFight = function (F) { const s = this.s; if (s && F && F.over === 'won') { const N = s.a6Near && s.a6Near.act === s.act ? s.a6Near : (s.a6Near = { act: s.act, n: 0 }); N.n++; } return af0.apply(this, arguments); };
   const er0 = Run.endRun; Run.endRun = function () { const s = this.s, L = s && this.owns('kFalseBottom') ? a6Hide(s) : []; if (L.length) Bank.story.falseBottom = L; return er0.apply(this, arguments); };

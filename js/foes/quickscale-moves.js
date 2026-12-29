@@ -19,6 +19,11 @@
 //    (LV_XP.runaway in levels.js), paid in full even above the act's usual level. The Scale makes Quickstep Boots (gear.js).
 
 const QS = { turns: 3, eva: 70, slip: 0.85, slipClean: 0.68, rate: 1 / 25 };
+// (2026-12-29) Every area has one now, and they all share what's in this file. The other five: js/foes/runaways-moves.js.
+//   area: where it lives. part: what one leaves. xp: what catching one pays. said: its name with "a" in front. calm: the turn it takes if it's handed a move it doesn't have
+//   odds(F, a, b, u, inTime, clean): how likely it is to get out of the way, for one with a rule of its own (null: the usual)
+const QS_KINDS = { quickscale: { area: 1, part: 'quicksilverScale', xp: 150, said: 'A Quickscale', calm: 'qsDart' } };
+const qsIs = k => !!k && Object.prototype.hasOwnProperty.call(QS_KINDS, k);
 
 // Its turns. None of them strikes: each is the whole body (whole-body darts and freezes, js/foes/quickscale.js).
 //   qsDart    Dart         it darts out at an angle, freezes, darts back the other way and settles at home
@@ -62,14 +67,14 @@ FIGHTS.qsAlone = Object.assign({}, FIGHTS.quickscale, { name: 'Quickscale (alone
 FIGHTS.qsPair = { name: 'Quickscale and Tusker', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'quickscale', x: 440, y: FIGHT_Y + 14 }, { kind: 'tusker', x: 522, y: FIGHT_Y - 14 }] };
 
 // ---------------------------------------------------------------- the rules
-const qsOn = u => !!(u && u.kind === 'quickscale' && !u.down);
+const qsOn = u => !!(u && qsIs(u.kind) && !u.down);
 const qsLeft = u => Math.max(0, QS.turns - (u.mem.qsN || 0));          // its turns before it bolts (the icon's number)
 // every turn it takes counts toward its flight; a turn it loses (asleep, stunned, frozen, broken) never reaches here
 {
   const fs0 = fightStart;
   fightStart = function (F, actor, moveId, target) {
-    if (actor && actor.kind === 'quickscale') {
-      if (MOVES[moveId] && !MOVES[moveId].calm) moveId = 'qsDart';          // (it has nothing else)
+    if (actor && qsIs(actor.kind)) {
+      if (MOVES[moveId] && !MOVES[moveId].calm) moveId = QS_KINDS[actor.kind].calm;          // (it has nothing else)
       actor.mem.qsN = (actor.mem.qsN || 0) + 1;
     }
     return fs0(F, actor, moveId, target);
@@ -79,7 +84,7 @@ const qsLeft = u => Math.max(0, QS.turns - (u.mem.qsN || 0));          // its tu
 {
   const fr0 = fightResolve;
   fightResolve = function (F, a, b) {
-    for (const u of F.units) if (u.kind === 'quickscale') { u.st.eva = fxHelpless(u) ? 0 : QS.eva; u.slips = !fxHelpless(u); }
+    for (const u of F.units) if (qsIs(u.kind)) { u.st.eva = fxHelpless(u) ? 0 : QS.eva; u.slips = !fxHelpless(u); }
     return fr0(F, a, b);
   };
 }
@@ -96,7 +101,8 @@ function qsSlipRoll(F, a, b, u, inTime, clean) {
   if (!u.slips || a.actor.side !== 'hero' || b.def.beat || b.def.heal || b.def.item || !(b.def.str || b.def.mag)) return false;
   const k = 'qs' + u.id;
   if (a[k]) return true;
-  const slip = !inTime || F.critRng() < qsSlipChance(F, a, u, clean);
+  const own = QS_KINDS[u.kind] && QS_KINDS[u.kind].odds, p = own ? own(F, a, b, u, inTime, clean) : null;
+  const slip = p == null ? !inTime || F.critRng() < qsSlipChance(F, a, u, clean) : p >= 1 || (p > 0 && F.critRng() < p);
   if (slip) a[k] = true;
   return slip;
 }
@@ -108,7 +114,7 @@ function qsSplashSlip(F, a, b, o, inTime, clean) { return qsSlipRoll(F, a, b, o,
   const fe0 = fightEndAction;
   fightEndAction = function (F) {
     const a = F.act, u = a && a.actor;
-    if (u && u.kind === 'quickscale' && a.move.qsBolt && !u.down) {
+    if (u && qsIs(u.kind) && a.move.qsBolt && !u.down) {
       u.down = true; u.fled = true; u.fx = {}; u.bleed = null;
       F.qsFled = (F.qsFled || 0) + 1;
       fightEmit(F, 'qsAway', { unit: u });
@@ -121,21 +127,27 @@ function qsSplashSlip(F, a, b, o, inTime, clean) { return qsSlipRoll(F, a, b, o,
 }
 
 // ---------------------------------------------------------------- where it turns up (js/run.js: a run's fights)
-// About one fight in 25 anywhere in area 1, on its own dice (the run's other dice are untouched): never the first fight
+// About one fight in 25 anywhere in its area, on its own dice (the run's other dice are untouched): never the first fight
 // of a run, never twice in one. Half the time alone, half the time beside one common foe from the fight it replaces.
+// (past area 1 a fight has its own strength, set for how many are in it: the runaway only brings somebody along out of a
+// fight that had more than one, and never gets any of that strength itself)
 function qsRoll(s, enc, kind) {
-  if (kind !== 'fight' || !s || s.qsMet || (s.fights || 0) < 1 || s.duel || !enc || !enc.kinds || enc.solo || enc.scale || enc.qs || enc.hunter) return enc;
-  if (typeof areaOf === 'function' && areaOf(s) !== 1) return enc;
-  if (!KITS.quickscale || (typeof ART !== 'undefined' && !ART.quickscale)) return enc;
+  if (kind !== 'fight' || !s || s.qsMet || (s.fights || 0) < 1 || s.duel || !enc || !enc.kinds || enc.solo || enc.qs || enc.hunter) return enc;
+  const area = typeof areaOf === 'function' ? areaOf(s) : 1, it = Object.keys(QS_KINDS).find(k => QS_KINDS[k].area === area);
+  if (area === 1 && enc.scale) return enc;
+  if (it && QS_KINDS[it].acts && !QS_KINDS[it].acts.includes(s.act || 1)) return enc;          // (the crab needs sand: not on the open sea of act 16)
+  if (!it || !KITS[it] || (typeof ART !== 'undefined' && !ART[it])) return enc;
   // (only a fight drawn from the act's own pools: the story's stops and the events' fights stay as they are)
   const P = t => (typeof actPool === 'function' ? actPool(s, t) : ENCOUNTERS[t]) || [];
   if (!P('early').includes(enc) && !P('late').includes(enc)) return enc;
   const r = makeRng((Math.imul((s.seed >>> 0) + 17, 2246822519) ^ Math.imul((s.n || 0) + 5, 3266489917)) >>> 0);
   if (r() >= QS.rate) return enc;
   s.qsMet = true;
-  const mates = enc.kinds.filter(k => KITS[k] && !KITS[k].boss), alone = r() < 0.5 || !mates.length, mate = mates[Math.floor(r() * mates.length)];
-  return alone ? { name: 'A Quickscale', kinds: ['quickscale'], qs: true } : { name: 'Quickscale and ' + KITS[mate].name, kinds: ['quickscale', mate], qs: true };
+  const mates = area > 1 && enc.kinds.length < 2 ? [] : enc.kinds.filter(k => KITS[k] && !KITS[k].boss), alone = r() < 0.5 || !mates.length, mate = mates[Math.floor(r() * mates.length)];
+  const more = area > 1 ? Object.assign({}, enc.scale && !alone ? { scale: enc.scale } : {}, enc.field ? { field: enc.field } : {}) : {};
+  return Object.assign(more, alone ? { name: QS_KINDS[it].said, kinds: [it], qs: true } : { name: KITS[it].name + ' and ' + KITS[mate].name, kinds: [it, mate], qs: true });
 }
+if (typeof runEnemy === 'function') { const re0 = runEnemy; runEnemy = function (e, enc, kind, s, sc) { return qsIs(e.kind) ? re0(e, enc, kind, s, null) : re0.apply(this, arguments); }; }
 if (typeof Run !== 'undefined') {
   const f0 = Run.fight;
   Run.fight = function (enc, kind) { return f0.call(this, qsRoll(this.s, enc, kind), kind); };
@@ -143,15 +155,15 @@ if (typeof Run !== 'undefined') {
   const n0 = Run.note;
   Run.note = function (foes, won, kind) {
     const know = n0.call(this, foes.filter(u => !u.fled), won, kind);
-    if (foes.some(u => u.fled) && !foes.some(u => u.kind === 'quickscale' && !u.fled)) know('quickscale').met++;
+    for (const k of new Set(foes.filter(u => u.fled && qsIs(u.kind)).map(u => u.kind))) if (!foes.some(u => u.kind === k && !u.fled)) know(k).met++;
     return know;
   };
   // the reward screen's title
   const af0 = Run.afterFight;
   Run.afterFight = function (F, kind) {
     const r = af0.call(this, F, kind);
-    if (typeof RunUI !== 'undefined' && RunUI.reward && F.over === 'won' && kind === 'fight' && F.units.some(u => u.kind === 'quickscale'))
-      RunUI.reward.title = F.qsAwayEnd ? 'IT GOT AWAY' : F.units.some(u => u.kind === 'quickscale' && u.down && !u.fled) ? 'CAUGHT IT!' : RunUI.reward.title;
+    if (typeof RunUI !== 'undefined' && RunUI.reward && F.over === 'won' && kind === 'fight' && F.units.some(u => qsIs(u.kind)))
+      RunUI.reward.title = F.qsAwayEnd ? 'IT GOT AWAY' : F.units.some(u => qsIs(u.kind) && u.down && !u.fled) ? 'CAUGHT IT!' : RunUI.reward.title;
     return r;
   };
 }
@@ -161,30 +173,29 @@ const QS_EMBERS = [8, 12];
 if (typeof dropsFor === 'function') {
   const df0 = dropsFor;
   dropsFor = function (r, units, kind, untouched, have) {
-    const qs = units.filter(u => u.kind === 'quickscale'), rest = units.filter(u => u.kind !== 'quickscale');
+    const qs = units.filter(u => qsIs(u.kind)), rest = units.filter(u => !qsIs(u.kind));
     if (!qs.length) return df0(r, units, kind, untouched, have);
     const D = rest.length ? df0(r, rest, kind, untouched, have) : { items: [], embers: 0 }, pile = {};
     for (const [id, n] of D.items) pile[id] = n;
     let embers = D.embers;
-    for (const u of qs) if (!u.fled) { pile.quicksilverScale = (pile.quicksilverScale || 0) + 1; embers += QS_EMBERS[0] + Math.floor(r() * (QS_EMBERS[1] - QS_EMBERS[0] + 1)); }
+    for (const u of qs) if (!u.fled) { const id = QS_KINDS[u.kind].part; pile[id] = (pile[id] || 0) + 1; embers += QS_EMBERS[0] + Math.floor(r() * (QS_EMBERS[1] - QS_EMBERS[0] + 1)); }
     return { items: itemList(pile), embers };
   };
 }
-// Experience: about five fights' worth at the act's usual level (QS_XP: five fights of two common foes), never less
+// Experience: about five fights' worth at the act's usual level (QS_KINDS: five fights of two common foes), never less
 // above that level (the usual falling-off for a fighter ahead of the act doesn't touch it). Use the normal reserve share.
-const QS_XP = 150;
 if (typeof Levels !== 'undefined' && Levels.xpOf) {
   const xo0 = Levels.xpOf;
   Levels.xpOf = function (F, fightKind) {
-    const qs = F.units.filter(u => u.kind === 'quickscale');
+    const qs = F.units.filter(u => qsIs(u.kind));
     if (!qs.length) return xo0.call(this, F, fightKind);
-    const F2 = Object.assign(Object.create(F), { units: F.units.filter(u => u.kind !== 'quickscale') });
+    const F2 = Object.assign(Object.create(F), { units: F.units.filter(u => !qsIs(u.kind)) });
     const out = F2.units.some(u => u.side === 'enemy') ? xo0.call(this, F2, fightKind) : {};
-    const caught = qs.filter(u => u.down && !u.fled).length;
-    if (!caught) return out;
+    const pay = qs.filter(u => u.down && !u.fled).reduce((n, u) => n + QS_KINDS[u.kind].xp, 0);
+    if (!pay) return out;
     const par = lvPar(F.def && F.def.act, F.def && F.def.area), k = kind => Math.max(1, lvXpK(this.level(kind), par));
-    for (const u of F.units) if (u.side === 'hero') out[u.kind] = (out[u.kind] || 0) + Math.round(QS_XP * caught * k(u.kind));
-    for (const u of F.bench || []) if (!F.units.includes(u)) out[u.kind] = (out[u.kind] || 0) + Math.round(QS_XP * caught * this.benchShare(u) * k(u.kind));
+    for (const u of F.units) if (u.side === 'hero') out[u.kind] = (out[u.kind] || 0) + Math.round(pay * k(u.kind));
+    for (const u of F.bench || []) if (!F.units.includes(u)) out[u.kind] = (out[u.kind] || 0) + Math.round(pay * this.benchShare(u) * k(u.kind));
     return out;
   };
 }
@@ -199,14 +210,16 @@ if (typeof hunterJoins === 'function') { const hj0 = hunterJoins; hunterJoins = 
 function qsLand(F, u, m, t) {
   if (fxHelpless(t) || t.exposed > 0) return (m.blows || []).some(b => !b.beat && (b.str || b.mag) && !b.heal) ? 1 : 0;
   if (!(m.blows || []).some(b => !b.beat && (b.str || b.mag) && !b.heal)) return 0;
+  const K = QS_KINDS[t.kind], bl = (m.blows || []).find(b => !b.beat && (b.str || b.mag) && !b.heal);
+  if (K && K.odds) { const a = { actor: u, move: m, target: t, blows: [] }, b = { def: bl }; return Math.max(0, 0.54 * (1 - K.odds(F, a, b, t, true, true)) + 0.36 * (1 - K.odds(F, a, b, t, true, false))); }
   const pin = Math.max(0, 1 - EVA_PIN * markWorth(F, t));
   return 0.9 * (1 - (0.6 * QS.slipClean + 0.4 * QS.slip) * pin);          // (in time about nine presses in ten, most of them clean)
 }
 function qsAuto(F, u, id, m, t) {
   if (!t || m.ally) return 0;
-  const qs = F.living('enemy').filter(q => q.kind === 'quickscale');
+  const qs = F.living('enemy').filter(q => qsIs(q.kind));
   if (!qs.length) return 0;
-  if (t.kind !== 'quickscale') return m.all ? 0 : -1500;          // (anything else can wait)
+  if (!qsIs(t.kind)) return m.all ? 0 : -1500;          // (anything else can wait)
   const land = qsLand(F, u, m, t), worth = 2600 + 600 * (QS.turns - qsLeft(t));          // (the nearer its flight, the more it matters)
   let v = land * worth;
   for (const b of m.blows || []) if (b.inflict && ['sleep', 'stun', 'frozen'].includes(b.inflict.id) && !fxHelpless(t)) v += 500 * (b.str || b.mag ? land : 0.9);
@@ -216,10 +229,10 @@ function qsAuto(F, u, id, m, t) {
 }
 
 // ---------------------------------------------------------------- its status icon (main.js unitStatuses asks qsStatuses)
-function qsStatuses(F, u, add) { if (qsOn(u) && qsLeft(u) > 0) add('qsRun', qsLeft(u)); }
+function qsStatuses(F, u, add) { if (!qsOn(u)) return; if (qsLeft(u) > 0) add('qsRun', qsLeft(u)); const K = QS_KINDS[u.kind]; if (K.status) K.status(F, u, add); }
 if (typeof GLOSSARY !== 'undefined') {
   const e = { id: 'qsRun', name: 'Runs Away', icon: 'qsRun', short: 'It runs away on its third turn. The number is its turns left. Sleep or Stun stops the count.',
-    full: 'A Quickscale never attacks. It runs away on its third turn, and if it was alone the fight ends. The number on the icon is how many of its turns are left. A turn it loses to Sleep, Stun or Frozen does not count, and while it can\'t move it can\'t dodge. It dodges spells too, and a press out of time never touches it. Simon\'s cuts always hit it.' };
+    full: 'Each area has one rare enemy that never attacks. It runs away on its third turn, and if it was alone the fight ends. The number on the icon is how many of its turns are left. A turn it loses to Sleep, Stun or Frozen does not count, and while it can\'t move it can\'t dodge. It dodges spells too, and a press out of time never touches it. Each of Simon\'s Marks on it makes it easier to hit.' };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 function qsIcons() {

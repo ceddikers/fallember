@@ -479,7 +479,7 @@ hit; the stillness: don't hit it up close; the tail: break it).
 
 ## 11. The rare runaway (the user, 2026-12-09: "rare run away i want" ... "rare forge material is good and decent exp")
 
-One per area. Area 1's is the **Quickscale**: a small skink, dark body, one bright accent: a back of quicksilver scales
+(2026-12-29: the other five are built, plan 103.) One per area. Area 1's is the **Quickscale**: a small skink, dark body, one bright accent: a back of quicksilver scales
 that flashes when it darts. It carries nothing and wants nothing; it is just fast and nervous.
 - **When:** about one fight in 25 anywhere in area 1, alone or beside one common foe. It never comes in a run's first
   fight, and never more than once a run.

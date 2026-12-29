@@ -135,15 +135,20 @@ Object.assign(MOVES, {
 });
 // (two of them are done by whichever she has hold of: her own hands out here, a tool in there)
 { const Q = { mdlMasts: ['msP', 'idle', 'gTh3', 'gTw'], mdlLook: ['lkC', 'idle', 'gLe2', 'gTw'] }; for (const id in Q) { const m = MOVES[id], p0 = m.prep; m.prep = function (F, a) { const r = p0.call(this, F, a), i = F.mdlHalf ? 2 : 0; a.move = Object.assign({}, a.move, { tail: a.move.tail.map(([t, n, d, e]) => [t, n === 'mdlHold' ? Q[id][i] : n === 'mdlBack' ? Q[id][i + 1] : n, d, e]) }); return r; }; } }
+const mdlPhaseMove = (F, u) => !u.mdlHalf && u.hp / u.hpMax <= MDL_HALF ? 'mdlBottle' : null;
 function mdlAi(F, u) {
   const m = u.mem, k = u.hp / u.hpMax, free = mdlFree(F), inn = mdlIn(F), row = free.length > 1; if (F.mdlNice && F.mdlNice.what === 'wool') { F.mdlNice = null; fightEmit(F, 'mdlNice', { unit: u, what: null }); }
-  if (k <= MDL_HALF && !u.mdlHalf) { u.mdlHalf = true; return sfkSay(u, 'mdlBottle'); } if (F.mdlHalf && k <= MDL_LAST && !m.mdlShip) { m.mdlShip = true; return sfkSay(u, 'mdlShip'); }
+  const phase = mdlPhaseMove(F, u);
+  if (phase) { u.mdlHalf = true; return sfkSay(u, phase); }
+  if (F.mdlHalf && k <= MDL_LAST && !m.mdlShip) { m.mdlShip = true; return sfkSay(u, 'mdlShip'); }
   if (F.mdlHalf) { if (!m.mdlB1) { m.mdlB1 = 1; return sfkSay(u, 'mdlPinch'); } return sfkPick(F, u, [['mdlPinch', 1.2], ['mdlBlock', 1.2], ['mdlDab', 1.2], ['mdlMasts', 1.1], ['mdlLook', 0.9], ['mdlIce', 1], ['mdlNice', m.n > 6 && sfkAgo(u, 'mdlNice') > 5 ? 1.2 : 0]]); }
   if (!free.length) { m.last = null; return sfkSay(u, 'mdlShake'); } if (!m.n) return sfkSay(u, 'mdlTweeze');
   return sfkPick(F, u, [['mdlTweeze', !inn.length && !m.mdlShip && sfkAgo(u, 'mdlTweeze') > 2 ? 1.7 : 0], ['mdlSand', 1], ['mdlGlue', row && sfkAgo(u, 'mdlGlue') > 3 ? 0.9 : 0.4], ['mdlMasts', 1.2], ['mdlWater', row && sfkAgo(u, 'mdlWater') > 2 ? 1.2 : 0], ['mdlFleet', sfkAgo(u, 'mdlFleet') > 3 ? 1 : 0], ['mdlLook', 1], ['mdlShake', inn.length ? 1.2 : 0]]);
 }
 KITS.modeller = { name: 'The Model Maker', art: 'modeller', boss: true, hp: 33000, stats: { str: 91, mag: 60, def: 30, res: 34, spd: 40, eva: 0 }, stagger: 100, weak: ['earth'], resist: ['wind'], immune: ['sleep', 'frozen', 'confused', 'doom'], pickY: 56, pulNo: true, sfkNo: true, trNo: true,
-  moves: ['mdlTweeze', 'mdlSand', 'mdlGlue', 'mdlMasts', 'mdlWater', 'mdlFleet', 'mdlLook', 'mdlShake', 'mdlBottle', 'mdlPinch', 'mdlBlock', 'mdlDab', 'mdlNice', 'mdlIce', 'mdlShip'], ai: mdlAi };
+  moves: ['mdlTweeze', 'mdlSand', 'mdlGlue', 'mdlMasts', 'mdlWater', 'mdlFleet', 'mdlLook', 'mdlShake', 'mdlBottle', 'mdlPinch', 'mdlBlock', 'mdlDab', 'mdlNice', 'mdlIce', 'mdlShip'], ai: mdlAi,
+  // Leave the trapped fighter time to knock the cork out.
+  phaseMove: (F, u, natural) => !natural && mdlIn(F).length ? null : mdlPhaseMove(F, u) };
 
 // ---------------------------------------------------------------- the rule
 const mdlClean = b => b.grade === 'clean', mdlBad = b => !b.grade || b.grade === 'miss' || b.grade === 'wrong';

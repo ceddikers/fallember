@@ -121,12 +121,18 @@ Object.assign(MOVES, {
 });
 
 // ---------------------------------------------------------------- her mind
+const smgPhaseMove = (F, u) => F.smg && !F.smg.moon && !F.smg.last && u.hp / u.hpMax <= SMG_HALF && MOVES.smgMoon ? 'smgMoon' : null;
 function smgAi(F, u) {
-  const S = F.smg, n = F.living('hero').length, k = u.hp / u.hpMax; if (!S) return sfkSay(u, 'smgOne'); if (S.own != null && MOVES.smgOver && F.living('hero').some(h => h.id === S.own)) return sfkSay(u, 'smgOver'); if (!S.moon && !S.last && k <= SMG_HALF && MOVES.smgMoon) return sfkSay(u, 'smgMoon'); if (!S.last && k <= SMG_END && MOVES.smgCount) return sfkSay(u, 'smgCount');
+  const S = F.smg, n = F.living('hero').length, k = u.hp / u.hpMax; if (!S) return sfkSay(u, 'smgOne'); if (S.own != null && MOVES.smgOver && F.living('hero').some(h => h.id === S.own)) return sfkSay(u, 'smgOver');
+  const phase = smgPhaseMove(F, u);
+  if (phase) return sfkSay(u, phase);
+  if (!S.last && k <= SMG_END && MOVES.smgCount) return sfkSay(u, 'smgCount');
   if (!u.mem.n) return sfkSay(u, 'smgOne'); const M = S.moon;
   return sfkPick(F, u, [['smgOne', 1], ['smgTwo', n > 1 ? 1.1 : 0.7], ['smgSail', 0.95], ['smgDrop', 0.95], ['smgBeam', M ? 0.7 : 0.95], ['smgAny', M ? 1.25 : 0], ['smgTake', M && n > 1 && sfkAgo(u, 'smgTake') > 3 ? 1 : 0]]);
 }
-KITS.smuggler = { name: 'The Smuggler', art: 'smuggler', boss: true, hp: 46000, halfBar: 2, stats: { str: 108, mag: 60, def: 28, res: 32, spd: 37, eva: 0 }, stagger: 120, weak: ['light'], resist: ['earth'], immune: ['sleep', 'frozen', 'confused', 'stun', 'doom', 'blind'], pickY: 62, hvNo: true, sfkNo: true, pulNo: true, trNo: true, trFav: 'turn', moves: ['smgOne', 'smgTwo', 'smgSail', 'smgDrop', 'smgBeam', 'smgAny', 'smgTake', 'smgOver', 'smgMoon', 'smgCount'], ai: smgAi };
+KITS.smuggler = { name: 'The Smuggler', art: 'smuggler', boss: true, hp: 46000, halfBar: 2, stats: { str: 108, mag: 60, def: 28, res: 32, spd: 37, eva: 0 }, stagger: 120, weak: ['light'], resist: ['earth'], immune: ['sleep', 'frozen', 'confused', 'stun', 'doom', 'blind'], pickY: 62, hvNo: true, sfkNo: true, pulNo: true, trNo: true, trFav: 'turn', moves: ['smgOne', 'smgTwo', 'smgSail', 'smgDrop', 'smgBeam', 'smgAny', 'smgTake', 'smgOver', 'smgMoon', 'smgCount'], ai: smgAi,
+  // Keep the damage bonus from a Clean block and the full time to rescue a captive.
+  phaseMove: (F, u, natural) => (!natural && F.smg?.lit) || F.smg?.own != null ? null : smgPhaseMove(F, u) };
 
 // ---------------------------------------------------------------- the rules, wired in
 // whoever she's got is out of the boat again. how: 'free' or 'over'

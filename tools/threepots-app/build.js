@@ -27,7 +27,7 @@ put('index.html', `<!DOCTYPE html>
 <title>Three Pots</title>
 <meta name="description" content="${SAY}">
 <meta property="og:title" content="Three Pots"><meta property="og:type" content="website"><meta property="og:url" content="${URL_}"><meta property="og:description" content="${SAY}"><meta property="og:image" content="${URL_}icons/share.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="${v('manifest.webmanifest')}">
 <link rel="icon" href="${v('icons/192.png')}">
 <link rel="apple-touch-icon" href="${v('icons/180.png')}">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Three Pots"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -42,7 +42,7 @@ ${list.map(f => `<script src="${v(f)}"></script>`).join('\n')}
 </body>
 </html>
 `);
-const core = ['./'].concat(list.map(v), ['manifest.webmanifest', v('icons/192.png')]), rest = ['cardpics/fields-quartet.png'].concat(P.ids.flatMap(id => ['-s', ''].concat(P.over.includes(id) ? ['-o'] : []).map(s => `cardpics/${id}${s}.webp?v=${P.v}`)).sort((a, b) => /-s\.webp/.test(b) - /-s\.webp/.test(a))).concat(Object.keys(made).filter(f => /^music/.test(f)).map(f => `${f}?v=${S.v}`)), V = sha(Object.keys(made).sort().map(f => f + made[f]).join());
+const core = ['./'].concat(list.map(v), [v('manifest.webmanifest'), v('icons/192.png')]), rest = ['cardpics/fields-quartet.png'].concat(P.ids.flatMap(id => ['-s', ''].concat(P.over.includes(id) ? ['-o'] : []).map(s => `cardpics/${id}${s}.webp?v=${P.v}`)).sort((a, b) => /-s\.webp/.test(b) - /-s\.webp/.test(a))).concat(Object.keys(made).filter(f => /^music/.test(f)).map(f => `${f}?v=${S.v}`)), V = sha(Object.keys(made).sort().map(f => f + made[f]).join());
 put('sw.js', fs.readFileSync(path.join(here, 'sw.js'), 'utf8').replace('__V__', V).replace('__CORE__', JSON.stringify(core)).replace('__REST__', JSON.stringify(rest)));
 put('README.md', fs.readFileSync(path.join(here, 'README.md'))); put('CREDITS.txt', read('music/samples/CREDITS.txt')); put('.nojekyll', '');
 // files a last build made and this one does not

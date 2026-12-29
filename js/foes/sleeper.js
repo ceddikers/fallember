@@ -83,7 +83,7 @@ edgArt('sleeper', SLP_POSES, (p, st, d) => {
   hitY: 28, rim: '#f0e0c8', art: { tall: 66, hitY: 28, hitX: 12, front: 26, wide: 70, stride: 46, stepSfx: 'slpPad', face: { x: 41, y: -32, size: 44 }, hurt: (h, p) => ({ Kx: p.Kx - 4, Ky: p.Ky - 3, hr: p.hr - 12, e1: p.e1 - 14, e2: p.e2 - 14, Cx: p.Cx - 2 }) },
   state(v, p, t, a, w) {
     const G = slpRig(p), id = a && a.id, e = slpEar(G.hd(-1, -8), p.e1, p.c1, 3, 22), e2 = slpEar(G.hd(-5, -8), p.e2, p.c2, 3, 22); v.slpNose = w(G.hd(24, 5)); v.slpEars = [w(e[3]), w(e2[3])];
-    if (id === 'slpBox') { const f = p.p2x > p.p1x ? G.p2 : G.p1; clbTrail(v, t, w(clbMix(G.C, f, 0.5)), w(G.paw(f))); } else if (id === 'slpBoth') clbTrail(v, t, w(G.q1), w(G.toe(G.q1))); else if (id === 'slpLeap') clbTrail(v, t, w(clbOff(G.R, 0, -14)), w(G.paw(G.p1))); else if (p.e2 > -60 && p.e1 < -100) clbTrail(v, t, w(e2[1]), w(e2[3])); else clbTrail(v, t, w(e[1]), w(e[3]));
+    if (id === 'slpBox') { const f = p.p2x > p.p1x ? G.p2 : G.p1; clbTrail(v, t, w(clbMix(G.C, f, 0.5)), w(G.paw(f))); } else if (id === 'slpBoth') { /* no trail: over two legs side by side it was a pale sheet between them */ } else if (id === 'slpLeap') clbTrail(v, t, w(clbOff(G.R, 0, -14)), w(G.paw(G.p1))); else if (p.e2 > -60 && p.e1 < -100) clbTrail(v, t, w(e2[1]), w(e2[3])); else clbTrail(v, t, w(e[1]), w(e[3]));
   },
 });
 { // asleep it breathes, very slowly, and an ear flicks. Sat up, its ears never stop turning

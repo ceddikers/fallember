@@ -12,6 +12,9 @@ const TPFieldCarry=(()=>{
   const inside=(x,y,l,t,w,h)=>x>=l&&x<l+w&&y>=t&&y<t+h;
   const tint=a=>a?.swap?amber:a?.outgoing?red:a?.incoming?mint:'#bc9553';
   function create({lift,apply,turn}){
+    // Page turns use animation time, but swipes and edge scrolling
+    // must track the player's finger at its original speed.
+    const rate=Proto.animationRate??1;
     let L,sheet,rail,held,flight,target,pending;
     function spread(layout,prints,swap){
       L=layout;sheet=prints;pending=swap;
@@ -26,9 +29,10 @@ const TPFieldCarry=(()=>{
       const dir=held.row||!log.max||!inside(Mouse.x,Mouse.y,x,y,w,h)?0:
         Mouse.y<y+11?-1:Mouse.y>y+h-11?1:0;
       if(held.edge!==dir){held.edge=dir;held.since=t;}
-      if(dir && t-held.since>.23){
-        const dt=clamp(t-held.frame,0,.05);
-        log.y=clamp(log.y+dt*dir*min(204,90+130*(t-held.since)),0,log.max);
+      const dwell=(t-held.since)/rate;
+      if(dir && dwell>.23){
+        const dt=clamp((t-held.frame)/rate,0,.05);
+        log.y=clamp(log.y+dt*dir*min(204,90+130*dwell),0,log.max);
         log.v=0;
       }
       held.frame=t;
@@ -63,7 +67,7 @@ const TPFieldCarry=(()=>{
           inside(x,y,p.x-p.w/2-3,p.y-p.h/2-4,p.w+6,p.h+22));
         if(s){
           if(held.over!==s.i){held.over=s.i;held.overAt=Proto.t;}
-          if(!held.touch || held.read || Proto.t-held.overAt>.20)
+          if(!held.touch || held.read || Proto.t-held.overAt>.20*rate)
             return {incoming:id,outgoing:sheet[s.i].id,swap:true,slot:s.i};
         }else held.over=null;
       }
@@ -76,7 +80,7 @@ const TPFieldCarry=(()=>{
           const p=U.Press;
           if(!p||!rail||row!==rail.sorted.includes(id)||!lift())return;
           const t=Proto.t;
-          held={id,row,t,frame:t,x:p.x,y:p.y,touch:U.Stage.touch,read:t-p.t>.31,
+          held={id,row,t,frame:t,x:p.x,y:p.y,touch:U.Stage.touch,read:t-p.t>.31*rate,
             size:L.signature,tilt:0,px:Mouse.x,over:null};
           rail.log.v=0;target=null;flight=null;
           B.say('tpAlbumLift');
@@ -85,7 +89,7 @@ const TPFieldCarry=(()=>{
           if(!held)return;
           const h=held,a=aim(x,y),point=h.point||position(h,x,y);
           held=target=null;
-          if(!a && !h.row && h.touch && !h.read && !h.visited && Proto.t-h.t<.36 &&
+          if(!a && !h.row && h.touch && !h.read && !h.visited && Proto.t-h.t<.36*rate &&
             inside(x,y,L.x,L.top,L.width,L.height) && abs(x-h.x)>max(36,abs(y-h.y)*1.6)){
             turn(Math.sign(h.x-x));return;
           }

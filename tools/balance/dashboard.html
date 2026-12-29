@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyuugame • Combat balance</title>
+<style>
+:root{color-scheme:dark;--bg:#111a21;--panel:#1a2832;--line:#31434e;--text:#f2efe7;--sub:#aec1c9;--gold:#ffcb80;--sea:#79d6c2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1620px;margin:auto;padding:clamp(14px,3vw,46px)}
+header{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:10px}
+h1{font:normal clamp(28px,4vw,48px)/1.1 Georgia,serif;letter-spacing:-1px;margin:7px 0 0}small,.eyebrow{letter-spacing:2.2px;text-transform:uppercase;color:var(--gold);font-size:11px;font-weight:700}
+p{color:var(--sub);max-width:95ch;margin:10px 0 18px}
+a{color:var(--sea)}nav,.filters,.tools{display:flex;gap:6px;align-items:end;flex-wrap:wrap}
+nav{margin:26px 0 16px;border-bottom:1px solid var(--line);padding-bottom:14px}
+button,input,select{font:inherit;font-size:14px;color:var(--text);background:#192733;border:1px solid var(--line);border-radius:6px;padding:8px 11px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,button:focus-visible{border-color:var(--sea)}
+button[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:#1c2830;font-weight:650}
+label{font-size:12px;color:var(--sub);display:grid;gap:4px;max-width:260px}input[type=search]{width:220px}
+.filters{margin:14px 0;gap:10px}.tools{margin:15px 0 9px;justify-content:space-between;color:var(--sub);font-size:13px;align-items:center}
+#box{max-height:65vh;overflow:auto;border:1px solid var(--line);border-radius:9px;scrollbar-color:#60727c #13212b}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #2b3942;padding:9px 12px;text-align:right;white-space:nowrap;background:#16242e}
+th{position:sticky;top:0;z-index:2;text-align:right;background:#22333d;color:var(--sub)}
+th button{border:none;background:none;padding:4px 0;font-weight:570;font-size:12px;color:inherit}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left;z-index:1;box-shadow:1px 0 0 var(--line);max-width:min(290px,49vw);white-space:normal;min-width:145px}
+th:first-child{z-index:3}td:first-child{color:var(--gold);font-weight:550}
+td.text{white-space:normal;text-align:left;min-width:140px;max-width:480px;overflow-wrap:anywhere}td.long{min-width:330px}
+tbody tr:nth-child(2n) td{background:#192833}tbody tr:hover td{background:#233844}
+.meter{background:linear-gradient(to right,#346058 var(--w),#263944 var(--w));border-radius:3px;padding:3px 8px;min-width:98px}
+#compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}article{border:1px solid var(--line);background:var(--panel);padding:15px 18px;border-radius:9px;min-width:0}
+article strong{font:30px Georgia;color:var(--sea);margin-right:10px}article span{color:var(--sub);font-size:13px}
+.track{background:#2b404d;height:5px;border-radius:3px;margin:9px 0}.track i{display:block;height:100%;background:var(--sea);border-radius:3px}
+article:first-child strong{color:var(--gold)}article:first-child i{background:var(--gold)}
+#note{font-size:14px}details{margin-top:18px;color:var(--sub);font-size:13px}
+#areas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px}
+#areas button{text-align:left;background:#15232d;padding:9px 12px;color:var(--text);font-weight:500}
+#areas span{display:flex;justify-content:space-between;font-size:13px}
+#areas b{font:600 12px system-ui;color:var(--sub)}
+#areas i{display:block;height:4px;margin:5px 0;border-radius:2px;background:linear-gradient(90deg,var(--color) var(--w),#2a3c49 var(--w))}
+#areas button[aria-pressed=true]{border-color:var(--gold)}
+#validation{margin:10px 0;color:var(--sub);font-size:13px}
+@media(max-width:780px){#areas{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#areas span{flex-wrap:wrap;gap:3px}}
+summary{color:var(--sea)}@media(max-width:620px){#compare{grid-template-columns:1fr}nav{gap:4px}button,input,select{padding:7px;font-size:13px}td,th{padding:8px}label{max-width:100%}#box{max-height:73vh}}
+</style></head>
+<body><main>
+<header><div><div class="eyebrow">Hyuugame &nbsp; / &nbsp; Combat lab</div><h1>Balance across six areas</h1></div>
+<div class="eyebrow">Local snapshot &nbsp; · &nbsp; 18 acts</div></header>
+<p>Compare three-act attempts with the current rules. The timing setting controls the bot's inputs. It is not a prediction of human win rates.</p>
+<div class="filters" id="global"></div><div id="compare"></div>
+<div id="areas" aria-label="Clears per area"></div><div id="validation"></div><nav id="nav"></nav>
+<p id="note"></p><div id="filters" class="filters"></div>
+<div class="tools"><span id="total" role="status"></span><div><button id="clear">Reset filters</button> <button id="csv">Download filtered CSV</button></div></div>
+<div id="box"><table><thead></thead><tbody></tbody></table></div>
+<details><summary>How to read the numbers</summary>
+<p>All columns can be sorted. Entry and exit HP use the whole roster unless the column names the front line. A full party has rounded HP of 100%. A silent encounter has no enemy action. Probe damage, opening damage, enemy damage and campaign damage have different denominators. See the accompanying reports for definitions.</p>
+<p>Locked runs replay the baseline's build and party order while both attempts are alive. The bot makes fresh choices. Flips count wins gained and lost against the same seeds. Low and high give the Wilson 95% interval for a single rate. Paired P is the exact two-sided sign test on discordant pairs, before multiple comparisons. Treat exploratory results as leads.</p>
+<p>Choose an area in the comparison bar to narrow tables with area data. Reset to all areas for Arena. The comparison cards always show the campaign, even when you are looking at isolated tests. Skill probes and combat logs are separate samples. All data and controls work offline.</p></details>
+</main>
+<script id="snapshot" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('snapshot').textContent);
+const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
+const $=q=>document.querySelector(q);
+const names={base:'Current rules',easy:'40% timing',expert:'85% timing',perfect:'100% timing',rest:'30% rest',break6:'Break +6',pair:'Rest and Break',open:'Earlier opener',pace:'Faster recovery',normals:'Both normal changes',whaler:'Whaler recovery',all:'All four changes',natural6:'Break +6 · natural',naturalCombo:'Combined · natural',saveUlt:'Save ultimates',noItems:'No item choices',refill:'Refill every fight',shops:'Use shops',cap:'Warrior cap',mirror:'Identity replay'};
+Object.assign(names,{rotate:'Whaler rotation',rescue:'Potion priority',partial:'15% earlier opener'});
+const title=k=>names[k]||k;
+let area='All',variant='break6',tab='campaign',filters={},q='',sort='',desc=false,visible=[],cols=[];
+const tabs={
+campaign:['Area clears','test area attempts wins winPct low high gained lost pairedP differentFoes differentDraft differentTeam','Compare each configuration with the same starting seeds. All areas pools six separate attempts per seed. Divergence counts look only at fights both attempts reached.'],
+retest:['Follow-up tests','test area attempts baseWins wins gained lost matched basePotions potions','Break +6 uses fresh seeds. The other tests reuse the original roads, with Whaler recovery restricted to Area 5. Use this table’s own baseline. The comparison cards above refer to the original sweep.'],
+focus:['Opener trials','enemy test area n wins noActionPct silentPct enemyActions damage seconds partyPeak enemyPeak','Selected normal groups and the Whaler, isolated at 65%. No action tracks the target. Silent tracks the entire enemy team. Whaler rotation replaces Watching with Morning Throw.'],
+openers:['First moves','enemy test area n earlier noActionPct empty damage unhurt ko seconds','Fresh seeds on four specific groups. Empty counts opening glides or gales with no target. Damage and KOs cover the entire opposing side.'],
+acts:['Act progression','boss area act test reached lvStart lvBoss bossAttempts bossHP bossWins clearPct defeats','Act clear rate includes defeats on the way to the boss. Boss HP is the party’s front-line health when the boss fight starts.'],
+encounters:['Attrition','kind area test fights defeats inHP outHP frontIn frontOut full unhurt silent damage heal ults','Fight averages include losses. Damage is the game’s recorded incoming damage. Items and swaps are totals.'],
+characters:['Heroes','character test mode roster active actions full inOD outOD gainOD spentOD inFP outFP','An active hero started at least one action. Resource averages cover all roster appearances including reserves. Full counts entries at 100 charge.'],
+skills:['Abilities','skill character type unlock focus recovery clean prepared three damage65 perFocus perWait stagger bossPush healing effects','Real command probes on neutral targets. Compare level 50 Clean damage, prepared casts, three-target totals, healing and 65% timing separately.'],
+casts:['Auto usage','character id test uses share','Counted action starts including free actions. Share is the percentage of this hero’s recorded actions. Unused commands remain in Abilities.'],
+foes:['Enemies','enemy type area act timing encounter n wins winPct hp def res stagger partyActions foeActions zeroPct damageToParty','Isolated fights. One row per enemy kind in a formation. Wins belong to the party. Never add wins across members of the same encounter.'],
+bosses:['Bosses','encounter enemy area act timing n winPct meanSec medianSec partyActions enemyActions maxParty maxEnemy breaks lost phases','Boss, duel and optional encounters. Filter by name for phase details and by timing for like-for-like comparisons.'],
+builds:['Builds','build area act boss timing level attempts wins winPct gained lost hpLeftPct','Isolated loadout tests. Gained and lost count outcomes that flip versus the matched reference.'],
+road:['Recovery','source test count used waste empty','Road recovery in HP. Empty counts opportunities restoring zero HP. Overnight full heals use a maximum-HP budget. Level growth and automatic stand-ups are separate.'],
+ring:['Charge','source test gain share','Effective ultimate charge gained in combat after caps. Starting grants and carried charge are excluded.'],
+matched:['Matched changes','test kind n flips sequence damage enemy party front frontOut ults breaks t','Mean difference from baseline per common encounter. A negative damage value means less damage taken. Sequence counts changes in the action list. Use locked runs for causal comparisons.'],
+changes:['Hero changes','character test n od odGain odSpent hp hurt heal fSpent','Per shared appearance, variant minus baseline in raw points. Positive hurt means more HP lost.'],
+pairs:['Seed replay','test area seed base win baselineEnd end shared differentFoes','Each row compares one area and seed. Identify reversals and inspect the stopping encounters. Shared counts overlapping positions, even when opponents differ.']
+};
+const label=k=>({n:'Sample',winPct:'Win %',lv:'Level',low:'Low %',high:'High %',od:'Entry OD',fp:'Focus',clearPct:'Clear %',inHP:'HP in %',outHP:'HP out %',bossHP:'Boss entry %',zeroPct:'No action %',test:'Configuration',kind:'Kind',t:'Seconds',odIn:'Charge in',odOut:'Charge out',share:'Share %',endEmpty:'Empty %',front:'Front in %',frontIn:'Front in %',frontOut:'Front out %'}[k]||k.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,s=>s.toUpperCase()));
+const text=(v,k)=>v==null?'—':typeof v==='boolean'?(v?'Yes':'No'):typeof v==='object'?JSON.stringify(v):k==='test'?title(v):String(v);
+function select(holder,heading,values,selected,change,pretty=x=>x){
+ const l=el('label',heading),s=el('select');for(const v of values){const o=el('option',pretty(v));o.value=v;s.append(o);}
+ s.value=selected;s.onchange=()=>change(s.value);l.append(s);holder.append(l);return s;
+}
+const variants=data.campaign.filter(r=>r.area==='All'&&r.test!=='base').map(r=>r.test);
+if(!variants.includes(variant))variant=variants[0];
+const areaBox=select($('#global'),'Campaign area',['All','1','2','3','4','5','6'],area,v=>{area=v;reset();},v=>v==='All'?'All areas':'Area '+v);
+const variantBox=select($('#global'),'Compare current rules with',variants,variant,v=>{variant=v;reset();},title);
+function compare(){
+ $('#compare').replaceChildren();
+ $('#areas').replaceChildren();
+ for(let i=1;i<=6;i++){
+  const counts=['base',variant].map(t=>data.campaign.find(r=>r.test===t&&+r.area===i));
+  if(counts.some(r=>!r))continue;
+  const button=el('button'),line=el('span','Area '+i);
+  line.append(el('b',counts[0].wins+' → '+counts[1].wins));
+  button.append(line);button.setAttribute('aria-pressed',area===String(i));
+  button.title=counts.map(r=>title(r.test)+' '+r.wins+'/'+r.attempts).join(' · ');
+  counts.forEach((r,j)=>{const bar=el('i');bar.style.setProperty('--w',r.winPct+'%');bar.style.setProperty('--color',j?'var(--sea)':'var(--gold)');button.append(bar);});
+  button.onclick=()=>{areaBox.value=area===String(i)?'All':String(i);areaBox.onchange();};
+  $('#areas').append(button);
+ }
+ const again=data.retest.find(r=>r.test===variant&&r.area===area);
+ $('#validation').textContent=again?'Fresh seeds · '+again.baseWins+' → '+again.wins+' clears in '+again.attempts+' attempts per setting. See Follow-up tests.':'Bars show the two clear rates. Select an area to filter the table.';
+ for(const test of ['base',variant]){
+  const row=data.campaign.find(r=>r.test===test&&String(r.area)===area),card=el('article');
+  card.append(el('div',title(test)));
+  if(row){card.append(el('strong',row.winPct+'%'),el('span',row.wins+' / '+row.attempts+' clears'));
+   const track=el('div');track.className='track';const bar=el('i');bar.style.width=row.winPct+'%';track.append(bar);card.append(track);
+   card.append(el('span',test==='base'?'95% interval  '+row.low+'–'+row.high+'%':row.gained+' gained  ·  '+row.lost+' lost  ·  '+row.differentFoes+' changed enemy sequences'));
+  }else card.append(el('p','This configuration did not sample this area.'));
+  $('#compare').append(card);
+ }
+}
+const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+function setup(){
+ compare();const [name,order,note]=tabs[tab];$('#note').textContent=note;
+ for(const b of $('#nav').children)b.setAttribute('aria-pressed',b.dataset.tab===tab);
+ const holder=$('#filters');holder.replaceChildren();
+ const rows=data[tab],keys=new Set(rows.flatMap(r=>Object.keys(r)));
+ cols=[...new Set([...order.split(' '),...keys])].filter(k=>keys.has(k));
+ for(const k of ['test','character','type','kind','timing','act','build','enemy','encounter','source']){
+  if(!keys.has(k)||k==='kind'&&keys.has('enemy'))continue;
+  const values=[...new Set(rows.map(r=>String(r[k])))].sort(collator.compare);
+  if(values.length<2)continue;
+  const opts=k==='test'&&!['focus','retest','openers'].includes(tab)?['*','paired',...values]:['*',...values];
+  select(holder,label(k),opts,filters[k]||'*',v=>{filters[k]=v;render();},v=>v==='*'?'All':v==='paired'?'Compared pair':text(v,k));
+ }
+ const l=el('label','Find in table'),s=el('input');s.type='search';s.placeholder='Name, skill or seed';s.value=q;
+ s.oninput=()=>{q=s.value.toLowerCase().trim();render();};l.append(s);holder.append(l);render();
+}
+function render(){
+ const include=r=>(area==='All'?(!['campaign','encounters','retest'].includes(tab)||r.area==='All'):r.area==null||String(r.area)===area)
+  && Object.entries(filters).every(([k,v])=>v==='*'||(v==='paired'?[variant,'base'].includes(r[k]):String(r[k])===v))
+  && (!q||cols.some(k=>text(r[k],k).toLowerCase().includes(q)));
+ visible=data[tab].filter(include);
+ if(sort)visible.sort((a,b)=>(desc?-1:1)*(typeof a[sort]==='number'&&typeof b[sort]==='number'?a[sort]-b[sort]:collator.compare(text(a[sort],sort),text(b[sort],sort))));
+ const head=el('tr');
+ for(const k of cols){
+  const th=el('th'),b=el('button',label(k)+(sort===k?(desc?' ↓':' ↑'):''));
+  b.onclick=()=>{desc=sort===k?!desc:typeof visible[0]?.[k]==='number';sort=k;render();};
+  if(k===sort)th.setAttribute('aria-sort',desc?'descending':'ascending');th.append(b);head.append(th);
+ }
+ $('thead').replaceChildren(head);
+ const body=$('tbody');body.replaceChildren();$('#box').scrollTop=0;
+ let at=0;
+ function more(){
+  const batch=document.createDocumentFragment();
+  for(const r of visible.slice(at,at+100)){
+   const tr=el('tr');
+   for(const k of cols){
+    const v=r[k],s=text(v,k),td=el('td');
+    if(['winPct','clearPct','zeroPct'].includes(k)&&Number.isFinite(v)){const m=el('div',s+'%');m.className='meter';m.style.setProperty('--w',v+'%');td.append(m);}
+    else {td.textContent=s;if(typeof v!=='number')td.className=s.length>38?'text long':'text';}
+    tr.append(td);
+   }
+   batch.append(tr);
+  }
+  at=Math.min(visible.length,at+100);body.append(batch);
+  const total=$('#total');total.replaceChildren(el('span',visible.length?at+' of '+visible.length+' rows  ·  Sort by any heading  ·  Scroll for more columns  ':'No matching rows. Adjust filters or reset. '));
+  if(at<visible.length){const b=el('button','Show 100 more');b.onclick=more;total.append(b);}
+ }
+ more();
+}
+function reset(){
+ filters={};q='';sort='';desc=false;
+ if(['foes','bosses'].includes(tab))filters.timing='65';
+ if(['acts','encounters','characters','casts','road','ring'].includes(tab))filters.test='base';
+ if(['pairs','changes'].includes(tab))filters.test=variant;
+ $('#box').scrollLeft=0;setup();
+}
+for(const [key,[name]] of Object.entries(tabs)){
+ const b=el('button',name);b.dataset.tab=key;b.onclick=()=>{tab=key;reset();};$('#nav').append(b);
+}
+$('#clear').onclick=()=>{area=areaBox.value='All';reset();};
+$('#csv').onclick=()=>{
+ const escape=v=>'"'+String(v).replaceAll('"','""')+'"';
+ const csv=[cols.join(','),...visible.map(r=>cols.map(k=>escape(text(r[k],k))).join(','))].join('\r\n');
+ const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='hyuugame-'+tab+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+reset();
+</script></body></html>

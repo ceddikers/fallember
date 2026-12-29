@@ -26,7 +26,7 @@ const HAR_AWAKE = ['harJump', 'harBox', 'harDrum', 'harDig'], HAR_ASLEEP = ['har
 const harOf = F => F && F.units.find(u => u.kind === 'arHare'), harMax = u => (u.arHalf ? 2 : HAR_UP), harSet = (F, a, L, hr, o) => sfkSet(F, a, [[0.4, 'guard', 0.3]], L, Object.assign({ P: [[0, a.actor.x, 0]], fl: [[0, 1]], home: { at: 0.2, dur: 0.3 }, hr }, o));
 function harMany(F, a, id, T, W, def) { harSet(F, a, T.map((t, i) => sfkB(a, t, W[i], Object.assign({ ranged: true, hrI: i }, typeof def === 'function' ? def(i, T.length) : def))), { id, T, who: W, n: T.length }); }
 function harBreathPlan(F, a) { const W = arFrom(F, true), T = jgBeat(F, a, HAR_BT.harBreath).slice(0, W.length); harMany(F, a, 'harBreath', T, W, { wt: 8, str: 1.04, el: 'wind' }); }
-function harKickPlan(F, a) { const g = sfkOne(a), n = a.actor.arHalf || Math.random() < 0.5 ? 2 : 1, T = jgBeat(F, a, HAR_BT.harKick).slice(0, n); harMany(F, a, 'harKick', T, T.map(() => g), n > 1 ? { wt: 11, str: 1.03, big: true } : { wt: 13, str: 1.27, big: true }); }
+function harKickPlan(F, a) { const g = sfkOne(a), n = a.actor.arHalf || F.rng() < 0.5 ? 2 : 1, T = jgBeat(F, a, HAR_BT.harKick).slice(0, n); harMany(F, a, 'harKick', T, T.map(() => g), n > 1 ? { wt: 11, str: 1.03, big: true } : { wt: 13, str: 1.27, big: true }); }
 function harFlopPlan(F, a) { const g = sfkOne(a), T = jgBeat(F, a, HAR_BT.harFlop); harMany(F, a, 'harFlop', T, [g, g], i => (i ? { wt: 8, str: 1.0 } : { wt: 11, str: 1.1, big: true })); }
 function harDreamPlan(F, a) { const T = jgBeat(F, a, HAR_BT[a.actor.arHalf ? 'harDream5' : 'harDream']); harMany(F, a, 'harDream', T, jgWho(F, a, T.length), { wt: 6, str: 0.82 }); }
 function harRollPlan(F, a) { const T = jgBeat(F, a, HAR_BT.harRoll); harSet(F, a, rfeAll(F, a, T, { wt: 16, str: 1.26, ranged: true, hrI: 0 }), { id: 'harRoll', T: [T], who: F.living('hero').slice(), n: 1 }); }
@@ -35,7 +35,7 @@ function harBoxPlan(F, a) { const g = sfkOne(a), T = jgBeat(F, a, HAR_BT.harBox)
 function harDrumPlan(F, a) { const T = jgBeat(F, a, HAR_BT.harDrum); harMany(F, a, 'harDrum', T, jgWho(F, a, T.length), i => (i > 3 ? { wt: 12, str: 1.03, big: true, el: 'earth' } : { wt: 8, str: 0.88, el: 'earth' })); }
 function harDigPlan(F, a) { const T = jgBeat(F, a, HAR_BT.harDig); harMany(F, a, 'harDig', T, jgWho(F, a, T.length), { wt: 9, str: 0.88, big: true, el: 'earth' }); }
 function harMoonPlan(F, a) {
-  const T = HAR_ULT.T, W = jgWho(F, a, 4), L = F.living('hero'), o = L.filter(h => h !== W[3]), g = o.length ? o[Math.floor(Math.random() * o.length)] : L[0];
+  const T = HAR_ULT.T, W = jgWho(F, a, 4), L = F.living('hero'), o = L.filter(h => h !== W[3]), g = o.length ? o[Math.floor(F.rng() * o.length)] : L[0];
   harSet(F, a, W.map((h, i) => sfkB(a, T[i], h, { wt: 8, str: 0.81, ranged: true, hrI: i, el: 'earth' })).concat(sfkB(a, T[4], g, { wt: 15, str: 1.05, big: true, ranged: true, hrI: 4 }), rfeAll(F, a, T[5], { wt: 22, str: 1.3, ranged: true, hrI: 5 })), { id: 'harMoon', T: T.slice(), who: W.concat(g), n: 6, was: !!a.actor.hrWake });
 }
 const harM = (name, plan, o) => Object.assign({ name, who: 'arHare', ranged: true, delay: 0.95, camTall: 270, prep: (F, a) => { plan(F, a); mrtAfter(a); }, lead: [], blows: RFE_B1, tail: [], end: 1.4 }, o);
@@ -57,7 +57,7 @@ function harSleep(F, u) { u.hrWake = 0; u.hrSoon = u.hrForce = false; u.hrN = 0;
       ai: (F, u) => {
         const m = u.mem; if (!u.hrWake) return sfkPick(F, u, [['harBreath', 2.6], ['harKick', 2.7], ['harFlop', 2.5], ['harDream', 3], ['harRoll', sfkAgo(u, 'harRoll') > 2 ? 2.2 : 0]]);
         // awake: three of its four, none of them twice. When it woke up by itself it keeps the drumming for later
-        if (!m.hrL || !m.hrL.length) { m.hrL = (u.hrForce ? ['harJump', 'harBox', 'harDig'] : HAR_AWAKE.slice()); for (let i = m.hrL.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), q = m.hrL[i]; m.hrL[i] = m.hrL[j]; m.hrL[j] = q; } } return sfkSay(u, m.hrL.shift());
+        if (!m.hrL || !m.hrL.length) { m.hrL = (u.hrForce ? ['harJump', 'harBox', 'harDig'] : HAR_AWAKE.slice()); for (let i = m.hrL.length - 1; i > 0; i--) { const j = Math.floor(F.rng() * (i + 1)), q = m.hrL[i]; m.hrL[i] = m.hrL[j]; m.hrL[j] = q; } } return sfkSay(u, m.hrL.shift());
       },
       set: (F, u, id) => { if (HAR_AWAKE.includes(id)) { u.hrWake = 3; u.hrN = harMax(u); } else { u.hrWake = 0; u.hrN = 0; } u.hrSet = true; }, setHalf: (F, u, quick) => { if (quick) { u.hrN = Math.min(u.hrN || 0, 1); return; } u.hrForce = true; u.mem.hrL = null; u.hrSoon = false; },
       // (while it's up because it woke up by itself, the big move has to wait: everybody gets to see this part, and one of its dreams after it)

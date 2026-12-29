@@ -28,17 +28,17 @@ const TPFieldCards = (() => {
     Shatter: 'Spend Shield to damage an enemy.',
     Guard: 'Enemies must attack a Guard first.',
     Rush: 'Can attack enemy cards immediately.',
-    Shield: 'Ignore the next hit this card takes.',
+    Shield: 'Block the next hit.',
     Slay: 'Kill an enemy and survive for a bonus.',
     Ravage: '+2 ATK against damaged enemies.',
     Chain: 'Attacks hit an extra random enemy.',
     Inspire: 'Give your other allies here extra ATK this turn.',
     Bridge: 'Move HP from this pot to another.',
-    Discover: 'Choose one of three tactics.'
+    Discover: 'Choose one of three tactics. Scout lets you pick your next draw from the top two cards.'
   };
   const suitRules = {
-    blade: 'Deal 2 damage to the enemy here with the most HP.',
-    cup: 'Give all allies in this pot +1/+1.',
+    blade: 'On Arrival, deal 1 to the unhurt foe with the most HP.',
+    cup: 'On first entry here, give another wounded ally +1/+1. Lowest HP first.',
     stone: "Blade can't cut this card.",
     leaf: 'Can move to another pot.'
   };
@@ -163,7 +163,7 @@ const TPFieldCards = (() => {
   function tooltip(c,left,y,z=1) {
     const key = c && c.id + '/' + c.key;
     if (last !== key || U.Drag) { last = key; since = Proto.t; }
-    const age = Proto.t - since - .75;
+    const age = Proto.t - since - .75*(Proto.animationRate??1);
     if (age < 0 || !c) return;
     // The leftmost draw choice can have almost no room on its left.
     const gap=Math.ceil(14*z)+3, right=Math.round(left-gap);

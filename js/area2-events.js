@@ -8,10 +8,13 @@
 
 (function () {
   if (typeof ROAD_EVENTS === 'undefined') return;
-  // a share of one fighter's max HP off them now (never below 1)
-  const cut = (s, k, f) => { const o = k === 'hero' ? s : (s.party || []).find(p => p.kind === k); if (o) RE.hurt(s, k, Math.round((o.hpMax || 0) * f)); };
-  // everyone but one heals a share
-  const allBut = (s, k, f) => { for (const p of runParty(s)) if (p.kind !== k) p.set(clamp(p.hp + Math.round(p.hpMax * f), 1, p.hpMax)); };
+  // A percentage already scales with HP. The one on watch pays instead of healing.
+  function watch(s, guard) {
+    for (const p of runParty(s)) {
+      const delta = p.kind === guard ? -Math.round(p.hpMax * 0.2) : Math.round(p.hpMax * 0.25);
+      p.set(clamp(p.hp + delta, 1, p.hpMax));
+    }
+  }
 
   Object.assign(ROAD_EVENTS, {
     // ---- a party moment: the mage's ash person
@@ -78,7 +81,7 @@
             { who: 'hero', mood: 'worried', friends: { healer: 'bow' }, text: "I thought if I left the cloth, it'd still mark the spot." },
             { say: 'He takes it apart for materials that night. His sword keeps shaking until morning.' },
           ], gain: '+2 materials  ·  Chipped blade until the next rest' },
-        { label: 'Bury it properly', sub: 'Everyone loses 10% of max HP. {hero}\'s ultimate starts full next fight', fx: s => { RE.all(s, -0.1); RE.ring(s, 'hero'); },
+        { label: 'Bury it properly', sub: 'Everyone loses 10% of max HP. {hero}\'s ultimate starts full next fight', blocked: RE.ringLock, fx: s => { RE.all(s, -0.1); RE.ring(s, 'hero'); },
           after: [
             { who: 'duelist', mood: 'hurt', friends: { healer: 'look' }, cueWord: 'hot', text: 'Ow. The ash is still hot underneath.' },
             { who: 'healer', mood: 'worried', text: "Simon, take your gloves off. You've got hot ash inside them." },
@@ -338,7 +341,7 @@
         { who: 'healer', mood: 'worried', text: "Then we stay up here tonight. Who wants first watch?" },
       ],
       choices: [
-        { label: '{hero} keeps watch', sub: '{hero} loses 20% of max HP. Everyone else heals 25%', fx: s => { cut(s, 'hero', 0.2); allBut(s, 'hero', 0.25); },
+        { label: '{hero} keeps watch', sub: '{hero} loses 20% of max HP. Everyone else heals 25%', blocked: s => RE.healLock(s, 'hero'), fx: s => watch(s, 'hero'),
           after: [
             { say: "He settles in by the hatch with his sword on his knees. A little later there's a knock from underneath." },
             { who: 'mage', mood: 'flustered', friends: { hero: 'look' }, cueWord: 'both', text: "Can you get that? I've got both hands full." },
@@ -351,7 +354,7 @@
             { who: 'mage', mood: 'worried', friends: { hero: 'bow' }, text: "I wish we hadn't." },
             { say: "He edges over so she can get out of the wind. They finish the tea together." },
           ], gain: 'Everyone else heals 25%  ·  {hero} -20% HP' },
-        { label: 'Simon keeps watch', sub: 'Simon loses 20% of max HP. Everyone else heals 25%', fx: s => { cut(s, 'duelist', 0.2); allBut(s, 'duelist', 0.25); },
+        { label: 'Simon keeps watch', sub: 'Simon loses 20% of max HP. Everyone else heals 25%', blocked: s => RE.healLock(s, 'duelist'), fx: s => watch(s, 'duelist'),
           after: [
             { who: 'duelist', mood: 'neutral', text: "I'll take it. Go to sleep. Leave the pack up here with me." },
             { who: 'hero', mood: 'neutral', text: "Thought I lost." },
@@ -391,7 +394,7 @@
               { who: 'archer', mood: 'surprised', react: 'spark', text: "My arrows are buzzing!" },
               { who: 'mage', mood: 'surprised', text: 'My book is too!' },
             ], gain: 'Everyone: +2 Focus next fight' },
-          lose: { fx: s => { const ks = runParty(s).map(p => p.kind || 'hero'); RE.hurt(s, ks[Math.floor(s.r() * ks.length)], 50); },
+          lose: { fx: s => { const party = runParty(s); RE.hurt(s, party[Math.floor(s.r() * party.length)].kind, 50); },
             after: [
               { say: "The bolt jumps off the rod and runs across the wet grass.", friends: { healer: 'alert', archer: 'recoil' }, cueWord: 'jumps' },
               { who: 'healer', mood: 'stern', text: "Tess, put them down!" },
@@ -745,7 +748,7 @@
                 { who: 'healer', mood: 'stern', text: 'I said nobody touch anything.' },
                 { who: 'duelist', mood: 'smirk', text: "Here, let me carry yours. I did get you into it." },
               ], gain: "+70 gold" } } },
-        { label: "Put one of your own coins on the heap", sub: "-10 gold. Everyone heals 15% of max HP", need: s => s.gold >= 10, fx: s => { RE.gold(s, -10); RE.all(s, 0.15); },
+        { label: "Put one of your own coins on the heap", sub: "-10 gold. Everyone heals 15% of max HP", need: s => s.gold >= 10, blocked: RE.healLock, fx: s => { RE.gold(s, -10); RE.all(s, 0.15); },
           after: [
             { who: 'mage', mood: 'neutral', friends: { duelist: 'duck' }, cueWord: 'robbed', text: "This one's for whoever's sleeping there. So they don't feel robbed." },
             { say: "Something under the heap lets out a long breath. The air on the slope turns warm, and everyone feels better." },

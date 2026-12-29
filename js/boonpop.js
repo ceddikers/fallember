@@ -10,6 +10,7 @@
 
 const BoonPop = {
   pops: [],          // { id, u, t0, named }
+  due: [],          // { t0, fn }: shapes made at their own moment
   own: {},           // (outside a run: what has shown its name)
   name: id => (id.startsWith('up.') ? UPGRADES[id.slice(3)].name : id.startsWith('gear.') ? GEAR[id.slice(5)].name : BOONS[id].name),
   flash: {},         // a counter that just fired: key -> fight time
@@ -33,14 +34,16 @@ const BoonPop = {
     const id = this.find(e.key, e.unit); if (!id || e.key === 'coinFlip') return;          // (Six-Shot's coin says its own name as it lands: js/gunman.js)
     const S = Run.s || this.own, C = S.boonFired = S.boonFired || {}; C[id] = (C[id] || 0) + 1;
     // a boon that fires as the fight starts waits for the intro to end
-    const F = V.F, t0 = Math.max(e.t, F && F.intro ? F.intro.end + 0.2 : 0);
+    const F = V.F; let t0 = Math.max(e.at || e.t, F && F.intro ? F.intro.end + 0.2 : 0);          // (at: plan 91, a name that comes a little later than its event)
     // the same boon on the same one, close together, makes one pop
     if (this.pops.some(p => p.id === id && p.u === e.unit && Math.abs(p.t0 - t0) < 0.6)) return;
-    const stack = this.pops.filter(p => p.u === e.unit && p.t0 > t0 - 0.9).length;
-    this.pops.push({ id, u: e.unit, t0: t0 + stack * 0.22, named: C[id] <= 3 });
+    // (plan 91) several at once, one after another: a name stays up long enough to be read before the next one takes its place
+    for (const p of this.pops) if (p.u === e.unit) t0 = Math.max(t0, p.t0 + this.gap(p));
+    this.pops.push({ id, u: e.unit, t0, named: C[id] <= 3 });
     if (BOON_COUNTERS.some(c => c[0] === e.key)) this.flash[e.key + (e.unit ? '@' + e.unit.kind : '')] = e.t;
-    Sfx.play('uiMove', Math.max(0, t0 + stack * 0.22 - F.t));
+    Sfx.play('uiMove', Math.max(0, t0 - F.t));
   },
+  gap: p => (p.named ? 0.6 : 0.22),
   // where a pop stands: over the one it helped, or over the middle of the party
   spot(V, u) {
     if (u && V.F && typeof fuBenched === 'function' && fuBenched(V.F, u)) { const H = V.F.living('hero'), b = H.reduce((m, q) => (q.x < m.x ? q : m), H[0] || u); return View.toUI(b.x - 34, Math.min(...H.map(q => q.y)) - 90); }          // (plan 73: Tess from the bench, where she leaps in)
@@ -51,14 +54,14 @@ const BoonPop = {
     return View.toUI(x, top - 14);
   },
   // (plan 70) a close-up hides the pops: an upgrade that still has its name to show waits for it to end
-  wait(t) { let n = 0; for (const p of this.pops) if (p.named && p.id.startsWith('up.')) p.t0 = Math.max(p.t0, t + 0.05 + n++ * 0.22); },
+  wait(t) { const n = new Map(); for (const p of this.pops) if (p.named && p.id.startsWith('up.')) { p.t0 = Math.max(p.t0, t + 0.05 + (n.get(p.u) || 0)); n.set(p.u, p.t0 - t - 0.05 + this.gap(p)); } },
   // a line of text at (x, y) that a boon's name would cover: how far down it goes to be clear of it (main.js, View.sayLines)
   clear(x, y, hw, t) { let d = 0; for (const p of this.pops) if (p.at && p.at[3] === t && Math.abs(p.at[0] - x) < hw + 40 && y + d > p.at[1] - 1 && y + d - 9 < p.at[2]) d = p.at[2] + 10 - y; return d; },
   draw(t) {
     const V = View, F = V.F; if (!F) return;
     this.pops = this.pops.filter(p => t < p.t0 + 1.4);
     for (const p of this.pops) {
-      const k = t - p.t0; if (k < 0) continue;
+      const k = t - p.t0; if (k < 0 || this.pops.some(q => q !== p && q.u === p.u && q.t0 > p.t0 && t >= q.t0)) continue;          // (the next one is up)
       const a = Math.min(uiEase(k, 0.12), 1 - clamp((k - 1.0) / 0.4, 0, 1)), at = this.spot(V, p.u), x = Math.round(at.x), y = Math.round(at.y - Math.min(k, 0.5) * 16);
       const g = UI.g; g.save(); g.globalAlpha = a;
       const pop = k < 0.1 ? 1 + (0.1 - k) * 4 : 1; p.at = [x, y - 12, y + (p.named ? 26 : 14), t];
@@ -99,7 +102,14 @@ const BoonPop = {
     const t = e.t, d = q => Math.max(0, t + q - V.F.t);
     if (e.type === 'boonHit') {
       const u = e.unit, c = SigFx.body(V, u);
-      if (e.kind === 'twice') {
+      if (e.kind === 'twice' && e.twin) {
+        // (plan 91, Double Finish) the finisher's second hit: a thread of light across them, and the cut he left there opens
+        const T = SG_VIOLET, w = 0.22, dir = u.side === 'enemy' ? 1 : -1;
+        Fx.kind('upSlit', { x: c.x, y: c.y, r: 62, w: 15, dir, t0: t + w - 0.14, life: 0.74 });
+        V.lights.push({ x: c.x, y: c.y, r: 64, col: [190, 150, 255], a: 0.4, t0: t + w, life: 0.35 }); V.shake = { t0: t + w, amp: 4, dir, len: 0.26 };
+        SigFx.struck(V, { unit: u, dmg: e.dmg, killed: u.down }, t + w, e.from, 'crit', dir);
+        Sfx.play('windA', d(w - 0.14)); Sfx.play('hitClean', d(w));
+      } else if (e.kind === 'twice') {
         // Third Spell: her spell strikes again, a violet ring closing on the enemy, then the blow
         Fx.ring({ x: c.x, y: c.y, t0: t, r0: 34, r1: 4, life: 0.25, tones: SG_VIOLET.slice(2) });
         Fx.ring({ x: c.x, y: c.y, t0: t + 0.25, r0: 4, r1: 30, life: 0.35, tones: ['#ffffff', SG_VIOLET[3], SG_VIOLET[2]] });
@@ -178,6 +188,30 @@ const BoonPop = {
         Fx.ring({ x: c.x, y: c.y, t0: t + 0.32, r0: 4, r1: 22, life: 0.35, tones: [T[4], T[3], T[2]] });
         V.lights.push({ x: c.x, y: c.y, r: 40, col: [255, 220, 140], a: 0.35, t0: t + 0.32, life: 0.35 });
         V.num(u, null, 0, '+' + e.heal, 'heal', t + 0.34); Sfx.play('mend', d(0.28));
+      } else if (e.kind === 'upAll') {
+        // (plan 91, All at Once) each of her other Echoes flies out at it and bursts in its own way, one after another (and she keeps them)
+        const a = SigFx.body(V, e.from), n = e.i || 0, T = MFX[e.el] || MFX.frost, w = 0.12 + n * 0.17, hexRgb = [1, 3, 5].map(q => parseInt(T[2].slice(q, q + 2), 16)), seed = (Math.round(t * 61) + n * 37) & 1023, X = c.x + [0, -13, 12, -4][n % 4], Y = c.y - 6 + [-4, 6, -12, 10][n % 4];
+        Fx.kind('echoFly', { out: true, el: MFX[e.el] ? e.el : 'frost', x0: a.x, y0: a.y - 8, x1: X, y1: Y, up: 20 + 16 * (n % 3), life: 0.26, t0: t + w, seed });
+        this.due.push({ t0: t + w + 0.26, fn: () => Fx.kind('echoBurst', { el: MFX[e.el] ? e.el : 'frost', x: X, y: Y, r: e.el === 'fire' ? 27 : 38, life: 0.46, t0: t + w + 0.26, seed }) });          // (made as it bursts, so it's in front of the ice or fire her spell has left there)
+        V.lights.push({ x: c.x, y: c.y, r: 48, col: hexRgb, a: 0.4, t0: t + w + 0.26, life: 0.3 });
+        SigFx.struck(V, { unit: u, dmg: e.dmg, killed: u.down }, t + w + 0.26, e.from, 'good', -1);
+        Sfx.play('flare', d(w)); Sfx.play('hitGood', d(w + 0.26));
+      } else if (e.kind === 'upGlare') {
+        // (plan 91, Bright Enough to Burn) the light of her heal comes down on them as well, and burns
+        const T = SG_GOLD, uv = V.of(u), w = 0.4 + 0.07 * (u.id % 3);          // (after the heal: the camera is on whoever she healed until then)
+        Fx.kind('pBeam', { x: u.x, y: (uv && uv.y) || u.y, h: 150, w: 7, T, t0: t + w - 0.06, life: 0.42 });
+        Fx.kind('sgBloom', { x: c.x, y: c.y, r: 24, n: 13, core: 5, tones: T, life: 0.32, t0: t + w, seed: (Math.round(t * 57) + u.id) & 1023 });
+        V.lights.push({ x: c.x, y: c.y, r: 60, col: [255, 226, 150], a: 0.45, t0: t + w, life: 0.35 });
+        SigFx.struck(V, { unit: u, dmg: e.dmg, killed: u.down }, t + w, e.from, 'good', -1); Sfx.play('flare', d(w));
+      } else if (e.kind === 'upSome' || e.kind === 'upGot') {
+        // (plan 91) Some for You: a part of what she did to it flies back to the one who needs it most. I've Got You: her light reaches them as they drop
+        const a = SigFx.body(V, e.from), T = SG_GOLD, got = e.kind === 'upGot', off = got ? 0.32 : 0, fly = off + (got ? 0.28 : 0.34);          // (off: whoever was hit is back on their spot when it arrives)
+        if (got) Fx.ring({ x: a.x, y: a.y, t0: t + off - 0.1, r0: 4, r1: 26, life: 0.3, tones: [T[4], T[3], T[2]] });
+        for (let i = 0; i < (got ? 3 : 1); i++) Fx.kind('sgComet', { x0: a.x, y0: a.y, x1: c.x, y1: c.y, h: 22 + i * 14, tones: T, size: got ? 2.4 : 2, fly: 1, life: fly - off, t0: t + off + i * 0.04, seed: (Math.round(t * 41) + i * 91) & 1023, trail: 0.7 });
+        Fx.ring({ x: c.x, y: c.y, t0: t + fly, r0: 4, r1: got ? 32 : 22, life: 0.36, tones: [T[4], T[3], T[2]] });
+        Fx.kind('motes', { x: u.x, y: u.y - 4, w: 13, n: got ? 16 : 9, tones: T, t0: t + fly, life: 0.8 });
+        V.lights.push({ x: c.x, y: c.y, r: got ? 58 : 40, col: [255, 220, 140], a: 0.4, t0: t + fly, life: 0.4 });
+        V.num(u, null, 0, '+' + e.heal, 'heal', t + fly + 0.02); Sfx.play('mend', d(fly - 0.04));
       } else if (e.kind === 'upNotYet') {
         // Not Done Yet lights up the protected ally.
         const T = ['#6a4a10', '#d8a030', '#ffe08a', '#ffffff'];
@@ -230,8 +264,8 @@ const BoonPop = {
     if (e.type === 'boonHit' || e.type === 'boonRise') { try { BoonPop.event(this, e); } catch (err) { console.error(err); } return; }
     return on.call(this, e);
   };
-  View.draw = function (g, t) { const r = draw.call(this, g, t); try { BoonPop.drawWhelp(this, g, t); } catch (err) {} return r; };
-  View.reset = function (F) { BoonPop.pops = []; BoonPop.flash = {}; BoonPop.whelpT = null; return reset.call(this, F); };
+  View.draw = function (g, t) { BoonPop.due = BoonPop.due.filter(d => t < d.t0 || (d.fn(), false)); const r = draw.call(this, g, t); try { BoonPop.drawWhelp(this, g, t); } catch (err) {} return r; };
+  View.reset = function (F) { BoonPop.pops = []; BoonPop.due = []; BoonPop.flash = {}; BoonPop.whelpT = null; return reset.call(this, F); };
   // (drawn with the damage numbers: the screen's own layer, over the stage)
   const nd = Nums.draw;
   Nums.draw = function (t, o) { const r = nd.call(this, t, o); if (App.screen === 'fight' && !(o && o.hidden)) { try { BoonPop.draw(t); } catch (err) { console.error(err); } }
@@ -240,3 +274,19 @@ const BoonPop = {
 })();
 // (Gold Tooth) gold from the road's events doubled too
 if (typeof RE !== 'undefined') { const g0 = RE.gold; RE.gold = function (s, n) { return g0.call(this, s, n > 0 && Run.runMod('goldMore') >= 1 ? n * 2 : n); }; }
+
+// (plan 91, Double Finish) a cut opening: a white thread first (0.14 s), then a dark slit with violet lips and a gold thread along
+// it, which closes again and breaks up along its own line. r: half its length. w: half its height at the middle.
+if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {
+  upSlit(q, e, u, dt) {
+    const L = e.r, X = Math.round(e.x), Y = Math.round(e.y), m = -0.42 * (e.dir || 1), o = easeOut(clamp((dt - 0.14) / 0.06, 0, 1)), c = clamp((dt - 0.38) / 0.26, 0, 1), H = e.w * o * (1 - c * c), n = Math.round(L * easeOut(clamp(dt / 0.1, 0, 1)));
+    const run = (x, y0, y1, col) => { if (y1 > y0) { q.fillStyle = col; q.fillRect(X + x, Y + Math.round(x * m) + y0, 1, y1 - y0); } };
+    for (let x = -n; x <= n; x++) {
+      const k = 1 - Math.abs(x) / L, h = Math.round(H * Math.pow(Math.max(0, k), 0.75));
+      if (h < 1) { if (c < 1 && (dt < 0.4 || hash2(x >> 2, 7, 3) > (dt - 0.4) * 4)) run(x, 0, 1, dt < 0.2 ? '#ffffff' : '#e2ccff'); continue; }
+      const lip = Math.max(1, Math.round(h * 0.3)); run(x, -h, h + 1, '#a060ff'); run(x, -h, -h + 1, '#ffffff'); run(x, h, h + 1, '#e2ccff'); run(x, -h + lip + 1, h - lip, '#1a0a34'); if (h > 4) run(x, Math.round(h * 0.15), Math.round(h * 0.15) + 1, '#ffd060');
+    }
+    // splinters off both ends as it closes
+    if (dt > 0.2) for (let i = 0; i < 10; i++) { const s = i % 2 ? 1 : -1, k = (dt - 0.2) * (60 + 70 * hash2(i, 3, 5)), x = s * (L * (0.5 + 0.4 * hash2(i, 9, 1)) + k), y = x * m + (hash2(i, 5, 2) - 0.5) * (10 + k * 0.6); if (u < 0.6 + 0.4 * hash2(i, 1, 8)) { q.fillStyle = i % 3 ? '#a060ff' : '#ffd060'; q.fillRect(Math.round(X + x), Math.round(Y + y), i % 3 ? 2 : 3, 1); } }
+  },
+});

@@ -1,0 +1,124 @@
+{
+  "options": {
+    "gifts": true,
+    "seed0": 1363,
+    "n": 24,
+    "skills": [
+      0.65
+    ],
+    "only": "The Juggler",
+    "areas": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "stages": [
+      "early",
+      "late",
+      "elite",
+      "boss",
+      "opt",
+      "arena",
+      "event",
+      "hunt",
+      "spar"
+    ]
+  },
+  "before": {
+    "completed": 22,
+    "wins": 13,
+    "errors": 2
+  },
+  "after": {
+    "completed": 24,
+    "wins": 14,
+    "errors": 0
+  },
+  "exactMatches": 22,
+  "verifiedLandings": 75,
+  "landingKOs": 6,
+  "recovered": [
+    {
+      "seed": 1372,
+      "won": 0,
+      "downs": 3,
+      "time": 281.8,
+      "landings": [
+        {
+          "seed": 1372,
+          "slot": 1,
+          "hero": "hero",
+          "ko": false,
+          "damage": 0
+        },
+        {
+          "seed": 1372,
+          "slot": 2,
+          "hero": "mage",
+          "ko": false,
+          "damage": 0
+        },
+        {
+          "seed": 1372,
+          "slot": 0,
+          "hero": "hero",
+          "ko": false,
+          "damage": 0
+        },
+        {
+          "seed": 1372,
+          "slot": 1,
+          "hero": "healer",
+          "ko": false,
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "seed": 1373,
+      "won": 1,
+      "downs": 1,
+      "time": 236.4333,
+      "landings": [
+        {
+          "seed": 1373,
+          "slot": 0,
+          "hero": "mage",
+          "ko": false,
+          "damage": 0
+        },
+        {
+          "seed": 1373,
+          "slot": 1,
+          "hero": "hero",
+          "ko": false,
+          "damage": 0
+        },
+        {
+          "seed": 1373,
+          "slot": 2,
+          "hero": "duelist",
+          "ko": false,
+          "damage": 0
+        },
+        {
+          "seed": 1373,
+          "slot": 0,
+          "hero": "duelist",
+          "ko": false,
+          "damage": 0
+        },
+        {
+          "seed": 1373,
+          "slot": 2,
+          "hero": "hero",
+          "ko": false,
+          "damage": 0
+        }
+      ]
+    }
+  ]
+}

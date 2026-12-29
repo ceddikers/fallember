@@ -5,17 +5,21 @@ const SkillPreview = {
   // Short enough for the portrait panel. Show the reason to try the move there,
   // leaving the exact conditions and numbers to the unlock and equipped cards.
   tips: {
-    firebreak: 'Time both cuts to spend Heat on a ward.',
+    firebreak: 'Two Clean cuts can spend 2 embers on a ward.',
     kilnfall: 'Hit all enemies with stone. Add Burn with Fire Echo.',
     halfMeasure: 'Spend up to 2 Marks and keep the rest.',
     sunderShot: 'Strip Protect and Shell with a clean shot.',
     vespers: 'Cut magic damage to the party for 2 turns.',
+    holdOnTight: 'All 3 notes Clean confuse one enemy for 2 turns.',
+    openTheDoor: 'Hit all enemies twice and heal the party.',
+    lighthouse: 'Sweep one enemy three times, then hold the light on them.',
+    asLoud: 'Hit all enemies with every key, and hardest with the last.',
     cinderWheel: 'Cut through the group twice and recover quickly.',
     heartfire: 'Land one massive thrust. Long recovery.',
     twinEmbers: 'Three cuts. Recover sooner than Last Ember.',
     callPeacock: 'Play back 5 notes. Every enemy takes 9 hits.',
     callMammoth: 'Tap with every step. Every enemy takes 6 hits.',
-    callLion: 'Press 7 keys: short, short, long. Every enemy takes 7 hits.',
+    callLion: 'Enter 7 keys. Every enemy takes 7 hits.',
     callAmmonite: 'Draw 3 times. Every enemy takes 5 hits.',
     callSpider: 'Press 5 keys. Every enemy takes 7 hits.',
     searBrand: 'Weaken one enemy before it attacks.',
@@ -24,15 +28,23 @@ const SkillPreview = {
     sunbreaker: 'Hit every enemy hard. Long recovery.',
     backdraft: 'Time both strikes. A clean finish Stuns.',
     wildfire: 'Start on one enemy and spread Burn to all.',
-    furnace: 'Charge a fiery ultimate against all enemies.',
+    furnace: 'Press 5 keys. Every enemy takes 18 hits.',
+    runawayBlade: 'Tap to throw, kick, catch and land.',
+    ashfall: 'Hit every enemy 3 times. Land cleanly to Blind them.',
+    splitSecond: 'A Clean slash can spend 2 embers for +25% damage.',
+    everyEmber: 'Press 7 keys. One enemy takes 10 hits.',
     hearthguard: 'Cut physical damage to the party for 3 turns.',
     stoneWard: 'Ward the party until Sophie acts again.',
     tailwind: "Bring an ally's next turn forward with Haste.",
-    stormLattice: 'Spend 4 Focus on one massive lightning strike.',
+    stormLattice: 'All Clean paralyzes the main target for 2 turns.',
     hailbloom: 'Freeze all enemies with a clean cast.',
     riptide: 'Push one enemy back in the turn order.',
     chainSpark: 'Bounce 4 hits between enemies.',
     fireLark: 'Set one foe on fire with a two-hit spell.',
+    thinIce: 'Hit all foes twice. A Water Echo adds Slow.',
+    cloudNine: 'Strike one foe. A Water Echo adds Stun.',
+    closedBook: 'Hit all foes. An Earth Echo adds Silence.',
+    smallWorld: 'Each Echo doubles its matching element.',
     rend: 'Spend Marks to make a foe bleed for 3 turns.',
     expose: "Stop dodges and boost Simon's crit chance.",
     feint: 'Wait for the thrust to delay a foe and add Marks.',
@@ -40,8 +52,16 @@ const SkillPreview = {
     waltz: 'Build Marks with six quick hits.',
     arabesque: 'Earn Haste with three clean hits.',
     fleche: 'Aim for gold to add 3 Marks in one thrust.',
-    deathSpiral: 'Spend Marks and leave a foe Vulnerable.',
-    heartseeker: 'Bypass half the Plate on a tough target.',
+    deathSpiral: 'Finish the keys for Doom or, against immune foes, Vulnerable.',
+    tripleAxel: 'Lift one enemy, add Marks, then drop on it.',
+    blackIce: 'Hit every enemy 4 times and Mark them all.',
+    partyOfOne: 'Spend Marks. More keys bring more copies.',
+    brilliant: 'Press 7 keys. Spend Marks to hit every enemy.',
+    joyride: 'Hold 3 shots. Ride a giant arrow into one enemy.',
+    timber: 'Hold 3 shots. Drop a tree on every enemy.',
+    longShot: 'Hold one long shot for one huge hit.',
+    runWild: 'Press 7 keys. Every animal runs through every enemy.',
+    heartseeker: 'Pierce armor. A Clean shot inflicts Poison for 2 turns.',
     arrowRain: 'Hit all foes 3 times. Full damage in the air.',
     piercingShot: 'Pierce every enemy and ignore 25% of Plate.',
     hawkDive: 'Land a critical hit with a clean shot.',
@@ -57,6 +77,10 @@ const SkillPreview = {
   // A recruit may already know both skills, even if one isn't equipped.
   links: {
     firebreak: ['heartfire', 'Aim Heartfire at a Burning foe. With 2 embers ready, land both Firebreak cuts cleanly.'],
+    splitSecond: ['phoenixSpiral', 'Build Heat with six Clean cuts. Spend 2 embers on a Clean slash for +25% damage.'],
+    partyOfOne: ['waltz', 'Start with 8 Focus. A Clean Blade Waltz sets up 5 Marks for Party of One.'],
+    longShot: ['bowShot', 'Fill Steady with two Clean attacks. Save the guaranteed crit for the big arrow.'],
+    openTheDoor: ['lanternComet', 'Build Resonance to heal more HP when the door opens.'],
     kilnfall: ['fireLark', 'Fire Lark leaves a Fire Echo. Kilnfall uses it to spread Burn.'],
     halfMeasure: ['coup', 'Spend plain Marks first. Save a golden Mark for Coup to make its last hit count.'],
     sunderShot: ['study', 'Study first. A clean Sunder Shot also weakens that enemy for 2 turns.'],
@@ -119,6 +143,9 @@ const SkillPreview = {
     r2Panel(g, 16, 82, 264, 192, { lean: 8 });
     uiText('PREVIEW', 35, 99, { color: HOT[1], track: 2 });
     uiText(m.ally ? 'SUPPORT' : m.all ? 'ALL ENEMIES' : m.hops || id === 'wildfire' ? 'MULTIPLE TARGETS' : 'SINGLE TARGET', 263, 99, { align: 'right', color: HY.dim });
+    // an endgame move: the move itself (js/moveclips.js)
+    const film = typeof MoveClips !== 'undefined' && MoveClips.draw(g, id, 24, 105, 248, 130, age - 0.12);
+    if (!film) {
     g.save(); g.beginPath(); g.rect(28, 103, 240, 126); g.clip();
     const floor = 218, tx = 221, ty = 176, p = c.pose;
     const x = Math.round(82 + (p.adv || 0) * (m.ranged ? 0 : 55));
@@ -168,7 +195,8 @@ const SkillPreview = {
     if (seq) uiBox(36 + Math.round(seq.t0 * scale), 234, Math.round(seq.T * scale), 6, HOT[1]);
     else for (const b of c.presses) uiBox(35 + Math.round(b.L * scale), 233, 3, 8, t >= b.L ? HOT[1] : HY.dim);
     uiBox(35 + Math.round(t * scale), 231, 2, 12, CREAM);
-    uiText(this.cue(a), 146, 260, { align: 'center', color: CREAM });
+    }
+    uiText(this.cue(a), 146, film ? 254 : 260, { align: 'center', color: CREAM });
     this.drawLink(g, E.kind, id);
     if (!LevelShow.swap) {
       const labels = m.ult ? [shownKey('E') + '   EQUIP', shownKey('SPACE') + '   KEEP CURRENT'] : [shownKey('SPACE') + '   EQUIP', 'K   LEAVE OUT'];

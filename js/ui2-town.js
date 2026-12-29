@@ -53,7 +53,7 @@ const TK = {
   },
   // the footer: what the choice does in plain words (two lines when it is long), and the keys as buttons.
   // pairs: [[KEY, what]] as uiKeys took them; deny: when a choice was refused (the words shake)
-  foot(say, pairs, deny) {
+  foot(say, pairs, deny, msg) {
     const g = UI.g, y = 341, m = App.mouse;
     footBar(null, null);
     const parts = (pairs || []).map(([k0, what]) => { const k = typeof shownKey === 'function' ? shownKey(k0) : k0; return { k, k0, what, kw: uiTextW(k) + 8, ww: uiTextW(what) }; });
@@ -70,12 +70,15 @@ const TK = {
       uiText(p.what, X + p.kw + 3, y, { color: over ? HOT[0] : HY.body });
       X += p.kw + p.ww + 18;
     }
+    // Short notices replace the hint instead of masking the last list entry, a fighter or a tab.
+    const notice = msg && App.wall - msg.t0 < 1.8;
+    if (notice) say = msg.text;
     if (!say) return;
     const room = keysX - 24 - 16, dk = deny ? uiDeny(UIA.now() - deny) : 0;
-    if (uiTextW(say) <= room) { uiText(say, 24 + dk, y, { color: CREAM }); return; }
-    const L = uiWrapLines(say, room);
-    uiText(L[0], 24 + dk, y - 5, { color: CREAM });
-    if (L[1]) uiText(L.length > 2 ? L.slice(1).join(' ') : L[1], 24 + dk, y + 6, { color: CREAM });
+    const color = notice ? HOT[1] : CREAM;
+    if (uiTextW(say) <= room) { uiText(say, 24 + dk, y, { color }); return; }
+    const L = uiWrapLines(say, room), top = L.length > 2 ? 334 : y - 5;
+    L.forEach((line, i) => uiText(line, 24 + dk, top + i * 11, { color }));
   },
   version() { uiText(VERSION, UW - 6, UH - 2, { color: HY.faint, align: 'right' }); },
   // a line said for a moment (made, refused, traded): a short steel blade above the footer, rising in and fading
@@ -248,7 +251,8 @@ function gateParty(T, rows, open) {
   const hov = T.figAt ? T.figAt() : null;          // (from the last frame's figures, before they are drawn again)
   T.figs = []; T.figTag = null;
   if (!n || pi < 0) return;
-  const step = n > 4 ? 64 : n > 2 ? 76 : 92, x0 = 470 - ((n - 1) * step) / 2;
+  // Stand below the commands, clear of the details card and its shadow, including on hover.
+  const step = n > 4 ? 57 : n > 2 ? 74 : 92, x0 = 152 - ((n - 1) * step) / 2;
   const order = kinds.map((k, j) => j).sort((a, b) => (kinds[a] === hov) - (kinds[b] === hov) || b - a);
   for (const j of order) {
     const kind = kinds[j], on = kind === hov, nm = `full.${kind}.stand`, im = pic(nm, 1);
@@ -264,17 +268,17 @@ function gateParty(T, rows, open) {
   }
 }
 
-// (2026-12-11, polish) the figure pointed at: their name on a small hot plate just over their head, over the card
+// The selected fighter's name goes in the gap between the commands and the party.
 function gateTag(T) {
   const f = T.figTag; if (!f) return;
-  const g = UI.g, nm = KITS[f.kind].name.toUpperCase(), w = uiTextW(nm, { track: 1 }) + 16, nx = Math.round(f.x - w / 2), ny = Math.round(f.y - 15);
+  const g = UI.g, nm = KITS[f.kind].name.toUpperCase(), w = uiTextW(nm, { track: 1 }) + 16, nx = clamp(Math.round(f.x - w / 2), 6, 302 - w), ny = Math.round(f.y - 15);
   slab(g, nx + 2, ny + 2, w, 12, 3, '#05040a'); slab(g, nx, ny, w, 12, 3, HOT[3]);
   g.fillStyle = HOT[1]; g.fillRect(nx + 3, ny + 11, w - 6, 1);
   uiText(nm, nx + w / 2 + 1, ny + 9, { color: '#ffffff', align: 'center', track: 1 });
 }
 
 // the Gate's card for Set out: where the run goes and what everyone's gear does on it
-function gateGoCard(T, r, x, y, tw) {
+function gateGoCard(T, r, x, y, tw, bottom) {
   const D = T.goDest, area = D ? D.area : r.area;
   const an = 1;
   const A = typeof ACTS !== 'undefined' ? ACTS[3 * (area - 1) + an] : null;
@@ -309,6 +313,6 @@ function gateGoCard(T, r, x, y, tw) {
   if (!fx.length) return;
   y += 8; TK.head('SPECIAL EFFECTS', x, y); y += 13;
   let shown = 0;
-  for (const s of fx) { if (y + uiWrapLines(s, tw).length * 11 > 196) break; y = uiWrap(s, x, y, tw, { color: HY.gold }) + 2; shown++; }
+  for (const s of fx) { if (y + uiWrapLines(s, tw).length * 11 > bottom - 6) break; y = uiWrap(s, x, y, tw, { color: HY.gold }) + 2; shown++; }
   if (shown < fx.length) uiText('and ' + (fx.length - shown) + ' more', x, y + 2, { color: HY.dim });
 }

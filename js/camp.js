@@ -481,7 +481,11 @@ const Camp = {
   // The whole scene through the lens, framed close (zoomed 2) with the fire a little right of the middle of the
   // screen, clear of the run's side panel, the title above and the two choices below.
   draw(ctx, t) {
-    const F = CAMP.fire, S = { x: 806, y: 438 }, f0 = Lens.focus;
+    // At the stop, frame everyone below the two rows of choices and to the right
+    // of the party panel. Illustrated conversations keep their own cameras.
+    const choosing = App.screen === 'run' && RunUI.mode === 'rest' && RunUI.hubOn?.();
+    const wide = choosing && typeof Camp5 !== 'undefined' && Camp5.rival();
+    const F = CAMP.fire, S = choosing ? { x: wide ? 846 : 806, y: 474 } : { x: 806, y: 438 }, f0 = Lens.focus;
     const times = typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.supper;
     const play = typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.play;
     const lesson = typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.lesson;
@@ -495,7 +499,7 @@ const Camp = {
       this.play.frame(t);
     }
     this.lesson = lesson ? new FrostLesson(lesson, t) : null;
-    const focus = this.lesson?.focus || 0, z = lerp(CAMP.zoom, 3.85, focus);
+    const focus = this.lesson?.focus || 0, z = lerp(choosing ? (wide ? 1.76 : 2.06) : CAMP.zoom, 3.85, focus);
     Cam.zoom = z; Cam.ox = S.x - VW / 2 - (F.x * APX - VW / 2) * z; Cam.oy = S.y - VH / 2 - ((F.y - 12) * APX - VH / 2) * z;
     if (focus) {
       Cam.ox = lerp(Cam.ox, -(380 * APX - VW / 2) * z, focus);

@@ -50,12 +50,37 @@ const HERO_FIN = {
     keys: [[-0.34, 'fnBdG', 0.14], [-0.21, 'fnBdA', 0.13, 'out'], [-0.14, 'fnBdLoad', 0.07], [0, 'fnBdS', 0.14, 'in'], [0.16, 'fnBdF', 0.15, 'out'], [0.36, 'fnBdE', 0.19]] } },
   // Wildfire Relay. Bloodwing: bent low with his arms spread like wings, the blade one of them, a spin round through it,
   // and every fire it lit leaps up at once
-  wildfire: { fx: 'flare', def: { wt: 8, str: 0.9, mag: 0.3, wind: -0.26, sfx: 'windC',
+  wildfire: { fx: 'flare', def: { wt: 8, str: 0.7, mag: 0.3, all: true, wind: -0.26, sfx: 'windC',
     keys: [[-0.32, 'fnWrG', 0.16], [-0.165, 'fnWrLoad', 0.155], [0, 'fnWrS', 0.165, 'in'], [0.16, 'fnWrF', 0.15, 'out'], [0.36, 'fnWrE', 0.16]] } },          // (no slash: the spin's blade fire closed into a ring over him)
+  // Firebreak (2026-12-28: every move of his has one now). Up off his knee, the blade torn up out of the split he made, and the wall comes with it
+  firebreak: { fx: 'none', def: { wt: 9, str: 0.8, mag: 0.3, wind: -0.28, sfx: 'windC',
+    keys: [[-0.34, 'fnPsG', 0.16], [-0.18, 'fnPsLoad', 0.16], [0, 'fnPsS', 0.17, 'in'], [0.16, 'fnPsF', 0.15, 'out'], [0.4, 'fnPsE', 0.22]] } },
+  // Hearthguard. With both presses clean the fire he put round the party goes out at everyone else: the one hit of a move that otherwise only looks after people
+  // (all: every enemy; the engine turns him to them)
+  hearthguard: { fx: 'none', def: { wt: 8, str: 0.6, mag: 0.6, all: true, wind: -0.3, sfx: 'windC',
+    keys: [[-0.4, 'fnSuG', 0.18], [-0.18, 'fnSuLoad', 0.22], [0, 'fnSuS', 0.17, 'in'], [0.16, 'fnSuF', 0.16, 'out'], [0.5, 'fnSuE', 0.28]] } },
 };
+// His last four moves are films (js/plus/ash-end-*.js). Each draws its own extra hit (scene.encore), and says there when it lands and how much longer it makes the
+// film: AE.film puts those times here, over these
+Object.assign(HERO_FIN, {
+  // his three older ultimates: what's seen of it is in js/ash-again-fin.js, on the clock of these
+  lastEmber: { fx: 'none', gap: 2.1, end: 1.6, tail: [[1.2, 'settle', 0.24], [1.56, 'home', 0.32]], def: { wt: 14, str: 1.3, mag: 0.6, wind: -0.2,
+    keys: [[-1.42, 'leUp', 0.4], [-0.62, 'leG', 0.2], [-0.42, 'leFlick', 0.09, 'in'], [-0.06, 'leTurn', 0.24], [0, 'leTurn', 0.05]] } },
+  twinEmbers: { fx: 'none', gap: 2.15, end: 1.7, tail: [[1.3, 'settle', 0.24], [1.66, 'home', 0.32]], def: { wt: 14, str: 1.4, mag: 0.7, wind: -0.2,
+    keys: [[-1.45, 'teFace', 0.34], [-0.94, 'teFace', 0.05], [-0.76, 'teCatch', 0.07, 'out'], [-0.44, 'teG', 0.24], [-0.12, 'teLoad', 0.28], [0, 'teS', 0.12, 'in'], [0.2, 'teF', 0.16, 'out'], [0.7, 'teE', 0.3]] } },
+  furnace: { fx: 'none', at: 23.35, more: 2.95, end: 1.3, tail: [[0.98, 'ready', 0.22], [1.26, 'home', 0.3]], def: { wt: 14, str: 1.3, mag: 1.1, all: true, wind: -0.2,
+    keys: [[-1.62, 'ready', 0.2], [-1.44, 'fuUp', 0.14, 'out'], [-1.28, 'fuDown', 0.12, 'in'], [-0.5, 'fuGrip', 0.3], [-0.12, 'fuGrip', 0.05], [0, 'fuTear', 0.11, 'in'], [0.24, 'fuEnd', 0.16, 'out']] } },
+  runawayBlade: { fx: 'none', at: 4.56, more: 1.9, def: { wt: 10, str: 2.2, mag: 0.9, wind: -0.3, keys: [[0, 'ready', 0.1]] } },
+  ashfall: { fx: 'none', at: 5.44, more: 1.25, def: { wt: 10, str: 1.3, mag: 1.5, all: true, wind: -0.3, keys: [[0, 'ready', 0.1]] } },
+  splitSecond: { fx: 'none', at: 6.62, more: 1.42, def: { wt: 13, str: 4.6, mag: 2.2, wind: -0.3, keys: [[0, 'ready', 0.1]] } },
+  // the Old Mammoth hooks its tusks under all of them (js/arena-call-mammoth.js, CMM_HOOK), and his sword goes up with it
+  callMammoth: { fx: 'none', gap: 2.1, end: 2.12, tail: [[0.7, 'brandHigh', 0.1], [1.0, 'cfWatch', 0.3], [1.66, 'cfWatch', 0.3], [2.0, 'home', 0.26]], def: { wt: 14, str: 1.9, all: true, quiet: true, body: true, wind: -1.35, keys: [[-1.3, 'settle', 0.24], [-0.75, 'cfWatch', 0.24], [-0.3, 'brandLow', 0.16], [0, 'brandRise', 0.05, 'in'], [0.12, 'brandHigh', 0.1, 'out']] } },
+  everyEmber: { fx: 'none', at: 17.02, more: 3.0, def: { wt: 16, str: 4.2, mag: 4.6, wind: -0.3, keys: [[0, 'ready', 0.1]] } },
+});
 for (const id in HERO_FIN) HERO_FIN[id].def.fin = id;
 // How long after the last press the finishing hit lands: his follow-through out, then its own wind-up
 function finGap(D, b) {
+  if (D.gap) return D.gap;
   const out = Math.max(0, ...b.def.keys.map(k => k[0])), lead = -Math.min(0, ...D.def.keys.map(k => k[0]));
   return Math.max(0.58, out + 0.12 + lead);
 }
@@ -162,12 +187,13 @@ if (typeof document !== 'undefined') (function heroFin() {
   const hl0 = View.heroLands;
   View.heroLands = function (e) {
     const r = hl0.call(this, e), a = e.act;
+    if (a.move.scene || a.move.call) return r;          // (a film draws its own extra hit: scene.encore, js/plus/ash-end-kit.js)
     if (a.fin && a.fin.from === e.blow) { if (Settings.motion !== 'reduced') finSlow(this, a, e); if (a.fin.D.throw) finThrow(this, a); }
     if (e.blow.fin && a.fin) finLand(this, e);
     return r;
   };
   function finSlow(V, a, e) {
-    const b = a.fin.blow, foes = V.F.living('enemy'), wide = a.move.all && foes.length > 1;
+    const b = a.fin.blow, foes = V.F.living('enemy'), wide = (a.move.all || b.def.all) && foes.length > 1;
     // (from where he strikes; a hit he throws from where he stands is framed on the ones it hits, the throw flying in:
     // framed on him as well, the punch on contact zoomed in on the empty floor between them)
     const xs = wide ? foes.map(u => u.x) : [a.target.x], x0 = Math.min(a.move.ranged ? Infinity : V.strikeAt(a).x, ...xs), x1 = Math.max(...xs);
@@ -175,7 +201,7 @@ if (typeof document !== 'undefined') (function heroFin() {
     const cx = wide ? (x0 + x1) / 2 : a.target.x - V.dirOf(a.actor) * (a.move.ranged ? 30 : 18);
     V.slowmo = { t0: Math.max(e.t + 0.05, b.L - P.hit), x: cx, y: a.target.y - 30, ex: a.target.x, hx: cx, P, hold: 0.06 };          // (hold needs hx: where it drifts to while it stays in)
     const lead = V.slowmo.t0 - e.t;
-    Sfx.play('slowmo', lead); Sfx.play('cxSwellFire', lead + 0.02, Math.max(0.1, b.L - V.slowmo.t0 - 0.02));          // (2026-12-16: it was played with no length, which threw)
+    Sfx.play('slowmo', lead); const d = Math.max(0.1, b.L - V.slowmo.t0 - 0.02); if (SOUNDS.asPull) Sfx.play('asPull', lead + 0.02, { d, id: a.id }); else Sfx.play('cxSwellFire', lead + 0.02, d);          // (2026-12-16: it was played with no length, which threw)
   }
   // a hit thrown from where he stands (Sunbreaker's crescent): it leaves the blade D.throw before the blow and gets to the
   // one it was aimed at as it lands, then goes on through the rest
@@ -190,7 +216,7 @@ if (typeof document !== 'undefined') (function heroFin() {
     // (no whole-screen flash from the move's own effects, js/skillfx.js: held by the slow motion's stop, it washed the
     // screen out; the blow that wins the fight keeps its own)
     if (!e.finale && typeof HeroFx !== 'undefined' && HeroFx.flashes) HeroFx.flashes = HeroFx.flashes.filter(f => f.t0 < e.t - 1e-6);
-    Sfx.play('cxHitHero'); Sfx.play('ignite', 0.04); Sfx.play('cxTailHero', 0.5);
+    if (SOUNDS.asEnd) Sfx.play('asEnd'); else { Sfx.play('cxHitHero'); Sfx.play('ignite', 0.04); Sfx.play('cxTailHero', 0.5); }          // (asEnd, js/plus/ash-sfx.js: the three together rang for over a second after every finisher)
     const foes = V.F.units.filter(q => q.side === 'enemy' && (!q.down || q === u));
     const sd = (V.F.n || 1) * 7 + 3;
     switch (D.fx) {
@@ -402,3 +428,12 @@ if (typeof document !== 'undefined') (function heroFin() {
     },
   });
 })();
+
+// A last press with its own slow motion, and then the extra hit's: the interface stays away in between instead of coming back for a blink (js/main.js, drawing the fight).
+function finHide(F, t) {
+  const a = F.act; if (!a || !a.actor || a.actor.side !== 'hero' || !HERO_FIN[a.id]) return 0;
+  const P = a.blows.filter(b => !b.fin && b.input !== 'auto'), q = P[P.length - 1]; if (!q) return 0;
+  if (!q.grade) { if (View.slowK(t) > 0) a.slowAt = t; return 0; }
+  if (a.slowAt == null || q.L - a.slowAt > 0.15 || P.some(b => b.grade !== 'clean')) return 0;
+  return a.fin ? (t < a.fin.blow.L ? 1 : 0) : !a.done && t < q.L + 1.2 ? 1 : 0;          // (Wildfire spreads first, and only then is there an extra hit)
+}

@@ -27,7 +27,7 @@
         { who: 'duelist', mood: 'cold', friends: { mage: 'recoil' }, cueWord: "big", text: "There's a big one too, over the rise. I can see the pole." },
       ],
       choices: [
-        { label: 'Help it pick them up', sub: "Celestia loses 30 HP. {hero}'s ultimate starts the next fight full", fx: s => { RE.hurt(s, 'healer', 30); RE.ring(s, 'hero'); },
+        { label: 'Help it pick them up', sub: "Celestia loses 30 HP. {hero}'s ultimate starts the next fight full", blocked: RE.ringLock, fx: s => { RE.hurt(s, 'healer', 30); RE.ring(s, 'hero'); },
           after: [
             { who: 'healer', mood: 'hurt', friends: { mage: 'look' }, cueWord: 'Ow', text: "Ow, ow! Sophie, can I borrow your pencil? The long one." },
             { who: 'mage', mood: 'worried', text: "Here, use two. Like tongs." },
@@ -137,7 +137,7 @@
             { who: 'mage', mood: 'flustered', friends: { hero: 'notice' }, cueWord: 'faster', text: "I'm not! Look, it's going faster all by itself." },
             { say: 'She doesn\'t shake it. She looks at it every few minutes for the rest of the day.' },
           ], gain: '+1 ' + partName('caughtBolt', 'material') + '  ·  Sophie: +2 Focus next fight' },
-        { label: 'Pay it to keep the storm off your camp', sub: '-20 gold. Everyone heals 25% of max HP', need: s => s.gold >= 20,
+        { label: 'Pay it to keep the storm off your camp', sub: '-20 gold. Everyone heals 25% of max HP', need: s => s.gold >= 20, blocked: RE.healLock,
           fx: s => { RE.gold(s, -20); RE.all(s, 0.25); },
           after: [
             { say: 'That night it plants three rods around their camp and sits on a rock with its back to the fire. The lightning hits the rods and nothing else.' },
@@ -241,7 +241,7 @@
             { who: 'duelist', mood: 'neutral', text: "There. You can't even tell." },
             { who: 'healer', mood: 'stern', friends: { duelist: 'duck' }, text: 'I can. You left a gap in every row, Simon.' },
           ], gain: '+40 embers  ·  Everyone -10% HP' },
-        { label: 'Let {hero} walk in', sub: "{hero} loses 50 HP. Everyone's ultimate starts the next fight full", fx: s => { RE.hurt(s, 'hero', 50); RE.ring(s, 'all'); },
+        { label: 'Let {hero} walk in', sub: "{hero} loses 50 HP. Everyone's ultimate starts the next fight full", blocked: s => RE.ringLock(s, true), fx: s => { RE.hurt(s, 'hero', 50); RE.ring(s, 'all'); },
           after: [
             { who: 'mage', mood: 'worried', text: 'Your boots are smoking!' },
             { who: 'hero', mood: 'determined', friends: { mage: 'nod' }, cueWord: 'ten', text: "I know. Count to ten for me. Out loud, so I can hear you." },

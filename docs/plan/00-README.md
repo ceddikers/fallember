@@ -61,9 +61,14 @@ Sorted 2026-12-11. Status is as of that day.
 | 88-arena-salt-glass-last | The other three (fifteen fights), and one more new boss in reserve |
 | 89-pair-moves-storm | The ten pair moves staged again after the Naruto Storm team ultimates, on a new toolkit (js/pairkit.js), and then one full team move. Started 2026-12-26 |
 | 90-areas-1-to-3-again | The fights of areas 1 to 3 again, at the level of the Arena ("give those fights the same love"): bodies, hits, the place and one moment for each enemy. Rules unchanged. Weakest first; the table in the file says which are done. Started 2026-12-28 |
+| 91-every-move-again-ash | Level cap 50, and every attack, skill and ultimate looked at again, one fighter at a time. Ash built 2026-12-28, his two big ultimates rebuilt 2026-12-29. Each also gets four endgame moves at levels 33, 38, 43 and 48. Started 2026-12-28 |
+| 91-every-move-again-simon | The same for Simon: every move drawn again, an extra hit on each, four endgame moves. Built and checked 2026-12-29, not seen by the user yet |
+| 91-every-move-again-tess | The same for Tess, and a monster that turns up for one hit after each move she learned. Built and checked 2026-12-29, not seen by the user yet |
+| 91-every-move-again-celestia | The same for Celestia. Built and checked 2026-12-29, not seen by the user yet |
 | 92-campaign-balance | Codex's look at the whole road, area 1 to level 50: 2,440 fights before and after, XP for swapped and benched fighters, drops, three opening attacks. Built and online 2026-12-28 |
 | 93-endgame-tests | What came after it: the first Stranger's words, the final Stranger getting stuck, XP for beating area 6 again, the CRIT wheel. Built and online 2026-12-28 |
 | 103-runaways | A rare runaway for each of areas 2 to 6 and the charms made from them, eleven more road events for area 6, and unlocked boons turning up in every area. Built 2026-12-29, not seen by the user yet |
+| 100-every-move-again-sophie | Sophie's attack, skills and ultimates again, and four new moves at levels 33, 38, 43 and 48. Built 2026-12-28, checked in full fights 2026-12-29, waiting for approval |
 
 ## Done (in done/)
 | Plan | What it was |

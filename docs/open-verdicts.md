@@ -13,6 +13,73 @@ What it is: docs/changelog.md, runaways-2026-12-29. To play one: `tools/playroad
 - **The Area 6 events**: does any of them feel out of place that close to the end?
 - **The boons**: do the unlocked ones turn up often enough in other areas, or too often?
 
+## The fights of areas 1 to 3 made again (2026-12-29)
+
+What it is: docs/changelog.md, areas-1-to-3-again-2026-12-29. To play one: `tools/playroad.html?fight=tusker` (or any other enemy's name; `rival2`, `rival3` for the duels).
+
+- **All of them**: is the love you saw in the Arena in these too? Which three are the weakest now?
+- **The five that were drawn from nothing** (`stalker`, `stag`, `crawler`, `moth`, `kegrunner`): do you like the new bodies?
+- **The last ones** (`ogre`, `swarm`, `lamplighter`, `netter`): is it clear that the Swarm is hundreds of bats, also when it just rests? Is Lights Out too dark? Is the Lamplighter's shadow on the wall long enough to enjoy?
+- **The Frozen Bearer** (`bearer`, then `bearer2` for his second half): does it feel like one fight that keeps getting worse, from the ice to the lake to the boiling water? Is the dark water too dark to see the hits?
+- **The hits**: can you always see who was hit, and with what? Is anything still in the way of the fighter?
+- **The big moments** (the Quarry Ox's Splitter, the Mire Stalker's mirror floor, the Storm Kite's wall of rain): too long the third time you see them?
+- **???'s first form**: his kicks leave the dent of a boot in the air now. Before, they left black glass, which you had approved. Better, or should the glass come back? From his second form on, the glass is still there.
+- **Teeth**: the Ash Mother, the Cloud Eel, the Hoardkeeper, the whelps and the Black Sun still show teeth, because you picked those looks. You said "no mouths" later. Should these go too?
+- **The new sounds**: all of them play without a fault, but nobody has listened to them.
+
+## Ash's moves made again, and level 50 (2026-12-28)
+
+What it is: docs/changelog.md, ash-again-2026-12-28. To play them: `Try-Moves.html`. 
+
+- **The older moves, drawn again**: does the fire cover the enemy now, and does it look like it belongs in the game? Which one is still the weakest?
+- **Split Second**: is the way he comes in cool now?
+- **The rings**: could you always see what to press, and when? Is the spinning one slow enough?
+- **The extra hits**, on the ultimates too: are they a reward for getting everything Clean? Is one of them smaller than what came before it?
+- **Furnace Heart** (new 2026-12-29): does it still feel weird anywhere? Is the wave at the end the biggest thing in it?
+- **Every Ember** (new 2026-12-29): are the keys at the start right? Is the quiet part above the clouds too long?
+- **The new upgrades at 35, 40, 45 and 50**: is any one an automatic pick?
+
+## The moves, round two (2026-12-29)
+
+What it is: docs/changelog.md, moves-round-two-2026-12-29. To play them: `Try-Moves.html`.
+
+- **Simon**: does the needle on every move that builds Marks, and the string of keys on every move that spends them, feel right?
+- **The Last Dragon**: is the new head cool enough, from the side and when it turns to you?
+- **Run Wild**: is the ending big enough now?
+- **The tag-outs**: which one is the coolest, and which one is the weakest?
+- **The follow-ups** (made again 2026-12-29, video docs/look/follow-ups.mp4): does Tess stand out enough now? Which of her four shots is the weakest? Are they all still quick enough?
+- **Tess's study moves**: which one is the best, and which one is the weakest? Do the shell, the lamp and the reeds look right standing there while the fight goes on, or are they in the way?
+- **Ash's sounds**: does the fire stop in time now, or is it too short?
+- **Everybody's sounds**: is anything too loud, or too much at once?
+
+## Simon's moves made again (2026-12-29)
+
+What it is: docs/changelog.md, simon-again-2026-12-29. To play them: `Try-Moves.html`, Try Simon's moves.
+
+- **The older moves**: can you tell each one from the others now? Which is the weakest?
+- **Triple Axel, Black Ice, Party of One**: do they feel like endgame moves? Can you always see the needle?
+- **Brilliant**: is the quiet part, where he looks for the spot, too long? Is the diamond breaking big enough?
+- **The extra hits**: is any one smaller than what came before it?
+
+## Tess's moves made again (2026-12-29)
+
+What it is: docs/changelog.md, tess-again-2026-12-29. To play them: `Try-Moves.html`, Try Tess's moves.
+
+- **The older moves**: can you tell each one from the others now? Which is the weakest?
+- **Joyride, Timber, Long Shot**: do they feel like endgame moves? Is the wait in Long Shot exciting or just long?
+- **Run Wild**: is it too dark, or too long before the beast comes?
+- **The monsters that turn up for the extra hit**: do you know each one when you see it?
+- **The clips on the level-up screen**: do they make you want the move?
+
+## Celestia's moves made again (2026-12-29)
+
+What it is: docs/changelog.md, celestia-again-2026-12-29. To play them: `Try-Moves.html`, Try Celestia's moves.
+
+- **The older moves**: can you tell each one from the others now? Which is the weakest?
+- **Hold On Tight, Open the Door, Lighthouse**: do they feel like endgame moves? Are the notes easy to follow while all of that goes on?
+- **As Loud as I Can**: is the wait before the great pipe exciting? Is it too much for her, or just right?
+- **The heals**: does a small hit on the enemies at the end of a heal feel good, or out of place?
+
 ## Area 6's gear, boons and songs (2026-12-28)
 
 Changelog: area6-gear-boons-songs-2026-12-28. Nothing here has been heard or played by anybody yet.
@@ -25,7 +92,7 @@ Changelog: area6-gear-boons-songs-2026-12-28. Nothing here has been heard or pla
 
 ## Pair moves and the team move (2026-12-27, online since 2026-12-29)
 
-What it is: docs/plan/89-pair-moves-storm.md. Films of each were sent in chat on 2026-12-27. All of them have been worked on since, and only Sunfall has been filmed again (2026-12-28), because they don't want films until they ask. To see the others: `Ultimate-Preview.html`. Firestorm is approved; the others are measured against it.
+What it is: docs/plan/89-pair-moves-storm.md. Films of each were sent in chat on 2026-12-27. All of them have been worked on since, and only Sunfall has been filmed again (2026-12-28), because they don't want films until they ask. To see them all: `Pair-Moves.html`. Firestorm is approved; the others are measured against it.
 
 - **Arrowstep and Thunderline, made again**: does each have its own way of fighting now? Is the arrow ride what they wanted? Is the herd big enough for the climax?
 - **All ten after two more passes on how they look** (2026-12-28): are they epic and fun to watch now? Which one is still the weakest?

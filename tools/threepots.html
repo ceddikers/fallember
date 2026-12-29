@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#0b0809">
 <title>Three Pots</title>
-<meta name="description" content="The Dealer's card game from Fallember. Three pots, twelve cards, and a town full of people who want to beat you.">
+<meta name="description" content="Play Three Fields, the Dealer's card game from Fallember. Build a 20-card deck and take two of the three pots to win.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230b0809'/%3E%3Cpath d='M9 3h14l4 4v18l-4 4H9l-4-4V7z' fill='%23e0561c'/%3E%3Cpath d='M10 5h12l3 3v16l-3 3H10l-3-3V8z' fill='%23231013'/%3E%3Cg fill='%23ffb04a'%3E%3Ccircle cx='16' cy='11' r='3.4'/%3E%3Ccircle cx='11.6' cy='19' r='3.4'/%3E%3Ccircle cx='20.4' cy='19' r='3.4'/%3E%3C/g%3E%3C/svg%3E">
 <!-- THREE POTS (2026-12-21). The Dealer's card game, drawn with the interface kit (docs/ui-kit.md, tools/proto/kit.js).
      On its own, or opened inside the game over a table (2026-12-24: js/cards.js opens it, threepots-host.js is this end of it).
@@ -33,7 +33,7 @@
 <script src="../js/songs/house.js"></script>
 <script src="../js/songs/epic.js"></script>
 <script src="../js/songs/cards.js?v=6"></script>
-<script src="proto/kit.js?v=2"></script>
+<script src="proto/kit.js?v=3"></script>
 <script src="dealer-pic.js"></script>
 <script src="cardpics/index.js?v=12"></script>
 <script src="cardcrest.js?v=3"></script>
@@ -43,8 +43,8 @@
 <script src="threepots.js?v=133"></script>
 <script src="threepots-brain.js?v=11"></script>
 <script src="threepots-plans.js?v=11"></script>
-<script src="threepots-ui.js?v=40"></script>
-<script src="threepots-feel.js?v=12"></script>
+<script src="threepots-ui.js?v=42"></script>
+<script src="threepots-feel.js?v=13"></script>
 <script src="threepots-stones.js?v=1"></script>
 <script src="threepots-gems.js?v=8"></script>
 <script src="threepots-look.js?v=6"></script>
@@ -61,35 +61,44 @@
 <script src="threepots-deck.js?v=5"></script>
 <script src="threepots-history.js?v=13"></script>
 <script src="threepots-match.js?v=54"></script>
-<script src="threepots-menus.js?v=51"></script>
-<script src="threepots-shop.js?v=6"></script>
-<script src="threepots-fields.js?v=18"></script>
-<script src="threepots-fields-cards.js?v=13"></script>
-<script src="threepots-fields-pixel.js?v=2"></script>
-<script src="threepots-fields-fx.js?v=12"></script>
-<script src="threepots-fields-spells.js?v=3"></script>
-<script src="threepots-fields-tide.js?v=3"></script>
-<script src="threepots-fields-impact.js?v=3"></script>
-<script src="threepots-fields-ritual.js?v=3"></script>
-<script src="threepots-fields-sound.js?v=16"></script>
-<script src="threepots-fields-summons.js?v=9"></script>
+<script src="threepots-menus.js?v=52"></script>
+<script src="threepots-shop.js?v=7"></script>
+<script src="threepots-fields-dealer.js?v=3"></script>
+<script src="threepots-fields.js?v=23"></script>
+<script src="threepots-fields-unlocks.js?v=2"></script>
+<script src="threepots-fields-session.js?v=1"></script>
+<script src="threepots-fields-cards.js?v=17"></script>
+<script src="threepots-fields-pixel.js?v=3"></script>
+<script src="threepots-fields-attack-blades.js?v=1"></script>
+<script src="threepots-fields-attack-house.js?v=1"></script>
+<script src="threepots-fields-attack-tide.js?v=1"></script>
+<script src="threepots-fields-fx.js?v=17"></script>
+<script src="threepots-fields-spells.js?v=4"></script>
+<script src="threepots-fields-tide.js?v=4"></script>
+<script src="threepots-fields-impact.js?v=4"></script>
+<script src="threepots-fields-ritual.js?v=4"></script>
+<script src="threepots-fields-sound.js?v=21"></script>
+<script src="threepots-fields-summons.js?v=11"></script>
 <script src="threepots-fields-blades.js?v=5"></script>
 <script src="threepots-fields-suits.js?v=4"></script>
 <script src="threepots-fields-casts.js?v=3"></script>
-<script src="threepots-fields-sequence.js?v=8"></script>
-<script src="threepots-fields-finish.js?v=4"></script>
-<script src="threepots-fields-table.js?v=2"></script>
+<script src="threepots-fields-sequence.js?v=11"></script>
+<script src="threepots-fields-finish.js?v=6"></script>
+<script src="threepots-fields-table.js?v=4"></script>
 <script src="threepots-fields-finish-blades.js?v=1"></script>
 <script src="threepots-fields-finish-house.js?v=1"></script>
 <script src="threepots-fields-finish-tide.js?v=1"></script>
-<script src="threepots-fields-death.js?v=3"></script>
-<script src="threepots-fields-arena.js?v=30"></script>
+<script src="threepots-fields-fall-blades.js?v=1"></script>
+<script src="threepots-fields-fall-house.js?v=1"></script>
+<script src="threepots-fields-fall-tide.js?v=1"></script>
+<script src="threepots-fields-death.js?v=9"></script>
+<script src="threepots-fields-arena.js?v=42"></script>
 <script src="threepots-fields-album.js?v=3"></script>
-<script src="threepots-fields-carry.js?v=1"></script>
-<script src="threepots-fields-builder.js?v=8"></script>
-<script src="threepots-fields-seats.js?v=4"></script>
+<script src="threepots-fields-carry.js?v=2"></script>
+<script src="threepots-fields-builder.js?v=10"></script>
+<script src="threepots-fields-seats.js?v=7"></script>
 <script src="threepots-fields-entrance.js?v=2"></script>
 <script src="threepots-fields-opening.js?v=4"></script>
-<script src="threepots-fields-ui.js?v=18"></script>
+<script src="threepots-fields-ui.js?v=24"></script>
 </body>
 </html>

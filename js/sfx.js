@@ -346,6 +346,12 @@ const SOUNDS = {
     S.burst(t, { dur: 0.1, f: 2400, f1: 380, type: 'lowpass', gain: 0.36 });
     S.thump(t, { f0: 150, f1: 60, dur: 0.12, gain: 0.36 });
   },
+  // A second edge catches the first. Keep its bright tail clear of the hit.
+  firstFollow(S, t) {
+    S.swish(t, { dur: 0.15, f0: 800, fp: 4600, f1: 2300, peak: 0.37, gain: 0.095, pan: 0.15 });
+    S.burst(t + 0.055, { dur: 0.025, f: 5200, q: 1.6, gain: 0.11 });
+    S.ring(t + 0.058, { f: 1840, dur: 0.45, parts: [1, 1.62, 2.38, 3.47], bend: 1.045, gain: 0.074, vary: 0.004 });
+  },
   // a miss or a wrong key: a dull pat
   hitMiss(S, t) {
     S.burst(t, { dur: 0.06, f: 700, f1: 260, type: 'lowpass', gain: 0.2, air: 0.1 });

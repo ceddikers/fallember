@@ -16,10 +16,12 @@ Written 2026-12-15 from the user's request:
   contact, then he holds his finish (`CLEAN_STAND`) before going home.
 - It does its own damage (about half of the move's last press). Statuses, Haste and pushes stay on the presses.
 - Each move gets its own body and its own new effect. No borrowed bursts.
-- Not for ultimates, pair moves or Hearthguard: ultimates already end on a set piece built from every key, pair moves
-  are scenes, and Hearthguard hits nobody.
-- If the press before it fells the enemy, there is no bonus hit (the win's own freeze plays instead). On a move that
-  hits every enemy, it goes on while any stands.
+- Since 2026-12-28 (plan 91, "make sure every move, if completed fully Clean, has a final extra hit") the ultimates, the ultimates won in the
+  Arena and Hearthguard have one too. Not the pair moves: they're scenes.
+- If the last press would have felled the enemy, it leaves them on 1 HP and the extra hit fells them (`left1` in js/engine.js). On a move that hits
+  every enemy, it goes on while any stands.
+- On a film (js/plus/ash-end-*.js) it's an `encore`: `at` says when, and `more` how much longer the film is for it. The three older ultimates' are in
+  js/ash-again-fin.js and the Old Mammoth's is in js/arena-call-mammoth.js.
 
 ## The hits
 

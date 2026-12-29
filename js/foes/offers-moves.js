@@ -45,7 +45,8 @@ function ofrTake(F) {
   if (id === 'coat') { const n = Math.ceil(u.hpMax * 0.25); u.ward = { n: (u.ward ? u.ward.n : 0) + n, max: (u.ward ? u.ward.n : 0) + n, by: -9 }; u.slow = Math.max(u.slow || 0, 2); }
   if (id === 'song') { for (const k of Object.keys(u.fx || {})) if (FX[k] && FX[k].bad && !FX[k].noCure) { delete u.fx[k]; fightEmit(F, 'fxEnd', { unit: u, id: k, how: 'song' }); } u.slow = 0; u.bleed = 0; heal(0.1); for (const e of F.living('enemy')) { const n = Math.min(e.hpMax - e.hp, Math.ceil(e.hpMax * 0.04)); if (n > 0) { e.hp += n; fightEmit(F, 'heal', { unit: e, heal: n }); } } }
   fightEmit(F, 'ofrTake', { unit: u, id, n: u.ofrN });
-  const go = (gap, delay) => { u.next = F.now + (100 / u.spd) * delay; F.turn = null; F.phase = 'gap'; F.gapT = F.t + gap; };
+  // Taking a seat spends this hero's turn without going through fightEndAction.
+  const go = (gap, delay) => { u.stunGuard = false; u.next = F.now + (100 / u.spd) * delay; F.turn = null; F.phase = 'gap'; F.gapT = F.t + gap; };
   if (u.ofrN >= OFR_BED && !ofrLast(F, u)) { u.ofrBed = true; u.down = true; u.fx = {}; u.slow = 0; u.static = 0; u.brace = false; fightEmit(F, 'ofrBed', { unit: u }); go(2.0, 1); }
   else if (id === 'chair') go(1.3, 1);
   return true;

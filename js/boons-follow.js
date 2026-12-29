@@ -28,14 +28,39 @@ for (const id in FU_BOONS) BOONS[id] = Object.assign({ set: true, follow: true }
 Object.assign(MOD_KIND, { fuMul: 'mul', fuPile: 'max' });
 
 // ---------------------------------------------------------------- the run
+const fuSource = e => { const B = BOONS[boonId(e)]; return B && B.follow && !B.boost; };
 // has anyone in the party (the bench too) got a follow-up: a boon, or the level upgrades Cut In and Cover Fire
 function fuOpenIn(s) {
   if (!s || !s.boons) return false;
-  if (s.boons.some(e => { const B = BOONS[boonId(e)]; return B && B.follow && !B.boost; })) return true;
+  if (s.boons.some(fuSource)) return true;
   return typeof Ups !== 'undefined' && ['hero'].concat((s.party || []).map(p => p.kind)).some(k => { const m = Ups.mods(k); return FU_KEYS.some(q => m[q]); });
+}
+// The first time Simon joins, let the usual roll happen first. On the warning route
+// the duel may be the next reward. Losing it leaves this for the next party victory.
+function fuSimonOffer(s, reward) {
+  if (!Bank.story.simonOfferPending || s.act !== 2 || !Run.field().includes('duelist')) return;
+  const cards = reward.boons;
+  if (!cards.length || cards.some(e => boonOf(e).pact)) return;
+  if (!fuOpenIn(s) && !cards.some(fuSource)) {
+    // Prefer Simon's slot, then another fighter's. Under Not Yet the only
+    // replaceable card can be a general one. Leave special rewards intact.
+    let slot = -1;
+    for (let i = 0; i < cards.length; i++) {
+      const who = boonWho(cards[i]), B = boonOf(cards[i]);
+      if (B.pair || B.change || B.keep || B.own || B.sable) continue;
+      if (!who || who === 'any') { if (slot < 0) slot = i; continue; }
+      slot = i;
+      if (who === 'duelist') break;
+    }
+    if (slot < 0) return;
+    cards[slot] = 'secondBlade@duelist';
+  }
+  delete Bank.story.simonOfferPending;
+  Bank.save();
 }
 // every follow-up card they could take now: their own for whoever is on the field (Tess from the bench too), and the boosts
 function fuCards(s, tier2) {
+  if (!s.party?.length) return [];          // no ally to start a follow-up yet
   const F = Run.field(), all = ['hero'].concat((s.party || []).map(p => p.kind)), open = fuOpenIn(s), out = [];
   for (const id in FU_BOONS) {
     const B = BOONS[id]; if (B.gone || B.change) continue;
@@ -49,6 +74,7 @@ function fuCards(s, tier2) {
   const draw0 = Run.draw;
   Run.draw = function (who, tier2, taken = []) {
     const hide = who || fuOpenIn(this.s) ? [] : Object.keys(FU_BOONS).filter(id => BOONS[id].boost && !BOONS[id].gone);
+    if (who === 'hero' && !this.s.party?.length && !BOONS.fanFlames.gone) hide.push('fanFlames');
     hide.forEach(id => { BOONS[id].gone = true; });
     try { return draw0.call(this, who, tier2, taken); } finally { hide.forEach(id => { delete BOONS[id].gone; }); }
   };

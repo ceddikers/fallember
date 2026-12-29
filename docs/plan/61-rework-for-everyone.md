@@ -2,7 +2,7 @@
 
 2026-12-16. The user asked for "everything the characters do" to move with the same quality as Ash's rework: weight
 that loads, transfers and lands, and body movement realistic to an extent. Then they sent a handoff they wrote
-(E:\hyuugame\docs\reference\ash-animation-handoff.md, with ash-movement-study.html and the same documents in a zip).
+(docs/reference/ash-animation-handoff.md, with ash-movement-study.html and the same documents in a zip).
 It widens the job to every enemy and all eight secret bosses, and says how to show the result.
 
 What the handoff asks for, in short:

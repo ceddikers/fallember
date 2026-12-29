@@ -111,7 +111,14 @@ const TPFieldTable=(()=>{
     }
     const g=UI.g;
     g.save();g.imageSmoothingEnabled=false;
-    g.drawImage(casting,round(x)-10,round(y)-8);g.restore();
+    g.drawImage(casting,round(x)-10,round(y)-8);
+    // The house pile is part of the casting. Fit the chosen chips over
+    // that ridge without crowding the HP plates or the pot name.
+    if(TPFeel.SETS[TP.save.chips]) {
+      g.translate(round(x),round(y)-5);g.scale(.75,.55);
+      TPFeel.chipAt(-5,0,0);TPFeel.chipAt(5,0,2);TPFeel.chipAt(0,-3,1);
+    }
+    g.restore();
   }
   function neutral(L,p,cx,cy) {
     const x=round(cx),y=round(cy),word=F.name(p.i).toUpperCase();
@@ -262,6 +269,40 @@ const TPFieldTable=(()=>{
       rect(x,y-4,1,7,K[3]);rect(x-2,y-3,2,3,K[2]);
     }
   }
+  // The ice rim follows the same eight panes that break on impact. Leave
+  // the portrait open and tuck the shoulders below the two stat badges.
+  function barrier(b) {
+    const g=UI.g,s=b.s,shoulder=s<.9?-9:-12;
+    const local=b.r||b.h||b.q;
+    const x=local?0:round(b.x),y=local?0:round(b.y);
+    if(local) {
+      g.save();
+      g.translate(b.x,b.y-(b.h||0));
+      if(b.r)g.rotate(b.r);
+      if(b.q)g.scale(1-b.q*.7,1+b.q);
+    }
+    const rim=[[0,-22],[18,shoulder],[17,5],[11,14],[0,21],[-11,14],[-17,5],[-18,shoulder]];
+    const ring=k=>rim.map(([dx,dy])=>[x+round(k*s*dx),y+round(k*s*dy)]);
+    const outer=ring(1),inner=ring(.8);
+    for(let i=0;i<8;i++) {
+      const j=(i+1)%8;
+      polygon([outer[i],outer[j],inner[j],inner[i]],i%2?'#33cbff6b':'#8de6ff52');
+      line(...outer[i],...outer[j],'#0a345f',3);
+    }
+    for(let i=0;i<8;i++) {
+      const j=(i+1)%8;
+      line(...outer[i],...outer[j],i===0||i===7?frost[4]:frost[3]);
+      dot(...inner[i],frost[3]);
+    }
+    // A single glint travels along the glass. No motion in calm mode.
+    if(!TPFeel.calm) {
+      const phase=(Proto.t*2.4)%8,i=Math.floor(phase),u=phase-i;
+      const a=outer[i],z=outer[(i+1)%8];
+      const X=round(a[0]+(z[0]-a[0])*u),Y=round(a[1]+(z[1]-a[1])*u);
+      rect(X-2,Y,5,1,frost[4]);rect(X,Y-2,1,5,frost[4]);
+    }
+    if(local)g.restore();
+  }
   function status(b,guard,shield) {
     const X=round(b.x-U.CW*b.s/2)+5,Y=round(b.y+U.CH*b.s/2)-5;
     if(guard)ward(X,Y,false);
@@ -339,5 +380,5 @@ const TPFieldTable=(()=>{
       line(X+3,t+11,X,t+14,K[2],2);
     }
   }
-  return {seats,health,neutral,tag,prompt,destination,readyAt,status,outline,aim,inset,action};
+  return {seats,health,neutral,tag,prompt,destination,readyAt,barrier,status,outline,aim,inset,action};
 })();

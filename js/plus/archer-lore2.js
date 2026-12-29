@@ -6,7 +6,7 @@
 //   Snatch      (the Gleaner's Snatch the Stray)     takes a good effect off an enemy and keeps it
 // Data first (MOVES, LORE, the rules), then the page: poses, effects.
 
-const VENT_PER = 1.3;          // Vent Shot: STR scaling of the blast for each Burn it uses (0.35 of that with none)
+const VENT_PER = 2.1;          // Vent Shot: STR scaling of the blast for each Burn it uses (0.35 of that with none)
 const ROD_TURNS = 3, ROD_MORE = 0.4;          // Rod Arrow: how many of the enemy's turns it stands, and what storm moves gain
 const NAB_GOOD = ['shell', 'protect', 'regen', 'revive'];          // Snatch: what it can take, after Haste
 
@@ -33,7 +33,7 @@ Object.assign(MOVES, {
   // The Rod Bearer plants a copper rod and the lightning comes to it. Hers is an arrow: wound in copper wire, lobbed high.
   // She puts a hand over her eyes to follow it up, then points at the floor where it will be, and it is.
   rodArrow: {
-    name: 'Rod Arrow', who: 'archer', lore: 'rodbearer', ranged: true, cost: 2, delay: 0.9, kind: 'hold', noCut: true, el: 'storm', ra: true,
+    name: 'Rod Arrow', who: 'archer', lore: 'rodbearer', ranged: true, cost: 1, delay: 0.9, kind: 'hold', noCut: true, el: 'storm', ra: true,
     hint: 'Make one enemy vulnerable to lightning.',
     note: 'Light damage. Time the release to boost Storm damage against it by 40% for 3 turns.',
     lead: [[0.16, 'raPick', 0.16], [0.36, 'raWind', 0.14]],

@@ -229,7 +229,18 @@ const TPFeel = (() => {
     dlTable(S, t) { S.burst(t, { dur: 0.05, f: 380, q: 2.4, gain: 0.26 }); S.thump(t, { f0: 150, f1: 80, dur: 0.12, gain: 0.24 }); },
   };
   if (typeof SOUNDS !== 'undefined') for (const k in MINE) if (!SOUNDS[k]) SOUNDS[k] = MINE[k];
-  const say = (name, arg) => { if (snd.mute) return; try { Sfx.real(name, 0, arg); } catch (e) {} };
+  // Scheduled jobs already run on the animation clock. Web Audio needs
+  // wall seconds for intervals within a cue, without changing its pitch.
+  const say = (name, arg) => {
+    if (snd.mute) return;
+    const rate = Proto.animationRate ?? 1;
+    if (rate !== 1 && Number.isFinite(arg?.span)) {
+      arg = { ...arg };
+      for (const k of ['span', 'windup', 'back', 'lead', 'lockAt'])
+        if (Number.isFinite(arg[k])) arg[k] /= rate;
+    }
+    try { Sfx.real(name, 0, arg); } catch (e) {}
+  };
   // (a phone gives a small tick under the finger, where it can)
   const buzz = ms => { if (Stage.touch && !calm && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
 

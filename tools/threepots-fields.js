@@ -4,10 +4,17 @@ function createTPFields({ DEFS, parts }, {
   MAX = 10, SIZE = 20, legacy = false, original = legacy,
   freeFirstMove = !original, redesign = !original, balanced = !original,
   offering = balanced ? 2 : 0, shatter = balanced ? 2 : 0, cover = balanced && 'rescue',
-  offerTiming = balanced ? 'arrival' : 'active', tuned = balanced, suitEffects = offerTiming==='arrival'
+  offerTiming = balanced ? 'arrival' : 'active', tuned = balanced, suitEffects = offerTiming==='arrival',
+  // Older numerical experiments specify bladeDamage or cupSelf. Keep those
+  // runs reproducible without installing the former effects on the table.
+  bladeDamage, cupSelf, previousSuits = bladeDamage!=null || cupSelf!=null,
+  suitTrial, previousForecast = previousSuits, stakes = 3,
+  archived = previousForecast || original, scoutDraw = archived, barrierOther = false,
+  scoutValue = 1.35, discoverValue = 3.2, exactMana = true, rememberScout = !archived,
+  bonusTurns = archived?2:1, freshBlade = !archived && !previousSuits
 } = {}) {
   const CAP = 7, ROW = 3;
-  const STAKES = legacy ? 0 : 3;
+  const STAKES = legacy ? 0 : stakes;
   const effects = {
     guard: 'Guard.',
     rush: 'Rush.',
@@ -222,6 +229,21 @@ function createTPFields({ DEFS, parts }, {
     for (const id of ['xStilt','xTamer']) cards[id].hp--;
     for (const id of ['xKeg','xOx']) cards[id].cost++;
   }
+  // Leave mana costs and keywords intact. Immediate value on a cheap
+  // unit leaves less power on the board. Give defenders room to trade.
+  if (tuned && !archived) {
+    for (const id of ['xRing','xBarber','bCold','xPost','xPainter','xGrinder','xBath',
+      'fScribe','cOwl','xSkiff','cLamp','xClimber']) cards[id].hp--;
+    for (const id of ['xQuick','xClimber','xAllIn','xTamer','xNetter','xPainter',
+      'cOwl','xBath','xSable']) cards[id].attack--;
+    cards.xSack.attack=1;
+    cards.xSignal.hp=1;
+    for (const id of ['s3','xShadow','xKeeper','xGull','fFerry','xHarbour','xPilgrim','xDrummer',
+      'xCook','xOx','sMail','xAshMother','xRoped','xSteve','xStilt','xSurveyor','xPorter',
+      'xBand','xMagistrate','cFire','xTwo','c1','xWash','xHost','xLamp','c3']) cards[id].attack++;
+    for (const id of ['fKnife','xOcto','fFerry','xSwim','xBead','xDiver','fCrab','xDancer',
+      'xInk','xBell','xSaint','xPilot','c2','lToad']) cards[id].hp++;
+  }
   // These effects work with cards from any suit or deck.
   if (redesign) {
     const groups = {
@@ -266,8 +288,8 @@ function createTPFields({ DEFS, parts }, {
   const tactics = {
     rally: 'Give all allies here +1 Attack this turn.',
     bandage: 'Restore 2 HP to all allies here.',
-    barrier: 'Give Shield to the lowest-HP ally here without it.',
-    scout: 'Draw a card.',
+    barrier: barrierOther?'Shield the lowest-HP other ally here without Shield.':'Give Shield to the lowest-HP ally here without it.',
+    scout: scoutDraw?'Draw a card.':'Keep one of the top two on top. Put the other on the bottom.',
     spark: 'Deal 1 to the strongest enemy here.',
     training: 'Give your lowest-HP ally here +1 Attack.',
     stamina: 'Give your lowest-HP ally here +1 HP and +1 max HP.',
@@ -316,18 +338,23 @@ function createTPFields({ DEFS, parts }, {
     return { players, first, turn: first, opening: true, over: false, winner: null, choice: null, passed: false, acted: false,
       log: [], pots: [0,1,2].map(i => ({ i, owner: null, hp: [MAX,MAX], rows: [[],[]] })) };
   }
-  function draw(pl) { if (pl.deck.length) pl.hand.push(pl.deck.pop()); }
+  function draw(pl) {
+    if (!pl.deck.length) return;
+    pl.hand.push(pl.deck.pop());
+    if (pl.scouted) pl.scouted=null;
+  }
   function startMana(s,w,turn) {
-    return Math.min(CAP,turn + (!legacy && w!==s.first && turn>=1 && turn<=2 ? 1 : 0));
+    return Math.min(CAP,turn + (!legacy && w!==s.first && turn>=1 && turn<=bonusTurns ? 1 : 0));
   }
   function dawn(s) {
     const w = s.turn, pl = s.players[w];
     pl.mana = startMana(s,w,++pl.turn);
     if (legacy || pl.turn>1 || w!==s.first) draw(pl);
     // Snapshot at dawn. Moving keeps this bonus, folding or ending the turn clears it.
-    if (STAKES && pl.turn===CAP) note(s,'High Stakes · Cards already in play gain +3 ATK on their owner’s turn.');
+    if (STAKES && pl.turn===CAP) note(s,'High Stakes · Cards already in play gain +'+STAKES+' ATK on their owner’s turn.');
     pl.freeMove=freeFirstMove;
     pl.playedPots=0;
+    if (suitTrial?.reset) for (const p of s.pots) suitTrial.reset(p);
     for (const c of pl.hand) {
       c.used=c.flanked=false;
       c.moved=0;
@@ -364,7 +391,7 @@ function createTPFields({ DEFS, parts }, {
       if (free) {
         actions.push({ t:'fold', p:p.i });
         if (row.length < ROW) pl.hand.forEach((c,i) => {
-          if (cards[c.id].cost <= pl.mana) actions.push({t:'play', i, p:p.i});
+          if (c.id && cards[c.id].cost <= pl.mana) actions.push({t:'play', i, p:p.i});
         });
       }
       row.forEach((c,i) => {
@@ -430,7 +457,9 @@ function createTPFields({ DEFS, parts }, {
       if (!fallen[0].length && !fallen[1].length) return;
       p.rows = p.rows.map(row => row.filter(c => c.hp));
       checkpoint(s,'fall');
-      fallen.forEach((dead,w) => dead.forEach(c => {
+      // Simultaneous Farewells resolve on the active side first, then the
+      // other side, left to right. A new wave starts only after both sides.
+      [s.turn,1-s.turn].forEach(w => fallen[w].forEach(c => {
         p.losses=(p.losses || 0) | (1<<w);
         if (has(c,'revenge')) p.rows[1-w].forEach(x => damage(s,x,1));
         if (has(c,'gift')) p.rows[w].forEach(x => heal(x,2));
@@ -448,27 +477,38 @@ function createTPFields({ DEFS, parts }, {
   const relayReady=(pl,p)=>!!(pl.playedPots & ~(1<<p.i));
   const wakeReady=(p,w)=>!!(p.losses & (1<<w));
   const ferryTarget=(row,c)=>highest(row.filter(x=>x!==c && x.hp<x.max),x=>x.max-x.hp);
-  // The nameplate and preview use the same targets. Stone stops the suit hit only.
+  // Check health separately so a Stone only parries an otherwise valid cut.
+  const bladeHealth=x=>x.hp>0 && (freshBlade ? x.hp===x.max : previousSuits || x.hp>=2);
+  // Preview runs before insertion, enter runs after. Never let an incoming
+  // wounded traveler (or a replay after a fold) select itself. highest keeps
+  // the leftmost card on ties. Stone stops the suit hit only.
   function suitTargets(c,p,w) {
     if (!suitEffects || !arrives(c,p)) return null;
     const suits=cards[c.id].suits;
     const target=suits.includes('blade') && highest(p.rows[1-w].filter(x=>
-      x.hp>0 && !cards[x.id].suits.includes('stone')),x=>x.hp);
-    const allies=suits.includes('cup') ? p.rows[w] : [];
-    return {target,allies};
+      bladeHealth(x) && !cards[x.id].suits.includes('stone')),x=>x.hp);
+    if (previousSuits) {
+      const allies=suits.includes('cup') ? (cupSelf===false?p.rows[w].filter(x=>x!==c):p.rows[w]) : [];
+      const base={target,allies,damage:bladeDamage??2};
+      return suitTrial ? suitTrial.targets(cards,c,p,w,base) : base;
+    }
+    const ally=suits.includes('cup') && highest(p.rows[w].filter(x=>
+      x!==c && x.hp>0 && x.hp<x.max),x=>-x.hp);
+    return {target,allies:ally?[ally]:[],damage:1};
   }
   function applySuits(s,p,suit) {
+    if (suit) suitTrial?.applied?.(p,suit);
     // The arriving card is already in its row. Raising both HP values preserves
     // missing health and does not count as a heal.
     if (suit?.allies.length) {
       for (const ally of suit.allies) { ally.atk++; ally.max++; ally.hp++; }
-      note(s,'Cup gave all allies in '+name(p.i)+' +1/+1.');
+      note(s,'Cup gave '+suit.allies.map(title).join(' and ')+' +1/+1.');
       checkpoint(s,'cup');
     }
     if (suit?.target) {
       const target=suit.target;
-      note(s,target.shield ? title(target)+' blocked Blade.' : 'Blade dealt 2 to '+title(target)+'.');
-      damage(s,target,2);
+      note(s,target.shield ? title(target)+' blocked Blade.' : 'Blade dealt '+suit.damage+' to '+title(target)+'.');
+      damage(s,target,suit.damage);
       checkpoint(s,'blade',null,target);
       // A Farewell can change both rows. Settle it before selecting any allies.
       if (!target.hp) casualties(s,p);
@@ -480,14 +520,15 @@ function createTPFields({ DEFS, parts }, {
     const suit=suitTargets(c,p,w);
     if (!suit) return null;
     let row=p.rows[w], foe=p.rows[1-w];
-    if (suit.target && (has(c,'offer') || has(c,'chase') || has(c,'hunt'))) {
+    if (suit.target && (has(c,'offer') || has(c,'chase') || has(c,'hunt') || has(c,'volley'))) {
       const q={...p,rows:p.rows.map(r=>r.map(x=>({...x})))}, copy={...c};
       q.rows[w].push(copy);
-      applySuits({quiet:true,players:[{deck:[]},{deck:[]}]},q,suitTargets(copy,q,w));
+      applySuits({quiet:true,turn:w,players:[{deck:[]},{deck:[]}]},q,suitTargets(copy,q,w));
       row=copy.hp ? q.rows[w].filter(x=>x!==copy) : [];
       foe=q.rows[1-w];
     }
-    return {...suit, sacrifices:has(c,'offer') ? row : [], damaged:foe.some(x=>x.hp<x.max)};
+    return {...suit, sacrifices:has(c,'offer') ? row : [], damaged:foe.some(x=>x.hp<x.max),
+      randomTargets:has(c,'hunt') ? foe.filter(x=>x.hp<x.max).length : foe.length};
   }
   function enter(s,p,c,rng) {
     // A fold returns this same unit, including its visited pots and spent abilities.
@@ -560,7 +601,13 @@ function createTPFields({ DEFS, parts }, {
         return true;
       });
 
-      s.choice = { type:'discover', p:p.i, items:shuffle([...new Set(pool)],rng).slice(0,3) };
+      // Skip ineligible tactics before taking three. Keep the same permutation
+      // as the matched study, even when only one card remains in the deck.
+      const items=shuffle(pool,rng).filter(t=>
+        (t!=='scout'||scoutDraw||me.deck.length>=2) &&
+        (t!=='barrier'||!barrierOther||unshielded(allies))).slice(0,3);
+      s.choice = { type:'discover', p:p.i, items };
+      if (barrierOther) s.choice.source=p.rows[w].indexOf(c);
     }
   }
   function sacrifice(s,p,c,ally) {
@@ -584,8 +631,17 @@ function createTPFields({ DEFS, parts }, {
         p.hp[w] -= v.n; s.pots[v.to].hp[w] += v.n;
         note(s,who(w)+' sent '+v.n+' HP from '+name(idx)+' to '+name(v.to)+'.');
       }
+    } else if (type === 'scout') {
+      // Deck top is the last element. Preserve both physical cards, their keys
+      // and all intervening order. Neither the hand nor the draw count changes.
+      const pair=[pl.deck.pop(),pl.deck.pop()];
+      pl.deck.unshift(pair[1-i]);
+      pl.deck.push(pair[i]);
+      if (rememberScout) pl.scouted=v;
+      note(s,who(w)+' reordered the top two cards.');
     } else if (type === 'deal') {
       pl.hand.push(pl.deck.splice(pl.deck.findIndex(c => c.id === v),1)[0]);
+      if (v===pl.scouted) pl.scouted=null;
       note(s,who(w)+' drew a chosen card.');
     } else {
       note(s,who(w)+' chose '+v+'.');
@@ -593,8 +649,11 @@ function createTPFields({ DEFS, parts }, {
       if (v === 'training') weak.atk++;
       if (v === 'stamina') { weak.max++; weak.hp++; }
       if (v === 'rally') p.rows[w].forEach(c => c.boost++);
-      if (v === 'barrier') protect(p.rows[w]);
-      if (v === 'scout') draw(pl);
+      if (v === 'barrier') protect(barrierOther?p.rows[w].filter((x,j)=>j!==source):p.rows[w]);
+      if (v === 'scout') {
+        if (scoutDraw) draw(pl);
+        else s.choice={type:'scout',p:idx,items:pl.deck.slice(-2).reverse().map(x=>x.id)};
+      }
       if (v === 'spark') damage(s,highest(p.rows[1-w],power),1);
       if (v === 'mortar') repair(p,w,1);
       if (v === 'bandage') p.rows[w].forEach(c => heal(c,2));
@@ -763,8 +822,17 @@ function createTPFields({ DEFS, parts }, {
   function visible(s) {
     return {...s, quiet:true, log:[], players:s.players.map((pl,w) => {
       const deck = Array(pl.deck.length).fill(unknown);
-      if (w === s.turn && s.choice?.type === 'deal') s.choice.items.forEach((id,i)=>{deck[i]={id};});
-      return {...pl, deck, hand:w === s.turn ? pl.hand : Array(pl.hand.length).fill(unknown)};
+      if (w === s.turn && s.choice?.type === 'deal') {
+        const start=deck.length-s.choice.items.length;
+        s.choice.items.forEach((id,i)=>{deck[start+i]=unit(id,-i-1);});
+      } else if (w===s.turn && s.choice?.type==='scout') {
+        s.choice.items.forEach((id,i)=>{if(id)deck[deck.length-1-i]=unit(id,-i-1);});
+      } else if (w===s.turn && pl.scouted && deck.length) {
+        deck[deck.length-1]=unit(pl.scouted,-1);
+      }
+      const masked={...pl, deck, hand:w === s.turn ? pl.hand : Array(pl.hand.length).fill(unknown)};
+      if(w!==s.turn) delete masked.scouted;
+      return masked;
     })};
   }
   function branch(s,a,roll=.5) {
@@ -797,127 +865,21 @@ function createTPFields({ DEFS, parts }, {
     return {...outcomes[0].combat,chain:outcomes.map(o=>o.combat.chain).filter(i=>i!=null),
       attacker:health(w,self),defender:health(1-w,enemy)};
   }
-  // How much damage can get through this line? A single defender may cost just one attack.
-  function pressure(row, defenders, now) {
-    if (defenders.length>1) return 0;
-    const d = defenders[0];
-    let sum=0, sacrifice=Infinity;
-    for (const c of row) {
-      if (now && c.used) continue;
-      const canHit = !now || !c.fresh;
-      if (canHit) sum+=power(c);
-      if (d && !d.shield && (canHit || canRush(c)) && clash(c,d).strike>=d.hp)
-        sacrifice=Math.min(sacrifice,canHit?power(c):0);
-    }
-    return d ? Math.max(0,sum-sacrifice) : sum;
+  // No end-turn action on a shared branch. Dawn writes to every card it
+  // readies, so build a detached board and mask the entire responding hand.
+  function forecast(s) {
+    const turn=1-s.turn;
+    const next={...s,turn,choice:null,players:s.players.map(pl=>({...pl,hand:[],deck:[]})),
+      pots:s.pots.map(p=>({...p,hp:p.hp.slice(),rows:p.rows.map(row=>row.map(c=>({...c,boost:0})))}))};
+    dawn(next);
+    return next;
   }
-  function score(s,w) {
-    if (s.over) return s.winner === null ? 0 : s.winner === w ? 10000 : -10000;
-    const mine=wins(s,w), theirs=wins(s,1-w);
-    let n=(mine-theirs)*72;
-    for (const side of [w,1-w]) {
-      const own=side===w, pl=s.players[side];
-      let value=pl.hand.length*1.45+(pl.coin?1.15:0);
-      for (const p of s.pots) {
-        const row=p.rows[side], foe=p.rows[1-side];
-        if (p.owner!==null) {
-          // Surviving Leaves can still reinforce a different field.
-          for (const c of row) if (cards[c.id].leaf) value+=(c.hp+c.atk)*.74;
-          continue;
-        }
-        const hp=p.hp[side], target=p.hp[1-side];
-        value+=hp*1.4-(hp<=3?2:0);
-        let force=0;
-        for (const c of row) {
-          const ready=own && !c.used && (!c.fresh || canRush(c));
-          value+=c.hp*.78+c.atk*1.14+(c.shield?2.8:0)+(has(c,'guard') ? .38:0);
-          if (ready) value+=power(c)*.28;
-          if (cards[c.id].leaf) value+=.68;
-          force+=c.atk;
-        }
-        if (row.length && !foe.length) value+=1.5+Math.min(force,target)*.32;
-        const amount=pressure(row,foe,own);
-        if (amount) {
-          value+=Math.min(amount,target)*(own ? .85:1.55);
-          if (amount>=target) value+=own ? 16 : theirs ? 115 : 28;
-        }
-      }
-      n+=own ? value : -value;
-    }
-    return n;
-  }
-  function candidates(s) {
-    const w=s.turn, pl=s.players[w], out=[];
-    for (const a of options(s)) {
-      if (a.t==='end') continue;
-      const p=s.pots[a.p];
-      if (a.t==='fold' && (wins(s,1-w) || !p.rows[w].length || p.hp[w]>3 ||
-          total(p.rows[1-w])<total(p.rows[w])+5)) continue;
-      const next=branch(s,a);
-      let bias=0;
-      if (a.t==='move') bias-=.7;
-      if (a.t==='fold') bias+=42;
-      if (a.t==='hit') bias+=2.5;
-      if (a.t==='attack') {
-        if (next.pots[a.p].rows[1-w].length<p.rows[1-w].length) bias+=1.35;
-        if (!pl.deck.length && !pl.hand.length) bias+=8;
-      }
-      if ((a.t==='play' || a.t==='move') && next.choice && (!perPot || next.choice.type!=='offer'))
-        bias+=['bridge','offer'].includes(next.choice.type) ? .4:1.9;
-      if (a.t==='choose' && s.choice.type==='deal') {
-        const c=cards[s.choice.items[a.i]];
-        bias+=(c.cost<=pl.mana?2:0)+(c.attack+c.hp)*.16;
-      }
-      // Price the required loss and any resulting Farewells before committing the play.
-      const value=perPot && next.choice?.type==='offer'
-        ? Math.max(...options(next).map(pick=>score(branch(next,pick),w))) : score(next,w);
-      out.push({a,next,bias,n:value+bias});
-    }
-    return out;
-  }
-  function cpu(state,rng = Math.random) {
-    const s=visible(state), w=s.turn;
-    if (s.over || s.opening) return;
-    let best=s.choice ? null : {t:'end'}, high=best ? score(s,w) : -Infinity;
-    let canClaim=false;
-    if (s.passed && !s.acted && best) {
-      const settled={...s,pots:s.pots.map(p=>({...p}))};
-      settle(settled);
-      canClaim=settled.winner===w;
-      if (settled.winner===1-w) high=-9999;
-    }
-    const list=candidates(s).sort((a,b)=>b.n-a.n);
-    if (canClaim) {
-      // Prefer finishing on the board. Do not gamble an already won game on a random effect.
-      for (const {a,next} of list) {
-        if (a.t!=='hit') continue;
-        if (next.over) return a;
-        const pot=next.pots[a.p];
-        if (wins(next,w) && pot.owner===null && pressure(pot.rows[w],[],true)>=pot.hp[1-w]) return a;
-      }
-      return best;
-    }
-    // Look one action further for trades, Leaf routes and extra mana. Stop at random draws.
-    for (let i=0;i<list.length;i++) {
-      const {a,next,n,bias}=list[i];
-      if (next.over && next.winner===w) return a;
-      let merit=n;
-      if (!s.choice && !next.over && !next.choice && next.players[w].hand.every(c=>c.id) &&
-          (a.t==='coin' || i<3 && list.length>1 && n>=high-12)) {
-        for (const reply of candidates(next)) {
-          if (reply.next.over && reply.next.winner===w) return a;
-          if (reply.a.t==='coin') continue;
-          const gain=reply.n+bias-n;
-          if (gain>0) merit=Math.max(merit,n+gain*(a.t==='coin' ? .95:.68));
-        }
-      }
-      if (a.t==='coin' && merit===n) continue;
-      merit+=rng()*.06-.03;
-      if (merit>high) {high=merit;best=a;}
-    }
-    return best;
-  }
-  return {cards,observe,effects,arrivalTraits,arrives,suitTargets,entryPreview,combatPreview,farewells,rosters,featured,tactics,wins,act,options,open,redraw,newGame,valid,cpu,name,power,has,canRush,moveCost,clash,startMana,leftBehind,relayReady,wakeReady,ferryTarget,offering,shatter,STAKES,MAX,CAP,ROW,SIZE};
+  const api={cards,observe,effects,arrivalTraits,arrives,bladeHealth,suitTargets,entryPreview,combatPreview,farewells,rosters,featured,tactics,wins,act,options,open,redraw,newGame,valid,name,power,has,canRush,moveCost,clash,startMana,leftBehind,relayReady,wakeReady,ferryTarget,offering,shatter,STAKES,MAX,CAP,ROW,SIZE};
+  const node=typeof module!=='undefined' && module.exports;
+  const search={branch,visible,settle,perPot,total,forecast,previousForecast,scoutValue,discoverValue,exactMana};
+  api.cpu=(node?require('./threepots-fields-dealer'):createTPFieldDealer)(api,search);
+  if (node) api.search=search;
+  return api;
 }
 const TPFields = createTPFields(typeof module !== 'undefined' && module.exports ? require('./threepots-lab-core').TP : TP);
 if (typeof module !== 'undefined' && module.exports) {

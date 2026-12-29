@@ -103,8 +103,13 @@ Object.assign(MOVES, {
   asoBack: { name: 'Not Yet', who: 'asone', ranged: true, delay: 0.9, plan: (F, a) => asoWide(a), lead: [[0.6, 'bkA', 0.56], [1.1, 'bkA', 0], [1.7, 'bkB', 0.5], [2.1, 'bkB', 0], [2.3, 'bkC', 0.16, 'out'], [2.8, 'bkC', 0], [3.4, 'idle', 0.56]], blows: [], tail: [], end: 3.5 },
 });
 // opened, it makes the moves of the first form with the second one's body (their poses are called the same with a w before them: asone-acts2.js)
+// (2026-12-29) the poses js/anim62 and js/anim63 made out of these (ctC62w_asoCut) have no such twin, and a pose that isn't there stops the game: it's made here, once, from the big twin and what they changed
+function asoBigPose(n) {
+  const P = ART.asone.poses, k = 'w' + n; if (n === 'idle') return 'two'; if (P[k]) return k; const m = n.replace(/6[23].*$/, ''), A = P[m], B = P['w' + m], C = P[n]; if (!A || !B || !C) return P[n] ? n : 'two';
+  const o = Object.assign({}, B); for (const c in C) if (typeof C[c] === 'number' && typeof A[c] === 'number' && typeof B[c] === 'number') o[c] = B[c] + C[c] - A[c]; P[k] = o; return k;
+}
 function asoWide(a) {
-  if (!a.actor.asoWide) return; const w = K => K.map(([t, n, ...r]) => [t, n === 'idle' ? 'two' : 'w' + n, ...r]); a.move = Object.assign({}, a.move, { lead: w(a.move.lead), tail: w(a.move.tail) }); if (a.callKeys) a.callKeys = w(a.callKeys); a.blows.forEach(b => { b.def = Object.assign({}, b.def, { keys: w(b.def.keys || []) }); });
+  if (!a.actor.asoWide) return; const w = K => K.map(([t, n, ...r]) => [t, asoBigPose(n), ...r]); a.move = Object.assign({}, a.move, { lead: w(a.move.lead), tail: w(a.move.tail) }); if (a.callKeys) a.callKeys = w(a.callKeys); a.blows.forEach(b => { b.def = Object.assign({}, b.def, { keys: w(b.def.keys || []) }); });
 }
 
 // n blows on one of them at a time, when Ls says; then blows on all of them at once, when Gs says (b.def.grp 1, 2 ..)
@@ -148,12 +153,17 @@ function asoTell(F, u, how) { fightEmit(F, 'asoSide', { unit: u, side: asoNow(u)
 
 // ---------------------------------------------------------------- its mind: whoever is turned to you moves next. Every fourth turn, the two of them (opened, every third)
 const ASM_HIS = [['asoCut', 'asoPull'], ['asoOrbit', 'asoCut']], ASM_HERS = [['asoShut', 'asoDrop'], ['asoSwing', 'asoDrop']], ASM_TWO = [['asoHalf'], ['asoSplit', 'asoBoat']];
+const asoPhaseMove = (F, u) => !u.asoWide && u.hp <= u.hpMax * ASM.half ? 'asoOpen' : null;
 function asoAi(F, u) {
-  const m = u.mem, A = asoMind(u), w = u.asoWide ? 1 : 0; if (!w && u.hp <= u.hpMax * ASM.half) { m.n = 0; m.two = null; return 'asoOpen'; } if (A.dn != null && A.left <= 0) return 'asoBack';
+  const m = u.mem, A = asoMind(u), w = u.asoWide ? 1 : 0, phase = asoPhaseMove(F, u);
+  if (phase) { m.n = 0; m.two = null; return phase; }
+  if (A.dn != null && A.left <= 0) return 'asoBack';
   if (w && !m.ult && u.hp <= u.hpMax * ASM.last) { m.ult = m.sky = true; return 'asoAll'; } if (w && !m.sky && u.hp <= u.hpMax * ASM.sky) { m.sky = true; return 'asoNew'; }
   m.n = (m.n || 0) + 1; const T = ASM_TWO[w]; if (A.dn == null && m.n % (w ? 3 : 4) === (w ? 2 : 3)) { m.two = (m.two == null ? -1 : m.two) + 1; return T[m.two % T.length]; } const s = asoNow(u), L = (s ? ASM_HERS : ASM_HIS)[w], k = 'i' + s; m[k] = m[k] == null ? 0 : m[k] + 1; return L[m[k] % L.length];
 }
-KITS.asone = { name: 'The Two as One', art: 'asone', bossy: true, hp: 32500, stats: { str: 143, mag: 131, def: 21, res: 21, spd: 48, eva: 0 }, stagger: 80, weak: [], resist: [], moves: ['asoCut', 'asoPull', 'asoShut', 'asoDrop', 'asoHalf', 'asoOpen', 'asoOrbit', 'asoSwing', 'asoSplit', 'asoBoat', 'asoNew', 'asoAll', 'asoBack'], ai: asoAi };
+KITS.asone = { name: 'The Two as One', art: 'asone', bossy: true, hp: 32500, stats: { str: 143, mag: 131, def: 21, res: 21, spd: 48, eva: 0 }, stagger: 80, weak: [], resist: [], moves: ['asoCut', 'asoPull', 'asoShut', 'asoDrop', 'asoHalf', 'asoOpen', 'asoOrbit', 'asoSwing', 'asoSplit', 'asoBoat', 'asoNew', 'asoAll', 'asoBack'], ai: asoAi,
+  // Leave the other side's countdown on the normal clock.
+  phaseMove: (F, u, natural) => !natural && u.aso?.dn != null ? null : asoPhaseMove(F, u) };
 FIGHTS.asone = { name: 'The Two as One', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'asone', x: 452, y: FIGHT_Y }] };
 if (typeof withParty === 'function') FIGHTS.asoneAct = withParty(FIGHTS.asone, [{ kind: 'mage' }, { kind: 'duelist' }], [{ kind: 'archer' }, { kind: 'healer' }]);
 

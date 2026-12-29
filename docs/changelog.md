@@ -4,6 +4,159 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="online-2026-12-29"></a>
+## Put online: the remade party moves and Codex's finished work (2026-12-29)
+
+- **The party.** Every attack, skill and ultimate made again, four endgame moves each, levels up to 50, the tag-outs, the follow-ups and the new sounds. The sections below say what is in each.
+- **Two freezes fixed.** The game could stop in ???'s third form (Hang In There) and in two moves of the Two as One's second form (Through the Cut, Drop by Drop).
+- **Codex's work.** 82 notes. Their full text is in [codex-notes-2026-12-29.md](codex-notes-2026-12-29.md):
+  - Crestfeather Bow and The Guest Book, hyuugame only
+  - All of Us damage with lower-level recruits, hyuugame only
+  - Tidemend, Stone Ward and Shell Ward previews, hyuugame only
+  - Pair and All of Us damage previews, hyuugame only
+  - Approved combat fixes, hyuugame only
+  - Combat and progression audit, hyuugame only
+  - Campaign enemy defenses, hyuugame only
+  - Party Stun Guard, hyuugame only
+  - Boss attack recovery, hyuugame only
+  - Full boss phase cleanse and immediate next turn, hyuugame only
+  - Boss phase priority, hyuugame only
+  - Party effects, enemy buffs and boss timing, hyuugame only
+  - Boss immunity display, hyuugame only
+  - Interactive move guide, hyuugame only
+  - Party skill balance, hyuugame only (plan 102)
+  - Campaign stress tests and road rewards, hyuugame only (plan 101)
+  - Three Fields replaces the playable Classic mode, standalone shipped, hyuugame pending
+  - Arena attack timing and targeting, hyuugame only (plan 99)
+  - Three Fields Blade and active Shield, standalone shipped, hyuugame pending
+  - Three Pots mobile release shipped, hyuugame source still pending
+  - Three Fields Scout, deck balance and area opponents, both projects
+  - Area 1 Abbey boss and Auto, hyuugame only (plan 98)
+  - Three Fields Scout and Barrier study, hyuugame lab only
+  - Simon's first follow-up offer, hyuugame only (plan 97)
+  - Three Fields Option A, both projects, and Open Hand research in hyuugame
+  - Swapping and follow-ups, hyuugame only (plan 96)
+  - Three Fields Blade and Cup review, hyuugame lab only
+  - Mistpine Rival duel, hyuugame only (plan 95)
+  - Three Fields Dealer v20 and balance rerun, both projects
+  - Three Fields gameplay and balance audit, both projects
+  - Fallember opening acts and optional help, plan 94
+  - Fallember post-fight pacing and crafting previews
+  - Three Fields legendary summon effects, both projects
+  - Three Fields legendary entrances, both projects
+  - Three Fields animation speed, both projects
+  - Fallember Options, Glossary and end-of-run screens
+  - Fallember reward loot and choice cleanup
+  - Three Fields legendary deaths, both projects
+  - Fallember event and reward choices
+  - Fallember inventory, route and level-up screens
+  - Three Fields legendary attacks, both projects
+  - Fallember combat menus and targeting
+  - Three Fields legendary kills and overkills, both projects
+  - Three Fields High Stakes, combat and victory, both projects
+  - Fallember UI placement pass
+  - Three Fields opponent attacks, both projects
+  - Three Fields attack rebound, both projects
+  - Three Fields weighted pickups and attack impacts, both projects
+  - Three Fields deaths and pot boundaries, both projects
+  - Three Fields attack controls, both projects
+  - Three Fields drag controls, both projects
+  - Three Fields collection and sound update, both projects
+  - Three Fields live decklist and match opening, both projects
+  - Three Fields opponent selection and opening hand, both projects
+  - Three Fields dealer’s case and deck editing, both projects
+  - Three Fields deck builder, both projects
+  - Three Fields visual pass in both projects
+  - Three Fields table interactions, pot wins and match results, both projects
+  - Three Fields legendary summons and printed stats, both projects
+  - Three Fields animation pass following Moon Reaper, both projects
+  - Three Fields pixel effects, raised summons and follow-up actions, both repositories
+  - Three Fields summon animations
+  - Three Fields combat previews and impact effects
+  - Three Fields tooltip wording
+  - Three Fields suits, tooltips and nameplates
+  - Three Fields keywords and Arrival
+  - Moon Reaper and Sacrifice clarity
+  - Three Pots card text, static art and summons
+  - Three Fields in the Classic arena
+  - Three Fields table and card wording
+  - Three Pots • Three Fields, Last Call and widescreen
+  - Three Fields · Leaf movement, card interactions and Discover fix
+  - Three Fields · High Stakes supersedes the 12-card notes below
+  - Three Fields Dealer and pacing study
+  - Three Pots · Three Fields and the remaining card art
+  - Three Pots A4 last pot
+  - Three Pots package B and Build for Me
+  - Three Pots attack animation and balance audit
+  - Three Pots balance follow-up
+  - Three Pots T2 / Last Reply
+  - Glassblower follow-up
+  - Three Pots card balance
+
+Not online: the remade fights of areas 1 to 3 (`js/foes/re-*.js`), the pair moves page, and the pages for looking at sounds and drawings.
+
+How it was done: a separate copy of the folder as it was at 19:10, without the remade fights. The live folder itself wasn't committed.
+
+
+<a id="moves-round-two-2026-12-29"></a>
+## The moves, round two: Simon's presses, tag-outs, follow-ups, the Dragon, the sounds (2026-12-29, online since 2026-12-29)
+
+What was asked for after playing the first round. To play them: `Try-Moves.html`. The study moves, the tag-outs and the follow-ups are on that page now too, further down each fighter's list.
+
+**Simon's presses follow one rule.**
+
+- A move that **builds Marks** has the needle that sweeps along the bar: press as it crosses the bright part.
+- A move that **spends Marks** has a string of keys to press in order.
+- The extra hit at the end is always free. No press for it, ever.
+
+**Blade Waltz starts 0.05 seconds later**, so the needle can be seen before the first press.
+
+**Keys now reach the key strings in the real game.** The letter keys of the ultimates that start with a string worked on the Try-Moves page but not in a real fight. That was an old fault. It is fixed for everybody's ultimates and for the pair moves.
+
+**Celestia: the last light of "copy this!" lights up every time.** The last bell sometimes went dark before it had been shown. That was an old fault too.
+
+**The Last Dragon has a new head.** Long jaws that close, horns that sweep back, eyes under a heavy brow, and no gaping mouth. Mantle, the Arena boss, is the same dragon, so it has the new head as well.
+
+**Run Wild has a real ending.** The great beast rears up and howls until the leaves are off the trees and the moon is out. It leaps through the treetops, right across the moon, with the whole herd behind it, and comes down on them. All Clean: it calls, and they all come once more.
+
+**Tess's study moves are made again.** Each one is its own little scene now, and the monster she learned it from still turns up at the end when every shot was Clean.
+
+- **Gore Shot**: the arrow ploughs through the floor and two tusks come up under them.
+- **Wingbeat**: she shoots from the air, between a hawk's wings, and the wings beat down on everybody.
+- **Tether Shot**: she ropes a slab of the floor behind them and pulls it over onto their back.
+- **Burrow Shot**: something runs under the floor, and rows of rock teeth close on them.
+- **Pop Fly**: a column of ground bats them into the sky. She slides under them and shoots straight up.
+- **Ghost Herd**: mist turns into stags that leap through everybody in two waves.
+- **Rime Coffin**: crystals stab up round them one by one.
+- **Snare Line**: three iron weights on ropes wrap round them, and she hauls them down.
+- **Knell**: a huge old bell swings down over them, and her arrow is the clapper. Then all sound and color go.
+- **Still Second**: time stops. She walks round them and leaves four arrows hanging in the air. When time starts again, all four hit at once.
+- **Vent Shot**: she strikes the arrow on the floor until it glows. All that heat runs into them, and it blows out of their back.
+- **Snatch**: a hook on a rope catches what they're carrying. She leans back until it tears loose, and catches it.
+- **Thunderhead**: she shoots straight up. A storm cloud rolls in, and her arrow comes down inside a bolt of lightning.
+- **Rod Arrow**: a copper rod tumbles out of the sky, hangs over them for a breath and drives into the floor. Its wire ties them to it, and lightning goes for copper.
+- **Stoneskin**: slabs of rock close round a friend like armor.
+- **Shell Ward**: a great shell closes over the whole party, then every plate goes to its own person and stays there.
+- **Kept Light**: fireflies gather in a small lantern that hangs by a friend until it's needed.
+- **Mist Veil**: reeds and mist come up round her. They stay until she shoots.
+
+The last four take a little longer than before, so you can see what they do. Nothing they do has changed.
+
+**Tag-outs are showpieces.** Nobody can use them often, so they are long and flashy now, one of a kind for each of the four. There is no press in them: they always do what a Clean press did before, which makes them slightly stronger on average.
+
+**Follow-ups are cool and quick.** Seven of them, drawn again, each done in well under a second and with no press. Tess's stand out now: she comes out into the light, the camera is closer, and she has four different shots. Sophie acts out each element, and Celestia's light opens like a flower. Sophie's lands a tenth of a second later than before, so her kick can be seen.
+
+**Timber's tree lands on them.** The bare trunk comes down across their backs, slabs of the floor stand up round it, and it bounces once.
+
+**The sounds.**
+
+- **Ash's fire doesn't drag on any more.** The recording of a blast is quiet for almost half a second before its boom, and it was played at half speed, so the boom came long after the sword. Every recording starts at its punch now, and the fire is gone about half a second after the last hit.
+- Each of Ash's finishers ends on its own sound: iron, earth, something breaking, a body, a blast, steam. Before, all of them ended on the same one.
+- Simon's, Tess's and Celestia's moves, the tag-outs and the follow-ups were made of tones only. There are real recordings under them now: ice, wood, stone, cloth, glass, doors, the sea.
+
+For us: `js/plus/rec.js` cuts a recording to size for any move's sound, `js/plus/ash-sfx.js` and `js/plus/party-sfx.js` hold the new sounds, `js/plus/tagout.js` and `js/plus/followup.js` the tag-outs and follow-ups. To hear or see it the old way, add `?ashsfx=old`, `?partysfx=old`, `?ash=old`, `?simon=old`, `?tess=old` or `?celestia=old` to the address.
+
+
 <a id="runaways-2026-12-29"></a>
 ## Five runaways, eleven road events, and boons that travel (2026-12-29, online since the same day)
 
@@ -25,6 +178,124 @@ Catch one and you get a lot of XP and a material that nothing else drops. The sm
 
 **Fixed on the way:** the Archive only knew Areas 1 to 3. Enemies from Areas 4 to 6 now say where they live, and they're sorted by act like the rest.
 
+
+<a id="areas-1-to-3-again-2026-12-29"></a>
+## The fights of areas 1 to 3 made again (2026-12-29, not online yet)
+
+"i can tell a lot of love was put into these fights - can you continue and go back to areas 1-3 and give those fights the same love?" (about the Arena). So every enemy of the first three areas was gone over again: the common ones, the elites, the bosses and the secret bosses. The plan and who got what: docs/plan/90-areas-1-to-3-again.md. To play one: `tools/playroad.html?fight=tusker` (or `rockjaw`, `saint`, `kite`, `outrider`, `rival3` and so on).
+
+**What's different in every fight:**
+
+- **They use their whole body.** You can tell what's coming from the shape of the wind-up. They lean back, wait a moment, and then the blow is fast.
+- **Every hit is a thing you could name.** Turf torn up with roots in it, a wall of rain, a coal that splits open, the bridge's own boards. The round flashes, rings and half moons are gone.
+- **The place joins in.** The road cracks and stands up, the lake throws up water, floor tiles jump, snow gets plowed.
+- **One big moment each,** with the whole picture for it. The Quarry Ox splits the road from one side to the other. The Mire Stalker turns the floor into a mirror. The Hollow Mail walks on without what was inside it.
+- **Life between the turns:** how they stand, how they come in, how they take a hit and how they fall.
+
+**Drawn again from nothing, because the old body wasn't good enough:** the Mire Stalker (a real grey heron now), the White Stag, the Mine Crawler, the Lantern Moth and the Keg Runner. The Duskwing kept its body, since that was approved, and got new wing work. The Frozen Bearer, Mistpine's boss, was painted again too, in his own colors: a giant in slabs of ice, the lake under him, and then the boiling water. His whole fight is new, all three parts.
+
+**The secret bosses.** Sable, the Collector, ???, the Painter, Six-Shot, the Outrider, the Magistrate, the Dealer and the Storm Drummer have new hits all through. The Saint, the Moon Reaper and the Shrouded Man only needed small repairs. The Black Sun and As One were good already and weren't touched.
+
+**The rival, all three duels.** In the third the bridge's own boards answer every hit, and in a blade lock they buckle behind whoever is being pushed.
+
+**Area 1's joint moves** (Tickbird, Bank Shot, Wedge and Wheel) were made again too.
+
+**Rules and damage are the same.** A few moves wait up to 0.4 seconds longer before the first hit, and the Duskwing's Snap lands 0.3 seconds later.
+
+**Bugs found on the way, fixed here:**
+
+- **The game could stop dead in ???'s third form** (Hang In There, after a spin nobody blocked). The version online still does that.
+- In the second form of the Two as One, the picture froze through two of his moves (Through the Cut and Drop by Drop). Online it still does.
+- The rival's thrown sword always flew at Ash, whoever he was attacking. The big star at the end of Heaven's Applause came down on the wrong fighter.
+- The rival's Heaven's Applause (second and third duel) and his One Cut lost their whooshes, and the picture skipped at each one. The game worked out a broken time for the sound.
+- Sounds that had the same name as another one, so the wrong one played: three of ???'s (his borrowed book slamming shut, his long fall, and the huge snap when his last form turns the world over) and the Cloud Eel's tail, which clashed with one of Celestia's new sounds and froze the picture in Coil. They have their own names now.
+- If the Diver or the Surveyor was the first fight after opening the game, the Diver's air hose and the Surveyor's cross on the floor were missing.
+- Four of the Arena's places stopped the game from painting the other places ahead of time, so the first door to each could be a little slow (`js/fieldwork.js`).
+
+**Not done yet:** the Hushowl and the Sawyers still have their old look.
+
+**Teeth and mouths:** taken off the Glowmaw, the Glutton, the Lamp-tail, the Sweeper and the Bead Counter. Left on the Ash Mother, the Cloud Eel, the Hoardkeeper, the whelps and the Black Sun, because those looks were picked or approved with them.
+
+<a id="tess-again-2026-12-29"></a>
+## Tess's moves made again, and four new ones (2026-12-29, online since 2026-12-29)
+
+The same treatment as the others', done overnight. The idea behind each move is in docs/plan/91-every-move-again-tess.md. To play them: `Try-Moves.html`, Try Tess's moves.
+
+**Four new moves:**
+
+- **Joyride** (level 33): she shoots an arrow as big as a boat, jumps on and rides it into the enemy.
+- **Timber** (38, every enemy): she shoots a seed into the floor and a whole apple tree comes up under them. Then she shoots it down on top of them.
+- **Long Shot** (43): she leaves. You only see a glint, very far away. The arrow hits before you hear it.
+- **Run Wild** (48, an ultimate): seven keys, which are her whistle. Every animal she knows comes running, she jumps from back to back, and they all join into one giant beast. Then it plays by itself.
+
+**Her older moves are drawn again.** You can see the arrow now: an iron head, a wooden shaft, feathers. It stays in what it hit, and each move brings something wild along with it: roots, wind, a hawk, stars. Before, eleven moves were the same thin green line and the same green burst.
+
+- **Every move has one more hit when every shot is Clean.** After a move she learned from a monster, the monster it came from turns up for one hit, in green light. Those moves look the way they did.
+- She still shoots from where she stands. The presses, the timing, the costs and the damage are the same as before.
+
+**For all five, when somebody learns an endgame move:** the level-up screen plays a few seconds of the real move. Before, it showed a small figure next to a target.
+
+<a id="celestia-again-2026-12-29"></a>
+## Celestia's moves made again, and four new ones (2026-12-29, online since 2026-12-29)
+
+The same treatment as the others', done overnight. The idea behind each move is in docs/plan/91-every-move-again-celestia.md. To play them: `Try-Moves.html`, Try Celestia's moves.
+
+**Four new moves:**
+
+- **Hold On Tight** (level 33): she hooks her crook on a star and swings through the enemy, higher each time.
+- **Open the Door** (38, every enemy): a door in the dark. Something knocks, she knocks back, and it opens. The light also heals the party a little.
+- **Lighthouse** (43): her crook becomes a lighthouse and the floor a night sea. You press each time the beam comes over them.
+- **As Loud as I Can** (48, an ultimate): she runs along the keys of an organ as big as a church, and every key throws them higher. Seven keys at the start, then it plays by itself. All Clean, she steps on one more key by accident, and the whole organ answers.
+
+**Her older moves are drawn again.** Each one is made of something that holds a light: glass beads, paper lanterns, candles, a stained glass window, a curtain with stars on it. Every note you play adds a piece, and a missed note leaves that piece out. Before, all twelve had the same gold ring round her staff.
+
+- **Every move has one more hit when every note is Clean**, the heals and Daybreak too. A heal's extra hit goes to the enemies and is small. The Black Peacock leaves one more feather.
+- The notes, the timing, the costs, the healing and the damage are the same as before.
+
+**Fixed on the way:** Brilliant, Simon's new ultimate, ran in slow motion for most of its second half. It's 15 seconds shorter now.
+
+**Checked:** all 16 on one enemy and three, Clean, late and as the killing blow, and with reduced motion. The four new ones on a small flier and a giant too. Every hit lands when it looks like it does. All sounds play. All 16 were played through on the Try-Moves page with no errors.
+
+<a id="simon-again-2026-12-29"></a>
+## Simon's moves made again, and four new ones (2026-12-29, online since 2026-12-29)
+
+The same treatment as Ash's, done overnight. The idea behind each move is in docs/plan/91-every-move-again-simon.md. To play them: `Try-Moves.html`, Try Simon's moves.
+
+**Four new moves:** Triple Axel (level 33: three turns in the air with the enemy, then straight down), Black Ice (38, every enemy: the floor turns to ice and he skates a figure eight round them), Party of One (43: a ring of Simons goes through the enemy at the same time) and Brilliant (48, an ultimate: he cuts a diamond round them, finds the one spot to tap, and turns his back). Brilliant is a combo of seven keys and then plays by itself. All Clean, he bats the last piece at them, crystals grow all round them, and that breaks too.
+
+- **His older moves are drawn again.** Each cut leaves a thin line hanging where he made it, and each move does something of its own with those lines: a triangle, a tear, a ribbon, a skirt, a wing, a whirlpool. Before, most of them ended in the same gold and white burst.
+- **Every move has one more hit when every press is Clean**, the Lion's and Lancet's too.
+- How he moves, when you press, what a move costs and what it does are the same as before.
+- The aim card's guess now counts a guard that breaks partway through a move, for everybody.
+
+**Checked:** all 20 on one enemy and three, Clean, late and as the killing blow, with reduced motion, and against a small flier and a giant. Every hit lands when it looks like it does. All sounds play. No errors on the game's page.
+
+<a id="ash-again-2026-12-28"></a>
+## Ash's moves made again, four new ones, and level 50 (2026-12-28, online since 2026-12-29)
+
+You asked for every attack, skill and ultimate to look better and feel different from the others, later ones better than earlier ones, a level cap of 50, and three or four endgame moves for each fighter. Ash is first. The next fighter waits until you've approved him. The plan, with one idea for each move: docs/plan/91-every-move-again-ash.md. To play them: `Try-Moves.html`.
+
+**Four new moves:** Runaway Blade (level 33), Ashfall (38, every enemy), Split Second (43, your one big slash) and Every Ember (48, an ultimate).
+
+**After your first look** ("some moves don't cover the enemy when they should", "a little derpy with him walking", "make sure every move, if completed fully Clean, has a final extra hit", "the camera work is making it impossible", "i dont like it looking like a sticker"):
+
+- **The older moves are drawn again.** The fire goes round the enemy now: part of it is behind them and part in front. It lights them, leaves something burnt behind and breaks up when it ends.
+- **Split Second:** he doesn't stroll any more. He comes in low and fast, in bursts, with the sword dragging a line of fire along the floor.
+- **You can always see what to press.** The ring stays in the picture and stays still or glides. In the air it's on Ash. The spinning one gives you more time.
+- **Every move has one more hit when every press is Clean**, and so do the ultimates now, the Old Mammoth too. It does its own damage, and if the enemy is nearly dead, that's the hit that finishes it. Hearthguard's extra hit goes to every enemy.
+- **The three older ultimates' extra hits:** Last Ember puts one spark into the enemy and turns his back on it, and a sword of light comes up out of them. In Twin Embers, the twin steps into his blade, and a giant Ash made of fire makes the cut with him. In Furnace Heart, rock closes over all of them, beats twice and blows open.
+
+**The two big ultimates, again** (2026-12-29, "it feels weird", "since its an ulti it should just be a press combo at the start"):
+
+- **Furnace Heart** tells one thing now: he builds a furnace out of the ground, it makes swords, and he's the last thing to come out of it. He cuts through all of them, the ground breaks along the cuts, he runs up the slabs as they rise and falls in backwards. It goes off, he turns what it threw up into swords, they rain down, and he comes out of its side at the head of a wave of melted rock. The portals, the drill and the beam are gone. The extra hit is the one you liked.
+- **Every Ember** starts with a combo of seven keys and then plays by itself. The sword is a real one now, black iron with light in its cracks. The enemies go up with the cuts, he runs up the blade onto its guard, rides it down through the clouds, and it goes in up to the guard.
+- True for every fighter from here on: an ultimate that's a film takes its keys at the start.
+
+**Level 50.** The level cap is 50. Past 30, area 6 and the Arena's last tournament keep paying full XP, and enemies there get a little stronger with you. Four more upgrade levels for everyone, at 35, 40, 45 and 50: 40 new upgrades to pick from. The upgrades page in town holds ten rows.
+
+Later fixes: Twin Embers' camera now follows the other Ash's leap over the enemies. Hearthguard's ring sits on Ash, not over Sophie. The extra hit also comes when the last press would have killed. Wildfire Relay's falling wall damages every enemy it lands on, and its note says 3 cuts, not 4 hits. The aim card counts Heat and the extra hit for the new moves. It doesn't guess at a guard breaking halfway through a move, so that damage comes on top.
+
+**Checked:** all 20 of his moves done fully Clean on the Try-Moves page, no errors. In test fights: Clean, with a late press and as a killing blow, against one tusker and three; the new moves and most ultimates on a golem too. Motion check: nothing broke. Every hit's effect is on the enemy when its damage lands. All 6,701 sounds play. The game starts with no errors. Known: the big ultimates run at 36-45 frames a second in the test browser and have a few slow single frames (up to about 0.36 s in Furnace Heart). Reduced motion: all of his moves play through, no errors (2026-12-29).
 
 <a id="codex-balance-2026-12-28"></a>
 ## Codex's balance work (2026-12-28, online since 2026-12-28)
@@ -193,6 +464,7 @@ Every pair move is made again on a new kit (`js/pairkit.js`, one file a move: `j
 - **All of Us, the spots that looked wrong** (2026-12-29). Same damage, same keys, same length. The last cut goes through the enemies themselves now: a ragged crack with fire in it, then two halves that slide apart, and the light runs out along the ground. It used to be three thin orange lines. The knight lifts the sword out in front of him, so you see his helmet and arms, and the five of you wind round the blade and not round him. The sword he picks up is cold steel until it catches fire. Simon's ice stands in heaps, big pieces and small ones, and not in rows. The stump and the fallen tree have a cut end with rings in it. The frozen treetop stays frozen when the picture pulls back, and the stump Celestia stands on is the same stump from every side. In the five colored cuts you can see what is being hit, and a single enemy is drawn bigger there. Clouds no longer end in a flat line. The straight edges in the hill, the ring of fire and the burning tree are gone. The cross-shaped glint that came up five times is gone too. Fire jumps off the tip of the sword in its place. A last look found more, and it's fixed as well. Someone is wearing the cloak in the blue cut now, where it used to stand there empty. Celestia's chain hangs from her hand to Ash's hand at the moon. The fires behind the sword road and the grass fire stand on uneven ground, and the light from the road's fires falls on the earth. The lightning behind Sophie ends in a point. The first tear in the sky is a jagged crack with sunset in it, and it was one thin line before. The knight's shoulder horns are sharp from the side too.
 - The key string at the start lights up all three in front for the team move, not two.
 - Six swelling sounds broke the picture for the rest of a move when a move played them without saying how long (`cxSwellFire` and its kin in `js/sfx.js`). They have a length of their own now.
+- **A page to watch them all** (2026-12-29, not online yet): `Pair-Moves.html`, opened with a double-click. All ten pair moves and All of Us, playing live in the real game. Pause, drag the bar to any moment, half or quarter speed, one enemy or three, press the keys yourself, or play all of them in a row. All of Us has a button for each of its parts, and you choose who is in it. It never touches your save. Code in `tools/pairviewer/`; `node tools/pairviewer/stills.js` takes the pictures in the list again after a move has changed.
 
 **Check:** `node tools/audit.js tools/audit/pairkit.js "" 6`, `tools/audit/teammove.js`, `tools/audit/teampower.js`, `tools/audit/sounds.js`. By hand: `index.html?team=1`, any fight with three rings full.
 
@@ -3007,7 +3279,7 @@ with the position or weapon".
 
 The user: "can we use this new idea and revamp ALL of the animations in the game", then "make sure you do this for
 everything the characters do ... body movements are realistic to an extent", and a handoff of their own
-(E:\hyuugame\docs\reference\ash-animation-handoff.md). Plans 60 and 61. Nothing about play changed: every hit lands
+(docs/reference/ash-animation-handoff.md). Plans 60 and 61. Nothing about play changed: every hit lands
 when it did, and press windows, tells and slow motion are the same. All of it is behind ANIM59; ?kit=old shows the old.
 
 - The party (plan 60): every move drawn 60 a second, each body part on its own clock into a hit (feet, hips, chest,

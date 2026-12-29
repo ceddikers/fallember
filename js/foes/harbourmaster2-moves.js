@@ -85,13 +85,16 @@ function hbmAnchor(P, s) {
 }
 Object.assign(MOVES, {
   hbmLook: { name: 'Look', who: 'harbourmaster', hint: 'The hill at the end of the pier turns round', ranged: true, bare: true, delay: 0.5, prep: hbmLookPlan, lead: [], blows: [], tail: [], end: 6.3 },
-  hbmRide: Object.assign({ name: 'All Aboard', who: 'harbourmaster', delay: 1.2, prep: hbmRidePlan, lead: [], blows: hbmBare(3), tail: [[0.4, 'sgHand', 0], [0.62, 'run', 0.18], [1.04, 'run', 0], [1.28, 'idle', 0.24]], end: 1.32, camTall: 150 }, HBM_ROW),
+  hbmRide: Object.assign({ name: 'All Aboard', who: 'harbourmaster', delay: 1, prep: hbmRidePlan, lead: [], blows: hbmBare(3), tail: [[0.4, 'sgHand', 0], [0.62, 'run', 0.18], [1.04, 'run', 0], [1.28, 'idle', 0.24]], end: 1.32, camTall: 150 }, HBM_ROW),
   hbmToy: Object.assign({ name: 'Toy Boat', who: 'harbourmaster', delay: 1.2, prep: hbmToyPlan, lead: [], blows: hbmBare(4), tail: [[0.4, 'ldD', 0], [0.7, 'ltA', 0.24], [0.84, 'run', 0.16], [1.14, 'run', 0], [1.36, 'idle', 0.22]], end: 1.4, camTall: 130 }, HBM_ROW),
   hbmPoke: Object.assign({ name: 'It Only Wants to See', who: 'harbourmaster', delay: 1.1, prep: hbmPokePlan, lead: [], blows: hbmBare(2), tail: [[0.4, 'hlP', 0], [0.7, 'ltA', 0.24], [0.84, 'run', 0.16], [1.14, 'run', 0], [1.36, 'idle', 0.22]], end: 1.4, camTall: 150 }, HBM_ROW),
   hbmBring: Object.assign({ name: 'BRING THEM IN', who: 'harbourmaster', ult: true, delay: 1.5, prep: hbmBringPlan, lead: [], blows: hbmBare(10), tail: [[0.5, 'sgHand', 0], [0.8, 'ltA', 0.3], [1.5, 'ltA', 0], [1.64, 'run', 0.14], [1.86, 'run', 0], [2.04, 'tgA', 0.16], [2.3, 'tgA', 0], [2.4, 'tgB', 0.08, 'in'], [2.62, 'tgB', 0], [2.86, 'idle', 0.22]], end: 2.9, camTall: 170 }, HBM_ROW),
 });
+KITS.harbourmaster.phaseMove = (F, u) => !u.hbmHalf && u.hp / u.hpMax <= HBM_HALF ? 'hbmLook' : null;
 function hbm2Ai(F, u) {
-  const m = u.mem, k = u.hp / u.hpMax; if (k <= HBM_HALF && !u.hbmHalf) { u.hbmHalf = true; m.hbm2 = 0; return 'hbmLook'; } if (!u.hbmHalf) return null;
+  const m = u.mem, k = u.hp / u.hpMax, phase = KITS.harbourmaster.phaseMove(F, u);
+  if (phase) { u.hbmHalf = true; m.hbm2 = 0; return phase; }
+  if (!u.hbmHalf) return null;
   if (k <= HBM_LAST && !m.hbmUlt) { m.hbmUlt = true; return twnDid(u, 'hbmBring'); } if (!m.hbm2) { m.hbm2 = 1; return twnDid(u, F.living('hero').length > 1 ? 'hbmRide' : 'hbmPoke'); } return null;
 }
 const hbm2List = (F, u) => (u.hbmHalf ? [['hbmRide', F.living('hero').length > 1 ? 1.7 : 0.8], ['hbmToy', F.living('hero').length > 1 ? 1.6 : 0.8], ['hbmPoke', 1.5]] : []);

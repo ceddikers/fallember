@@ -94,7 +94,7 @@ ART.lamptail = {
     S.ph += dt * 3.2 + far * 0.06; S.wb += dt * (4 + 9 * clamp(p.fa - 0.5, 0, 1.5)); S.rn = (S.rn + dt * (mine && /^lmtDive$/.test(a.id) && t < a.blows[0].L ? 2.6 : 0.45)) % 1; S.tl += (p.tl - S.tl) * clamp(dt * 16, 0, 1);
     p.ph = Math.round(S.ph * 24) / 24; p.wb = Math.round(Math.sin(S.wb) * clamp(p.fa, 0, 1.4) * 16) / 16; p.rn = Math.round(S.rn * 60) / 60; p.tl = v.u.down ? Math.min(S.tl, p.tl) : S.tl;
     const G = v.lmtG = lmtRig(p), w = clbWorld(v), L = v.lmtTr || (v.lmtTr = []); v.lmtLamp = w(G.lamp); v.lmtMouth = w(G.mouth); v.lmtTip = w(castAt(G.S[G.wing[2][0]], G.wing[2][1])(G.wing[2][2] * p.wl)); v.lmtP = p;
-    L.push({ t, p: v.lmtLamp, lit: p.tl }); while (L.length && (L[0].t < t - 0.5 || L[0].t > t)) L.shift(); clbTrail(v, t, w(G.S[G.wing[2][0]]), v.lmtTip);
+    L.push({ t, p: v.lmtLamp, lit: p.tl }); while (L.length && (L[0].t < t - 0.5 || L[0].t > t)) L.shift(); { const r = w(G.S[G.wing[2][0]]), q = v.lmtTip; clbTrail(v, t, r && q ? { x: lerp(r.x, q.x, 0.72), y: lerp(r.y, q.y, 0.72) } : r, q); }          // (the outer quarter of the wing: from the root it was a green sheet over whoever was under it)
   },
   draw(p, st, o = {}) {
     castRamps(LMTK); const R = LMTK.R, G = lmtRig(p), S = G.S, n = S.length, lit = p.tl; prBegin(-84, -128 - Math.max(0, Math.round(p.hov - 60)), 84, 16);

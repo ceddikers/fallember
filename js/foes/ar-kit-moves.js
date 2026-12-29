@@ -65,7 +65,13 @@ function arFights(kind, field, o = {}) {
 { const load = () => {          // (tools/check.js reads the files in the order of their names, so this waits for the ones it needs)
   const fs0 = fightStart; fightStart = function (F, u, id) {
     const K = u && u.side === 'enemy' ? AR_KIT[u.kind] : null; if (K) { u.arTurn = (u.arTurn || 0) + 1; if ((u.arHalf || !K.half) && u.arNew !== u.arTurn) u.arLate = (u.arLate || 0) + 1; arShut(F, u); }
-    const r = fs0.apply(this, arguments); if (K && K.start && F.act && F.act.actor === u) K.start(F, u, F.act); return r;
+    const r = fs0.apply(this, arguments), a = F.act;
+    if (K && a && a.actor === u) {
+      if (K.start) K.start(F, u, a);
+      // Some Arena moves pick each target in prep. Follow those choices without enabling spread counters.
+      if (!a.move.spread && !a.move.plan && a.blows.every(b => b.tgt) && a.blows.some(b => b.tgt !== a.target)) a.useBlowTargets = true;
+    }
+    return r;
   };
   const fh0 = fightHurt; fightHurt = function (F, u) {
     const K = u && u.side === 'enemy' ? AR_KIT[u.kind] : null; if (!K) return fh0.apply(this, arguments);

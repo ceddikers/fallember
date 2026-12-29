@@ -223,7 +223,7 @@ ART.sixshot = {
     { const C = CL.sc, q = C[C.length - 1]; sixScabbard(C[0], Math.atan2(q.y - C[0].y, q.x - C[0].x) / D2R, R, !(p.sb > 0.5)); }
     // the coat: the far skirt, then the front held open on its red lining
     const low = clamp((G.drop - 8) / 5, 0, 1);          // (sat on the floor: the skirts lie flat behind him)
-    const tail = (P, W, w, ph) => { const w1 = lerp(w, 2.2, low), w0 = lerp(2.6, 2, low); prPart(); prRibbon(P.map(q => sixOff(q, 1.4, 0)), w0 + 0.4, w1 + 1, R.wine, { phase: ph }); prPart(); prRibbon(P, w0, w1, W, { phase: ph }); };
+    const tail = (P, W, w, ph) => { const w1 = lerp(w, 2.2, low), w0 = lerp(2.6, 2, low); prPart(); prRibbon(P.map(q => sixOff(q, 2.4, 0)), w0 + 0.4, w1 + 1.2, R.wine, { phase: ph }); prPart(); prRibbon(P, w0, w1, W, { phase: ph }); };
     tail(CL.ft, R.nightF, 5, 2.1);
     { const F = CL.fp, n = F.length, e = F[n - 1], k = p.op, a = sixOff(G.sL, 2, 1), b = sixMix({ x: 5, y: y0 - 4 }, sixOff(G.elL, 2, 0), k);
       const pts = [a, b].concat(F.slice(1), [{ x: e.x - 3.5, y: e.y + 1.6 }, { x: e.x - 5.5, y: e.y - 0.6 }, { x: 4, y: y0 + 1 }, { x: 3, y: y0 - 4 }]);

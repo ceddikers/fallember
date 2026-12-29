@@ -1,0 +1,552 @@
+[
+ {
+  "id": "allOfUs",
+  "crew": "hero+archer+healer",
+  "size": 3,
+  "level": 30,
+  "targets": 1,
+  "live": 27857,
+  "trial": 25268,
+  "revised": 24485
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+archer",
+  "size": 3,
+  "level": 30,
+  "targets": 1,
+  "live": 32718,
+  "trial": 29676,
+  "revised": 28754
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+healer",
+  "size": 3,
+  "level": 30,
+  "targets": 1,
+  "live": 31532,
+  "trial": 28597,
+  "revised": 27715
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+archer",
+  "size": 3,
+  "level": 30,
+  "targets": 1,
+  "live": 28901,
+  "trial": 26212,
+  "revised": 25398
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist",
+  "size": 3,
+  "level": 30,
+  "targets": 1,
+  "live": 33040,
+  "trial": 29960,
+  "revised": 29034
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+healer",
+  "size": 3,
+  "level": 30,
+  "targets": 1,
+  "live": 27729,
+  "trial": 25146,
+  "revised": 24370
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+archer+healer",
+  "size": 4,
+  "level": 30,
+  "targets": 1,
+  "live": 23076,
+  "trial": 28415,
+  "revised": 29105
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+archer+healer",
+  "size": 4,
+  "level": 30,
+  "targets": 1,
+  "live": 20714,
+  "trial": 25503,
+  "revised": 26123
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+archer",
+  "size": 4,
+  "level": 30,
+  "targets": 1,
+  "live": 24016,
+  "trial": 29569,
+  "revised": 30292
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+healer",
+  "size": 4,
+  "level": 30,
+  "targets": 1,
+  "live": 23287,
+  "trial": 28671,
+  "revised": 29373
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+archer+healer",
+  "size": 5,
+  "level": 30,
+  "targets": 1,
+  "live": 30510,
+  "trial": 30510,
+  "revised": 30510
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+archer+healer",
+  "size": 3,
+  "level": 30,
+  "targets": 3,
+  "live": 41684,
+  "trial": 37806,
+  "revised": 36647
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+archer",
+  "size": 3,
+  "level": 30,
+  "targets": 3,
+  "live": 45000,
+  "trial": 40818,
+  "revised": 39561
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+healer",
+  "size": 3,
+  "level": 30,
+  "targets": 3,
+  "live": 45920,
+  "trial": 41659,
+  "revised": 40369
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+archer",
+  "size": 3,
+  "level": 30,
+  "targets": 3,
+  "live": 43496,
+  "trial": 39450,
+  "revised": 38249
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist",
+  "size": 3,
+  "level": 30,
+  "targets": 3,
+  "live": 48542,
+  "trial": 44032,
+  "revised": 42676
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+healer",
+  "size": 3,
+  "level": 30,
+  "targets": 3,
+  "live": 44491,
+  "trial": 40355,
+  "revised": 39121
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+archer+healer",
+  "size": 4,
+  "level": 30,
+  "targets": 3,
+  "live": 32725,
+  "trial": 40303,
+  "revised": 41263
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+archer+healer",
+  "size": 4,
+  "level": 30,
+  "targets": 3,
+  "live": 31821,
+  "trial": 39190,
+  "revised": 40124
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+archer",
+  "size": 4,
+  "level": 30,
+  "targets": 3,
+  "live": 34363,
+  "trial": 42325,
+  "revised": 43333
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+healer",
+  "size": 4,
+  "level": 30,
+  "targets": 3,
+  "live": 34955,
+  "trial": 43057,
+  "revised": 44082
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+archer+healer",
+  "size": 5,
+  "level": 30,
+  "targets": 3,
+  "live": 44601,
+  "trial": 44601,
+  "revised": 44601
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+archer+healer",
+  "size": 3,
+  "level": 50,
+  "targets": 1,
+  "live": 42769,
+  "trial": 38787,
+  "revised": 37597
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+archer",
+  "size": 3,
+  "level": 50,
+  "targets": 1,
+  "live": 50313,
+  "trial": 45634,
+  "revised": 44229
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+healer",
+  "size": 3,
+  "level": 50,
+  "targets": 1,
+  "live": 48727,
+  "trial": 44194,
+  "revised": 42831
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+archer",
+  "size": 3,
+  "level": 50,
+  "targets": 1,
+  "live": 44349,
+  "trial": 40226,
+  "revised": 38987
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist",
+  "size": 3,
+  "level": 50,
+  "targets": 1,
+  "live": 51010,
+  "trial": 46268,
+  "revised": 44838
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+healer",
+  "size": 3,
+  "level": 50,
+  "targets": 1,
+  "live": 42677,
+  "trial": 38708,
+  "revised": 37516
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+archer+healer",
+  "size": 4,
+  "level": 50,
+  "targets": 1,
+  "live": 35506,
+  "trial": 43722,
+  "revised": 44779
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+archer+healer",
+  "size": 4,
+  "level": 50,
+  "targets": 1,
+  "live": 31815,
+  "trial": 39174,
+  "revised": 40121
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+archer",
+  "size": 4,
+  "level": 50,
+  "targets": 1,
+  "live": 36940,
+  "trial": 45486,
+  "revised": 46586
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+healer",
+  "size": 4,
+  "level": 50,
+  "targets": 1,
+  "live": 35962,
+  "trial": 44286,
+  "revised": 45355
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+archer+healer",
+  "size": 5,
+  "level": 50,
+  "targets": 1,
+  "live": 46934,
+  "trial": 46934,
+  "revised": 46934
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+archer+healer",
+  "size": 3,
+  "level": 50,
+  "targets": 3,
+  "live": 64065,
+  "trial": 58111,
+  "revised": 56320
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+archer",
+  "size": 3,
+  "level": 50,
+  "targets": 3,
+  "live": 69265,
+  "trial": 62826,
+  "revised": 60887
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+healer",
+  "size": 3,
+  "level": 50,
+  "targets": 3,
+  "live": 70905,
+  "trial": 64315,
+  "revised": 62325
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+archer",
+  "size": 3,
+  "level": 50,
+  "targets": 3,
+  "live": 66819,
+  "trial": 60607,
+  "revised": 58735
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist",
+  "size": 3,
+  "level": 50,
+  "targets": 3,
+  "live": 74880,
+  "trial": 67918,
+  "revised": 65817
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+healer",
+  "size": 3,
+  "level": 50,
+  "targets": 3,
+  "live": 68494,
+  "trial": 62130,
+  "revised": 60211
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+duelist+archer+healer",
+  "size": 4,
+  "level": 50,
+  "targets": 3,
+  "live": 50378,
+  "trial": 62045,
+  "revised": 63533
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+archer+healer",
+  "size": 4,
+  "level": 50,
+  "targets": 3,
+  "live": 48898,
+  "trial": 60230,
+  "revised": 61662
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+archer",
+  "size": 4,
+  "level": 50,
+  "targets": 3,
+  "live": 52877,
+  "trial": 65120,
+  "revised": 66674
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+healer",
+  "size": 4,
+  "level": 50,
+  "targets": 3,
+  "live": 53927,
+  "trial": 66405,
+  "revised": 67996
+ },
+ {
+  "id": "allOfUs",
+  "crew": "hero+mage+duelist+archer+healer",
+  "size": 5,
+  "level": 50,
+  "targets": 3,
+  "live": 68651,
+  "trial": 68651,
+  "revised": 68651
+ },
+ {
+  "id": "arrowstep",
+  "crew": "duelist+archer",
+  "size": 2,
+  "level": 50,
+  "targets": 1,
+  "live": 23769,
+  "after": 0,
+  "marked": 23769,
+  "markedAfter": 0
+ },
+ {
+  "id": "crossfire",
+  "crew": "hero+duelist",
+  "size": 2,
+  "level": 50,
+  "targets": 1,
+  "live": 28353,
+  "after": 0,
+  "marked": 28353,
+  "markedAfter": 5
+ },
+ {
+  "id": "dawnbreak",
+  "crew": "hero+healer",
+  "size": 2,
+  "level": 50,
+  "targets": 1,
+  "live": 17255,
+  "after": 0,
+  "marked": 17255,
+  "markedAfter": 5
+ },
+ {
+  "id": "firestorm",
+  "crew": "hero+mage",
+  "size": 2,
+  "level": 50,
+  "targets": 1,
+  "live": 31001,
+  "after": 0,
+  "marked": 31001,
+  "markedAfter": 5
+ },
+ {
+  "id": "greatBell",
+  "crew": "duelist+healer",
+  "size": 2,
+  "level": 50,
+  "targets": 1,
+  "live": 14459,
+  "after": 0,
+  "marked": 14459,
+  "markedAfter": 0
+ },
+ {
+  "id": "nightHunt",
+  "crew": "archer+healer",
+  "size": 2,
+  "level": 50,
+  "targets": 1,
+  "live": 13805,
+  "after": 0,
+  "marked": 29423,
+  "markedAfter": 0
+ },
+ {
+  "id": "rimeSpiral",
+  "crew": "mage+duelist",
+  "size": 2,
+  "level": 50,
+  "targets": 1,
+  "live": 15893,
+  "after": 0,
+  "marked": 15893,
+  "markedAfter": 0
+ },
+ {
+  "id": "sunfall",
+  "crew": "hero+archer",
+  "size": 2,
+  "level": 50,
+  "targets": 1,
+  "live": 30087,
+  "after": 0,
+  "marked": 30087,
+  "markedAfter": 5
+ },
+ {
+  "id": "thunderline",
+  "crew": "mage+archer",
+  "size": 2,
+  "level": 50,
+  "targets": 1,
+  "live": 22017,
+  "after": 0,
+  "marked": 41527,
+  "markedAfter": 0
+ },
+ {
+  "id": "tideHymn",
+  "crew": "mage+healer",
+  "size": 2,
+  "level": 50,
+  "targets": 1,
+  "live": 15887,
+  "after": 0,
+  "marked": 15887,
+  "markedAfter": 5
+ }
+]

@@ -330,7 +330,9 @@ const Proto = {
   swap(name, arg) { this.cur = this.screens[name]; this.name = name; this.openT = this.t; if (this.cur.enter) this.cur.enter(arg); },
   after(d, fn) { this.timers.push([this.t + d, fn]); },
   get age() { return this.t - this.openT; },
+  get animationRate() { return this.cur?.animationRate ?? 1; },
   step(dt) {
+    dt *= this.animationRate;
     this.t += dt;
     for (let i = this.timers.length - 1; i >= 0; i--) if (this.t >= this.timers[i][0]) { const f = this.timers[i][1]; this.timers.splice(i, 1); f(); }
     Sparks.step(dt);

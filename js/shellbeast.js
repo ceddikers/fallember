@@ -43,7 +43,7 @@ const SB_SEG = [[12, 38], [-8, 16], [-30, -4], [-52, -26]];
 const SB_STATE = { plates: 4, regrowAt: null };
 const SB_BASE = { adv: 0, gait: 0, run: 0, bx: 0, crouch: 0, lean: 0, rear: 0, yaw: 0, hop: 0, claw: 0, fdx: 0,
   head: 0, hyaw: 0, neck: 0, jaw: 0.3, tail: 0, tsw: 0, grow: 0, hot: 0, flare: 0, tuck: 0, breath: 0, q: 0, tilt: 0, jy: 0,
-  over: 0, limb: 0, k0: 0, k1: 0, k2: 0, k3: 0, dig: 0 };
+  over: 0, limb: 0, k0: 0, k1: 0, k2: 0, k3: 0, dig: 0, sac: 0 };          // (sac, 2026-12-28: how full of water its throat is)
 // (2026-12-26, the user on its flip: "it feels so halfassed") The Sea Goes Out used to turn the finished picture upside down. Now the body itself rolls:
 //   over    degrees rolled over about its long axis, the top going away from the viewer (90: on its side, belly to us; 180: flat on its shell)
 //   limb    its legs once they are off the floor: -1 drawn in against the belly, 0 bent, 1 stretched out stiff
@@ -486,6 +486,7 @@ ART.shellbeast = {
     // ---- the head
     M.mass(W(28, 0, 26), HW(13, 0, -5), 13.5 * HR, 11 * HR, 'skin', 0.7);
     M.mass(W(26, 0, 18), HW(12, 0, -11), 9 * HR, 7 * HR, 'skin', 0.7);
+    if (p.sac > 0.04) { const sk = p.sac; M.mass(HW(2, 0, -11 - 3 * sk), HW(17, 0, -11 - 2 * sk), (6 + 7 * sk) * HR, (4 + 4 * sk) * HR, 'skin', 0.3); M.mass(HW(5, 2, -14 - 6 * sk), HW(12, 2, -14 - 5 * sk), (3.5 + 6.5 * sk) * HR, (3 + 4.5 * sk) * HR, 'belly', -0.5); for (const cx of [1, 6, 11]) M.mass(HW(cx + 2, 7, -10 - 2 * sk), HW(cx, 7, -17 - 9 * sk), 1.3 * HR, 0.6 * HR, 'skin', -0.6); }
     M.ball(HW(19, 0, -2.5), 11 * HR, 'shell', 0.9);
     M.mass(HW(22, 0, -2), HW(39, 0, -5.5), 9.6 * HR, 6.2 * HR, 'shell', 0.9);
     for (const s of [-1, 1]) M.mass(HW(18, s * 7.2, 3.2), HW(31, s * 6, 0.4), 3.6 * HR, 2.2 * HR, 'shell', 1.3);
@@ -495,11 +496,7 @@ ART.shellbeast = {
     M.mass(HW(hinge[0], 0, hinge[1]), HW(tip[0], 0, tip[1]), 6.2 * HR, 3.9 * HR, 'shell', 0.9);
     M.mass(HW(hinge[0] - 2, 0, hinge[1] - 4), HW(tip[0] - 9, 0, tip[1] - 3), 5 * HR, 3 * HR, 'skin', 0.7);
     M.horn(HW(tip[0], 0, tip[1] + 1.5), HD(0.55, 0, 0.85), HD(-0.4, 0, 1), 8.5 * HR, 3.1 * HR, 'horn', 4, 1.5);
-    for (const s of [-1, 1]) {
-      M.horn(HW(34, s * 4.4, -10.5), HD(0.15, s * 0.1, -1), HD(-0.4, 0, -1), 6 * HR, 2 * HR, 'horn', 3, 1.6);
-      if (s > 0) M.horn(HW(27.5, s * 5.4, -10.5), HD(0.1, s * 0.1, -1), HD(-0.4, 0, -1), 3.6 * HR, 1.6 * HR, 'horn', 2, 1.6);
-      if (jw > 0.2) M.horn(HW(lerp(hinge[0], tip[0], 0.66), s * 3.6, lerp(hinge[1], tip[1], 0.66) + 3), HD(0, s * 0.1, 1), HD(0.3, 0, 1), 4.4 * HR, 1.7 * HR, 'horn', 2, 1.6);
-    }
+    // (2026-12-28: a snapping turtle has a beak and no teeth: the two hooks above are all of it)
     for (const s of [-1, 1]) {
       M.horn(HW(16, s * 7.6, 4.5), HD(-0.75, s * 0.45, 0.5), HD(-1, 0, 0.25), (s > 0 ? 16 : 6) * HR, 3.7 * HR, 'horn', s > 0 ? 4 : 2, 1.5);
       M.horn(HW(10, s * 5.5, 7), HD(-0.8, s * 0.3, 0.5), HD(-1, 0, 0.3), 10 * HR, 3 * HR, 'shell', 3, 1.4);

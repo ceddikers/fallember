@@ -137,8 +137,14 @@ for (const id in A4_GIVEN) (A4_GIVES[A4_GIVEN[id].of] = A4_GIVES[A4_GIVEN[id].of
     if (k && !a.lampLed && !F.over) { a.lampLed = true; const q = F.living('hero').filter(h => h !== u && !h.off).sort((p, r) => p.next - r.next || p.id - r.id)[0]; if (q && q.next > F.now) { q.next = Math.max(F.now, q.next - (100 / q.spd) * k); fightEmit(F, 'a4Led', { unit: q, from: u }); fightBoon(F, u, 'lampLead'); } }
     return out;
   };
-  // the Guest Book: a name written down deals less
-  const tb0 = twBoost; twBoost = function (F, a, b, beat) { const u = a.actor; return tb0(F, a, b, beat) * (u && u.side === 'enemy' && u.a4Signed ? 1 - u.a4Signed : 1); };
+  // The Guest Book reduces each signed enemy's blow after guard timing and before wards.
+  const cg0 = cqGuarded; cqGuarded = function (F, a, b, dmg, g) {
+    const u = a.actor;
+    if (dmg > 0 && u.side === 'enemy' && u.a4Signed && a.target && a.target.side === 'hero') {
+      dmg = Math.max(1, Math.round(dmg * (1 - u.a4Signed)));
+    }
+    return cg0.call(this, F, a, b, dmg, g);
+  };
   // the Boathook: his counter, or his part in one they all strike together
   const sa0 = sigAfter; sigAfter = function (F, a, b, c) {
     const r = sa0.apply(this, arguments), u = a.actor, T = a.target;
@@ -147,10 +153,15 @@ for (const id in A4_GIVEN) (A4_GIVES[A4_GIVEN[id].of] = A4_GIVES[A4_GIVEN[id].of
   };
   const fr0 = fightResolve; fightResolve = function (F, a, b) {
     const r = fr0.apply(this, arguments), u = a.actor, T = b.struckU || a.target;
-    if (!u || u.side !== 'hero' || !u.mods || !T || T.side !== 'enemy' || !(b.dmg > 0)) {
-      return r;
+    if (!u || u.side !== 'hero' || !u.mods) return r;
+    // upHit includes enemies damaged by splash, even if the main target fell.
+    if (u.mods.signIn && a.upHit) for (const foe of a.upHit) {
+      if (foe.down || foe.a4Signed) continue;
+      foe.a4Signed = u.mods.signIn;
+      fightEmit(F, 'a4Signed', { unit: foe, from: u });
+      fightBoonOnce(F, a, u, 'signIn');
     }
-    if (u.mods.signIn && !T.a4Signed && !T.down) { T.a4Signed = u.mods.signIn; fightEmit(F, 'a4Signed', { unit: T, from: u }); fightBoonOnce(F, a, u, 'signIn'); }
+    if (!T || T.side !== 'enemy' || !(b.dmg > 0)) return r;
     if (u.mods.moorCrit && b.crit && !a.moored && !T.down) { a.moored = true; const q = fightPush(F, T, u.mods.moorCrit); if (q.n > 0) { fightEmit(F, 'a4Push', { tempo: q, unit: T, from: u }); fightBoon(F, u, 'moorCrit'); } }
     return r;
   };

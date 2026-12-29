@@ -199,7 +199,7 @@ if (typeof ANIM62 !== 'undefined' && ANIM62 && typeof F62c !== 'undefined') (() 
   rel('lmDrop', 0.12);
   // Dart: the dive into the first dart takes 0.14 s (it eased in over 0.26), and it dips on a little past him before it
   // pulls up (it bounced straight off); the second sets off as the first ends
-  rel('lmDart', 0.14); over('lmDart', L, 0.72, { hov: -4, bx: 3, lean: 4 }, 0.06);
+  rel('lmDart', 0.14); over('lmDart', L, 1.11, { hov: -4, bx: 3, lean: 4 }, 0.06);
   // after the last blow it drops on past it, then beats back up
   for (const id of ['lmBuffet', 'lmDust', 'lmDrop', 'lmDart']) sag(id, L, 4);
 

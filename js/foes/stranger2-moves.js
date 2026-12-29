@@ -325,14 +325,24 @@ Object.assign(MOVES, {
 // Opens with Censer. Vespers: Censer, Vault, Window Light, Verse; A Kindness when one of them is badly hurt. The Vigil the
 // first turn at 60% or under; after it Keeping (while a lantern is free and two or more stand), Procession, Lights Out
 // and Wick join. The Last Hymn whenever three verses are sung. At 30% (he can't go lower), his ultimate.
+// Auto can anticipate a forced move without advancing a phase or spending a roll.
+function vgForced(u) {
+  const m = u.mem;
+  if (u.hp <= 1 && !m.vgDespUsed) return 'vgDesp';
+  if (u.hp <= u.hpMax * 0.3 && !m.vgUltUsed) return 'vgUlt';
+  if (u.hp <= u.hpMax * 0.6 && !m.vgVigil) return 'vgVigil';
+  if ((u.vgVerse || 0) >= VG_VERSES) return 'vgHymn';
+  return null;
+}
 function vgAi(F, u) {
   const m = u.mem; m.n = (m.n || 0) + 1;
   const pick = id => { m.prev2 = m.prev; m.prev = id; (m.at = m.at || {})[id] = m.n; return id; };
   const since = id => m.n - ((m.at && m.at[id]) || -99);
-  if (u.hp <= 1 && !m.vgDespUsed) { m.vgDespUsed = true; return pick('vgDesp'); }          // (2026-12-10) at 1 health: All Souls
-  if (u.hp <= u.hpMax * 0.3 && !m.vgUltUsed) { m.vgUltUsed = true; return pick('vgUlt'); }
-  if (u.hp <= u.hpMax * 0.6 && !m.vgVigil) { m.vgVigil = true; return pick('vgVigil'); }
-  if ((u.vgVerse || 0) >= VG_VERSES) return pick('vgHymn');
+  const forced = vgForced(u);
+  if (forced === 'vgDesp') m.vgDespUsed = true;
+  if (forced === 'vgUlt') m.vgUltUsed = true;
+  if (forced === 'vgVigil') m.vgVigil = true;
+  if (forced) return pick(forced);
   if (m.n === 1) return pick('vgCenser');
   const hs = F.living('hero'), p2 = !!m.vgVigil;
   const pool = ['vgCenser', 'vgVault', 'vgWindow', 'vgVerse', 'vgVault'];
@@ -477,6 +487,23 @@ if (typeof placeEnemies === 'function') {
 }
 
 // ---------------------------------------------------------------- the party's auto-battle (js/auto.js asks vgAuto)
+// Estimate a whole enemy turn. Auto divides the danger among the standing heroes.
+// Count each row only up to its current size, as vgRowPlan does. Keep magic
+// separate because the party scaling raises the Stranger's STR much more than MAG.
+function vgAutoBlow(F, boss) {
+  const n = F.living('hero').length, forced = vgForced(boss);
+  const ids = forced ? [forced] : KITS.stranger.moves.filter(id => id !== 'vgVigil' && id !== 'vgUlt' && id !== 'vgDesp');
+  let str = 0, mag = 0;
+  for (const id of ids) {
+    const row = {};
+    for (const b of MOVES[id].blows) {
+      if (b.vgEach && (row[b.vgEach] = (row[b.vgEach] || 0) + 1) > n) continue;
+      str += b.str || 0;
+      mag += b.mag || 0;
+    }
+  }
+  return { str: str / ids.length, mag: mag / ids.length };
+}
 // Breaking a lantern with someone in it is worth a raise (more the dimmer it is); her songs are worth more the more verses
 // he has sung; a raise doesn't count the kept.
 function vgAuto(F, u, id, m, t) {

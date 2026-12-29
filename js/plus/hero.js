@@ -38,7 +38,7 @@ Object.assign(MOVES, {
   // for every cut. (noCut: a missed cut lands weak and the spiral goes on.) A clean slam pushes its next turn back.
   phoenixSpiral: {
     name: 'Phoenix Spiral', who: 'hero', reach: 46, cost: 3, delay: 1.4, kind: 'press', el: 'fire', noCut: true,
-    power: 1.25,          // (v0.80.0) closer to Heartfire's damage over time; it stays a little under, since it staggers far more
+    power: 1.15,          // Six Clean hits build Heat and more stagger than Heartfire.
     hint: 'Six cuts deal massive damage to one enemy.',
     note: 'Hit all 6 and finish cleanly to delay its next turn.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
@@ -64,7 +64,7 @@ Object.assign(MOVES, {
   // rolls out across it, through every enemy, striking each as it reaches it. How clean the plant was sets how hard the
   // wall hits (charged: the plant is a charge beat, like Last Ember's charge keys).
   sunbreaker: {
-    name: 'Sunbreaker', who: 'hero', ranged: true, cost: 4, delay: 1.6, kind: 'press', el: 'fire', all: true, noCut: true, charged: true,
+    name: 'Sunbreaker', who: 'hero', ranged: true, cost: 4, delay: 1.6, power: 1.14, kind: 'press', el: 'fire', all: true, noCut: true, charged: true,
     hint: 'Slam every enemy for heavy damage. Long recovery.',
     lead: [[0.14, 'ready', 0.1], [0.44, 'sbLift', 0.26]],
     blows: [

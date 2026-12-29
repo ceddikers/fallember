@@ -91,7 +91,7 @@ Object.assign(MOVES, {
   hbmLoad: Object.assign({ name: 'Swing the Load', who: 'harbourmaster', delay: 1.2, prep: hbmLoadPlan, lead: [], blows: hbmBare(3), tail: [[0.44, 'ldD', 0], [0.7, 'ltA', 0.24], [0.84, 'run', 0.16], [1.14, 'run', 0], [1.36, 'idle', 0.22]], end: 1.4, camTall: 150 }, HBM_ROW),
   hbmChart: Object.assign({ name: 'Plot a Course', who: 'harbourmaster', delay: 1.2, prep: hbmChartPlan, lead: [], blows: hbmBare(4), tail: [[0.3, 'dvS', 0], [0.46, 'jpT', 0.14], [0.56, 'jpT', 0], [0.62, 'jpL', 0.06, 'in'], [0.8, 'jpL', 0], [1.04, 'idle', 0.24]], end: 1.08, camTall: 190 }, HBM_ROW),
   hbmLate: { name: 'You\'re Late', who: 'harbourmaster', ranged: true, delay: 1.1, prep: hbmLatePlan, lead: [], blows: hbmBare(1), tail: hbmTail('ltF', 0.36), end: 1.44, camTall: 110 },
-  hbmRope: { name: 'Cast Off', who: 'harbourmaster', ranged: true, spread: 'row', mix: true, delay: 1.25, prep: hbmRopePlan, lead: [], blows: hbmBare(3), tail: [[0.36, 'coD', 0], [0.6, 'run', 0.2], [0.98, 'run', 0], [1.2, 'idle', 0.22]], end: 1.24, camTall: 110 },
+  hbmRope: { name: 'Cast Off', who: 'harbourmaster', ranged: true, spread: 'row', mix: true, delay: 1.1, prep: hbmRopePlan, lead: [], blows: hbmBare(3), tail: [[0.36, 'coD', 0], [0.6, 'run', 0.2], [0.98, 'run', 0], [1.2, 'idle', 0.22]], end: 1.24, camTall: 110 },
   hbmMine: { name: 'In My Harbour?', who: 'harbourmaster', ranged: true, delay: 1.0, prep: hbmMinePlan, lead: [], blows: hbmBare(3), tail: [[0.34, 'im3f', 0], [0.54, 'imT', 0.18], [0.66, 'walkC', 0.12], [1.02, 'walkC', 0], [1.26, 'idle', 0.24]], end: 1.3, camTall: 104 },
 });
 

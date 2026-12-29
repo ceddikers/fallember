@@ -2,8 +2,9 @@
 // (plan 70, docs/plan/70-upgrades-every-5-levels.md) Level upgrades. The user, on picking 1 of 2 for good every 5 levels:
 // "4 sounds amazing, can you develop a plan that gives really good variations that arent already in the boons for every
 // char at 5, 10, 15, 20 ,25, 30, etc.", then "yeah go".
-//  - Every 5 levels, up to 30, two cards come up after the bonus wheel and any new skill (LevelShow, js/levels.js). One is
-//    picked, and it is theirs in every run. (Levels 35 and 40 are written in the plan, in case the cap goes up.)
+//  - Every 5 levels, up to 50, two cards come up after the bonus wheel and any new skill (LevelShow, js/levels.js). One is
+//    picked, and it is theirs in every run. (plan 91, 2026-12-28, the user: "I also want to increase the level cap to 50":
+//    35 and 40 as the plan had them, 45 and 50 new.)
 //  - Picks can be changed for free in town, on the fighter's page (js/ui2-gear.js, UPGRADES), never during a run. Picks
 //    missed (someone already past that level, or who joined late) wait there too.
 //  - What each one does in a fight is a number on a mod of its own (up...: FIGHT_MODS, js/engine.js); the rules are the
@@ -13,17 +14,22 @@
 // UPS: per fighter, the two styles (one a side), and the pair at each level.
 const UPS = {
   hero:     { styles: ['FIRE', 'BLOCKS AND COUNTERS'],    5: ['stackedFire', 'hotBlocks'],     10: ['hotWheel', 'followUp'],          15: ['warmInside', 'overHere'],     20: ['leaveItBurning', 'everythingHeHas'],
-              25: ['setItOff', 'lastBlock'],        30: ['keepWarm', 'onMyWay'] },
+              25: ['setItOff', 'lastBlock'],        30: ['keepWarm', 'onMyWay'],           35: ['stillHot', 'breakThrough'],   40: ['whiteHot', 'bigCounter'],
+              45: ['moreFuel', 'behindMe'],         50: ['cantPutItOut', 'onThree'] },
   mage:     { styles: ['ECHOES', 'SUPPORT'], 5: ['boltEcho', 'poppingWard'],      10: ['fifthEcho', 'kindWater'],        15: ['echoStep', 'safeInside'],     20: ['leftovers', 'wideWeave'],
-              25: ['freeEcho', 'soreSpot'],         30: ['passItOn', 'windForAll'] },
+              25: ['freeEcho', 'soreSpot'],         30: ['passItOn', 'windForAll'],        35: ['fourColors', 'sameAgain'],    40: ['fullNotebook', 'doubleCast'],
+              45: ['anyEchoWillDo', 'staysUp'],     50: ['allAtOnce', 'whileImHere'] },
   duelist:  { styles: ['MARKS', 'SPEED AND THE MASK'],    5: ['sixthMark', 'fastHands'],       10: ['deepCut', 'quickExit'],          15: ['wornDown', 'secondMask'],     20: ['curtainForAll', 'backOnStage'],
-              25: ['spreadTheMarks', 'maskOff'],    30: ['sharedTarget', 'cutIn'] },
+              25: ['spreadTheMarks', 'maskOff'],    30: ['sharedTarget', 'cutIn'],         35: ['goldFirst', 'perfectTiming'], 40: ['doubleFinish', 'bothFaces'],
+              45: ['weakPoints', 'bigReveal'],      50: ['goldLasts', 'twiceAsFast'] },
   archer:   { styles: ['BIG SHOTS', 'HUNTING AND LORE'],  5: ['steadyNow', 'goodEye'],         10: ['lineThemUp', 'knowYourPrey'],    15: ['shootBack', 'stayLow'],       20: ['crater', 'starShower'],
-              25: ['holdIt', 'oldTricks'],          30: ['openTarget', 'coverFire'] },
+              25: ['holdIt', 'oldTricks'],          30: ['openTarget', 'coverFire'],       35: ['sixSteady', 'extraPocket'],   40: ['nothingInTheWay', 'twiceLearned'],
+              45: ['openSeason', 'betterThanTheirs'], 50: ['alreadyAimed', 'everyWeakSpot'] },
   healer:   { styles: ['HEALING', 'FIGHTING WITH LIGHT'], 5: ['saveYourBreath', 'brightNotes'], 10: ['emergencySong', 'tooBright'],   15: ['lanternShield', 'notDoneYet'], 20: ['longMorning', 'brightNoon'],
-              25: ['sharedBlessing', 'cantLookAway'], 30: ['fullHearts', 'followTheLight'] },
+              25: ['sharedBlessing', 'cantLookAway'], 30: ['fullHearts', 'followTheLight'], 35: ['eightBells', 'quickSong'],    40: ['neverEmpty', 'sunrise'],
+              45: ['secondVerse', 'someForYou'],    50: ['iveGotYou', 'brightEnough'] },
 };
-const UP_LEVELS = [5, 10, 15, 20, 25, 30];
+const UP_LEVELS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 // text: the card. mod: what it is worth in a fight. on: the moves it changes, and says: the line on their card.
 // need: a skill it does nothing without.
 const UPGRADES = {
@@ -40,6 +46,14 @@ const UPGRADES = {
   lastBlock: { name: 'Last Block', text: '{hero} can counter with a clean block on the final hit, even if he missed earlier blocks.', mod: { upLast: 1 } },
   keepWarm: { name: 'Keep Warm', text: '{hero} starts each fight with 4 embers of Heat. At full Heat the party deals 15% more damage.', mod: { upKeep: 0.15, upHeat: 8 } },
   onMyWay: { name: 'On My Way', text: 'Once per fight, {hero} acts next when an ally drops below 30% HP.', mod: { upRush: 0.3 } },
+  stillHot: { name: 'Still Hot', text: '{hero} keeps half his Heat for the next fight.', mod: { upStill: 0.5 } },
+  breakThrough: { name: 'Break Through', text: 'When {hero} breaks an enemy, his next skill costs no Focus.', mod: { upThrough: 1 } },
+  whiteHot: { name: 'White Hot', text: 'At full Heat, Heartfire costs no Focus. It uses up all his Heat instead.', mod: { upWhite: 1 }, on: ['heartfire'], says: 'at full Heat, spend all Heat instead of Focus.', need: 'heartfire' },
+  bigCounter: { name: 'Big Counter', text: "{hero}'s counters deal 50% more damage and delay the enemy's next turn.", mod: { upBig: 0.5, upBigWait: 0.35 } },
+  moreFuel: { name: 'More Fuel', text: 'Each time Burn damages an enemy, {hero} gains 1 ember of Heat.', mod: { upFuel: 2 } },
+  behindMe: { name: 'Behind Me', text: 'While an ally is below 30% HP, enemies target {hero} instead and deal half damage to him. Group attacks and some special moves ignore this.', mod: { upBehind: 0.3, upBehindTake: 0.5 } },
+  cantPutItOut: { name: "Can't Put It Out", text: "When {hero}'s Heat fills up, it stays full for his next 3 turns, even if he spends it or gets hit.", mod: { upLock: 3 } },
+  onThree: { name: 'On Three', text: 'When {hero} counters an enemy, everyone else on the field counters it too.', mod: { upThree: 1 } },
   // ---- Sophie
   boltEcho: { name: 'Bolt Echo', text: 'Land all 3 Wisp Bolts cleanly to gain an extra Echo of the last element Sophie used.', mod: { upBolt: 1 }, on: ['wispBolts'], says: '3 clean bolts leave an Echo of the last element.' },
   poppingWard: { name: 'Popping Ward', text: "When one of Sophie's wards breaks, the attacker takes damage equal to half the ward's full strength.", mod: { upPop: 0.5 }, on: ['stoneWard'], says: "on breaking, deal half the ward's strength to the attacker." },
@@ -53,6 +67,14 @@ const UPGRADES = {
   soreSpot: { name: 'Sore Spot', text: "Hit every spell key to fill 10% of the target's stagger bar. Fill 20% if the spell hits a weakness.", mod: { upSore: 0.1 } },
   passItOn: { name: 'Pass It On', text: 'When Sophie uses an Echo, the next ally to attack deals 25% more damage.', mod: { upPass: 0.25 } },
   windForAll: { name: 'Wind for All', text: 'Tailwind gives Haste to the whole party.', mod: { upWind: 2 }, on: ['tailwind'], says: 'the whole party gets Haste.', need: 'tailwind' },
+  fourColors: { name: 'Four Colors', text: 'After Sophie casts 4 different elements in a fight, her spells cost 1 less Focus until it ends.', mod: { upColors: 4 } },
+  sameAgain: { name: 'Same Again', text: 'When Sophie casts the same element twice in a row, the second spell deals 40% more damage.', mod: { upSame: 0.4 } },
+  fullNotebook: { name: 'Full Notebook', text: "While Sophie holds 4 or more Echoes, her spells cost no Focus.", mod: { upNotebook: 4 } },
+  doubleCast: { name: 'Double Cast', text: "The first spell Sophie casts each fight doesn't end her turn.", mod: { upDouble: 1 } },
+  anyEchoWillDo: { name: 'Any Echo Will Do', text: "Sophie's spells can use any Echo, not only the one they ask for.", mod: { upAny: 1 } },
+  staysUp: { name: 'Stays Up', text: "Sophie's wards last until they break.", mod: { upStays: 1 }, on: ['stoneWard'], says: 'the wards last until they break.', need: 'stoneWard' },
+  allAtOnce: { name: 'All at Once', text: 'When Sophie uses an Echo, hit every key and each of her other Echoes also hits an enemy. She keeps those.', mod: { upAll: 1.2 } },
+  whileImHere: { name: "While I'm Here", text: "Once per turn, Sophie can cast a spell on an ally without ending her turn.", mod: { upBeside: 1 } },
   // ---- Simon
   sixthMark: { name: 'Sixth Mark', text: 'Enemies can hold 6 Marks. Simon still takes his mask off at 5.', mod: { upMarkMax: 1 } },
   fastHands: { name: 'Fast Hands', text: "After spending Marks, Simon pays 1 less Focus for his next skill that adds Marks. This discount can't stack.", mod: { upFree1: 1 }, on: 'builder', says: 'costs 1 less Focus after spending Marks.' },
@@ -66,6 +88,14 @@ const UPGRADES = {
   maskOff: { name: 'Mask Off', text: "Simon's finishers cost no Focus while he's Unmasked.", mod: { upBare: 1 }, on: 'finisher', says: 'free while Unmasked.' },
   sharedTarget: { name: 'Shared Target', text: 'Other party members deal 3% more damage per Mark on the enemy.', mod: { upShared: 0.03 } },
   cutIn: { name: 'Cut In', text: 'When an ally breaks an enemy, Simon follows up for free and adds 1 golden Mark.', mod: { upCut: 6 } },
+  goldFirst: { name: 'Gold First', text: 'The first Mark Simon puts on each enemy is golden.', mod: { upGold1: 1 } },
+  perfectTiming: { name: 'Perfect Timing', text: "Finish the keys of a finisher in half the time to get its Focus back.", mod: { upQuick: 0.5 }, on: 'finisher', says: 'do the keys in half the time to get the Focus back.' },
+  doubleFinish: { name: 'Double Finish', text: 'Hit every key on a finisher that spends 5 or more Marks and it strikes twice.', mod: { upTwin: 5 }, on: 'finisher', says: 'hit every key with 5 or more Marks to strike twice.' },
+  bothFaces: { name: 'Both Faces', text: 'Simon can add Marks while Unmasked.', mod: { upFaces: 1 } },
+  weakPoints: { name: 'Weak Points', text: "Hit every key on a finisher and each Mark it spends also fills 5% of the enemy's stagger bar.", mod: { upPoints: 0.05 }, on: 'finisher', says: 'hit every key for +5% stagger per Mark.' },
+  bigReveal: { name: 'Big Reveal', text: 'When Simon takes his mask off, he acts again immediately.', mod: { upReveal: 1 } },
+  goldLasts: { name: 'Gold Lasts', text: "Finishers don't use up golden Marks. They turn into normal Marks instead.", mod: { upGoldStay: 1 } },
+  twiceAsFast: { name: 'Twice as Fast', text: "While he's Unmasked, Simon's turns come twice as often.", mod: { upFast: 2 } },
   // ---- Tess
   steadyNow: { name: 'Steady Now', text: 'Tess gains 2 Steady when she Braces.', mod: { upBraceAim: 2 }, on: ['brace'], says: '+2 Steady.' },
   goodEye: { name: 'Good Eye', text: "Study is free and delays the enemy's next turn.", mod: { upStudy: 0.5 }, on: ['study'], says: 'free and delays the target.', need: 'study' },
@@ -79,6 +109,14 @@ const UPGRADES = {
   oldTricks: { name: 'Old Tricks', text: "Tess's Lore skills cost 1 less Focus.", mod: { upLore: 1 }, on: 'lore', says: 'costs 1 less Focus.', need: 'lore' },
   openTarget: { name: 'Open Target', text: 'When Tess lands a crit, the next ally to attack that enemy gets guaranteed crits too.', mod: { upOpen: 1 } },
   coverFire: { name: 'Cover Fire', text: 'Tess follows up on Studied foes even from the bench. In front, she halves their damage to allies below 50% HP.', mod: { upCover: 0.5, upVolley: 1.2 }, need: 'study' },
+  sixSteady: { name: 'Six Steady', text: 'Tess can hold 6 Steady instead of 4. She still gets her guaranteed crit at 4, and only spends it at 6.', mod: { upSteadyMax: 2 } },
+  extraPocket: { name: 'Extra Pocket', text: 'Tess can have 1 more skill equipped.', mod: { upPocket: 1 } },
+  nothingInTheWay: { name: 'Nothing in the Way', text: "At full Steady, Tess's shots ignore all of the target's DEF and Plate if she doesn't miss.", mod: { upPierce: 1 } },
+  twiceLearned: { name: 'Twice Learned', text: 'The first Lore skill Tess uses each fight happens twice.', mod: { upLoreTwice: 1 }, on: 'lore', says: 'the first one each fight happens twice.', need: 'lore' },
+  openSeason: { name: 'Open Season', text: "Shots at a broken enemy don't use up Tess's Steady.", mod: { upSeason: 1 } },
+  betterThanTheirs: { name: 'Better Than Theirs', text: "Tess's Lore skills always land critical hits.", mod: { upLoreCrit: 1 }, on: 'lore', says: 'always lands critical hits.', need: 'lore' },
+  alreadyAimed: { name: 'Already Aimed', text: "When Tess fills her Steady, she acts again immediately. This can't happen twice in a row.", mod: { upAimed: 1 } },
+  everyWeakSpot: { name: 'Every Weak Spot', text: 'Studied enemies are weak to every element.', mod: { upEvery: 1 }, on: ['study'], says: 'the target becomes weak to every element.', need: 'study' },
   // ---- Celestia
   saveYourBreath: { name: 'Save Your Breath', text: 'Celestia spends 1 less Resonance on each song that uses it.', mod: { upBreath: 1 } },
   brightNotes: { name: 'Bright Notes', text: 'Each point of Resonance gives Celestia 10% more attack damage.', mod: { upNotes: 0.1 } },
@@ -92,6 +130,14 @@ const UPGRADES = {
   cantLookAway: { name: "Can't Look Away", text: 'Hit every Dazzle note to make all foes Vulnerable for 1 turn (+30% damage taken).', mod: { upLook: 1 }, on: ['dazzle'], says: 'hit every note for 1 turn of Vulnerable.', need: 'dazzle' },
   fullHearts: { name: 'Full Hearts', text: 'Heal a Blessed ally already at full HP without missing a note. Blessing lasts 1 more attack, once per Blessing.', mod: { upFull: 1 }, on: 'mend', says: 'extend Blessing once at full HP.' },
   followTheLight: { name: 'Follow the Light', text: 'After Celestia hits an enemy, the next ally to hit it recovers 20% of the damage they deal as HP.', mod: { upLight: 0.2 } },
+  eightBells: { name: 'Eight Bells', text: 'Celestia can hold 8 Resonance instead of 6.', mod: { upChimeMax: 2 } },
+  quickSong: { name: 'Quick Song', text: "Celestia's first healing song each fight doesn't end her turn.", mod: { upSong: 1 } },
+  neverEmpty: { name: 'Never Empty', text: 'When Celestia reaches 6 Resonance, her next healing song costs none.', mod: { upNever: 6 } },
+  sunrise: { name: 'Sunrise', text: 'Each Resonance Celestia spends makes her next attack deal 20% more damage.', mod: { upSun: 0.2 } },
+  secondVerse: { name: 'Second Verse', text: "Hit every note of a healing song and it heals again at the start of Celestia's next turn, for half as much.", mod: { upVerse: 0.5 }, on: 'mend', says: 'hit every note to heal again next turn for half as much.' },
+  someForYou: { name: 'Some for You', text: 'When Celestia attacks without a miss, the most hurt party member recovers 25% of the damage as HP.', mod: { upSome: 0.25 } },
+  iveGotYou: { name: "I've Got You", text: 'When an ally drops below 30% HP, Celestia spends 2 Resonance to heal them right away.', mod: { upGot: 2 } },
+  brightEnough: { name: 'Bright Enough to Burn', text: "Hit every note of a healing song and it also damages every enemy for half the amount healed.", mod: { upGlare: 0.5 }, on: 'mend', says: 'hit every note to damage every enemy for half as much.' },
 };
 for (const k in UPS) for (const lv of UP_LEVELS) UPS[k][lv].forEach((id, side) => Object.assign(UPGRADES[id], { id, kind: k, lv, side }));
 
@@ -103,13 +149,17 @@ const Ups = {
   owed(kind, lv = Levels.level(kind)) { return UPS[kind] ? UP_LEVELS.filter(n => n <= lv && !this.pick(kind, n)) : []; },
   // everyone who has a pick waiting, of those who have joined
   waiting() { return Object.keys(UPS).filter(k => (k === 'hero' || rosterOpen(k)) && this.owed(k).length); },
-  set(kind, lv, id) { const B = this.book(); (B[kind] = B[kind] || {})[lv] = id; Bank.save(); },
+  set(kind, lv, id) { const B = this.book(); (B[kind] = B[kind] || {})[lv] = id; if (kind === 'archer' && typeof applyArts === 'function') applyArts(); Bank.save(); },          // (applyArts: Extra Pocket)
   has(kind, id) { const U = UPGRADES[id]; return !!U && U.kind === kind && this.pick(kind, U.lv) === id && Levels.level(kind) >= U.lv; },
   mine(kind) { return UPS[kind] ? UP_LEVELS.filter(n => n <= Levels.level(kind)).map(n => this.pick(kind, n)).filter(Boolean) : []; },
   mods(kind) { const m = {}; for (const id of this.mine(kind)) Object.assign(m, UPGRADES[id].mod); return m; },
   // the skill it needs, if they aren't carrying it
   lacks(id) { const U = UPGRADES[id], K = KITS[U.kind]; if (U.need === 'lore') return (K.lore || []).length || ((Bank.lore || {})[U.kind] || []).length ? null : 'lore'; return U.need && !(K.skills || []).includes(U.need) ? U.need : null; },
 };
+// (plan 91) Extra Pocket: how many skills she can have equipped (artsOf cuts the list to it)
+if (typeof ARTS !== 'undefined' && ARTS.archer) { const n = ARTS.archer.max; Object.defineProperty(ARTS.archer, 'max', { get: () => n + (Ups.has('archer', 'extraPocket') ? 1 : 0), configurable: true, enumerable: true }); }
+// Still Hot: what is left of his Heat goes into the run as a fight is won (Run.afterFight, Arena.after), and Run.dress hands it over
+function upKeepHeat(F, s) { const u = F.units.find(q => q.side === 'hero' && q.heatMax), k = u && u.mods && u.mods.upStill; s.heat = k && F.over === 'won' && !u.down ? Math.floor(u.heat * k) : 0; }
 // the upgrade behind a mod, for the pop over their head
 const upOfMod = (key, kind) => Object.keys(UPGRADES).find(id => key in UPGRADES[id].mod && (!kind || UPGRADES[id].kind === kind)) || null;
 const upTouches = (U, id, m) => (U.on === 'builder' ? m.markBuild && m.cost > 0 : U.on === 'mend' ? (m.blows || []).some(b => b.heal || b.healParty) : U.on === 'ult' ? !!m.ult : U.on === 'finisher' ? upFinisher(m) : U.on === 'marks' ? !m.all && (m.blows || []).some(b => b.mark) : U.on === 'lore' ? upIsLore(U, m) : Array.isArray(U.on) && U.on.includes(id));
@@ -127,11 +177,16 @@ function upLines(kind, m) {
   }).map(u => ({ s: upSaid(UPGRADES[u]), on: true, up: u }));
 }
 // ---- for the menu's forecast of damage, and for auto-battle
-function upPredict(F, u, t, m) {
+function upPredict(F, u, t, m, perHit = false) {
   const M = modsOf(F, u); if (!M || m.ally) return 1;
   return upTeam(F, u) * upOn(F, u, t) * (F.upPassed && F.upPassed.by !== u ? 1 + F.upPassed.k : 1) * (M.upNotes && u.chime > 0 ? 1 + M.upNotes * u.chime : 1)
-    * (M.upAllHeat && m.ult && u.heatMax ? 1 + M.upAllHeat * u.heat / 2 : 1) * (M.upNoon && m === MOVES.daybreak ? M.upNoon : 1);
+    * (M.upAllHeat && m.ult && u.heatMax ? 1 + M.upAllHeat * u.heat / 2 : 1) * (M.upNoon && m === MOVES.daybreak ? M.upNoon : 1)
+    // (plan 91) Sunrise, Same Again, Nothing in the Way
+    * (M.upSun && u.upSunK ? 1 + u.upSunK : 1) * (M.upSame && m.kind === 'cast' && m.cost > 0 && !m.ult && !m.pair && u.upLastEl && u.upLastEl === (m.echo || m.el) ? 1 + M.upSame : 1)
+    * (!perHit && M.upPierce && t && t.side === 'enemy' && upSteadyFull(u) && (m.blows || []).some(b => b.str) ? fightDamage(u, t, { str: 1, noDef: true, plateCut: 1 }, null, 1, F.K) / Math.max(1, fightDamage(u, t, { str: 1 }, null, 1, F.K)) : 1);
 }
+// (plan 91) what another turn right after this one is worth to auto-battle: a plain attack
+const upMoreTurn = (F, u, t) => autoBasic(F, u, t && t.side === 'enemy' ? t : null) * 0.9;
 function upAutoValue(F, u, id, m, t, v) {
   const M = modsOf(F, u); if (!M || m.ally) return v;
   v *= upPredict(F, u, t, m);
@@ -150,8 +205,22 @@ function upAutoValue(F, u, id, m, t, v) {
   if (M.upSet && id === 'heartfire' && t.fx && t.fx.burn) v += Math.min(t.hp, t.fx.burn.dmg * t.fx.burn.n * (M.upSet - 0.7));
   if (M.upSpread && !m.all && (m.blows || []).some(b => b.mark)) v += rest.filter(o => o.marks < u.markMax).length * autoBasic(F, u, t) * 0.3;
   if (M.upSore && fxSpell(m)) for (const o of m.all ? rest.concat(t) : [t]) if (o.stagMax && !o.broken) v += autoBasic(F, u, o) * M.upSore * 2 * ((m.blows || []).some(b => (b.str || b.mag) && fightElement(o, b, m) > 1) ? 2 : 1);
-  if (M.upPass && m.uses && (m.uses === 'all' ? u.echoes.length : u.echoes.includes(m.uses))) v += upNextBasic(F, u, t) * M.upPass * 1.3;
+  if (M.upPass && m.uses && (m.uses === 'all' ? u.echoes.length : upEchoFor(F, u, m.uses))) v += upNextBasic(F, u, t) * M.upPass * 1.3;
   if (M.upLook && id === 'dazzle') v += (rest.length + 1) * 30 + upNextBasic(F, u, t) * 0.6;
+  // (plan 91)
+  if (upGoesOn(F, u, m)) v += upMoreTurn(F, u, t);
+  if (M.upLoreTwice && !u.upLored && upIsLore(u, m)) v *= 1.9;
+  if (M.upLoreCrit && upIsLore(u, m)) v *= 1 + (critMul(u) - 1) * (1 - Math.min(0.8, critChance(u, true)));
+  if (M.upAll && m.uses && m.uses !== 'all' && upEchoFor(F, u, m.uses)) for (const el of u.echoes.slice(1)) v += Math.min(t.hp, fightDamage(u, t, { mag: M.upAll, el }, null, 1, F.K));
+  if (M.upWhite && id === 'heartfire' && u.heat >= u.heatMax && !(u.upLockN > 0)) v -= autoBasic(F, u, t) * 0.5;          // (the Heat it uses up)
+  if (upFinisher(m) && !m.ult && t.marks) {
+    if (M.upTwin && t.marks >= M.upTwin) v += Math.min(t.hp, autoDamage(F, u, m, t).dmg);
+    if (M.upPoints && t.stagMax && !t.broken) v += autoBasic(F, u, t) * M.upPoints * 2 * t.marks;
+  }
+  if ((M.upReveal || M.upFast) && !u.bare && u.markMax) { const add = (m.blows || []).reduce((n, b) => n + (b.mark || 0), 0), full = KITS[u.kind].marks || 5; if (add && t.marks < full && t.marks + add >= full) v += upMoreTurn(F, u, t) * ((M.upReveal ? 1 : 0) + (M.upFast ? 0.6 : 0)); }
+  if (M.upAimed && u.steadyMax && !u.upAimT && !upSteadyFull(u) && u.steady + (m.blows || []).filter(b => b.str && !b.beat).length >= (KITS[u.kind].steady || 4)) v += upMoreTurn(F, u, t);
+  if (M.upEvery && id === 'study' && !t.studied) { const n = Math.min(6, t.hp / Math.max(1, autoBasic(F, u, t))); if (n > 1.5) v += autoBasic(F, u, t) * n * 0.35; }
+  if (M.upSome) { const h = F.living('hero').slice().sort((p, q) => p.hp / p.hpMax - q.hp / q.hpMax)[0]; if (h) v += Math.min(h.hpMax - h.hp, v * M.upSome) * 0.8; }
   if (t.upOpen && t.upOpen !== u) v *= 1 + (0.25 + (u.st.cdmg || 0) / 100) * (1 - Math.min(0.6, critChance(u, true)));
   if (t.upLit && t.upLit !== u) v += Math.min(u.hpMax - u.hp, v * modsOf(F, t.upLit).upLight) * 0.8;
   return v;
@@ -163,7 +232,17 @@ function upAutoAlly(F, u, id, m, t, one) {
   const M = modsOf(F, u); let v = 0;
   if (M.upWind && id === 'tailwind') for (const h of F.living('hero')) if (h !== t && !h.haste) v += one(h) * 0.75;
   if (M.upShare && id === 'blessing') { const h = F.living('hero').filter(q => q !== t && q !== u && !q.bless).sort((p, q) => p.next - q.next)[0]; if (h) v += one(h) * (BLESS_MUL - 1) * 2 * 1.1; }
-  if (M.upPass && m.uses && m.uses !== 'all' && u.echoes.includes(m.uses)) { const f = F.living('enemy')[0]; if (f) v += upNextBasic(F, u, f) * M.upPass; }
+  // (plan 91) a turn that goes on, a heal that comes again, a heal that burns, wards worth keeping
+  const heals = upHeals(m), hurt = heals && F.living('hero').some(h => h.hp < h.hpMax * 0.7);
+  if (upGoesOn(F, u, m) && (!heals || hurt)) v += upMoreTurn(F, u);
+  if (heals && u.chimeMax) {
+    const k = (m.blows || []).reduce((n, b) => Math.max(n, b.heal || b.healParty || 0), 0) * u.st.mag * DMG_K;
+    if (M.upVerse && hurt) v += k * M.upVerse * 0.4;
+    if (M.upGlare) for (const o of F.living('enemy')) v += Math.min(o.hp, k * M.upGlare) * 0.9;
+    if (M.upSun && m.resCost) v += upMoreTurn(F, u) * M.upSun * F.resOf(m, u, t) * 0.5;
+  }
+  if (M.upAll && m.uses && m.uses !== 'all' && upEchoFor(F, u, m.uses)) { const o = F.living('enemy')[0]; if (o) for (const el of u.echoes.slice(1)) v += Math.min(o.hp, fightDamage(u, o, { mag: M.upAll, el }, null, 1, F.K)); }
+  if (M.upPass && m.uses && m.uses !== 'all' && upEchoFor(F, u, m.uses)) { const f = F.living('enemy')[0]; if (f) v += upNextBasic(F, u, f) * M.upPass; }
   return v;
 }
 // ---- what is waiting on a fighter, for the small icons over them (unitStatuses, js/main.js)
@@ -171,6 +250,8 @@ function upStatuses(F, u, add) {
   if (u.upOpen && !u.down) add('upOpen');
   if (u.upLit && !u.down) add('upLit');
   if (F.upPassed && u.side === 'hero' && F.upPassed.by !== u && !u.down) add('upPassed');
+  if (u.upLockN > 0 && !u.down) add('upLock', u.upLockN);          // (plan 91)
+  if (u.upSunK > 0 && !u.down) add('upSun', Math.round(u.upSunK * 100) + '%');
 }
 
 // ---------------------------------------------------------------- pictures
@@ -277,6 +358,47 @@ const UP_ICONS = {
   cantLookAway: ['......yyy......', '..y....y....y..', '...y.......y...', '....nnnnnnn....', '..nnnwwwwwnnn..', '.nnwwyyyyywwnn.', 'nnwwyywkwyywwnn', '.nnwwyyyyywwnn.', '..nnnwwwwwnnn..', '....nnnnnnn....', '...y.......y...', '..y....y....y..', '......yyy......'],
   fullHearts: ['.....rr.rr.....', '....rprrrrr....', '....rrrrrrr....', '.....rrrrr.....', '......rrr......', '.......r.......', '.rr.rr...rr.rr.', 'rprrrrr.rprrrrr', 'rrrrrrr.rrrrrrr', '.rrrrr...rrrrr.', '..rrr.....rrr..', '...r.......r...'],
   followTheLight: ['...ggg.........', '..g...g........', '.ggggggg.......', '.gyyyyyg.......', '.gywwwygy......', '.gywwwyg.yy....', '.gyyyyyg...y...', '.ggggggg.......', '.......rr.rr...', '......rprrrrr..', '......rrrrrrr..', '.......rrrrr...', '........rrr....', '.........r.....'],
+  // ---- levels 35 to 50 (plan 91)
+  stillHot: ['.......o.......', '......o........', '.......oo......', '........o......', '......ff.......', '....okkFko.....', '...okFFyFko....', '..okFyywyFko...', '..okFFyyFFko...', '..ookFFFkkoo...', '...oookkoooo...', '....ooooooo....'],
+  breakThrough: ['..oooo...oooo..', '..ooOo...oOoo..', '..oOo.....ooo..', '..oo..y....oo..', 'bb.....y.......', '.bggssssssssssw', 'bb.....y.......', '..oo..y....oo..', '..oOo.....ooo..', '..ooOo...oOoo..', '..oooo...oooo..'],
+  whiteHot: ['.......w.......', '......ww.......', '......www......', '....w.wwww.....', '....wwwwww.w...', '...wwwwwwwww...', '..ywwwwwwwwwy..', '..ywwwnnnwwwy..', '..yywwnNnwwyy..', '..fyywwnwwyyf..', '...ffyywyyff...', '....fffffff....'],
+  bigCounter: ['...........w.w.', '.sssss......w..', 'sSSSSSs...wwwww', 'sSgggSs.....w..', 'sSgwgSs....w.w.', 'sSgggSs...w....', 'sSSSSSs..ww....', '.sSSSs..ww.....', '.sSSSs.ww......', '..sSs.gw.......', '...s.bgg.......', '.....b.........'],
+  moreFuel: ['.......f.......', '......fF.......', '......fFf......', '.....fFyFf.....', '....fFyyyFf....', '....fFywyFf....', '.....fyyyf.....', '.BBbbbbbbbbbB..', '.BNbbbbbbbbNB..', '...BBBBBBBBB...', '.BbbbbbbbbbbB..', '.BNbbbbbbbbNB..', '..BBBBBBBBBB...'],
+  behindMe: ['..nn.......nn..', '.nnnn.....nnnn.', '.nnnn.....nnnn.', '..nnsssssssnn..', '.rrsSSSSSSSsvv.', '.rrsSSgggSSsvv.', '.rrsSgyyygSsvv.', '.rrsSgyyygSsvv.', '...sSSgggSSs...', '...sSSSSSSSs...', '....sSSSSSs....', '.....sSSSs.....', '......sss......'],
+  cantPutItOut: ['.i...i...i...i.', 'iIi.iIi.iIi.iIi', '.i...i...i...i.', '.......f.......', '..f...fFf...f..', '..fF.fFyFf.Ff..', '..fFFFyyyFFFf..', '..fFyyywyyyFf..', '..fFyywwwyyFf..', '..fFyywwwyyFf..', '...fFyywyyFf...', '....ffFFFff....'],
+  onThree: ['s......s......s', '.s.....s.....s.', '..s....s....s..', '...w...w...w...', '....w..w..w....', '.....w.w.w.....', '......www......', '.....wywyw.....', '....yywwwyy....', '.....wywyw.....', '....y..y..y....', '...f...f...f...'],
+  fourColors: ['.......F.......', '......FyF......', '.....FyyyF.....', '......FyF......', '..i....F....m..', '.iIi.......mMm.', 'iIIIi.....mMMMm', '.iIi.......mMm.', '..i....V....m..', '......VvV......', '.....VvvvV.....', '......VvV......', '.......V.......'],
+  sameAgain: ['..........i....', '.........iIi...', '........iIIIi..', '..i....iIIIIIi.', '.iIi..iIIIIIIIi', 'iIIIi..IIIIIIJ.', '.IIJ....IIIIJ..', '..J......IIJ...', '..........J....'],
+  fullNotebook: ['..i...f...v..y.', '.iIi.fFf.vVvyyy', '..i...f...v..y.', '...............', 'bnnnnnn.nnnnnnb', 'bnNNNnnbnnNNNnb', 'bnnnnnnbnnnnnnb', 'bnNNNnnbnnNNNnb', 'bnnnnnnbnnnnnnb', 'bnNNNnnbnnNNNnb', 'bbbbbbbbbbbbbbb', '.......b.......'],
+  doubleCast: ['.......ww......', '.....vvwww.....', '...vvVVwwww....', '.vvVVVVwwww....', '...vvVVwww.....', '.....vvww......', '...............', '..........ww...', '........iiwww..', '......iiIIwwww.', '....iiIIIIwwww.', '......iiIIwww..', '........iiww...'],
+  anyEchoWillDo: ['.......i.......', '......iIv......', '.....iIIvv.....', '....iIIIvvv....', '...iIIIIvvvv...', '..iIIIwwwvvvv..', '..mMMMwwwFFFf..', '...mMMMFFFFf...', '....mMMFFFf....', '.....mMFFf.....', '......mFf......', '.......f.......'],
+  staysUp: ['....iiiiiii....', '..iiI.....Iii..', '.iI.........Ii.', '.i....nnn....i.', 'iI....nnn....Ii', 'i....vvvvv....i', 'i....vvvvv....i', 'iI...vvvvv...Ii', '.i...vvvvv...i.', '.iI.........Ii.', 'ooooooooooooooo', '.OOOOOOOOOOOOO.'],
+  allAtOnce: ['fF...........vV', 'Fff.........vvv', '.fff..www..vvv.', '...f.wwwww.v...', '.....wwywww....', '....wwyyyww....', '.....wwyww.....', '.....wwwww.....', '...i..www..m...', '.iii.......mmm.', 'iii.........mmm', 'Ii...........mM'],
+  whileImHere: ['....iiiiii.....', '..iii....iii...', '.ii........iii.', '.i...rr.rr.i.i.', 'ii..rrrrrrr....', 'i...rprrrrr....', 'i...rrrrrrr...i', 'i....rrrrr....i', '.i....rrr....ii', '.ii....r.....i.', '..iii......iii.', '....iiiiiiii...'],
+  goldFirst: ['.......y.......', '......yyy......', '.....yywyy.....', '....yywwwyy....', '...yywwwwwyy...', '....gywwwyg....', '.....gyyyg.....', '......gyg......', '.......g.......', '..v.........v..', '.vVv.......vVv.', '..v.........v..'],
+  perfectTiming: ['......ggg......', '.......g.......', '....sssssss....', '...snnnkyyys...', '..snnnnkyyyys..', '.snnnnnkyyyyys.', '.snnnnnkyyyyys.', '.snnnnnkkkkyys.', '.snnnnnnnnnnns.', '..snnnnnnnnns..', '...snnnnnnns...', '....sssssss....'],
+  doubleFinish: ['w......v......w', '.s....vVv....s.', '..s..vVVVv..s..', '...svVVVVVvs...', '....sVVVVVs....', '...vVsVVVsVv...', '....vVsVsVv....', '.....vVsVv.....', '.....gs.sg.....', '....gg...gg....', '...b.......b...', '..b.........b..'],
+  bothFaces: ['..nnnnnnVVVVV..', '.nnnnnnnVVVVVV.', '.nnvvvnnVyyyVV.', '.nvvvvnnVyyyyV.', '.nnvvnnnVVyyVV.', '..nnnnnnVVVVV..', '..nnnnnnVVVVV..', '...nnvvvyyyV...', '....nnnnVVVV...', '.....nnnVVV....', '......nnVV.....', '.......nV......'],
+  weakPoints: ['...ooooooooo...', '..oOOOOOOOOOo..', '.oOOyOOOOOyOOo.', '.oOyryOOOyryOo.', '.oOOyOkOOOyOOo.', '.oOOOkOkOOOOOo.', '.oOOkOOOkOOOOo.', '.oOOOOyOkOOOOo.', '..oOOyryOkOOo..', '...oOOyOOkOo...', '....oOOOkOo....', '.....oooko.....'],
+  bigReveal: ['rrrrrrrrrrrrrrr', 'rRrRr..y..rRrRr', 'rRrr.y...y.rrRr', 'rRr..nnnnn..rRr', 'rRr.nnnnnnn.rRr', 'rRr.nVVnVVn.rRr', 'rRr.nVVnVVn.rRr', 'rRr.nnnnnnn.rRr', 'rRr..nnnnn..rRr', 'rRrr..nnn..rrRr', 'rRrRr..n..rRrRr', 'rrr.........rrr'],
+  goldLasts: ['...y...........', '..yyy..........', '.yywyy.........', 'yywwwyy........', '.gywyg.........', '..gyg...s......', '...g.....s..v..', '....ssssss.vVv.', '.........svVVVv', '........s.vVVVv', '...........VVX.', '............X..'],
+  twiceAsFast: ['ww.....ww......', '.www....www....', '..vwww...vwww..', '...vVwww..vVww.', '....vVVww..vVww', '...vVwww..vVww.', '..vwww...vwww..', '.www....www....', 'ww.....ww......'],
+  sixSteady: ['yyyy.yyyy.yyyy.', 'yywy.yywy.yywy.', 'yyyy.yyyy.yyyy.', '...............', 'gggg.gggg.gggg.', 'ggyg.ggyg.ggyg.', 'gggg.gggg.gggg.', '...............', 'n............s.', 'nnbbbbbbbbbbsss', 'n............s.'],
+  extraPocket: ['....bbbbbbb....', '...b.......b...', '..bbbbbbbbbbb..', '.bNNNNNNNNNNNb.', '.bNNNNbbbNNNNb.', '.bbbbbbgbbbbbb.', '.bNNNNNNNNNNNb.', '.bNNNNwwwNNNNb.', '.bNNwwwwwwwNNb.', '.bNNNNwwwNNNNb.', '.bNNNNwwwNNNNb.', '..bbbbbbbbbbb..'],
+  nothingInTheWay: ['..s....s....s..', '.sSs..sSs..sSs.', '.sSs..sSs..sSs.', '.s.s..s.s..s.s.', 'n..............', 'nnbbbbbbbbbbsww', 'n..............', '.s.s..s.s..s.s.', '.sSs..sSs..sSs.', '.sSs..sSs..sSs.', '..s....s....s..'],
+  twiceLearned: ['.....bbbbbbbbb.', '.....bnnnnnnnb.', '.bbbbbbbbbmnnb.', '.bnnnnnnnbmmnb.', '.bnmnnnmnbnnnb.', '.bnmnmnmnbmnnb.', '.bnnmmmnnbmmnb.', '.bnmmmmmnbnnnb.', '.bnmmmmmnbnnnb.', '.bnnmmmnnbbbbb.', '.bnnnnnnnb.....', '.bbbbbbbbb.....'],
+  openSeason: ['..y....y....y..', '.yyy..yyy..yyy.', '..y....y....y..', '...............', '....rrrrrr.....', '..rrnnnnnnrr...', '.rnnrrrrrnnr...', '.rnrrnnnrrnrn..', '.rnrrnsbbbbbbnn', '.rnrrnnnrrnrn..', '.rnnrrrrrnnr...', '..rrnnnnnnrr...', '....rrrrrr.....'],
+  betterThanTheirs: ['.m....m....m...', '.mM...mM...mM..', '..mM...mM...mM.', '..mMM..mMM..mMM', '...mM...mM...mM', '...mMM..mMM..mM', '....mM...mM..mM', '....mM...mM.mM.', '...mM...mM..y..', '..mM...mM..yyy.', '.mm...mm..yywyy', '...........yyy.', '............y..'],
+  alreadyAimed: ['....bb.........', '...n..bb.......', '...n....b......', '..n......b.....', '..n......b..y..', '.nn.......b.yy.', 'nnssssssssswwwy', '.nn.......b.yy.', '..n......b..y..', '..n......b.....', '...n....b......', '...n..bb.......', '....bb.........'],
+  everyWeakSpot: ['.....mmmmm.....', '....mMMMMMm....', '...mMfMMMiMm...', '..mMfyfMiIiMm..', '.mMMMfMMMiMMMm.', '.mMMMMMMMMMMMm.', '.mMMvMMMMMyMMm.', '.mMvVvMMMywyMm.', '.mMMvMMMMMyMMm.', '..mMMMrMMMMMm..', '...mMrprMMMm...', '....mmrmmmm....'],
+  eightBells: ['.......g.......', '.....ggggg.....', '....gyyyyyg....', '....gywyyyg....', '...gyywyyyyg...', '...gyywyyyyg...', '..gyywyyyyyyg..', '..ggggggggggg..', '.......b.......', '...............', 'g.g.g.g.g.g.g.g', 'y.y.y.y.y.y.y.y'],
+  quickSong: ['........yyyyyy.', '........yggggy.', 'iiii....y....y.', '........y....y.', '..iiii..y....y.', '........y....y.', 'iii...yyy..yyy.', '.....yyyy.yyyy.', '..ii.yyyy.yyyy.', '......yy...yy..'],
+  neverEmpty: ['....yy.y.yy....', '...yyyyyyyyy...', '.ggyywwwwwyygg.', '.ggggggggggggg.', '..gyyyyyyyyyg..', '..gyywyyyyyyg..', '...gyywyyyyg...', '....ggyyygg....', '......ggg......', '.......g.......', '.......g.......', '.....ggggg.....', '....ggggggg....'],
+  sunrise: ['.......y.......', '..y....y....y..', '...y.......y...', '.....yyyyy.....', '....yywwwyy....', 'y..yywwwwwyy..y', '...ywwwwwwwy...', '..yywwwwwwwyy..', 'fffffffffffffff', '.FFFFFFFFFFFFF.', '..rrrrrrrrrrr..', '....RRRRRRR....'],
+  secondVerse: ['....yyyy...NNNN', '....y..y...N..N', '....y..y...N..N', '..yyy.yy.NNN.NN', '..yyy.yy.NNN.NN', '...............', '.rr.rr...RR.RR.', 'rprrrrr.RRRRRRR', 'rrrrrrr.RRRRRRR', '.rrrrr...RRRRR.', '..rrr.....RRR..', '...r.......R...'],
+  someForYou: ['yy..........w..', '.yyy.......www.', '...yyyy..wwwwww', '......yyywwwww.', '.........wwww..', '........w..w...', '......y........', '..rr.rr........', '.rprrrrr.......', '.rrrrrrr.......', '..rrrrr........', '...rrr.........', '....r..........'],
+  iveGotYou: ['.....rr.rr.....', '....rprrrrr....', '....rrrrrrr....', '.....rrrrr.....', '.nn...rrr...nn.', '.nnn...r...nnn.', '.nnnn.....nnnn.', '..nnnnn.nnnnn..', '..NnnnnNnnnnN..', '...NnnnNnnnN...', '....yyyNyyy....', '....ggg.ggg....'],
+  brightEnough: ['...y...g...y...', '....y.ggg.y....', '......g.g......', '.yy..ggggg..yy.', '.....gyyyg.....', '.....gywyg.....', '.yyy.gywyg.yyy.', '.....gywyg.....', '.....gyyyg.....', '.yy..ggggg..yy.', '.....ggggg.....', '..f...f.f...f..', '.fFf.fFFFf.fFf.'],
 };
 if (typeof BOON_ICONS !== 'undefined') for (const id in UP_ICONS) { BOON_ICONS['up.' + id] = UP_ICONS[id].map(r => r.padEnd(15, '.').slice(0, 15)); if (typeof boonIconCache !== 'undefined') delete boonIconCache['up.' + id]; }
 
@@ -317,7 +439,13 @@ function upMini(g, kind, x, y) {
   const L = Ups.mine(kind); if (!L.length) return;
   uiText('UPGRADES', x, y, { color: HOT[2], track: 2 });
   let tip = null;
-  L.forEach((id, i) => { const bx = x + i * 25, over = mouseIn(bx, y + 5, 23, 23); boonIconDraw('up.' + id, bx, y + 5, { on: over }); if (over) tip = [id, bx]; });
+  // (plan 91) up to ten: past six they lose their frames and stand in two rows of five, beside the word
+  const many = L.length > 6;
+  L.forEach((id, i) => {
+    const bx = many ? x + 62 + i % 5 * 18 : x + i * 25, by = y - 12 + (i > 4 ? 17 : 0), over = many ? mouseIn(bx - 1, by - 1, 18, 17) : mouseIn(bx, y + 5, 23, 23), im = many && boonIcon('up.' + id);
+    if (im) g.drawImage(im, bx - 1, by - (over ? 1 : 0)); else if (!many) boonIconDraw('up.' + id, bx, y + 5, { on: over });
+    if (over) tip = [id, bx];
+  });
   if (!tip) return;
   const U = UPGRADES[tip[0]], W0 = 196, T = uiWrapLines(U.text, W0 - 18), X = clamp(tip[1] - 60, 4, UW - W0 - 8);
   r2Panel(g, X, y + 32, W0, 22 + T.length * 10, { lean: 6, col: '#120d0e' });

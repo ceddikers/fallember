@@ -79,7 +79,7 @@ function chmNinetyPlan(F, a) {
 }
 
 Object.assign(MOVES, {
-  chmYounger: chmMv('Younger', chmYoungerPlan, 3, Object.assign({ camTall: 170 }, CHM_ROW)),
+  chmYounger: chmMv('Younger', chmYoungerPlan, 3, Object.assign({ delay: 0.95, camTall: 170 }, CHM_ROW)),
   chmShow: chmMv('Three Cuts', chmShowPlan, 3, Object.assign({ camTall: 170 }, CHM_ROW)),
   chmNinety: chmMv('Ninety-One', chmNinetyPlan, 9, Object.assign({ ult: true, noCounter: true, delay: 1.5, camTall: 170 }, CHM_ROW)),
 });

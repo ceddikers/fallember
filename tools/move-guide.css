@@ -1,0 +1,243 @@
+body.guide [hidden] { display: none !important; }
+/* Local move guide. Keep the real battle canvas at its native aspect ratio. */
+body.guide {
+  --paper:#f4f2eb; --card:#fffefa; --line:#dddcd2; --ink:#182c3b; --muted:#5b6a73;
+  --gold:#f4c275; --navy:#122436; --accent:#a14525;
+  background:var(--paper); color:var(--ink); font:15px/1.5 "Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; color-scheme:light;
+}
+.guide * { box-sizing:border-box }
+.guide :is(h1,h2,h3,p,dl,dd) { margin:0 }
+.guide :is(button,input,select) { font:inherit; color:inherit; min-width:0 }
+.guide :is(button,select,summary) { cursor:pointer }
+.guide button { border:0; background:transparent; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0; border-radius:7px; font-weight:600; transition:background-color .12s }
+.guide button:disabled { opacity:.45; cursor:default }
+.guide :focus-visible { outline:3px solid #db913e; outline-offset:-2px }
+.guide :is(svg,progress) { flex-shrink:0; display:block }
+.guide h1,.guide h2,.logo span,.who strong,.lib-header strong { font-family:Georgia,"Times New Roman",serif }
+.guide h1 { font-size:clamp(30px,2.75vw,46px); letter-spacing:-.03em; line-height:1.14 }
+.guide h2 { font-size:24px; letter-spacing:-.02em; line-height:1.2 }
+.guide h3 { font-size:15px }
+.guide-app { display:flex; flex-direction:column; height:100vh; height:100dvh; min-height:0 }
+.wrap { width:min(100%,1660px); margin-inline:auto }
+.mast,.heroes { flex:none; background:#102030; color:#fef9ed }
+.mast-inner,.mast-buttons,.logo,.character,.lib-header>div,.search,.title-area,.arrows,.transport,.switches,.seg,.result,.result span,.readout dl div,.effect h3,.dialog-title,.dialog-buttons,#fields,#statFields div,#statFields label,.burn-info h3,.compare-options { display:flex; align-items:center }
+.mast-inner { height:66px; justify-content:space-between; padding:0 clamp(20px,3vw,48px) }
+.logo { gap:10px }
+.logo span { font-size:27px; font-weight:bold; letter-spacing:-.8px }
+.logo em { border-left:1px solid #405163; padding-left:20px; margin-left:10px; color:#c2cdd9; font-style:normal; font-weight:500; font-size:15px }
+.mast-buttons { gap:17px }
+.guide .gold,.guide .plain { padding:10px 17px; font-size:14px }
+.guide .gold { background:var(--gold); color:#192939; box-shadow:0 2px 0 #48280620 }
+.guide .gold:hover { background:#ffda96 }
+.guide .plain { padding:8px; color:#e1e7ec }
+.guide .plain:hover,.transport button:hover,.transport select:hover { background:#ffffff19 }
+#badge { font-size:12px; border:1px solid #506275; border-radius:5px; padding:1px 7px; white-space:nowrap }
+.heroes { background:#1a3043; border-top:1px solid #344659 }
+#heroes { display:grid; grid-template-columns:repeat(5,1fr) }
+.guide .character { height:82px; overflow:hidden; justify-content:center; position:relative; gap:12px; border-radius:0; border-right:1px solid #ffffff17; background:linear-gradient(110deg,#ffffff07,transparent) }
+.guide .character:hover { background-color:#2c4559 }
+.guide .character[aria-pressed=true] { background:linear-gradient(112deg,#3e5463,#2b4254); box-shadow:inset 0 -4px var(--gold) }
+.who { display:grid; text-align:left; width:96px; z-index:1 }
+.who strong { font-size:22px; line-height:1.2 }
+.who small { color:#b9c9d6; font-size:12px; font-weight:500; margin-top:3px }
+.character[aria-pressed=true] .who small { color:var(--gold) }
+.face { width:92px; height:100%; position:relative }
+.guide .face canvas { width:122px; height:auto; position:absolute; left:50%; transform:translateX(-50%); top:2px; filter:drop-shadow(0 3px 4px #09152260) }
+.guide [data-kind=mage] .face canvas { top:-9% }
+.guide [data-kind=archer] .face canvas { top:-40% }
+.guide [data-kind=healer] .face canvas { top:-17% }
+#workspace { display:grid; grid-template-columns:clamp(250px,21.5vw,318px) minmax(0,1fr); min-height:0; flex:1 }
+.library { background:#fcfbf6; border-inline:1px solid var(--line); display:flex; flex-direction:column; min-height:0 }
+.lib-header { padding:23px 18px 16px; border-bottom:1px solid var(--line) }
+.lib-header>div { gap:10px }
+.lib-header strong { font-size:21px; letter-spacing:-.4px }
+#count { font-size:12px; color:#485c69; padding:1px 7px; border-radius:10px; background:#e8edea }
+.search,.filter { border-radius:7px; border:1px solid #d4d6d1; background:white; color:var(--muted); font-size:14px }
+.search { padding:0 11px; gap:8px; margin:14px 0 9px }
+.search:focus-within { border-color:#a15f25 }
+#query,#filter { border:0; background:transparent; width:100%; color:var(--ink); padding:8px 0; outline:none }
+.filter { position:relative }
+#filter { appearance:none; padding:7px 28px 7px 11px; font-weight:500; font-size:13px }
+.filter:focus-within { outline:2px solid #b77332 }
+.filter svg { position:absolute; right:11px; pointer-events:none }
+#moveList,#reader,.scroll { scrollbar-width:thin; scrollbar-color:#bfc3bb transparent }
+#moveList { overflow-y:auto; padding:0 11px 30px }
+.guide .section-title,.eyebrow { text-transform:uppercase; font:700 11px/1.4 "Segoe UI",system-ui,sans-serif; letter-spacing:1.35px }
+.guide .section-title { color:#67757c; padding:18px 10px 6px }
+.guide .pick { width:100%; justify-content:space-between; padding:10px 11px; color:#263947; font-size:14px; text-align:left; line-height:1.4 }
+.pick small { color:var(--muted); white-space:nowrap; font-size:12px; font-weight:500 }
+.guide .pick:hover { background:#eeeee6 }
+.guide .pick[aria-current=true] { background:#1e384b; color:white; box-shadow:inset 4px 0 #e4a344 }
+.pick[aria-current=true] small { color:#ffcf83 }
+.guide .empty,.guide .reset { margin:18px 10px 0; font-size:14px }
+.guide .reset { color:var(--accent) }
+.mobile-bar,#shade,.guide #closeLib { display:none }
+#reader { overflow:auto; padding:clamp(22px,2vw,38px) clamp(22px,3vw,56px) 80px; scroll-padding-top:15px }
+.eyebrow { color:var(--accent); margin-bottom:5px; white-space:pre-wrap }
+.title-area { justify-content:space-between; gap:12px }
+.arrows { gap:7px }
+.arrows button,#closeLib,#closeEdit { width:36px; height:36px; background:var(--card); border:1px solid #d7d8d2 }
+.arrows button:hover,#closeLib:hover,#closeEdit:hover,#editStats:hover { background:#f8e9ce }
+.guide #description { color:#44545e; margin:7px 0 20px; font-size:16px }
+.overview { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(275px,1fr); gap:clamp(14px,1.6vw,26px); align-items:start }
+.video { background:#0e1a29; color:#f8fcff; border-radius:11px; overflow:hidden; position:relative; box-shadow:0 3px 10px #1a27301c }
+#stage { aspect-ratio:16/9; width:100% }
+.guide #game { display:block; width:100%; height:100%; object-fit:contain; cursor:pointer; image-rendering:auto }
+.video:fullscreen { display:flex; flex-direction:column; justify-content:center; border-radius:0 }
+.video:fullscreen #stage { min-height:0; flex:1 }
+#playError { position:absolute; top:0; left:0; right:0; background:#7f382b; padding:14px }
+.transport { padding:5px 10px; min-height:47px; background:var(--navy); gap:3px }
+.transport button { width:34px; height:34px; color:#d3dfe7 }
+.transport :is(button[aria-pressed=true],#pause) { color:#ffd484 }
+.transport select { border:0; background:transparent; font-size:14px; font-weight:600; border-radius:6px; padding:3px; width:67px }
+.transport option { color:#192939 }
+#seek { flex:1; min-width:12px; width:auto; margin:0 10px; appearance:none; border:0; height:5px; border-radius:3px; background:#4a5a6b; overflow:hidden }
+#seek::-webkit-progress-bar { background:#4a5a6b }
+#seek::-webkit-progress-value { background:var(--gold) }
+#seek::-moz-progress-bar { background:var(--gold) }
+.switches,.compare-options { margin:14px 0 7px; justify-content:space-between; flex-wrap:wrap; gap:9px }
+.seg { background:#e4e5de; border-radius:8px; padding:3px }
+.seg button { font-size:13px; font-weight:600; color:#485960; padding:6px 13px; border-radius:6px }
+.seg button[aria-pressed=true] { background:#fffefa; color:#162f41; box-shadow:0 1px 4px #172c4026 }
+.scenario { font-size:13px; color:var(--muted) }
+.outcome { display:inline-block; color:var(--accent); margin-left:9px }
+
+.readout,.effect,.data-block { background:var(--card); border:1px solid var(--line); border-radius:11px; padding:18px 21px; box-shadow:0 2px 3px #15253104 }
+.result { justify-content:space-between; gap:6px; border-bottom:1px solid var(--line); padding-bottom:14px }
+.result .eyebrow { font-size:10.5px; margin-bottom:2px }
+.result strong { font:700 clamp(32px,2.6vw,42px)/1.15 Georgia,serif; letter-spacing:-.03em }
+.result span { background:#edf3e9; padding:5px 9px; font-size:12px; color:#35654c; font-weight:600; border-radius:6px; gap:5px; white-space:nowrap }
+.guide .readout dl { padding:8px 0 11px }
+.readout dl div { justify-content:space-between; font-size:14px; padding:clamp(4px,.42vw,7px) 0; gap:6px }
+.readout dt { color:var(--muted); flex:none }
+.readout dd { font-weight:600; text-align:right }
+#editStats { width:100%; padding:9px; font-size:13px; background:#edf1f0; color:#354e5d }
+#status { margin-top:22px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px }
+#status:has(.burn) { grid-template-columns:repeat(2,1fr) }
+.effect { padding:16px 18px 18px }
+.effect h3,.burn-info h3 { gap:8px; margin-bottom:6px; font-size:15px }
+.enemy h3 { color:#983f32 }
+.support h3 { color:#28705c }
+.condition h3 { color:#385b87 }
+.burn h3,.burn-info h3 { color:#a54a20 }
+.guide .burn { background:#fff9ef; border-color:#e7d5b9 }
+.effect p,.data-block p,#duo p,#edit p,.pair-row { font-size:14px; line-height:1.55; color:#40505b }
+.data-block { margin-top:18px; padding:22px }
+.data-block p,#duo p,#edit p { margin-top:7px }
+.formula,.data-block code { background:#eef1ed; margin:14px 0 10px; padding:14px; display:block; border-radius:6px; font:14px/1.6 Consolas,monospace }
+.formula { color:#203e53; font-size:16px; font-weight:bold }
+.scroll { overflow:auto; margin:16px 0 12px }
+.guide table { border-collapse:collapse; white-space:nowrap; width:100%; font-size:13px }
+.guide :is(td,th) { border-bottom:1px solid #e4e4db; text-align:right; padding:10px }
+.guide :is(td,th):first-child { text-align:left }
+.guide th { color:#45596a; background:#eaf0f1; font-size:12px }
+.guide tr:hover { background:#fff6e4 }
+.guide summary { font-size:14px; font-weight:600; color:#354e5d }
+.data-block h3,.burn-info,#edit h3 { margin-top:18px }
+.guide #edit { color:var(--ink); background:var(--card); width:min(530px,94vw); max-height:94dvh; border:none; padding:26px; border-radius:15px }
+#edit::backdrop { background:#0f1b2bb0 }
+.dialog-title,.dialog-buttons { justify-content:space-between; gap:10px }
+.dialog-buttons { margin-top:24px }
+#fields,#statFields div { gap:10px; margin-top:14px }
+#fields label { flex:1; min-width:0 }
+#edit label { font-weight:600; font-size:13px; color:#485b6b }
+#statFields div span { min-width:90px; font-weight:600 }
+#statFields label { gap:10px; min-width:0 }
+#edit input,#duo select { border:1px solid #cdd3d1; border-radius:6px; background:white; padding:8px; width:100% }
+#fields input { margin-top:4px }
+#edit input:invalid { border-color:#be4d38 }
+#reset { font-size:13px; color:var(--accent) }
+#duo { max-width:1120px; margin:auto }
+#duo h3 { margin:24px 0 10px; font:700 20px Georgia,serif }
+.compare-options { justify-content:flex-start; gap:18px }
+.pair-head,.pair-row { display:grid; grid-template-columns:minmax(135px,1fr) repeat(2,minmax(0,2.1fr)) }
+.pair-head { position:sticky; top:0; background:#203748; color:white; border-radius:9px 9px 0 0; margin-top:16px; z-index:1 }
+.pair-head>div { padding:13px 17px }
+.pair-head>div:first-child { display:grid; place-items:center }
+.column label { font:bold 18px Georgia,serif; display:block; margin-bottom:6px }
+#duo select { color:var(--ink); font-size:15px; font-weight:600 }
+.guide .watch { margin-top:9px; font-size:13px; color:#ffd68a; padding:2px 0 }
+#swap { background:#ffffff1c; width:40px; height:40px }
+.pair-row { background:var(--card); border-bottom:1px solid var(--line) }
+.pair-row>div { padding:11px 17px; overflow-wrap:anywhere }
+.pair-row>div:first-child { font-weight:600; background:#f9f8f2 }
+.pair-row>div:last-child,.column { border-left:1px solid #9dabad3d }
+.pair-row.highlight { align-items:center; background:#fbefd4; color:#243949 }
+.highlight>div:first-child { background:transparent }
+.highlight>div:not(:first-child) { font:bold 28px Georgia,serif }
+
+@media(max-width:1150px) {
+  .guide .character { gap:6px }
+  .face { width:76px }
+  .who { width:auto }
+  .who strong { font-size:20px }
+  .readout { padding:15px }
+  .readout dl div { padding:3px 0; font-size:13px }
+  .overview { grid-template-columns:minmax(0,1.7fr) minmax(235px,1fr) }
+  .seg button { padding:6px 10px }
+  .effect { padding:14px }
+}
+@media(max-width:960px) {
+  #workspace { display:block; position:relative }
+  #reader { height:100% }
+  .mobile-bar { display:block; margin-bottom:14px }
+  #showLib { color:#2b5166; font-size:14px }
+  .library { display:none }
+  .lib-open .library { position:fixed; display:flex; width:min(320px,88vw); inset:0 auto 0 0; z-index:5 }
+  .lib-open #shade { display:block; position:fixed; inset:0; background:#0e1b2d8f; z-index:4 }
+  .guide #closeLib { display:inline-flex; margin-left:auto }
+  .guide .character { height:74px; gap:3px }
+  .face { width:60px }
+  .guide .face canvas { width:100px }
+  .who strong { font-size:18px }
+}
+@media(max-width:735px) {
+  .mast-inner { height:57px; padding:0 14px }
+  .logo em,.plain span,.who small { display:none }
+  .logo { gap:5px }
+  .logo span { font-size:22px }
+  .logo svg { width:24px }
+  .mast-buttons { gap:6px }
+  .mast-buttons button { font-size:13px; padding:8px 10px; gap:5px }
+  .guide .character { height:82px; flex-direction:column; justify-content:flex-start; gap:0 }
+  .face { height:55px; width:100%; overflow:hidden }
+  .guide .face canvas { width:88px; top:1px }
+  .who strong { font-size:15px }
+  #reader { padding:15px 15px 60px }
+  .guide h1 { font-size:29px }
+  .arrows button { width:31px; height:33px }
+  .overview { grid-template-columns:100% }
+  .guide #description { margin-bottom:14px; font-size:15px }
+  .transport { padding:3px 5px; min-height:43px; gap:0 }
+  .transport button { width:32px }
+  .transport select { width:63px; font-size:13px }
+  #seek { margin:0 6px }
+  .seg button { font-size:12px; padding:6px 9px }
+  .switches,.compare-options { margin-top:10px; gap:5px }
+  #status,#status:has(.burn) { grid-template-columns:100%; margin-top:14px; gap:12px }
+  .readout { padding:13px 16px }
+  .readout dl div { font-size:14px; padding:4px 0 }
+  .data-block { padding:16px }
+  #edit { padding:16px }
+  #fields,#statFields div,#statFields label { gap:5px }
+  #statFields div span { min-width:65px; font-size:14px }
+  #edit input { padding:8px 3px; font-size:14px }
+  .pair-head,.pair-row { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .pair-head>div:first-child { position:absolute; left:50%; transform:translateX(-50%); padding:4px }
+  #swap { width:27px; height:27px; background:#38566e }
+  .pair-row>div:first-child { grid-column:span 2; padding:7px 10px 0; font-size:12px; background:transparent; color:var(--accent) }
+  .pair-head>div,.pair-row>div { padding:9px 10px }
+  .pair-row { font-size:13px }
+  #duo select { font-size:13px; padding:8px 3px }
+}
+@media(max-width:435px) {
+  .guide .plain { padding:7px 4px }
+  .mast-buttons button { font-size:12px }
+  .logo span { font-size:20px }
+  .gold svg { display:none }
+  .transport button { width:29px }
+  .mast-inner { padding:0 9px }
+  .guide .seg button { padding:6px 7px }
+  .eyebrow { font-size:10px }
+}

@@ -261,16 +261,54 @@ if (typeof document !== 'undefined') (function followFx() {
     },
   });
 
+  // Only a campaign fight can introduce the first follow-up. Practice bouts,
+  // the Yard and renders without a HUD leave it for the player's next fight.
+  const firstEligible = F => typeof Bank !== 'undefined' && !Bank.story.seenFirstFollow &&
+    App.F === F && App.screen === 'fight' && App.fight === 'run' && App.runKind && App.runKind !== 'lesson' &&
+    !App.noHud && !F.drill && typeof Run !== 'undefined' && Run.s && !Run.s.arena;
+  function rememberFirst() {
+    Bank.story.seenFirstFollow = true;
+    Bank.save();
+    // Continue replays a fight with the bank from before it began. Preserve
+    // the first-hit flag there too, without saving any mid-fight resources.
+    if (!Store.canWrite || typeof RunSave === 'undefined') return;
+    const d = RunSave.read();
+    if (!d || !d.bank.story) return;
+    d.bank.story.seenFirstFollow = true;
+    try { localStorage.setItem(RunSave.key(), JSON.stringify(d)); } catch (_) { /* Storage unavailable. */ }
+  }
   const FollowFx = {
     q: [], n: 0, st: [{}, {}, {}], guest: null, frz: null, hot: 0, cool: 0, watch: 0,
-    reset() { this.q = []; this.guest = null; this.frz = null; this.hot = 0; this.cool = 0; this.watch = 0; },
+    first: null,
+    reset() { this.q = []; this.guest = null; this.frz = this.first = null; this.hot = 0; this.cool = 0; this.watch = 0; },
+    firstUI(t) {
+      const z = this.first;
+      // A finishing blow already gets a full-width portrait and title.
+      if (!z || z.wall == null || z.finale || this.frz && t >= this.frz.at) return;
+      const age = App.wall - z.wall;
+      if (age < 0 || age >= 1.4) return;
+      const motion = uiMotion(), show = motion ? easeOut(Math.min(1, age / 0.12)) : 1;
+      const g = UI.g, x = 7 - Math.round(15 * (1 - show)), y = 79;
+      const name = z.name.toUpperCase(), label = z.bench ? 'BENCH FOLLOW-UP' : 'FOLLOW-UP';
+      const title = { font: 'M', color: HY.cream, track: 1 }, sub = { color: FU_COL, track: 1 };
+      const w = 59 + Math.max(uiTextW(name, title), uiTextW(label, sub));
+      g.save();
+      g.globalAlpha *= motion ? Math.min(0.5 + show * 0.5, (1.4 - age) / 0.2) : 1;
+      uiCut(x - 4, y - 2, w + 4, 37, { fade: 4, lean: 9, edge: ['#dffbff', FU_COL, '#427196'] });
+      uiPortrait(z.kind, 'determined', x, y, 32);
+      uiText(name, x + 39, y + 15, title);
+      uiText(label, x + 39, y + 28, sub);
+      g.restore();
+    },
     // an extra hit counted already but not landed yet: its health bar waits for the strike (js/main.js foeHpShown)
     due(v, T, n) { v.dues = (v.dues || []).filter(d => d.T > (View.F ? View.F.t : 0)).concat({ T, n }); },
     wait: (V, T) => Math.max(0, T - V.F.t),
     // it lands: the flinch, the number (a critical hit's own), and the stop on it if it wins the fight
     land(V, e, at, dir, kind = 'clean', amp = 6) {
       const tv = V.of(e.unit); if (!tv) return;
-      SigFx.struck(V, { unit: e.unit, dmg: e.dmg, killed: e.killed }, at, e.from, e.crit ? 'crit' : kind === 'good' ? 'followS' : 'follow', dir);
+      const number = SigFx.struck(V, { unit: e.unit, dmg: e.dmg, killed: e.killed }, at, e.from, e.crit ? 'crit' : kind === 'good' ? 'followS' : 'follow', dir);
+      // Tess can help without being swapped in. Keep the source on the hit itself.
+      if (number && e.bench) number.spec.tag = e.crit ? 'BENCH CRIT' : 'BENCH FOLLOW-UP';
       tv.hit = { t0: at, amp: e.crit ? amp + 2 : amp, dir, hold: 0.03, fl: 1 };
       if (e.crit) { const c = SigFx.body(V, e.unit); Sfx.play('crit', this.wait(V, at)); Fx.star({ x: c.x, y: c.y, t0: at, size: 9 }); V.punch = { t0: at, amp: 0.05, x: c.x, y: c.y }; }
       if (e.finale) this.freeze(V, e, at);
@@ -281,6 +319,15 @@ if (typeof document !== 'undefined') (function followFx() {
     cutIn(V, e, t0) {
       const s = V.of(e.from), tv = V.of(e.unit); if (!s || !tv) return;
       const i = e.link || 0, dir = V.dirOf(e.from), body = SigFx.body(V, e.unit), up = Math.max(8, tv.y - body.y + 5), X = body.x - dir * 6;
+      // Double Up adds a second cut where the first one landed. Keep Simon
+      // on his original route, including any mask change on the way home.
+      if (e.again) {
+        const at = t0 + CI.hit;
+        Fx.kind('dCross', { hitBehind: e.unit, x: body.x, y: body.y, r: 21, a: -38, T: VIO, dir, hold: 0.3, n: 10, seed: 7, t0: at, life: 0.34 });
+        this.land(V, e, at, dir, 'clean', 7);
+        Sfx.play('hitClean', this.wait(V, at));
+        return;
+      }
       if (!i) {
         // the whole row at once: where he goes over each of them
         const P = (e.path || [e.unit]).slice(0, MAXN).map(u => { const v = V.of(u) || tv, b = SigFx.body(V, u); return { dist: b.x - dir * 6 - s.x, up: Math.max(8, v.y - b.y + 5), z: s.y - (v.y + 2) }; });
@@ -423,13 +470,29 @@ if (typeof document !== 'undefined') (function followFx() {
 
     // everything an event sets off is timed from t0; the ones further down the row wait here for their turn
     on(V, e) {
-      const t0 = e.t + (e.at || 0), tv = V.of(e.unit); if (tv && e.dmg) this.due(tv, t0 + FOLLOW[e.id].hit, e.dmg);
+      const t0 = e.t + (e.at || 0), tv = V.of(e.unit);
+      if (tv && e.dmg) {
+        const at = t0 + FOLLOW[e.id].hit;
+        this.due(tv, at, e.dmg);
+        // The engine queues the whole sequence in advance. Only the earliest
+        // landing earns this, regardless of the order the events arrived in.
+        if (firstEligible(V.F) && (!this.first || at < this.first.at)) {
+          this.first = { at, wall: null, kind: e.from.kind, name: e.from.name, bench: !!e.bench, finale: !!e.finale };
+        }
+      }
       if (e.id === 'cutIn') return this.cutIn(V, e, t0);          // (all of a row at once: he goes from one to the next)
       const shot = e.id === 'openShot' || e.id === 'coverFire';
       if (e.at > 0) { if (shot && !e.again && !(this.rel != null && Math.abs(this.rel - t0) < 0.12)) this.q.push({ t0: t0 - LO, go: () => this.draw(V, e.from, t0) }); this.q.push({ t0, shot: shot ? e.from.id : null, go: () => this[e.id](V, e, t0) }); } else this[e.id](V, e, t0);
     },
     tick(V, t) {
       const F = V.F; if (!F) return;
+      if (this.first && this.first.wall == null && t >= this.first.at) {
+        if (firstEligible(F) && !document.hidden) {
+          this.first.wall = App.wall;
+          Sfx.play('firstFollow');
+          rememberFirst();
+        } else this.first = null;
+      }
       const now = this.q.filter(p => t >= p.t0); if (now.length) { this.q = this.q.filter(p => t < p.t0); for (const p of now) p.go(); }
       if (this.guest && (!this.guest.react || t > this.guest.react.t0 + LO + GI)) { V.vis = V.vis.filter(v => v !== this.guest); this.guest = null; }
       this.party(V, t);
@@ -495,12 +558,23 @@ if (typeof document !== 'undefined') (function followFx() {
     freezeBack(g, t) {
       const z = this.frz, k = this.held(t); if (k == null) return; const T = z.T;
       g.save(); g.globalAlpha = 0.93; g.fillStyle = '#07040a'; g.fillRect(-LPAD, -LPAD, AW + LPAD * 2, AH + LPAD * 2); g.globalAlpha = 1;
-      if (k < 0.05 && uiMotion()) { g.fillStyle = '#ffffff'; g.fillRect(-LPAD, -LPAD, AW + LPAD * 2, AH + LPAD * 2); g.restore(); return; }          // (one white frame, then the dark)
+      if (!uiMotion()) { g.restore(); return; }
+      if (k < 0.05) { g.fillStyle = '#ffffff'; g.fillRect(-LPAD, -LPAD, AW + LPAD * 2, AH + LPAD * 2); g.restore(); return; }          // (one white frame, then the dark)
       // streaks in at the point struck, redrawn twelve times a second
       const f = Math.floor(k * 14); for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + hash2(i, f, 1) * 0.12, r0 = 46 + 60 * hash2(i, f, 2), r1 = r0 + 70 + 190 * hash2(i, f, 3), w = hash2(i, f, 4) < 0.3 ? 2 : 1; g.fillStyle = i % 4 ? T[1] : T[2]; for (let r = r0; r < r1; r += 1.2) g.fillRect(Math.round(z.x + Math.cos(a) * r), Math.round(z.y + Math.sin(a) * r * 0.8), w, w); }
       g.restore();
     },
-    freezeUI(t) { const z = this.frz; if (!z || z.real == null) return; const k = App.wall - z.real; if (k > z.len + 0.12 || typeof PairScene === 'undefined' || !PairScene.drawCutin) return; PairScene.drawCutin(k, [0, z.kind, z.len + 0.12, { y: 26, side: -1 }], { t0: 0 }); if (k > 0.08 && k < z.len + 0.04) { const s = 'FOLLOW-UP!', w = lettersOf(s, FONT_E, 1).w * 3; popWord(UI.g, s, AW - w - 20, 74, 3, (k - 0.06) * 1.6, CREAM, null, { outline: INK }); } },
+    freezeUI(t) {
+      const z = this.frz;
+      if (!z || z.real == null || typeof PairScene === 'undefined' || !PairScene.drawCutin) return;
+      const k = App.wall - z.real, motion = uiMotion();
+      if (k > z.len + 0.12) return;
+      PairScene.drawCutin(motion ? k : 0.16, [0, z.kind, z.len + 0.12, { y: 26, side: -1 }], { t0: 0 });
+      if (!motion || k > 0.08 && k < z.len + 0.04) {
+        const s = 'FOLLOW-UP!', w = lettersOf(s, FONT_E, 1).w * 2;
+        popWord(UI.g, s, Math.round((AW - w) / 2), 79, 2, motion ? (k - 0.06) * 1.6 : 0.5, CREAM, null, { outline: INK });
+      }
+    },
 
     // the trail he leaves in the air: violet copies of where he just was
     trail(V, g, t) {
@@ -532,5 +606,5 @@ if (typeof document !== 'undefined') (function followFx() {
   View.drawSlowBack = function (g, t) { const r = slow.call(this, g, t); safe(() => FollowFx.freezeBack(g, t)); return r; };
   View.rate = function (t) { return FollowFx.held(t) != null ? 0 : rate.call(this, t); };
   View.reset = function (F) { FollowFx.reset(); return reset.call(this, F); };
-  PartyFx.drawUI = function (t) { const r = pui.call(this, t); safe(() => FollowFx.freezeUI(t)); return r; };
+  PartyFx.drawUI = function (t) { const r = pui.call(this, t); safe(() => FollowFx.firstUI(t)); safe(() => FollowFx.freezeUI(t)); return r; };
 })();

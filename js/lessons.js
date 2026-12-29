@@ -21,13 +21,13 @@
 const LESSONS = [
   { id: 'cuts', mood: 'lesson', turn: 'hero',
     say: 'Choose Attack. Three cuts. Tap Space as each one lands.',
-    goal: 'Tap Space on each of the 3 hits.',
+    goal: 'Space on each cut. CLEAN earns Focus.',
     again: 'Keep your eyes on the blade. Try again.',
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'hero' && e.act.id === KITS.hero.basic
       ? (!e.act.cut && e.act.blows.every(b => b.grade === 'clean' || b.grade === 'good') ? 'done' : 'fail') : null },
   { id: 'block', mood: 'lesson', turn: 'golem', move: 'slam',
     say: 'His turn. Wait till that fist gets to you, then tap Space.',
-    goal: 'Tap Space to block as the hit lands.',
+    goal: 'Space at impact. CLEAN stops all damage.',
     again: 'You flinched. Wait for it.',
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
       ? (e.act.blows.every(b => b.key === 'act' && (b.grade === 'clean' || b.grade === 'good')) ? 'done' : 'fail') : null },
@@ -104,7 +104,7 @@ function makeLessons(F, course) {
   lessonHero(F).minHp = 1; const foe = lessonFoe(F); foe.minHp = Math.ceil(foe.hpMax * 0.25);
   const cur = () => list[L.i];
   L.begin = i => {
-    L.i = i; L.tries = 0; L.turnsSeen = 0;
+    L.i = i; L.tries = 0; L.turnsSeen = 0; L.note = null;
     const s = cur(); L.phase = 'say'; L.line = s.say; L.mood = s.mood; L.goal = s.goal; L.t0 = F.t;
   };
   // (setup runs once his line is read: the fight is held by then, so nothing already under way is changed by it)
@@ -127,7 +127,18 @@ function makeLessons(F, course) {
     if (!r && e && e.type === 'actEnd' && cur().turns && course.required && ++L.turnsSeen >= cur().turns * 2) { pass(true); return; }
     if (r === 'done') pass(false);
     else if (r === 'fail' && ++L.tries >= LESSON_TRIES_FIRST && course.required) pass(true);
-    else if (r === 'fail') { L.line = cur().again || L.line; L.mood = 'sigh'; L.note = F.t; }
+    else if (r === 'fail') {
+      L.line = cur().again || L.line; L.mood = 'sigh'; L.note = F.t;
+      // Only give timing advice for a press we actually saw on the required move.
+      if (cur().id === 'cuts' || cur().id === 'block') {
+        const i = e.act.blows.findIndex(b => b.grade === 'miss' || b.grade === 'wrong');
+        const b = e.act.blows[i], cut = cur().id === 'cuts';
+        if (b && b.grade === 'miss' && Number.isFinite(b.d) && b.d !== 0) {
+          const which = cut ? ['First cut', 'Second cut', 'Third cut'][i] : 'Block';
+          L.line = which + (b.d < 0 ? ' was early. Wait for contact.' : ' was late. Press a little sooner.');
+        } else if (!cut) L.line = 'Watch his fist as it comes down.';
+      }
+    }
   };
   L.tick = () => { if (L.phase === 'good' && F.t >= L.t0 + LESSON_PRAISE_T) L.begin(L.i + 1); L.judge(null); };
   // the script (engine.js)
@@ -197,14 +208,30 @@ const Tutorial = {
     const out = () => Town.open(from === 'yard' ? 'yard' : 'street', from === 'yard');
     if (first) Cutscene.play('lessonsDone', out); else out();
   },
-  // his slab, at the top left under the turn strip: his face, his name, the line typing out; at its foot,
-  // while you do it, what to do; at the end, what he gave you
+  // During play the goal stays above the menu. Only a held lesson gets the full speech panel.
   draw(t) {
     if (!this.on()) return;
     const L = this.L, F = App.F, x = 8, y = 44, w = 312, h = 76, tx = x + 80, held = F.phase === 'gap' && L.phase === 'say';
     const c = this.course, end = L.phase === 'end', s0 = this.speakAt(F) - 0.3, hide = !F.intro ? 0 : !uiMotion() ? (F.t < s0 ? 1 : 0) : 1 - easeOut((F.t - s0) / 0.3);
     if (hide >= 1) return;
-    UI.g.save(); UI.g.translate(-Math.round(hide * (x + w + 20)), 0);          // (v0.34.0) slides in just before he speaks
+    if (L.phase === 'do') {
+      const goal = keyWords(L.goal), retry = L.tries ? keyWords(L.line) : '';
+      const room = Menu.mode && Menu.cardAt >= App.wall - 0.1 ? Menu.cardTop - 5 : 110;
+      const tall = retry && room >= 90, h = tall ? 46 : 40, y = Math.min(44, room - h);
+      if (y < 22) {
+        uiSlab(10, 21, uiTextW(goal) + 24, 16, { lean: 5 });
+        uiText(goal, 20, 32, { color: HY.gold });
+      } else {
+        uiSlab(12, y, 300, h, { lean: 8 });
+        uiPortrait('master', L.mood, 20, y + (h - 32) / 2, 32);
+        uiNameTag('THE MASTER', 64, y + 13);
+        uiText(c.name.toUpperCase() + '   ' + (L.i + 1) + '/' + L.n, 300, y + 12, { color: HY.dim, align: 'right' });
+        if (tall) uiText(retry, 64, y + 26, { color: HY.cream });
+        uiText(goal, 64, y + h - 7, { color: HY.gold });
+      }
+      return;
+    }
+    UI.g.save(); UI.g.translate(-Math.round(hide * (x + w + 20)), 0);
     this.drawSlab(t, L, F, x, y, w, h, tx, held, c, end);
     UI.g.restore();
   },
@@ -216,8 +243,6 @@ const Tutorial = {
     const rows = uiWrapLines(L.line, w - 100, { color: HY.cream });
     let left = this.typed();
     rows.slice(0, 3).forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), tx, y + 26 + i * 11, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });
-    // what to do, in gold, at the foot of the slab while the lesson runs (it flickers after a miss)
-    if (L.phase === 'do') uiText(L.goal, tx, y + h - 8, { color: !L.note || Math.floor(t * 4) % 2 ? HY.gold : '#fff2cc', edge: 'line' });
     // the end: the reward, or why there's none
     if (end && this.paid) {
       const R = c.reward, P = this.paid;
@@ -227,7 +252,6 @@ const Tutorial = {
     }
     const typedAll = this.typed() >= L.line.length;
     if ((held || (end && !F.over && F.phase === 'gap')) && typedAll) uiKeys([['SPACE', end ? 'leave' : 'go on']].concat(this.leavable() ? [['ESC', 'stop the lesson']] : []), x + w / 2 + 10, y + h + 12);
-    if (L.note && F.t > L.note + 2.5) L.note = null;
   },
 };
 

@@ -398,21 +398,21 @@
   // At the tear, leave room above the combat impact for the killer's
   // material. Overkills answer the first sound at the second visual beat.
   // Use pan for the main contact, side(i) for flying parts.
-  function finish(S,t,id,force,pan,side) {
+  function finish(S,t,id,force,pan,side,at) {
     const chip=(dt,f,gain,dur,p=pan,bend=.97)=>{
-      S.ring(t+dt,{f,gain,dur,parts:[1,2.37,3.92],bend,pan:p,air:.87});
+      S.ring(at(dt),{f,gain,dur,parts:[1,2.37,3.92],bend,pan:p,air:.87});
     };
     const grit=(dt,f,gain,p=pan)=>{
-      S.burst(t+dt,{f,f1:f*.49,dur:.063,gain,pan:p,air:.41});
+      S.burst(at(dt),{f,f1:f*.49,dur:.063,gain,pan:p,air:.41});
     };
     switch(id) {
       case 'xReaper':
         sweep(S,t,.184,3310,4170,271,.253,.53,.08,.92,.71);
-        steel(S,t+.003,1146,.047,.76,.33);
+        steel(S,at(.003),1146,.047,.76,.33);
         if(force) {
           // The cold edge rings on as the eclipse draws the air back in.
-          sweep(S,t+.022,.226,2270,731,64,.356,-.53,.73,1.61,1.14);
-          S.tone(t+.076,.358,{f0:198,f1:38,gain:.153,attack:.097,air:.69});
+          sweep(S,at(.022),.226,2270,731,64,.356,-.53,.73,1.61,1.14);
+          S.tone(at(.076),.358,{f0:198,f1:38,gain:.153,attack:.097,air:.69});
         }
         break;
       case 'xHaru':
@@ -420,8 +420,8 @@
         chip(.011,837,.069,.536,side(1));
         if(force) {
           // A dry scabbard click, then the petals flutter past.
-          clasp(S,t+.107,side(0),.188);
-          for(let i=0;i<4;i++)brush(S,t+.124+.041*i,.086,side(i),.104-.014*i);
+          clasp(S,at(.107),side(0),.188);
+          for(let i=0;i<4;i++)brush(S,at(.124+.041*i),.086,side(i),.104-.014*i);
         }
         break;
       case 'xKnight':
@@ -429,8 +429,8 @@
         sweep(S,t,.26,1200,693,88,.311,.27,.084,.76);
         if(force) {
           for(const [i,dt] of [.073,.104,.163,.206].entries())
-            crack(S,t+dt,4110-824*i,.233-.022*i,side(i));
-          sweep(S,t+.094,.392,491,246,61,.477,.49,.19,.61,1.19);
+            crack(S,at(dt),4110-824*i,.233-.022*i,side(i));
+          sweep(S,at(.094),.392,491,246,61,.477,.49,.19,.61,1.19);
         }
         break;
       case 'xSix':
@@ -438,17 +438,17 @@
         for(let i=0;i<(force?6:1);i++) {
           const dt=i*.041,p=side(i);
           grit(dt,2610-143*i,i?.193:.324,p);
-          S.thump(t+dt,{f0:233-i*7,f1:87,dur:.099,gain:i?.113:.183,pan:p});
+          S.thump(at(dt),{f0:233-i*7,f1:87,dur:.099,gain:i?.113:.183,pan:p});
         }
         sweep(S,t,.18,4800,1720,74,.377,.27,.039,.64);
         chip(force?.282:.122,1610,.028,.238,side(1));
         break;
       case 'xSable':
-        for(let i=0;i<3;i++)sweep(S,t+.023*i,.116,3600,2190-456*i,171,.209,
+        for(let i=0;i<3;i++)sweep(S,at(.023*i),.116,3600,2190-456*i,171,.209,
           -.42,.078,1.8);
         if(force) {
-          sweep(S,t+.114,.183,451,2790,98,.273,.53,.28,.85);
-          S.scrape(t+.109,{f0:714,f1:89,flutter:43,dur:.217,q:1.65,gain:.226,pan});
+          sweep(S,at(.114),.183,451,2790,98,.273,.53,.28,.85);
+          S.scrape(at(.109),{f0:714,f1:89,flutter:43,dur:.217,q:1.65,gain:.226,pan});
         }
         break;
 
@@ -456,8 +456,8 @@
         chip(0,1142,.059,.479,pan,.84);
         splinters(S,t,3210,.26,3);
         if(force) {
-          S.fire(t+.098,{f0:272,fp:1510,f1:119,dur:.262,attack:.021,gain:.28,pan});
-          splinters(S,t+.112,4180,.59,4);
+          S.fire(at(.098),{f0:272,fp:1510,f1:119,dur:.262,attack:.021,gain:.28,pan});
+          splinters(S,at(.112),4180,.59,4);
         }
         break;
       case 'xTailor':
@@ -465,17 +465,17 @@
         chip(.033,864,.057,.164);
         grit(.035,3200,.248);
         if(force) {
-          sweep(S,t+.07,.169,416,3870,732,.273,-.65,.49,2.08);
-          S.tone(t+.138,.17,{f0:610,f1:92,gain:.071,attack:.004,pan:side(1),air:.51});
+          sweep(S,at(.07),.169,416,3870,732,.273,-.65,.49,2.08);
+          S.tone(at(.138),.17,{f0:610,f1:92,gain:.071,attack:.004,pan:side(1),air:.51});
         }
         break;
       case 'xRod':
         // A short arc and a second, longer discharge from the other pole.
         for(let i=0;i<(force?2:1);i++) {
-          const a=t+.122*i,p=side(i);
+          const dt=.122*i,a=at(dt),p=side(i);
           S.scrape(a,{f0:1930,f1:167,flutter:112,dur:.106+.086*i,q:1.68,gain:.227,pan:p});
           S.tone(a,.077,{type:'triangle',f0:814,f1:89,gain:.082,pan:p,air:.69});
-          crack(S,a+.031,3930,.197,p);
+          crack(S,at(dt+.031),3930,.197,p);
         }
         break;
       case 'xTicket':
@@ -483,8 +483,8 @@
         grit(.011,3440,.224);
         chip(.018,663,.051,.122);
         if(force) {
-          paper(S,t+.103,side(1),.171);
-          for(let i=0;i<3;i++)brush(S,t+.128+i*.048,.092,side(i),.168-.022*i,true);
+          paper(S,at(.103),side(1),.171);
+          for(let i=0;i<3;i++)brush(S,at(.128+i*.048),.092,side(i),.168-.022*i,true);
         }
         break;
       case 'xClerk':
@@ -496,20 +496,20 @@
         break;
       case 'xHost':
         chip(0,649,.068,.394,side(0));
-        sweep(S,t+.012,.196,3460,4310,1230,.18,.12,.16,1.49);
+        sweep(S,at(.012),.196,3460,4310,1230,.18,.12,.16,1.49);
         if(force) {
-          sweep(S,t+.083,.231,591,3280,618,.217,.49,.21,.92);
+          sweep(S,at(.083),.231,591,3280,618,.217,.49,.21,.92);
           chip(.139,814,.046,.291,side(1));
           chip(.241,689,.029,.192,side(1));
         }
         break;
       case 'xJuggler':
-        for(let i=0;i<3;i++)S.fire(t+i*.037,{f0:340,fp:1590+i*231,f1:174,
+        for(let i=0;i<3;i++)S.fire(at(i*.037),{f0:340,fp:1590+i*231,f1:174,
           dur:.131,gain:.196,attack:.017,pan:side(i)});
         if(force) {
           chip(.139,862,.052,.253);
-          crack(S,t+.143,2670,.237,pan);
-          splinters(S,t+.144,2660,.49,3);
+          crack(S,at(.143),2670,.237,pan);
+          splinters(S,at(.144),2660,.49,3);
         }
         break;
       case 'xHoard':
@@ -525,10 +525,10 @@
         for(const m of [-1,1])sweep(S,t,.181,3120,1061,137,.214,m*.49,.21,.83);
         chip(.029,348,.069,.251);
         if(force) {
-          crack(S,t+.113,3780,.251);
+          crack(S,at(.113),3780,.251);
           for(let i=0;i<3;i++){
             chip(.12+i*.031,813-i*104,.042-.006*i,.173,side(i));
-            brush(S,t+.158+i*.039,.144,side(i),.091);
+            brush(S,at(.158+i*.039),.144,side(i),.091);
           }
         }
         break;
@@ -537,9 +537,9 @@
         for(const [i,dt] of [0,.085,.145].entries()) {
           if(i&&!force)break;
           const p=side(i);
-          crack(S,t+dt,1230+173*i,.278,p);
-          sweep(S,t+dt,.245,3110,1250,87,.319,p,.044,.69,1.04);
-          S.thump(t+dt,{f0:124+16*i,f1:51,dur:.254,gain:.161,pan:p});
+          crack(S,at(dt),1230+173*i,.278,p);
+          sweep(S,at(dt),.245,3110,1250,87,.319,p,.044,.69,1.04);
+          S.thump(at(dt),{f0:124+16*i,f1:51,dur:.254,gain:.161,pan:p});
         }
         break;
       case 'xAnchor':
@@ -547,38 +547,38 @@
         chip(.038,448,.049,.19,side(0));
         chip(.065,579,.032,.139,side(1));
         if(force) {
-          for(const m of [-1,1])sweep(S,t+.111,.242,517,2180,198,.248,m*.62,.146,.86);
-          bubbles(S,t+.165,.37,352,3);
+          for(const m of [-1,1])sweep(S,at(.111),.242,517,2180,198,.248,m*.62,.146,.86);
+          bubbles(S,at(.165),.37,352,3);
         }
         break;
       case 'xWash':
         S.tone(t,.107,{f0:215,f1:971,gain:.144,attack:.009,pan,air:.7});
         sweep(S,t,.163,2120,1190,341,.203,.22,.21,1.4);
-        if(force)bubbles(S,t+.069,.44,671,5);
+        if(force)bubbles(S,at(.069),.44,671,5);
         break;
       case 'xEight':
         wood(S,t,pan,.176,1.38);
-        for(let i=0;i<4;i++)sweep(S,t+i*.018,.136,412,1360-i*195,163,.151,side(i),.36,1.1);
+        for(let i=0;i<4;i++)sweep(S,at(i*.018),.136,412,1360-i*195,163,.151,side(i),.36,1.1);
         if(force)for(const m of [-1,1]){
-          sweep(S,t+.105,.289,198,1740,154,.266,m*.69,.38,.71,1.17);
-          S.drop(t+.203+m*.029,452+m*64,.053);
+          sweep(S,at(.105),.289,198,1740,154,.266,m*.69,.38,.71,1.17);
+          S.drop(at(.203+m*.029),452+m*64,.053);
         }
         break;
       case 'xTwo':
         chip(0,949,.048,.462,side(0));
         S.fire(t,{dur:.217,f0:254,fp:1823,f1:316,gain:.248,attack:.024,pan:side(1)});
         if(force) {
-          for(const m of [-1,1])sweep(S,t+.087,.191,581,2540,971,.146,m*.62,.38,1.1);
-          S.thump(t+.124,{f0:188,f1:63,dur:.182,gain:.209});
-          S.thump(t+.233,{f0:153,f1:76,dur:.151,gain:.154});
+          for(const m of [-1,1])sweep(S,at(.087),.191,581,2540,971,.146,m*.62,.38,1.1);
+          S.thump(at(.124),{f0:188,f1:63,dur:.182,gain:.209});
+          S.thump(at(.233),{f0:153,f1:76,dur:.151,gain:.154});
         }
         break;
       case 's6':
         crack(S,t,816,.311,side(0));
         S.scrape(t,{f0:825,f1:157,flutter:52,dur:.186,q:1.6,gain:.217,pan});
         if(force) {
-          S.fire(t+.098,{dur:.318,f0:113,fp:1630,f1:67,gain:.369,attack:.031,pan});
-          splinters(S,t+.124,921,.51,3);
+          S.fire(at(.098),{dur:.318,f0:113,fp:1630,f1:67,gain:.369,attack:.031,pan});
+          splinters(S,at(.124),921,.51,3);
         }
         break;
       case 's5':
@@ -586,16 +586,16 @@
         chip(.012,294,.063,.274,side(0),.83);
         splinters(S,t,946,.29,2);
         if(force) {
-          wood(S,t+.135,side(1),.338,1.34);
-          S.thump(t+.136,{f0:231,f1:74,dur:.197,gain:.213,pan:side(1)});
-          splinters(S,t+.148,1683,.51,3);
+          wood(S,at(.135),side(1),.338,1.34);
+          S.thump(at(.136),{f0:231,f1:74,dur:.197,gain:.213,pan:side(1)});
+          splinters(S,at(.148),1683,.51,3);
         }
         break;
       case 'c4':
         S.scrape(t,{f0:839,f1:157,flutter:26,dur:.228,q:.84,gain:.203,pan});
         for(let i=0;i<3;i++)grit(i*.044,1310-i*181,.183,side(i));
         if(force) {
-          sweep(S,t+.114,.213,1420,3310,587,.163,.51,.34,1.52);
+          sweep(S,at(.114),.213,1420,3310,587,.163,.51,.34,1.52);
           for(let i=0;i<7;i++)grit(.123+i*.021,1870+91*i,.114-i*.008,side(i));
         }
         break;
@@ -603,8 +603,8 @@
         chip(0,371,.067,.284,pan,.69);
         S.fire(t,{dur:.267,f0:175,fp:1320,f1:83,gain:.294,attack:.022,pan,peak:.46});
         if(force) {
-          steel(S,t+.175,264,.058,.357,side(1));
-          bolt(S,t+.172,side(0),.197,1.24);
+          steel(S,at(.175),264,.058,.357,side(1));
+          bolt(S,at(.172),side(0),.197,1.24);
         }
         break;
 
@@ -612,7 +612,7 @@
         // Two beating modes suggest the resonant bowl of the halo.
         for(const m of [-1,1]) {
           chip(0,398+m*4,.048,.623,side(m>0?1:0),.994);
-          if(force)sweep(S,t+.054,.331,286,1237+m*89,228,.216,m*.47,.39,2.78,1.41);
+          if(force)sweep(S,at(.054),.331,286,1237+m*89,228,.216,m*.47,.39,2.78,1.41);
         }
         if(force)chip(.173,1049,.029,.429,pan,.993);
         break;
@@ -620,7 +620,7 @@
         sweep(S,t,.217,970,2670,721,.162,.41,.23,1.92);
         for(let i=0;i<(force?7:3);i++){
           const dt=.028+i*.029+.002*i*i;
-          brush(S,t+dt,.087,side(i),.137-.009*i,i%2);
+          brush(S,at(dt),.087,side(i),.137-.009*i,i%2);
           if(force && i>2)grit(dt+.043,2800+196*i,.093,side(i));
         }
         break;
@@ -628,7 +628,7 @@
         sweep(S,t,.229,1340,428,92,.39,-.41,.72,2.11,1.26);
         S.tone(t,.214,{f0:227,f1:61,gain:.087,attack:.031,pan,air:1});
         if(force) {
-          sweep(S,t+.164,.182,143,2670,310,.184,.52,.73,3.08,1.39);
+          sweep(S,at(.164),.182,143,2670,310,.184,.52,.73,3.08,1.39);
           grit(.294,1972,.174);
         }
         break;
@@ -646,8 +646,8 @@
         S.scrape(t,{f0:817,f1:2641,flutter:59,dur:.133,q:3.11,gain:.162,pan});
         chip(.004,613,.056,.224,pan,.71);
         if(force) {
-          crack(S,t+.104,3360,.319,pan);
-          splinters(S,t+.111,3460,.54,5);
+          crack(S,at(.104),3360,.319,pan);
+          splinters(S,at(.111),3460,.54,5);
         }
         break;
       default:return false;
@@ -1013,12 +1013,15 @@
     },
     // The print comes apart just after the impact. One tear per contact,
     // with a wider scatter for a whole row, keeps simultaneous kills clear.
-    tpFieldDeath(S,t,{over=0,suit,pan=0,count=1,id}) {
+    tpFieldDeath(S,t,{over=0,suit,pan=0,count=1,id,rate=1}) {
+      // The tear already lands on the game clock. Space subsequent strikes
+      // on the audio clock while keeping their pitch and natural decay.
+      const at=dt=>t+dt/rate;
       const force=Math.sqrt(Math.min(1,Math.max(0,over)/6));
       const edge={blade:2420,stone:1210,cup:1860,leaf:2130}[suit] || 1860;
       const spread=.17+.21*force+.072*Math.min(3,count-1);
       const side=i=>pan*(1-spread)+(i%2?spread:-spread);
-      if(id && finish(S,t,id,force,pan,side)) {
+      if(id && finish(S,t,id,force,pan,side,at)) {
         // Keep one quiet paper tear under the signature. The card's own
         // debris replaces the generic splinter bed, even on a double KO.
         crack(S,t,edge,.157,pan);
@@ -1043,10 +1046,222 @@
       }
       const shards=2+Math.min(2,count-1)+Math.round(3*force);
       for(let i=0;i<shards;i++) {
-        const a=t+.051+.021*i+i*i*.0036, p=side(i), gain=1/(1+.39*i);
+        const a=at(.051+.021*i+i*i*.0036), p=side(i), gain=1/(1+.39*i);
         S.burst(a,{f:edge*S.vary(.32),f1:420,dur:.056,gain:.109*gain,q:1.27,pan:p,air:.37});
         S.ring(a,{f:edge*(.47+.083*((3*i)%5)),parts:[1,1.86],
           dur:.14,gain:.018*gain,bend:.81,pan:p,air:.64});
+      }
+    },
+    // The defeated legend's last gesture begins after the tear, or after
+    // the killer's signature. Keep the space above the table impact free.
+    tpFieldFall(S,t,{id,pan=0,over=false,soft=false,rate=1}) {
+      // Move each cue onto its animation frame without changing pitch.
+      // Keep the short impacts crisp and stretch the sustained motion.
+      const at=dt=>t+dt/rate;
+      const level=soft?.48:1,spread=over?.43:.27;
+      const side=i=>pan*(1-spread)+(i%2?spread:-spread);
+      const tick=(dt,f,g,p=pan)=>S.burst(at(dt),{f,f1:f*.47,gain:g*level,dur:.048,pan:p,air:.37});
+      const bell=(dt,f,g,d,p=pan,bend=.975)=>S.ring(at(dt),{f,gain:g*level,dur:d,
+        parts:[1,2.38,3.97],bend,pan:p,air:.82});
+      const bend=(dt,d,f0,f1,g,attack,p=pan)=>S.tone(at(dt),d/rate,{f0,f1,
+        gain:g*level,attack:attack/rate,pan:p,air:.87});
+      const hiss=(dt,d,f0,f1,g,attack,p=pan)=>S.noise(at(dt),d/rate,{f0,f1,q:1.26,
+        gain:g*level,attack:attack/rate,pan:p,air:.42});
+      const cloth=(dt,d,g,p=pan,reverse=false)=>brush(S,at(dt),d/rate,p,g*level,reverse);
+      const drop=(dt,f,g,p)=>bend(dt,.069,f,f*2.18,g,.006,p);
+      switch(id) {
+        case 'xReaper':
+          hiss(.017,.224,3480,436,.16,.111);
+          bell(.199,499,.052,.369,pan,.74);
+          for(let i=0;i<3;i++)tick(.207+i*.047,3270-380*i,.139-.022*i,side(i));
+          bend(.224,.332,231,54,.058,.091);
+          break;
+        case 'xHaru':
+          wood(S,at(.113),pan,.107*level,1.1);
+          bell(.123,847,.032,.289);
+          for(let i=0;i<4;i++)cloth(.182+i*.072,.138,.112-i*.015,side(i),i%2);
+          break;
+        case 'xKnight':
+          bell(.058,337,.044,.274,pan,.71);
+          tick(.142,1170,.141);
+          crack(S,at(.268),3150,.204*level,pan);
+          sweep(S,at(.274),.286/rate,1020,493,68,.208*level,.27,.082,.74,.91);
+          break;
+        case 'xSix':
+          // The revolver lands flat. Six little brass shells catch the rim
+          // at different times, then rattle out of earshot.
+          wood(S,at(.132),pan,.143*level,.92);
+          bell(.142,541,.037,.152);
+          for(const [i,dt] of [.183,.227,.259,.311,.378,.447].entries()) {
+            tick(dt,2410+i*122,.093-i*.009,side(i));
+            S.ring(at(dt),{f:1240+((i*471)%598),gain:(.03-.002*i)*level,
+              parts:[1,2.19],dur:.124,bend:.936,pan:side(i),air:.61});
+          }
+          break;
+        case 'xSable':
+          S.scrape(at(.019),{dur:.26/rate,f0:377,f1:142,flutter:31,q:1.38,gain:.159*level,pan});
+          hiss(.101,.314,721,2480,.134,.122);
+          for(let i=0;i<2;i++)bend(.369+i*.049,.111,513,172,.041,.009,side(i));
+          break;
+        case 'xSaint':
+          bell(.046,411,.039,.442,pan,.997);
+          for(const [i,dt] of [.209,.262,.321].entries()){
+            bell(dt,[1401,1064,1830][i],.032-i*.006,.217,side(i));
+            cloth(dt+.06,.161,.083-i*.014,side(i));
+          }
+          break;
+        case 'xNobody':
+          for(let i=0;i<2;i++)cloth(.019+i*.069,.252,.128,side(i),true);
+          sweep(S,at(.104),.263/rate,1180,397,134,.166*level,pan,.83,1.64);
+          bend(.358,.122,321,74,.061,.008);
+          tick(.371,2670,.126);
+          break;
+        case 'xStranger':
+          bell(.06,717,.034,.181,pan,.81);
+          crack(S,at(.23),3580,.183*level,pan);
+          bell(.247,1620,.026,.127,side(1));
+          bell(.278,1269,.021,.132,side(0));
+          bend(.324,.231,913,2130,.032,.098,side(1));
+          break;
+        case 'xLancer':
+          tick(.117,2190,.156);
+          bell(.14,376,.046,.26,pan,.82);
+          for(const [i,dt] of [.203,.233,.278,.341].entries()){
+            cloth(dt,.138,.099-i*.009,side(i));
+            tick(dt,2490-271*i,.097-i*.012,side(i));
+          }
+          break;
+        case 'xBearer':
+          S.scrape(at(.023),{dur:.163/rate,f0:1770,f1:503,flutter:63,q:2.27,gain:.128*level,pan});
+          bell(.142,1170,.032,.216,pan,.9);
+          for(const [i,dt] of [.238,.314,.371,.408,.481].entries())
+            drop(dt,[971,621,819,563,437][i],.045-.004*i,side(i));
+          break;
+
+        case 'xGlass':
+          sweep(S,at(.037),.212/rate,530,2770,1340,.106*level,-pan,.5,2.09);
+          bell(.118,1260,.038,.199);
+          for(const [i,dt] of [.292,.327,.389,.441].entries()) {
+            tick(dt,3670-269*i,.147-i*.025,side(i));
+            bell(dt,[983,1710,1370,2174][i],.029-.004*i,.131,side(i));
+          }
+          break;
+        case 'xTailor':
+          cloth(.071,.19,.104,pan,true);
+          tick(.274,2420,.141);
+          bend(.281,.107,774,136,.055,.003);
+          for(let i=0;i<2;i++)hiss(.301+i*.056,.205,1380,4610,.126,.032,side(i));
+          break;
+        case 'xRod':
+          for(const [i,dt] of [.128,.172,.246].entries()) {
+            tick(dt,3810,.136,side(i));
+            bend(dt,.057,862-i*74,157,.037,.005,side(i));
+          }
+          S.scrape(at(.242),{f0:1250,f1:142,flutter:103,q:1.24,dur:.112/rate,gain:.151*level,pan});
+          cloth(.329,.226,.148);
+          break;
+        case 'xTicket':
+          // A tiny carriage rattling past and a steam whistle losing air.
+          for(let i=0;i<4;i++) {
+            const dt=.043+.098*i;
+            tick(dt,971-71*i,.148-.019*i,side(i));
+            tick(dt+.029,1260-71*i,.127-.015*i,side(i));
+          }
+          hiss(.061,.411,1020,281,.132,.069);
+          hiss(.102,.367,3170,1130,.097,.063);
+          bend(.112,.347,726,531,.041,.046);
+          break;
+        case 'xClerk':
+          for(let i=0;i<2;i++)bell(.074+.149*i,698-i*99,.034,.169,side(i),.93);
+          S.fire(at(.222),{f0:221,fp:1780,f1:152,attack:.094/rate,dur:.213/rate,gain:.153*level,pan});
+          hiss(.354,.187,3220,782,.152,.018);
+          break;
+        case 'xHost':
+          hiss(.086,.211,410,1540,.124,.082);
+          bell(.182,973,.031,.183,pan,.87);
+          bell(.318,720,.048,.225,side(1));
+          tick(.319,1740,.154);
+          for(let i=0;i<3;i++)drop(.349+.054*i,331+i*89,.046-.006*i,side(i));
+          break;
+        case 'xJuggler':
+          for(let i=0;i<2;i++) {
+            cloth(.079+i*.031,.25,.122,side(i),true);
+            wood(S,at(.337+i*.018),side(i),.091*level,.71);
+          }
+          tick(.419,2820,.127);
+          bend(.421,.116,428,97,.047,.004);
+          break;
+        case 'xHoard':
+          hiss(.031,.31,487,156,.159,.103);
+          bend(.154,.22,212,86,.05,.082);
+          for(let i=0;i<5;i++)
+            bell(.294+.02*i+.006*i*i,1090+(i*347)%607,.028-.003*i,.109,side(i));
+          break;
+        case 'xAsOne':
+          for(let i=0;i<3;i++) {
+            const dt=.079+.12*i;
+            cloth(dt,.116,.111-.014*i,side(i));
+            hiss(dt+.019,.129,1690,371,.108-.013*i,.019,side(i+1));
+          }
+          for(const m of [-1,1])sweep(S,at(.349),.199/rate,593,2680,1160,.091*level,m*.61,.36,1.67);
+          break;
+
+        case 'xAdmirals':
+          S.scrape(at(.043),{dur:.206/rate,f0:335,f1:769,flutter:25,q:1.8,gain:.147*level,pan});
+          wood(S,at(.245),pan,.152*level,1.07);
+          crack(S,at(.261),1910,.148*level,pan);
+          hiss(.326,.243,1240,163,.174,.073);
+          drop(.433,277,.046,side(0));
+          break;
+        case 'xAnchor':
+          tick(.197,2310,.147);
+          bell(.207,561,.036,.104);
+          bell(.336,407,.052,.229,pan,.992);
+          for(let i=0;i<2;i++)hiss(.425+.019*i,.119,1480+i*729,437,.121,.013,side(i));
+          break;
+        case 'xWash':
+          for(let i=0;i<2;i++) {
+            wood(S,at(.181+.061*i),side(i),.124*level,.56);
+            tick(.193+.061*i,2790-891*i,.113,side(i));
+          }
+          cloth(.259,.184,.117,pan,true);
+          cloth(.377,.158,.126,side(1));
+          break;
+        case 'xEight':
+          for(let i=0;i<2;i++)hiss(.074+i*.104,.213,790,219,.169,.063,side(i));
+          // A distant gull, narrow and breathy over the fading oars.
+          bend(.271,.271,1410,722,.036,.059,side(1));
+          hiss(.284,.269,1960,840,.094,.053,side(1));
+          break;
+        case 'xTwo':
+          bell(.115,1284,.033,.271,side(0),.918);
+          S.fire(at(.124),{f0:297,fp:1490,f1:143,dur:.224/rate,attack:.067/rate,gain:.157*level,pan:side(1)});
+          sweep(S,at(.235),.289/rate,481,3110,730,.118*level,pan,.351,1.76);
+          bell(.337,704,.034,.233,pan,1.07);
+          break;
+        case 's6':
+          S.fire(at(.026),{f0:854,fp:1430,f1:79,dur:.291/rate,attack:.092/rate,gain:.173*level,pan});
+          bend(.144,.209,184,68,.052,.046);
+          for(const [i,dt] of [.344,.379,.426,.491].entries())
+            crack(S,at(dt),1180-186*i,.155-.021*i,side(i));
+          break;
+        case 's5':
+          S.scrape(at(.06),{dur:.192/rate,f0:739,f1:196,flutter:36,q:1.02,gain:.173*level,pan});
+          wood(S,at(.203),pan,.112*level,1.27);
+          bell(.386,839,.046,.19,pan,.71);
+          crack(S,at(.394),2860,.172*level,pan);
+          break;
+        case 'c4':
+          cloth(.058,.18,.112,pan,true);
+          for(let i=0;i<4;i++)tick(.222+.014*i,1730+i*363,.135-.012*i,side(i));
+          hiss(.274,.264,1260,162,.179,.059);
+          for(let i=0;i<3;i++)tick(.359+.054*i,2160-i*384,.081-.011*i,side(i));
+          break;
+        case 'xGlutton':
+          hiss(.076,.288,384,157,.161,.147);
+          bolt(S,at(.311),pan,.142*level,1.03);
+          hiss(.404,.151,2360,574,.12,.024);
+          break;
       }
     },
     tpClashReward(S,t,cue) {
@@ -1079,10 +1294,9 @@
         crack(S,a+.257,919,.157,(i-1)*.23);
       }
     },
-    tpLatch(S,t,{pan=0,mine,final}={}) {
-      // Wind the ratchet faster into the last pot. All teeth clear before
-      // .235, leaving an eighth of a second before the lock drops.
-      const d=final?.229:.337,air=final?.024:.28;
+    tpLatch(S,t,{pan=0,mine,final,rate=1}={}) {
+      // Follow the teeth and leave a breath before the lock drops.
+      const d=(final?.229:.337)/rate,air=final?.024:.28;
       sweep(S,t,d,129,733,2180,.346,pan,.66,1.32,air);
       for(const [j,u] of [.024,.305,.532,.69,.801].entries()){
         const a=t+d*u;
@@ -1091,7 +1305,7 @@
           dur:.045,bend:.87,pan,air});
       }
     },
-    tpLock(S,t,{mine,pan=0,final,quiet}={}) {
+    tpLock(S,t,{mine,pan=0,final,quiet,rate=1}={}) {
       if(quiet){metal(S,t,mine?617:374,.041,.37,pan);return;}
       slam(S,t,final?.341:.285,mine?97:78,final?.243:.404);
       for(const m of [-1,1]) {
@@ -1100,33 +1314,33 @@
       }
       // The deciding pot also drops a vertical deadbolt.
       if(final) {
-        const drop=t+.146;
-        sweep(S,t+.056,.09,2410,840,192,.294,0,.62,.91,.18);
+        const drop=t+.146/rate;
+        sweep(S,t+.056/rate,.09/rate,2410,840,192,.294,0,.62,.91,.18);
         slam(S,drop,.398,64,.486);
         bolt(S,drop+.007,pan*.34,.233,1.41);
         room(S,drop,1250,.163,pan);
       }
-      steel(S,t+(final?.154:.006),mine?524:236,.071,mine?.847:.61,pan*.45);
+      steel(S,t+(final?.146/rate+.008:.006),mine?524:236,.071,mine?.847:.61,pan*.45);
     },
     tpTally(S,t,pan) {
       metal(S,t,1081,.049,.527,pan);
       crack(S,t,2510,.138,pan);
     },
-    tpGather(S,t,{win}={}) {
+    tpGather(S,t,{win,rate=1}={}) {
       const rising=win===1;
       for(const m of [-1,1]){
-        const d=rising && m<0?.403:.47;
+        const d=(rising && m<0?.403:.47)/rate;
         sweep(S,t,d,rising?176:1441,rising?849:785,rising?2785:127,.294,.65*m,.8,1.46,1.14);
         S.tone(t+.08,d-.08,{type:'triangle',f0:rising?68:251,f1:rising?268:51,
           gain:.108,attack:d*.59,air:1.03,pan:m*.29});
       }
       if(rising) {
-        // The first seal arrives .067 before the second seats the crest.
-        bolt(S,t+.403,-.22,.201,.83);
-        crack(S,t+.403,2120,.195,-.22);
+        // The first seal arrives just before the second seats the crest.
+        bolt(S,t+.403/rate,-.22,.201,.83);
+        crack(S,t+.403/rate,2120,.195,-.22);
       }
     },
-    tpVerdict(S,t,{win,quiet}={}) {
+    tpVerdict(S,t,{win,quiet,rate=1}={}) {
       const won=win>0,draw=win===0;
       if(quiet) {
         steel(S,t,won?524:draw?330:227,.058,.86,.23);
@@ -1140,30 +1354,30 @@
         bolt(S,t,.19,.218,1.14);
         steel(S,t,321,.093,2.27,-.31);
         for(const m of [-1,1]){
-          const a=t+(m===1?.072:.05);
-          sweep(S,a,.31,327,2610,680,.267,m*.78,.54,.91,1.16);
+          const a=t+(m===1?.072:.05)/rate;
+          sweep(S,a,.31/rate,327,2610,680,.267,m*.78,.54,.91,1.16);
           for(const [i,d] of [0,.047,.118,.214].entries()) {
             const p=m*(.16+i*.22);
-            S.burst(a+d,{f:2390-284*i,f1:718,dur:.081,gain:.181,q:1.23,pan:p,air:.68});
-            S.ring(a+d,{f:846-77*i,parts:[1,2.36],gain:.038,dur:.335,bend:.96,pan:p,air:1});
+            S.burst(a+d/rate,{f:2390-284*i,f1:718,dur:.081,gain:.181,q:1.23,pan:p,air:.68});
+            S.ring(a+d/rate,{f:846-77*i,parts:[1,2.36],gain:.038,dur:.335,bend:.96,pan:p,air:1});
           }
-          steel(S,a+.264,651+m*4,.045,1.51,m*.66);
+          steel(S,a+.264/rate,651+m*4,.045,1.51,m*.66);
         }
         // A low echo when both halves reach their stops together.
-        wood(S,t+.36,0,.215,1.73);
-        sweep(S,t+.349,.78,430,885,131,.226,.42,.19,.86,1.23);
+        wood(S,t+.36/rate,0,.215,1.73);
+        sweep(S,t+.349/rate,.78,430,885,131,.226,.42,.19,.86,1.23);
       } else {
         steel(S,t+.03,draw?392:195,.071,1.18,.37);
         S.scrape(t+.08,{dur:.38,f0:812,f1:137,flutter:36,gain:.173,q:1.6});
       }
     },
-    tpLaurels(S,t) {
+    tpLaurels(S,t,{rate=1}={}) {
       for(const m of [-1,1]){
         for(const [i,d] of [.0,.071,.159,.211,.339,.52,.714].entries()){
           const p=m*(.24+.095*i);
-          metal(S,t+d+(m+1)*.013,872+((i*211+471*m+513)%718),.029/(1+i*.31),.52,p);
+          metal(S,t+d/rate+(m+1)*.013,872+((i*211+471*m+513)%718),.029/(1+i*.31),.52,p);
         }
-        sweep(S,t,.68,2110,4361,710,.098,m*.77,.32,1.21,1.4);
+        sweep(S,t,.68/rate,2110,4361,710,.098,m*.77,.32,1.21,1.4);
       }
     },
     tpDawn(S,t) {

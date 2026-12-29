@@ -54,7 +54,7 @@ const PartyFx = {
     // (v0.27.0) her song: the bell rings each note of the call, and each answer as it is pressed
     if (a.call) {
       const at = this.at(V, a.actor);
-      for (const k of [0.5, 0.25]) if (due('tick' + k, a.answer0 - k)) Sfx.play('ui', a.answer0 - k - t);
+      for (const k of [0.5, 0.25]) if (a.answer0 - k > a.call[a.call.length - 1].t + 0.1 && due('tick' + k, a.answer0 - k)) Sfx.play('ui', a.answer0 - k - t);
       a.call.forEach((c, i) => {
         if (!due('call' + i, c.t)) return;
         if (typeof Chimes !== 'undefined') Chimes.ring(c.m, c.t - t); else Sfx.play('bellHit', c.t - t, 1 + i % 4);
@@ -587,15 +587,18 @@ const PartyFx = {
     const F = App.F, a = F && F.act;
     if (a && a.call && !(a.done && t > a.lastL + 0.6)) return this.drawSong(t, a);
     if (a && a.str) return this.drawString(t, a);
-    if (!a || !a.move.sweep || a.done && t > a.lastL + 0.5) return;
+    if (!a || !a.move.sweep) return;
+    // (2026-12-29) only what he has to press: the extra hit of a clean move (js/herofin.js) lands by itself, and the bar asked for one more Q
+    const BL = a.blows.filter(q => q.input !== 'auto'), now = a.blows[a.bi]; if (!BL.length) return;
+    const cur = a.done || !now || now.input === 'auto' ? null : now;
+    if (!cur && t > BL[BL.length - 1].L + 0.5) return;
     const v = View.of(a.actor), top = View.cueSpot(), T = PFX.duelist;
-    const cur = a.done ? null : a.blows[a.bi];
     cueBox(top.x - 58, top.x + 36, top.y - 24, top.y + 8);
     const A = 30, bx = Math.round(top.x), byy = Math.round(top.y - 2), W = F.win, gk = F.mods.glassTight || 1;
     // (v0.28.0) each crossing is judged at its own place on the bar (zone, a share of the half-bar; Tierce moves it):
     // from where the last one was judged the needle runs out to the edge on its side, then back to the next mark,
     // at one speed, reaching it as the blow lands. The first starts from the edge.
-    const Ls = a.blows.map(q => q.L), Z = a.blows.map(q => Math.round((q.def.zone || 0) * A)), T0 = 0.5, side = i => (i % 2 ? 1 : -1);
+    const Ls = BL.map(q => q.L), Z = BL.map(q => Math.round((q.def.zone || 0) * A)), T0 = 0.5, sham = BL[0].def.sham ? Ls[0] - BL[0].def.sham : null, side = i => (i % 2 ? 1 : -1);
     const seg = i => {
       const s0 = i ? Ls[i - 1] : Ls[0] - T0 / 2, e = side(i) * A, p0 = i ? Z[i - 1] : e, d1 = Math.abs(e - p0), d2 = Math.abs(e - Z[i]);
       return { s0, e, p0, d1, v: (d1 + d2) / (Ls[i] - s0) };
@@ -603,11 +606,12 @@ const PartyFx = {
     const needle = tt => {
       const i = Ls.findIndex(L => tt < L);
       if (i < 0) return Z[Z.length - 1];
+      if (i === 0 && sham != null && tt < Ls[0] - T0 / 2) { const u = tt - sham; return side(0) * A * (1 - 0.46 * (u < 0 ? clamp(1 + u / 0.14, 0, 1) ** 2 : 1 - easeOut(clamp(u / 0.2, 0, 1)))); }          // (Feint: it sets off, stops short, and goes back)
       const S = seg(i), d = Math.max(0, tt - S.s0) * S.v;
       return d < S.d1 ? S.p0 + Math.sign(S.e - S.p0) * d : S.e + Math.sign(Z[i] - S.e) * (d - S.d1);
     };
-    const showBar = cur && t >= Ls[0] - T0 / 2 - 0.35;          // (2026-12-13: was 0.15, which left 0.39 s to see it; the needle's own run is the same)
-    if (!(showBar || a.done)) return;
+    const showBar = cur && t >= (sham != null ? Math.min(sham - 0.3, Ls[0] - T0 / 2 - 0.35) : Ls[0] - T0 / 2 - 0.35);          // (2026-12-13: was 0.15, which left 0.39 s to see it; the needle's own run is the same)
+    if (!(showBar || !cur)) return;
     // the bar: an ink slab, a dark violet bed, the track
     uiBox(bx - A - 4, byy - 6, 2 * A + 9, 13, '#0a0607');
     uiBox(bx - A - 3, byy - 5, 2 * A + 7, 11, '#1a1226');
@@ -630,15 +634,15 @@ const PartyFx = {
       } else { band(cx - cl, cx + cl, byy - 4, 9, '#4a3a66'); band(cx - cl, cx + cl, byy - 3, 7, '#6a5690'); }   // a clean hit, no Mark
     }
     // the marks the needle is judged at: notched above and below, the current one bright, the ones to come dim
-    a.blows.forEach((q, i) => {
-      if (a.done || i < a.bi) return;
+    BL.forEach((q, i) => {
+      if (!cur || i < a.bi) return;
       const x = bx + Z[i], c = i === a.bi ? '#fff4dc' : '#6a5a84';
       if (i > a.bi && Z.slice(a.bi, i).includes(Z[i])) return;
       uiBox(x, byy - 8, 1, 2, c); uiBox(x, byy + 7, 1, 2, c);
     });
-    if (a.done) { uiBox(bx, byy - 8, 1, 2, '#6a5a84'); uiBox(bx, byy + 7, 1, 2, '#6a5a84'); }
+    if (!cur) { uiBox(bx, byy - 8, 1, 2, '#6a5a84'); uiBox(bx, byy + 7, 1, 2, '#6a5a84'); }
     // where each Q stopped the needle, for a moment
-    for (const q of a.blows) if (q.pressT !== null && t - q.pressT < 0.45) {
+    for (const q of BL) if (q.pressT !== null && t - q.pressT < 0.45) {
       const x = Math.round(bx + needle(q.pressT)), c = q.perfect ? '#ffd27a' : q.grade === 'clean' ? '#e2ccff' : q.grade === 'good' ? '#8a7aa8' : '#e8503a';
       uiBox(x - 1, byy - 8, 3, 1, c); uiBox(x - 1, byy + 8, 3, 1, c);
       if (q.perfect && t - q.pressT < 0.2) uiBox(x - 2, byy - 6, 5, 13, '#fff4c8');
@@ -647,9 +651,9 @@ const PartyFx = {
     // press in time leaves that move's own cut there
     const DL = DUEL_LOOK[a.id] || DUEL_LOOK.duelString, gy = byy - 6 - pressGlyph(DL.g).height / 2;          // (its point on the bar)
     if (cur && showBar) pressPut(DL.g, bx + Z[a.bi], gy, { how: 'slot' });
-    for (const q of a.blows) if (q.pressT !== null && (q.grade === 'clean' || q.grade === 'good')) pressCut(DL.cut, bx + needle(q.pressT), gy + 3, t - q.pressT, q.i, q.perfect);
-    for (const q of a.blows) if (q.grade && q.grade !== 'clean' && q.grade !== 'good' && (q.pressT !== null || q.at !== null)) pressBreak(DL.g, bx + needle(q.pressT !== null ? q.pressT : q.L), gy, t - (q.pressT !== null ? q.pressT : q.at), null);
-    if (a.blows.every(q => q.grade === 'clean')) duelEnd(DL.cut, a.blows.length > 1 ? Z.map(z => bx + z).map((x, i, A) => (A.every(v => v === A[0]) ? x + (i - (A.length - 1) / 2) * 18 : x)) : [bx - 18, bx, bx + 18], byy - 6, t - Ls[Ls.length - 1] - 0.1);
+    for (const q of BL) if (q.pressT !== null && (q.grade === 'clean' || q.grade === 'good')) pressCut(DL.cut, bx + needle(q.pressT), gy + 3, t - q.pressT, q.i, q.perfect);
+    for (const q of BL) if (q.grade && q.grade !== 'clean' && q.grade !== 'good' && (q.pressT !== null || q.at !== null)) pressBreak(DL.g, bx + needle(q.pressT !== null ? q.pressT : q.L), gy, t - (q.pressT !== null ? q.pressT : q.at), null);
+    if (BL.every(q => q.grade === 'clean')) duelEnd(DL.cut, BL.length > 1 ? Z.map(z => bx + z).map((x, i, A) => (A.every(v => v === A[0]) ? x + (i - (A.length - 1) / 2) * 18 : x)) : [bx - 18, bx, bx + 18], byy - 6, t - Ls[Ls.length - 1] - 0.1);
     // the needle: a white blade edged in violet
     if (cur && showBar) { const x = Math.round(bx + needle(t)); uiBox(x - 2, byy - 8, 5, 17, '#0a0607'); uiBox(x - 1, byy - 7, 3, 15, T[3]); uiBox(x, byy - 7, 1, 15, '#ffffff'); pressPut(DL.g, x, gy); }
     // the key, to the left of the bar
@@ -715,6 +719,7 @@ const PartyFx = {
     const left = over ? (done ? 1 : 0) : clamp((b0.L - t) / S.T, 0, 1), bw = w + 4, bxx = x0 - 10;
     uiBox(bxx, y + 12, bw, 4, '#0a0607');
     uiBox(bxx + 1, y + 13, Math.round((bw - 2) * left), 2, done ? '#ffd27a' : left < 0.25 ? (Math.floor(t * 10) % 2 ? '#ff7a5a' : '#e8503a') : PFX.duelist[3]);
+    if (a.actor.mods && a.actor.mods.upQuick && !a.move.ult && upFinisher(a.move) && !(over && !done)) uiBox(Math.round(bxx + 1 + (bw - 2) * (1 - a.actor.mods.upQuick)), y + 11, 1, 6, left >= 1 - a.actor.mods.upQuick || done && a.strUsed <= a.actor.mods.upQuick ? '#ffffff' : '#7a6a5a');          // (plan 91, Perfect Timing: done before the bar gets here)
     // the Marks it spends, over the keys
     this.markRow(a.target, a.actor, cx, y - 19);
     if (over && done && t - endT < 0.3) uiText(a.move.name.toUpperCase(), cx, y - 26, { font: 'M', n: 1, color: '#ffd27a', edge: 'line', align: 'center', track: 2 });
@@ -733,7 +738,10 @@ const PartyFx = {
     const NB = a.blows.slice(0, n), end = NB.every(q => q.grade === 'clean') ? t - NB[n - 1].pressT - 0.12 : -1;
     if (end >= SONG_END) return;
     UI.g.save(); if (end > 0.2) UI.g.globalAlpha *= Math.max(0, 1 - (end - 0.2) / 0.25);
-    const answering = t >= a.answer0 - 0.5, word = t < a.answer0 - 0.5 ? 'LISTEN' : t < a.answer0 ? (t < a.answer0 - 0.25 ? 'READY' : '· ·') : 'ANSWER';
+    // (2026-12-29) the user: "the last rhythm thing doesnt light up sometimes". They all went dark half a second before the answer, and in most songs that's
+    // the moment the last one rings. It's lit for as long as the pause has room for (0.36 s at most), and then it's the player's turn
+    const turn = Math.max(a.answer0 - 0.5, Math.min(a.call[n - 1].t + 0.36, a.answer0 - 0.1)), answering = t >= turn || NB[0].pressT !== null;
+    const word = !answering ? 'LISTEN' : t < a.answer0 - 0.3 ? 'READY' : 'ANSWER';
     uiText(word, Math.round(top.x), Math.round(top.y - 16 - up(n - 1) / 2), { color: answering ? '#ffd27a' : '#b9c0dc', edge: 'line', align: 'center', track: 1 });
     // (2026-12-10, a playtest: cues hard to see on some fields) the bells sit on a dark slab, and an unrung bell is
     // outlined light enough to read on a night sky
@@ -753,7 +761,7 @@ const PartyFx = {
       else pressPut(how === 'dim' && LK[2] ? LK[2] : LK[0], x, y - hop, { how, rim });
     }
     // the count-in: two ticks on the beat before the answer
-    for (const k of [0.5, 0.25]) if (t >= a.answer0 - k && t < a.answer0 - k + 0.1) uiBox(Math.round(top.x) - 1, Math.round(top.y + 15), 3, 3, '#ffd27a');
+    for (const k of [0.5, 0.25]) if (a.answer0 - k > a.call[n - 1].t + 0.1 && t >= a.answer0 - k && t < a.answer0 - k + 0.1) uiBox(Math.round(top.x) - 1, Math.round(top.y + 15), 3, 3, '#ffd27a');
     if (t >= a.answer0 - 0.5 && t < a.answer0 - 0.5 + 0.02 && !a.tick1) a.tick1 = 1;
   },
   // Her Resonance mends the lowest of the party as her turn comes (the engine's 'heal' event with glow).

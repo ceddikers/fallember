@@ -9,7 +9,7 @@ const { spawn } = require('child_process'), fs = require('fs'), path = require('
 const [job, out = '', shards = '6', args = '{}'] = process.argv.slice(2);
 if (!job) { console.log('node tools/audit.js <job.js> [out.json] [shards=6] [args]'); process.exit(1); }
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', port = 9400 + Math.floor(Math.random() * 400);
-const page = 'file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/').replace(/ /g, '%20');
+const page = 'file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/').replace(/ /g, '%20') + (process.env.Q || '');          // (Q='?tess=old': the page with that on the end)
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-')), sleep = ms => new Promise(r => setTimeout(r, ms));
 const ch = spawn(CHROME, ['--headless=new', ...tidy.flags, '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--allow-file-access-from-files', '--mute-audio', '--window-size=1280,720',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });

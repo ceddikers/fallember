@@ -90,7 +90,7 @@ function brcSeaPlan(F, a) {
 {
   const back = [[0.42, 'crA', 0.14], [0.56, 'jpB', 0.1, 'out'], [1.0, 'crA', 0.12], [1.26, 'idle', 0.24]], over = [[0.34, 'crA', 0.12], [0.5, 'lpA', 0.1, 'out'], [1.1, 'lpA', 0], [1.22, 'crA', 0.1], [1.48, 'idle', 0.24]];
   Object.assign(MOVES, {
-    brcPillar: brcRow('Pillars', brcPillarPlan, { delay: 1.05, tail: [[0.2, 'plA', 0], [0.34, 'jpA', 0.1, 'out'], [0.76, 'crA', 0.1], [1.06, 'idle', 0.24]], end: 1.08, camTall: 214 }),
+    brcPillar: brcRow('Pillars', brcPillarPlan, { delay: 0.95, tail: [[0.2, 'plA', 0], [0.34, 'jpA', 0.1, 'out'], [0.76, 'crA', 0.1], [1.06, 'idle', 0.24]], end: 1.08, camTall: 214 }),
     brcBoth: brcRow('Both Arms', brcBothPlan, { delay: 1.15, tail: [[0.3, 'btE', 0]].concat(back), end: 1.28 }),
     brcLeft: brcRow('Left Behind', brcLeftPlan, { delay: 1.05, tail: [[0.26, 'btB', 0]].concat(over), end: 1.5 }),
     brcKnees: brcMv('On His Knees', brcKneesPlan, { delay: 1.1, tail: [[0.44, 'knD', 0], [0.62, 'crA', 0.14], [0.76, 'jpB', 0.1, 'out'], [1.2, 'crA', 0.12], [1.46, 'idle', 0.24]], end: 1.48 }),

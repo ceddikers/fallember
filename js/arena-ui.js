@@ -59,7 +59,14 @@ const ArenaUI = {
     const g = UI.g, L = o.lean === undefined ? 7 : o.lean; slab(g, x + 3, y + 3, w, h, L, '#05040a'); slab(g, x - 1, y - 1, w + 2, h + 2, L, o.hot ? HOT[2] : '#4a2a22'); slab(g, x, y, w, h, L, '#241a1e');
     g.save(); g.beginPath(); g.moveTo(x + L, y); g.lineTo(x + w, y); g.lineTo(x + w - L, y + h); g.lineTo(x, y + h); g.closePath(); g.clip(); if (o.dim) g.globalAlpha *= o.dim;
     try { bookFace(kind, x, y, w, h); } catch (e) { /* no picture yet */ } if (o.beat) { g.globalAlpha = 0.34; g.fillStyle = '#120a0c'; g.fillRect(x, y, w, h); } g.restore();
-    if (o.beat) { g.save(); g.strokeStyle = HOT[1]; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 4, y + h - 5); g.lineTo(x + w - 5, y + 5); g.stroke(); g.restore(); }
+    // Mark wins in the corner so a completed bracket still shows every face.
+    if (o.beat) {
+      const bx = x + 4, by = y + h - 14;
+      slab(g, bx, by, 14, 12, 2, INK);
+      g.fillStyle = HOT[1];
+      for (let j = 0; j < 3; j++) g.fillRect(bx + 3 + j, by + 5 + j, 2, 2);
+      for (let j = 0; j < 6; j++) g.fillRect(bx + 6 + j, by + 8 - j, 2, 2);
+    }
   },
   icons(R, x, y, per, max) {
     const seen = []; for (const e of R.boons || []) if (!seen.includes(e) && BOONS[boonId(e)]) seen.push(e); const cap = per * max, show = seen.length > cap ? seen.slice(0, cap - 1) : seen, n = e => (R.boons || []).filter(q => q === e).length;
@@ -70,7 +77,12 @@ const ArenaUI = {
     return Math.ceil(Math.min(cap, seen.length) / per) * 25;
   },
   gear(R, x, y) {
-    const all = [{ kind: 'hero', gear: R.gear }].concat(R.party).slice(0, 5), W = all.length > 4 ? 57 : 68; all.forEach((p, i) => { const cx = x + i * W; uiBox(cx, y, 22, 22, '#0a0605'); uiPic(r2Face(p.kind), cx + 1, y + 1); uiText('LV', cx + 26, y + 9, { color: HY.dim }); uiText(String(Levels.level(p.kind)), cx + 26, y + 20, { color: HY.cream });
+    const all = [{ kind: 'hero', gear: R.gear }].concat(R.party).slice(0, 5);
+    let next = x;
+    all.forEach(p => { const cx = next;
+      // Only one fighter can wear the spare strap. Reserve its fourth slot before placing their neighbour.
+      next += all.length < 5 || (p.gear || []).length > 3 ? 68 : 53;
+      uiBox(cx, y, 22, 22, '#0a0605'); uiPic(r2Face(p.kind), cx + 1, y + 1); uiText('LV', cx + 26, y + 9, { color: HY.dim }); uiText(String(Levels.level(p.kind)), cx + 26, y + 20, { color: HY.cream });
       (p.gear || []).slice(0, 4).forEach((q, j) => { const gx = cx + j * 16, gy = y + 25; arIcon(q.id, gx, gy); this.spots.push({ gear: q, x: gx, y: gy, w: 15, h: 15 }); }); });
   },
   tipDraw() {
@@ -85,10 +97,10 @@ const ArenaUI = {
     TK.start(); this.spots = []; const g = UI.g, m = T0.mode, open = UIA.since('town.screen', T0.n), selT = TK.selT('town.sel', T0.n + ':' + T0.sel), rows = T0.rows(), cur = rows[T0.sel] || null; T0.selTime = selT;
     TK.back(m === 'arena' ? 'ARENA' : this.MODES[m], open, { dark: 0.8 });
     if (m === 'arena') this.board(T0, rows, cur, open, selT); else this.lists(T0, m, rows, cur, open, selT);
-    titleSlab(this.MODES[m], open, { n: 3 }); TK.sparks(); T0.drawMsg(); this.tipDraw();
+    titleSlab(this.MODES[m], open, { n: 3 }); TK.sparks(); this.tipDraw();
     const say = { arena: cur ? cur.practice ? 'Everything you have stood in front of in here. You win nothing and lose nothing.' : cur.runs ? 'Every run you win is kept. There is room for twelve.' : Arena.going() && Arena.going().T === cur.T.id ? 'Go on where you stopped.' : 'Five fights in a row. Lose and you\'re back at the first.' : '', arenaRun: 'Its boons, gear and skills as they were. Levels are the ones you have today.', arenaRuns: 'Every run you win is kept here.', arenaFull: 'There\'s room for ' + arNum(AR_ROOM).toLowerCase() + '. Pick one to throw away.', arenaRunDo: cur && cur.k === 'LOCK' ? 'A locked run is never the one that goes when there\'s no more room.' : '', arenaFoe: 'Anyone you\'ve reached in here.', arenaPart: 'R starts it again, T comes back here.' }[m];
     const verb = !cur ? null : m === 'arena' ? (cur.practice || cur.runs ? 'open' : Arena.going() && Arena.going().T === cur.T.id ? 'go on' : 'choose') : m === 'arenaRun' ? 'take it' : m === 'arenaFull' ? 'throw away' : m === 'arenaPart' ? 'start' : 'choose', pairs = (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat(verb ? [['SPACE', verb]] : [], m === 'arenaPart' && this.bring(this.foe.T).length > 1 ? [['Q', ''], ['E', 'other run']] : [], [['SHIFT', 'back']]);
-    TK.foot(say, pairs, T0.denyT); TK.version(); coverOpen(open, T0.backDir ? -1 : 1);
+    TK.foot(say, pairs, T0.denyT, T0.msg); TK.version(); coverOpen(open, T0.backDir ? -1 : 1);
   },
   board(T0, rows, cur, open, selT) {
     const g = UI.g, n = rows.length, step = n > 9 ? 23.5 : n > 8 ? 25 : n > 7 ? 28 : n > 6 ? 31 : 36; const many = n > 9, sp = many ? uiTextW('  ') - uiTextW(' ') || 3 : 3, R2 = many ? rows.map((r, i) => (i === T0.sel || !r.tag ? r : Object.assign({}, r, { tag: ' '.repeat(Math.max(1, Math.round(uiTextW(r.tag) / sp))) }))) : rows;
@@ -135,9 +147,9 @@ const ArenaUI = {
     TK.start(); this.spots = []; const g = UI.g, m = U.mode, open = UIA.since('run.screen', U.n), selT = TK.selT('arena.sel', U.n + ':' + U.sel), rows = U.rows(), cur = rows[U.sel], L = Arena.last || {}, O = Arena.on; g.fillStyle = 'rgba(11,6,7,0.62)'; g.fillRect(0, 0, UW, UH);
     const word = m === 'arena' ? 'ROUND ' + (O.i + 1) : m === 'arenaLost' ? 'BEATEN' : L.T.name.toUpperCase() + ' WON'; TK.back(word, open, { dark: 0.3 });
     if (m === 'arena') this.rest(U, O, rows, open, selT); else if (m === 'arenaLost') this.lost(U, L, rows, open, selT); else this.won(U, L, rows, open, selT);
-    titleSlab(word, open, { n: 3 }); TK.sparks(); if (U.msg) { const a = App.wall - U.msg.t0; if (a < 1.8) TK.msg(U.msg.text, a); } if (ArenaBook.bad) uiText('Your browser has no room left to save this.', UW - 14, 20, { color: '#ff9a6a', align: 'right', edge: 'line' }); this.tipDraw();
+    titleSlab(word, open, { n: 3 }); TK.sparks(); if (ArenaBook.bad) uiText('Your browser has no room left to save this.', UW - 14, 20, { color: '#ff9a6a', align: 'right', edge: 'line' }); this.tipDraw();
     const say = m === 'arena' ? ({ FIGHT: O.i ? 'Everybody is at full health. Their ultimate rings are as they were.' : 'Everybody starts at full health.', LINEUP: 'Who starts, and who waits on the bench.', GEAR: 'Change what everyone has equipped.', SKILLS: 'Change the skills and ultimate everyone brings.', 'STOP FOR NOW': 'It waits here until you come back, even after you close the game.', 'GIVE UP': 'Ends this tournament. You start over from round 1 next time.' })[cur && cur.k] || '' : m === 'arenaLost' ? ({ AGAIN: 'From round 1, with the same run.', 'BACK TO TOWN': 'The levels you got on the way are yours to keep.' })[cur && cur.k] || 'You win nothing and lose nothing there.' : cur && cur.gift ? (rows.length > 1 ? 'Pick one. The others are still here the next time you win.' : 'This is the last one you don\'t have yet.') : L.embers ? 'They go in with the rest of your embers.' : 'It\'s waiting for you at home.';
-    TK.foot(say, (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat([['SPACE', cur && cur.gift ? 'take it' : 'choose']]), U.denyT); TK.version();
+    TK.foot(say, (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat([['SPACE', cur && cur.gift ? 'take it' : 'choose']]), U.denyT, U.msg); TK.version();
   },
   rest(U, O, rows, open, selT) {
     TK.cmd(rows, { x: 24, y: 72, step: 34, n: 2, n2: 3, w: 230, minW: 140, slope: -0.03, stag: 3 }, U.sel, selT, open);
@@ -150,7 +162,7 @@ const ArenaUI = {
     let bxx = tx; uiText('BAG', bxx, y2 + 54, { color: HOT[2], track: 1 }); bxx += 30; const B = POUCH_ORDER.filter(id => O.G.pouch[id] > 0); if (!B.length) uiText('empty', bxx, y2 + 54, { color: HY.dim }); for (const id of B) { bottleIcon(bxx, y2 + 45, POUCH[id].tones); uiText('x' + O.G.pouch[id], bxx + 12, y2 + 54, { color: HY.body }); this.spots.push({ head: POUCH[id].name, text: POUCH[id].hint, x: bxx - 2, y: y2 + 44, w: 24, h: 14 }); bxx += 34; }
   },
   lost(U, L, rows, open, selT) {
-    TK.cmd(rows, { x: 24, y: 150, step: 38, n: 2, n2: 3, w: 300, minW: 160, slope: -0.03, stag: 3 }, U.sel, selT, open);
+    TK.cmd(rows, { x: 24, y: 150, step: 38, n: 2, n2: U.sel ? 2 : 3, w: 300, minW: 160, slope: -0.03, stag: 3 }, U.sel, selT, open);
     const E = Arena.enc(L.R), x = 340, y = 52, ck = back(open - 0.05, 0.3), cx = Math.round(x + (1 - ck) * 200), w = 284; TK.card(cx, y, w, 262); const tx = cx + 20, tw = w - 36, B = L.by; this.frame(E.kinds[0], tx, y + 20, 92, 92, { hot: true, lean: 10 });
     const bx = tx + 104, bw = tw - 104; let yy = y + 30; uiText('ROUND ' + (L.i + 1), bx, yy, { color: HY.dim, track: 1 }); yy += 14; for (const l of uiWrapLines(E.name, bw)) { uiText(l, bx, yy, { color: '#ffffff' }); yy += 12; } if (L.near) uiText(L.near.pct + '% left', bx, yy + 4, { color: HOT[1] });
     yy = y + 130; if (B) { uiText('WHAT DID IT', tx, yy, { color: HOT[2], track: 2 }); yy += 18; const T = bigText(B.name, 2, CREAM, { outline: INK }); if (T.tw < tw) { drawT(UI.g, T, tx, yy - 8); yy += 26; } else { uiText(B.name, tx, yy, { color: '#ffffff' }); yy += 14; }
@@ -166,7 +178,7 @@ const ArenaUI = {
         yy = uiWrap(Object.entries(G.stat).map(([k, v]) => statText(k, v)).join('   '), x + 14, yy + 2, w - 34, { color: HY.gold }); uiWrap(gearText(G), x + 14, yy + 5, w - 34, { color: HY.body }); if (TK.live()) TK.rect(x, cy, w, h, i); });
       return;
     }
-    TK.cmd(rows, { x: 24, y: 262, step: 34, n: 2, n2: 3, w: 230, minW: 140, slope: -0.03 }, U.sel, selT, open); let y = 92; const x = 24;
+    TK.cmd(rows, { x: 24, y: 262, step: 34, n: 2, n2: 2, w: 230, minW: 140, slope: -0.03 }, U.sel, selT, open); let y = 92; const x = 24;
     if (L.took) { const G = GEAR[L.took]; slab(g, x + 4, y + 4, 300, 62, 10, '#05040a'); slab(g, x, y, 300, 62, 10, '#241719'); arIcon(L.took, x + 14, y + 9, 3); uiText(G.name, x + 68, y + 20, { color: '#ffffff' }); uiWrap(gearText(G), x + 68, y + 34, 220, { color: HY.body }); y += 78; }
     if (L.call) { const v = MOVES[L.call.move]; slab(g, x + 4, y + 4, 300, 70, 10, '#05040a'); slab(g, x, y, 300, 70, 10, '#33211f'); g.fillStyle = HOT[1]; g.fillRect(x + 10, y, 290, 2); uiPic(r2Face(L.call.who, 'ready'), x + 18, y + 14); uiText('NEW ULTIMATE FOR ' + KITS[L.call.who].name.toUpperCase(), x + 48, y + 18, { color: HOT[1], track: 1 }); uiText(v ? v.name : '', x + 48, y + 32, { color: '#ffffff' }); uiWrap(L.call.text, x + 48, y + 45, 236, { color: HY.body }); y += 86; }
     if (!L.took && !L.call) uiWrap(L.gifts && L.gifts.length ? '' : 'You already have everything there is to win here' + (L.embers ? ', so she gives you ' + L.embers + ' embers instead.' : '.'), x, y + 10, 300, { color: HY.cream, edge: 'line' });

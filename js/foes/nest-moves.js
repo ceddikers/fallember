@@ -240,7 +240,7 @@ Object.assign(MOVES, {
     tail: [[0.38, 'npPush', 0.22, 'out'], [0.66, 'npAway', 0.28], [0.94, 'npLand', 0.28, 'in'], [1.36, 'home', 0.42, 'out']], end: 1.4,
   },
   hnWing: {
-    name: 'Wing Smash', who: 'hunter', reach: 72, nsFollow: 'nwBack', planted: true, delay: 1.2,          // (2026-12-11: on one of them, the user: "fewer team attacks")
+    name: 'Wing Smash', who: 'hunter', reach: 72, nsFollow: 'nwBack', planted: true, delay: 1.05,          // (2026-12-11: on one of them, the user: "fewer team attacks")
     lead: [[0.34, 'nwBound', 0.34, 'out'], [0.6, 'nwPlant', 0.26, 'in'], [0.98, 'nwRear', 0.38, 'out'], [1.22, 'nwRear2', 0.24]],
     blows: [
       { at: 1.36, input: 'guard', wt: 9, str: 1.15, wind: 0, sfx: 'nmWing', body: true, keys: [[0, 'nwSweep', 0.14, 'in'], [0.17, 'nwSweep2', 0.17], [0.34, 'nwPast', 0.17, 'out']] },
@@ -276,7 +276,7 @@ Object.assign(MOVES, {
   // and a beam of lightning strikes the floor in front of the nearest (1.45), then rakes across the row as her head turns
   // (1.62, 1.86, 2.10). The floor stays scarred. Then her opening.
   hnBreath: {
-    name: 'Storm Breath', who: 'hunter', ranged: true, spread: 'row', delay: 1.2, el: NEST_EL, plan: nsPlanSlots, nsFollow: 'nbRake3',
+    name: 'Storm Breath', who: 'hunter', ranged: true, spread: 'row', delay: 1.1, el: NEST_EL, plan: nsPlanSlots, nsFollow: 'nbRake3',
     lead: [[0.45, 'nbRear', 0.45, 'out'], [0.85, 'nbCoil', 0.4], [1.25, 'nbCoil2', 0.4], [1.42, 'nbSnap', 0.17, 'in']],
     blows: [
       { at: 1.62, slot: 0, input: 'guard', wt: 7, str: 0.2, mag: 0.75, wind: -0.3, sfx: 'nmZap', keys: [[0, 'nbRake1', 0.2], [0.43, 'nbRake2', 0.36]] },
@@ -326,7 +326,7 @@ Object.assign(MOVES, {
   // funnel, struck, and down in one lightning-wrapped stoop into the middle one (5.50); the cracks run out to the others
   // (only to look at) and the funnel blows out. Then her opening. A dive. (The path: nsPlanFunnel.)
   hnFunnel: {
-    name: 'Eye of the Storm', who: 'hunter', ranged: true, spread: 'row', delay: 1.4, el: NEST_EL, noStatic: true, banner: true, plan: nsPlanFunnel, nsFollow: 'nfHit',
+    name: 'Eye of the Storm', who: 'hunter', ranged: true, spread: 'row', delay: 1.25, el: NEST_EL, noStatic: true, banner: true, plan: nsPlanFunnel, nsFollow: 'nfHit',
     lead: [[0.4, 'ndPlant', 0.4, 'out'], [0.7, 'nsfLeap', 0.3, 'out'], [1.1, 'nfRise', 0.4], [1.5, 'nfBank', 0.4]],
     blows: [0, 1, 2].map(k => ({ at: [2.5, 3.5, 4.3][k], slot: k, input: 'guard', wt: 6, str: 0.6, wind: 0, sfx: 'nmTalon', body: true,
       keys: [[-0.3, 'nfBank', 0.2], [0, 'nfRake', 0.16, 'in'], [0.28, 'nfBank', 0.28, 'out']] }))

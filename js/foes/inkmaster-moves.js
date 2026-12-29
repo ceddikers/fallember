@@ -136,10 +136,12 @@ Object.assign(MOVES, {
 // whenever someone has a black stroke by them, and painted moves may be red.
 const IK_REDS = ['ikBroad', 'ikTiger', 'ikCrane', 'ikCarp'], IK_RED_ODDS = 0.65;
 const IK_PAINTED = ['ikBroad', 'ikTiger', 'ikCrane', 'ikCarp', 'ikRain'], IK_ODDS = { ikCarp: 0.7, ikRain: 0.7, ikCoat: 5 }, IK_SEAL_MANY = 4, IK_SEAL_EVERY = 3;
+const ikPhaseMove = (F, u) => u.stance !== 'ikSealUp' && !u.mem.scrolled && u.hp <= u.hpMax * 0.5 ? 'ikScroll' : null;
 function ikAi(F, u) {
   const M = u.mem;
   if (u.stance === 'ikSealUp') return inkCount(F) ? 'ikSign' : 'ikBlank';
-  if (!M.scrolled && u.hp <= u.hpMax * 0.5) { M.last = 'ikScroll'; M.redNow = true; return 'ikScroll'; }
+  const phase = ikPhaseMove(F, u);
+  if (phase) { M.last = phase; M.redNow = true; return phase; }
   const L = (M.red && F.living('hero').some(h => ikBlack(h).length) ? IK_PAINTED.concat('ikCoat') : IK_PAINTED).filter(id => id !== M.last); let r = F.rng() * L.reduce((n, id) => n + (IK_ODDS[id] || 1), 0);
   M.last = L.find(id => (r -= IK_ODDS[id] || 1) < 0) || L[0];
   M.redNow = !!M.red && !M.redNow && IK_REDS.includes(M.last) && F.rng() < IK_RED_ODDS;
@@ -149,7 +151,7 @@ KITS.inkmaster = { name: 'The Ink Master', art: 'inkmaster', bossy: true, ink: t
   // (step 7, at level 6 with hero, mage and duelist, no gear or boons: 40% timing wins about 1 in 20, 60% about 6 in 10, 80% always.
   // node tools/area1bal.js 60 ink)
   hp: 14500, stats: { str: 33, mag: 19, def: 18, res: 18, spd: 57, eva: 0 }, stagger: 50,
-  weak: [], resist: [], moves: ['ikBroad', 'ikTiger', 'ikCrane', 'ikCarp', 'ikRain', 'ikSign', 'ikBlank', 'ikScroll', 'ikCoat'], ai: ikAi,
+  weak: [], resist: [], moves: ['ikBroad', 'ikTiger', 'ikCrane', 'ikCarp', 'ikRain', 'ikSign', 'ikBlank', 'ikScroll', 'ikCoat'], ai: ikAi, phaseMove: ikPhaseMove,
   actEnd(F, u, a) {
     const M = u.mem;
     if (a.move.seal || a.id === 'ikBlank' || a.id === 'ikScroll') { u.stance = null; M.since = 0; return; }

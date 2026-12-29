@@ -84,8 +84,11 @@ Object.assign(MOVES, {
 });
 KITS.nell = { name: 'Nell', art: 'nell', boss: true, hp: 45000, stats: { str: 110, mag: 60, def: 32, res: 26, spd: 34, eva: 0 }, stagger: 100, weak: ['wind', 'storm'], resist: ['earth'], immune: ['sleep', 'frozen', 'confused', 'stun', 'doom'], pickY: 46, hvNo: true, sfkNo: true, pulNo: true, trFav: 'turn',
   moves: ['nllSorry', 'nllThere', 'nllUp', 'nllRoof', 'nllStamp', 'nllSkip', 'nllIn'],
+  phaseMove: (F, u) => !F.nllHalf && !u.mem.inn && u.hp / u.hpMax <= NLL_HALF ? 'nllIn' : null,
   ai: (F, u) => {
-    const k = u.hp / u.hpMax, m = u.mem; if (k <= NLL_HALF && !F.nllHalf && !m.inn) { m.inn = true; return sfkSay(u, 'nllIn'); } if (F.nllHalf && k <= NLL_LAST && !m.hold && MOVES.nllHoldU) { m.hold = true; return sfkSay(u, 'nllHoldU'); }
+    const k = u.hp / u.hpMax, m = u.mem, phase = KITS.nell.phaseMove(F, u);
+    if (phase) { m.inn = true; return sfkSay(u, phase); }
+    if (F.nllHalf && k <= NLL_LAST && !m.hold && MOVES.nllHoldU) { m.hold = true; return sfkSay(u, 'nllHoldU'); }
     if (F.nllHalf) { if (!m.b2) { m.b2 = 1; return sfkSay(u, 'nllLean'); } return sfkPick(F, u, [['nllLean', 1.1], ['nllFeath', 1.2], ['nllBell', 1], ['nllBoth', 1], ['nllMind', sfkAgo(u, 'nllMind') > 2 ? 1 : 0], ['nllUp', 0.5]]); }
     if (!m.n) return sfkSay(u, 'nllSorry'); return sfkPick(F, u, [['nllSorry', 0.8], ['nllThere', 1.1], ['nllUp', 1.1], ['nllRoof', 1], ['nllStamp', 1.1], ['nllSkip', 1.1]]);
   },

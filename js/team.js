@@ -23,11 +23,84 @@ const OFT = {
     if (F.odOn) { const low = this.front(F).filter(q => KITS[q.kind].ult && q.od < OD_MAX); if (low.length) return 'Needs all three ultimate rings full. ' + low.map(q => KITS[q.kind].name + ': ' + Math.floor(q.od) + '%').join(', '); } return null;
   },
   ready(F) { return this.here(F) && !F.over && F.living('enemy').length > 0 && !this.why(F); },
-  // how hard it hits: about 1.4 times the three ultimates it uses up on one enemy (as js/pairpower.js has it for the pairs), about twice them in all on three. Measured with tools/audit/teampower.js
-  power(n, foes) { return ({ 3: 2.15, 4: 1.34 }[n] || 1.53) * (foes >= 3 ? 0.58 : foes === 2 ? 0.74 : 1); },
+  // Each extra fighter adds blows. Scale the set so a fourth fighter still adds damage at comparable stats.
+  power(n, foes) { return ({ 3: 1.89, 4: 1.69 }[n] || 1.53) * (foes >= 3 ? 0.58 : foes === 2 ? 0.74 : 1); },
+  // A new fighter can take over earlier hits as well as add their own. Compare all
+  // legal lineups obtainable by omitting lower-level fighters, including trios inside a quintet.
+  // Only the choreography is constant. Never cache damage, fighters or target state.
+  patterns: new Map(),
+  lineups(W) {
+    const key = W.join();
+    if (!this.patterns.has(key)) {
+      const options = [];
+      for (let mask = 1; mask < (1 << W.length); mask++) {
+        const who = W.filter((_, i) => mask & (1 << i));
+        if (who.length >= 3 && who.includes('hero')) options.push({ who, blows: this.blows(who) });
+      }
+      this.patterns.set(key, options);
+    }
+    const options = this.patterns.get(key);
+    if (W.length === 3 || typeof Levels === 'undefined') return options;
+    // Keep every highest-level fighter. Equal-level casts therefore keep exactly their old damage.
+    const top = Math.max(...W.map(k => Levels.level(k))), keep = W.filter(k => Levels.level(k) === top);
+    return options.filter(p => keep.every(k => p.who.includes(k)));
+  },
+  // Each smaller team uses the same timing, hit bonuses, crits and spread rolls in
+  // order. Its own hops, elements, armor, rounding and Break timing determine its total.
+  floor(F, a, W, target) {
+    const options = this.lineups(W).filter(p => p.who.length < W.length);
+    if (!options.length) return null;
+    const foes = F.living('enemy').map(e => ({ ...e, st: { ...e.st }, fx: { ...e.fx } }));
+    const M = modsOf(F, a.actor);
+    const hits = [], rolls = [], paid = new Map(), best = new Map();
+    function compare({ who, blows }) {
+      const move = { ...a.move, power: OFT.power(who.length, foes.length) };
+      const enemies = foes.map(e => ({ ...e, total: 0 }));
+      let draw = 0;
+      function land(e, b, hit, primary) {
+        const k = ultimateStack(F, move, e, hit.boost * (hit.crit ? critMul(a.actor) : primary ? M.nonCritMul : 1)
+          * (e.broken ? M.breakMult : 1));
+        const spread = rolls[draw++] ?? 1;
+        const mult = primary ? k * hit.timing * upOn(F, a.actor, e) : k * upOn(F, a.actor, e) * hit.timing;
+        e.total += fightDirectDamage(a.team[b.by], e, b, move, mult * spread, F.K);
+        if (!e.broken && e.stagMax) {
+          const weight = hit.grade === 'clean' ? b.wt : hit.grade === 'good' ? b.wt * STAG_GOOD : 0;
+          e.stag += weight * (fightElement(e, b, move) > 1 ? 2 : 1) * cylOpen(e, CYL_STAG)
+            * (primary ? fightAloftStag(e, b) : 1) * M.stagMul * STAG_TAKE;
+          if (e.stag >= e.stagMax) e.broken = true;
+        }
+      }
+      let standing = enemies;
+      for (const [i, b] of blows.entries()) {
+        const start = Math.max(0, standing.findIndex(e => e.id === target.id));
+        const hit = hits[i], main = standing[(start + (b.hop || 0)) % standing.length];
+        land(main, b, hit, true);
+        if (b.all) for (const e of standing) if (e !== main) land(e, b, hit, false);
+        if (standing.some(e => e.total >= e.hp && !e.minHp)) standing = standing.filter(e => e.total < e.hp || e.minHp);
+        if (!standing.length) break;
+      }
+      for (const e of enemies) best.set(e.id, Math.max(best.get(e.id) || 0, e.total));
+    }
+    return {
+      rolls,
+      record(b, boost, timing, crit, spread) {
+        hits.push({ boost, timing, crit, grade: b.grade });
+        rolls.push(spread);
+        if (b.i === a.blows.length - 1) options.forEach(compare);
+      },
+      // Pay only a shortfall on the existing final slash, before enemy-specific
+      // defenses. No extra hit, stagger, charge, extra turn or change to the film.
+      credit(to, amount) {
+        const prior = paid.get(to.id) || 0;
+        paid.set(to.id, prior + amount);
+        return Math.max(amount, (best.get(to.id) || 0) - prior);
+      },
+    };
+  },
   start(F, target) {
     const u = F.turn, front = this.front(F), crew = this.crew(F), W = OFU_LINE.filter(k => crew[k]); this.build(W).power = this.power(W.length, F.living('enemy').length); F.teamUsed = true; if (F.odOn) for (const q of front) q.od = 0;
     fightStart(F, u, 'allOfUs', target); const a = F.act; if (!a) return true; a.team = crew; a.teamU = [u, ...front.filter(q => q !== u)]; for (const q of front) if (q !== u) q.next = Math.max(q.next, F.now) + 100 / q.spd;          // (it's everybody's turn)
+    if (W.length > 3) a.teamFloor = this.floor(F, a, W, target);
     Knight.drop(); Knight.plan(a.move.scene.plan); this.pics(W); return true;
   },
 
@@ -59,8 +132,9 @@ const OFT = {
     for (let i = 1; i <= 13; i++) add('gone', i, 'sit', 0, { cold: { all: 1 }, lamp: 0, gone: 0.05 + 0.82 * i / 13 }); return L;
   },
   // the move itself, laid out for whoever is here
-  build(W) {
-    const m = MOVES.allOfUs, key = W.join(); if (this.key === key && !this.fresh) return m; this.key = key; this.fresh = false; const C = this.clock(W), h = k => W.includes(k), P = Object.assign({}, m.scene, { C, W, finish: C.fin, plan: null }); P.plan = this.plan(W, C);
+  // The target card needs the same blows without changing the live move or building the film.
+  blows(W, C = this.clock(W)) {
+    const h = k => W.includes(k);
     const B = [], by = (k, at, o) => B.push(Object.assign({ at, input: 'auto', wt: 6, keys: [], by: k, noEvade: true }, k === 'hero' ? {} : { partner: true }, o)), all = { hop: 0, all: true };
     [C.push, C.push + 0.14, C.push + 0.28, C.bite].forEach((t, i) => by(C.by, t, Object.assign({ hop: i, wt: i < 3 ? 7 : 9 }, C.by === 'mage' ? { mag: 0.6, el: 'storm' } : { str: 0.7 })));
     C.pass.forEach((t, i) => by('hero', t, Object.assign({ str: 0.4, mag: 0.1, el: 'fire', wt: 7 + i }, all)));
@@ -74,7 +148,11 @@ const OFT = {
     by('hero', C.bWhirl + 0.12, Object.assign({ str: 0.4, mag: 0.1, el: 'fire', wt: 8 }, all)); by('hero', C.bRise, Object.assign({ str: 0.7, mag: 0.3, el: 'fire', wt: 12 }, all)); by('hero', C.bDrag, Object.assign({ str: 0.5, mag: 0.2, el: 'fire', wt: 11 }, all)); by('hero', C.bPass, Object.assign({ str: 0.5, mag: 0.2, el: 'fire', wt: 10 }, all)); if (h('mage')) by('mage', C.bPass + 0.22, Object.assign({ mag: 0.4, el: 'storm', wt: 7 }, all));
     for (const t of C.bTwo) for (const k of ['archer', 'duelist']) if (h(k)) by(k, t + (k === 'archer' ? 0.04 : 0), Object.assign({ str: 0.3, wt: 6 }, all)); W.forEach((k, i) => by(k, C.bHit + i * STEP, Object.assign(k === 'mage' || k === 'healer' ? { mag: 0.7 } : { str: 0.7 }, { wt: 13 }, all)));
     by('hero', C.blow, Object.assign({ str: 1.4, mag: 0.5, el: 'fire', wt: 14 }, all)); by('hero', C.cut, Object.assign({ str: 3.6, mag: 1.3, el: 'fire', wt: 20, push: { clean: 0.4, good: 0.2 } }, all));
-    B.sort((a, b) => a.at - b.at); m.blows = B; P.segs = C.segs;          // (the engine takes them one after the other: a blow listed too early held up all the ones before it)
+    return B.sort((a, b) => a.at - b.at);
+  },
+  build(W) {
+    const m = MOVES.allOfUs, key = W.join(); if (this.key === key && !this.fresh) return m; this.key = key; this.fresh = false; const C = this.clock(W), P = Object.assign({}, m.scene, { C, W, finish: C.fin, plan: null }); P.plan = this.plan(W, C);
+    m.blows = this.blows(W, C); P.segs = C.segs;
      P.title = null; P.bladeOff = [[0, C.st.hero], [C.sit, 999]]; P.slow = [[C.road + OFRD.JUMP + 0.2, 0.16, 0.45], [C.dress + OFK.CLASH - 0.03, 0.08, 0.5], [C.dress + 2.66, 0.14, 0.6], [C.fly[0] + OFF.SKIP + 0.06, 0.12, 0.5], [C.peak[0] + 0.78, 0.16, 0.5], [C.pass[1] - 0.04, 0.07, 0.5], [C.hit2 - 0.03, 0.1, 0.45], [C.allHit - 0.1, 0.1, 0.45], [C.bRise - 0.05, 0.08, 0.5], [C.bTake - 0.03, 0.09, 0.5], [C.bPass - 0.05, 0.08, 0.5], [C.bHit - 0.1, 0.1, 0.4], [C.blow - 0.05, 0.08, 0.5], [C.cut + 0.02, 0.16, 0.5], [C.ride, C.bHit - C.ride, 1.02]]; P.shots = OFS.shots(C, W); P.kit = OFS.kit(C, W); psTimes(P); m.scene = P; m.team = { who: W, kit: P.kit }; return m;
   },
 };
@@ -291,7 +369,13 @@ if (typeof SOUNDS !== 'undefined') Object.assign(SOUNDS, {
   const fr = fightResolve; fightResolve = function (F, a, b) { const u = a && a.team && b && b.def.partner && a.team[b.def.by]; if (!u) return fr.apply(this, arguments); const p = a.partner; a.partner = u; try { return fr.apply(this, arguments); } finally { a.partner = p; } };
   if (typeof autoOptions === 'function') {
     const ao = autoOptions; autoOptions = function (F) {
-      const out = ao.apply(this, arguments); if (!OFT.ready(F)) return out; const crew = OFT.crew(F), W = OFU_LINE.filter(k => crew[k]), m = OFT.build(W), E = F.living('enemy'), pow = OFT.power(W.length, E.length), hit = (e, i) => { let n = 0; for (const b of m.blows) if (b.all || (b.hop || 0) % E.length === i) n += autoDamage(F, crew[b.by] || F.turn, Object.assign({}, m, { blows: [b], power: 1 }), e).dmg; return n * pow; };
+      const out = ao.apply(this, arguments); if (!OFT.ready(F)) return out;
+      const crew = OFT.crew(F), W = OFU_LINE.filter(k => crew[k]), m = OFT.build(W), E = F.living('enemy');
+      const options = OFT.lineups(W), hit = (e, i) => Math.max(...options.map(({ who, blows }) => {
+        let n = 0;
+        for (const b of blows) if (b.all || (b.hop || 0) % E.length === i) n += autoDamage(F, crew[b.by] || F.turn, Object.assign({}, m, { blows: [b], power: 1 }), e).dmg;
+        return n * OFT.power(who.length, E.length);
+      }));
       const v = E.reduce((s, e, i) => s + Math.min(e.hp, hit(e, i)), 0); out.push({ cmd: 'team', target: E[0].id, v: v * 0.55 }); out.sort((a, b) => b.v - a.v || (a.target || 0) - (b.target || 0)); return out;          // (it costs three ultimates and three turns)
     };
   }

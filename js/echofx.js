@@ -130,7 +130,7 @@ Object.assign(FX_KINDS, {
 function echoAim(u) {
   const F = App.F; if (!F || F.turn !== u || F.phase !== 'menu' || !Menu.mode) return null;
   const m = Menu.mode === 'target' ? Menu.pick && Menu.pick.move : Menu.mode === 'skills' || Menu.mode === 'main' ? (Menu.rows()[Menu.curRow()] || {}).move : null;
-  return m && m.uses ? m.uses : null;
+  return m && m.uses ? (m.uses !== 'all' && upEchoFor(F, u, m.uses)) || m.uses : null;
 }
 const ECHO_WIDE = { stormLattice: 1, riptide: 1, hailbloom: 1, chainSpark: 1 };
 const EchoFx = {

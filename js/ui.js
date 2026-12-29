@@ -462,7 +462,22 @@ function uiKeys(pairs, x, y, align = 'center') {
     uiText(p.what, X + p.kw + 4, y, { color: over ? '#ffe08c' : HY.body, edge: 'line' });
     X += p.kw + p.ww + 18;
   }
+  return X - 14; // Right edge, in the same coordinates as the key row.
 }
+// Quiet notices go in a reserved header gap. Wait through full-screen choices, scenes
+// and drills where even this space belongs to a control or a timing prompt.
+function uiNoticeSlot() {
+  if (Options.open || Glossary.open || Confirm.open || (typeof Naming !== 'undefined' && Naming.open)) return null;
+  if (App.screen === 'fight') {
+    if (!App.F || App.F.over || App.F.drill || LevelShow.on || !Menu.mode) return null;
+    return [436, 8, 194];
+  }
+  if (App.screen === 'town') return [379, 12, 88];
+  if (App.screen === 'run' && RunUI.mode === 'map' && !RunUI.travel) return [264, 10, 90];
+  if (App.screen === 'run' && RunUI.mode === 'reward') return [446, 42, 180];
+  return null;
+}
+
 // the key button under the point (UI pixels), or null
 const uiKeyAt = (x, y) => (UI.keyHits || []).slice().reverse().find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) || null;
 

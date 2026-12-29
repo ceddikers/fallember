@@ -62,6 +62,12 @@ const CleanRow = {
       return;
     }
     const n = this.n; if (n < this.FROM || F.over || hide >= 1) return;
+    const M = F.mods.streakMul ? Math.round(Math.min(F.mods.streakCap, n) * F.mods.streakMul * 100) : 0, fresh = this.best && App.wall - this.best < 2.2;
+    if (Menu.mode || Tutorial.on()) {
+      const note = fresh ? 'BEST' : M ? '+' + M + '%' : '';
+      uiText(n + ' IN A ROW  ' + note, x0, Tutorial.on() ? 32 : 84, { color: HY.gold, edge: 'line' });
+      return;
+    }
     const a = App.wall - this.t0, big = n >= 10 ? 3 : 2, hot = n >= 20 ? 2 : n >= 10 ? 1 : 0, col = a < 0.07 ? '#ffffff' : hot === 2 ? '#ffffff' : hot ? '#ffd27a' : '#fff2cc', line = hot === 2 ? '#b8541c' : hot ? '#6a2412' : '#120d0e';
     const T = bigText(String(n), big, col, { outline: line, ow: hot ? 2 : 1, shear: -0.1 }), k = !uiMotion() ? 1 : a < 0.05 ? 1.45 : a < 0.1 ? 1.2 : 1;
     g.save(); g.imageSmoothingEnabled = false; g.translate(x0 + T.tw / 2, y0 + T.th / 2); g.scale(k, k);
@@ -70,7 +76,6 @@ const CleanRow = {
     if (n % 10 === 0 && a < 0.6 && uiMotion()) for (let i = 0; i < 12; i++) { const an = i / 12 * 6.28 + 0.3, r = 10 + 34 * uiEase(a, 0.45) * (0.6 + 0.4 * ((i * 7) % 5) / 4), s = a < 0.3 ? 2 : 1; g.globalAlpha = 1 - a / 0.6; uiBox(Math.round(x0 + T.tw / 2 + Math.cos(an) * r), Math.round(y0 + T.th / 2 + Math.sin(an) * r * 0.7), s, s, i % 3 ? '#ffd27a' : '#ffffff'); g.globalAlpha = 1; }
     // the words beside it (under it they would be behind the menu's card)
     const tx = x0 + T.tw + 6, y = y0 + (big === 3 ? 12 : 8); uiText('IN A ROW', tx, y, { color: hot ? '#ffd27a' : HY.body, edge: 'line', track: 1 });
-    const M = F.mods.streakMul ? Math.round(Math.min(F.mods.streakCap, n) * F.mods.streakMul * 100) : 0, fresh = this.best && App.wall - this.best < 2.2;
     if (fresh) uiText('Your longest yet', tx, y + 11, { color: Math.floor((App.wall - this.best) * 8) === 1 ? '#ffffff' : '#ffd27a', edge: 'line' });
     else if (M) uiText('+' + M + '% damage', tx, y + 11, { color: n >= F.mods.streakCap ? '#ffffff' : '#ff9a4a', edge: 'line' });
   },

@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const F = require('./threepots-fields'), {TP} = require('./threepots-lab-core');
+const archived=F.lab({previousSuits:true});
 const pics = JSON.parse(fs.readFileSync(__dirname+'/cardpics/index.js','utf8').split('const CARD_PICS = ')[1].split(';')[0]);
 const ids = Object.keys(TP.DEFS).filter(id=>TP.DEFS[id].suit!=='blank');
 const extra=['fKnife','fScribe','fFerry','fCrab'];
@@ -30,7 +31,16 @@ assert.ok(fs.statSync(__dirname+'/cardpics/fields-quartet.png').size);
 assert.ok(F.valid(F.featured['Last Call']) && extra.every(id=>F.featured['Last Call'].includes(id)));
 for (const id of ids) {
   assert.ok(F.cards[id].cost>0 && F.cards[id].cost<=7);
+  // Only Keg Runner and Quarry Ox have the pre-existing Fields surcharge.
+  assert.equal(F.cards[id].cost,TP.parts.priceOf(id)+Number(id==='xKeg'||id==='xOx'),id);
   for (const suffix of ['','-s']) assert.ok(fs.statSync(__dirname+'/cardpics/'+id+suffix+'.webp').size);
+}
+assert.deepEqual(extra.map(id=>F.cards[id].cost),[2,2,3,3]);
+for (const first of [0,1]) {
+  const curve=w=>[1,2,3,4,5,6,7,8].map(n=>F.startMana({first},w,n));
+  assert.deepEqual(curve(first),[1,2,3,4,5,6,7,7]);
+  assert.deepEqual(curve(1-first),[2,2,3,4,5,6,7,7]);
+  assert.equal(archived.startMana({first},1-first,2),3);
 }
 let seed = 5314;
 const random = () => (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
@@ -63,7 +73,7 @@ const doIt = (s,t,fields={})=>assert.ok(F.act(s,{t,p:0,i:0,j:0,...fields},random
   assert.deepEqual(s.choice,{type:'offer',p:0,source:2,items:[0,1]});
   assert.deepEqual(events.map(e=>e[0]),['blade','arrival']);
   assert.equal(events[0][2],victim.id);
-  assert.equal(victim.hp,victim.max-2);
+  assert.equal(victim.hp,victim.max-1);
   F.observe(s,record,()=>doIt(s,'choose'));
   assert.deepEqual(events.find(e=>e[0]==='sacrifice'),['sacrifice','xReaper','xGull',0,5,0]);
   assert.equal(events.find(e=>e[0]==='reward')[4],7);
@@ -78,6 +88,7 @@ const doIt = (s,t,fields={})=>assert.ok(F.act(s,{t,p:0,i:0,j:0,...fields},random
 {
   const s=fresh(), p=s.pots[0], c=get('xAsOne');
   p.rows=[[get('xKeeper')],[get('s3'),get('xEel')]];
+  p.rows[0][0].hp--;
   s.players[0].hand=[c];
   const events=[];
   F.observe(s,(event,source,target)=>events.push([event,target?.id]),()=>doIt(s,'play'));
@@ -88,42 +99,138 @@ const doIt = (s,t,fields={})=>assert.ok(F.act(s,{t,p:0,i:0,j:0,...fields},random
   const s=fresh(), p=s.pots[0], c=get('xAsOne'), ally=get('c1'), second=get('s3');
   const stone=get('xKnight'), target=get('b4'), other=get('l2');
   stone.atk=7; target.shield=true; other.atk=8;
+  ally.hp--; second.hp--; c.hp--; // The arriving Cup is never its own target.
   p.rows=[[ally,second],[stone,target,other]];
   const atk=[ally.atk,second.atk,c.atk,target.atk];
-  const hp=p.rows[0].concat(c).map(x=>x.hp);
+  const max=p.rows[0].concat(c).map(x=>x.max);
   s.players[0].hand=[c];
-  const preview=F.suitTargets(c,p,0);
-  assert.equal(preview.target,target); assert.deepEqual(preview.allies,[ally,second]);
-  const before=JSON.stringify(s); F.cpu(s,random); assert.equal(JSON.stringify(s),before);
+  const before=structuredClone(s);
+  for (const preview of [F.suitTargets(c,p,0),F.entryPreview(c,p,0)]) {
+    assert.equal(preview.target,target); assert.deepEqual(preview.allies,[ally]);
+    assert.equal(preview.damage,1);
+  }
+  assert.deepEqual(s,before);
+  F.cpu(s,random); assert.deepEqual(s,before);
   doIt(s,'play');
-  assert.deepEqual(p.rows[0].map(x=>x.atk),[atk[0]+1,atk[1]+1,atk[2]+1]);
-  assert.deepEqual(p.rows[0].map(x=>x.hp),hp.map(v=>v+1));
-  assert.deepEqual(p.rows[0].map(x=>x.max),hp.map(v=>v+1));
+  assert.deepEqual(p.rows[0].map(x=>x.atk),[atk[0]+1,atk[1],atk[2]]);
+  // As One's printed Tend then heals both existing allies but not itself.
+  assert.deepEqual(p.rows[0].map(x=>x.hp),[max[0]+1,max[1],max[2]-1]);
+  assert.deepEqual(p.rows[0].map(x=>x.max),[max[0]+1,max[1],max[2]]);
   assert.deepEqual(p.rows[1].map(x=>x.atk),[7,atk[3],8]);
   assert.ok(!target.shield && target.hp===target.max);
   doIt(s,'end'); doIt(s,'end');
   assert.equal(ally.atk,atk[0]+1); assert.equal(target.atk,atk[3]);
 }
-{
-  const s=fresh(),p=s.pots[0],weak=get('xSack'),stone=get('fCrab'),tank=get('c4');
-  tank.hp=3; weak.atk=7; p.rows[1]=[weak,stone,tank];
-  s.players[0].hand=[get('fKnife'),get('b1')];
-  const hand=s.players[1].hand.length;
-  doIt(s,'play'); doIt(s,'play');
-  assert.equal(tank.hp,1); assert.equal(weak.hp,0); // Highest current HP, then leftmost on a tie.
-  assert.equal(s.players[1].hand.length,hand+1);
+// Pick the highest-HP unhurt enemy. After each cut a different card is
+// eligible. A taller wounded unit and an unhurt Stone never soak a cut.
+for (const w of [0,1]) {
+  const s=fresh(),p=s.pots[0],stone=get('fCrab'),tank=get('c4'),small=get('b2');
+  if (w) doIt(s,'end');
+  const pl=s.players[w]; pl.mana=7; pl.hand=[get('fKnife'),get('b1'),get('b2')];
+  p.rows[1-w]=[small,stone,tank];
+  for (const expected of [tank,small,null]) {
+    const card=pl.hand[0],before=structuredClone(s),events=[];
+    for(const plan of [F.suitTargets(card,p,w),F.entryPreview(card,p,w)]) {
+      assert.equal(plan.target??null,expected);
+      assert.equal(plan.damage,1);
+    }
+    assert.deepEqual(s,before);
+    F.observe(s,(event,source,target)=>{if(event==='blade') events.push(target);},()=>doIt(s,'play'));
+    assert.deepEqual(events,expected?[expected]:[]);
+  }
+  assert.equal(tank.hp,tank.max-1);
+  assert.equal(small.hp,small.max-1);
   assert.equal(stone.hp,stone.max);
+}
+// Shield blocks one cut on a natural 1/1. It remains unhurt, so the next
+// Blade kills it and triggers its Farewell. A wounded 1-HP unit is skipped.
+{
+  const s=fresh(),p=s.pots[0],weak=get('xSack'),wounded=get('c4');
+  weak.shield=true; wounded.hp=1; wounded.shield=true;
+  p.rows[1]=[wounded,weak]; s.players[0].hand=[get('fKnife'),get('b1'),get('b2')];
+  const hand=s.players[1].hand.length;
+  assert.equal(F.entryPreview(s.players[0].hand[0],p,0).target,weak);
+  doIt(s,'play'); assert.equal(weak.hp,1); assert.ok(!weak.shield);
+  assert.equal(s.players[1].hand.length,hand);
+  doIt(s,'play'); assert.equal(weak.hp,0); assert.deepEqual(p.rows[1],[wounded]);
+  assert.equal(s.players[1].hand.length,hand+1);
+  assert.ok(!F.suitTargets(s.players[0].hand[0],p,0).target);
+  doIt(s,'play'); assert.equal(wounded.hp,1); assert.ok(wounded.shield);
+}
+// Hunt sees the newly damaged enemy only when Shield didn't stop the cut.
+for (const shield of [false,true]) {
+  const s=fresh(), p=s.pots[0], c=get('xBath'), left=get('lToad'), right=get('b4');
+  left.shield=shield;
+  assert.equal(left.hp,right.hp);
+  s.players[0].hand=[c]; p.rows[1]=[left,right];
+  const before=structuredClone(s), plan=F.entryPreview(c,p,0);
+  assert.equal(plan.target,left);
+  assert.equal(plan.damaged,!shield);
+  assert.equal(plan.randomTargets,shield?0:1);
+  assert.deepEqual(s,before);
+  let cut;
+  F.observe(s,(e,source,target)=>{if(e==='blade')cut=target.hp;},()=>doIt(s,'play'));
+  assert.equal(cut,shield?3:2);
+  assert.deepEqual([left.hp,left.shield,right.hp],[shield?3:0,false,3]);
+}
+{
+  const s=fresh(),p=s.pots[0],c=get('xBath'),foe=get('c4');
+  foe.hp--; p.rows[1]=[foe]; s.players[0].hand=[c];
+  const plan=F.entryPreview(c,p,0);
+  assert.ok(!plan.target && plan.damaged);
+  assert.equal(plan.randomTargets,1);
+  doIt(s,'play');
+  assert.equal(foe.hp,foe.max-3); // Hunt alone hits the wounded target.
+}
+// Chase checks the survivors after Blade. A lethal cut leaves no wound.
+// An already damaged enemy enables Chase without taking another suit hit.
+for (const [id,hurt,cut,rush] of [['xSack',false,true,false],['b4',false,true,true],['b4',true,false,true]]) {
+  const s=fresh(),p=s.pots[0],c=get('xHeron'),foe=get(id);
+  if (hurt) foe.hp--;
+  p.rows[1]=[foe]; s.players[0].hand=[c];
+  const hp=foe.hp, before=structuredClone(s),plan=F.entryPreview(c,p,0);
+  assert.equal(!!plan.target,cut);
+  assert.equal(plan.damaged,rush);
+  assert.deepEqual(s,before);
+  doIt(s,'play');
+  assert.equal(foe.hp,hp-Number(cut));
+  assert.equal(!!F.canRush(c),rush);
+}
+// Cup prioritizes current HP, then slot order, even when the arriving
+// card is more badly wounded itself. Buffs preserve existing wounds.
+for (const [a,b,slot] of [[2,2,0],[3,2,1],[4,6,-1]]) {
+  const s=fresh(), p=s.pots[0], first=get('s3'), second=get('c4'), incoming=get('xDealer');
+  first.hp=a; second.hp=b; incoming.hp=1;
+  s.players[0].hand=[incoming]; p.rows[0]=[first,second];
+  const before=structuredClone(s), target=p.rows[0][slot];
+  assert.deepEqual(F.entryPreview(incoming,p,0).allies,target?[target]:[]);
+  assert.deepEqual(s,before);
+  const events=[];
+  F.observe(s,e=>events.push(e),()=>doIt(s,'play'));
+  assert.equal(events.includes('cup'),!!target);
+  const originals=[...before.pots[0].rows[0],before.players[0].hand[0]];
+  for (const [i,c] of p.rows[0].entries()) for(const key of ['hp','max','atk'])
+    assert.equal(c[key],originals[i][key]+Number(i===slot));
 }
 {
   const s=fresh(), p=s.pots[0], c=get('xReaper'), thin=get('xSack'), sturdy=get('s3');
   s.players[0].hand=[c]; p.rows=[[thin,sturdy],[get('xRocket')]];
+  // Rocketeer's Farewell kills Sackhead before the automatic sacrifice.
   const before=JSON.stringify(s), plan=F.entryPreview(c,p,0);
   assert.deepEqual(plan.sacrifices.map(x=>x.id),[sturdy.id]);
   assert.equal(JSON.stringify(s),before);
+  // Keep the old cascade covered for archived audit replays.
+  const old=structuredClone(s);
+  assert.deepEqual(archived.entryPreview(c,p,0).sacrifices.map(x=>x.id),[sturdy.id]);
+  assert.equal(JSON.stringify(s),before);
+  assert.ok(archived.act(old,{t:'play',p:0,i:0},random));
+  assert.equal(old.choice,null); assert.equal(old.pots[0].rows[0][0].atk,7);
+  assert.deepEqual(old.pots[0].rows.map(row=>row.map(x=>x.id)),[[c.id],[]]);
   doIt(s,'play');
-  assert.equal(s.choice,null); assert.equal(c.atk,7);
-  assert.equal(thin.hp,0); assert.equal(sturdy.hp,0);
-  assert.deepEqual(p.rows,[[c],[]]); // Blade killed Rocketeer, so only one ally was left to sacrifice.
+  assert.equal(s.choice,null);
+  assert.equal(c.atk,7); assert.equal(thin.hp,0);
+  assert.equal(sturdy.hp,0); assert.equal(s.players[0].hand.length,1);
+  assert.deepEqual(p.rows,[[c],[]]);
 }
 {
   const s=fresh(), p=s.pots[0], c=get('xKeeper'), blade=get('xDrake'), enemy=get('c4');
@@ -131,30 +238,30 @@ const doIt = (s,t,fields={})=>assert.ok(F.act(s,{t,p:0,i:0,j:0,...fields},random
   doIt(s,'play'); doIt(s,'choose');
   assert.deepEqual([c.hp,c.max,c.shield],[old+1,old+2,false]);
   s.players[0].mana=7; doIt(s,'play'); s.pots[1].rows[1]=[enemy];
-  doIt(s,'move',{i:2,to:1}); assert.equal(enemy.hp,enemy.max-3);
+  doIt(s,'move',{i:2,to:1}); assert.equal(enemy.hp,enemy.max-2);
   doIt(s,'end'); doIt(s,'end'); doIt(s,'move',{p:1,to:0});
   doIt(s,'end'); doIt(s,'end'); doIt(s,'move',{i:2,to:1});
-  assert.equal(enemy.hp,enemy.max-4); // Crossing repeats but Blade has already fired here.
+  assert.equal(enemy.hp,enemy.max-3); // Crossing repeats but Blade has already fired here.
 }
 {
   const s=fresh(), c=get('xSkiff'), pl=s.players[0];
   pl.hand=[c];
-  for(const p of s.pots) p.rows[0]=[get('b1')];
-  const count=()=>s.pots.map(p=>p.rows[0][0].atk-F.cards.b1.attack);
+  for(const p of s.pots) { const c=get('b2'); c.hp--; p.rows[0]=[c]; }
+  const count=()=>s.pots.map(p=>p.rows[0][0].atk-F.cards.b2.attack);
   doIt(s,'play'); doIt(s,'move',{p:0,i:1,to:1});
   assert.deepEqual(count(),[1,1,0]);
   doIt(s,'end'); doIt(s,'end'); doIt(s,'move',{p:1,i:1,to:0});
   assert.deepEqual(count(),[1,1,0]);
   doIt(s,'fold'); pl.mana=7; doIt(s,'play',{p:2,i:pl.hand.indexOf(c)});
-  assert.equal(s.pots[2].rows[0][0].atk,F.cards.b1.attack+1);
+  assert.equal(s.pots[2].rows[0][0].atk,F.cards.b2.attack+1);
 }
 {
   const s=fresh(), p=s.pots[1],pl=s.players[1],ally=get('fCrab'), enemy=get('c4');
-  p.rows=[[enemy],[ally]]; doIt(s,'end');
+  ally.hp--; p.rows=[[enemy],[ally]]; doIt(s,'end');
   pl.mana=7; pl.hand=[get('fScribe'),get('b1')];
   doIt(s,'play',{p:1}); doIt(s,'play',{p:1});
   assert.equal(ally.atk,F.cards.fCrab.attack+1);
-  assert.equal(enemy.hp,enemy.max-2);
+  assert.equal(enemy.hp,enemy.max-1);
 }
 {
   const s=fresh(), pot=s.pots[0], [row,foe]=pot.rows;
@@ -183,7 +290,7 @@ const doIt = (s,t,fields={})=>assert.ok(F.act(s,{t,p:0,i:0,j:0,...fields},random
   const s=fresh(), c=get('xOutrider');
   s.players[0].hand=[c]; doIt(s,'play');
   assert.ok(!F.options(s).some(a=>a.t==='hit'));
-  s.pots[0].rows[1].push(get('c1')); doIt(s,'attack');
+  s.pots[0].rows[1].push(get('l2')); doIt(s,'attack');
   doIt(s,'move',{to:1});
   assert.equal(c.hp,1);
   assert.ok(!F.options(s).some(a=>['hit','move','attack'].includes(a.t)));
@@ -231,9 +338,10 @@ const doIt = (s,t,fields={})=>assert.ok(F.act(s,{t,p:0,i:0,j:0,...fields},random
 }
 {
   const s=fresh(), c=get('xWeather');
-  s.players[0].hand=[c]; doIt(s,'play'); doIt(s,'choose');
+  const pick=()=>{doIt(s,'choose'); if (s.choice?.type==='scout') doIt(s,'choose');};
+  s.players[0].hand=[c]; doIt(s,'play'); pick();
   doIt(s,'move',{to:1}); assert.equal(s.choice.type,'discover'); assert.equal(s.choice.p,1);
-  doIt(s,'choose'); doIt(s,'end'); doIt(s,'end');
+  pick(); doIt(s,'end'); doIt(s,'end');
   doIt(s,'move',{p:1,to:0}); assert.equal(s.choice,null);
 }
 {
@@ -258,7 +366,7 @@ const doIt = (s,t,fields={})=>assert.ok(F.act(s,{t,p:0,i:0,j:0,...fields},random
   doIt(s,'attack');
   assert.equal(c.hp,c.max); assert.equal(foe.hp,foe.max);
   assert.ok(!foe.shield);
-  assert.equal(F.clash(c,foe).counter,2);
+  assert.equal(F.clash(c,foe).counter,foe.atk);
   assert.ok(!F.act(s,{t:'attack',p:0,i:0,j:0}));
 }
 {
@@ -290,7 +398,7 @@ for (const first of [0,1]) {
   F.open(s,[1,4],random);
   for (let i=0;i<11;i++) {
     const pl=s.players[s.turn], starter=s.turn===first;
-    assert.equal(pl.mana,pl.turn+Number(!starter && pl.turn<=2));
+    assert.equal(pl.mana,pl.turn+Number(!starter && pl.turn===1));
     assert.equal(pl.hand.length,5+pl.turn-Number(starter));
     assert.equal(pl.deck.length,20-pl.hand.length);
     assert.equal(pl.coin,!starter);
@@ -416,10 +524,22 @@ for (const items of [['barrier','training','stamina'],['spark','rally','bandage'
   assert.equal(F.cpu(s,()=>.5).t,'end');
 }
 {
-  const old=F.lab({balanced:false});
+  const old=F.lab({balanced:false}), prior=F.lab({archived:true});
   for(const [list,stat,delta] of [['xInk xCook xDealer xLamp xRival xSun','hp',-1],
     ['b1 xSweeper xLancer xSable','attack',-1],['sShell xBell xKeeper xPorter xPilot','hp',1]])
-    for(const id of list.split(' ')) assert.equal(F.cards[id][stat],old.cards[id][stat]+delta,id);
+    for(const id of list.split(' ')) assert.equal(prior.cards[id][stat],old.cards[id][stat]+delta,id);
+  for (const [id,c] of Object.entries(F.cards)) {
+    assert.equal(c.cost,prior.cards[id].cost,id);
+    assert.deepEqual(c.traits,prior.cards[id].traits,id);
+    for (const stat of ['attack','hp']) {
+      const limit=id==='xSack'&&stat==='attack'||id==='xSignal'&&stat==='hp'?2:1;
+      assert(c[stat]>0 && Math.abs(c[stat]-prior.cards[id][stat])<=limit,id);
+    }
+  }
+  for (const [id,a,h] of [['xSack',1,1],['xSignal',1,1],['bCold',2,1],['xBarber',1,1],['xPost',1,1],
+    ['xRing',2,1],['s3',2,4],['fFerry',3,4],['xKeeper',3,5]]) {
+    assert.deepEqual([F.cards[id].attack,F.cards[id].hp],[a,h],id);
+  }
 }
 {
   const ids=Object.keys(F.cards).filter(id=>F.has({id},'offer'));
@@ -434,14 +554,17 @@ for (const items of [['barrier','training','stamina'],['spark','rally','bandage'
     ally.shield=true; s.pots[1].rows[0]=[ally];
     doIt(s,'play',{p:1});
     assert.deepEqual(s.pots[1].rows[0],[a],id); assert.ok(a.offered && !s.choice,id);
-    assert.equal(a.atk+a.max,before+3+Number(F.has(a,'lucky'))+(F.cards[id].suits.includes('cup')?2:0),id);
+    assert.equal(a.atk+a.max,before+3+Number(F.has(a,'lucky')),id);
     assert.equal(pl.hand.length,2,id); // Sackhead's Farewell still draws through Shield.
   }
 }
 {
   const s=fresh(),p=s.pots[0],a=get('b3'),b=get('xRocket'),pl=s.players[0];
   p.rows[0]=[b,get('lSwarm')]; b.shield=true; pl.hand=[a];
-  p.rows[1]=[get('xRocket')]; p.rows[1][0].shield=true;
+  p.rows[1]=[get('xRocket')];
+  // Blade skips a previously buffed Rocketeer at 1/2 HP.
+  // Sacrifice can still set off both Farewells after the player chooses.
+  p.rows[1][0].max=2;
   const initial=JSON.stringify(s); F.cpu(s,random); assert.equal(JSON.stringify(s),initial);
   doIt(s,'play');
   assert.deepEqual(s.choice,{type:'offer',p:0,source:2,items:[0,1]});
@@ -483,6 +606,34 @@ for (const items of [['barrier','training','stamina'],['spark','rally','bandage'
   doIt(s,'fold');assert.ok(crab.used);doIt(s,'end');doIt(s,'end');
   assert.ok(crab.fired && !crab.used && ferry.ferried && !ferry.moved);
 }
+// A simultaneous trade must resolve the same way in either seat. The Quiet
+// can save Gull only if its heal resolves before Rocketeer's damage.
+for (const w of [0,1]) for (const healsFirst of [false,true]) {
+  const deck=[...new Set(['xQuiet','xRocket','xGull',...F.rosters.Crossroads])].slice(0,F.SIZE);
+  const s=F.newGame(deck,deck,1-w,()=>.999);
+  F.open(s,[],()=>.999);
+  doIt(s,'end'); // The active player is deliberately not the match starter.
+  const side=healsFirst?w:1-w, p=s.pots[0];
+  function wound(owner,id) {
+    const hand=s.players[owner].hand;
+    const i=hand.findIndex(x=>x.id===id);
+    assert.notEqual(i,-1,id);
+    const [c]=hand.splice(i,1);
+    Object.assign(c,{hp:1,played:true,visited:1,fresh:false});
+    p.rows[owner].push(c);
+  }
+  wound(side,'xQuiet'); wound(side,'xGull'); wound(1-side,'xRocket');
+  const attack={t:'attack',p:0,i:0,j:0}, before=structuredClone(s);
+  const preview=F.combatPreview(s,attack);
+  assert.deepEqual([preview.attacker.max,preview.defender.max],[0,0]);
+  assert.deepEqual(s,before);
+  const order=[];
+  F.observe(s,(event,c)=>{if(event==='farewell')order.push(c.id);},()=>doIt(s,'attack'));
+  assert.deepEqual(order,healsFirst?['xQuiet','xRocket']:['xRocket','xQuiet','xGull']);
+  assert.deepEqual(p.rows[side].map(c=>[c.id,c.hp]),healsFirst?[['xGull',2]]:[]);
+  assert.equal(s.players[side].hand.length,before.players[side].hand.length+Number(!healsFirst));
+  assert.deepEqual(p.rows[1-side],[]);
+}
 // Combat forecasts must leave real draws, randomness, Shield and other one-use effects intact.
 {
   const savedSeed=seed;
@@ -513,7 +664,7 @@ for (const items of [['barrier','training','stamina'],['spark','rally','bandage'
   const shatter=preview(block,{...attack,t:'shatter',j:1});
   assert.ok(shatter.blocked);
   assert.equal(shatter.defender.gain,2);
-  assert.equal(shatter.defender.min,4);
+  assert.equal(shatter.defender.min,F.cards.fCrab.hp);
   const chain=setup('xSix','xRocket','xWeather','xLancer'), a={...attack,j:1};
   const report=preview(chain,a);
   assert.deepEqual(report.chain,[0,2]);

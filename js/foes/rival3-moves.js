@@ -179,7 +179,7 @@ Object.assign(MOVES, {
   // the planks, and the last bolt hits it and not them (5.9); he straightens, looks at it, and pulls it out of the
   // bridge with his left hand (7.0). No third burst and no blow after the sixth.
   rv3Stop: {
-    name: 'Heaven\'s Applause', call: 'HEAVEN\'S APPLAUSE.', who: 'rival', reach: 44, delay: 1.6, fromStance: true, applause: true, stopped: true,
+    name: 'Heaven\'s Applause', call: 'HEAVEN\'S APPLAUSE.', who: 'rival', reach: 44, delay: 1.2, fromStance: true, applause: true, stopped: true,
     lead: [[0.3, 'wlSet', 0.3], [0.8, 'haSalute', 0.36], [1.7, 'haSalute2', 0.6], [2.06, 'haFlick', 0.16, 'out'], [2.4, 'sunCr', 0.24], [2.56, 'ultUp', 0.06, 'in']],
     blows: [
       { at: 3.00, input: 'guard', wt: 4, str: 0.4, sfx: 'rvSwish', appear: 'front', burst: 1, keys: [[-0.12, 'rgG', 0.02, 'in'], [0, 'rg', 0.045, 'in'], [0.1, 'rgF', 0.05, 'out']] },

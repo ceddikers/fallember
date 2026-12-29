@@ -101,7 +101,10 @@ function itemInfo(id) {
   if (I.kind === 'relic' && G) return 'Equip ' + G.name + ' (' + G.slot + ') at the Gate. No crafting needed.';
   const what = I.where ? RARITY[I.rar].name + ' material. ' + I.where : I.kind === 'part' && I.from ? RARITY[I.rar].name + ' material from the ' + KITS[I.from].name.replace(/^The /, '') + '.' : I.kind === 'essence' ? 'Crafting essence found in treasure.' : I.kind === 'trophy' ? 'Crafting trophy dropped by a boss.' : RARITY[I.rar].name + ' crafting material.';
   if (I.line?.includes('heartstone')) return what + ' Trade ' + TRADE_N + ' for 1 ' + ITEMS[tradeOf(id)].name + ' at the Stall.';
-  const known = id2 => typeof Bank === 'undefined' || !Bank.knows || Bank.knows(id2) || (typeof Run !== 'undefined' && Run.s && Run.s.pack && Run.s.pack['bp_' + id2]);
+  // Once the run ends, the Bank has the prints that actually came home.
+  // Other prints can still be in the discarded pack after a loss.
+  const known = id2 => typeof Bank === 'undefined' || !Bank.knows || Bank.knows(id2) ||
+    (typeof Run !== 'undefined' && Run.s && !Run.s.result && Run.s.pack?.['bp_' + id2]);
   const uses = typeof GEAR === 'undefined' ? [] : Object.keys(GEAR).filter(g => known(g) &&
     ((GEAR[g].needs || []).some(n => n[0] === id) || (GEAR[g].last && Object.values(GEAR[g].last).includes(id))));
   return what + ' ' + (uses.length ? 'Used for ' + uses.slice(0, 4).map(g => GEAR[g].name).join(', ') + (uses.length > 4 ? ' and more' : '') + '.' : 'None of your current recipes use it.');
@@ -269,7 +272,7 @@ const Bank = {
       for (const k in s.aff || {}) if (['weak', 'resist', 'normal'].includes(s.aff[k])) this.aff[k] = s.aff[k];
       // (v0.49.0) flags come back as true; counts (reach1, emberWoke) and lists (emberSaid) as they were
       for (const k in s.story || {}) { const v = s.story[k]; if (v) this.story[k] = typeof v === 'number' ? v : v && typeof v === 'object' ? Object.assign({}, v) : true; }
-      if (s.pouch && typeof s.pouch === 'object' && typeof POUCH !== 'undefined') { this.pouch = {}; for (const id of POUCH_ORDER) this.pouch[id] = clamp(Math.floor(s.pouch[id] || 0), 0, POUCH_MAX); }          // (v0.48.0)
+      if (s.pouch && typeof s.pouch === 'object' && typeof POUCH !== 'undefined') { this.pouch = {}; for (const id of POUCH_ORDER) this.pouch[id] = clamp(Math.floor(s.pouch[id] || 0), 0, POUCH_BOAT_MAX); }          // (v0.48.0)
       for (const k in s.lore || {}) if (Array.isArray(s.lore[k])) this.lore[k] = s.lore[k].filter(id => typeof id === 'string' && (typeof MOVES === 'undefined' || MOVES[id]));
       if (s.arts && typeof s.arts === 'object') for (const k in s.arts) if (s.arts[k] && Array.isArray(s.arts[k].skills)) this.arts[k] = { skills: s.arts[k].skills.filter(x => typeof x === 'string'), left: Array.isArray(s.arts[k].left) ? s.arts[k].left.filter(x => typeof x === 'string') : [], ult: s.arts[k].ult, v: s.arts[k].v };
       // (v0.41.0) levels
@@ -278,8 +281,8 @@ const Bank = {
         if (!L || typeof L.lv !== 'number') continue;
         const gain = {};
         for (const st in L.gain || {}) if (typeof L.gain[st] === 'number') gain[st] = Math.max(0, Math.floor(L.gain[st]));
-        const lv = clamp(Math.floor(L.lv), 1, Math.max(LV_MAX, 50));          // (a saved level above the cap stays)
-        this.lv[k] = { lv, xp: lv >= LV_MAX ? 0 : Math.max(0, Math.floor(L.xp || 0)), gain };
+        const lv = clamp(Math.floor(L.lv), 1, LV_MAX);
+        this.lv[k] = { lv, xp: lv === LV_MAX ? 0 : Math.max(0, Math.floor(L.xp || 0)), gain };
       }
       if (Array.isArray(s.party)) this.party = s.party.filter(k => typeof k === 'string').slice(0, 4);
       // (a save from before the story: she came after the first run, and the area may have been cleared)
@@ -313,7 +316,7 @@ const Bank = {
     if (I && I.kind === 'relic') { for (let i = 0; i < n; i++) this.gear.push({ uid: this.uid++, id: I.gear, lv: 0 }); return; }
     this.items[id] = (this.items[id] || 0) + n;
   },
-  knows(id) { return !!(GEAR[id] && (GEAR[id].known || this.prints[id])); },
+  knows(id) { return !!(GEAR[id] && !GEAR[id].base && (GEAR[id].known || this.prints[id])); },
   // what is known of a kind of monster (made on first asking)
   know(kind) { return this.seen[kind] || (this.seen[kind] = { met: 0, felled: 0, drops: {} }); },
   piece(uid) { return this.gear.find(p => p.uid === uid) || null; },

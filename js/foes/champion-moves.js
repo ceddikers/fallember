@@ -105,7 +105,7 @@ function chmStringPlan(F, a) {
 const CHM_1 = [{ at: 2, input: 'guard', wt: 12, str: 1, big: true, keys: [] }], chmBare = n => Array.from({ length: n }, (_, i) => Object.assign({}, CHM_1[0], { at: 1.4 + i * 0.4 })), CHM_ROW = { spread: 'row', mix: true, wild: true };
 const chmMv = (name, prep, n, o) => Object.assign({ name, who: 'champion', ranged: true, delay: 1.05, camTall: 130, prep, lead: [], blows: n > 1 ? chmBare(n) : CHM_1, tail: [], end: 1.6 }, o);
 Object.assign(MOVES, {
-  chmDoor: chmMv('Door', chmOnePlan, 1), chmHay: chmMv('Hay', chmOnePlan, 2), chmWell: chmMv('Well', chmOnePlan, 1, { delay: 1.15, camTall: 170 }), chmNeedle: chmMv('Needle', chmOnePlan, 1), chmHome: chmMv('Home', chmOnePlan, 1),
+  chmDoor: chmMv('Door', chmOnePlan, 1, { delay: 0.9 }), chmHay: chmMv('Hay', chmOnePlan, 2), chmWell: chmMv('Well', chmOnePlan, 1, { delay: 1.15, camTall: 170 }), chmNeedle: chmMv('Needle', chmOnePlan, 1), chmHome: chmMv('Home', chmOnePlan, 1),
   chmTwo: chmMv('Two Cuts', chmStringPlan, 2, Object.assign({ camTall: 170 }, CHM_ROW)), chmThree: chmMv('Three Cuts', chmStringPlan, 3, Object.assign({ camTall: 170 }, CHM_ROW)),
 });
 

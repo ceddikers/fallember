@@ -124,7 +124,7 @@
       ],
       choices:[
         { label:'Buy a bag for the walk', sub:'Pay 20 gold. Everyone recovers 35% HP',
-          need:s=>s.gold>=20, fx:s=>{RE.gold(s,-20);RE.all(s,0.35);}, gain:'-20 gold. Everyone recovers 35% HP', after:[
+          need:s=>s.gold>=20, blocked:RE.healLock, fx:s=>{RE.gold(s,-20);RE.all(s,0.35);}, gain:'-20 gold. Everyone recovers 35% HP', after:[
             sis("Have you got one?"),
             { who:'hero', mood:'neutral', text:"Yeah. I put it in my pocket." },
             sis("The one with the hole in it?",'worried',{hero:'look'}),

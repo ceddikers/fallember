@@ -1,11 +1,9 @@
 'use strict';
-// A find worth stopping for (polish, 2026-12-23). A blueprint, a weapon taken off an optional boss, a First Flame: each was one more small
-// line under the gold, the same size as a Bristle Hide. Now it has the screen to itself before the rest: sparks are drawn in to one point,
-// it bursts out of the light in the colour of its rarity, and its name comes down under it with what it does. Space goes on. After every
-// boss there is one (the best of what it left); after any other fight only for a relic, a blueprint, a Legendary or a Mythic material.
-// The treasure chest has its own (js/chestopen.js), and shares its place among the run's screens.
+// Fight rewards show materials and blueprints on the boon page. Relics and the best find at the end of
+// an area get a short skippable reveal. Standalone road gifts stay up to read.
+// The treasure chest has its own sequence (js/chestopen.js) and shares the 'chest' screen.
 
-const FIND = { pop: 0.42, name: 0.72, text: 0.98, end: 1.25 };
+const FIND = { pop: 0.42, name: 0.72, text: 0.98, end: 1.25, auto: 2.1 };
 const BigFind = {
   on: false, L: [], i: 0, t0: 0, back: null, who: '', next: null,
   // what of these is worth it: [id, count] pairs in, the best first. all: a boss fell, so its best goes in even if it is only an epic
@@ -14,15 +12,29 @@ const BigFind = {
     const L = items.filter(q => val(q) > 0).sort((a, b) => val(b) - val(a)); if (L.length) return L.slice(0, 3);
     return all ? items.filter(([id]) => ITEMS[id] && ITEMS[id].rar >= 3).sort((a, b) => ITEMS[b[0]].rar - ITEMS[a[0]].rar).slice(0, 1) : [];
   },
-  // kept until the next of the run's screens that would list it opens
-  note(items, foes, kind) { const L = this.worth(items || [], kind === 'boss'), u = foes && foes[0]; this.next = L.length ? { L, who: u && u.kind ? KITS[u.kind].name : '' } : null; },
-  start(q, back) { this.L = q.L; this.who = q.who || ''; this.i = 0; this.back = back; this.on = true; this.begin(true); RunUI.open('chest'); this.on = true; },
-  begin(first) { const o = first && UIA.wipeCard && UIA.now() < uiWipeOpensAt() ? uiWipeOpensAt() : UIA.now(); this.t0 = o + (first ? 0.12 : 0) - (uiMotion() ? 0 : FIND.pop); this.cued = {}; },
-  now() { return UIA.now() - this.t0; },
+  // Keep the fight through any story scene. A road fight can add its own relic during the aftermath.
+  note(items, foes, kind) {
+    const u = foes && foes[0];
+    this.next = { L: this.worth(items || [], kind === 'boss'), who: u && KITS[u.kind] ? KITS[u.kind].name : '' };
+  },
+  start(q, back) { this.L = q.L; this.who = q.who || ''; this.auto = !!q.auto; this.i = 0; this.back = back; this.on = true; this.begin(true); RunUI.open('chest'); },
+  // App.wall stops while Options or the Glossary covers a timed reveal.
+  clock() { return this.auto ? App.wall : UIA.now(); },
+  begin(first) {
+    const wait = first && UIA.wipeCard ? Math.max(0, uiWipeOpensAt() - UIA.now()) : 0;
+    this.t0 = this.clock() + wait + (first ? 0.12 : 0) - (uiMotion() ? 0 : FIND.pop);
+    this.cued = {};
+  },
+  now() { return this.clock() - this.t0; },
+  advance(skip = false) {
+    if (!skip && ++this.i < this.L.length) { this.begin(false); return; }
+    this.on = false; const b = this.back; this.back = null; b();
+  },
   press() {
     const t = this.now(); if (t < 0.1) return;
+    if (this.auto) { Sfx.play('ui'); this.advance(true); return; }
     if (t < FIND.text) { this.t0 = UIA.now() - FIND.end; if (!this.cued.pop) { this.cued.pop = true; Sfx.play('bigFind', 0, this.rar()); } return; }
-    Sfx.play('ui'); if (++this.i < this.L.length) { this.begin(false); return; } this.on = false; const b = this.back; this.back = null; b();
+    Sfx.play('ui'); this.advance();
   },
   rar() { const I = ITEMS[this.L[this.i][0]], G = I.gear && GEAR[I.gear]; return (G || I).rar || 1; },
   // the light behind it: one shape, in four steps of the rarity's colour, its edge broken up; it turns slowly
@@ -40,7 +52,8 @@ const BigFind = {
   },
   white(im) { if (im.lit) return im.lit; const [c, q] = mk(im.width, im.height); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#ffffff'; q.fillRect(0, 0, c.width, c.height); return (im.lit = c); },
   draw() {
-    const g = UI.g, t = this.now(), cx = AW / 2, cy = 132, [id, n] = this.L[this.i], I = ITEMS[id], G = I.gear && GEAR[I.gear], rar = this.rar(), col = RARITY[rar].col; if (t < 0) return;
+    const elapsed = this.now(); if (elapsed < 0) return;
+    const g = UI.g, t = this.auto && !uiMotion() ? FIND.end + 0.5 : elapsed, cx = AW / 2, cy = 132, [id, n] = this.L[this.i], I = ITEMS[id], G = I.gear && GEAR[I.gear], rar = this.rar(), col = RARITY[rar].col;
     g.save(); g.fillStyle = `rgba(6,4,8,${0.62 * uiEase(t, 0.2)})`; g.fillRect(-60, -40, AW + 120, AH + 80); g.restore();
     // drawn in to one point, from all round, faster and faster
     if (t < FIND.pop) for (let i = 0; i < 34; i++) {
@@ -74,7 +87,7 @@ const BigFind = {
       for (const s of L1) { uiText(s, cx, y, { color: HY.gold, edge: 'line', align: 'center' }); y += 13; } if (L1.length && L2.length) y += 4;
       for (const s of L2) { uiText(s, cx, y, { color: HY.body, edge: 'line', align: 'center' }); y += 13; } g.restore();
     }
-    r2Foot('', [['SPACE', t < FIND.text ? 'skip' : 'next']]);
+    r2Foot('', [['SPACE', this.auto ? 'skip ahead' : t < FIND.text ? 'skip' : 'next']]);
   },
 };
 Object.assign(SOUNDS, {
@@ -83,13 +96,49 @@ Object.assign(SOUNDS, {
 });
 {
   const op = RunUI.open, dr = RunUI.draw, ke = RunUI.key, cl = RunUI.click, ho = RunUI.hover, mine = () => RunUI.mode === 'chest' && BigFind.on;
+  // A Burning Elite and the rival can append bonus loot just after open(). Check the finished list
+  // once before drawing. Keep the original list intact for the reward page and Continue.
+  let pending = null;
+  const reveal = ({ reward, drops, who, back }) => {
+    const seen = new Set(), L = [];
+    for (const item of reward.drops) {
+      const I = ITEMS[item[0]];
+      if (I && I.kind === 'relic' && !seen.has(I.gear)) { seen.add(I.gear); L.push(item); }
+    }
+    // RunSave normally writes on opening the reward. Cover the time inside a reveal and any late additions.
+    if ((L.length || drops !== reward.drops) && Run.s && !Run.s.result && typeof RunSave !== 'undefined') {
+      try { RunSave.write({ kind: 'reward', reward: JSON.parse(JSON.stringify(reward)) }); } catch (e) { /* the save before it stands */ }
+    }
+    if (!L.length) return;
+    if (mine()) BigFind.L = L;
+    else BigFind.start({ L, who, auto: true }, back);
+  };
   RunUI.open = function (mode, ...A) {
-    const q = BigFind.next; if (q && (mode === 'reward' || mode === 'over')) { BigFind.next = null;
-      if (mode === 'reward' && this.reward && Run.s && !Run.s.result && typeof RunSave !== 'undefined') try { RunSave.write({ kind: 'reward', reward: JSON.parse(JSON.stringify(this.reward)) }); } catch (e) { /* the save before it stands */ }          // (the game closed right here must not cost the win)
-      BigFind.start(q, () => RunUI.open(mode, ...A)); return; }
-    if (mode !== 'chest') BigFind.on = false; return op.call(this, mode, ...A);
+    pending = null;
+    if (mode !== 'chest') BigFind.on = false;
+    const q = BigFind.next;
+    if (q && (mode === 'reward' || mode === 'over')) {
+      BigFind.next = null;
+      const back = () => RunUI.open(mode, ...A);
+      if (mode === 'reward' && this.reward && Array.isArray(this.reward.drops)) {
+        const p = { reward: this.reward, drops: this.reward.drops, who: q.who, back };
+        reveal(p);
+        pending = p;
+        if (mine()) return;
+      } else if (q.L.length) {
+        if (mode === 'over' && Run.s?.result === 'won') {
+          const relics = q.L.filter(([id]) => ITEMS[id].kind === 'relic');
+          return BigFind.start({ ...q, L: relics.length ? relics : q.L.slice(0, 1), auto: true }, back);
+        }
+        return BigFind.start(q, back);
+      }
+    }
+    return op.call(this, mode, ...A);
   };
   RunUI.draw = function () {
+    const p = pending; pending = null;
+    if (p && p.reward === this.reward && p.drops !== this.reward.drops) reveal(p);
+    if (mine() && BigFind.auto && BigFind.now() >= FIND.auto) BigFind.advance();
     if (mine()) return BigFind.draw();
     // a road event's gifts, once its talk is over
     const E = typeof RoadEv !== 'undefined' && this.mode === 'event' && RoadEv.phase === 'done' && RoadEv.out;

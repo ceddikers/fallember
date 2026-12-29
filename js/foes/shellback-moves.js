@@ -19,7 +19,7 @@ Object.assign(MOVES, {
     // (more moves, Shellback) re-timed quicker: a shorter scuttle, the bite lands at 0.9 s (was 1.02)
     lead: [[0.16, 'scut1', 0.16], [0.34, 'scut2', 0.18, 'lin'], [0.46, 'arrive', 0.12, 'out']],
     blows: [
-      { at: 0.9, input: 'guard', wt: 6, str: 0.8, wind: -0.32, sfx: 'shHiss', body: true,
+      { at: 1.25, input: 'guard', wt: 6, str: 0.8, wind: -0.32, sfx: 'shHiss', body: true,
         keys: [[-0.3, 'snCoil', 0.14, 'out'], [-0.14, 'snCoil2', 0.16], [-0.05, 'snGo', 0.09, 'in'], [0, 'snap', 0.05, 'lin'], [0.16, 'snapF', 0.16, 'out']] },
     ],
     tail: [[0.34, 'back1', 0.18], [0.6, 'trnA', 0.26, 'in'], [0.84, 'turn', 0.24, 'out'], [1.14, 'homeRun', 0.3, 'lin'], [1.38, 'hmA', 0.24, 'in'], [1.62, 'homeT', 0.24, 'out']], end: 1.64,
@@ -28,15 +28,15 @@ Object.assign(MOVES, {
     name: 'Claw Flurry', who: 'shellback', reach: 30, delay: 1.1,
     lead: [[0.2, 'scut1', 0.2], [0.42, 'scut2', 0.22, 'lin'], [0.56, 'arrive', 0.14, 'out']],
     blows: [
-      { at: 1.2, input: 'guard', wt: 3, str: 0.3, wind: -0.3, sfx: 'shHiss',
+      { at: 1.4, input: 'guard', wt: 3, str: 0.3, wind: -0.3, sfx: 'shHiss',
         keys: [[-0.44, 'rkRise', 0.2], [-0.2, 'rkUpN', 0.16, 'out'], [0, 'rkN', 0.07, 'in'], [0.1, 'rkNF', 0.1, 'out']] },
-      { at: 1.48, input: 'guard', wt: 3, str: 0.3,
+      { at: 1.68, input: 'guard', wt: 3, str: 0.3,
         keys: [[-0.07, 'rkUpF', 0.05], [0, 'rkF', 0.07, 'in'], [0.12, 'rkFF', 0.1, 'out']] },
-      { at: 2.3, input: 'guard', wt: 3, str: 0.3, wind: -0.4, sfx: 'shHiss',
+      { at: 2.5, input: 'guard', wt: 3, str: 0.3, wind: -0.4, sfx: 'shHiss',
         keys: [[-0.42, 'rkHigh', 0.24, 'out'], [-0.12, 'rkCock', 0.2], [0, 'rkN', 0.06, 'in'], [0.1, 'rkNF', 0.08, 'out']] },
-      { at: 2.58, input: 'guard', wt: 3, str: 0.3,
+      { at: 2.78, input: 'guard', wt: 3, str: 0.3,
         keys: [[-0.07, 'rkUpF', 0.05], [0, 'rkF', 0.07, 'in'], [0.1, 'rkFF', 0.08, 'out']] },
-      { at: 2.86, input: 'guard', wt: 4, str: 0.4,
+      { at: 3.06, input: 'guard', wt: 4, str: 0.4,
         keys: [[-0.07, 'rkUpN', 0.05], [0, 'rkN2', 0.07, 'in'], [0.16, 'rkEnd', 0.16, 'out']] },
     ],
     tail: [[0.4, 'rkDown', 0.24], [0.66, 'trnA', 0.26, 'in'], [0.9, 'turn', 0.24, 'out'], [1.2, 'homeRun', 0.3, 'lin'], [1.44, 'hmA', 0.24, 'in'], [1.68, 'homeT', 0.24, 'out']], end: 1.7,
@@ -45,7 +45,7 @@ Object.assign(MOVES, {
     name: 'Shell Roll', who: 'shellback', reach: 16, delay: 1.2,
     lead: [[0.26, 'tuck0', 0.26], [0.6, 'tuck', 0.34, 'out']],
     blows: [
-      { at: 1.5, input: 'guard', wt: 12, str: 1.3, wind: -0.6, sfx: 'shHiss', body: true,
+      { at: 1.85, input: 'guard', wt: 12, str: 1.3, wind: -0.6, sfx: 'shHiss', body: true,
         keys: [[-0.66, 'rlRock', 0.22, 'out'], [-0.46, 'rlRock2', 0.2], [-0.42, 'rlGo', 0.04, 'in'], [-0.02, 'rolling', 0.4, 'in'], [0, 'ram', 0.02, 'lin'], [0.22, 'ramF', 0.22, 'out']] },
     ],
     tail: [[0.5, 'rlLand', 0.28, 'in'], [1.1, 'rlHome', 0.6, 'lin'], [1.3, 'rlStop', 0.2, 'out'], [1.62, 'rlOpen', 0.32], [1.95, 'home', 0.33, 'out']], end: 1.97,

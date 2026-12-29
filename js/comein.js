@@ -1,8 +1,8 @@
 'use strict';
 // NOBODY SITS OUT (area 6's third act, plan 78 section 3.4, 2026-12-25). Three on the stage and three taking turns, as everywhere, but whoever
 // swaps in runs in with a hit.
-//   - A swap is still once a turn and costs nothing. The newcomer's hit is a small move of their own (MOVES.inDuelist and the rest) with one press,
-//     their usual kind, on the enemy the party last went for. It uses up nobody's turn: whoever was choosing gets the menu back.
+//   - A swap is still once a turn and costs nothing. The newcomer's attack is a move of their own (MOVES.inDuelist and the rest) that needs no press,
+//     on the enemy the party last went for. It uses up nobody's turn: whoever was choosing gets the menu back.
 //   - The hit is ready every third turn of the party's (COMEIN.every). With one on every swap the best thing to do was to swap every single turn, in
 //     every fight: the bots did, it was 30% of all their damage, and fights took a third longer. Swapping in between is free as ever, without the hit.
 //   - When one of them falls, somebody off the stage runs straight in for them, with the same hit. (Not for Ash: he can't be swapped, so he lies
@@ -18,49 +18,37 @@
 //   a.comeIn     'swap' or 'fell', on the act of a run-in       a.tagIn   a pair move whose partner came from off the stage
 const COMEIN = { test: false, on: false, hp: 1, every: 3, IDS: { duelist: 'inDuelist', archer: 'inArcher', mage: 'inMage', healer: 'inHealer' } };
 
-// Shared by the in-fight swap prompt and the camp lineup.
-function ciInput(kind) {
-  if (kind === 'archer') return 'hold, then release';
-  if (kind === 'healer') return 'answer one note';
-  return 'press ' + (typeof shownKey === 'function' ? shownKey('Q') : 'Q') + ' once';
-}
-
+// (2026-12-29) No presses: "neither require presses". They just play, at the strength a Clean press used to give. Since there is one only every third turn, each is a
+// showpiece in two parts: a first hit for a third of the damage, then a big finish with the rest. gives: what the fighter gets out of it when it's over.
+// What's seen of them: js/plus/tagout.js
 Object.assign(MOVES, {
-  // Simon: skates in, over the top of it in a turning jump, cuts on the way past, and comes home round the front
+  // Simon: skates in, over the top of it in a turning jump, cuts, lands with his back to it. Then his reflections arrive, late, and everything opens at once
   inDuelist: {
-    name: 'Fashionably Late', who: 'duelist', comeIn: true, sweep: true, markBuild: true, reach: 26, ranged: true, noCut: true, hint: 'Simon lunges at one enemy as he joins the fight.', note: 'A clean hit adds 1 Mark.',
+    name: 'Fashionably Late', who: 'duelist', comeIn: true, reach: 26, ranged: true, noCut: true, hint: 'Simon and his late reflections cut one enemy as he joins the fight.', note: 'Adds 1 Mark.',
     lead: [[0.08, 'glF', 0.02], [0.6, 'glF', 0.1], [0.74, 'axCr', 0.07], [0.82, 'axA', 0.05, 'out'], [0.87, 'axB', 0.02], [0.92, 'axA2', 0.02], [0.97, 'axB2', 0.02]],
-    blows: [{ at: 1.04, input: 'q', wt: 7, str: 1.35, mark: 1, wind: -0.16, sfx: 'windC', keys: [[0, 'axL', 0.03, 'in'], [0.12, 'axF', 0.06, 'out']] }],
-    tail: [[0.3, 'axF', 0.1], [0.36, 'spA', 0.05], [0.41, 'spB', 0.02], [0.46, 'spTk', 0.02], [0.51, 'spTkB', 0.02], [0.57, 'glF', 0.05], [0.8, 'glF', 0.1], [0.9, 'dsStop', 0.06], [1.04, 'settle', 0.1], [1.14, 'idle', 0.1]], end: 1.14,
+    blows: [{ at: 1.04, input: 'auto', wt: 2, str: 0.45, mark: 1, wind: -0.16, sfx: 'windC', keys: [[0, 'axL', 0.03, 'in'], [0.12, 'axF', 0.06, 'out']] }, { at: 2.42, input: 'auto', wt: 5, str: 0.9, keys: [[0, 'axF', 0.1]] }],
+    tail: [[0.8, 'glF', 0.1], [1.0, 'dsStop', 0.06], [1.2, 'idle', 0.12]], end: 1.3,
   },
-  // Tess: runs in, drops onto one knee and slides, drawing as she goes, and lets go before she has stopped
+  // Tess: swings in on a vine and shoots from the top of the swing. The vine springs back and takes the enemy with it, up to where her second arrow is waiting
   inArcher: {
-    name: 'On the Run', who: 'archer', comeIn: true, ranged: true, noCut: true, hint: 'Tess fires at one enemy on the run.', note: 'A clean hit adds 1 Steady.',
+    name: 'On the Run', who: 'archer', comeIn: true, ranged: true, noCut: true, hint: 'Tess swings in and shoots one enemy twice.', note: 'Adds 1 Steady.', gives: { steady: 1 },
     lead: [[0.08, 'drawLo', 0.02], [0.5, 'drawLo', 0.1], [0.62, 'fsSlide', 0.08, 'out']],
-    blows: [{ at: 1.08, input: 'hold', wt: 7, str: 1.35, wind: -0.5, sfx: 'draw', arrow: 1, keys: [[-0.3, 'fsSlide', 0.1], [0, 'fsSlideL', 0.045, 'in'], [0.16, 'fsSlideL', 0.1]] }],
-    tail: [[0.3, 'hdCrouch', 0.1], [0.42, 'fsHopL', 0.08, 'out'], [0.62, 'hdLand', 0.07], [0.78, 'settle', 0.12], [0.92, 'idle', 0.14]], end: 0.94,
+    blows: [{ at: 1.08, input: 'auto', wt: 2, str: 0.45, keys: [[-0.3, 'fsSlide', 0.1], [0, 'fsSlideL', 0.045, 'in']] }, { at: 2.36, input: 'auto', wt: 5, str: 0.9, keys: [[0, 'fsSlideL', 0.1]] }],
+    tail: [[0.5, 'hdLand', 0.1], [0.8, 'settle', 0.12], [1.1, 'idle', 0.14]], end: 1.2,
   },
-  // Sophie: a ball of light over her head that is much too big for her. One key as she gets her feet under it, and she throws it
+  // Sophie: rides in on a ball of light, and knocks it at them. It bounces off, up out of the picture, and comes down again very much bigger
   inMage: {
-    name: 'Catch!', who: 'mage', comeIn: true, qKeys: true, seq: 'Q', qte: { groups: [[0]] }, ranged: true, noCut: true, kind: 'attack', hint: 'Sophie sends a bolt ahead of her.', note: 'A clean press earns Focus.',
+    name: 'Catch!', who: 'mage', comeIn: true, ranged: true, noCut: true, kind: 'attack', hint: 'Sophie drops a giant ball of light on one enemy.', note: 'Earns 1 Focus.', gives: { focus: 1 },
     lead: [[0.08, 'wishHold', 0.02], [0.6, 'wishHold', 0.1]],
-    blows: [
-      { at: 0.96, input: 'q', beat: true, wt: 0, wind: -0.08, sfx: 'mote', keys: [[-0.16, 'wishPull', 0.1], [0, 'wishPull', 0.04, 'in'], [0.07, 'wishDown', 0.05, 'in'], [0.16, 'wishDownF', 0.07, 'out']] },
-      { at: 1.36, input: 'auto', from: 0, wt: 7, mag: 1.35, keys: [] },
-    ],
-    tail: [[0.14, 'wishDownF', 0.1], [0.34, 'settle', 0.16], [0.56, 'idle', 0.16]], end: 0.6,
+    blows: [{ at: 1.16, input: 'auto', wt: 2, mag: 0.45, keys: [[-0.2, 'wishDown', 0.05, 'in']] }, { at: 2.5, input: 'auto', wt: 5, mag: 0.9, keys: [[0, 'wishDownF', 0.1]] }],
+    tail: [[0.5, 'settle', 0.16], [0.8, 'idle', 0.16]], end: 1.1,
   },
-  // Celestia: running flat out, can't stop, goes right round with the lantern held out, and it lands on the enemy. Her bell rings on
-  // the way in, and the press is the answer to it, as in all her songs
+  // Celestia: running flat out, can't stop, goes right round with the lantern held out. Its light winds itself round the enemy, and she pulls it tight
   inHealer: {
-    name: 'Coming Through', who: 'healer', comeIn: true, reach: 34, ranged: true, noCut: true, hint: 'Celestia strikes one enemy as she steps in.', note: 'A clean note adds 1 Resonance.',
-    song: { start: 0.34, rest: 0.66, pats: [[0]], notes: [[81]], callKeys: () => [] },
+    name: 'Coming Through', who: 'healer', comeIn: true, reach: 34, ranged: true, noCut: true, hint: 'Celestia winds her lantern light around one enemy.', note: 'Adds 1 Resonance.', gives: { chime: 1 },
     lead: [[0.08, 'cmReady', 0.02], [0.68, 'cmReady', 0.1], [0.84, 'cmWind', 0.1, 'out'], [0.9, 'cmSpinB', 0.05], [0.95, 'cmCoil', 0.04]],
-    blows: [
-      { at: 1.0, input: 'press', beat: true, answer: true, wt: 0, wind: -0.04, keys: [[0, 'cmSpinA', 0.05]] },
-      { at: 1.14, input: 'auto', wt: 7, mag: 1.35, wind: -0.14, sfx: 'windB', bump: true, keys: [[-0.06, 'cmSpinB', 0.04], [-0.035, 'cmCoil', 0.02], [0, 'cmThrow', 0.03, 'in'], [0.1, 'cmFollow', 0.06, 'out']] },
-    ],
-    tail: [[0.26, 'cmFollow', 0.1], [0.4, 'cmReady', 0.1], [0.8, 'ready', 0.12], [1.0, 'idle', 0.16]], end: 1.02,
+    blows: [{ at: 1.12, input: 'auto', wt: 2, mag: 0.45, keys: [[0, 'cmThrow', 0.03, 'in'], [0.1, 'cmFollow', 0.06, 'out']] }, { at: 2.36, input: 'auto', wt: 5, mag: 0.9, keys: [[0, 'cmFollow', 0.1]] }],
+    tail: [[0.5, 'cmReady', 0.1], [0.9, 'ready', 0.12], [1.1, 'idle', 0.16]], end: 1.2,
   },
 });
 for (const id of Object.values(COMEIN.IDS)) MOVES[id].id = id;
@@ -114,16 +102,16 @@ function ciFallen(F) {
     ciFallen(F); const r = ea0.apply(this, arguments); if (own) Object.assign(u, was); return r;
   };
   const rs0 = fightResolve; fightResolve = function (F, a, b) {
-    const r = rs0.apply(this, arguments); if (!F.comeIn || F.swapOnly || a.actor.side !== 'hero' || !b.def.raise || modsOf(F, a.actor).upNoon) return r;
+    const r = rs0.apply(this, arguments), G = F.comeIn && a.comeIn && a.move.gives; if (G && b.i === a.blows.length - 1) { const u = a.actor; if (G.steady && u.steadyMax) u.steady = Math.min(u.steadyMax, u.steady + G.steady); if (G.chime && u.chimeMax) u.chime = Math.min(u.chimeMax, u.chime + G.chime); if (G.focus) fightGain(u, G.focus); }
+    if (!F.comeIn || F.swapOnly || a.actor.side !== 'hero' || !b.def.raise || modsOf(F, a.actor).upNoon) return r;
     const k = fightCastMul(a) / DMG_MULT.clean;
     for (const h of F.bench) if (h.down && !h.amBury) { h.down = false; h.hp = Math.max(1, Math.round(h.hpMax * b.def.raise * k)); h.next = F.now + 100 / h.spd; h.stag = 0; h.haste = h.slow = 0; h.fx = {}; fightEmit(F, 'ciRaised', { unit: h, heal: h.hp }); }
     return r;
   };
   const nt0 = fightNextTurn; fightNextTurn = function (F) {
-    const r = nt0.apply(this, arguments);
-    // The newcomer taking over an acting fighter's turn reopens the menu on the same turn.
-    // This holds for ordinary swaps during recharge as well as swaps with an attack.
-    if (F.comeIn && F.phase === 'menu' && F.stats.turns !== F.swapLock) F.ciN++;
+    const before = F.stats.turns, r = nt0.apply(this, arguments);
+    // Reopening a turn after Double Cast or handing it to a reserve earns no recharge.
+    if (F.comeIn && F.phase === 'menu' && F.stats.turns !== before && F.stats.turns !== F.swapLock) F.ciN++;
     return r;
   };
   const fe0 = turnFell; turnFell = function (F, u) { if (F.comeIn && u && u.down) ciFallen(F); return fe0.apply(this, arguments); };

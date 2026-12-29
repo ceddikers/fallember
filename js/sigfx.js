@@ -327,11 +327,13 @@ const SigFx = {
   struck(V, h, T, by, kind, dir) {
     if (!h || !h.unit) return;
     const u = h.unit, v = V.of(u); if (!v) return;
+    let number;
     if (h.dmg > 0) {
       v.hit = { t0: T, amp: 3.5, dir: dir || 1, fl: 0.7 }; v.flashT = T; v.lagT = T + 0.45;
-      const c = this.body(V, u); V.num(u, c.x, c.y, h.dmg, kind || 'good', T, { by });
+      const c = this.body(V, u); number = V.num(u, c.x, c.y, h.dmg, kind || 'good', T, { by });
     }
     if (h.killed) { v.fallT = T + 0.08; Sfx.play('down', Math.max(0, T - V.F.t) + 0.08); }
+    return number;
   },
   light(V, x, y, r, col, a, T, life) { V.lights.push({ x, y, r, col, a, t0: T, life }); },
 

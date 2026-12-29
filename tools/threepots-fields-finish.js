@@ -25,7 +25,7 @@ const TPFieldFinish=(()=>{
   function schedule(A,old,a,duration) {
     const s=A.s, won=s.pots.filter(p=>p.owner!==null && old.pots[p.i].owner===null);
     if(!won.length && !s.over)return duration;
-    const now=Proto.t, fold=a.t==='fold';
+    const now=Proto.t, fold=a.t==='fold', rate=Proto.animationRate??1;
     // Clear the slot first when the survivors return. During a settlement
     // let each pot close in turn, but share the main sound across the row.
     const delay=B.calm?0:fold?max(.08,duration-.058):a.t==='hit'?.088:.04;
@@ -40,10 +40,10 @@ const TPFieldFinish=(()=>{
       A.captures[p.i]=now+when;
       const pan=(p.i-1)*.48;
       const final=p===decisive;
-      if(!B.calm && p===main)at(when,()=>B.say('tpLatch',{pan,mine,final}));
+      if(!B.calm && p===main)at(when,()=>B.say('tpLatch',{pan,mine,final,rate}));
       at(when+(B.calm?0:tail),()=>{
         if(p===main) {
-          B.say('tpLock',{mine,pan,final,quiet:B.calm});
+          B.say('tpLock',{mine,pan,final,rate,quiet:B.calm});
           if(!B.calm){B.shake(final?4.9:3.8);B.buzz(final?25:20);}
         }else if(!B.calm)B.say('tpTally',pan);
       });
@@ -62,7 +62,7 @@ const TPFieldFinish=(()=>{
     A.finishTone=win;
     const cue=(d,key)=>at(start+d,()=>{
       if(!A.showResult || A.modal)return;
-      B.say(key,{win,quiet:B.calm});
+      B.say(key,{win,rate,quiet:B.calm});
       if(key==='tpVerdict' && !B.calm) {
         B.buzz(win===1?40:16);
         B.shake(win===1?6.8:2);
@@ -562,7 +562,7 @@ const TPFieldFinish=(()=>{
     }
     g.restore();
   }
-  function result(A,rematch,board,exit) {
+  function result(A,rematch,board,exit,info={}) {
     const t=B.calm?9:max(0,Proto.t-A.doneAt), win=A.finishTone, s=A.s;
     const g=UI.g, x=round(W/2),y=round(H/2),z=min(1,(H-10)/288,(W-12)/486);
     const K=win>0?gold:win<0?iron:C.bone, R=win>0?ruby:navy;
@@ -598,8 +598,13 @@ const TPFieldFinish=(()=>{
     record(A,g,t,win,K);
     g.restore();
     if(t<.78)return;
-    const btns=[['rematch','REMATCH',rematch],['board','BOARD',board],['exit','DECKS',exit]];
+    const btns=[['rematch',info.play||'REMATCH',rematch],['board','BOARD',board],['exit',info.back||'DECKS',exit]];
     g.save();g.globalAlpha*=fly(t,.78,.97);
+    if(info.note){
+      const w=Math.min(W-14,uiTextW(info.note)+24);
+      g.fillStyle='#170e0bf5';g.fillRect(x-w/2,y-139*z,w,17);
+      center(info.note,x,y-127*z,'#ffe7a3');
+    }
     btns.forEach(([id,label,click],i)=>{
       U.btn(x+(i-1)*106-52,y+104*z,104,Stage.touch?30:26,label,{id,click,hot:i===0});
     });

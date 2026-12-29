@@ -42,8 +42,8 @@ const ActArrive = Object.assign(Object.create(Crossroads), {
     for (const s of all) { const L = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.at.y, { shade: L.shade, rimL: L.rimL, rimR: L.rimR }); }
     Stage.drawFront(g); Lens.end(ctx, { tilt: 0.7 }); Lens.focus = f0; Cam.ox = Cam.oy = 0; Cam.zoom = 1;
     for (const k of this.kinds) { const n = Math.floor((this.P[k].gone || 0) / 21); if (this.step[k] !== undefined && n > this.step[k] && (k === 'hero' || k === 'archer')) Sfx.play('step'); this.step[k] = n; }
-    uiBegin(); this.ui(t); if (Options.open) Options.draw(); if (typeof Naming !== 'undefined' && Naming.open) Naming.draw(); uiWipeDraw(); uiEnd(ctx);
-    if (t >= ARR.LEN && !Options.open) this.leave();
+    uiBegin(); this.ui(t); drawGameWindows(); uiWipeDraw(); uiEnd(ctx);
+    if (t >= ARR.LEN && !gameWindowOpen()) this.leave();
   },
   // the bars, and the act's name: struck on as the camera comes to rest
   ui(t) {

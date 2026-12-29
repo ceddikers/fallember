@@ -33,7 +33,7 @@ const StopFX = {
   // the ring's own dots, once: [x, y, angle from the top, how far out]
   ringDots() { if (this.dots) return this.dots; const L = []; for (let j = -52; j <= 52; j++) for (let i = -52; i <= 52; i++) { const d = Math.hypot(i, j); if (d >= 44 && d <= 51.4) L.push([i, j, (Math.atan2(i, -j) + TAU) % TAU / TAU, d]); } return (this.dots = L); },
   draw() {
-    const o = this.on; if (!o) return; if (Options.open) { o.t0 += UIA.now() - this.last; this.last = UIA.now(); }          // (it waits while the options are open)
+    const o = this.on; if (!o) return; if (gameWindowOpen()) { o.t0 += UIA.now() - this.last; this.last = UIA.now(); }          // (it waits while the options are open)
     let t = this.t(); const g = UI.g, X = 395, Y = 176, a = uiEase(t, 0.14) * (o.then ? 1 : clamp((o.life - t) / 0.2, 0, 1));
     if (t >= o.life) { this.end(); if (!o.over) return; t = o.life - 0.001; }          // (its last picture stays until the next screen is there)
     if (/^shrine/.test(o.kind)) return ShrineView.fx(o, t);          // (js/shrineview.js)

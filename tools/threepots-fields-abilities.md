@@ -4,6 +4,8 @@ Select **Three Fields → Last Call** in either seat. All four new cards are als
 
 ## Card language
 
+Under the current opening rules, both sides start with five cards and may redraw up to two. The first player starts at one mana and skips the first draw. The second player gets the Coin and one extra mana on their first turn. Their first three refills are 2, 2 and 3. Both sides reach seven mana on turn seven.
+
 Use a capitalized, single-word keyword. Put **Arrival** first, above tags like **Guard**. The nameplate always reserves four lines, including any gained tags. Leave unused lines blank. Use plain “damaged” for a card below full HP. Describe first-time effects directly. Hover for 0.75 seconds to see the suits and short definitions to the left of the card.
 
 ### Nameplate suits
@@ -12,10 +14,16 @@ Each icon supplies its effect, including both icons on a dual-suit card. Cup and
 
 | Suit | Effect |
 | --- | --- |
-| Blade | Deal 2 to the enemy here with the most current HP, skipping Stone. Ties go to the leftmost card. Shield can block the hit. |
-| Cup | All allies here, including the arriving card, gain +1/+1. Current and maximum HP both increase. This does not count as a heal. |
+| Blade | Deal 1 to the unhurt enemy here with the most HP. Skip Stone. Ties go leftmost. Shield blocks the hit. A 1/1 can die, a wounded 1/3 is safe, and healing back to full makes a card eligible again. |
+| Cup | Give the lowest-HP damaged other ally here +1/+1. Ties go leftmost. Current and maximum HP both increase, preserving missing health. The buff does not trigger healing abilities. A printed heal resolves afterward. |
 | Stone | Immune to Blade cuts. Combat and card damage still apply. |
 | Leaf | Can move between pots. The first paid move each turn is free. |
+
+### Discover and Scout
+
+Discover offers up to three eligible tactics on the first visit to each pot. Moving to a new pot can trigger another choice. Folding preserves visited pots.
+
+**Scout** reveals the top two cards to their owner. Choose one to keep on top for the next draw. Put the other on the bottom. Scout requires at least two cards in the deck and gives no immediate draw. **Barrier** continues to shield the lowest-HP unshielded ally here, including the card that triggered Discover.
 
 ### Keywords
 
@@ -27,7 +35,7 @@ Each icon supplies its effect, including both icons on a dual-suit card. Cup and
 | Sacrifice | Destroy another ally here for the stated bonus. If one ally is present, it dies automatically. If two are present, choose one. An empty pot gives no bonus. |
 | Shatter | Spend Shield to hit a legal defender before attacking. Available once, starting the turn after play. |
 | Guard | Enemies must target a Guard in this pot first. |
-| Shield | Block one hit. |
+| Shield | Block the next hit. A blue glass rim marks an active Shield on either side of the board. The rim vanishes when the block is used. Guard keeps its separate gold badge. |
 | Rush | Can attack a card on the turn this is played. Pot attacks still have to wait. |
 | Slay | Kill an enemy and survive for a bonus. Only the attacker can earn it. |
 | Ravage | +2 ATK when attacking a damaged enemy. Put Ravage alone on the last line. |
@@ -35,6 +43,8 @@ Each icon supplies its effect, including both icons on a dual-suit card. Cup and
 | Inspire | Give other allies here extra ATK this turn. |
 | Bridge | Transfer up to the stated HP to another open pot. Leave at least 1 HP behind. |
 | Discover | Choose one of three tactics. |
+
+When cards die together, remove them all first. Resolve Farewells from left to right for the player taking the turn, then for the opponent. Any cards those effects kill form the next group.
 
 ### Summons
 

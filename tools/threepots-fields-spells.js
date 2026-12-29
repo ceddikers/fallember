@@ -1,6 +1,6 @@
 'use strict';
-// The centre 70 x 90 pixels are the raised card. All twelve scenes are drawn
-// on the felt under that card. The last fifth of u follows it back to its slot.
+// Scenes are drawn in slot coordinates. Expanding effects use -Y as the
+// direction of travel into the pot. Scenery with a horizon stays upright.
 const TPFieldSpells = (() => {
   const {C,glow,dim,seg,h1}=TPBrush, {PI,sin,cos,round,abs,floor,max,min,sqrt}=Math;
   const {dot,rect,line,oval,polygon,arc,glint,streak,fork}=TPFieldPixel;
@@ -42,27 +42,42 @@ const TPFieldSpells = (() => {
     oval(x-.5,y-1,r*.63,r*.53,K[3]);dot(x-1,y-1,K[4]);
   }
 
-  // A blood moon goes dark. The two blades swing in opposite directions,
-  // buckle onto the rim and rake through the corona as the moon sinks.
-  function xReaper(u) {
-    const rise=ease(u,.01,.32), eclipse=glide(u,.14,.43), fall=glide(u,.67,.97);
-    const r=(29+26*rise)*(1-.61*fall), cy=10*(1-rise);
-    glow(0,cy,r*1.65,bloom[2],.9);
-    for(const [dr,c] of [[4,0],[3,2],[2,4],[1,3],[0,2],[-4,1]])oval(0,cy,r+dr,r+dr,bloom[c]);
-    oval(0,cy,r*eclipse,r*eclipse,'#190921');
-    for(const m of sides) {
-      const q=u+(m<0?.036:0), k=ease(q,0,.32);
-      const latch=glide(q,.32,.43), sweep=seg(q,.63,.91)**2;
-      const a=.73*(1-k)-.25*latch-.98*sweep+(m<0?PI:0);
-      const x=m*(21+24*k-4*latch-25*sweep),y=m*(19-52*k+3*latch+47*sweep);
-      const p=frame(x,y,a,1,k*(1-.6*sweep));
-      const start=(m<0?PI:0)-.93-2*sweep;
-      arc(0,0,r+9,r+10,start,start+1.61*rise,5,bloom);
-      for(let j=-4;j<5;j++){
-        const b=j*.29+.31*u;
-        const X=m*(r+6)*cos(b), Y=m*(r+6)*sin(b);
-        streak(X,Y,X*1.19,Y*1.19,1.35,bloom);
+
+  // Moon Reaper. The corona blooms behind one immense moving blade. At the
+  // first contact the moon eclipses; the second pulls the light into the cut.
+  function xReaper(u,{side,dir}) {
+    const g=UI.g;
+    g.save();g.scale(side,-dir);
+    const rise=ease(u,0,.31), eclipse=glide(u,.15,.43),sink=glide(u,.67,.94);
+    const cx=26-21*sink,cy=-26-48*rise+57*sink,r=48*rise*(1-.91*sink);
+    glow(cx,cy,r*1.93,bloom[2],.92);
+    for(let j=0;j<28;j++){
+      const a=PI*j/14+u*.84, d=r*(1.1+h1(j,5)*.47), v=blink(u,.13+h1(j,7)*.18,.84);
+      streak(cx+r*cos(a),cy+r*sin(a),cx+d*cos(a),cy+d*sin(a),2.2*v,bloom);
+    }
+    for(const [dr,c] of [[4,0],[3,2],[2,4],[1,3],[0,2],[-4,1]])oval(cx,cy,r+dr,r+dr,bloom[c]);
+    if(r>3) {
+      // A curved umbra eats the sun from the upper right.
+      for(let y=-floor(r);y<=r;y++){
+        const w=sqrt(r*r-y*y), h=y+.21*r*(1-eclipse);
+        if(abs(h)>=r)continue;
+        const edge=max(-w,2*r*(1-eclipse)-sqrt(r*r-h*h));
+        if(edge<w)line(cx+edge,cy+y,cx+w,cy+y,y>r*.6?bloom[0]:'#180822');
       }
+      const a=1.8-u*5;
+      arc(cx,cy,r+4,r+4,a,a+2.85,6,bloom);
+      for(let j=0;j<8;j++){
+        const y=cy+(j-3)*10-7*sin(j);
+        const x=cx-51+((u*67+j*81)%108);
+        dim(.57,()=>streak(x-35,y+1,x+13,y-5,2+h1(j,3)*3,bloom));
+      }
+    }
+    const sweep=glide(u,.27,.5), back=glide(u,.62,.81);
+    const x=64-53*sweep+53*back, y=-120+21*sweep+74*back;
+    const k=ease(u,.06,.25)*(1-glide(u,.71,.94));
+    if(k>0) {
+      const p=frame(x,y,-1.17+1.27*sweep+1.41*back,1,k*1.28);
+      const q=u;
       // Ebony shaft, brass ferrules and the hooked concave cutting edge.
       join(p,silver[0],6,[-31,64],[0,0],[4,-10]);
       join(p,silver[2],3,[-32,64],[0,0],[4,-10]);
@@ -80,122 +95,114 @@ const TPFieldSpells = (() => {
         join(p,bloom[2],3,[1,1],[n*6,10],[end,17]);
       }
       jewel(x,y,8*k,gold);jewel(x,y,5*k,bloom);
-      const f=seg(q,.38,.66);
-      if(f>0&&f<1)glint(...p(10+4*sin(f*PI),18+37*f),13*sin(f*PI),silver);
-      flare(q-.43,.21,bloom,x,y,21);
-      sparks(q-.45,x,y,bloom,m,m,11,106,14+m);
+      const a=seg(u,.32,.57);
+      glint(...p(9+6*sin(a*PI),16+44*a),14*sin(a*PI),silver);
     }
+    arc(cx,cy,56,52,-1.9+1.3*back,-1.9+3.8*sweep+1.6*back,9*blink(u,.27,.8),bloom);
+    sparks(u-.43,21,-70,bloom,-.45,1,17,130,9);
+    cut(u-.655,.24,bloom,17,-38,146,-48,5);
+    flare(u-.71, .2,bloom,7,-34,35);
+    g.restore();
   }
 
-  // Thunder Knight. Two mailed hands drive broadswords into the ground.
-  // The blue charge runs down the fuller before jumping to the pommels.
-  function xKnight(u) {
-    const K=C.sky, rise=ease(u,0,.28), hit=seg(u,.285,.41)**3;
-    for(const m of sides) {
-      const fade=seg(u,.68,.96)**2;
-      const x=m*(25+31*rise-39*fade), y=12-34*rise+25*hit-4*blink(u,.41,.51)+16*fade;
-      const p=frame(x,y,.64*(1-rise)-.19*fade,m);
-      const tip=p(0,42);
-      for(let j=0;j<3;j++) {
-        const sail=4*sin(20*u+2*j+m);
-        facet(p,j===0?K[0]:K[1],[0,-20+j*8],[16,-22+j*7],[24+sail,-14+j*6],[14,-15+j*9],[-5,6]);
-        join(p,K[3],1,[0,-20+j*8],[16,-22+j*7],[24+sail,-14+j*6]);
-      }
-      facet(p,silver[0],[-10,1],[10,1],[6,33],[0,44],[-6,33]);
-      facet(p,silver[3],[-8,2],[6,2],[4,32],[0,41],[-5,32]);
-      facet(p,silver[1],[0,3],[7,3],[4,32],[0,40]);
-      join(p,silver[4],1,[-8,3],[-5,32],[0,41],[5,32],[8,3]);
-      streak(...p(0,6),...p(0,37),hit?3:1.5,K);
-      join(p,silver[0],8,[0,-3],[0,-31]);
-      join(p,gold[2],4,[0,-3],[0,-31]);
-      jewel(...p(0,-31),6,gold);jewel(...p(0,-31),3,K);
-      // Recessed knuckles curl over the hilt in sequence.
-      facet(p,silver[0],[-22,-29],[1,-27],[12,-21],[11,-6],[-22,-2]);
-      for(let j=0;j<4;j++) {
-        const y=-24+j*5,a=7+4*abs(j-2)*(1-ease(u,.12+.02*j,.22+.02*j));
-        facet(p,silver[0],[-8,y],[a,y-1],[a+3,y+2],[a,y+6],[-7,y+6]);
-        facet(p,silver[j%2?2:1],[-8,y+1],[a,y],[a+1,y+2],[a-1,y+4],[-6,y+4]);
-        join(p,silver[4],1,[-3,y+1],[a,y],[a+1,y+2]);
-      }
-      for(let j=0;j<3;j++) {
-        const x=-10-j*5;
-        facet(p,silver[0],[x-5,-32],[x+1,-26],[x+3,-5],[x-6,-2]);
-        facet(p,silver[2],[x-4,-30],[x,-25],[x+1,-8],[x-5,-4]);
-        join(p,silver[4],1,[x-4,-30],[x,-25],[x+1,-10]);
-        rivet(...p(x-2,-12),1);
-      }
-      for(const n of sides){
-        facet(p,gold[0],[0,-5],[n*13,-4],[n*20,-12],[n*16,2],[0,5]);
-        join(p,gold[2],4,[0,1],[n*13,-1],[n*17,-7]);
-        join(p,gold[4],1,[0,-2],[n*12,-3],[n*18,-9]);
-      }
-      jewel(x,y,8,gold);jewel(x,y,5,K);
-      if(u>.35){
-        const t=u-.41;
-        fork(m*74,-55,...p(0,-30),seg(u,.35,.66),K,7,m);
-        fork(...p(0,-30),...tip,t/.31,K,8,2+m);
-        fork(...tip,m*79,28,(t-.046)/.2,K,5,10+m);
-        flare(t,.22,K,...tip,21);flare(t-.035,.18,K,x,y,14);
-        sparks(t,...tip,K,m,-.88,15,143,17+m);
-      }
+  // Thunder Knight falls through the eye of a thunderhead. The lightning
+  // leader searches for the print, then splits along the felt at impact.
+  function xKnight(u,{x,y,side,dir}) {
+    const K=C.sky,g=UI.g;
+    g.save();g.scale(side,-dir);
+    const roll=ease(u,0,.24), blow=glide(u,.54,.92);
+    const first=blink(u,.37,.51), second=blink(u,.565,.69);
+    const X=21+16*(1-roll)+16*blow, Y=-132+28*blow;
+    for(let i=0;i<26;i++){
+      const v=(h1(i,4)+u*1.32)%1;
+      const a=h1(i,7)*117-9-34*v, h=-142+147*v;
+      streak(a,h,a-3,h+10,1.3*sin(PI*v),K);
     }
-  }
-
-  // Lord Haru. A lacquered gate rises against dusk. One diagonal draw cuts both
-  // hanging lanterns loose and carries the blossom spray out past the eaves.
-  function xHaru(u) {
-    const petals=['#34112b','#a12e5e','#ed6f97','#ffc0c1','#fff7ca'];
-    const rise=ease(u,0,.28),fall=seg(u,.69,.95)**2;
-    const X=53,Y=-17;
-    if(rise>0)dim(rise*(1-fall),()=>{
-      glow(X,Y,53,sun[2],.97);
-      oval(X,Y,25,25,sun[1]);oval(X,Y,23,23,sun[3]);
-      for(let j=0;j<6;j++)line(X-28,Y+5+j*3,X+27,Y+5+j*3,sun[2]);
-      for(let j=0;j<3;j++){
-        const t=j*4;
-        polygon([[32,31],[39,-3+t*3],[51,6+t*2],[68,-10+t*4],[79,12+t],[75,23],[61,34]],bloom[j===0?1:0]);
+    dim(roll*(1-blow),()=>{
+      glow(X,Y,91,K[2],.5+first*.5,.55);
+      for(let i=0;i<16;i++){
+        const a=PI*i/8+5*u, r=11+9*h1(i,8);
+        const dx=X+cos(a)*(37+36*blow),dy=Y+sin(a)*13+8*h1(i,4);
+        oval(dx,dy,r,r*.68,C.storm[0]);
+        oval(dx,dy-2,r-2,r*.48,C.storm[1]);
+        arc(dx,dy,r-1,r*.64,.31,2.3,2+4*first,K);
       }
+      for(let i=0;i<3;i++)arc(X,Y,36-i*7,12-i*2,i*2+u*7,i*2+3.3+u*7,4,K);
+      oval(X,Y,18,5,C.shade[0]);glint(X,Y,9+12*first,K);
     });
-    for(const m of sides){
-      const p=frame(m*(28+17*rise-23*fall),10*(1-rise)+36*fall,0,m);
-      for(const [w,col] of [[10,bloom[0]],[7,sun[1]],[3,sun[2]]])line(...p(0,-32),...p(2,37),col,w);
-      for(const [w,col] of [[8,bloom[0]],[4,'#e85933'],[2,sun[3]]])join(p,col,w,[-46,-34],[7,-34],[20,-37],[28,-41]);
-      join(p,bloom[0],6,[-17,-20],[15,-20]);join(p,sun[2],3,[-17,-20],[15,-20]);
-      const cutAt=m===1?.45:.405;
-      const release=seg(u,cutAt,.9),drop=release**2*67;
-      const [x,y]=p(16+m*2*sin(u*9)+release*13,-3+drop);
-      line(...p(17,-36),...p(17,-13),gold[0],2);line(...p(17,-36),...p(17,-13),gold[3]);
-      dim(1-release,()=>{
-        line(x,y-12,x,y+18,bloom[0],3);
-        oval(x,y,8,12,bloom[0]);oval(x,y,7,10,sun[2]);oval(x-1,y,4,10,sun[3]);
-        for(let j=-8;j<=8;j+=4)line(x-5,y+j,x+5,y+j,sun[1]);
-        glow(x,y,24,sun[3],.71);line(x-4,y-11,x+4,y-11,bloom[0],3);
-      });
-      // Wind changes as the sword passes. Petals keep their momentum.
-      let a=30*m,b=42;
-      for(let i=0;i<6;i++){
-        const t=ease(u,.014*i,.21+.026*i);
-        const X=m*(29+(8+i*6)*t),Y=42-(9+i*6)*t+4*sin(i*3+m)*t;
-        dim(1-release,()=>{
-          line(a,b,X,Y,bloom[0],4);line(a,b-1,X,Y-1,bloom[2]);
-        });
-        a=X;b=Y;
-        const r=t*(1-release**2), cx=X+23*release*release,cy=Y-26*release+47*release**2;
-        for(let j=0;j<5;j++){
-          const h=PI*.4*j+i+release*m*3;
-          const v=frame(cx,cy,h,1,r);
-          const tip=7+release*(13+6*cos(j));
-          facet(v,petals[0],[0,0],[tip-2,-4],[tip+2,-1],[tip,3],[4,4]);
-          facet(v,petals[2+i%2],[1,0],[tip-2,-3],[tip+1,-1],[tip-2,3]);
-          line(...v(3,-1),...v(tip-1,-2),petals[4]);
-        }
-        glint(cx,cy,5*r,gold);
+    const ground=ease(u,.405,.69);
+    if(ground>0){
+      glow(0,0,95,K[2],1-ground*.7,.53);
+      arc(0,0,93*ground,37*ground,-.42,5.86,7*(1-ground),K);
+      for(let j=0;j<10;j++) {
+        const a=j*.53+2.9,R=(37+57*h1(j,2))*ground;
+        const xx=cos(a)*R,yy=sin(a)*R*.58;
+        line(xx*.4,yy*.41,xx,yy,K[0],3);
+        fork(0,0,xx,yy,seg(u,.4,.85),K,5,j);
       }
-      scatter(u-cutAt,.53,petals,m*48,0,{shape:'petal',n:20,w:14,h:49,dx:1,dy:-.58,grav:118,speed:88,seed:21+m});
     }
-    cut(u-.385,.34,bloom,0,-1,172,-13,7,.04);
-    cut(u-.418,.25,silver,0,-2,168,-12,2);
-    flare(u-.45,.21,gold,63,-15,20);
+    for(const [i,beat] of [.41,.59].entries()){
+      const t=u-beat;
+      if(t<-.085||t>.23)continue;
+      const endY=i?0:min(0,-dir*y), endX=side*x;
+      const h=glide(t,-.085,0),mx=X+(endX-X)*h,my=Y+(endY-Y)*h;
+      const cx=mx+25-i*48,cy=my-45*h;
+      fork(X,Y,cx,cy,(t+.085)/.32,K,10,i);
+      fork(cx,cy,mx,my,(t+.085)/.32,K,8,i+4);
+      if(t>=0){
+        glow(cx,cy,72,K[2],.66*(1-t/.23));
+        streak(X,Y,cx,cy,9*(1-t/.23)**4,C.storm);
+        streak(cx,cy,mx,my,8*(1-t/.23)**4,K);
+        sparks(t,mx,my,K,1,-1,19,205,76+i);
+        flare(t,.21,K,mx,my,44);
+      }
+    }
+    if(second)glow(0,-19,121,C.storm[3],.5*second);
+    g.restore();
+  }
+
+  // Lord Haru cuts a sunset. The top of the disc slides off its inclined
+  // horizon. The petals follow his sword through a little hillside village.
+  function xHaru(u,{side,dir}) {
+    const g=UI.g;
+    g.save();g.translate(40*side,dir*66);g.scale(side,1);
+    const fall=seg(u,.5,.94),k=ease(u,.01,.29),r=42*k;
+    const shear=ease(u,.44,.75),wind=glide(u,.4,.83);
+    const petals=['#34112b','#a12e5e','#ed6f97','#ffc0c1','#fff7ca'];
+    glow(4,-4,r*1.88,sun[2],.96);
+    for(let i=-floor(r);i<=r;i++) {
+      const w=sqrt(r*r-i*i), c=i<0?sun[3]:i<15?sun[2]:bloom[1];
+      const p=frame(2+(i<0?22:-7)*shear,-4+(i<0?-9:16)*shear,-.27);
+      if(i<12||i%5)join(p,abs(i)<=1&&shear?gold[4]:c,2,[-w,i],[w,i]);
+    }
+    for(let i=0;i<3;i++){
+      const h=7*i+fall*17;
+      polygon([[-64,33+h],[-36,2+h],[-14,17+h],[8,4+h],[20,17+h],[44,6+h],[72,33+h]],i===0?bloom[1]:i===1?bloom[0]:C.shade[1]);
+    }
+    // A dark pagoda silhouetted against the disc.
+    for(let j=0;j<4;j++){
+      const w=18-j*3,y=29-10*j+(1-k)*25+fall*16;
+      rect(-24-w*.53,y-5,w,12,C.shade[0]);
+      for(let l=0;l<3;l++)rect(-28+4*l,y-2,2,4,sun[l%2?3:2]);
+      const p=frame(-24,y,0);
+      facet(p,C.shade[0],[-w,-7],[-w*.68,-6],[0,-14],[w*.58,-6],[w,-7],[w*.72,-3],[-w*.78,-3]);
+      join(p,sun[2],1,[-w,-7],[-w*.68,-6],[0,-14],[w*.58,-6]);
+      if(j===3)line(-24,y-12,-24,y-26,C.shade[0],2);
+    }
+    for(let i=0;i<23;i++){
+      const a=i*1.67+u*4.3;
+      const X=66-32*wind-86*wind*h1(i,3)+sin(a)*24;
+      const Y=19-72*h1(i,2)+17*wind+cos(a)*14;
+      const p=frame(X,Y,a,1,.4+h1(i,4)*.68);
+      facet(p,petals[0],[-5,-2],[2,-4],[6,0],[3,3],[-6,1]);
+      facet(p,petals[2+i%2],[-4,-1],[2,-3],[5,0],[3,2],[-5,1]);
+      line(...p(-3,0),...p(2,-2),petals[4]);
+    }
+    cut(u-.38,.34,bloom,0,-3,184,-16,8,.04);
+    cut(u-.414,.25,silver,0,-4,183,-16,2);
+    flare(u-.45,.21,gold,27,-12,24);
+    scatter(u-.45,.51,petals,27,-12,{shape:'petal',n:32,w:48,h:22,dx:-1,dy:-.5,grav:176,speed:159,seed:21});
+    g.restore();
   }
 
   function bat(x,y,turn,beat,s) {
@@ -207,195 +214,211 @@ const TPFieldSpells = (() => {
     }
     facet(p,C.shade[0],[-2,-3],[0,-1],[2,-3],[0,4]);
   }
-  // Sable. The flock folds into two clawed black wings. Three talons rake
-  // through each membrane and tear the shadows back into separate bats.
-  function xSable(u) {
-    const K=C.violet;
-    for(const m of sides) {
-      const v=u-(m>0?.045:0);
-      const rise=ease(v,.07,.34),snap=glide(v,.365,.49),leave=seg(v,.55,.81);
-      const x=m*(17+43*rise-7*snap-23*leave),y=12-40*rise+19*snap-14*leave;
-      const p=frame(x,y,-.61*(1-rise)+.26*snap,m);
-      dim(rise*(1-leave),()=>{
-        glow(x,y,48,K[2],.86);
-        const h=12*sin(v*11);
-        facet(p,K[0],[-34,4],[-10,3],[1,-14],[9,-18],[7,-8],[27,-17+h],[22,1],[27,24],[17,19],[13,39],[1,31],[-10,49],[-20,41],[-27,54]);
-        // Three moving struts pull the scalloped wing taut.
-        for(const [X,Y] of [[22,19],[13,39],[-10,49]]){
-          facet(p,K[1],[0,-6],[X-1,Y-5],[X-9,Y-15],[X-22,Y-14]);
-          facet(p,C.shade[0],[0,-4],[X-2,Y-11],[X-12,Y-14]);
-          join(p,K[2],3,[0,-6],[X*.61+3,Y*.31],[X,Y-3]);
-          join(p,silver[3],1,[0,-6],[X*.56+3,Y*.31],[X,Y-3]);
-        }
-        join(p,silver[2],3,[-29,13],[1,-6],[12,-10],[26,-17+h]);
-        join(p,silver[4],1,[-29,11],[0,-8],[12,-11],[26,-18+h]);
-        for(const n of [-1,1])facet(p,silver[3],[n*2,-5],[n*5,-15],[n*13,-22],[n*7,-11],[n*6,-5]);
-        jewel(x,y-4,8,K);glint(x,y-4,6+6*blink(v,.29,.5),silver);
-      });
-      for(let j=0;j<3;j++){
-        const t=seg(v,.32+.03*j,.69+.038*j), f=sin(t*PI);
-        if(f<.01)continue;
-        const cx=m*(24+11*j),cy=-9+6*j;
-        arc(cx,cy,32,49,m>0?-1.1:PI+1.1,(m>0?-1.1:PI+1.1)+m*2.26*easeOut(t),9*f,K);
-        streak(cx+m*9,cy+33,cx+m*27,cy-24,3*f,silver);
-      }
-      for(let j=0;j<7;j++){
-        const a=seg(v,j*.016,.225+j*.012),b=seg(v,.50+j*.019,.818+j*.02);
-        const t=1-a+b;
-        if(t<=0||t>=1)continue;
-        const X=m*(45+t*(24+h1(j,m)*16)),Y=-2+t*(20*j-64);
-        bat(X,Y,m*(b-.46),v*28+j*2,.7+sin(t*PI)*.44);
+
+  // Sable. A rolling bank of fog and a flock climbing from a bell tower.
+  // Bats in the foreground dive past the print as the roost empties.
+  function xSable(u,{side,dir,x,y}) {
+    const g=UI.g,K=C.violet;
+    g.save();g.scale(side,1);
+    const top=dir*67, v=glide(u,.5,.92);
+    const tx=64+21*v, ty=top+7+23*v;
+    // Backlight the flock through the panes of a pointed lancet window.
+    // The top panes break first and travel with the swarm.
+    const lit=ease(u,0,.25),shatter=ease(u,.39,.72);
+    glow(tx,ty-11,85,K[2],.9);
+    for(let j=-3;j<=3;j++){
+      const h=(67-4*abs(j)-2*j*j)*lit;
+      for(let k=0;k<4;k++){
+        const f=seg(u,.39+.043*k,.74+.042*k),w=5.6*(1-f*f);
+        const X=tx+11*j+(h1(j+3,k)*55-71)*f;
+        const Y=ty+20-h+(h-1)*k/4+f*f*(35+5*j)-29*f;
+        const p=frame(X,Y,shatter*sin(j+k)*f*2);
+        const d=(h*.25-1)*(1-f*f);
+        facet(p,(k+j)%2?K[2]:bloom[1],[-w,0],[0,-6],[w,0],[w,d],[0,d-5],[-w,d]);
+        facet(p,(k+j)%2?K[3]:bloom[2],[-w,0],[0,-5],[0,d-6],[-w,d]);
+        join(p,silver[3],1,[-w,0],[0,-6],[w,0]);
       }
     }
+    for(let j=0;j<4;j++){
+      const xx=tx+[0,22,-14,10][j], h=[48,20,26,38][j]*ease(u,0,.22);
+      const p=frame(xx,ty+38-h,0,1,j?.73:1);
+      facet(p,C.shade[0],[-9,0],[9,0],[9,h+3],[-9,h+3]);
+      facet(p,C.shade[2],[2,0],[9,0],[9,h],[4,h]);
+      facet(p,C.shade[0],[-13,1],[-7,-8],[1,-33],[7,-9],[12,1]);
+      join(p,K[3],1,[-13,1],[-7,-8],[1,-33],[7,-9],[12,1]);
+      join(p,C.shade[3],2,[-10,1],[10,1]);
+      for(let i=0;i<3;i++){
+        const [xx,yy]=p(i*5-6,6);
+        rect(xx,yy,2,5,u<.52?gold[3]:K[2]);
+      }
+    }
+    for(let i=0;i<17;i++){
+      const a=i*2.4+6*u;
+      const X=tx+35*cos(a)-84*v, Y=ty+31+9*sin(i*3)-v*27;
+      TPBrush.body(X,Y,28,K[0],.77,.49);
+      arc(X,Y,21,6,a,a+2.9,2,K);
+    }
+    glow(tx-25,ty-25,53,bloom[2],.71*blink(u,.33,.72));
+    for(let j=0;j<26;j++){
+      const f=seg(u,j*.012,.63+j*.013),s=sin(f*PI);
+      if(s<.01)continue;
+      const a=f*6.7+1.8*j;
+      const X=tx*(1-f)+f*x*side+cos(a)*s*(24+44*h1(j,2))-v*26;
+      const Y=ty*(1-f)+y*f+sin(a)*s*43-dir*26*v;
+      const size=(.53+1.38*h1(j,3))*s;
+      bat(X,Y,.63*cos(a),a*5,size);
+      if(size>1.05)dot(X,Y-1,bloom[3]);
+    }
+    for(let j=0;j<3;j++){
+      const t=seg(u,.36+j*.038,.64+j*.059);
+      if(t<=0||t>=1)continue;
+      const a=5.6-2.7*easeOut(t);
+      arc(39+8*j,top,43,43,a,a+1.7*sin(PI*t),7*sin(PI*t),j===1?bloom:K);
+    }
+    glint(tx,ty-41,12*blink(u,.29,.49),K);
+    g.restore();
   }
 
-  // Revolver cylinders index in opposite directions. A chamber goes black
-  // only as its primer flashes. The spent brass tumbles clear on recoil.
-  function xSix(u) {
-    const steel=['#140f19','#342532','#79554a','#d99764','#ffe6b1'];
-    for(const m of sides){
-      const q=u-(m>0?.089:0),draw=ease(u,0,.26),fade=seg(q,.69,.92);
-      let turn=0,kick=0;
-      for(let j=0;j<3;j++){
-        const t=q-.25-j*.178;
-        turn+=glide(t,-.097,-.009)*2*PI/3;
-        kick+=blink(t,0,.125);
-      }
-      const x=m*(25+31*draw-4*kick-20*fade**2),y=m*9*(1-draw)+12*fade;
-      const p=frame(x,y,-.13*kick,m);
-      glow(x,y,37,sun[2],.7*kick);
-      dim(draw*(1-fade),()=>{
-        facet(p,steel[0],[-33,-37],[-3,-34],[6,-27],[5,-14],[9,27],[4,37],[-11,43],[-32,31]);
-        for(const n of sides){
-          facet(p,steel[1],[-28,34*n],[-1,31*n],[3,25*n],[0,16*n],[-20,13*n]);
-          join(p,gold[2],2,[-22,29*n],[-4,27*n],[2,19*n]);
-          rivet(...p(-6,22*n),3,steel);
-        }
-        for(const [r,i] of [[23,0],[21,3],[20,1],[18,2],[17,1]])oval(x,y,r,r,steel[i]);
-        for(let j=0;j<3;j++){
-          const fired=q>=.25+j*.178;
-          const a=2*PI*(j+1)/3-turn;
-          const X=x+m*10*cos(a),Y=y+10*sin(a);
-          oval(X,Y,9,9,steel[0]);oval(X,Y,7,7,steel[2]);
-          oval(X,Y,6,6,sun[0]);
-          if(!fired){
-            oval(X,Y,6,6,gold[2]);oval(X,Y,5,5,gold[3],1);rivet(X,Y,2,steel);
-            dot(X-3,Y-4,gold[4]);
-          }
-          line(X-3,Y-7,X+3,Y-7,steel[4]);
-        }
-        rivet(x,y,3);arc(x,y,22,22,turn-.4,turn+.74,3,C.straw);
-      });
-      for(let j=0;j<3;j++){
-        const t=q-.25-j*.178;
-        if(t<0||t>.32)continue;
-        const f=seg(t,0,.32),g=ease(t,0,.12);
-        const Y=(j-1)*44;
-        const X=m*(61+15*g);
-        flare(t,.14,sun,x+m*11,y,21);
-        streak(x+m*8,y,X,Y*g,6*(1-f)**2,sun);
-        sparks(t,x+m*10,y,sun,m,j-1,9,156,j+5);
-        const caseAt=frame(m*(68+6*g),-28*sin(f*PI)+39*f,t*31,m,1-f**2);
-        facet(caseAt,gold[0],[-6,-3],[6,-3],[6,3],[-6,3]);
-        join(caseAt,gold[2],4,[-5,0],[5,0]);
-        join(caseAt,gold[4],1,[-5,-1],[4,-1]);join(caseAt,gold[3],2,[-5,-3],[-5,3]);
-      }
+  // Six-Shot. A single six-chamber cylinder. Smoke, casings and hot
+  // marks on the felt are timed to each primer, including the last round.
+  function xSix(u,{side,dir}) {
+    const g=UI.g,steel=['#140f19','#342532','#79554a','#d99764','#ffe6b1'];
+    g.save();g.scale(side,-dir);
+    const enter=ease(u,0,.22), fall=seg(u,.72,.93)**2;
+    let rotation=0,recoil=0;
+    for(let j=0;j<6;j++){
+      const t=u-.25-.089*j;
+      rotation+=glide(t,-.077,-.007)*PI/3;
+      recoil+=blink(t,0,.075);
     }
+    const x=8+5*recoil,y=-83-35*(1-enter)+26*fall+4*recoil;
+    const r=(.52+.48*enter)*(1-.6*fall);
+    glow(x,y,66,sun[2],.4+.45*recoil);
+    for(const [a,i] of [[40,0],[38,3],[37,1],[34,2],[31,1]])oval(x,y,r*a,r*a,steel[i]);
+    for(let j=0;j<6;j++){
+      const age=u-.25-j*.089, a=PI*(j+1)/3-rotation;
+      const X=x+r*21*cos(a), Y=y+r*21*sin(a);
+      for(const [radius,i] of [[12,0],[11,3],[10,0]])oval(X,Y,r*radius,r*radius,steel[i]);
+      if(age<0){
+        oval(X,Y,r*8,r*8,gold[2]);oval(X,Y,r*7,r*7,gold[3],2);
+        rivet(X,Y,3*r,steel);dot(X-3,Y-5,gold[4]);
+      } else if(age<.21) {
+        glow(X,Y,20,sun[3],.8*(1-age/.21));
+      }
+      const k=a+PI/6;
+      line(x+30*r*cos(k),y+30*r*sin(k),x+36*r*cos(k),y+36*r*sin(k),steel[4],2);
+      if(age<0)continue;
+      const dx=85+10*sin(j*3.1+1),dy=-139+24*j+6*cos(j);
+      const f=ease(age,0,.061),t=seg(age,0,.39);
+      const px=x+22, end=px+(dx-px)*f;
+      if(age<.11)streak(px,y,end,y+(dy-y)*f,6*(1-age/.11),sun);
+      flare(age,.11,sun,px,y,23);
+      if(f===1){
+        for(let i=0;i<7;i++){
+          const b=i*PI*2/7;
+          line(dx,dy,dx+cos(b)*(9+i%3),dy+sin(b)*10,steel[1],3);
+        }
+        oval(dx,dy,7,6,steel[0]);oval(dx,dy,6,5,sun[t<.46?3:1],1);
+        sparks(age-.06,dx,dy,sun,1,-1,6,104,5+j);
+        TPBrush.body(dx+6*t,dy-21*t,15*t,silver[3],.36*(1-t));
+      }
+      const p=frame(11+54*easeOut(t),-76-33*sin(PI*t)+79*t,23*t+j*.9,1,1.15*(1-t*t));
+      facet(p,gold[0],[-6,-3],[6,-3],[6,3],[-6,3]);
+      join(p,gold[2],4,[-5,0],[5,0]);join(p,gold[4],1,[-5,-1],[4,-1]);join(p,gold[3],2,[-5,-3],[-5,3]);
+    }
+    rivet(x,y,6*r);jewel(x,y,4*r,bloom);
+    arc(x,y,r*39,r*39,rotation,rotation+1.9,4,C.straw);
+    g.restore();
   }
 
-  // Glassblower. Two beads of molten glass inflate on the blowpipes. A
-  // cooling front turns the glass emerald before it breaks along the ribs.
-  function xGlass(u) {
-    for(const m of sides){
-      const q=u-(m>0?.041:0),k=ease(q,0,.29), t=seg(q,.57,.91);
-      const x=m*(24+32*k),y=26-33*k+4*sin(q*12);
-      const r=3+17*glide(q,.1,.425)+2*blink(q,.4,.57);
-      const cool=round(glide(q,.26,.52)*12)/12;
-      const K=sun.map((c,j)=>TPBrush.mix(c,cold[j],cool));
-      const p=frame(x,y,-.43*k,m);
-      const neck=41+23*ease(t,0,.64);
-      join(p,C.steel[0],6,[0,neck],[0,12+29*t]);
-      join(p,C.steel[2],4,[0,neck],[0,12+29*t]);join(p,C.steel[4],1,[-1,neck],[-1,12+29*t]);
-      join(p,gold[3],2,[-4,20+27*t],[4,20+27*t]);
-      glow(x,y,43,K[2],.97*(1-t));
-      // Every shard follows a different outward parabola. All share the
-      // same angular seam until the instant the hot vessel separates.
-      const corners=12;
-      for(let i=0;i<corners;i++){
-        const a=i*2*PI/corners,b=(i+1)*2*PI/corners;
-        const shift=a+.11*sin(q*6), dist=(16+h1(i,m)*22)*easeOut(t);
-        const px=x+m*cos(shift)*dist,py=y+sin(shift)*dist+26*t*t;
-        const v=frame(px,py,t*(i%2?1.46:-1.28),m,1-t*t);
-        const glass=(c,h)=>v(cos(c)*r*h,sin(c)*r*h*1.12);
-        const A=glass(a,1),B=glass(b,1),D=glass(b,.69),E=glass(a,.69);
-        polygon([A,B,D,E],K[i<6?2:3]);
-        polygon([A,E,D],K[i%3?1:2]);
-        polygon([D,E,v(0,0)],K[cool<.5?3:i%2?1:0]);
-        line(...A,...B,K[0],3);line(...A,...B,K[4]);
-        if(i%2===0 || t)line(...A,...E,K[4],2);
-        if(t>0)line(...v(0,0),...D,K[3]);
-      }
-      if(t===0) {
-        const a=-2.4+q*4.5;
-        arc(x,y,r*.82,r*.98,a-1.37,a,5,K);
-        arc(x,y,r*.8,r*.98,a+1.83,a+2.63,3,K);
-        glint(x+r*.61*cos(a),y+r*.61*sin(a),7,K);
-        dim(.74,()=>oval(x,y+r*.27,r*.56,r*.24,K[3],1));
-        for(let j=0;j<4;j++){
-          const h=(q*2.1+j*.25)%1;
-          oval(x+(j-1.5)*r*.22,y+(1-h*2)*r*.59,1+h,1+h,K[4],1);
-        }
-      }
-      flare(q-.57,.16,K,x,y,24);sparks(q-.57,x,y,K,m,-.7,14,105,19+m);
+  // Glassblower inflates one hot vessel. The facets cool from the neck
+  // outwards, then shatter and throw a spectrum across the table.
+  function xGlass(u,{dir,side}) {
+    const g=UI.g;
+    g.save();g.scale(side,1);
+    const k=ease(u,0,.32), t=seg(u,.57,.93);
+    const x=16-11*k, y=dir*(52+31*k)+4*sin(12*u);
+    const r=5+32*glide(u,.1,.425)+3*blink(u,.4,.57);
+    const cool=round(glide(u,.26,.52)*12)/12;
+    const K=sun.map((c,j)=>TPBrush.mix(c,cold[j],cool));
+    const p=frame(x,y,dir*1.04);
+    const neck=96+35*ease(t,0,.64),inner=r*.83+68*t;
+    for(const [w,i] of [[9,0],[6,2],[2,4]])join(p,C.steel[i],w,[0,neck],[0,inner]);
+    for(let j=0;j<4;j++)join(p,gold[j%2?3:2],3,[-6,inner+5*j],[6,inner+5*j]);
+    glow(x,y,77,K[2],.9*(1-t));
+    for(let i=0;i<6;i++){
+      const b=-.77+.17*i+.33*t;
+      const X=sin(b)*106+x,Y=y+dir*65;
+      dim(.52*blink(u,.4,.89),()=>streak(x,y,X,Y,6,[bloom,sun,gold,C.jade,C.sky,C.violet][i]));
     }
+    const corners=16;
+    for(let i=0;i<corners;i++){
+      const a=i*2*PI/corners,b=(i+1)*2*PI/corners;
+      const shift=a+.16*sin(u*6), dist=(24+h1(i,6)*44)*easeOut(t);
+      const px=x+cos(shift)*dist,py=y+sin(shift)*dist+32*t*t;
+      const v=frame(px,py,t*(i%2?1.96:-1.48),1,1-t*t);
+      const glass=(c,h)=>v(cos(c)*r*h,sin(c)*r*h*1.12);
+      const A=glass(a,1),B=glass(b,1),D=glass(b,.69),E=glass(a,.69);
+      const T=cool<(1-cos(shift))*.49?sun:K;
+      polygon([A,B,D,E],T[i<8?2:3]);polygon([A,E,D],T[i%3?1:2]);
+      polygon([D,E,v(0,0)],T[cool<.5?3:i%2?1:0]);
+      line(...A,...B,T[0],3);line(...A,...B,T[4]);
+      if(i%2===0||t)line(...A,...E,T[4],2);
+      if(t>0)line(...v(0,0),...D,T[3]);
+    }
+    if(!t) {
+      const a=-2.4+u*4.5;
+      arc(x,y,r*.82,r*.98,a-1.37,a,6,K);
+      arc(x,y,r*.8,r*.98,a+1.83,a+2.63,4,K);
+      glint(x+r*.61*cos(a),y+r*.61*sin(a),11,K);
+      dim(.74,()=>oval(x,y+r*.27,r*.56,r*.24,K[3],1));
+      for(let j=0;j<6;j++){
+        const h=(u*2.1+j/6)%1;
+        oval(x+(j-2.5)*r*.17,y+(1-h*2)*r*.59,1+h,1+h,K[4],1);
+      }
+    }
+    flare(u-.57,.16,K,x,y,45);sparks(u-.57,x,y,K,1,-.7,19,165,20);
+    g.restore();
   }
 
-  // Tailor. A gold tape spools out at the left, alongside a needle pulling
-  // a scarlet thread. The black shears snip the taut seam on the right.
-  function xTailor(u) {
-    const rise=ease(u,0,.29),snip=glide(u,.38,.47),fall=seg(u,.62,.94)**2;
-    const K=C.violet;
-    const hand=frame(-24-33*rise+32*fall,5+28*fall,.43-.34*rise,-1);
-    const s=seg(u,.47,.88);
-    // Rolling spool and unwinding measuring tape.
-    facet(hand,bloom[0],[-15,-14],[15,-14],[15,15],[-15,15]);
-    for(let j=0;j<27;j++){
-      const y=j-13,w=12+round(2*cos(j*.81+u*17));
-      join(hand,bloom[j%3===0?1:2],2,[-w+1,y],[w-2,y]);
-      join(hand,bloom[3],1,[0,y],[8,y]);
-      join(hand,bloom[4],1,[2+round(3*sin(j*.14)),y],[6,y]);
-    }
-    for(const m of sides){
-      const [x,y]=hand(0,m*13);
-      oval(x,y,16,5,gold[0]);oval(x,y-1,15,4,gold[2]);
-      oval(x,y-2,12,2,gold[3],1);oval(x,y-2,4,2,gold[1]);
-    }
-    for(let j=0;j<69;j++){
-      const t=j/69, h=8*sin(2*PI*t+6*u);
-      const X=-17-(23+t*22)*rise+h+18*fall,Y=12+24*t+6*cos(t*5+u*4);
-      line(X,Y-4,X,Y+4,gold[1],3);line(X,Y-3,X,Y+3,gold[3],2);
-      if(j%6===0)line(X,Y-4,X,Y-(j%18?2:0),gold[0]);
-    }
-    const needle=frame(-16-39*rise+23*fall,-4-28*rise+12*fall,.6-1.17*s);
-    join(needle,silver[0],4,[0,20],[0,-15]);join(needle,silver[4],2,[0,20],[0,-15]);
-    oval(...needle(0,-13),2,3,silver[2],1);
-    line(...hand(6,-8),...needle(0,-13),bloom[3],2);
-    for(const m of sides){
-      const wind=ease(u,.02,.38);
-      for(let j=0;j<9*wind;j++){
-        const y=m*(36-9*j)+(j-4)*15*s*s;
-        const x=m*(39+s*7*sin(j+9*s));
-        line(x,y,x+7*m,y-m*8,silver[0],3);
-        line(x,y,x+7*m,y-m*8,bloom[3]);
-        line(x+7*m,y,x,y-m*8,gold[2],2);
-        dot(x,y-m*8,gold[4]);
+  // Tailor. Velvet feeds under the shears. Cutting the last stitch
+  // releases the tension, sending the loose gold thread curling away.
+  function xTailor(u,{side,dir}) {
+    const g=UI.g,K=C.violet;
+    g.save();g.scale(side,-dir);
+    const feed=ease(u,0,.35),snip=glide(u,.38,.47), s=seg(u,.47,.9);
+    const ribbon=(x,d)=>{
+      const t=(x+17)/132,h=(.8-t)*12;
+      const end=sin(t*PI*4+10*u)*5;
+      return [x,-67+18*t+end+d*(14+4*sin(t*4)+s*s*h)];
+    };
+    for(let j=0;j<61*feed;j++){
+      const X=-17+j*2, loose=X<37?-1:1;
+      const off=loose*s*s*82;
+      const point=d=>{
+        const [x,y]=ribbon(X,d);
+        return [x+off,y+28*s*s+loose*s*11*sin(X*.043)];
+      };
+      const [x,y]=point(0);
+      line(...point(-1),...point(1),bloom[0],4);
+      line(...point(-.92),...point(.92),bloom[1],3);
+      line(...point(-.8),...point(.52),j%6===0?bloom[1]:bloom[2],2);
+      for(const m of sides)dot(...point(.77*m),gold[3]);
+      if(j%5===0){
+        line(x-3,y-3,x+3,y+3,gold[4]);line(x-3,y+3,x+3,y-3,gold[3],2);
       }
     }
-    // Inlaid black steel, handles on independent pivots.
-    const x=28+32*rise-28*fall,y=9-4*rise+16*fall;
+    let last=[0,0];
+    for(let i=0;i<40;i++){
+      const t=(i+1)/40;
+      const next=[39*t+sin(t*PI)*31*sin(5*u+4*t),-61*t+sin(t*8)*9-s*t*29];
+      line(...last,...next,bloom[0],3);line(...last,...next,gold[3]);last=next;
+    }
+    const x=34+41*(1-feed)-33*s*s,y=-108+27*snip-26*s;
+    // Flip the shears around the cut, leaving a running glint on one edge.
+    g.save();g.translate(x,y);g.rotate(PI+.48-.68*snip+.87*s);
     for(const m of sides){
-      const a=m*(.4*(1-snip)+.064+.34*s)-.42*snip+.28*fall;
-      const p=frame(x,y,a);
+      const p=frame(0,0,m*(.51*(1-snip)+.053+.34*s),1,1.22);
       facet(p,K[0],[-2,17],[-4,4],[-2,-37],[2,-23],[2,14]);
       facet(p,silver[1],[-1,9],[0,-33],[3,-20],[2,5]);
       join(p,silver[4],1,[-2,-34],[2,-22],[2,6]);
@@ -405,267 +428,256 @@ const TPFieldSpells = (() => {
       oval(hx,hy,7,9,gold[3],1);
       arc(hx,hy,9,12,3.1,5.3,3,silver);
     }
-    rivet(x,y,4);jewel(x,y,3,K);
-    flare(u-.47,.21,silver,x,-14,20);
-    sparks(u-.47,x,-14,gold,1,-1,12,119,22);
+    g.restore();
+    rivet(x,y,5);jewel(x,y,3,K);
+    flare(u-.47,.21,silver,x,y+22,31);
+    sparks(u-.47,x,y+22,gold,1,-1,16,144,22);
+    g.restore();
   }
 
-  // Rod Bearer. A bank of telescoping copper rods fans out around each side.
-  // Their capacitors fill independently before the spark crosses the gap.
-  function xRod(u) {
-    const K=C.violet, copper=['#280e16','#693128','#c36936','#ffba60','#fff4c3'];
-    for(const m of sides) {
-      const rise=ease(u,0,.32),fall=seg(u,.69,.96)**2;
-      const ox=m*(18+25*rise-18*fall),oy=43-13*rise+6*fall;
-      const tips=[];
-      for(let j=0;j<3;j++){
-        const k=ease(u,.047*j,.25+.043*j)*(1-fall);
-        const p=frame(ox,oy,.09+k*(j*.23-.045),m);
-        const h=(79-j*8)*k;
-        const [x,y]=p(0,-h);
-        tips.push([x,y]);
-        join(p,copper[0],8,[0,0],[0,-h]);
-        join(p,copper[2],5,[0,0],[0,-h]);join(p,copper[4],1,[-1,0],[-1,-h]);
-        for(let n=0;n<6;n++){
-          const l=-(18+n*5)*k;
-          join(p,copper[0],4,[-4,l],[4,l-1]);
-          join(p,copper[2],2,[-4,l],[4,l-1]);
-          if(u>.29+n*.018+j*.019)join(p,K[3],1,[-3,l],[2,l-1]);
-        }
-        const r=6*k;
-        const beam=seg(u,.16+j*.045,.38+j*.045);
-        if(beam>0&&beam<1)glint(...p(0,-h*beam),7*sin(beam*PI),K);
-        if(k>0) {
-          oval(x,y,r+1,r+1,copper[0]);oval(x,y,r,r,copper[2]);
-          oval(x,y,r*.68,r*.68,K[0]);oval(x,y,r*.47,r*.47,sun[3]);
-          glint(x,y,5*k+8*blink(u,.35+j*.018,.56+j*.042),sun);
-        }
-      }
-      const t=u-.42;
-      if(t>=0&&t<.34) {
-        for(let j=0;j<2;j++)fork(...tips[j],...tips[j+1],t/.34,K,6,j+m*6);
-        fork(...tips[0],m*32,-54,t/.34,C.storm,5,m*9);
-        fork(...tips[2],m*66,20,t/.34,K,8,12+m);
-        fork(m*66,20,ox,oy,t/.34,C.storm,4,7+m);
-        sparks(t,ox,oy,sun,m,-1,12,159,m+3);
-      }
-      for(const [r,i] of [[14,0],[12,2],[11,4],[10,1],[9,0],[6,2],[4,3]])oval(ox,oy,r,r,i===0?K[0]:copper[i]);
-      glow(ox,oy,21,sun[2],1);glint(ox,oy,14*blink(u,.34,.69),K);
-      for(let j=0;j<8;j++){
-        const a=j*PI/4+.74*rise;
-        dot(ox+11*cos(a),oy+11*sin(a),copper[0]);
-      }
+  // A single coil telescopes out of a copper base. A violet charge
+  // climbs the helix, bridges the air to the rod, then discharges to earth.
+  function xRod(u,{side,dir,x,y}) {
+    const K=C.violet,copper=['#280e16','#693128','#c36936','#ffba60','#fff4c3'];
+    const g=UI.g;
+    g.save();g.scale(side,-dir);
+    const k=ease(u,0,.31)*(1-glide(u,.74,.94)), power=glide(u,.15,.42);
+    const ox=77,oy=-13,top=oy-95*k, p=frame(ox,oy,.07);
+    for(const [h,r,c] of [[0,29,0],[-3,28,1],[-6,27,3],[-7,25,1],[-8,21,0]]){
+      oval(ox,oy+h,r*k,r*.35*k,copper[c]);
     }
+    for(const [w,i] of [[17,0],[14,2],[6,3],[2,4]])join(p,copper[i],w,[0,-6],[0,-93*k]);
+    for(let i=0;i<13;i++){
+      const yp=oy-13-i*5.7*k, r=15-3*sin(i*.29);
+      oval(ox+3,yp,r,6,copper[0],4);
+      oval(ox+3,yp,r,6,copper[2],2);
+      const a=14*u+i*.51;
+      arc(ox+3,yp,r,6,a,a+1.85,3,power>=i/13?K:copper);
+      if(power>=i/13)dot(ox+5,yp+6,K[4]);
+    }
+    const tx=ox+6, ty=top-4, core=15*k+5*blink(u,.29,.53);
+    glow(tx,ty,74,K[2],power);
+    for(const [d,i] of [[3,0],[2,3],[0,0],[-2,1],[-7,2]])oval(tx,ty,core+d,core+d,K[i]);
+    arc(tx,ty,core-3,core-3,-2.8,-1.25,6,silver);
+    for(let i=0;i<5;i++){
+      const a=u*7+i*1.256;
+      fork(tx,ty,tx+cos(a)*(core+12),ty+sin(a)*(core+14),seg(u,.18,.68),K,4,i);
+    }
+    const X=x*side, Y=-dir*y;
+    for(const beat of [.42,.56]){
+      const t=u-beat;
+      if(t<-.06||t>.23)continue;
+      const phase=seg(t,-.06,.23),z=beat===.42?-1:1;
+      const mx=(tx+X)*.5+z*10,my=(ty+Y)*.5+z*18;
+      fork(tx,ty,mx,my,phase,K,11,z+4);
+      fork(mx,my,X,Y,phase,C.storm,9,z+9);
+      glow(mx,my,46,K[2],.8*(1-phase));
+      flare(t,.18,K,tx,ty,33);
+      sparks(t,X,Y,K,1,z,18,183,12+z);
+    }
+    if(u>.56)fork(X,Y,ox,oy,seg(u,.56,.87),K,11,1);
+    g.restore();
   }
 
-  // Ticket Man. Three tickets fan out beneath a pair of spring-loaded brass
-  // punches. The punched stars and perforated stubs flutter in different arcs.
-  function xTicket(u) {
-    for(const m of sides){
-      const age=u-(m<0?.38:.5), snap=glide(age,-.083,0)-.72*glide(age,.07,.19);
-      const pop=seg(age,0,.42);
-      const X=25+37*ease(u,0,.26)-35*pop**2;
-      for(let j=-1;j<=1;j++) {
-        const k=ease(u,.048*(j+1),.24+.04*(j+1));
-        const K=j===0?gold:m*j>0?bloom:C.sky;
-        const a=.96*j*k-m*.14+pop*j*.23;
-        const p=frame(m*(X-31+6*k),-4,a,m,1.14);
-        const drop=pop*(j+1)*14;
-        const stub=frame(...p(29+8*pop,drop-13*sin(PI*pop)),a+pop*4*m,m,1.14);
-        for(const [v,l,r] of [[p,0,26],[stub,-3,6]]) {
-          dim(v===p?1:1-pop,()=>{
-            for(const [d,i] of [[0,0],[1,3],[2,1]]){
-              const h=10-d;
-              facet(v,K[i],[l+d,-h],[r-d,-h],[r-d,h],[l+d,h]);
-            }
-            join(v,K[3],1,[l+2,-7],[r-2,-7]);join(v,K[3],1,[l+2,7],[r-2,7]);
-            for(let i=-5;i<7;i+=3)dot(...v(r-3,i),K[4]);
-          });
-        }
-        jewel(...p(15,0),5,K);
-        if(j!==0)continue;
-        if(age>0){
-          oval(...p(17,0),4,4,silver[0]);
-          glint(...p(17+13*pop,-26*pop),8*(1-pop),K);
-        }
+  function star(x,y,r,turn,K){
+    const p=frame(x,y,turn);
+    for(const [d,i] of [[1.2,0],[1,3],[.72,2],[.42,4]]){
+      const pts=[];
+      for(let j=0;j<10;j++){
+        const a=j*PI/5,radius=r*d*(j%2?.52:1);
+        pts.push(p(sin(a)*radius,-cos(a)*radius));
       }
-      // Handles spread below the ticket. The upper jaw meets the lower jaw
-      // before the coil opens them again.
-      const px=m*(X+8),py=1-15*pop;
-      for(const n of sides){
-        const p=frame(px,py,n*(.18*(1-snap)+.051)+pop*.91,m);
-        facet(p,silver[0],[-17,-13*n],[-8,-11*n],[2,-3*n],[10,21*n],[4,24*n],[-5,2*n],[-17,0]);
-        join(p,silver[2],5,[-16,-9*n],[-7,-7*n],[0,0],[7,21*n]);
-        join(p,silver[4],1,[-16,-11*n],[-7,-9*n],[1,0],[9,21*n]);
-        join(p,gold[2],4,[-15,-7*n],[-15,-3*n]);join(p,gold[3],3,[6,19*n],[7,22*n]);
-        join(p,gold[0],8,[4,17*n],[9,33*n]);join(p,gold[2],5,[4,17*n],[9,33*n]);join(p,gold[3],1,[2,16*n],[7,33*n]);
-      }
-      rivet(px,py,4);dot(px,py,silver[0]);
-      flare(age,.17,gold,px-m*13,py,16);
-      scatter(age,.41,gold,px-m*13,py,{n:9,shape:'chip',dx:m,dy:-1,speed:143,grav:190,seed:4+m});
+      polygon(pts,K[i]);
     }
   }
 
-  // Night Clerk. A heavy ring of keys swings in. One key turns on its long
-  // axis inside a clockwork lock, opening the shackle and freeing the gears.
-  function xClerk(u) {
-    const k=ease(u,.015,.27), drop=seg(u,.7,.96)**2;
-    const angle=sin((u-.29)*11)*.42*(1-u);
-    const x=-21-34*k+25*drop,y=-43+20*k-18*drop;
-    const twist=glide(u,.33,.48),open=ease(u,.48,.62);
-    const steel=['#161323','#4a3241','#b17c54','#eeb863','#fff8bd'];
-    const X=-x,Y=3+13*drop;
-    for(const [dx,dy,r] of [[-8,15,13],[12,24,11],[-5,36,9]]){
-      const cx=X+dx+dx*open*.5,cy=Y+dy+6*open;
-      for(let j=0;j<10;j++) {
-        const p=frame(cx,cy,j*.2*PI+Math.sign(dx)*(u*1.94+twist*1.53));
-        join(p,gold[1],5,[0,r-3],[0,r+2]);join(p,gold[3],1,[0,r],[0,r+2]);
+  // Ticket Man. A continuous perforated strip feeds beneath a brass
+  // stamp. Two punches later a torn stub and the star it lost fly apart.
+  function xTicket(u,{side,dir}) {
+    const g=UI.g;
+    g.save();g.translate(39*side,dir*63);g.scale(side,1);
+    const feed=1-ease(u,0,.38),slide=glide(u,.38,.5), tear=glide(u,.5,.88);
+    const press=glide(u,.29,.38)-glide(u,.38,.445)+glide(u,.445,.5)-glide(u,.51,.69);
+    for(let j=-2;j<=1;j++) {
+      const x=(j+.5)*38-58*feed+38*slide+(j>=-1?1:-1)*42*tear;
+      const y=-x*.22+(j===-1?-42:38)*tear+11*sin(j+u*7)*tear;
+      const p=frame(x,y,-.22+tear*(j+1.8),1,1-.33*tear);
+      const K=j===-1?gold:j===0?bloom:C.sky;
+      for(const [d,i] of [[0,0],[1,3],[2,1],[4,2]]){
+        facet(p,K[i],[-19+d,-15+d],[19-d,-15+d],[19-d,15-d],[-19+d,15-d]);
       }
-      oval(cx,cy,r,r,steel[0]);oval(cx,cy,r-1,r-1,steel[2],3);rivet(cx,cy,3);
+      for(let i=-12;i<13;i+=4)dot(...p(16,i),K[0]);
+      for(const m of sides)join(p,K[4],1,[-12,11*m],[12,11*m]);
+      if((j===0 && u>.38)||(j===-1 && u>.5))star(x,y,8,-.22,C.shade);
+      else star(x,y,8,-.22,K);
     }
-    for(let j=-2;j<=2;j++) {
-      const angleKey=angle-.14*j+.14*sin(u*12+j);
-      const h=j===0?63:56-4*abs(j);
-      const p=frame(x,y,angleKey);
-      const K=j%2===0?gold:steel;
-      const [hx,hy]=p(j*5,15);
-      line(hx,hy,...p(j*5,h),K[0],6);
-      line(hx,hy,...p(j*5,h),K[2],4);
-      line(hx-1,hy,...p(j*5-1,h),K[4]);
-      for(const b of [23,26,h-2,h-7])join(p,K[3],3,[j*5-2,b],[j*5+(b>30?7:3),b]);
-      oval(hx,hy,5,6,K[0],4);oval(hx,hy,4,5,K[3],2);
+    const px=19,py=-6-(1-press)*29-38*tear;
+    dim(1-tear,()=>{
+      for(const [w,i] of [[13,0],[11,1],[6,2],[2,3]])line(px,py,px,py-28,gold[i],w);
+      for(const [r,i] of [[14,0],[12,1],[9,2],[6,3]])oval(px,py-30,r,r*.79,bloom[i]);
+      rivet(px-4,py-33,3);
+      for(const [w,i] of [[13,0],[11,2],[5,3]])line(px-16,py,px+16,py,gold[i],w);
+      oval(px,py+5,20,6,gold[0]);oval(px,py+4,19,5,gold[3],2);
+    });
+    for(const beat of [.38,.5]){
+      const t=u-beat;
+      if(t<0)continue;
+      const k=seg(t,0,.41), X=px-(beat===.38?49:-35)*k;
+      const Y=-6-31*sin(PI*k)+53*k*k;
+      star(X,Y,10-5*k,7*k,gold);
+      flare(t,.17,gold,px,-4,28);
+      scatter(t,.41,gold,px,-4,{n:12,shape:'chip',dx:-.33,dy:-1,speed:151,grav:209,seed:beat===.38?3:7});
     }
-    line(-29,-50,x,y-9,gold[0],5);line(-29,-50,x,y-9,gold[2],2);
-    oval(x,y,16,16,gold[0],5);oval(x,y,15,15,gold[2],3);
-    arc(x,y,15,15,PI+angle,PI*1.8+angle,4,gold);
-    jewel(x,y,10,gold);jewel(x,y,7,bloom);
-    // Open shackle. Pin the left leg inside the box as the other leg lifts.
-    for(const [i,w] of [[0,7],[2,5],[4,1]]){
-      const a=Y-18-12*open;
-      oval(X-3*open,a,11,13,silver[i],w);
-      line(X-11-3*open,a,X-11,Y,silver[i],w);
-      line(X+11-3*open,a,X+11-3*open,Y-8-15*open,silver[i],w);
-    }
-    for(const [d,i] of [[0,0],[2,3],[3,1],[5,2]]){
-      rect(X-19+d,Y-13+d,39-2*d,29-2*d,gold[i]);
-    }
-    for(const m of sides)for(const n of sides)rivet(X+m*14,Y+n*8,1,steel);
-    oval(X,Y,11,11,gold[0]);oval(X,Y,10,10,gold[3],2);
-    const p=frame(X,Y,twist*PI*.5);
-    oval(X,Y,5,5,steel[1]);join(p,steel[1],5,[0,0],[0,7]);
-    const face=abs(cos(PI*twist));
-    const h=17*(1-glide(u,.17,.34))+21*drop;
-    line(X,Y,X-h,Y,gold[4],2);
-    oval(X-h,Y,3+face*5,8,gold[0],4);
-    oval(X-h,Y,2+face*5,7,gold[3],2);dot(X-h-1,Y-6,gold[4]);
-    flare(u-.48,.25,gold,X,Y-10,21);flare(u-.52,.19,bloom,x,y,14);
-    sparks(u-.49,X,Y-9,gold,1,-1,11,148);
+    g.restore();
   }
 
-  // Host. A matched silver dinner service catches the candlelight. The lids
-  // lift a beat apart and reveal a flame on each platter.
-  function xHost(u) {
+  // Night Clerk. A clock runs backwards over a bed of counter-rotating
+  // gears. As its hands meet, the face opens onto a starry keyhole.
+  function xClerk(u,{side,dir}) {
+    const g=UI.g;
+    g.save();g.translate(45*side,dir*69);
+    const r=43*ease(u,0,.23),unlock=ease(u,.48,.71),leave=seg(u,.7,.97)**2;
+    const brass=['#161323','#4a3241','#b17c54','#eeb863','#fff8bd'];
+    glow(0,0,82,gold[2],.46+.48*unlock);
+    for(const [j,x,y,h] of [[0,15,37,17],[1,-16,40,12],[2,37,7,16]]){
+      const X=x*side*(1+.34*unlock),Y=y+unlock*(9-j*8);
+      for(let i=0;i<12;i++){
+        const p=frame(X,Y,i*PI/6+(j%2?1:-1)*(u*3+unlock*2));
+        join(p,brass[0],7,[0,h-3],[0,h+3]);join(p,brass[2],5,[0,h-3],[0,h+2]);
+        join(p,brass[4],1,[0,h],[0,h+2]);
+      }
+      oval(X,Y,h,h,brass[0]);oval(X,Y,h-1,h-1,brass[2],3);rivet(X,Y,3);
+    }
+    for(const [d,i] of [[4,0],[3,3],[1,1],[0,2],[-3,3],[-5,0]])oval(0,0,r+d,r+d,brass[i]);
+    for(let j=0;j<48;j++){
+      const p=frame(0,0,j*PI/24);
+      const major=j%4===0;
+      join(p,gold[major?3:1],major?2:1,[0,-r+6],[0,-r+(major?13:9)]);
+      if(j%12===0)jewel(...p(0,-r+8),4,gold);
+    }
+    const angle=glide(u,.07,.48);
+    dim(1-unlock,()=>{
+      for(const [d,l] of [[1.47,25],[5.12,30]]){
+        const p=frame(0,0,d*(1-angle));
+        join(p,gold[2],4,[0,4],[0,-l]);
+        join(p,gold[4],1,[1,5],[1,-l]);jewel(...p(0,-l+5),4,gold);
+      }
+      jewel(0,0,7,bloom);
+    });
+    if(unlock){
+      const p=frame(0,0,0,1,unlock*(1-leave));
+      const R=14*unlock*(1-leave);
+      glow(0,0,43,C.violet[2],.86);
+      for(const [w,i] of [[3,3],[1,4],[0,0]]){
+        oval(0,-8,R+w,R+w,i===0?C.shade[0]:gold[i]);
+        facet(p,i===0?C.shade[0]:gold[i],[-5-w,-3],[5+w,-3],[11+w,21+w],[-11-w,21+w]);
+      }
+      for(let j=0;j<24;j++){
+        const a=2.4*j,R=(13+52*h1(j,3))*unlock;
+        glint(R*cos(a),R*sin(a),blink(u,.49,.94)*(j%3?2:6),j%2?gold:C.violet);
+      }
+      glint(0,-7,12*unlock,C.violet);
+    }
+    flare(u-.48,.18,gold,0,-28,33);
+    g.restore();
+  }
+
+  // Host. One polished cloche flips away as flambé ignites underneath.
+  // Painted bands of steam keep rising after the last flame gutters out.
+  function xHost(u,{side,dir}) {
     const china=['#18172a','#524c68','#948da1','#e2dbe0','#fffbea'];
-    for(const m of sides) {
-      const t=u-(m<0?.38:.5), k=ease(u,.02,.25),lift=ease(t,0,.22),fall=seg(u,.73,.97)**2;
-      const x=m*(22+34*k-21*fall),y=16+23*(1-k)+19*fall;
-      const wind=sin(u*9+m*1.1);
-      const p=frame(x,y,0,m);
-      // Stem and foot of the salver.
-      join(p,china[0],9,[0,1],[0,22]);join(p,china[3],5,[0,1],[0,21]);
-      join(p,gold[2],2,[-2,4],[-2,21]);
-      oval(x,y+23,13,4,china[0]);oval(x,y+22,12,3,china[3]);oval(x,y+21,7,2,gold[2]);
-      for(const [r,h,i] of [[23,8,0],[22,7,2],[21,6,4],[19,4,1]])oval(x,y,r,h,china[i]);
-      arc(x,y,22,6,.05,3.15,3,gold);jewel(x,y+9,5,gold);jewel(x,y+9,3,bloom);
-      if(lift>0){
-        const h=25*lift;
-        glow(x,y-h*.58,42,sun[2],lift);
-        for(let j=0;j<3;j++){
-          const X=x+(j-1)*10,Y=y-h*(j===1?1:.58);
-          rect(X-3,Y+2,6,y-Y,china[0]);rect(X-2,Y+2,4,y-Y,china[3]);
-          rect(X-1,Y+2,2,y-Y,gold[3]);
-          const turn=wind*3+j-1;
-          const a=frame(X,Y,0,1,lift);
-          for(const [r,i] of [[5,1],[4,2],[3,3],[2,4]])
-            facet(a,sun[i],[-r,-3],[turn,-3*r],[r,-5],[1,1],[-1,2]);
-          glow(X,Y-5,14,sun[3],lift*.81);
+    const g=UI.g,t=u-.38, k=ease(u,0,.25),lift=ease(t,0,.23),fall=seg(u,.73,.97)**2;
+    const heat=blink(u,.42,.87);
+    g.save();g.translate((56-18*k+23*fall)*side,dir*76+17+fall*27);g.scale(side*1.48,1.48);
+    line(0,1,0,22,china[0],9);line(0,1,0,21,china[3],5);line(-2,4,-2,21,gold[2],2);
+    oval(0,23,13,4,china[0]);oval(0,22,12,3,china[3]);oval(0,21,7,2,gold[2]);
+    for(const [r,h,i] of [[23,8,0],[22,7,2],[21,6,4],[19,4,1]])oval(0,0,r,h,china[i]);
+    arc(0,0,22,6,.05,3.15,3,gold);jewel(0,9,5,gold);jewel(0,9,3,bloom);
+    if(heat>0) {
+      glow(0,-19,48,sun[2],heat);
+      for(let i=0;i<11;i++){
+        const X=(i-5)*2.7,h=(29-abs(i-5)*3+12*sin(i*2+31*u))*heat;
+        for(const [w,c] of [[7,1],[5,2],[3,3],[1,4]]) {
+          const p=frame(X,-2,0);
+          facet(p,sun[c],[-w,0],[-w,-h*.39],[7*sin(16*u+i*.6),-h*(1.12-.09*c)],[w,-h*.3],[w,0]);
         }
       }
-      const hx=x+6*m*lift,hy=y-1-43*lift;
-      // Crescent reflections traverse the curved lid while it rises.
-      for(let j=-20;j<=0;j++){
-        const r=round(sqrt(400-j*j)),shine=j*.18-7+8*lift;
-        const l=max(-r+1,shine-3),b=min(r-1,shine+2);
-        line(hx-r,hy+j,hx+r,hy+j,china[0]);
-        if(r>1)line(hx-r+1,hy+j,hx+r-1,hy+j,china[j< -13?3:2]);
-        if(r>4)line(hx+r*.18,hy+j,hx+r*.76,hy+j,china[1]);
-        if(b>=l)line(hx+l,hy+j,hx+b,hy+j,china[4]);
-        if(j> -15)dot(hx+r*.82,hy+j,china[3]);
+      for(let j=0;j<9;j++){
+        const a=seg(u,.36+.032*j,.73+.023*j);
+        const X=-3+11*sin(j*2.4+4*a)-9*a,Y=-51*a;
+        dim(.6*sin(a*PI),()=>arc(X,Y,7+5*a,5+6*a,1+a,4+2*a,4,china));
       }
-      oval(hx,hy,22,4,china[0]);oval(hx,hy-1,22,4,gold[3],1);
-      line(hx-18,hy-7,hx+18,hy-7,china[4]);
-      for(let n=-2;n<=2;n++)jewel(hx+7*n,hy-5,2,gold);
-      arc(hx,hy,22,4,.1,3.03,2,china);
-      glint(hx-8+11*lift,hy-12,6*blink(u,.11,.72),gold);
-      rivet(hx,hy-23,4);
-      flare(t,.19,gold,x,y-9,18);
-      scatter(t,.45,gold,x,y-8,{shape:'glint',n:14,w:22,speed:141,dx:m*.23,dy:-1,grav:168,seed:5+m});
     }
+    g.save();g.translate(32*lift,-2-37*lift+6*fall);g.rotate(lift*.91+.06*sin(u*63)*(1-lift));
+    const hx=0,hy=0;
+    // Crescent reflections traverse the curved lid while it rises.
+    for(let j=-20;j<=0;j++){
+      const r=round(sqrt(400-j*j)),shine=j*.18-7+8*lift;
+      const l=max(-r+1,shine-3),b=min(r-1,shine+2);
+      line(hx-r,hy+j,hx+r,hy+j,china[0]);
+      if(r>1)line(hx-r+1,hy+j,hx+r-1,hy+j,china[j< -13?3:2]);
+      if(r>4)line(hx+r*.18,hy+j,hx+r*.76,hy+j,china[1]);
+      if(b>=l)line(hx+l,hy+j,hx+b,hy+j,china[4]);
+      if(j> -15)dot(hx+r*.82,hy+j,china[3]);
+    }
+    oval(hx,hy,22,4,china[0]);oval(hx,hy-1,22,4,gold[3],1);
+    line(hx-18,hy-7,hx+18,hy-7,china[4]);
+    for(let n=-2;n<=2;n++)jewel(hx+7*n,hy-5,2,gold);
+    arc(hx,hy,22,4,.1,3.03,2,china);
+    glint(hx-8+11*lift,hy-12,6*blink(u,.11,.72),gold);
+    rivet(0,-23,4);g.restore();
+    flare(t,.19,gold,0,-9,18);flare(t-.12,.16,sun,0,-11,33);
+    scatter(t,.45,gold,0,-8,{shape:'glint',n:14,w:22,speed:141,dx:-.23,dy:-1,grav:168,seed:6});
+    g.restore();
   }
 
-  // Juggler. Spinning porcelain plates and flaming clubs follow different
-  // parabolas. Catch glints alternate on the inner edge of each arc.
-  function xJuggler(u) {
+  // Juggler. A follow spot leads the catches. The porcelain stacks up
+  // beneath one high spinning torch and scatters on the last catch.
+  function xJuggler(u,{dir,side}) {
+    const g=UI.g;
     const purple=['#210e31','#5f204b','#a02952','#ef6695','#fff3c4'];
-    for(const m of sides) {
-      for(let j=0;j<2;j++) {
-        const t=(u-(m>0?.092:0)-j*.27)/.6;
-        if(t<=0 || t>=1)continue;
-        const x=m*(24+37*sin(PI*t)),y=35-66*4*t*(1-t);
-        const a=PI*(3*t-.13)*m, plate=(j===1)!==(m===1);
-        const Q=plate?C.sky:sun;
-        for(let i=9;i>0;i--){
-          const q=t-i*.022;
-          if(q<=0)continue;
-          const r=(10-i)*.43;
-          const h=4*q*(1-q);
-          oval(m*(24+37*sin(PI*q)),35-66*h,r,r,Q[i>4?1:2]);
-        }
-        if(plate) {
-          const r=18, h=3+8*abs(cos(a));
-          oval(x,y,r+1,h+1,silver[0]);oval(x,y,r,h,silver[3]);oval(x,y,r-1,h-1,silver[1]);
-          oval(x,y-1,r-2,max(1,h-2),silver[4]);
-          oval(x,y-1,r-5,max(1,h-4),gold[2],1);
-          if(h>4)oval(x+3*cos(a),y-1,3,h*.34,purple[3]);
-          glint(x+11*cos(a),y+sin(a)*h,6,gold);
-        } else {
-          const p=frame(x,y,a);
-          join(p,purple[0],6,[0,17],[0,-13]);join(p,gold[3],3,[0,17],[0,-13]);
-          rivet(...p(0,18),2);
-          for(const [w,i] of [[6,0],[5,2],[3,3]]){
-            facet(p,purple[i],[0,-19],[w,-12],[w*.64,-3],[0,5],[-w*.64,-3],[-w,-12]);
-          }
-          join(p,gold[3],2,[-5,-11],[5,-11]);join(p,gold[4],2,[-3,-3],[3,-3]);
-          // Fire lags the torch rather than rotating as a solid shape.
-          for(let n=6;n>=0;n--){
-            const f=max(0,t-.014*n), r=4.5-.56*n;
-            const X=m*(24+37*sin(PI*f))+sin(PI*(3*f-.13)*m)*18;
-            const Y=35-66*4*f*(1-f)-cos(PI*(3*f-.13)*m)*18-n;
-            oval(X,Y,r,r+1,sun[2]);oval(X,Y,r*.67,r*.7,sun[n<3?4:3]);
-          }
-          glow(...p(0,-18),19,sun[2],.97);
-        }
-      }
-      for(let j=0;j<3;j++) {
-        const t=(u-(m>0?.08:0)-j*.16)/.49;
-        if(t<=0||t>=1)continue;
-        const K=[gold,C.violet,C.sky][j],at=f=>[m*(30+44*sin(f*PI)),39-67*4*f*(1-f)+23*sin(f*PI*2)];
-        const [x,y]=at(t);
-        streak(...at(max(0,t-.086)),x,y,2,K);
-        rivet(x,y,4,K);glint(x-1,y-1,5,K);
-        flare(u-.32-.16*j,.12,K,44*m,21,8);
-      }
+    const catchX=73,top=dir*71;
+    g.save();g.scale(side,1);
+    const roll=glide(u,.03,.39),p=69+9*sin(8*u);
+    dim(.23*roll,()=>polygon([[p-4,top-84],[p+8,top-84],[114,top+44],[17,top+44]],gold[3]));
+    glow(p,top+43,65,gold[2],.66,.29);
+    for(let i=0;i<19;i++){
+      const a=(i*.37+u*1.7)%1, X=p+(h1(i,7)-.68)*88*a;
+      glint(X,top-77+113*a,(1.6+3*h1(i,8))*sin(PI*a),i%2?gold:purple);
     }
+    for(let j=0;j<3;j++) {
+      const t=seg(u,.16*j,.32+j*.16), k=seg(u,.64,.93),a=PI*(2*t+.5*j+k);
+      const x=catchX-85*(1-t)+k*(j-1)*39;
+      const y=top+31-64*4*t*(1-t)-7*j+36*k*k-18*k*j;
+      if(!t)continue;
+      const r=19,h=4+9*abs(sin(a))*sin(PI*t);
+      if(t<1)streak(x-19,y-44*(2*t-1),x,y,3,silver);
+      oval(x,y,r+1,h+1,silver[0]);oval(x,y,r,h,silver[3]);oval(x,y,r-1,h-1,silver[1]);
+      oval(x,y-1,r-2,max(1,h-2),silver[4]);
+      oval(x,y-1,r-5,max(1,h-4),gold[2],1);
+      if(h>4)oval(x+3*cos(a),y-1,3,h*.34,purple[3]);
+      glint(x+11*cos(a),y+sin(a)*h,6,gold);
+      flare(u-.32-.16*j,.16,gold,catchX,top+30-j*7,12);
+    }
+    const handoff=t=>[10+92*t,top+14-73*4*t*(1-t)];
+    const t=seg(u,.13,.87),a=PI*(4.8*t-.62),[x,y]=handoff(t);
+    const p0=frame(x,y,a);
+    join(p0,purple[0],6,[0,17],[0,-13]);join(p0,gold[3],3,[0,17],[0,-13]);
+    rivet(...p0(0,18),2);
+    for(const [w,i] of [[6,0],[5,2],[3,3]]){
+      facet(p0,purple[i],[0,-19],[w,-12],[w*.64,-3],[0,5],[-w*.64,-3],[-w,-12]);
+    }
+    join(p0,gold[3],2,[-5,-11],[5,-11]);join(p0,gold[4],2,[-3,-3],[3,-3]);
+    // The flame trails the spinning torch.
+    for(let n=7;n>=0;n--){
+      const f=max(0,t-.016*n),r=5.5-.56*n;
+      const [cx,cy]=handoff(f),A=PI*(4.8*f-.62);
+      const X=cx+sin(A)*18,Y=cy-cos(A)*18-n;
+      oval(X,Y,r,r+1,sun[2]);oval(X,Y,r*.67,r*.7,sun[n<3?4:3]);
+    }
+    glow(...p0(0,-18),24,sun[2],.97);
+    scatter(u-.64,.34,gold,catchX,top+15,{n:21,shape:'petal',dx:-.55,dy:-1,speed:156,grav:274,seed:12});
+    g.restore();
   }
 
   return {xReaper,xKnight,xHaru,xSable,xSix,xGlass,xTailor,xRod,xTicket,xClerk,xHost,xJuggler};

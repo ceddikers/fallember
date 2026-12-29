@@ -111,7 +111,7 @@ const EDG_FIRE_H = ['#ffc450', '#e06818'];
   const on0 = View.on;
   View.on = function (e) {
     const r = on0.apply(this, arguments), V = this, F = V.F, v = e.unit && V.of(e.unit);
-    if (F && F.units.some(dvrIs) && F.dvrV !== V) { F.dvrV = V; const st = {}; V.props.push({ F, t0: -1, t1: 1e9, y: () => { const d = V.vis.find(w => dvrIs(w.u)); return d ? d.y - 2 : -900; }, draw: (q, t) => {
+    if (F && F.units.some(dvrIs) && F.dvrV !== V) { F.dvrV = V; const st = {}; (V.props = V.props || []).push({ F, t0: -1, t1: 1e9, y: () => { const d = V.vis.find(w => dvrIs(w.u)); return d ? d.y - 2 : -900; }, draw: (q, t) => {
       const d = V.vis.find(w => dvrIs(w.u)); if (!d || !d.dvrBack || !(d.alpha > 0)) return; const u = d.u, B = d.dvrBack, dir = View.dirOf(u), cut = u.pulNever && d.dvrT != null ? t - d.dvrT : -1; if (u.pulNever && cut > 1.6) return; const up = pulUpNow(u), far = Math.abs(d.x - u.x) > 4, top = { x: u.x - dir * (far ? -60 : 18), y: -70 }, k = d.dvrTaut = clamp((d.dvrTaut || 0) + (up ? 0.06 : -0.06), 0, 1); let L;
       if (cut >= 0) { const E = { x: B.x + dir * (20 + 50 * Math.sin(cut * 9) * (1 - cut / 1.8)), y: B.y - 54 - cut * cut * 130 + 20 * Math.sin(cut * 13) }; d.dvrHosE = E; L = clbSmooth([E, { x: lerp(E.x, top.x, 0.3) + 22 * Math.sin(cut * 11 + 1), y: lerp(E.y, top.y, 0.3) }, { x: lerp(E.x, top.x, 0.65) - 16 * Math.sin(cut * 10), y: lerp(E.y, top.y, 0.65) }, top], 8); skfPour(q, E, { x: E.x + dir * 26, y: u.y }, 8, 1, t, clamp(1.5 - cut, 0, 1)); }
       else { const sway = Math.sin(t * 1.1) * 4; L = clbSmooth([B, { x: lerp(B.x - dir * 12, lerp(B.x, top.x, 0.2), k) + sway * 0.3, y: B.y - 24 }, { x: lerp(B.x - dir * 4 + sway, lerp(B.x, top.x, 0.55), k), y: lerp(B.y, top.y, 0.5) }, top], 8); }

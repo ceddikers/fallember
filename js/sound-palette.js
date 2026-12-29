@@ -30,7 +30,7 @@ const SOUND_PALETTE = [
      dlSit dlhStand rmTrip cwPlantS cwFallIn sisLand`],
   ['fall', 'drop/body', 0.225, 0.94, 0.35,
     `down wishFall hfFall lmFall lmDrop cbDie rbFell dcKneel rfFallS sgDrop vgVaultFall vgFall huStoop huDrop
-     rvFall rv3Drop sixDrop cqFall chBury shrFall saiDrop saiFallS asoDown nobDies drDown tbFall pgFall
+     rvFall nobTumble rv3Drop sixDrop cqFall chBury shrFall saiDrop saiFallS asoDown nobDies drDown tbFall pgFall
      nwDrop skFall rdDown nlkFall wcTopple rlyDrop rwFall ntFlop syFall krFall toadDrop toadFalling stwDown
      hmfKneel hmfDropped cnrFall cwdDrop lmtStoop rmpFallen rmpFalling gltFall rtgDrop hndFall emfFall
      flnDrop pulDown jgDropS clFall cuFall cuDropS gulFall hrnFall ckkDown nckFall ebtDrop sgmFall swmFall
@@ -106,7 +106,7 @@ const SOUND_PALETTE = [
      stwWhup hmfSwing dmsSwing strSwing cdrWhoosh cwdWhirl swpSweep swpSwish rmpWhirl rmpSwish gltSwing
      edgSwish thdWhoosh mrpSwish ouRush ouSwing jgFwoom jgSwish juSwing clSwing cuDash cptWhirl ptrWhoosh
      blbWhirl brbDash bthWhirl ebtRush ebtSwing hbmWhirl hbmWoosh tlrDash mjSwish pgSweep tmSwish tmWhirl
-     dkWhoosh dkThrough amDash ceSweep tnSwing hkSwing lcSwing blkDive bmSwing rktWhoosh brdSwoop frcSwing
+     dkWhoosh dkThrough amDash ceSweep ceTailGo tnSwing hkSwing lcSwing blkDive bmSwing rktWhoosh brdSwoop frcSwing
      kfrRush nmdWhirl jstWhoosh pstSwish gblSwing pufSwish lmoSwoop tnsSwish casSwing hobSwing whlWhirl
      kprSwing ffrSwing hrSwing hrDash hrRush cwWhoosh sisDive dySwing`],
   ['wind', 'wind', 0.145, 1.47, 0.52,
@@ -151,7 +151,7 @@ const SOUND_PALETTE = [
      ffrThock ffrKnock ffrPat ffrTouch mdlTack mdlKnock ldgTok hrTapW hrKnock loPat rmPeg gtKnock cwKnock
      wdTouch sisBonk sisPat`],
   ['skin', 'drumskin/punch', 0.172, 1.26, 0.175,
-    `glSwat dcClapSfx dcSlapSfx bwClap rv2Clap ikSlap sixSlap cqSlapS cqSlapD cqPalmS nobFlat nobClap
+    `glSwat dcClapSfx dcSlapSfx bwClap rv2Clap ikSlap sixSlap cqSlapS cqSlapD cqPalmS nobFlat nobClap nobBookClap
      nlkSmack alClapS ogSwat hoClap sySlap flkSlap qsFlat bdcSlap rmpSlap gltSlap hndPalm hndClapS snfSlap
      slpSlap jgClapOne jgClaps fltSlap ptrBelly brbSlap nckSlap nckFlat ebtSmack salClap swmSmack hs2Palm
      hs2Clap hbmSlap apSlap ceSlap trClap octSlap egtSlap swfSlap wlrSlap stlSlap shpClap pufSlap lmoClap

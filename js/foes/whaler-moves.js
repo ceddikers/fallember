@@ -154,16 +154,19 @@ Object.assign(MOVES, {
   whlMine: { name: "THAT'S MY WHALE", who: 'whaler', ranged: true, bare: true, hint: "It's coming up under the boat", delay: 0.6, prep: whlMinePlan, lead: [], blows: [], tail: [], end: 6.1 },
   whlOld: { name: 'Old Ones', who: 'whaler', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, camTall: 170, prep: whlOldPlan, lead: [], blows: whlBare(3), tail: [[0.2, 'otC', 0], [0.4, 'runE', 0.16], [1.18, 'runE', 0], [1.36, 'reC', 0.12], [1.6, 'idle', 0.22]], end: 1.65 },
   whlSlide: { name: 'Slide', who: 'whaler', ranged: true, delay: 1.15, camTall: 150, prep: whlSlidePlan, lead: [], blows: WHL_ONE, tail: [[0.1, 'sdC', 0], [0.36, 'sdA', 0.2], [0.58, 'sdE', 0.16], [0.76, 'run', 0.14], [1.46, 'run', 0], [1.7, 'idle', 0.22]], end: 1.75 },
-  whlBig: { name: 'THE BIG ONE', who: 'whaler', ult: true, carryAll: true, ranged: true, spread: 'row', mix: true, wild: true, delay: 1.5, camTall: 236, prep: whlBigPlan, lead: [], blows: whlBare(9), tail: [[0.14, 'blD', 0.12, 'out'], [0.66, 'blD', 0], [0.94, 'thS', 0.26], [2.2, 'thS', 0], [2.6, 'idle', 0.32]], end: 2.7 },
+  whlBig: { name: 'THE BIG ONE', who: 'whaler', ult: true, carryAll: true, ranged: true, spread: 'row', mix: true, wild: true, delay: 1.3, camTall: 236, prep: whlBigPlan, lead: [], blows: whlBare(9), tail: [[0.14, 'blD', 0.12, 'out'], [0.66, 'blD', 0], [0.94, 'thS', 0.26], [2.2, 'thS', 0], [2.6, 'idle', 0.32]], end: 2.7 },
 });
 function whlAi(F, u) {
   const m = u.mem, k = u.hp / u.hpMax, row = F.living('hero').length > 1, up = whlOnBack(F); if (u.whlSore === 2) u.whlSore = 0;
-  if (k <= WHL_HALF && !u.whlHalf) { u.whlHalf = true; return sfkSay(u, 'whlMine'); } if (k <= WHL_LAST && !m.whlBig) { m.whlBig = true; return sfkSay(u, 'whlBig'); }
+  const phase = KITS.whaler.phaseMove(F, u);
+  if (phase) { u.whlHalf = true; return sfkSay(u, phase); }
+  if (k <= WHL_LAST && !m.whlBig) { m.whlBig = true; return sfkSay(u, 'whlBig'); }
   if (!m.n) return sfkSay(u, 'whlMorning'); if (up && !m.whlUp1) { m.whlUp1 = 1; return sfkSay(u, 'whlOld'); } if (m.n > 4 && !up && !u.whlSore && sfkAgo(u, 'whlWatch') > 6 && m.last !== 'whlWatch' && F.rng() < 0.4) return sfkSay(u, 'whlWatch');
   if (!up && m.last === 'whlMorning' && sfkAgo(u, 'whlBack') > 3 && F.rng() < 0.7) return sfkSay(u, 'whlBack');
   return sfkPick(F, u, up ? [['whlOld', 1.3], ['whlSlide', 1.2], ['whlCut', 1], ['whlRope', 1], ['whlBlow', sfkAgo(u, 'whlBlow') > 2 ? 1.1 : 0], ['whlMorning', 0.8]] : [['whlMorning', 1], ['whlRail', row ? 1.3 : 0.9], ['whlRope', 1.1], ['whlCut', 1.1], ['whlBoom', row && sfkAgo(u, 'whlBoom') > 2 ? 1.2 : 0], ['whlBlow', sfkAgo(u, 'whlBlow') > 2 ? 1.1 : 0]]);
 }
 KITS.whaler = { name: 'The Whaler', art: 'whaler', boss: true, hp: 42000, stats: { str: 112, mag: 60, def: 32, res: 28, spd: 38, eva: 0 }, stagger: 96, weak: ['storm'], resist: ['water'], immune: ['sleep', 'frozen', 'confused', 'doom'], pickY: 52, pulNo: true, sfkNo: true,
+  phaseMove: (F, u) => !u.whlHalf && u.hp / u.hpMax <= WHL_HALF ? 'whlMine' : null,
   moves: ['whlMorning', 'whlBack', 'whlRail', 'whlRope', 'whlCut', 'whlBoom', 'whlBlow', 'whlWatch', 'whlSlack', 'whlMine', 'whlOld', 'whlSlide', 'whlBig'], ai: whlAi };
 
 // ---------------------------------------------------------------- the rule

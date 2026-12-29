@@ -15,7 +15,7 @@
 //   Death Spiral (level 26): a finisher. He glides out to the middle of the stage and types the string there (more keys
 //     the more Marks it spends, as Coup); on the last key he spins up hard, stops dead, coils, blinks round the enemy, a
 //     cut from every side, lands behind it and salutes with his back to it as every cut closes in and bursts. Spends
-//     every Mark (it works with none, weaker); the whole string in time: Vulnerable.
+//     every Mark (it works with none, weaker); the whole string in time: Doom, or Vulnerable on Doom-immune foes.
 
 // ---------------------------------------------------------------- the data (Node too)
 // Death Spiral's passes: the gather before each blink and the follow-through after, and the line each leaves (a: its
@@ -78,12 +78,12 @@ Object.assign(MOVES, {
   },
   // Death Spiral: a key string, as Coup's (string: the first blow takes the keys; everything after waits for them, or
   // comes sooner once the last is in). He types it in the middle of the stage, then spins up and stops dead; the
-  // passes land by themselves; the last blow, the burst, spends every Mark and, with the whole string in, leaves it
-  // Vulnerable for 2 turns.
+  // passes land by themselves; the last blow, the burst, spends every Mark and, with the whole string in, inflicts
+  // Doom. A Doom-immune target gets 2 turns of Vulnerable if susceptible.
   deathSpiral: {
     name: 'Death Spiral', who: 'duelist', reach: 44, cost: 3, delay: 1.2, kind: 'press', string: true, noCut: true, dashAt: -2, blink: 0.7,
     hint: 'Spend all Marks on one enemy. The last hit gains 50% damage per Mark.',
-    note: 'Finish the keys to make it Vulnerable for 2 turns. It takes 30% more damage.',
+    note: 'Finish the keys for Doom. The foe falls on its third turn. Immune foes get Vulnerable for 2 turns instead.',
     lead: [[0.08, 'ready', 0.07], [0.44, 'dsGl', 0.3, 'out'], [0.66, 'dsIn', 0.16]],
     blows: [
       // the keys; the last one in, he spins up, faster and faster, arms out then pulled in, and stops dead
@@ -94,7 +94,7 @@ Object.assign(MOVES, {
       ...DS_PASS.map((p, j) => ({ at: DS_PASS_AT[j], input: 'auto', wt: 2, str: 0.12, wind: -0.04, sfx: 'whoosh', blink: true, dsCut: j,
         keys: (j ? [] : [[-0.34, 'dsCoil', 0.1, 'out']]).concat([[-0.035, p.g, 0.02], [0, p.t, 0.03, 'in']]) })),
       // he lands behind it, skids, comes up and salutes with his back to it as every cut closes in and bursts
-      { at: DS_FIN, input: 'auto', wt: 10, str: 1.45, reap: 0.5, inflict: { id: 'vuln', n: 2 }, cleanOnly: true, wind: -0.3, sfx: 'windC', dsBurst: true, body: true,
+      { at: DS_FIN, input: 'auto', wt: 10, str: 1.45, reap: 0.5, inflict: { id: 'doom', n: 3, fallback: { id: 'vuln', n: 2 } }, cleanOnly: true, wind: -0.3, sfx: 'windC', dsBurst: true, body: true,
         keys: [[-0.5, 'dsLand', 0.05, 'out'], [-0.34, 'dsSkid', 0.12, 'out'], [-0.14, 'dsSalG', 0.12], [0, 'dsSal', 0.05, 'in'], [0.4, 'dsSal2', 0.2]] },
     ],
     tail: [[0.2, 'ready', 0.14]], end: 0.96,

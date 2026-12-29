@@ -218,7 +218,7 @@ Object.assign(MOVES, {
   },
   // Blade Waltz: six blows in threes, ONE two three, ONE two three. A Mark for each clean one.
   waltz: {
-    name: 'Blade Waltz', who: 'duelist', reach: 44, cost: 3, delay: 1.4, kind: 'press',
+    name: 'Blade Waltz', who: 'duelist', reach: 44, cost: 3, delay: 1.2, power: 1.28, kind: 'press',
     hint: 'Six quick cuts deal heavy damage to one enemy.',
     note: 'Each clean hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
@@ -333,10 +333,10 @@ Object.assign(MOVES, {
   heartseeker: {
     name: 'Heartseeker', who: 'archer', ranged: true, cost: 3, delay: 1.4, kind: 'hold',
     hint: "One heavy shot pierces a single enemy's armor.",
-    note: "Ignores 50% of Plate, or all of it on a Studied enemy.",
+    note: "Pierces half of Plate, or all if Studied. Clean inflicts Poison for 2 turns. No refresh.",
     lead: [[0.14, 'nock', 0.12], [0.36, 'knDraw', 0.2]],
     blows: [
-      { at: 1.8, input: 'hold', wt: 18, str: 4.76, mag: 0.84, plateCut: 0.5, studiedCut: 1, wind: -1.3, sfx: 'draw', arrow: 3,
+      { at: 1.8, input: 'hold', wt: 18, str: 4.76, mag: 0.84, plateCut: 0.5, studiedCut: 1, cleanOnly: true, inflict: { id: 'poison', n: 2, primary: true, noRefresh: true }, wind: -1.3, sfx: 'draw', arrow: 3,
         keys: [[-1.2, 'knDraw', 0.1], [-0.6, 'knFull', 0.55], [-0.05, 'knFullB', 0.5], [0, 'knLoose', 0.045, 'in'], [0.1, 'knKick', 0.07, 'out'], [0.36, 'knLooseF', 0.18]] },
     ],
     tail: [[0.4, 'settle', 0.2], [0.64, 'idle', 0.2]], end: 0.68,
@@ -344,7 +344,7 @@ Object.assign(MOVES, {
   // Arrow Rain: one release, aimed at the sky; then three flights fall on every enemy by themselves, each as
   // good as the release.
   arrowRain: {
-    name: 'Arrow Rain', who: 'archer', ranged: true, cost: 3, delay: 1.2, kind: 'hold', all: true, noCut: true,
+    name: 'Arrow Rain', who: 'archer', ranged: true, cost: 3, delay: 1.2, power: 1.16, kind: 'hold', all: true, noCut: true,
     hint: 'Rain 3 volleys on all enemies. Flying enemies take full damage.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [

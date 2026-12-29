@@ -106,8 +106,9 @@ const nobSafe = b => b.grade === 'clean' || b.key === 'dodge' && b.grade === 'go
   const fr0 = fightResolve; fightResolve = function (F, a, b) {
     const m = a.move; if (!m.links || a.actor.side !== 'enemy') return fr0(F, a, b); b.nobT = F.t; const rest = () => { if (a.done && a.callKeys) a.callKeys = a.callKeys.filter(k => k[0] <= b.L + 0.02); };
     if (!b.def.end || !nobSafe(b)) {
-      const r = fr0(F, a, b); rest(); const n = a.blows[a.bi];          // (def.crash: it lands on everybody at once. One press for all of you, and the first of you takes it)
-      if (!a.done && b.def.crash && n && n.def.crash && !n.grade) { const no = fxHelpless(n.tgt); n.pressT = no ? null : b.pressT; n.d = b.d; n.key = no ? null : b.key; n.grade = no ? 'miss' : b.grade; } return r;
+      const r = fr0(F, a, b); rest(); const n = a.blows[a.bi];
+      // One press covers a wave (targets are staggered by 1 ms). The next wave needs its own press.
+      if (!a.done && b.def.crash && n && n.def.crash && !n.grade && Math.abs(n.L - b.L) < 0.01) { const no = fxHelpless(n.tgt); n.pressT = no ? null : b.pressT; n.d = b.d; n.key = no ? null : b.key; n.grade = no ? 'miss' : b.grade; } return r;
     }
     // (the engine answers a string that was blocked perfectly from end to end: for this one moment, that's all there was of it)
     const keep = a.blows.slice(0, b.i + 1), C = keep.filter(q => q === b || q.grade === 'clean' && q.key === 'act'); a.nobBrk = b; a.move = Object.assign({}, m, { tail: m.stopTail, end: m.stopEnd });
@@ -119,7 +120,7 @@ Object.assign(MOVES, {
   // instep and his knee like a ball | and kicked away. He walks to where you'll come down, his back to you | and sends you up once more with a heel over his
   // own back, and steps out of the way. (Where you are while that goes on: nobTossOf, js/foes/nobody-links.js.)
   nobStroll: {
-    name: 'Stroll', who: 'nobody', reach: 25, delay: 1.15, links: true,
+    name: 'Stroll', who: 'nobody', reach: 25, delay: 1, links: true,
     lead: [[0.2, 'stWalk0', 0.2], [2.35, 'stWalk', 2.15, 'lin']],
     blows: [
       { at: 2.6, input: 'guard', link: 0, k: 'bump', keys: [[-0.07, 'stBumpW', 0.14], [0, 'stBump', 0.07, 'in'], [0.14, 'stBump', 0]], wt: 4, str: 0.1, body: true },

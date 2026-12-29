@@ -40,12 +40,15 @@ function juHows(U, F) { const L = JU_HOW.slice(0, 5); for (let i = L.length - 1;
 // through her hands. U.turn is how far round it is by then: her own beat, bent a little so whoever is next is at her hands at the moment she reaches for them
 const JU_RING = { x: 350, y: 152, rx: 92, ry: 90 }, juTurn = q => 0.3 * q + 0.055 * q * q, JU_CATCH = 0.4414;          // (how far round they are when she can reach them, in turns from the top)
 function juSlot(i, n, q, U) { const th = TAU * (i / n + (U && U.turn ? U.turn(Math.max(0, q)) : juTurn(Math.max(0, q)))), f = th - 0.28 * Math.sin(th); return { x: JU_RING.x + JU_RING.rx * Math.sin(f), y: JU_RING.y - JU_RING.ry * Math.cos(f), f }; }
-function juBend(U) {          // (who she catches, in what order, and the speed that makes it so)
+function juBend(U, blows) {          // (who she catches, in what order, and the speed that makes it so)
   const left = U.pops.filter(p => !p.h.down), K = [{ q: 0, T: 0, m: 0.3 }]; let off = 0;
-  for (const d of U.downs) {
+  // A kick KO can remove a landing from the middle. Match survivors to the remaining beats at their original times.
+  for (const b of blows) {
+    if (b.def.juD == null) continue;
+    const d = U.downs[b.def.juD];
     if (!left.length) break; const q = d.c - U.D, was = K[K.length - 1], free = juTurn(q) + off; let best = null;
     for (const p of left) { const base = JU_CATCH - U.slot.get('h' + p.h.id) / U.n; for (let m = -1; m < 9; m++) { const T = base + m, slow = (T - was.T) / (q - was.q); if (slow < 0.16) continue; const c = Math.abs(T - free); if (!best || c < best.c) best = { c, p, T }; } }
-    if (!best) break; d.p = best.p; left.splice(left.indexOf(best.p), 1); off = best.T - juTurn(q); K.push({ q, T: best.T, m: 0 });
+    if (!best) break; d.p = best.p; b.tgt = d.h = d.p.h; left.splice(left.indexOf(best.p), 1); off = best.T - juTurn(q); K.push({ q, T: best.T, m: 0 });
   }
   const L = K.length - 1; for (let i = 1; i <= L; i++) { const a = (K[i].T - K[i - 1].T) / (K[i].q - K[i - 1].q), b = i < L ? (K[i + 1].T - K[i].T) / (K[i + 1].q - K[i].q) : Math.max(a, 0.5); K[i].m = 2 * a * b / (a + b); }          // (never backwards, never a jerk)
   U.turn = q => { let i = 0; while (i < L && q > K[i + 1].q) i++; if (i >= L) return K[L].T + K[L].m * (q - K[L].q); const A = K[i], B = K[i + 1], h = B.q - A.q, x = (q - A.q) / h, y = x * x, z = y * x; return (2 * z - 3 * y + 1) * A.T + (z - 2 * y + x) * h * A.m + (3 * y - 2 * z) * B.T + (z - y) * h * B.m; };
@@ -56,6 +59,14 @@ function juSlots(U, F, u) {          // (the fighters as far apart as they can b
 }
 const juNow = a => { const b = a.blows[a.bi]; if (!a.done && b && b.tgt) a.target = b.tgt; };          // (whose turn it is has changed: the one it's for is told)
 const juHead = L => L.sort((p, q) => !!fxHelpless(p) - !!fxHelpless(q));
+function juRelease(a, j) {
+  const b = a.blows.find(q => q.def.juD === j), p = a.ju.downs[j].p;
+  if (!b) return;
+  if (!p || !p.o || p.h.down) {          // (nothing to release: don't resolve an empty landing)
+    a.blows.splice(b.i, 1); a.blows.forEach((q, i) => { q.i = i; });
+  } else { p.gone = true; b.tgt = p.h; b.jgO = p.o; }
+  juNow(a);
+}
 
 // ---------------------------------------------------------------- what happens when
 {
@@ -64,13 +75,13 @@ const juHead = L => L.sort((p, q) => !!fxHelpless(p) - !!fxHelpless(q));
       const u = a.actor, U = a.ju, s = F.t - a.t0, once = (k, at) => { const S = a.jgDid = a.jgDid || {}; if (S[k] || s < at) return false; return (S[k] = true); };
       if (once('ju0', 0.35)) jgSeat(F, u, 4);
       if (once('juD', U.D)) {          // (where everybody will be is known from here on, so who comes down and when is too: the hint under the fight names the right one)
-        juSlots(U, F, u); juBend(U); U.downs.forEach((d, j) => { const b = a.blows.find(q => q.def.juD === j); if (b && d.p) { b.tgt = d.h = d.p.h; } }); juNow(a);
+        juSlots(U, F, u); juBend(U, a.blows); juNow(a);
       }
       U.pops.forEach((p, j) => { if (once('juP' + j, p.t) && !p.h.down && !p.h.jgUp) { p.h.jgUp = { t: F.t, ult: true }; p.o = jgPut(F, u, 'hero', 'ult', p.h); p.o.out = a; } });
       for (let i = 0; i < (U.more || 0); i++) if (once('juM' + i, U.C + 0.15 + i * 0.28)) { const o = jgAdd(F, u, 1, 'trunk')[0]; if (o) { o.out = a; o.ju = F.t - a.t0; U.slot.set(o.n, U.slot.get('m' + i)); } }
       // (caught, and then let go: from the catch on nothing of the others' landings holds the ring up, see ownClock in View.dispTime)
       if (once('juW', U.C)) { a.move = Object.assign({}, a.move, { ownClock: true, hz: 60 }); } if (once('juW2', U.J)) { a.move = Object.assign({}, a.move, { ownClock: false }); }
-      U.downs.forEach((d, j) => { if (!once('juR' + j, d.r)) return; const b = a.blows.find(q => q.def.juD === j), p = d.p; if (!b || !p || !p.o || p.h.down) return; p.gone = true; b.tgt = p.h; b.jgO = p.o; juNow(a); });
+      U.downs.forEach((d, j) => { if (once('juR' + j, d.r)) juRelease(a, j); });
       // (she stamps on the trunk and what's still in it goes up with her: there are always some to throw)
       if (once('juT', U.J + 0.45) && !a.done && U.slot) for (let i = 0; jgThings(u).length < JU.least; i++) { const o = jgAdd(F, u, 1, 'trunk')[0]; if (!o) break; o.out = a; o.ju = F.t - a.t0; const full = new Set(jgThings(u).map(q => U.slot.get(q.n))); let k = 0; while (full.has(k)) k += 2; if (k >= U.n) { k = 0; while (full.has(k) && k < U.n) k++; } U.slot.set(o.n, k % U.n); }
       if (once('juG', U.G) && !a.done && F.living('hero').length) {

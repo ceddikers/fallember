@@ -72,8 +72,8 @@ if (typeof Town !== 'undefined' && !Town.area5) {
   Town.reachedActs = function () {
     const out = de0.call(this); if (!(Bank.story.cleared4 && ACTS[13])) return out;
     const hero = Levels.level('hero'), r5 = Bank.story.cleared5 ? 3 : clamp(+Bank.story.reach5 || 1, 1, 3);
-    for (let n = 1; n <= r5; n++) { const id = 12 + n, A = ACTS[id]; if (!A) continue; const par = lvPar(n, 5), k = lvXpK(hero, par);
-      out.push({ area: 5, id, label: 'Area 5 · Act ' + n + ': ' + A.name, text: 'Usual level ' + par + '.  ' + (k >= 1 ? 'Full XP for your level.' : k > 0.5 ? 'Less XP: you are past this act.' : 'Little XP: you are well past this act.') }); }
+    for (let n = 1; n <= r5; n++) { const id = 12 + n, A = ACTS[id]; if (!A) continue; const par = lvPar(n, 5);
+      out.push({ area: 5, id, label: 'Area 5 · Act ' + n + ': ' + A.name, text: 'Usual level ' + par + '.  ' + lvXpSay(hero, par) }); }
     return out;
   };
 }

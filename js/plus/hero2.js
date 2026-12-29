@@ -576,7 +576,7 @@ const HERO2_SPECS = {
   // won't stay put: it leaps off it to every enemy and stands up on each of them burning.
   wildfire: { name: 'Wildfire Relay', who: 'hero', el: 'fire', size: 'skill', seed: 5, cost: 3, reach: 50, foes: 3,
     hint: 'Hit one enemy 3 times for heavy damage, then scorch all enemies for light damage.',
-    note: 'Time all 4 hits to Burn every enemy for 3 turns.',
+    note: 'Press on time for all 3 cuts to Burn every enemy for 3 turns.',
     beats: [
       { at: 0.58, body: 'pass', poses: ['brDart', 'brPassA', 'brSkidA'], strikeIn: 0.075, wind: 0.08, arc: [160, -10], do: 'strike', w: 0.5, style: 'heavy', press: { wt: 5, str: 0.95, mag: 0.34 } },
       { at: 1.02, body: 'pass', poses: ['brDart', 'brPassA', 'brSkidA'], strikeIn: 0.075, wind: 0.1, spin: 0.5, bk: [1.02, 0.4, -0.12], arc: [-170, 20], do: 'strike', w: 0.5, style: 'heavy', press: { wt: 5, str: 0.95, mag: 0.34 } },
@@ -597,7 +597,7 @@ const HERO2_SPECS = {
   hearthguard: { name: 'Hearthguard', who: 'hero', el: 'fire', size: 'skill', seed: 2, cost: 3, ranged: true,
     move: { ally: true, party: true },
     hint: 'Time both presses to give the party Protect for 3 turns.',
-    note: 'Everyone takes 33% less physical damage.',
+    note: 'Everyone takes 33% less physical damage. Get both presses Clean for one more hit on every enemy.',
     beats: [
       { at: 0.06, body: 'draw', hold: 0.04 },
       { at: 0.06, do: 'gather', on: 'self', dur: 0.36, w: 0.6, style: 'heat' },
@@ -614,7 +614,7 @@ const HERO2_SPECS = {
   // Furnace Heart (ultimate): a film on the fight's own stage (FH_SCENE above). His place comes from the scene's path,
   // so every body here keeps air 0.
   furnace: { name: 'Furnace Heart', who: 'hero', el: 'fire', size: 'ult', seed: 7, ranged: true, foes: 3,
-    move: { kind: 'ult', ult: true, keyed: true, all: true, cost: 6, delay: 1.8, scene: FH_SCENE },
+    move: { kind: 'ult', ult: true, keyed: true, all: true, cost: 6, delay: 1.8, power: 0.82, scene: FH_SCENE },
     hint: 'Enter the keys in order to engulf every enemy in fire. Massive damage.',
     note: 'Finish at least half the sequence to Burn every enemy for 3 turns.',
     beats: [

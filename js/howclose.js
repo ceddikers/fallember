@@ -14,6 +14,10 @@ const HowClose = {
     const E = F.units.filter(u => u.side === 'enemy' && KITS[u.kind] && !KITS[u.kind].thing), rank = u => foeRank(u.kind, App.yardKind || App.runKind || ''), top = Math.max(0, ...E.map(rank)), L = top ? E.filter(u => rank(u) === top) : E, up = L.filter(u => u.hp > 0); if (!up.length) return null;
     const all = L.reduce((s, u) => s + u.hpMax, 0), share = L.reduce((s, u) => s + this.left(u) * u.hpMax, 0) / all, pct = Math.max(1, Math.round(share * 100)), id = sameFoe(up[0].kind), S = Bank.story, H = F.stats && F.stats.hurtBy;
     const P = this.P = { k: up[0].kind, name: up.length === 1 ? KITS[up[0].kind].name : up.length + ' of ' + L.length + ' still standing', share, pct, top, was: 0, best: false, hurt: H && MOVES[H[0]] && F.stats.hurt > 0 ? [MOVES[H[0]].name, F.stats.hurt] : null };
+    // Point to practice only when the move shown here has a drill.
+    if (run && this.ends() && Run.s.act <= 2 && !Bank.falls() && P.hurt && typeof YardDrill !== 'undefined') {
+      P.practice = E.some(u => YardDrill.moves(u.kind).includes(H[0]));
+    }
     if (top && S) {
       const N = S.near = S.near || {}; P.was = N[id] || 0; P.best = P.was > 0 && pct < P.was; if (!P.was || pct < P.was) N[id] = pct;
       if (run) { const T = S.tries = S.tries || {}; T[id] = (T[id] || 0) + 1; }
@@ -49,6 +53,9 @@ const HowClose = {
       g.restore();
     }
     g.restore();
+    if (P.practice && !this.took && !this.offer()) {
+      uiText('At the Yard, choose Attack practice to retry ' + P.hurt[0] + '.', AW / 2, 174, { color: HY.gold, edge: 'line', align: 'center' });
+    }
     // what hurt the most
     const h = clamp((q - 0.25) / 0.2, 0, 1); if (P.hurt && h > 0) { const rx = AW - 22 + Math.round((1 - easeOut(h)) * 14); g.save(); g.globalAlpha *= h; uiText('HURT MOST BY', rx, y + 9, { color: HY.dim, edge: 'line', track: 1, align: 'right' }); uiText(P.hurt[0], rx, y + 22, { color: '#ffb08a', edge: 'line', align: 'right' }); uiText(P.hurt[1] + ' damage in one go', rx, y + 35, { color: HY.body, edge: 'line', align: 'right' }); g.restore(); }
   },

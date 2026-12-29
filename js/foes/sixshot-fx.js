@@ -234,9 +234,6 @@ FX_KINDS.sixCoinUp = function (q, e, u, dt, t) {
   // (going up it draws a thin gold line after it)
   if (k > 0.05 && k < 1) for (let i = 1; i < 9; i++) { const j = Math.max(0, k - i * 0.028); sixPx(q, lerp(e.x0, e.x1, j * (1.35 - 0.35 * j)), lerp(e.y0, e.y1, 1 - (1 - j) * (1 - j)), i < 4 ? '#ffe69c' : '#dca83c', 0.8 - i * 0.08); }
   for (let dy = -3; dy <= 3; dy++) for (let dx = -n; dx <= n; dx++) { if (n > 1 && Math.hypot(dx * 3 / n, dy) > 3.3) continue; const c = dx + dy; sixPx(q, x + dx, y + dy, Math.hypot(dx * 3 / Math.max(1, n), dy) > 2.6 && c > 0 ? '#7a5010' : c < -2 ? '#ffffff' : c < 1 ? '#ffe69c' : c < 3 ? '#dca83c' : '#a0701c'); }
-  // it flashes each time its face comes round
-  if (a > 0.93 && y < e.fy - 4) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let j = 4; j < 9; j++) sixPx(q, x + dx * j, y + dy * j, j < 6 ? '#ffffff' : '#ffe69c', j < 6 ? 1 : 0.6);
-  if (e.shotT && t > e.shotT && t < e.shotT + e.ring) { const b = (t - e.shotT) / e.ring, r = 4 + 12 * b; for (let i = 0; i < 28; i++) { const g = i / 28 * TAU; if ((i + Math.floor(b * 8)) % 3 === 0) continue; sixPx(q, x + Math.cos(g) * r, y + Math.sin(g) * r, b < 0.4 ? '#ffffff' : '#ffce6a', 1 - b * 0.7); } }
   q.globalAlpha = 1;
 };
 // the sabre's cut: the ground the blade really covered, read off his own poses; bright at the edge, brass behind, torn at its tail

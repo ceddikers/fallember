@@ -156,16 +156,15 @@ const SIX_LOST = { len: 0.74, x: 7, y: -40 };          // (High Noon, the pistol
 // a coin lying flat, and the light running over it now and then
 function sixCoinFlat(q, x, y, t) {
   x = Math.round(x); y = Math.round(y); sixPx(q, x - 4, y + 1, '#1a0e08', 0.6, 9, 2); sixPx(q, x - 3, y - 1, '#dca83c', 1, 7, 2); sixPx(q, x - 2, y - 2, '#ffe69c', 1, 5, 1); sixPx(q, x - 2, y + 1, '#a0701c', 1, 5, 1); sixPx(q, x + 2, y, '#a0701c', 1, 2, 1); sixPx(q, x - 2, y - 1, '#fff6d0', 1, 2, 1);
-  const k = t % 2.3; if (k < 0.3) { const n = Math.round(5 * Math.sin(k / 0.3 * Math.PI)); for (let i = -n; i <= n; i++) { const al = 1 - Math.abs(i) / (n + 1) * 0.6; sixPx(q, x - 1 + i, y - 2, '#ffffff', al); sixPx(q, x - 1, y - 2 + i, '#ffffff', al); } }
+  const k = t % 2.3; if (k < 0.3) sixPx(q, x - 3 + Math.round(k / 0.3 * 5), y - 2, '#ffffff', 1, 2, 1);
   q.globalAlpha = 1;
 }
 // a coin turning in the air (phi), r its size
 function sixCoinTurn(q, x, y, phi, r = 3) {
   const a = Math.abs(Math.sin(phi)), n = Math.round(a * r);
   for (let dy = -r; dy <= r; dy++) for (let dx = -n; dx <= n; dx++) { const d = Math.hypot(dx * r / Math.max(1, n), dy); if (n > 1 && d > r + 0.3) continue; const c = dx + dy; sixPx(q, x + dx, y + dy, d > r - 0.5 && c > 0 ? '#7a5010' : c < -r * 0.6 ? '#ffffff' : c < 1 ? '#ffe69c' : c < r ? '#dca83c' : '#a0701c'); }
-  if (a > 0.93) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let k = r + 1; k < r + 6; k++) sixPx(q, x + i * k, y + j * k, k < r + 3 ? '#ffffff' : '#ffe69c', k < r + 3 ? 1 : 0.6);
 }
-const sixRing = (q, x, y, r, c, al = 1, gap = 3, ph = 0) => { const n = Math.max(18, Math.round(r * 4)); for (let i = 0; i < n; i++) if ((i + ph) % gap) sixPx(q, x + Math.cos(i / n * TAU) * r, y + Math.sin(i / n * TAU) * r, c, al); };
+const sixRing = () => {};          // (2026-12-29: the rings round his coins are gone. A coin that's hit shakes and spins)
 
 // ---------------------------------------------------------------- effects: the tricks
 // shot through his own hat: scraps of felt thrown out
@@ -235,7 +234,6 @@ FX_KINDS.sixNet = function (q, e, u, dt, t) {
     const b = t - L[j - 1].t, T = L[j].t - L[j - 1].t; if (b < 0 || b > T + 0.16) continue;
     const A = e.C[L[j - 1].c], B = e.C[L[j].c], n = Math.hypot(B.x - A.x, B.y - A.y) || 1, hd = clamp(b / Math.min(T, 0.085), 0, 1), al = b < T ? 1 : 1 - (b - T) / 0.16;
     for (let i = 0; i <= n * hd; i++) { const k = i / n, d = hd - k, x = lerp(A.x, B.x, k), y = lerp(A.y, B.y, k), c = d < 0.12 && b < T ? '#ffffff' : al > 0.6 ? '#fff0c0' : al > 0.3 ? '#ffce6a' : '#b87a28'; if (al < 0.5 && (i + j) % 3 === 0) continue; sixPx(q, x, y, c, al); if (d < 0.1 && b < T) { sixPx(q, x, y - 1, '#ffe69c'); sixPx(q, x, y + 1, '#ffe69c'); } }
-    if (b > T && b < T + 0.07) for (const [i, k] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]) for (let z = 4; z < 8; z++) sixPx(q, B.x + i * z, B.y + k * z, '#ffffff');
   }
   q.globalAlpha = 1;
 };
@@ -371,8 +369,7 @@ FX_KINDS.sixShard = function (q, e, u, dt, t) {
     for (let i = 0; i < 7; i++) { const j = k - 0.02 - i * 0.022; if (j > 0) sixPx(q, lerp(e.x0, e.x1, j) + (hash2(i, Math.floor(t * 30), e.seed) - 0.5) * 12, fall(j) - 18, '#ffffff', 0.7); }
     q.globalAlpha = 1; return;
   }
-  const b = dt - T, f = Math.floor(b * 30), v = b / (e.life - T);
-  if (f < 2) for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + e.seed, n = (f ? 11 : 17) * (i % 2 ? 0.6 : 1); for (let r = 2; r < n; r += 0.8) sixPx(q, e.x1 + Math.cos(a) * r, e.y1 + Math.sin(a) * r, r < n * 0.6 ? '#ffffff' : '#ffe9a8', 1, r < 5 ? 2 : 1, r < 5 ? 2 : 1); }
+  const b = dt - T, v = b / (e.life - T);
   for (let i = 0; i < 18; i++) { const a = -Math.PI / 2 + (hash2(i, 1, e.seed) - 0.5) * 4.4, sp = (50 + 110 * hash2(i, 2, e.seed)) * (1 - Math.exp(-b * 4)) / 2.2, X = e.x1 + Math.cos(a) * sp, Y = Math.min(e.fy + 2, e.y1 + Math.sin(a) * sp + 190 * b * b), r = 1 + 2.6 * hash2(i, 3, e.seed), ph = b * 12 + i; if (hash2(i, 4, e.seed) < v * 1.3 - 0.4) continue; for (let m = 0; m < r; m++) sixPx(q, X + m * Math.cos(ph), Y + m * Math.sin(ph), Math.sin(ph) > 0.5 ? G[4] : i % 3 ? G[2] : G[1], 1, 2, 1); }
   q.globalAlpha = 1;
 };

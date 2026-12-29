@@ -105,7 +105,7 @@ const NEW_WEAPONS = {
     fx: { stagMul: 1.25 }, text: "Tess's shots deal 25% more stagger.", fx5: { stagMul: 1.4 }, text5: "Tess's shots deal 40% more stagger.",
     needs: [['ironBand', 2], ['runeCore', 1]], embers: 210 },
   crestBow:     { name: 'Crestfeather Bow', slot: 'weapon', who: 'archer', rar: 3, stat: { str: 18, crit: 8 },
-    fx: { primed: 0.35 }, text: 'After a counter, Tess deals 35% more damage on her next turn.', fx5: { primed: 0.55 }, text5: 'After a counter, Tess deals 55% more damage on her next turn.',
+    fx: { crestPrime: 0.35 }, text: 'After a counter, Tess deals 35% more damage on her next turn.', fx5: { crestPrime: 0.55 }, text5: 'After a counter, Tess deals 55% more damage on her next turn.',
     needs: [['duskFeather', 4], ['redCrest', 1]], embers: 200 },
   heartstring:  { name: 'Heartstring', slot: 'weapon', who: 'archer', rar: 4, stat: { str: 26, crit: 10 },
     fx: { critFocus: 1 }, text: 'Tess gains 1 Focus on her first critical hit each action.', fx5: { critFocus: 2 }, text5: 'Tess gains 2 Focus on her first critical hit each action.',
@@ -748,7 +748,7 @@ function lookGlows(vis, t, out) {
 }
 function lookFx(vis, q, t) {
   for (const v of vis) {
-    if (v.u.side !== 'hero' || v.u.down || !v.p) continue;
+    if (v.u.side !== 'hero' || v.u.down || !v.p || (typeof PairScene !== 'undefined' && PairScene.hides(v.u))) continue;
     const L = Looks.of(v.u.kind); if (!L || !L.aura) continue;
     const cols = (L.soul || L.core || L.rune || L.crystal || L.lamp || [L.glow, L.glow, L.glow, '#ffffff']).slice(1);
     for (let i = 0; i < 5; i++) {

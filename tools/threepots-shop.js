@@ -3,11 +3,11 @@
 // embers. What he has lies in front of you on three shelves. A click looks at it, and the button at the bottom right takes it. No card here is stronger than one you win in a fight.
 // (Four cards are there from the start. Twelve more, the user: "lets add some cards to the shop! like shop only cards, can be some normal enemies?", each once you have met whoever is on it: the
 // game says what is on sale. The shelf grows a second row, then pages. What you have bought stands last.)
-// (On its own, the card game has no embers: the cards are won like any other, and the cloths and chips are simply there to choose from.)
+// On its own, the card game has no embers. The cloths and chips are simply there to choose from.
 (() => {
-  const U = TPUI, { DEFS, save: SAVE, host: HOST } = TP, { keep, textOf } = TP.parts, { Stage, tap, over, head, foot, card, reading, lines, verb, SHADE, SLAB, STILL, CW, CH, BW } = U;
+  const U = TPUI, { DEFS, save: SAVE, host: HOST } = TP, { keep } = TP.parts, { Stage, tap, over, head, foot, card, lines, verb, SHADE, SLAB, STILL, CW, CH } = U;
   const LOOK = { '': 'HOUSE', blossom: 'BLOSSOM', moon: 'MOONLIGHT', dawn: 'FIRST LIGHT' }, looks = (kind, say0, say) => Object.keys(LOOK).map(v => ({ id: v && kind + '-' + v, kind, v, name: LOOK[v], say: v ? say : say0 }));
-  const WARES = Object.keys(DEFS).filter(id => DEFS[id].shop), SHELF = [{ k: 'CARDS', L: [] }, { k: 'CLOTHS', L: looks('cloth', 'Every table has a cloth of its own.', 'It covers every table you play at.') }, { k: 'CHIPS', L: looks('chips', 'White, red and gold.', 'They go in every pot you play for.') }];
+  const WARES = Object.keys(DEFS).filter(id => DEFS[id].shop), SHELF = [{ k: 'CARDS', L: [] }, { k: 'CLOTHS', L: looks('cloth', "The Dealer's green cloth.", 'It covers every table you play at.') }, { k: 'CHIPS', L: looks('chips', "The Dealer's original set.", 'They go in every pot you play for.') }];
   const Shop = {
     r: 0, i: 0, page: 0, rows: 1, pageT: -9, pageD: 1, selT: -9, deny: -9, putT: -9, was: '', got: null, landed: 0, line: '', lineT: -99, shown: null,
     shelves: () => (HOST ? SHELF : SHELF.slice(1)), it() { const S = this.shelves(); this.r = Math.min(this.r, S.length - 1); this.i = Math.min(this.i, S[this.r].L.length - 1); return S[this.r].L[this.i]; },
@@ -30,9 +30,9 @@
     // the next page of cards, or the one before
     turn(p) { const n = Math.ceil(SHELF[0].L.length / (this.rows * 4)); p = clamp(p, 0, Math.max(0, n - 1)); if (p === this.page) return false; this.pageD = p > this.page ? 1 : -1; this.page = p; this.pageT = Proto.t; return true; },
     flip(d) { const per = this.rows * 4, n = Math.ceil(SHELF[0].L.length / per), p = this.page + d; if (p < 0 || p >= n) { snd('deny'); return; } if (this.r) { this.turn(p); snd('uiMove'); } else this.pick(0, Math.min(p * per + this.i % per, SHELF[0].L.length - 1)); },
-    // the button: buy it, put it on, or put the card in your deck
+    // Buy it, put it on, or open the deck editor with this card selected.
     take() {
-      const w = this.it(); if (this.has(w)) { if (w.kind === 'card') { if (SAVE.deck.includes(w.id)) { snd('deny'); return; } snd('ok'); this.leftT = Proto.t; Proto.go('tpDeck', { put: w.id, from: 'tpShop' }, 'cut'); } else if (this.on(w)) snd('deny'); else { this.put(w); keep(); } return; }
+      const w = this.it(); if (this.has(w)) { if (w.kind === 'card') { snd('ok'); this.leftT = Proto.t; Proto.go('tpFields', { edit: true, focus: w.id }, 'cut'); } else if (this.on(w)) snd('deny'); else { this.put(w); keep(); } return; }
       if (HOST.embers < this.price(w)) { this.deny = Proto.t; snd('deny'); this.tell(`You need ${this.price(w) - HOST.embers} more for that. I'll keep it here for you.`); return; }
       this.empty = false; const n = SHELF[0].L.filter(this.has).length; if (w.kind === 'card') { SAVE.coll.push(w.id); TP.gained(w.id); this.got = { id: w.id, t: Proto.t }; this.landed = 0; } else { (SAVE.bought = SAVE.bought || []).push(w.id); this.put(w); } HOST.buy(w.id, SAVE); snd('coin');
       this.tell(!this.left().length ? "That's everything I had." : w.kind === 'card' && this.more() && SHELF[0].L.every(this.has) ? "That's all for now. Meet someone new and I'll have their card too." : w.kind === 'card' ? (n ? 'Another one for your deck.' : 'Put it in your deck before you forget.') : w.kind === 'cloth' ? "I'll have it on the table when you sit down." : "I'll count them out before we start.");
@@ -63,9 +63,11 @@
       const cards = HOST && !r, rows = cards ? this.rows : 1, per = rows * 4, P = cards ? Math.ceil(S.L.length / per) : 1, i0 = cards ? this.page * per : 0, top = y + (wide ? 0 : 13), room = (h - (wide ? 0 : 13)) / rows, st = (w - lw - 16) / 4, slide = cards ? 1 - ease(t - this.pageT, 0.2) : 0; if (wide) drawT(g, T, x + 5, y + (h - T.th) / 2 - (P > 1 ? 17 : 1)); else drawT(g, T, x + 8, y + 2);
       S.L.slice(i0, i0 + per).forEach((it, j) => {
         const i = i0 + j, by = wide ? y + Math.floor(j / 4) * room : j < 4 ? y : top + Math.floor(j / 4) * room, bh = wide || j >= 4 ? room : room + 13, top0 = top + Math.floor(j / 4) * room, foot0 = top0 + room, on = here && i === this.i, cx = Math.round(x + lw + 6 + st * (j % 4 + 0.5) + slide * 18 * this.pageD), bx = cx - st / 2, ov = over(bx, by, st, bh), a = on ? ease(t - this.selT, 0.14) : 0, mine = this.has(it), use = this.on(it), up = Math.round(a * 4 + (ov && !on && !Stage.touch ? 2 : 0)), hot = on || ov, th = room - 17, ty = top0 + 3 - up; g.save(); g.globalAlpha *= 1 - slide;
-        tap(bx, by, st, bh, 'w' + r + i, () => this.pick(r, i), { pad: 0, hold: it.kind === 'card' ? { id: it.id } : undefined }); if (on) TPLook.glow(cx, ty + th / 2, 44 + 6 * a);
-        if (it.kind === 'card') { const n = wide ? 0 : 5, z = Math.min(1.25, (th - n) / (CH + 2), (st - 7) / CW); const X = cx - CW * z / 2, Y = (n ? top0 + 5 - up / 2 : ty) + (th - CH * z) / 2 + 1; card(g, { id: it.id }, X, Y, { z, sel: on }); if (this.fresh(it)) this.tag(X + CW * z - 15, Y - 3);          // (upright: the number on its corner keeps clear of the shelf's name)
-        if (ov) U.HOVER = { id: it.id }; }
+        const hit = 'w' + r + i, press = U.Press;
+        if (cards && Stage.touch && press?.h?.id === hit && !press.moved && t - press.t > 0.35 * (Proto.animationRate ?? 1)) this.pick(r, i);
+        tap(bx, by, st, bh, hit, () => this.pick(r, i), { pad: 0 }); if (on) TPLook.glow(cx, ty + th / 2, 44 + 6 * a);
+        if (it.kind === 'card') { const face = TPFieldCards.view(it), n = wide ? 0 : 5, z = Math.min(1.25, (th - n) / (CH + 2), (st - 7) / CW); const X = cx - CW * z / 2, Y = (n ? top0 + 5 - up / 2 : ty) + (th - CH * z) / 2 + 1; card(g, face, X, Y, { z, sel: on }); if (this.fresh(it)) this.tag(X + CW * z - 15, Y - 3);          // (upright: the number on its corner keeps clear of the shelf's name)
+        if (ov) U.HOVER = face; }
         else if (it.kind === 'cloth') this.fold(it.v, cx, ty + th / 2 + 1, Math.min(st - 8, 58), Math.min(th, 46), on, hot);
         else { const z = Math.min(2.4, st / 24, th / 21), y0 = ty + th / 2 + 6 * z; g.save(); g.translate(cx, y0); g.scale(z, z); for (let q = 0; q < 4; q++) TPFeel.chipAt(-3.4, 1 - q * 3, q + 2, 1, it.v, true); for (let q = 0; q < 2; q++) TPFeel.chipAt(5.2, 2.6 - q * 3, q + 1, 1, it.v, true); g.restore(); if (on) this.frame(cx - st / 2 + 5, ty + 1, st - 10, th - 1); }
         // its price, or that it is yours
@@ -90,13 +92,13 @@
     },
     // what you are looking at, close up: a card to read, or your table with the cloth or the chips on it
     show(w, x, y0, pw, y1) {
-      const g = UI.g, t = Proto.t, a = ease(t - this.selT, 0.16); if (w.kind === 'card') { reading({ id: w.id }, Math.round(x + (pw - BW) / 2), y0, y1, true); return; }
+      const g = UI.g, t = Proto.t, a = ease(t - this.selT, 0.16); if (w.kind === 'card') { TPFieldCards.inspect(w, { x, w: pw }, y0, y1, '', false, true); return; }
       const L = U.layout(3), fresh = this.on(w) && t - this.putT < 0.5, cloth = w.kind === 'cloth' ? w.v : SAVE.cloth || '', chips = w.kind === 'chips' ? w.v : SAVE.chips || '', T = this.table(cloth), T0 = fresh && w.kind === 'cloth' && this.table(this.was), N = bigText(w.name, 2, HOT[0], { outline: INK, shear: -0.04 }), Ls = lines(w.say, pw - 8), wh = N.th + Ls * 10 + 14, hh = y1 - y0 - wh, near = w.kind === 'chips' ? 2.3 : 1, s = Math.min((pw - 6) / (L.tw + 10), (hh - 6) / (L.th + 10)), bw = L.tw * s, bh = L.th * s, bx = Math.round(x + (pw - bw) / 2), by = Math.round(y0 + Math.max(2, (hh - bh) / 2) + (1 - a) * 6), m = T && T.m;
       g.save(); g.globalAlpha = a; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.fillStyle = 'rgba(3,2,5,0.5)'; g.beginPath(); g.roundRect(bx - 2, by + 3, bw + 6, bh + 5, 6); g.fill(); if (!T) { g.restore(); return; }
       // (chips: nearer, over the middle pot)
       g.beginPath(); g.rect(bx - m * s, by - m * s, bw + m * 2 * s, bh + m * 2 * s); if (near > 1) g.clip(); g.translate(bx + bw / 2, by + bh / 2); g.scale(s * near, s * near); g.translate(-L.tx - L.tw / 2, -(near > 1 ? L.mid : L.ty + L.th / 2)); const lay = (Q, f) => { g.save(); if (f < 1) { g.beginPath(); g.rect(L.tx - m, L.ty - m, (L.tw + m * 2) * f, L.th + m * 2); g.clip(); } g.drawImage(Q.c, L.tx - m, L.ty - m, L.tw + m * 2, L.th + m * 2); g.restore(); }; if (T0) lay(T0, 1); lay(T, T0 ? ease(t - this.putT, 0.4) : 1);
-      // (a game half played: their cards are face down here, yours are the first of your deck)
-      const z = L.zOf(3), D = SAVE.deck.length > 4 ? SAVE.deck : ['b1', 'c1', 'l1', 's1', 'b2']; [[0, 0, 1], [1, 0, 1], [1, 1, 1], [2, 0, 1], [0, 0, 0], [0, 1, 0], [1, 0, 0], [2, 0, 0], [2, 1, 0]].forEach(([p, i, pl], j) => { const [cx, cy] = L.slot(p, pl, i, 3); card(g, { id: D[(j + 1) % D.length] }, cx, cy, pl ? { z, back: 1 } : { z }); });
+      // Show a few starter cards without revealing later opponents.
+      const z = L.zOf(3), D = ['b1', 'c1', 'l2', 's3', 'b2']; [[0, 0, 1], [1, 0, 1], [1, 1, 1], [2, 0, 1], [0, 0, 0], [0, 1, 0], [1, 0, 0], [2, 0, 0], [2, 1, 0]].forEach(([p, i, pl], j) => { const [cx, cy] = L.slot(p, pl, i, 3); card(g, TPFieldCards.view({ id: D[(j + 1) % D.length] }), cx, cy, pl ? { z, back: 1 } : { z, free: true }); });
       const Z = near > 1 ? 2.2 : 1.7, drop = fresh && w.kind === 'chips' ? t - this.putT : 9; for (let p = 0; p < 3; p++) { g.save(); g.translate(L.px(p) + L.pw / 2, L.mid + 5); g.scale(Z, Z); [[-9, 0, 5], [6, -1.6, 3], [0, 4, 2 + p]].forEach(([dx, dy, n], q) => { for (let j = 0; j < n; j++) { const f = clamp((drop - q * 0.05 - j * 0.03) / 0.16, 0, 1); if (f > 0) TPFeel.chipAt(dx, dy - j * 3 - (1 - f * f) * 26, j + q + p, 1, chips, true); } }); g.restore(); }
       g.restore(); if (near > 1) { g.save(); g.globalAlpha = a; for (const [c, o, lw] of [[INK, 1.5, 3], ['#8a5a26', 1, 1.4], ['#ffd27a', 0.6, 0.5]]) { g.strokeStyle = c; g.lineWidth = lw; g.strokeRect(bx - m * s - o, by - m * s - o, bw + m * 2 * s + o * 2, bh + m * 2 * s + o * 2); } g.restore(); }
       const ty = Math.round(Math.min(by + bh + m * s + 6, y1 - wh + 4)); g.save(); g.globalAlpha = a; drawT(g, N, Math.round(x + pw / 2 - N.tw / 2), ty); uiWrapLines(w.say, pw - 8, {}).forEach((q, i) => uiText(q, x + pw / 2, ty + N.th + 14 + i * 10, { color: CREAM, align: 'center' })); g.restore();
@@ -107,12 +109,12 @@
       U.TIP = null; U.HOVER = null; const g = UI.g, t = Proto.t, wide = Stage.wide; this.look();
       if (this.got) { const s = t - this.got.t - 0.1, cx = W / 2; g.fillStyle = '#0b0708'; g.fillRect(0, 0, W, H); const gl = g.createRadialGradient(cx, H * 0.46, 10, cx, H * 0.46, Math.max(W, H) * 0.6); gl.addColorStop(0, '#5a2410'); gl.addColorStop(1, 'rgba(11,7,8,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H); tap(0, 0, W, H, 'got', () => this.key('Enter'), { pad: 0 }); TP.landing(this, this.got.id, s, 'YOURS NOW', `${verb()} anywhere to go on.`); return; }
       backdrop(1, wide ? 'THE SHOP' : 'SHOP', Proto.age, 260, { wordN: 7 }); for (const w of SHELF[1].L) if (!this.table(w.v)) break;          // (the cloths are made one after another, a little of each frame)
-      const w = this.it(), mine = this.has(w), S = this.shelves(), y0 = head(HOST ? (wide ? "THE DEALER'S SHOP" : 'SHOP') : wide ? 'CLOTHS AND CHIPS' : 'YOUR TABLE', { n: 2 }) + 2, act = !mine ? { k: `BUY ${this.price(w)}`, hot: true } : w.kind === 'card' ? (SAVE.deck.includes(w.id) ? { k: 'IN YOUR DECK', off: true } : { k: 'PUT IN DECK', hot: true }) : this.on(w) ? { k: 'IN USE', off: true } : { k: 'USE THIS', hot: true };
+      const w = this.it(), mine = this.has(w), S = this.shelves(), y0 = head(HOST ? (wide ? "THE DEALER'S SHOP" : 'SHOP') : wide ? 'CLOTHS AND CHIPS' : 'YOUR TABLE', { n: 2 }) + 2, act = !mine ? { k: `BUY ${this.price(w)}`, hot: true } : w.kind === 'card' ? { k: 'EDIT DECK', hot: true } : this.on(w) ? { k: 'IN USE', off: true } : { k: 'USE THIS', hot: true };
       const said = this.line && t - this.lineT < 7, y1 = foot(said ? `The Dealer: "${this.line}"` : `${verb()} something to see it up close.`, [{ k: 'BACK', click: () => Proto.key('Escape') }, Object.assign(act, { id: 'take', click: () => this.take() })], { deny: this.deny });
       if (wide) {
         const pw = Math.min(250, Math.max(182, Math.round(W * 0.34))), px = W - pw - 6, rw = px - (HOST ? 72 : 14), top = y0 + 5, all = y1 - top - 2, tall = HOST && S[0].L.length > 4 && all >= 236, rh = Math.min(104, Math.floor((all - (tall ? Math.round(all * 0.52) : 0)) / (S.length - (tall ? 1 : 0)))), h0 = tall ? Math.min(176, Math.round(all * 0.52)) : rh, py = HOST ? 30 : 8; this.fit(tall ? 2 : 1); if (HOST) this.purse(3);
         // (he stands at the end of his shelves)
-        if (HOST) U.dealer(px - 72, y1 - 96 + (Math.sin(t * 2.2) > 0.3 ? 1 : 0), 2); this.show(w, px, py, pw, y1 - 4); S.forEach((q, r) => this.shelf(q, r, 0, top + (r ? h0 + (r - 1) * rh : 0) + (S.length < 3 ? 10 : 0), rw, (r ? rh : h0) - 6));
+        if (HOST) U.dealer(px - 72, y1 - 96 + (Math.sin(t * 2.2) > 0.3 ? 1 : 0), 2); S.forEach((q, r) => this.shelf(q, r, 0, top + (r ? h0 + (r - 1) * rh : 0) + (S.length < 3 ? 10 : 0), rw, (r ? rh : h0) - 6)); this.show(w, px, py, pw, y1 - 4);
       } else {
         this.fit(1); const rh = clamp(Math.floor((y1 - y0) * 0.178), 70, 96), sy = y1 - rh * S.length - 1; if (HOST) this.purse(3); const him = HOST && W > 250, pw = him ? W - 84 : W - 12; if (him) U.dealer(W - 82, sy - 92 + (Math.sin(t * 2.2) > 0.3 ? 1 : 0), 2);
         this.show(w, 4, y0 + 2, pw, sy - 4); S.forEach((q, r) => this.shelf(q, r, 0, sy + r * rh, W - 8, rh - 5));

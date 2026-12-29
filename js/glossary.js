@@ -27,7 +27,9 @@ const GLOSSARY = [
   { id: 'sleep', name: 'Sleep', icon: 'sleep', unit: 'turn', short: 'Skips turns. Wakes up when hit.',
     full: 'Skips its turns and can\'t block. It wakes up when a hit lands on it. Poison, Burn and Bleeding don\'t wake it.' },
   { id: 'stun', name: 'Stun', icon: 'stun', unit: 'turn', short: 'Skips its next turn.',
-    full: 'Skips its next turn and can\'t block until then.' },
+    full: "Skips its next turn and can't block until then. A stunned party member can't be stunned again until they take a turn." },
+  { id: 'stunGuard', name: 'Stun Guard', icon: 'lockGuard', short: "Can't be stunned again until they take a turn.",
+    full: 'After Stun, this party member resists further Stuns until they spend a turn. Skipped turns, swaps and free moves keep this protection. Other effects can still land.' },
   { id: 'frozen', name: 'Frozen', icon: 'frozen', unit: 'turn', short: 'Skips turns. Takes extra damage.',
     full: 'Skips its turns and can\'t block. A physical hit breaks the ice and does extra damage. Spells don\'t break it.' },
   // (v0.87.3) the push rules, once a push has been seen; the icon shows on one that has taken all it can before its turn
@@ -43,8 +45,8 @@ const GLOSSARY = [
   { id: 'confused', name: 'Confused', icon: 'confused', unit: 'action', short: 'Sometimes hurts itself.',
     full: 'About half of its turns, it hits itself instead and loses the turn.' },
   // (plan 27 step 6) the Storm Ridge's rule
-  { id: 'static', name: 'Static', icon: 'static', short: 'Storm hits hurt more. At 3, they stun.',
-    full: "Storm hits that get through leave Static, up to 3. Each one makes storm hits hurt 15% more. At 3, a storm hit that isn't blocked CLEAN stuns. Block one CLEAN and all of it jumps back at the attacker as a bolt. Swapping out clears it." },
+  { id: 'static', name: 'Static', icon: 'static', short: 'Storm hits hurt more. At 3, they can stun.',
+    full: "Storm hits that get through leave Static, up to 3. Each one makes storm hits hurt 15% more. At 3, a storm hit that isn't blocked CLEAN stuns unless Stun Guard is active. Block one CLEAN and all of it jumps back at the attacker as a bolt. Swapping out clears it." },
   // (plan 25, the Brazier Bearer)
   { id: 'stoked', name: 'Stoked', icon: 'stoked', short: 'Its next fire move does 30% more damage.',
     full: 'Its next fire move does 30% more damage. Brazier Bearers feed hot coals to the whelps to Stoke them, and an Ember Whelp can Stoke itself with Wing Fan. If its fire backfires while it is Stoked, the backfire burns 30% more too.' },
@@ -139,8 +141,8 @@ const GLOSSARY = [
   { id: 'plate', name: 'Plate', icon: 'plate', short: 'Blocks some physical damage.',
     full: 'Takes away the same amount of damage from every physical hit, so small hits are hurt the most. Magic goes right through. Breaking the enemy knocks its Plate off until it gets up.' },
   // (v0.87.4) bosses and statuses
-  { id: 'bossRes', name: 'Boss', icon: 'bossRes', short: 'Some effects don\'t work on it.',
-    full: 'Bosses can\'t be put to Sleep, Confused or Doomed. Stun and Freeze make a boss lose one turn, and then it can\'t be stunned or frozen again for two of its turns. Blind, Silence, Weakened and Slow last half as long. Poison hurts half as much. Each boss also can\'t be hit by one more effect of its own. Burn, Bleeding, Vulnerable and breaking it work as usual. Bosses can be pushed back too, but it takes more.' },
+  { id: 'bossRes', name: 'Boss', icon: 'bossRes', short: 'Immune to Doom, Sleep and Confusion.',
+    full: 'All bosses are immune to Doom, Sleep and Confusion. Check the crowned shield for the full list on each boss. When they work, Blind, Silence, Weakened, Slow and Paralysis last half as long, rounded up. Poison deals half damage. After losing a turn to Stun or Freeze, the boss is immune to both for two turns. Most bosses can be delayed up to 30% of a turn. The Frozen Bearer caps at 20%. At a major phase change, some bosses clear all harmful effects and recover from Break. After the phase move, they act again immediately. Marks and Study stay.' },
   { id: 'lockGuard', name: 'On guard', icon: 'lockGuard', unit: 'turn', short: 'Can\'t be stunned or frozen for now.',
     full: 'A boss that just lost a turn to Stun or Freeze can\'t be stunned or frozen again for two of its turns.' },
   // (v0.53.0, plan 16) the new monsters' tricks
@@ -148,8 +150,8 @@ const GLOSSARY = [
     full: 'It is hiding in the mist, so it dodges much more. It stays there until it attacks. Marks still make it worse at dodging, and spells always hit.' },
   { id: 'aloft', name: 'Out of reach', icon: 'aloft', short: 'Swords do less damage. Arrows and spells do full.',
     full: 'It is too high to reach. Physical hits that aren\'t arrows do only part of their damage (half or less). Arrows and magic do full damage. Break it and it falls into reach. Some are also hard to break with swords, and some stay on the ground for a while before they climb back up.' },
-  { id: 'shock', name: 'Shock', icon: 'stun', short: 'Only a clean block stops its Stun.',
-    full: 'Some charges hit with so much force that a good block isn\'t enough. You still take less damage, but you are Stunned anyway. Only a clean block stops the Stun. The Thunder Ram\'s Thunder Charge does this.' },
+  { id: 'shock', name: 'Shock', icon: 'stun', short: 'A good block can still leave you stunned.',
+    full: "Against attacks like the Thunder Ram's Thunder Charge, a good block reduces damage but still lets Stun through. A clean block or Stun Guard stops the Stun." },
   // (plan 23, Bell Wardens)
   { id: 'inTune', name: 'In tune', icon: 'inTune', short: 'Its next attack is 25% stronger and gives a bad effect. Hit it to stop that.',
     full: 'When one Warden rings, the other is in tune. If it attacks while in tune, the attack is 25% stronger and leaves one of you with a bad effect. Any hit that lands on it knocks it out of tune. Her songs undo their bad effects.' },
@@ -198,6 +200,10 @@ const GLOSSARY = [
     full: "Celestia hit this foe with Follow the Light equipped. The next ally to hit it recovers HP equal to 20% of the damage they deal." },
   { id: 'upPassed', name: 'Passed On', icon: 'upPassed', short: 'The next ally to attack deals 25% more damage.',
     full: 'Sophie used an Echo. The next ally to attack deals 25% more damage. From her Pass It On upgrade.' },
+  { id: 'upLock', name: "Can't Put It Out", icon: 'upLock', short: "His Heat can't go down.",
+    full: "Heat stays full for this many more of his turns. Getting hit doesn't lower it, and neither does spending it. From the Can't Put It Out upgrade." },
+  { id: 'upSun', name: 'Sunrise', icon: 'upSun', short: 'Her next attack deals more damage.',
+    full: 'Each Resonance Celestia spends makes her next attack deal 20% more damage. From her Sunrise upgrade.' },
   { id: 'studied', name: 'Studied', icon: 'studied', short: "Win to learn a move you witnessed.",
     full: "Get a CLEAN release on Study. Keep Tess on her feet and on the field when that foe uses its special move. Win the fight to add the move to Lore under Skills." },
   { tab: 'Characters', cat: 'Celestia, healer' },
@@ -244,7 +250,7 @@ const GLOSSARY = [
   { id: 'counter', name: 'Counter', short: 'Block every hit clean to strike back.',
     full: 'Block every hit of an enemy\'s attack clean, and your fighter strikes back right away. Counters fill the enemy\'s stagger bar. Dodging never leads to a counter.' },
   { id: 'swap', name: 'Swap', short: 'Trade a fighter with one on the bench.',
-    full: 'Use Lineup at camp to pick who starts with {hero}. In battle, use More, then Swap once per turn. The newcomer takes the outgoing fighter’s turn. The first swap gives a free attack. Time it cleanly for bonuses. It recharges after three party turns. You can still swap while you wait.' },
+    full: 'Use Lineup at camp to pick who starts with {hero}. In battle, use More, then Swap once per turn. The newcomer takes the outgoing fighter’s turn. The first swap gives a free attack that needs no timing. It recharges after three party turns. You can still swap while you wait.' },
   { id: 'items', name: 'Items', short: 'Your pouch. Anyone can use them.',
     full: 'You carry a pouch of bottles: up to 5 of each kind. It stays with you between runs. Anyone in the party can use one from the Item command. You find more after fights and on the road.' },
   { id: 'analyze', name: 'Analyze', short: 'Look at an enemy. Costs no turn.',
@@ -265,10 +271,10 @@ const GLOSSARY = [
   { id: 'lvBonus', name: 'Level-up bonus', short: 'Pick a stat, then stop the wheel.',
     full: 'After the rolls, pick one stat. "Up to +" shows the bright number, the most that stat can get. Press Space to slow the wheel down. It passes a few more numbers before it stops, so press before yours gets to the blade. It also speeds up while you wait. The bright number is thin, with the smallest number on each side. Numbers count 10 times for HP, 3 times for DEF and RES, and 2 times for CRIT, which also makes critical hits stronger. A stat that is low for this level can land on the 4. The others can land on the 2. If you miss the bright number, you can keep what you got or spin once more on a harder wheel, where the +1s are 0. The new number replaces the old one, even if it is lower.' },
   { id: 'upgrades', name: 'Upgrades', when: () => coachTaught('lvUp') || coachTaught('upTown'), short: 'Pick 1 of 2 every 5 levels.',
-    full: 'Every 5 levels, up to level 30, a fighter picks one of two upgrades. It works in every run, starting with the next fight. To change a pick, go to the Gate in town, open Party, then Upgrades. Changing is free. You can\'t change picks during a run.' },
+    full: 'Every 5 levels, up to level 50, a fighter picks one of two upgrades. It works in every run, starting with the next fight. To change a pick, go to the Gate in town, open Party, then Upgrades. Changing is free. You can\'t change picks during a run.' },
   { id: 'boons', name: 'Boons', short: 'Pick one after a won fight. Lasts the run.',
     full: 'After you win a fight, pick one boon or take nothing. The choices are one for each fighter on the field and one for the whole party. A fighter\'s boon only helps that fighter. Boons last until the run ends. Shops sell them too, and you can learn one at a rest.' },
-  { id: 'followUp', name: 'Follow-ups', when: () => glossSeen('followUp') || (typeof fuOpenIn === 'function' && fuOpenIn(Run.s)), short: 'An ally steps in and hits too.',
+  { id: 'followUp', name: 'Follow-ups', when: () => glossSeen('followUp') || glossTaught('followUp') || (typeof fuOpenIn === 'function' && fuOpenIn(Run.s)), short: 'An ally steps in and hits too.',
     full: 'After someone\'s attack, another fighter can step in and hit the same enemy. You press nothing, and it doesn\'t use their turn. A follow-up can\'t miss. It can be a critical hit, using that fighter\'s own CRIT. It doesn\'t fill the stagger bar, and it never starts another follow-up. Some boons and level upgrades give a fighter a follow-up. Once you have one, boons that make follow-ups stronger start to show up. Tess can shoot from the bench.' },
   { id: 'money', name: 'Gold and embers', short: 'Gold for shops. Embers for town.',
     full: 'Gold is for shops on the road. Embers come home with you, and you spend them in town to craft gear.' },
@@ -280,7 +286,7 @@ const GLOSSARY = [
   { id: 'focus', name: 'Focus', short: 'Pays for skills.',
     full: 'Skills cost Focus. Each party member gets their own Focus from clean presses in their basic attack, from clean blocks, and from Brace. Clean-hit and critical-hit refunds share the Focus spent. Spells keep a minimum cost of 1 after hit refunds. Free or fully refunded skills give no hit refund.' },
   { id: 'stagger', name: 'Stagger and Broken', short: 'Fill it to break the enemy.',
-    full: 'Clean hits, clean blocks and counters fill Stagger. A Broken enemy skips its next turn, takes 50% more damage and can\'t dodge. After the skipped turn, elites wait 15% less time to recover and bosses wait 30% less.' },
+    full: 'Clean hits, clean blocks and counters fill Stagger. A Broken enemy skips its next turn, takes 50% more damage and can\'t dodge. After the skipped turn, elites recover 15% sooner and most bosses recover 30% sooner. The Frozen Bearer and Brack recover 50% sooner.' },
   { id: 'elements', name: 'Elements', short: 'Weak: takes more. Resists: takes less.',
     full: 'Many moves have an element: fire, frost, storm, water, earth, wind or light. An enemy weak to it takes 50% more damage, and WEAK! comes up over it. One that resists it takes half. Analyze shows what you\'ve found out.' },
   // (plan 16, Bell Wardens)
@@ -292,7 +298,7 @@ const GLOSSARY = [
 {
   const kin = k => (typeof KITS !== 'undefined' && KITS[k] ? KITS[k].name : k.charAt(0).toUpperCase() + k.slice(1));
   const LESSONS = [
-    ['First fights', [['menu', 'The commands'], ['grades', 'Timing'], ['skills', 'Skills'], ['brace', 'Brace'], ['counter', 'Counter'], ['heat', 'Heat'], ['stagger', 'Stagger'], ['items', 'Items'], ['speed', 'Speed'], ['dodge', 'Dodge'], ['evasion', 'Evasion'], ['analyze', 'Analyze'], ['ultReady', 'Ultimate ready'], ['plates', 'Plates'], ['swap', 'The bench']]],
+    ['First fights', [['menu', 'The commands'], ['grades', 'Timing'], ['skills', 'Skills'], ['brace', 'Brace'], ['counter', 'Counter'], ['heat', 'Heat'], ['stagger', 'Stagger'], ['items', 'Items'], ['speed', 'Speed'], ['dodge', 'Dodge'], ['evasion', 'Evasion'], ['analyze', 'Analyze'], ['ultReady', 'Ultimate ready'], ['plates', 'Plates'], ['followUp', 'Follow-ups'], ['swap', 'The bench']]],
     ['The run', [['map', 'The road'], ['boons', 'Boons'], ['embers', 'Embers'], ['arts', 'Skills']]],
     ['The party', [['mage', kin('mage') + ': how she fights'], ['elements', 'Elements'], ['duelist', kin('duelist') + ': how he fights'], ['unmask', 'Mask off'], ['archer', kin('archer') + ': how she fights'], ['study', 'Study'], ['healer', kin('healer') + ': how she fights']]],
     ['Levels', [['lvRoll', 'Levels'], ['lvBonus', 'The bonus'], ['lvWheel', 'The wheel'], ['lvRisk', 'Risk it'], ['lvSkill', 'New skills'], ['lvUp', 'Upgrades'], ['upTown', 'Upgrades in town']]],
@@ -344,31 +350,23 @@ const GlossNote = {
     for (const id in GLOSS_KNOW) if (!glossSeen(id) && GLOSS[id] && (!GLOSS[id].when || GLOSS[id].when())) { let ok = false; try { ok = GLOSS_KNOW[id](); } catch (e) {} if (ok) glossMet(id); }
     for (const e of GLOSSARY) if (e.id && e.when && !e.lesson && !glossSeen(e.id) && e.when()) glossMet(e.id);
   },
-  // (2026-12-23) a boss's move card is where the note sits: it glides down under it, and back
-  dy: 0, dyAt: 0,
-  under(now) { const C = typeof FOE_CARD !== 'undefined' && FOE_CARD, dt = clamp(now - this.dyAt, 0, 0.1), up = C && plateClock() - C.t >= 0 && plateClock() - C.t < 0.1 && C.y + C.h > 92 ? C.y + C.h + 5 - 96 : 0; this.dyAt = now; if (now - this.t0 < 0.05) this.dy = up; this.dy += (up - this.dy) * Math.min(1, dt * 18); return Math.round(this.dy); },
   draw(now) {
-    // Keep a newly learned entry queued through the pose, damage card and return wipe.
-    if (App.screen === 'fight' && App.F?.act?.move?.pair?.area) {
-      if (this.cur) this.t0 = now;
-      return;
-    }
-    if (typeof Coach !== 'undefined' && (Coach.on || Coach.tipLive())) return;          // (waits until a lesson, or the note offering one, is gone)
+    if (typeof Coach !== 'undefined' && (Coach.on || Coach.tipLive())) return;
+    if (!this.cur && !this.q.length) return;
+    const slot = uiNoticeSlot();
+    if (!slot) { if (this.cur) this.t0 = now; return; }
     // (three or more met at once, as in the first lesson, make one note: "4 pages added to the Glossary")
     if (!this.cur && this.q.length) { this.cur = this.q.length > 2 ? this.q.splice(0).length : this.q.shift(); this.t0 = now; }
     if (!this.cur) return;
-    // (2026-12-13) never behind the keys of a move: it waits, or starts over once they are gone
-    if (App.screen === 'fight' && App.F && App.F.act && App.F.act.actor.side === 'hero' && (!App.F.act.done || App.F.t < App.F.act.lastL + 0.65)) { if (now - this.t0 > 1.1) this.cur = null; /* (2026-12-23: it had been read; it used to start over after the move) */ this.t0 = now; return; }
     const t = now - this.t0, life = 2.6;
     if (t > life) { this.cur = null; return; }
     const many = typeof this.cur === 'number', e = many ? { name: this.cur + ' pages' } : GLOSS[this.cur]; if (!e) { this.cur = null; return; }
-    const k = Math.min(uiEase(t, 0.2), uiEase(life - t, 0.25)), name = many ? e.name : e.name.toUpperCase(), rest = ' added to the Glossary';
-    const w = (e.icon ? 14 : 0) + uiTextW(name, { track: 1 }) + uiTextW(rest) + 16, x = Math.round(AW / 2 - w / 2), y = (App.screen === 'fight' ? (typeof Tutorial !== 'undefined' && Tutorial.on() ? 134 : Menu.mode && Menu.cardAt >= App.wall - 0.1 ? clamp(Menu.cardTop - 19, 62, 96) : 96 + this.under(now)) : 4) - Math.round((1 - k) * 8);          // (in a fight, under the turn line; elsewhere above the screen's title, 2026-12-10: it covered AREA CLEARED)
-    UI.g.save(); UI.g.globalAlpha = k;
-    if (typeof UI2 !== 'undefined') uiSlab(x - 4, y, w + 8, 15, { lean: 5 });          // (plan 40)
-    else { uiBox(x, y, w, 15, 'rgba(14,7,6,0.88)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + 14, w, 1, HY.coal[3]); }
-    let tx = x + 8; if (e.icon) { glossIcon(e.icon, tx + 4, y + 7); tx += 14; }
-    uiText(name, tx, y + 11, { color: HY.gold, track: 1 }); uiText(rest, tx + uiTextW(name, { track: 1 }), y + 11, { color: HY.cream });
+    const [x, y, w] = slot, name = many ? e.name : e.name.toUpperCase();
+    const full = name + ' added to the Glossary';
+    const label = uiTextW(full) + 20 <= w ? full : '+ ' + name;
+    UI.g.save(); UI.g.globalAlpha = Math.min(uiEase(t, 0.2), uiEase(life - t, 0.25));
+    uiSlab(x, y, w, 20, { lean: 5 });
+    uiText(label, x + w / 2, y + 13, { color: HY.gold, align: 'center' });
     UI.g.restore();
   },
 };

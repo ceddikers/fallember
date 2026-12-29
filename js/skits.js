@@ -414,7 +414,7 @@ const Skit = (() => {
     let rows = uiWrapLines(text, AW - 116, { n: 2 });
     const n = rows.length <= 3 ? 2 : 1, leading = n === 2 ? 17 : 12;
     if (n === 1) rows = uiWrapLines(text, AW - 116);
-    const h = Math.max(68, 16 + rows.length * leading), y = AH - 35 - h;
+    const h = Math.max(68, (name ? 24 : 16) + rows.length * leading), y = AH - 35 - h;
     panel(g, 27, y - 1, AW - 54, h + 2, '#935444', 13);
     panel(g, 28, y, AW - 56, h, '#160e17ef', 12);
     if (name) {

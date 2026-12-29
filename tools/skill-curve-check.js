@@ -9,29 +9,39 @@ for (const name of ['core', 'engine', 'moves', 'items', 'gear', 'party-moves', '
 }
 vm.runInContext(`{
   Bank.save = () => {};
+  // The cap is 50 while the areas are still made for 30: 1 to 30 cost what they always did, and every level past it costs what 30 does.
+  assert.equal(LV_MAX, 50);
+  assert.deepEqual(UP_LEVELS, [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
+  for (let lv = 1; lv <= 30; lv++) assert.equal(lvNeed(lv), Math.round(90 + 35 * (lv - 1) + 4 * (lv - 1) ** 2));
+  for (let lv = 30; lv < 50; lv++) assert.equal(lvNeed(lv + 1) - lvNeed(lv), LV_LATE);
+  assert.deepEqual([1, 2, 3].map(n => lvPar(n, 6)), [29, 30, 30]);
+  for (const lv of [31, 40, 49]) {
+    for (const par of [29, 30]) assert.equal(lvXpK(lv, par), 1);
+    for (const par of [7, 19, 25, 28]) assert.equal(lvXpK(lv, par), Math.max(0.1, 1 - 0.3 * (lv - par - 1)));
+  }
+  assert.equal(lvCatch('hp', 30), 1);
+  assert(lvCatch('hp', 50) > lvCatch('hp', 40) && lvCatch('str', 50) > 1);
   // A swap changes the field, not who earned XP. Only reserves who never
   // came in get half, and only while they're within two levels of Ash.
   {
     const record = lv => ({ lv, xp: 0, gain: {} });
-    Bank.lv = { hero: record(28), mage: record(28), duelist: record(27), healer: record(26), archer: record(25) };
+    Bank.lv = { hero: record(40), mage: record(40), duelist: record(39), healer: record(38), archer: record(37) };
     const F = makeFight(withParty(FIGHTS.golem, [{kind:'mage'}], [{kind:'duelist'}, {kind:'healer'}, {kind:'archer'}]), {seed:7});
     const xp = () => Levels.xpOf(F, 'boss');
     // Use the last area's par with the unit test's default XP multiplier.
     F.def = {...F.def, act: 3, area: 6};
-    const pays = (kind, share = 1) => Math.round(LV_XP.boss * (LV_XP_AREA[6] || 1) * share * lvXpK(Levels.level(kind), lvPar(3, 6)));
-    const all = halves => Object.fromEntries(['hero', 'mage', 'duelist', 'healer', 'archer'].map(k => [k, pays(k, halves.includes(k) ? 0.5 : 1)]));
-    assert(pays('hero') > 0);
-    assert.deepEqual(xp(), all(['duelist', 'healer']));
+    const full = xp().hero;
+    assert(full > 0);
+    assert.deepEqual(xp(), { hero: full, mage: full, duelist: full/2, healer: full/2, archer: full });
     F.phase = 'menu';
     F.turn = F.units[1];
     assert(fightSwap(F, F.turn, F.bench[0]));
-    assert.deepEqual(xp(), all(['healer']));
-    const full = pays('mage'), archer = pays('archer');
-    Bank.lv.healer.xp = lvNeed(26) - pays('healer', 0.5);
+    assert.deepEqual(xp(), { hero: full, mage: full, duelist: full, healer: full/2, archer: full });
+    Bank.lv.healer.xp = lvNeed(38) - full/2;
     const earned = Levels.award(F, 'boss', makeRng(7));
     assert.equal(Bank.lv.mage.xp, full);
-    assert.equal(Bank.lv.archer.xp, archer);
-    assert.equal(Bank.lv.healer.lv, 27);
+    assert.equal(Bank.lv.archer.xp, full);
+    assert.equal(Bank.lv.healer.lv, 39);
     assert.equal(earned.length, 1);
     assert.equal(earned[0].bench, true);
     F.def = {...F.def, area: 1};
@@ -54,6 +64,22 @@ vm.runInContext(`{
     assert.equal(Levels.benchShare(ally), 1);
     Bank.lv = {};
   }
+  // Two cards for every fighter at every upgrade level, each with an effect of its own that the engine knows.
+  const effects = new Set();
+  for (const k in UPS) for (const lv of UP_LEVELS) {
+    assert.equal(UPS[k][lv].length, 2, k + ' ' + lv);
+    for (const id of UPS[k][lv]) {
+      const U = UPGRADES[id], keys = Object.keys(U.mod);
+      assert(U.name && U.text && keys.length, id);
+      for (const key of keys) { assert(key in FIGHT_MODS, id + ': ' + key); assert(!effects.has(key), id + ': ' + key + ' is taken'); effects.add(key); }
+    }
+  }
+  assert.equal(Object.keys(UPGRADES).length, 100);
+  Bank.lv = { hero: { lv: 29, xp: 0, gain: {} } }; Bank.story = {};
+  assert.deepEqual(Ups.owed('hero'), [5, 10, 15, 20, 25]);
+  Bank.lv.hero.lv = 50;
+  assert.equal(Ups.owed('hero').length, 10);
+  Bank.lv = {};
   for (const k in ARTS) {
     const levels = Levels.order(k).map(id => LEARN[k][id].lv);
     assert.equal(levels.length, new Set(levels).size);
@@ -289,6 +315,37 @@ vm.runInContext(`{
     assert.equal(party.extra.bless, 3);
     assert.equal(upTeam(F, h), 1);
   }
+  // The upgrades past 30 keep to the same rule as every other effect: one missed key and the move only deals its damage.
+  {
+    const said = (id, prep, key, grade) => {
+      const seen = [], emit = fightEmit;
+      fightEmit = (F, type, d) => { if (type === 'boon') seen.push(d.key); return emit(F, type, d); };
+      try { cast(id, prep, grade); } finally { fightEmit = emit; }
+      return seen.includes(key);
+    };
+    const all = h => { h.mods.upAll = 1; h.echoes = ['water', 'fire', 'wind']; };
+    const twin = (h, e) => { h.mods.upTwin = 5; e.marks = 5; };
+    const far = h => { h.mods.upPierce = 1; h.steady = h.steadyMax; };
+    for (const [id, prep, key] of [['frostLance', all, 'upAll'], ['coup', twin, 'upTwin'], ['heartseeker', far, 'upPierce']]) {
+      assert(said(id, prep, key, 'clean'), key);
+      assert(!said(id, prep, key, 'miss'), key + ' after a miss');
+    }
+  }
+  // Double Cast: her turn goes on. It isn't a new turn, and nobody gets in between.
+  {
+    // (she stands second: at the same moment the one before her in the list would go first)
+    const F = makeFight({ heroes: [{ kind: 'hero', x: 155, y: 240 }, { kind: 'mage', x: 110, y: 240 }],
+      enemies: [{ kind: 'golem', x: 440, y: 240, hpMax: 50000 }] }, { seed: 101 });
+    const h = F.units[1], e = F.units[2];
+    h.mods.upDouble = 1; h.focus = 9; h.turnN = 3; h.exposed = 2;
+    for (const u of F.units) u.next = F.now;
+    F.turn = h; F.phase = 'menu';
+    const turns = F.stats.turns, spell = KITS.mage.skills.find(id => MOVES[id].kind === 'cast' && MOVES[id].cost > 0 && !MOVES[id].ally);
+    assert(F.choose({ cmd: 'skill', move: spell, target: e.id }));
+    while (F.phase !== 'menu' && F.t < 20) F.step();
+    assert.equal(F.turn, h);
+    assert.deepEqual([h.turnN, h.exposed, F.stats.turns], [3, 2, turns]);
+  }
   for (const mode of ['ready', 'noBless', 'tooLittle', 'caster', 'secondWind', 'bench']) {
     const F = testFight('healer'), [c, ally, e] = F.units;
     c.mods.upNotYet = 2; c.chime = mode === 'tooLittle' ? 1 : 3;
@@ -337,10 +394,10 @@ vm.runInContext(`{
     Bank.lv = {};
     Bank.story = {};
     Bank.load();
-    for (const k in original.lv) if (original.lv[k].lv >= LV_MAX) original.lv[k].xp = 0;          // (nothing left to earn at the cap)
     assert.deepEqual(Bank.lv, original.lv);
     assert.equal(Ups.mine('hero').length, UP_LEVELS.length);
+    assert.equal(lvNeed(49) - Levels.rec('mage').xp, 1);
     delete globalThis.localStorage;
   }
-  console.log('XP shares, CRIT spins, save round trip, skill pacing, legacy saves, recruit introductions, equipment, move tradeoffs and six upgrade interactions passed.');
+  console.log('Levels to 50, XP shares, save round trip, 100 upgrades, skill pacing, legacy saves, recruit introductions, equipment, move tradeoffs and six upgrade interactions passed.');
 }`, ctx);

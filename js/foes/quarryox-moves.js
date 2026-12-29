@@ -61,7 +61,7 @@ Object.assign(MOVES, {
     name: 'Butt End', who: 'quarryox', reach: 22, delay: 0.8,
     lead: [[0.24, 'run1', 0.24, 'in'], [0.5, 'run2', 0.26, 'lin'], [0.62, 'bSet', 0.12, 'out']],
     blows: [
-      { at: 0.9, input: 'guard', wt: 5, str: 0.5, wind: -0.16, sfx: 'qxJab', body: true, butt: true,
+      { at: 1.1, input: 'guard', wt: 5, str: 0.5, wind: -0.16, sfx: 'qxJab', body: true, butt: true,
         keys: [[-0.16, 'bCock', 0.12], [0, 'bJab', 0.06, 'in'], [0.14, 'bJabF', 0.14, 'out']] },
     ],
     tail: [[0.46, 'spShoulder', 0.32], [1.06, 'back1', 0.6], [1.5, 'idle', 0.44, 'out']], end: 1.52,

@@ -25,7 +25,7 @@ const UltReady = {
   ribbons(g, t, front) {
     const F = App.F; if (!F || F !== this.F || !uiMotion()) return;
     for (const q of this.on) {
-      const w = App.wall - q.w0, v = View.of(q.u); if (w < 0 || w > this.LEN || !v || q.u.down) continue;
+      const w = App.wall - q.w0, v = View.of(q.u); if (w < 0 || w > this.LEN || !v || q.u.down || PairScene.hides(q.u)) continue;
       const T = this.tones(q.u), head = easeOut(clamp(w / 0.55, 0, 1)), tail = clamp((w - 0.14) / 0.6, 0, 1), y0 = v.y + (v.lift || 0);
       for (let r = 0; r < 2; r++) for (let k = 0; k < 46; k++) {
         const s = head - k * 0.011; if (s <= tail * 0.96 || s < 0) break; const an = r * Math.PI + s * 13, near = Math.sin(an) > 0; if (near !== front) continue;
@@ -42,7 +42,7 @@ const UltReady = {
     // one spark circling whoever still has theirs ready
     if (F.over) { g.globalAlpha = 1; return; }
     for (const u of F.units) if (this.ready(F, u) && !(F.act && F.act.actor === u && F.act.move.ult) && !this.on.some(q => q.u === u && App.wall - q.w0 < 0.9) && !this.wait.includes(u)) {
-      const v = View.of(u); if (!v || (v.alpha !== undefined && v.alpha < 0.9)) continue; const T = this.tones(u), y0 = v.y + (v.lift || 0) - 17;
+      const v = View.of(u); if (!v || (v.alpha !== undefined && v.alpha < 0.9) || PairScene.hides(u)) continue; const T = this.tones(u), y0 = v.y + (v.lift || 0) - 17;
       for (let k = 13; k >= 0; k--) { const an = t * 3.4 + u.x * 0.1 - k * 0.1, near = Math.sin(an) > 0; if (near !== front) continue; const x = v.x + Math.cos(an) * 14, y = y0 + Math.sin(an) * 5 + Math.sin(t * 1.7 + u.x) * 5; g.globalAlpha = (near ? 1 : 0.55) * (1 - k / 15); g.fillStyle = T[k < 2 ? 0 : k < 5 ? 1 : k < 9 ? 2 : 3]; const z = k < 1 ? 3 : k < 7 ? 2 : 1; g.fillRect(Math.round(x - z / 2), Math.round(y - z / 2), z, z); }
     }
     g.globalAlpha = 1;

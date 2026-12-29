@@ -9,7 +9,7 @@
 // "Banked Fire" was taken (the hero's Heat boon), so plan 27's Kindle boon is Long Kindle.
 
 const ASH_BOONS = {
-  freshLegs:   { party: true, tier: 1, set: true, name: 'Fresh Legs',      text: 'After at least 1 turn on the bench, swap in with 1 extra Focus and act sooner.', mod: { freshLegs: 1 } },
+  freshLegs:   { party: true, tier: 1, bench: true, set: true, name: 'Fresh Legs',      text: 'Start on the bench or rest there for a turn. On entry, gain 1 Focus and act sooner.', mod: { freshLegs: 1 } },
   wetCloaks:   { party: true, tier: 1, set: true, name: 'Wet Cloaks',      text: 'Burn on your fighters lasts 1 turn less.', mod: { wetCloaks: 1 } },
   goodCompany: { party: true, tier: 1, set: true, name: 'Good Company',    text: 'Fights you win count double toward bonds for the rest of this run.', run: { bondTwice: 1 } },
   grounded:    { party: true, tier: 1, set: true, name: 'Grounded',        text: 'Party members can only build up 2 Static, preventing a Static stun.', mod: { grounded: 1 } },

@@ -391,10 +391,10 @@ const View = {
       a.blows.forEach((b, i) => {
         if (a.done && i >= a.bi) return;          // the chain ended before this blow
         const d = b.def;
-        if (d.sfx && due(i + 'w', b.L + d.wind)) Sfx.wind(d.sfx, b.L + d.wind - t, d.mote);          // (v0.56.1: drawn out with the battle speed)
+        if (d.sfx && due(i + 'w', b.L + (d.wind || 0))) Sfx.wind(d.sfx, b.L + (d.wind || 0) - t, d.mote);          // (v0.56.1: drawn out with the battle speed)
         // (v0.85.1) an enemy blow with no sound of its own: a low swish as it winds up, so a block can be timed by ear
         // (only the first blow of a string, or one well apart from the blow before)
-        else if (!hero && !d.sfx && a.actor.side === 'enemy' && (i === 0 || b.L - a.blows[i - 1].L > 0.5) && due(i + 'tell', b.L - 0.3)) Sfx.play('foeTell', Math.max(0, b.L - 0.3 - t));
+        else if (!hero && !d.sfx && a.actor.side === 'enemy' && (i === 0 || b.L - a.blows[i - 1].L > 0.5 + 1e-6) && due(i + 'tell', b.L - 0.3)) Sfx.play('foeTell', Math.max(0, b.L - 0.3 - t));
         if (b.input === 'hold' && !d.pairHold) {
           // the charge: the blade's glow grows until the peak, where it flares (the moment to let go)
           const hv = this.of(a.actor);
@@ -1163,7 +1163,7 @@ const View = {
     if ((e.type === 'act' || e.type === 'actEnd') && e.act && e.act.actor.echoMax) {
       const a = e.act, u = a.actor, say = (text, el, t0) => { this.sayLines = (this.sayLines || []).filter(s => s.t0 + s.life > e.t - 1); this.sayLines.push({ u, text, t0, life: 1.8, color: el && MFX[el] ? MFX[el][3] : '#d8d0c8', plain: true }); };
       const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-      if (e.type === 'act' && a.echo) { const id = Object.keys(MOVES).find(k => MOVES[k] === a.move); say(cap(a.echo) + ' Echo consumed: ' + (ECHO_TWIST[id] || 'stronger'), a.echo, e.t + 0.1); }
+      if (e.type === 'act' && a.echo) { const id = Object.keys(MOVES).find(k => MOVES[k] === a.move); say(cap(a.upTook || a.echo) + ' Echo consumed: ' + (ECHO_TWIST[id] || 'stronger'), a.echo, e.t + 0.1); }
       if (e.type === 'act' && a.echoes && a.echoes.length) say(a.echoes.length + ' Echo' + (a.echoes.length > 1 ? 'es' : '') + ' consumed: each doubles its element', a.echoes[0], e.t + 0.1);
       if (e.type === 'actEnd' && a.echoed) say('+ ' + cap(a.echoed) + ' Echo', a.echoed, e.t);
       else if (e.type === 'actEnd' && a.move.echo && !a.cut) say('No Echo: a key was missed', null, e.t);
@@ -1267,6 +1267,9 @@ const View = {
     }
     // (v0.31.0) the genre's statuses: a word as one is laid, the tick of one, and how one ends
     // (v0.87.4) a status it can't take: said once a fight for each (a burn tried on every hit would say it every hit)
+    else if (e.type === 'enemyHaste') this.tempo(e, e.t);
+    else if (e.type === 'phasePriority') this.num(e.unit, null, 0, 'PHASE READY', 'haste', e.t + 0.08);
+    else if (e.type === 'phaseReset') this.num(e.unit, null, 0, 'ACTS AGAIN', 'haste', e.t + 0.08);
     else if (e.type === 'fxBlocked') { const k = e.unit.id + ':' + e.id + ':' + e.why, S = this.blockedSaid = this.blockedF === this.F && this.blockedSaid ? this.blockedSaid : new Set(); this.blockedF = this.F; if (!S.has(k)) { S.add(k); this.num(e.unit, null, 0, (e.why === 'guard' ? 'RESISTED ' : 'IMMUNE TO ') + GLOSS[e.id].name.toUpperCase(), 'slow', e.t + 0.08); } }
     else if (e.type === 'afflict') { this.num(e.unit, null, 0, GLOSS[e.id].name.toUpperCase() + (e.k > 1 ? ' x' + e.k : ''), FX[e.id].bad ? 'slow' : 'haste', e.t + 0.08); Sfx.play(FX[e.id].bad ? 'thud' : 'ui', 0.08); }
     else if (e.type === 'fxTick') {
@@ -2059,6 +2062,7 @@ const View = {
       // an enemy that has fallen lies a moment, then fades away
       v.alpha = v.u.side === 'enemy' && v.fallT !== null ? 1 - clamp((t - (FALL[v.u.kind] && v.fallFromT === v.fallT ? Math.max(v.fallT, v.fallShownT) : v.fallT) - this.fallLen(v)) / 0.5, 0, 1) : 1;          // (plan 30: its own fall, from when it is shown)
       if (v.u.side === 'enemy') { if (v.fallT !== null && t >= v.fallT && FALL[v.u.kind] && v.fallAlpha != null) v.alpha *= v.fallAlpha; else if (v.fallT === null) v.alpha *= this.arriveAlpha(v, t); }          // (plan 30)
+      if (this.fadeOf) v.alpha *= this.fadeOf(v, t);          // (js/plus/party-kit.js: the ones not in the shot, while two of them are up in the air)
       v.p = p;
       this.tagOf(v, t);
       if ('yaw' in p) p.drag = this.dragOf(v, t);

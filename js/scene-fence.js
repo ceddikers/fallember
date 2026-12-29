@@ -603,8 +603,8 @@ Object.defineProperty(Fence, 'CHOICES', { configurable: true, get() {
 function gunTally() { const P = Fence.past || gunPast() || {}, w = P.won || 0, l = P.lost || 0; return w > l ? "We're still ahead." : l > w ? "You're still ahead." : "So it's even."; }
 // the key (or the mouse) coming up: she lets go
 if (typeof window !== 'undefined' && window.addEventListener) {
-  window.addEventListener('keyup', e => { if (Fence.phase === 'cups' && ACT_KEYS.has(e.code)) Fence.letGo(); });
-  window.addEventListener('mouseup', e => { if (Fence.phase === 'cups' && e.button === 0) Fence.letGo(); });
+  window.addEventListener('keyup', e => { if (Fence.phase === 'cups' && !gameWindowOpen() && ACT_KEYS.has(e.code)) Fence.letGo(); });
+  window.addEventListener('mouseup', e => { if (Fence.phase === 'cups' && !gameWindowOpen() && e.button === 0) Fence.letGo(); });
 }
 // the posts past the end of his fence, one for each cup (the first stands on the fence's own last post)
 function gunRow() {

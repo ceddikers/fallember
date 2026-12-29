@@ -96,7 +96,7 @@ const TPFieldSequence = (() => {
     const w=old.turn, start=Proto.t, first=place(old,a,c), slots=positions(first);
     const origin=slots.get(c?.key), entering=a.t==='play'||a.t==='move';
     const seq=A.sequence={view:first,slots,casts:[],focus:c?.key};
-    const light=B.calm, plan=entering && F.suitTargets(c,first.pots[origin.p],w);
+    const light=B.calm, plan=entering && F.suitTargets(c,old.pots[origin.p],w);
     let cursor=flight+(light?0:.035), duration=flight+.09, prev=first;
     let combat=A.s.combat || a.t==='hit',rewardAt=0;
     if(!light && a.t==='attack')separateHits(frames,first,a,c,A.s.combat,w);
@@ -108,8 +108,8 @@ const TPFieldSequence = (() => {
     function sound(t,name,arg) { B.later(t,()=>B.say(name,arg)); }
     const departure=a.t==='move' && {...origin,p:a.p,i:a.i};
     if(departure)cast('leaf',departure,origin,0,flight);
-    // A Stone has no damage event. Show the ward when it arrives, and when
-    // there is no valid Blade victim because every defender is protected.
+    // A Stone has no damage event. Only show a parry when Stone prevented
+    // a hit. Wounded Stones would be passed over anyway.
     if(entering && !light) {
       const def=F.cards[c.id];
       if(def.suits.includes('stone') && (a.t==='play'||F.arrives(c,old.pots[origin.p]))) {
@@ -119,9 +119,10 @@ const TPFieldSequence = (() => {
         duration=Math.max(duration,flight+d);
         if(!def.suits.includes('blade'))cursor=flight+.34;
       }
-      const row=first.pots[origin.p].rows[1-w];
-      if(plan && !plan.target && def.suits.includes('blade') && row.length) {
-        const stone=row.reduce((a,b)=>a.hp>=b.hp?a:b);
+      const ward=plan && !plan.target && def.suits.includes('blade') &&
+        first.pots[origin.p].rows[1-w].filter(x=>F.bladeHealth(x) && F.cards[x.id].suits.includes('stone'));
+      if(ward?.length) {
+        const stone=ward.reduce((a,b)=>a.hp>=b.hp?a:b);
         const d=.62;
         cast('stone',origin,slots.get(stone.key),cursor,d);
         sound(cursor,'tpWard',{span:d*.65,parry:true});
@@ -155,7 +156,8 @@ const TPFieldSequence = (() => {
         fx=[['blade',slots.get(next.target)]];
         d=source.id==='xReaper' ? 1.06 : signature(source.id) ? .64 : .36;
       } else if(event==='cup') {
-        fx=first.pots[source.p].rows[w].map(x=>['cup',slots.get(x.key)]);
+        // The Cup checkpoint contains only the suit's actual recipients.
+        fx=fx.map(([,to])=>['cup',to]);
         d=signature(source.id)?.82:.62;
       } else if(event==='sacrifice') {
         fx=[['sacrifice',slots.get(next.target)]];
@@ -229,7 +231,8 @@ const TPFieldSequence = (() => {
       const q=A.s.choice;
       if(q.type!=='offer' && !light) {
         const deal=q.type==='deal',kind=deal?'draw':q.type==='bridge'?'bridgeChoice':'discover',d=.61;
-        cast(kind,origin,deal?{deck:w}:{p:q.p,middle:true},cursor,d);
+        // Scout lights the deck with the Discover effect. No card leaves it.
+        cast(kind,origin,deal||q.type==='scout'?{deck:w}:{p:q.p,middle:true},cursor,d);
         sound(cursor,'tpCastReady',{kind,span:d*.65});
         duration=Math.max(duration,cursor+d);
       }

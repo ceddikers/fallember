@@ -8,11 +8,9 @@
 // hammer home how his kit works", and "the level up screen as a whole can be reworked and build the tutorial around the
 // rework". So a page can point at something (at): the screen goes dark round it, a gold frame marks it, and the slab
 // sits beside it. A page can carry a small picture (pic) of the timing bars.
-//  - The command menu and the timing grades: at the first menu of any fight (the Yard's first lesson too).
-//  - A party member's lesson: at their first turn (the menu open, so it can point at their skills and gauges). With
-//    Auto on there is no menu, so it plays between turns instead (the fight is held: engine.js asks Coach.holds).
-//  - The level lessons play over the first level-up, pointing at each part of the slab (LevelShow.rect).
-// Each plays once (Bank.story['taught.' + id]). The glossary keeps every page to read again (How to play).
+// The first two acts teach during play. The Yard, gauges and level screen file the matching reference pages.
+// An offer is optional. Later recruits and special encounters can still open the spotlight between actions.
+// Bank.story['taught.' + id] makes the full lesson available under How to play.
 // Plain words (docs/plan/14-writing-style.md): short, direct, one idea a page.
 //
 // A page: a string, or { say, at, pic, need }. at: 'menuBox', 'menu:<command id>', 'party:<kind>' (their row of the
@@ -66,20 +64,22 @@ const COACH = {
   ] },
   speed: { who: 'master', face: 'lesson', title: 'SPEED', pages: [
     'After a quick move, your next turn comes sooner. After a slow one, it comes later.',
-    'Highlight a move and watch the turn order at the top. It shows where your next turn will land.',
+    'Choose a move and look at the turn order while you aim. It shows where your next turn will land.',
   ] },
   evasion: { who: 'master', face: 'eyeopen', title: 'EVASION', pages: [
     'That one is quick. Evasion is a chance that a hit misses it.',
-    'A BROKEN enemy can\'t dodge at all.',
+    'Each Mark cuts ordinary Evasion by a fifth. A golden Mark counts twice. A BROKEN enemy can\'t dodge at all.',
   ] },
-  swap: { who: 'master', face: 'lesson', title: 'THE BENCH', pages: [
-    { say: 'Someone is on the bench now. MORE, then SWAP, brings them in.', at: 'menu:more' },
-    'You stay in. The others can trade places once a turn. If you call someone back on their turn, their friend takes it.',
-    'On the first swap, whoever comes in gets a free hit. Watch the Swap menu. It tells you how to time it.',
-    'You still get your turn. Three turns on our side and the hit is ready again. Swap in between if you need to.',
+  followUp: { who: 'duelist', face: 'smirk', title: 'FOLLOW-UPS', pages: [
+    "Sophie, want to see that turn again? With the Second Blade boon, hit a foe with three Marks and I'll follow your spell in with a cut.",
+    { who: 'mage', face: 'happy', say: "Oh, I can do that too! With Loose Magic, my Echo follows your skill. We both keep our turns, and the extra hit costs no Focus." },
+  ] },
+  swap: { who: 'archer', face: 'determined', title: 'THE BENCH', pages: [
+    { say: 'You with the sword, stay put. Pick More, then Swap. If one of your friends steps back, I can shoot on my way in.', at: 'menu:more' },
+    { who: 'healer', face: 'smile', say: "Or call me in. If it's their turn, I take it. Otherwise you keep yours. We can swap once a turn, even while we wait three party turns for another free hit." },
   ] },
   arts: { who: 'master', face: 'impressed', title: 'SKILLS', pages: [
-    'There are more moves now than can be carried. At the Gate in town, SKILLS chooses which ones come along.',
+    'There are more moves now than can be carried. Choose which ones to bring under Skills at camp or at the Gate.',
   ] },
   elements: { who: 'mage', face: 'happy', title: 'ELEMENTS', pages: [
     'My spells each have an element. Frost, storm, water, earth, wind, and one fire!',
@@ -117,9 +117,9 @@ const COACH = {
     { say: 'Every key in time, and I keep an Echo of that element. Some spells consume an Echo to get stronger. Their cards say which.', at: 'gauge:mage' },
   ] },
   duelist: { who: 'duelist', face: 'smirk', title: 'HOW HE FIGHTS', pages: [
-    'Simple plan. I put Marks on an enemy, up to 5. Then I spend them all at once with a finisher.',
-    { say: 'My cuts say SWEEP. Press Q while the needle is in the middle band. CLEAN leaves a Mark. The gold zone leaves a golden one: worth 2.', pic: 'sweep' },
-    { say: 'Finishers say KEYS. Press the keys in order before the bar runs out. More Marks, bigger finisher.', at: 'menu:skills' },
+    "I leave Marks when I cut. Your hits land more often while they're there. Five and they can't dodge.",
+    { say: 'When it says SWEEP, press Q as the blade meets each outline. Aim for CLEAN. Hit the gold on a Mark and it counts twice.', pic: 'sweep' },
+    { say: 'Or I can spend the lot on a finisher. The more Marks I spend, the harder I hit. When it says KEYS, press them in order before time runs out.', at: 'menu:skills' },
   ] },
   archer: { who: 'archer', face: 'grin', title: 'HOW SHE FIGHTS', pages: [
     { say: 'My shots say HOLD. Hold Space while I draw. The shot slides along a bar. Let go when it meets its outline.', at: 'menu:skills' },
@@ -138,7 +138,7 @@ const COACH = {
     { say: 'That barely scratched it! Hang on, look at its back.', face: 'surprised' },
     { say: 'See the gray squares by its HP bar? Those are its plates. The number says how much they stop.', at: 'boss', face: 'neutral' },
     { say: 'Plates take the same amount off every weapon hit. Magic goes right through them, though.', at: 'boss', face: 'determined' },
-    { say: 'And my Frost Lance can crack plates right off! Clean keys crack more. Let me hit it!', face: 'casting' },
+    { say: 'Frost Lance cracks them! Fire brings the tide down. At low tide I can knock off an extra plate.', face: 'casting' },
     { say: 'Fewer plates, bigger hits for you. Filling its stagger bar knocks them off for a while too.', at: 'boss', face: 'happy' },
   ] },
   // (v0.70.4) bonds, at the first fight after they begin (area 2's first campfire)
@@ -281,13 +281,13 @@ const COACH = {
   lvSkill: { who: 'master', face: 'impressed', title: 'NEW SKILL', pages: [
     { say: 'Some levels teach a new skill. It is in their Skills menu from the next fight. If their skills are full, pick one to swap out, or do it later at a campfire or the Gate.', at: 'lv:skill' },
   ] },
-  // (plan 70) one of two, every 5 levels up to 30
+  // (plan 70) one of two, every 5 levels up to 50
   lvUp: { who: 'master', face: 'impressed', title: 'UPGRADES', pages: [
-    { say: 'Every 5 levels, up to level 30, you pick one of two upgrades. It works in every run from the next fight on.', at: 'lv:up', w: 256 },          // (w: narrow, so it never covers the cards)
+    { say: 'Every 5 levels, up to level 50, you pick one of two upgrades. It works in every run from the next fight on.', at: 'lv:up', w: 256 },          // (w: narrow, so it never covers the cards)
     { say: 'Pick the one that sounds fun. In town you can change it for free: go to the Gate, open Party, then Upgrades.', at: 'lv:up', w: 256 },
   ] },
   upTown: { who: 'master', face: 'lesson', title: 'UPGRADES', pages: [
-    { say: 'Fighters now pick an upgrade every 5 levels, up to level 30. It works in every run.' },
+    { say: 'Fighters now pick an upgrade every 5 levels, up to level 50. It works in every run.' },
     { say: 'Some of yours are high enough already. Go to the Gate and open Party to pick them. You can change them there for free.' },
   ] },
 };
@@ -303,7 +303,12 @@ function coachRect(at) {
   if (k === 'menuBox') { if (Menu.mode !== 'main') return null; const b = Menu.box(); return [b.x, b.y, b.w, b.h]; }
   if (k === 'menu') return App.F && App.F.turn && Menu.mode ? Menu.cellOf(p) : null;          // (with auto on, a tip can open between turns, when there is no menu)
   if (k === 'lv') return typeof LevelShow !== 'undefined' && LevelShow.on ? LevelShow.rect(p) : null;
-  if (k === 'boss') { const F = App.F; if (!F || !F.units.some(u => u.side === 'enemy' && !u.down && KITS[u.kind].boss)) return null; const BW = 240, bx = Math.round(AW / 2 - BW / 2) - (typeof UI2 !== 'undefined' ? 84 : 0); return [bx - 3, 30, BW + 6, 32]; }          // (v0.86.0) the boss's bar: health, stagger, plates
+  if (k === 'boss') {
+    const boss = App.F && App.F.units.find(u => u.side === 'enemy' && !u.down && KITS[u.kind].boss);
+    if (!boss) return null;
+    const { bx, by, BW } = bossBarAt(boss);
+    return [bx - 6, by - 14, BW + 12, 36];
+  }
   if (k === 'cyl') { const u = App.F && App.F.units.find(q => q.kind === p && !q.down && q.cyl), v = u && View.of(u); return (v && v.sxCyl && v.sxCyl.box) || null; }          // (plan 44) Six-Shot's six rounds
   if (k === 'mjlaw') return App.F && App.F.mjLaws && App.F.mjLaws.length && typeof mjLawBox === 'function' ? mjLawBox(App.F) : null;          // (plan 56) the law hung over the stage
   // (plan 27) foe:KIND, the first one of that kind standing: a box round its body
@@ -314,7 +319,12 @@ function coachRect(at) {
     const hs = F.units.filter(q => q.side === 'hero'), i = hs.findIndex(u => u.kind === want); if (i < 0) return null;
     const y = AH - 36 - PARTY_ROW * (hs.length - 1 - i);
     const u = hs[i], n = u.echoMax || u.steadyMax || u.chimeMax || 4;
-    if (typeof plateAt === 'function') { const P = plateAt(i), gx = plateGaugeX(P); return k === 'ring' ? [P.x + 6, P.y - 2, 28, 28] : k === 'party' ? [P.x - 2, P.y - 2, P.w + 4, P.h + 4] : [gx - 4, P.y + 15, (n - 1) * 9 + 9, 10]; }          // (plan 40) the plates, top right          // (the diamonds: centred on y + 12, 9 apart from x 100)
+    if (typeof plateAt === 'function') {
+      const P = plateAt(i);
+      if (F.turn === u && F.phase === 'menu') P.x -= 10;
+      const gx = plateGaugeX(P);
+      return k === 'ring' ? [P.x + 6, P.y - 2, 28, 28] : k === 'party' ? [P.x - 2, P.y - 2, P.w + 4, P.h + 4] : [gx - 4, P.y + 15, (n - 1) * 9 + 9, 10];
+    }
     if (k === 'ring') return [153, y - 5, 15, 15];          // (v0.62.0) the ultimate's gauge (main.js odRing)
     return k === 'party' ? [4, y - 9, 150, 24] : [96, y + 8, (n - 1) * 9 + 9, 9];
   }
@@ -327,10 +337,17 @@ function coachRect(at) {
 // glossary's Lessons tab with a short note that offers it (Coach.tip): G opens it there and then (in a fight, at the
 // next menu). The note goes after TIP_LIFE seconds. Notes come TIP_GAP seconds apart at least; one that has to wait is
 // offered later (it is not taught until offered). A new member's note never waits: it comes at their first turn.
-// (2026-12-10, later) the user: "i think important, new mechanics, still open". So these open on their own: the first
-// fight's commands and timing, each new member's way of fighting (ROSTER, below), the boss tricks a fight can't be won
-// without (plates, the lit blade, hot iron), a road boss's own rule (wet ink, the six rounds), the ultimate, and the bench. The rest are offered by the note.
-const COACH_SHOWN = new Set(['menu', 'grades', 'plates', 'litBlade', 'esHeat', 'ultReady', 'swap', 'wetInk', 'cylinder', 'thdDrums', 'mrpWheat', 'ouHorse', 'mjLaws', 'dlPot', 'openHand', 'bridgeGround', 'rivalTrap', 'openSword', 'saiHalo', 'twoSides', 'lvWheel', 'lvRisk', 'lvUp', 'upTown']);
+// In the opening, save the spotlight for an actual request. Later mechanics keep their own introductions.
+const COACH_SHOWN = new Set(['menu', 'grades', 'litBlade', 'esHeat', 'ultReady', 'wetInk', 'cylinder', 'thdDrums', 'mrpWheat', 'ouHorse', 'mjLaws', 'dlPot', 'openHand', 'bridgeGround', 'rivalTrap', 'openSword', 'saiHalo', 'twoSides', 'upTown']);
+const ROAD_HINTS = {
+  map: 'Routes', mage: 'Follow the light', duelist: 'Gold counts twice', plates: 'Let me hit it!',
+  skills: 'Spend Focus in Skills', grades: 'Block as each hit lands', items: 'Items can heal allies',
+  stagger: 'Break to stop a turn', brace: 'Brace for 2 Focus',
+  dodge: 'Dodge avoids damage', evasion: 'Marks lower evasion', ultReady: 'Ultimate costs no Focus',
+  swap: 'More > Swap for a free hit',
+  archer: 'Hold, then release', healer: 'Listen, then play it back',
+  unmask: 'Spend the Marks now',
+};
 // (2026-12-23) what every fight runs on. A first player had lost two runs before hearing what Focus is for, how to dodge or what the stagger bar
 // does: these were in one line with Analyze and turn speed, one a fight, 45 seconds apart. They come first now, 12 seconds apart, two a fight.
 const COACH_CORE = new Set(['skills', 'boons', 'heat', 'stagger', 'dodge', 'brace', 'counter', 'elements', 'items']);
@@ -342,22 +359,28 @@ const Coach = {
   tip: null,         // { id, t0 }: the note offering a lesson just filed
   want: null,        // a lesson asked for with G in a fight, opened at the next menu
   tipAt: -1e9,
-  // start a lesson now (if it has not been taught)
+  // Changes to Bank.story go out with the next ordinary save, including the end of a fight.
+  file(id) {
+    if (!coachTaught(id)) Bank.story['taught.' + id] = true;
+  },
   start(id) {
     if (this.on || !COACH[id] || coachTaught(id)) return false;
     if (!COACH_SHOWN.has(id) && !(typeof ROSTER !== 'undefined' && ROSTER.includes(id))) return this.offer(id);
     return this.play(id);
   },
   // file it in the glossary and offer it with the note
-  offer(id) {
+  offer(id, hint) {
     const member = typeof ROSTER !== 'undefined' && ROSTER.includes(id);
-    if (!member && (this.tip || App.wall - this.tipAt < (COACH_CORE.has(id) ? CORE_GAP : TIP_GAP))) return false;
-    Bank.story['taught.' + id] = true;
+    if (!member && (this.tip || (!hint && App.wall - this.tipAt < (COACH_CORE.has(id) ? CORE_GAP : TIP_GAP)))) return false;
+    this.file(id);
     Bank.save();
-    this.tip = { id, t0: App.wall }; this.tipAt = App.wall; Sfx.play('uiMove');
+    this.tip = { id, t0: App.wall, hint };
+    if (hint && App.screen === 'fight') this.tip.turn = App.F.turn;
+    this.tipAt = App.wall;
+    if (!hint) Sfx.play('uiMove');
     return true;
   },
-  tipLive() { return !!this.tip && !(typeof LevelShow !== 'undefined' && LevelShow.on) && App.wall - this.tip.t0 < TIP_LIFE; },
+  tipLive() { return !!this.tip && !this.tip.waiting && !(typeof LevelShow !== 'undefined' && LevelShow.on) && App.wall - this.tip.t0 < TIP_LIFE; },
   // G while the note is up: the lesson now (in a fight, at the next menu, where it can point at things)
   takeTip() {
     if (!this.tipLive() || this.on) return false;
@@ -371,8 +394,19 @@ const Coach = {
   },
   // the fight waits while a lesson is up (and, with Auto on, for a member's lesson that is due)
   holds(F) { return typeof App !== 'undefined' && F === App.F && (!!this.on || (!!App.auto && !!this.owed(F))); },
+  // Hollowdeep uses the same quiet coaching as the first two acts, without changing its combat HUD.
+  onRoad(F) {
+    return (typeof FirstFeedback !== 'undefined' && FirstFeedback.active(F)) ||
+      !!(F && !F.over && !F.drill && App.runKind && App.runKind !== 'lesson' && typeof Run !== 'undefined' && Run.s?.act === 3);
+  },
   // a member standing in this fight who has not been taught
-  due(F) { if (!F || F.over || App.runKind === 'lesson') return null; const u = F.units.find(q => q.side === 'hero' && !q.down && COACH[q.kind] && !coachTaught(q.kind)); return u ? u.kind : null; },
+  due(F) {
+    if (!F || F.over || App.runKind === 'lesson') return null;
+    const early = this.onRoad(F);
+    const u = F.units.find(q => q.side === 'hero' && !q.down && COACH[q.kind] && !coachTaught(q.kind) &&
+      !(early && ROSTER.includes(q.kind)));
+    return u ? u.kind : null;
+  },
   // (v0.86.0, plan 34) due, and allowed in this fight: a second new member waits for the next fight
   owed(F) { const k = this.due(F); return k && !(F.coached && ROSTER.includes(F.coached) && F.coached !== k) ? k : null; },
   // each frame of a fight: the menu and timing first, then each member at their first turn
@@ -388,21 +422,110 @@ const Coach = {
     if (had && second) F.coached2 = id;
     F.coached = id; return true;
   },
-  // each frame of a fight: the menu and timing first, a member at their first turn, then whatever comes up
+  // Read the same events as the view, before it drains them. Count whole attacks, so a flurry
+  // never counts as several missed turns. Only the glossary flags survive the fight.
+  watch(F) {
+    const r = F.roadHelp || (F.roadHelp = { missed: 0, basics: 0, dodged: 0 });
+    if (Menu.mode === 'analyze') this.file('analyze');
+    for (const e of F.events) {
+      const a = e.act;
+      if (!a) continue;
+      if (e.type === 'act' && a.actor.side === 'hero') {
+        if (a.move.cost) this.file('skills');
+        if (a.move.delay && a.move.delay !== 1) this.file('speed');
+        if (a.move.ult) this.file('ultReady');
+        else if (F.odOn && a.actor.od >= OD_MAX) r.savedUltimate = a.actor;
+        if (a.id === 'brace') this.file('brace');
+        if (a.actor.kind === 'hero' && a.id === kitBasic(a.actor)) r.basics++;
+      }
+      if (e.type === 'actEnd' && a.actor.side === 'enemy') {
+        const hits = a.blows.filter(b => b.input === 'guard');
+        if (hits.length) r.missed = hits.some(b => b.grade === 'miss' || b.grade === 'wrong') ? r.missed + 1 : 0;
+      }
+      if (e.type !== 'land') continue;
+      if (e.counter) this.file('counter');
+      if (e.broke) this.file('stagger');
+      if (e.item) this.file('items');
+      if (e.blow.key === 'dodge' && (e.grade === 'clean' || e.grade === 'good')) this.file('dodge');
+      if (e.broke?.kind === 'shellbeast' || (e.sunder && a.target?.kind === 'shellbeast')) this.file('plates');
+      if (a.actor.side === 'hero' && a.target?.side === 'enemy') {
+        if (e.evaded && fightEva(F, a.target) > 0 && r.lastEvade !== a) { r.lastEvade = a; r.dodged++; }
+        if (e.marked && (a.target.st.eva || fightStanceEva(a.target))) this.file('evasion');
+        if (fightElement(a.target, e.blow.def, a.move) !== 1) this.file('elements');
+      }
+    }
+  },
+  // Wait for a setup the player can use. A card they passed and a damage boost
+  // alone can't start an attack. Only Tess can fire from the bench.
+  followTurn(F) {
+    if (F.coached || this.tip || F.drill || coachTaught('followUp') || App.fight !== 'run' ||
+        !Run.s || Run.s.arena || Run.s.duel || (Run.s.act <= 2 && !Bank.story.rival1)) return false;
+    const team = F.living('hero').filter(fuAble);
+    if (team.length < 2) return false;
+    const speakers = team.concat((F.bench || []).filter(fuAble));
+    if (!speakers.some(u => u.kind === 'duelist') || !speakers.some(u => u.kind === 'mage')) return false;
+    const has = key => team.some(u => u.mods?.[key]), tess = fuTess(F);
+    const text = has('fuBlade') ? '3 Marks + hit > follow-up'
+      : has('fuEcho') ? 'Echo + skill > follow-up'
+      : has('fuFan') ? 'Burn + hit > follow-up'
+      : F.mods.fuAll || has('upCut') ? 'Break > follow-up'
+      : has('fuLight') ? 'Song + hit > follow-up'
+      : fuAble(tess) ? (tess.mods.fuOpen ? 'Crit > Tess shoots' : 'Hit studied foe > Tess') : null;
+    if (!text || !this.offer('followUp', text)) return false;
+    F.coached = 'followUp';
+    return true;
+  },
+  roadTurn(F, T, foes) {
+    const r = F.roadHelp;
+    if (T.heat) this.file('heat');
+    if (App.runKind === 'elite') this.file('analyze');
+    const hint = (id, text = ROAD_HINTS[id]) => {
+      if (coachTaught(id) || !this.offer(id, text)) return false;
+      F.coached = id; return true;
+    };
+    // The mine's second choice skips combat. Wait for a real swap, with a living reserve.
+    const active = F.living('hero').filter(u => !u.off);
+    if (F.coached || this.tip) return;
+    if (F.comeIn && F.canSwap() && ciReady(F) && ciOff(F).length && active.some(u => u.kind !== 'hero') && hint('swap')) return;
+    // Let a new input have the encounter. In particular Simon might first act after the duel.
+    if (ROSTER.includes(T.kind) && hint(T.kind)) return;
+    if (active.some(u => ROSTER.includes(u.kind) && !coachTaught(u.kind))) return;
+    if (this.followTurn(F)) return;
+    const shell = foes.find(u => u.kind === 'shellbeast');
+    if (T.kind === 'mage' && shell && View.plateHit === shell.kind && fightPlate(shell) > 0 &&
+        shell.plates === shell.platesMax && Menu.skills().includes('frostLance') && hint('plates')) return;
+    if (App.runKind === 'boss') return;
+    if (r.missed >= 2 && this.guardRun !== Run.s && !coachTaught('counter') && this.offer('grades', ROAD_HINTS.grades)) {
+      this.guardRun = Run.s; F.coached = 'grades'; return;
+    }
+    if (T.hp < T.hpMax / 3 && POUCH_ORDER.some(id => POUCH[id].heal && Menu.itemOk(id)) && hint('items')) return;
+    if (r.savedUltimate === T && fightUltReady(F, T) && hint('ultReady')) return;
+    if (T.kind === 'duelist' && T.bare && hint('unmask')) return;
+    if (r.dodged >= 2 && F.living('hero').some(u => u.kind === 'duelist') &&
+        foes.some(u => fightEva(F, u) > 0) && hint('evasion')) return;
+    if (T.kind === 'hero' && r.basics >= 2 && T.focus >= 1 && hint('skills')) return;
+    if (r.missed >= 2 && T.focus < 2 && hint('brace')) return;
+    if (r.missed >= 2 && hint('dodge')) return;
+    if (r.basics >= 2 && foes.some(u => u.stagMax && u.stag >= u.stagMax * 0.75 && !u.broken)) hint('stagger');
+  },
   update(F) {
-    if (this.on || !F || F.over || (F.intro && F.t < F.intro.end + 0.6)) return;
+    if (this.on || !F) return;
+    if (App.runKind === 'lesson' && Tutorial.first) { this.file('menu'); this.file('grades'); return; }
+    const early = this.onRoad(F);
+    if (!App.auto && (early || (F.over && F.roadHelp && F.events.length))) this.watch(F);
+    if (F.over || (F.intro && F.t < F.intro.end + 0.6)) return;
     const T = F.turn;
     if (this.quiet) { if (F.phase === 'menu') return; this.quiet = false; }          // (v0.83.0) after Esc, no next lesson until this menu closes
     if (this.want && F.phase === 'menu' && Menu.mode === 'main') { const id = this.want; this.want = null; this.play(id); return; }
     if (!App.auto && F.phase === 'menu' && Menu.mode === 'main' && T && T.side === 'hero') {
       const go = id => this.tryF(F, id), run = !!App.runKind && App.runKind !== 'lesson', S = typeof Run !== 'undefined' ? Run.s : null, won = S ? S.fights || 0 : 0;
       const foes = F.units.filter(q => q.side === 'enemy' && !q.down);
-      if (go('menu') || go('grades')) return;
+      if (early) { this.file('menu'); this.file('grades'); }
+      else if (go('menu') || go('grades')) return;
       // a member not yet taught: their lesson at their turn, and nothing else in this fight before it
       const owed = App.runKind !== 'lesson' && this.due(F);
       if (owed) { if (T.kind === owed && this.owed(F)) go(owed); return; }
-      // (v0.86.0) a weapon hit on plates, with the mage along: her lesson about them
-      if (App.runKind !== 'lesson' && View.plateHit && F.units.concat(F.bench || []).some(q => q.kind === 'mage') && go('plates')) return;
+      if (early) return this.roadTurn(F, T, foes);
       if (!run) return;
       if (F.units.some(q => q.side === 'enemy' && !q.down && q.lit === true && KITS[q.kind] && KITS[q.kind].art === 'ashwalker') && F.units.concat(F.bench || []).some(q => q.kind === 'archer') && go('litBlade')) return;          // (plan 27)
       if (F.units.some(q => q.side === 'enemy' && !q.down && (q.heat || 0) >= 1 && KITS[q.kind] && KITS[q.kind].art === 'smith') && F.units.concat(F.bench || []).some(q => q.kind === 'mage') && go('esHeat')) return;          // (plan 27 step 2)
@@ -425,6 +548,7 @@ const Coach = {
         if (F.units.some(q => q.side === 'enemy' && !q.down && q.kind === 'asone') && has('mage') && go('twoSides')) return;          // (plan 50)
         if (F.staticBacked && has('duelist') && go('staticBack')) return; }
       if (App.runKind === 'boss') return;          // (v0.86.0, plan 34) a boss fight keeps its one lesson for the boss's own trick
+      if (S && S.act > 3 && this.followTurn(F)) return;
       if (Bank.story.bonds && S && (S.act || 1) > 3 && go('bonds')) return;          // (v0.70.4)
       if (S && (S.act || 1) > 3 && (F.bench || []).length && F.units.some(q => q.side === 'hero' && q.fx && q.fx.burn && q.fx.burn.k >= 2) && go('burn')) return;          // (v0.77.0)
       if (T.kind === 'hero' && go('skills')) return;
@@ -451,12 +575,12 @@ const Coach = {
     if (this.on || typeof Options !== 'undefined' && Options.open || typeof Glossary !== 'undefined' && Glossary.open) return;
     if (typeof UIA !== 'undefined' && UIA.wipeT != null && UIA.now() - UIA.wipeT < 1.0) return;          // (not under the wipe)
     if (App.screen === 'run' && typeof RunUI !== 'undefined') {
-      if (RunUI.mode === 'map' && !RunUI.travel) this.start('map');
-      else if (RunUI.mode === 'reward' && RunUI.reward && (RunUI.reward.boons || []).length && App.wall - (RunUI.t0 || 0) > 0.8) this.start('boons');
+      if (RunUI.mode === 'map' && !RunUI.travel && !coachTaught('map') && Run.s && Run.next().length > 1) this.offer('map', ROAD_HINTS.map);
+      else if (RunUI.mode === 'reward' && RunUI.reward?.boons?.length) this.file('boons');
     } else if (App.screen === 'town' && typeof Town !== 'undefined') {
       // (the Forge and the Stall explain themselves in their keepers' panels)
       if (Town.mode === 'street' && Bank.runs > 0 && !coachTaught('lvUp') && typeof Ups !== 'undefined' && Ups.waiting().length && this.start('upTown')) return;          // (plan 70)
-      if (Town.mode === 'street' && Bank.runs > 0 && Bank.embers > 0) this.start('embers');
+      if (Town.mode === 'street' && Bank.runs > 0 && Bank.embers > 0) this.file('embers');
     }
   },
   page() { return this.on.pages[this.on.i]; },
@@ -494,63 +618,93 @@ const Coach = {
     uiBox(x - 2, y + h, s, 2, hot); uiBox(x - 2, y + h - s + 2, 2, s, hot);
     uiBox(x + w - s + 2, y + h, s, 2, hot); uiBox(x + w, y + h - s + 2, 2, s, hot);
   },
-  // the note: who teaches it, the lesson's name, and G to open it; it slides in, a bar runs down, and it slides away
+  // A passive lesson shares the header with glossary notices. Only a paused lesson
+  // can use the play area. Keep the G button clickable for its whole visible life.
   drawTip() {
     if (!this.tip) return;
-    if (typeof LevelShow !== 'undefined' && LevelShow.on) { this.tip.t0 = App.wall; return; }          // (2026-12-23) it lay over the new level's numbers
-    const k0 = App.wall - this.tip.t0;
-    if (k0 >= TIP_LIFE) { this.tip = null; return; }
-    if (typeof Glossary !== 'undefined' && Glossary.open) return;
-    const C = COACH[this.tip.id], g = UI.g, GE = typeof GLOSS !== 'undefined' && GLOSS['lesson.' + this.tip.id], name = (GE ? GE.name : C.title).toUpperCase(), top = 'NEW LESSON', rest = 'Saved in the Glossary.';
-    const k = Math.min(uiEase(k0, 0.25), uiEase(TIP_LIFE - k0, 0.3));
-    const w = Math.max(uiTextW(top, { track: 1 }) + 8 + uiTextW(name, { track: 1 }), uiTextW(rest) + 74) + 48, h = 36;
-    // (2026-12-10) the user: "maybe it can appear on the side": at the right edge, under the screen's top corner, sliding in from it
-    // (2026-12-11, polish) on the run's Party page the right side is the fighter's gear list: there it comes in on the left, over the picture
-    const left = App.screen === 'run' && typeof RunUI !== 'undefined' && RunUI.page === 'party';
-    const x = left ? Math.round(8 - (1 - k) * (w + 12)) : Math.round(AW - w - 6 + (1 - k) * (w + 12)), nh = App.F && App.screen === 'fight' ? App.F.units.filter(u => u.side === 'hero').length : 0;
-    // (plan 40) clear of the party's plates in a fight (top right), and of the cards elsewhere: just over the footer
-    const y = typeof PLATE !== 'undefined' ? (App.screen === 'fight' ? PLATE.y + nh * PLATE.step + 8 : AH - 34 - h - 10) : App.screen === 'fight' ? 112 : 64;
-    g.save(); g.globalAlpha *= Math.min(1, k * 1.5);
-    if (typeof PLATE !== 'undefined') uiSlab(x - 8, y, w + 14, h, { lean: 8 }); else { uiBox(x, y, w, h, 'rgba(14,7,6,0.9)'); uiBox(x, y, w, 1, HY.hot[2]); uiBox(x, y + h - 1, w, 1, HY.coal[3]); }
-    uiBox(x, y + h - 2, Math.round(w * (1 - k0 / TIP_LIFE)), 1, HY.gold);          // (the time left)
-    uiPortrait(COACH_FACE[C.who] || C.who, C.face, x + 2, y + 2, 32);
-    const tx = x + 40;
-    uiText(top, tx, y + 14, { color: HY.dim, track: 1 });
-    uiText(name, tx + uiTextW(top, { track: 1 }) + 8, y + 14, { color: HY.gold, track: 1 });
-    uiText(rest, tx, y + 27, { color: HY.cream });
-    g.restore();
-    if (k > 0.6) uiKeys([['G', 'see it now']], x + w - 6, y + 27, 'right');
+    const { turn, id: topic } = this.tip;
+    if (turn && (App.screen !== 'fight' || App.F.over || App.F.phase !== 'menu' || App.F.turn !== turn) ||
+        topic === 'map' && (App.screen !== 'run' || RunUI.mode !== 'map' || RunUI.travel)) {
+      this.tip = null; return;
+    }
+    const slot = uiNoticeSlot();
+    this.tip.waiting = !slot;
+    if (!slot) { this.tip.t0 = App.wall; return; }
+    const age = App.wall - this.tip.t0;
+    if (age >= TIP_LIFE) { this.tip = null; return; }
+    const [x, y, w] = slot, id = this.tip.id, entry = GLOSS['lesson.' + id];
+    const name = (entry ? entry.name : COACH[id].title).toUpperCase();
+    if (this.tip.turn) {
+      const move = Menu.previewMove();
+      let hint = this.tip.hint;
+      if (id === 'mage' && move?.seq) hint = move.seq.split('').map(shownKey).join(' ') + '   Follow the light';
+      if (id === 'duelist' && move?.sweep) hint = shownKey('Q') + ' as the blade hits its mark';
+      if (id === 'duelist' && move?.string) hint = 'Press the keys in order';
+      if (id === 'grades') hint = shownKey('SPACE') + ' as each hit lands';
+      if (id === 'dodge') hint = shownKey('SHIFT') + ' dodges, no counter';
+      if (id === 'archer') hint = 'Hold ' + shownKey('SPACE') + ', release on the line';
+      if (id === 'healer' && move?.song) hint = 'Play it back with ' + shownKey('SPACE');
+      const pair = id === 'followUp' || id === 'swap';
+      const inset = pair ? 42 : id === 'plates' ? 26 : 8;
+      const right = x + w - 5, room = w - uiTextW(shownKey('G')) - inset - 18;
+      uiSlab(x, y, w, 20, { lean: 5 });
+      if (pair) {
+        UI.g.save(); UI.g.translate(x + 5, y + 2); UI.g.scale(0.5, 0.5);
+        COACH[id].pages.forEach((p, i) => uiPortrait(p.who || COACH[id].who, p.face || COACH[id].face, 32 * i, 0, 32));
+        UI.g.restore();
+        if (uiTextW(hint) > room) hint = id === 'swap' ? 'More > Swap' : 'Free follow-ups';
+      }
+      if (id === 'plates') {
+        // Portraits come in two sizes. Halve the small one to fit above the party.
+        UI.g.save(); UI.g.translate(x + 5, y + 2); UI.g.scale(0.5, 0.5);
+        uiPortrait('mage', 'determined', 0, 0, 32); UI.g.restore();
+        hint = Menu.can({ id: 'frostLance', move: MOVES.frostLance }) ? 'Let me try Frost Lance!' : 'My bolts go right through!';
+      }
+      uiText(uiTextW(hint) <= room ? hint : this.tip.hint, x + inset, y + 13, { color: HY.cream });
+      uiKeys([['G', '']], right, y + 13, 'right');
+      return;
+    }
+    const label = this.tip.hint || 'Lesson  ' + name;
+    uiSlab(x, y, w, 20, { lean: 5 });
+    uiBox(x + 3, y + 19, Math.round((w - 6) * (1 - age / TIP_LIFE)), 1, HY.gold);
+    uiKeys([['G', uiTextW(label) + uiTextW(shownKey('G')) + 30 <= w ? label : 'New lesson']], x + w / 2, y + 13);
   },
   // the slab: their face, the title, the page typing out, a picture, the page count and the keys
   draw(t) {
     if (!this.on) return this.drawTip();
     const g = UI.g, C = COACH[this.on.id], P = this.page(), lv = typeof LevelShow !== 'undefined' && LevelShow.on;
-    const R = coachRect(P.at), w = P.w || 320, h = P.pic ? 136 : 92, fade = clamp((App.wall - this.on.f0) / 0.2, 0, 1);
+    const R = coachRect(P.at), w = P.w || 320, fade = clamp((App.wall - this.on.f0) / 0.2, 0, 1);
+    const rows = uiWrapLines(P.say, w - 96, { color: HY.cream });
+    const extra = Math.max(0, rows.length - 5) * 11, h = (P.pic ? 136 : 92) + extra;
     g.save(); g.globalAlpha *= fade;
     if (R) { const pad = 3, rx = R[0] - pad, ry = R[1] - pad, rw = R[2] + pad * 2, rh = R[3] + pad * 2; this.sheet(rx, ry, rw, rh, 0.78); this.frame(rx, ry, rw, rh, t); }
     else { g.globalAlpha *= lv ? 0.45 : 0.6; uiBox(0, 0, AW, AH, '#05040a'); }
     g.restore();
-    // the slab beside the window: across from it, or over or under it when the window is wide
-    let x, y;
+    // Treat the navigation row as part of the panel. Check each side after clamping
+    // to the screen, so a low spotlight cannot push the panel back onto itself.
+    let x = lv ? 8 : (AW - w) / 2, y = lv ? 60 : (AH - h - 18) / 2;
     if (R) {
-      const cx = R[0] + R[2] / 2, cy = R[1] + R[3] / 2;
-      // (2026-12-23) a window with no room for the card on either side (a boss's bar) takes it under or over: PLATES was drawn across the very squares it was about
-      const fitL = R[0] - w - 18 >= 6, fitR = R[0] + R[2] + 18 + w <= AW - 6;
-      if (R[2] > AW * 0.55 || !(fitL || fitR)) { x = (R[2] > AW * 0.55 ? AW / 2 : cx) - w / 2; y = cy > AH / 2 ? R[1] - h - 22 : R[1] + R[3] + 12; }
-      else { x = (cx > AW / 2 ? fitL : !fitR) ? R[0] - w - 18 : R[0] + R[2] + 18; y = cy - h / 2; }
-      x = Math.round(clamp(x, 6, AW - w - 6)); y = Math.round(clamp(y, 30, AH - h - 22));
-    } else if (lv) { x = 6; y = 60; }
-    else { x = AW / 2 - w / 2 + 10; y = P.pic ? 88 : 112; }
+      const [l, top, rw, rh] = R, cx = l + (rw - w) / 2, cy = top + (rh - h) / 2;
+      const places = [[l + rw + 16, cy], [l - w - 16, cy], [cx, top + rh + 14], [cx, top - h - 30]];
+      let best = Infinity;
+      for (const [a, b] of places) {
+        const px = Math.round(clamp(a, 8, AW - w - 8)), py = Math.round(clamp(b, 8, AH - h - 22));
+        const dx = Math.max(0, Math.min(px + w, l + rw + 8) - Math.max(px, l - 8));
+        const dy = Math.max(0, Math.min(py + h + 17, top + rh + 8) - Math.max(py, top - 8));
+        const score = dx * dy * AW + Math.abs(a - px) + Math.abs(b - py);
+        if (score < best) { best = score; x = px; y = py; }
+      }
+    }
     const tx = x + 80;
     uiSlab(x, y, w, h, { lean: 10 });
-    uiPortrait(COACH_FACE[C.who] || C.who, P.face || C.face, x + 8, y + 8, 64);          // (v0.86.0: a page can have its own face)
-    const name = C.who === 'master' ? 'THE MASTER' : KITS[C.who].name.toUpperCase();
+    const who = P.who || C.who;
+    uiPortrait(COACH_FACE[who] || who, P.face || C.face, x + 8, y + 8, 64);
+    const name = who === 'master' ? 'THE MASTER' : KITS[who].name.toUpperCase();
     uiNameTag(C.title, tx, y + 14);
     uiText(name + '  ' + (this.on.i + 1) + '/' + this.on.pages.length, x + w - 16, y + 14, { color: HY.dim, align: 'right' });
-    const rows = uiWrapLines(P.say, w - 96, { color: HY.cream });
     let left = this.typed();
-    rows.slice(0, 5).forEach((r, i) => { if (left <= 0) return; uiTextTint(r.slice(0, left), tx, y + 28 + i * 11, { color: HY.cream, edge: 'line' }, COACH_TINT); left -= r.length + 1; });
-    if (P.pic) this.pic(P.pic, x + 24, y + 86, w - 48, t);
+    rows.forEach((r, i) => { if (left <= 0) return; uiTextTint(r.slice(0, left), tx, y + 28 + i * 11, { color: HY.cream, edge: 'line' }, COACH_TINT); left -= r.length + 1; });
+    if (P.pic) this.pic(P.pic, x + 24, y + 86 + extra, w - 48, t);
     if (this.typed() >= P.say.length) uiKeys([['SPACE', this.on.i < this.on.pages.length - 1 ? 'next' : 'got it'], ['ESC', 'or'], ['SHIFT', 'skip']], x + w / 2 + 10, y + h + 12);
   },
   // (v0.61.0) the timing bars, drawn small: a needle sweeps across and the zone it is in lights up

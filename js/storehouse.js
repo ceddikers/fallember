@@ -1,31 +1,52 @@
 'use strict';
-// The Storehouse, redone (polish, 2026-12-23). Its material list named three area 1 monsters and nothing else, so no part from
-// the Shell Beast, area 2 or area 3 ever showed, and the blueprint list stopped at 13 without saying so. Now everything the
-// player has had is a picture on a shelf: materials by the area they come from, the gear, the blueprints. The arrows or the
-// mouse pick one, and the panel on the right says what it is, how many there are and what it makes.
+// Storehouse. Only show things already discovered. A material's details name
+// its source. Shelves stay still while the mouse moves across a page.
 
 const Store2 = {
   X: 18, Y: 60, W: 604, H: 258, PX: 19, PY: 18, sel: 0, cells: [],
   // the shelves: [label, [{ kind, id, n, p }]] (only what has been had)
   shelves() {
     const had = id => itemHad(id) || Bank.items[id], ids = Object.keys(ITEMS).filter(id => !ITEMS[id].gear && had(id));
-    const areaOfMat = id => { const I = ITEMS[id]; return I.kind === 'essence' ? 0 : I.kind === 'trophy' || I.kind === 'core' ? 4 : I.where ? 3 : ['tusker', 'duskwing', 'golem', 'shellbeast', 'quickscale'].includes(I.from) ? 1 : 2; };
-    const mats = a => ids.filter(id => areaOfMat(id) === a).map(id => ({ kind: 'mat', id, n: Bank.items[id] || 0 }));
+    const shelf = I => I.kind === 'essence' ? 'ESSENCES' : I.kind === 'part' ? RARITY[I.rar].name.toUpperCase() : 'RAREST';
+    const mats = new Map();
+    for (const id of ids) {
+      const label = shelf(ITEMS[id]);
+      if (!mats.has(label)) mats.set(label, []);
+      mats.get(label).push({ kind: 'mat', id, n: Bank.items[id] || 0 });
+    }
     const own = Town.owned().map(p => ({ kind: 'gear', id: p.id, p })), prints = Object.keys(GEAR).filter(id => !GEAR[id].relic && !GEAR[id].base && !GEAR[id].known && Bank.knows(id)).sort((a, b) => SLOTS.indexOf(GEAR[a].slot) - SLOTS.indexOf(GEAR[b].slot) || whoAt(a) - whoAt(b) || GEAR[b].rar - GEAR[a].rar).map(id => ({ kind: 'print', id }));
-    return [['AREA 1', mats(1)], ['AREA 2', mats(2)], ['AREA 3', mats(3)], ['ESSENCES', mats(0)], ['RAREST', mats(4)], ['GEAR', own], ['BLUEPRINTS', prints]].filter(s => s[1].length);
+    const labels = Object.values(RARITY).map(r => r.name.toUpperCase()).concat('ESSENCES', 'RAREST');
+    return labels.filter(k => mats.has(k)).map(k => [k, mats.get(k)]).concat([['GEAR', own], ['BLUEPRINTS', prints]].filter(([, list]) => list.length));
   },
   layout() {
-    const x0 = this.X + 88, right = this.X + this.W - 208, per = Math.floor((right - x0) / this.PX), S = this.shelves(), out = []; let y = this.Y + 18, row = 0; const labels = [];
-    for (const [label, L] of S) {
-      labels.push([label, y + 10, L]);
-      L.forEach((c, i) => out.push(Object.assign(c, { x: x0 + (i % per) * this.PX, y: y + Math.floor(i / per) * this.PY, row: row + Math.floor(i / per), col: i % per })));
-      const rows = Math.ceil(L.length / per); y += rows * this.PY + 6; row += rows;
+    const x0 = this.X + 88, per = Math.floor((this.W - 208 - 88) / this.PX), top = this.Y + 16;
+    const cells = [], labels = [[]], pages = [0];
+    let y = top, row = 0, page = 0;
+    for (const [label, items] of this.shelves()) {
+      for (let i = 0; i < items.length; i += per) {
+        if (y + this.PY > this.Y + this.H - 28) {
+          pages.push(cells.length); labels.push([]); page++; y = top;
+        }
+        if (!i || y === top) labels[page].push([label, y + 10]);
+        items.slice(i, i + per).forEach((c, col) => cells.push({ ...c, x: x0 + col * this.PX, y, row, col, page }));
+        y += this.PY; row++;
+      }
+      y += 6;
     }
-    // too much for the card: the shelves slide up with the one chosen
-    const h = y - (this.Y + 18), room = this.H - 30, c = out[clamp(this.sel, 0, out.length - 1)], dy = h > room && c ? clamp(c.y - this.Y - 18 - room / 2, 0, h - room) : 0;
-    this.cells = out; this.dy = Math.round(dy); this.labels = labels; this.sel = clamp(this.sel, 0, Math.max(0, out.length - 1)); return this;
+    this.sel = clamp(this.sel, 0, Math.max(0, cells.length - 1));
+    this.cells = cells; this.pages = pages; this.page = cells[this.sel]?.page || 0;
+    this.labels = labels[this.page];
+    return this;
   },
-  at(x, y) { return this.cells.findIndex(c => x >= c.x - 2 && x < c.x + this.PX - 2 && y >= c.y - this.dy - 1 && y < c.y - this.dy + this.PY - 1 && y > this.Y && y < this.Y + this.H - 8); },
+  at(x, y) {
+    return this.cells.findIndex(c => c.page === this.page && x >= c.x - 2 && x < c.x + this.PX - 2 && y >= c.y - 1 && y < c.y + this.PY - 1);
+  },
+  pageBy(d) {
+    const n = this.layout().pages.length;
+    if (n < 2) return;
+    this.sel = this.pages[(this.page + d + n) % n];
+    Sfx.play('uiMove');
+  },
   move(dc, dr) {
     const L = this.layout().cells, c = L[this.sel]; if (!c) return; let i = this.sel;
     if (dc) i = (this.sel + dc + L.length) % L.length;
@@ -33,14 +54,15 @@ const Store2 = {
     if (i !== this.sel) { this.sel = i; Sfx.play('uiMove'); }
   },
   draw(open) {
-    const g = UI.g, L = this.layout(), t = App.wall, px = this.X + this.W - 192, pw = 166;
+    const g = UI.g, L = this.layout(), px = this.X + this.W - 192, pw = 166;
     g.save(); g.translate(0, Math.round((1 - ease(open - 0.04, 0.24)) * 30)); TK.card(this.X, this.Y, this.W, this.H);
     if (!L.cells.length) { uiWrap('Nothing yet. Enemies on the road drop materials, and what you bring home is kept here.', this.X + 30, this.Y + 30, 300, { color: HY.faint }); g.restore(); return; }
     g.save(); g.beginPath(); g.rect(this.X, this.Y + 6, this.W - 200, this.H - 14); g.clip();
-    for (const [label, y] of L.labels) uiText(label, this.X + 82, y - L.dy, { color: HY.dim, track: 1, align: 'right' });
+    for (const [label, y] of L.labels) uiText(label, this.X + 82, y, { color: HY.dim, track: 1, align: 'right' });
     L.cells.forEach((c, i) => {
-      const x = c.x, y = c.y - L.dy, on = i === this.sel, none = c.kind === 'mat' && !c.n; if (y < this.Y - 20 || y > this.Y + this.H) return;
-      if (on) { const k = 0.6 + 0.4 * Math.sin(t * 6); g.fillStyle = `rgba(255,154,74,${0.35 + 0.35 * k})`; g.fillRect(x - 2, y - 2, 19, 19); }
+      if (c.page !== this.page) return;
+      const { x, y } = c, on = i === this.sel, none = c.kind === 'mat' && !c.n;
+      if (on) { uiBox(x - 2, y - 2, 19, 19, HY.gold); uiBox(x - 1, y - 1, 17, 17, '#744225'); }
       if (none) { g.save(); g.globalAlpha = 0.35; } g.drawImage(itemArt(c.kind === 'print' ? 'bp_' + c.id : c.id, true), x, y); if (none) g.restore();
       // how many, and what is equipped or tempered, on its corner
       const tag = c.kind === 'mat' ? (c.n > 1 ? String(c.n) : '') : c.kind === 'gear' && c.p.lv ? (c.p.lv > TEMPER_MAX ? 'A' + (c.p.lv - TEMPER_MAX) : '+' + c.p.lv) : '';
@@ -48,6 +70,12 @@ const Store2 = {
       if (c.kind === 'gear' && Town.isWorn(c.p)) { g.fillStyle = '#0a0605'; g.fillRect(x - 1, y - 1, 5, 5); g.fillStyle = '#ffb04a'; g.fillRect(x, y, 3, 3); }
     });
     g.restore();
+    if (L.pages.length > 1) {
+      uiText('< PREV', 40, 303, { color: HY.gold });
+      uiText('Q / E    PAGE ' + (L.page + 1) + ' / ' + L.pages.length, 220, 303, { color: HY.dim, align: 'center' });
+      uiText('NEXT >', 398, 303, { color: HY.gold, align: 'right' });
+      for (const [x, d] of [[29, -1], [336, 1]]) hit(x, 290, 72, 21, () => {}, { id: 'shelf' + d, click: () => this.pageBy(d) });
+    }
     // the one chosen
     const c = L.cells[this.sel]; g.fillStyle = 'rgba(255,120,60,0.35)'; g.fillRect(px - 14, this.Y + 16, 1, this.H - 36);
     let y = this.Y + 18;
@@ -61,8 +89,17 @@ const Store2 = {
       Town.drawPiece(c.id, c.p.lv, px, y, pw, {});
     } else {
       uiText('Blueprint', px + 54, y - 34, { color: '#8ab8ff' }); y = Town.drawPiece(c.id, 0, px, y, pw, {}) || y + 90;
-      uiText('It needs', px, y + 8, { color: HY.dim }); y += 20;
-      for (const [id, n] of GEAR[c.id].needs || []) { const have = Bank.items[id] || 0; itemLabel(id, px, y, { text: itemShown(id), gems: false }); uiText(have + '/' + n, px + pw, y, { color: have >= n ? '#a8e08a' : HY.dim, align: 'right' }); y += 12; }
+      const piece = GEAR[c.id], needs = piece.needs || [];
+      const dy = Math.min(12, Math.floor((306 - y - 17) / Math.max(1, needs.length - 1)));
+      uiText('Needs', px, y + 5, { color: HY.dim });
+      if (piece.embers) uiText(piece.embers + ' embers', px + pw, y + 5, { color: Bank.embers >= piece.embers ? '#a8e08a' : '#ffac92', align: 'right' });
+      y += 17;
+      for (const [id, n] of needs) {
+        const have = Bank.items[id] || 0;
+        itemLabel(id, px, y, { text: itemShown(id), gems: false });
+        uiText(have + '/' + n, px + pw, y, { color: have >= n ? '#a8e08a' : HY.dim, align: 'right' });
+        y += dy;
+      }
     }
     g.restore();
   },
@@ -72,6 +109,8 @@ const Store2 = {
   Town.drawStore = function (open) { return Store2.draw(open); };
   Town.key = function (code) {
     if (this.mode === 'store') {
+      if (code === 'PageUp' || code === 'KeyQ') { Store2.pageBy(-1); return true; }
+      if (code === 'PageDown' || code === 'KeyE') { Store2.pageBy(1); return true; }
       if (code === 'ArrowLeft' || code === 'KeyA') { Store2.move(-1, 0); return true; }
       if (code === 'ArrowRight' || code === 'KeyD') { Store2.move(1, 0); return true; }
       if (code === 'ArrowUp' || code === 'KeyW') { Store2.move(0, -1); return true; }

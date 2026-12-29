@@ -7,6 +7,9 @@ const TPFieldDeath=(()=>{
   const {line,streak,glint,polygon,arc,dot}=TPFieldPixel;
   const finishers={...TPFieldFinishBlades,...TPFieldFinishHouse,...TPFieldFinishTide};
   const signature=id=>!!finishers[id];
+  const falls={...TPFieldFallBlades,...TPFieldFallHouse,...TPFieldFallTide};
+  // Like the hit and the fragments, this span is in animation seconds.
+  const fallSpan=.58;
   const {min,max,abs,round,PI,cos,sin,sqrt,hypot}=Math;
   const ember=['#230e17','#87211c','#ec5019','#ffb335','#fff6ca'];
   const spark={blade:C.fire,cup:C.gold,stone:C.steel,leaf:C.wind};
@@ -107,6 +110,31 @@ const TPFieldDeath=(()=>{
     return shards;
   }
 
+  // Ordinary lethal hits leave the victim in charge of the tear. An
+  // attacking legend retains its weapon's seams and gets first billing.
+  function remains(d) {
+    const mode=d.fall[1],key=d.c.key;
+    const shards=split(key,mode==='shatter'?.84:mode==='divide'?0:.41+.34*d.force);
+    for(const q of shards) {
+      const side=q.cx<0?-1:1;
+      q.flight=.24+.05*hash2(key,round(q.cx),6);
+      q.spin*=.63;
+      switch(mode) {
+        case 'sink': q.vx*=.27;q.vy=11+abs(q.vy)*.3;q.spin*=.4;break;
+        case 'rise': q.vx*=.43;q.vy=-32-abs(q.vy)*.36;break;
+        case 'crumble': q.vx*=.46;q.vy=abs(q.vy)*.43;q.flight*=.81;break;
+        case 'inward': q.pull=true;q.spin=side*1.3;break;
+        case 'shatter': q.vy-=9;q.flight*=1.11;break;
+        case 'divide': q.vx=side*32;q.vy=q.cy*.45-8;q.spin=side*.57;break;
+        case 'peel': q.vx=side*26+7;q.vy=-28+q.cy*.55;q.spin=side*1.7;break;
+        case 'scatter': q.vx*=.8;q.vy=q.vy*.65-17;break;
+        case 'fold': q.pull=true;q.vx*=.36;q.vy*=.29;q.spin*=.18;break;
+        case 'burn': q.vy=-19+q.cy*.72;q.vx*=.35;q.flight*=.78;break;
+      }
+    }
+    return shards;
+  }
+
   // Print once, including its frame, crown and actual stats. Separate
   // rigid fragments carry this still image away with the torn edges.
   function print(c) {
@@ -118,18 +146,44 @@ const TPFieldDeath=(()=>{
     return sheet;
   }
   function begin(A,group) {
+    const rate=Proto.animationRate??1,speeds=Proto.cur?.speeds;
+    const fallRate=speeds?.fall??rate;
     let loudest=null,count=0;
     for(const d of group) {
       d.t=Proto.t;
       d.force=sqrt(min(1,d.over/6));
       if(signature(d.killer) && !d.eaten && !B.calm)
         d.hero=TPFieldSummons.plan({id:d.killer},false).hero;
-      d.crack=d.hero?(d.over?.175:.135):d.over?.118:.081;
-      d.life=B.calm?.18:d.eaten?.32:d.crack+(d.hero&&!d.over?.34:.46);
+      // An overkill and a fallen legend can share a slot. Each gets
+      // its own duration without changing the other card's playback.
+      d.killRate=d.over && speeds?speeds.overkill:rate;
+      d.stretch=rate/d.killRate;
+      d.crack=(d.hero?(d.over?.175:.135):d.over?.118:.081)*d.stretch;
+      // Keep the killer's clock independent. A longer exit must never
+      // stretch the cut, delay a Farewell or prevent the next action.
+      d.tearEnd=d.crack+(d.hero&&!d.over?.34:.46)*d.stretch;
+      d.life=B.calm?.18:d.eaten?.32:d.tearEnd;
+      if(!B.calm && falls[d.c.id]) {
+        d.fall=falls[d.c.id];
+        d.fallAt=d.eaten?(d.offerDelay??.23):d.crack+(d.hero?(d.over?.31:.225)*d.stretch:0);
+        if(d.vacancy) {
+          d.closeAt=max(0,(A.until||d.t)-d.t);
+          // Let the offering clear the seat before its figure opens.
+          // Longer follow-ups can start while it is still visible.
+          if(d.offerDelay!=null)d.fallAt+=min(.2*rate,max(0,d.closeAt-d.fallAt));
+        }
+        d.life=d.fallAt+fallSpan*rate/fallRate;
+        const soft=!!d.hero || group.length>1 || d.eaten;
+        B.later(d.fallAt,()=>B.say('tpFieldFall',{
+          id:d.c.id,pan:(d.p-1)*.54,over:!!d.over,soft,rate:fallRate
+        }));
+      }
       A.deaths.push(d);
       if(B.calm || d.eaten)continue;
       d.sheet=print(d.c);
-      d.shards=d.hero?pieces(d):split(d.c.key,d.force);
+      d.shards=d.hero?pieces(d):d.fall?remains(d):split(d.c.key,d.force);
+      const flightScale=!d.hero && d.fall?rate/fallRate:d.stretch;
+      for(const q of d.shards)q.flight*=flightScale;
       count++;
       if(!loudest || loudest.over<d.over || (loudest.over===d.over && d.hero))loudest=d;
     }
@@ -138,7 +192,7 @@ const TPFieldDeath=(()=>{
     if(loudest) {
       const {crack,c,over,p,force}=loudest;
       B.later(crack,()=>{
-        B.say('tpFieldDeath',{over,count,pan:(p-1)*.54,suit:F.cards[c.id].suit,
+        B.say('tpFieldDeath',{over,count,rate:loudest.killRate,pan:(p-1)*.54,suit:F.cards[c.id].suit,
           id:loudest.hero?loudest.killer:undefined});
         if(over) { B.shake(1.4+3*force);B.buzz(round(9+14*force)); }
       });
@@ -147,7 +201,7 @@ const TPFieldDeath=(()=>{
 
   function pose(d,t) {
     // A short still beat after the cutter crosses, before the tear.
-    const u=seg(t,0,d.hero?.109:d.crack);
+    const u=seg(t,0,d.hero?.109*d.stretch:d.crack);
     return {x:d.x+d.dx*(1-(1-u)**2),y:d.y+d.dy*(1-(1-u)**2),s:d.s*(1+.048*sin(PI*u))};
   }
   function trace(g,path) {
@@ -157,15 +211,17 @@ const TPFieldDeath=(()=>{
   }
   function paper(d,t) {
     const g=UI.g;
+    if(d.offerDelay!=null)return; // The offering has already taken its print.
     if(B.calm || d.eaten) {
-      const u=seg(t,0,d.life);
+      const u=seg(t,0,d.eaten&&!B.calm?.32:d.life);
+      if(u>=1)return;
       g.save();g.globalAlpha*=1-u*u;g.translate(d.x,d.y);
       if(!B.calm){g.rotate(.77*u*u);g.scale(1-u*u,1-u*u);}
       U.card(g,TPFieldCards.view(d.c),-22*d.s,-28*d.s,{z:d.s,free:true});
       g.restore();
       return;
     }
-    const {x,y,s}=pose(d,t),age=t-d.crack,K=d.hero?.K||ember;
+    const {x,y,s}=pose(d,t),age=t-d.crack,K=d.hero?.K||d.fall?.[0]||ember;
     g.save();g.translate(x,y);g.scale(s,s);
     if(age<=0) {
       g.drawImage(d.sheet,-27,-34,side,height);
@@ -196,7 +252,7 @@ const TPFieldDeath=(()=>{
 
   // The fracture reaches the rim just as the binding gives way.
   function fissure(d,t,x,y,s) {
-    const k=seg(t,.005,d.crack),K=d.hero?.K||ember;
+    const k=seg(t,.005,d.crack),K=d.hero?.K||d.fall?.[0]||ember;
     const g=UI.g;
     g.save();g.beginPath();g.rect(x-22*s,y-28*s,44*s,56*s);g.clip();
     for(const {cut} of d.shards) {
@@ -237,17 +293,18 @@ const TPFieldDeath=(()=>{
 
   function finish(d,t,x,y,s) {
     const {K}=d.hero,age=t-d.crack,over=!!d.over;
-    const u=seg(t,0,d.crack),hit=seg(age,0,d.life-d.crack);
+    const u=seg(t,0,d.crack),hit=seg(age,0,d.tearEnd-d.crack);
     const fade=1-seg(hit,.55,1);
     if(!d.edge && age<0)dim(.68,()=>fissure(d,t,x,y,s));
     if(age>0 && hit<.65)glow(x,y,s*(over?43:31),K[2],.67-hit);
-    dim(fade,()=>finishers[d.killer]({d,x,y,s,K,dir:d.w?1:-1,over,t,age,u,hit,fade}));
+    dim(fade,()=>finishers[d.killer]({d,x,y,s,K,dir:d.w?1:-1,over,
+      t:t/d.stretch,age:age/d.stretch,u,hit,fade}));
   }
   // After a heavy hit the felt smoulders briefly below the pieces. Draw
   // this underneath the table contents so a closing row can cover it up.
   function scorch(d,t) {
-    if(!d.over||d.eaten||t<=d.crack||t>=d.life)return;
-    const {x,y,s}=pose(d,t),k=seg(t,d.crack,d.life),strength=d.force,K=d.hero?.K||ember;
+    if(!d.over||d.eaten||t<=d.crack||t>=d.tearEnd)return;
+    const {x,y,s}=pose(d,t),k=seg(t,d.crack,d.tearEnd),strength=d.force,K=d.hero?.K||d.fall?.[0]||ember;
     const radius=s*(19+strength*14)*(1-(1-k)**7);
     dim((1-k*k)*strength,()=>{
       for(let j=0;j<13;j++){
@@ -264,13 +321,40 @@ const TPFieldDeath=(()=>{
       glow(x,y,radius*1.85,K[2],1-k);
     });
   }
+  function farewell(d,t) {
+    if(!d.fall || t<d.fallAt || t>=d.life)return;
+    const u=seg(t,d.fallAt,d.life),fade=1-seg(u,.78,1);
+    const [K,,draw]=d.fall;
+    let {x,y,s}=pose(d,d.crack);
+    // A dying attacker and its defender can occupy the same spot at
+    // contact. Carry the attacker's departing effect back up its lane.
+    if(d.home) {
+      const k=1-(1-seg(t-d.fallAt,0,fallSpan*.42))**3;
+      x+=(d.home.x-x)*k*.39;y+=(d.home.y-y)*k*.39;
+    }
+    // When the row closes, let the departing figure arc into the
+    // open seat. Never paint a late exit over the replacement's stats.
+    if(d.vacancy) {
+      const slide=seg(t,d.closeAt-.13,d.closeAt+.12);
+      const k=slide*slide*(3-2*slide);
+      x+=(d.vacancy.x-x)*k;
+      y+=(d.vacancy.y-y)*k+(d.w?1:-1)*s*15*sin(PI*k);
+    }
+    const b=TPFieldPixel.local(x,y,s*(d.space??1),K);
+    dim(fade,()=>{
+      glow(x,y,42*b.s,K[2],.49*sin(u*PI));
+      draw({...b,u,fade,over:!!d.over});
+    });
+  }
   function ashes(d,t) {
     if(d.eaten) {
+      if(d.offerDelay!=null || t>=.35)return;
       fx.gather(t,.31,C.violet,d.x,d.y,46,18,.9);
       fx.flare(t-.17,.18,C.violet,d.x,d.y,19);
       return;
     }
-    const {x,y,s}=pose(d,t),age=t-d.crack,f=d.force;
+    const {x,y,s}=pose(d,t),age=(t-d.crack)/d.stretch,f=d.force;
+    if(t>=d.tearEnd)return;
     if(d.hero)finish(d,t,x,y,s);
     if(age<0) {if(!d.hero)fissure(d,t,x,y,s);return;}
     const suit=spark[F.cards[d.c.id].suit]||C.gold;
@@ -282,6 +366,13 @@ const TPFieldDeath=(()=>{
         fx.scatter(age,d.over?.4:.31,m==='eclipse'?C.moon:suit,x+h*8,y,
           {n:d.over?6:3,seed:d.c.key+h,dx:h,dy:-.48,spread:2.1,speed:118+65*f,grav:316,w:8,h:13,shape:'ember'});
       }
+      return;
+    }
+    if(d.fall){
+      const K=d.fall[0];
+      if(age<.12)fx.flare(age,.12,K,x,y,(d.over?23:15)*s);
+      if(d.over)dim(.57,()=>burst(d,age,x,y,s));
+      for(const m of [-1,1])fx.sparks(age,x,y,K,m,-.28,6,154+92*f,d.c.key+m);
       return;
     }
     if(d.over)burst(d,age,x,y,s);
@@ -298,5 +389,5 @@ const TPFieldDeath=(()=>{
       spread:2.8,speed:97+89*f,grav:98,shape:'ember',seed:d.c.key});
     dim(1-seg(age,0,.24),()=>glow(x,y,32*s,ember[2],.58));
   }
-  return {begin,scorch,paper,ashes,signature};
+  return {begin,scorch,paper,ashes,farewell,signature};
 })();

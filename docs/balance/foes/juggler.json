@@ -1,0 +1,89 @@
+{
+  "stockRetestErrors": [
+    "TypeError: Cannot read properties of undefined (reading 'who') <     at js/foes/juggler-moves.js:69:72 <     at Array.find (<anonymous>)",
+    "TypeError: Cannot read properties of undefined (reading 'who') <     at js/foes/juggler-moves.js:69:72 <     at Array.find (<anonymous>)"
+  ],
+  "matchingRecords": 22,
+  "diagnostic": [
+    {
+      "seed": 1372,
+      "won": 0,
+      "missing": [
+        {
+          "move": "jgUlt",
+          "slot": 2,
+          "target": "hero",
+          "queued": "hero",
+          "hasObject": false,
+          "damage": 0,
+          "air": [
+            [
+              1,
+              "ult"
+            ]
+          ],
+          "heroes": [
+            [
+              0,
+              "hero",
+              0,
+              0
+            ],
+            [
+              1,
+              "mage",
+              0,
+              1
+            ],
+            [
+              2,
+              "archer",
+              1,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 1373,
+      "won": 1,
+      "missing": [
+        {
+          "move": "jgUlt",
+          "slot": 2,
+          "target": "hero",
+          "queued": "hero",
+          "hasObject": false,
+          "damage": 0,
+          "air": [
+            [
+              0,
+              "ult"
+            ]
+          ],
+          "heroes": [
+            [
+              0,
+              "hero",
+              0,
+              1
+            ],
+            [
+              1,
+              "mage",
+              1,
+              0
+            ],
+            [
+              2,
+              "duelist",
+              0,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

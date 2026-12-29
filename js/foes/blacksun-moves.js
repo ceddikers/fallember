@@ -26,7 +26,7 @@
 const blkBlow = (at, keys, o) => Object.assign({ at, input: 'guard', keys }, o);
 Object.assign(MOVES, {
   blkFangs: {
-    name: 'Black Fangs', who: 'blackSun', reach: 116, delay: 1.3,
+    name: 'Black Fangs', who: 'blackSun', reach: 116, delay: 1.2,
     lead: [[0.2, 'blkGl0', 0.2], [1.0, 'blkGl', 0.8, 'lin']],
     blows: [
       blkBlow(1.75, [[-0.2, 'blkF1w', 0.55, 'out'], [-0.12, 'blkF1w', 0], [-0.03, 'blkF1o', 0.09, 'in'], [0, 'blkF1', 0.03, 'lin'], [0.14, 'blkF1f', 0.14, 'out']], { wt: 7, str: 0.45, wind: -0.6, body: true }),
@@ -36,13 +36,13 @@ Object.assign(MOVES, {
     tail: [[0.6, 'blkF3f', 0.1], [1.1, 'blkUp', 0.5], [1.95, 'blkGlB', 0.85, 'lin'], [2.35, 'idle', 0.4, 'out']], end: 2.35,
   },
   blkBreath: {
-    name: 'Cinder Breath', who: 'blackSun', ranged: true, delay: 1.3, el: 'fire',
+    name: 'Cinder Breath', who: 'blackSun', ranged: true, delay: 1.2, el: 'fire',
     lead: [[0.4, 'blkB1', 0.4], [0.62, 'blkB2', 0.14], [0.8, 'blkB2', 0], [0.96, 'blkB3', 0.14], [1.14, 'blkB3', 0], [1.34, 'blkB4', 0.18], [1.5, 'blkB4', 0], [1.8, 'blkBl', 0.28, 'in']],
     blows: [2.05, 2.4, 2.75, 3.1].map((at, i) => blkBlow(at, [[-0.1, 'blkBl', 0.08], [0, 'blkBlP', 0.08, 'in'], [0.16, 'blkBl', 0.16, 'out']], Object.assign({ wt: 3, mag: 0.4, el: 'fire', inflict: { id: 'burn', n: 1 } }, i === 3 ? { place: true } : {}))),
     tail: [[0.3, 'blkBl', 0.1], [0.62, 'blkBEnd', 0.3], [1.3, 'idle', 0.6]], end: 1.35,
   },
   blkSwords: {
-    name: 'Dead Men\'s Swords', who: 'blackSun', ranged: true, delay: 1.5, spread: 'row', mix: true, signature: true, plan: (F, a) => blkArms(F, a),
+    name: 'Dead Men\'s Swords', who: 'blackSun', ranged: true, delay: 1.25, spread: 'row', mix: true, signature: true, plan: (F, a) => blkArms(F, a),
     lead: [[0.45, 'blkS1', 0.45, 'out'], [1.15, 'blkS2', 0.65], [1.45, 'blkS3', 0.25, 'out']],
     blows: [
       blkBlow(2.05, [[-0.44, 'blkS3', 0.1], [-0.34, 'blkSt', 0.1, 'in'], [-0.05, 'blkS3', 0.26, 'out'], [0, 'blkS3', 0.02]], { wt: 6, str: 0.5, sword: 1 }),
@@ -53,7 +53,7 @@ Object.assign(MOVES, {
     tail: [[0.55, 'blkS5', 0.1], [0.95, 'blkS6', 0.35, 'out'], [1.9, 'blkS6', 0], [2.5, 'idle', 0.6]], end: 2.5,
   },
   blkFlame: {
-    name: 'Hundred-Year Flame', who: 'blackSun', ranged: true, delay: 1.7, spread: 'row', el: 'fire', signature: true, plan: (F, a) => blkSlots(F, a),
+    name: 'Hundred-Year Flame', who: 'blackSun', ranged: true, delay: 1.3, spread: 'row', el: 'fire', signature: true, plan: (F, a) => blkSlots(F, a),
     lead: [[0.55, 'blkH1', 0.55], [1.75, 'blkH2', 1.15], [2.18, 'blkH2', 0], [2.43, 'blkHB', 0.22, 'in']],
     blows: [0, 1, 2].flatMap(s => [0, 1, 2].map(i => blkBlow(2.65 + s * 1.15 + i * 0.36, [[0, ['blkHB', 'blkHM', 'blkHE'][s], i ? 0.2 : s ? 0.27 : 0.2]], { slot: s, wt: 3, mag: 0.3, el: 'fire' }))),
     tail: [[0.35, 'blkHE', 0.1], [0.8, 'blkHx', 0.4], [1.5, 'blkHx2', 0.5], [2.2, 'idle', 0.7]], end: 2.2,
@@ -107,13 +107,13 @@ Object.assign(MOVES, {
   },
   blkSky: { name: 'Takes the Sky', who: 'blackSun', ranged: true, delay: 0.7, fly: true, ownClock: true, lead: [[0.3, 'blkUpW', 0.3, 'out'], [0.55, 'blkUpW', 0], [0.8, 'blkFlyJ', 0.2, 'in'], [1.3, 'blkFly', 0.3], [2.2, 'blkFly', 0], [2.7, 'idle', 0.5]], blows: [], tail: [], end: 2.7 },
   blkComet: {
-    name: 'Black Comet', who: 'blackSun', ranged: true, delay: 1.5, ownClock: true, fly: true, signature: true,
+    name: 'Black Comet', who: 'blackSun', ranged: true, delay: 1.25, ownClock: true, fly: true, signature: true,
     lead: [[0.35, 'blkUpW', 0.35, 'out'], [0.6, 'blkFly', 0.2, 'in'], [2.0, 'blkFly', 0]],
     blows: [blkBlow(2.65, [[-0.3, 'blkFlyJ', 0.15], [-0.04, 'blkFlyJ', 0], [0, 'blkFlyB', 0.04, 'in'], [0.2, 'blkFly', 0.2, 'out']], { wt: 15, str: 1.5, body: true, big: true })],
     tail: [[1.7, 'blkFly', 0], [2.2, 'idle', 0.5]], end: 2.2,
   },
   blkWheel: {
-    name: 'Burning Wheel', who: 'blackSun', ranged: true, delay: 1.5, spread: 'row', pass: true, ownClock: true, signature: true,
+    name: 'Burning Wheel', who: 'blackSun', ranged: true, delay: 1.2, spread: 'row', pass: true, ownClock: true, signature: true,
     lead: [[0.4, 'blkWh1', 0.4], [1.15, 'blkWh2', 0.75, 'in'], [1.34, 'blkWhT', 0.16, 'in'], [1.6, 'blkWhF', 0.24, 'out']],
     blows: [2.1, 2.6, 3.1].map(at => blkBlow(at, [[0, 'blkWhF', 0.3]], { wt: 8, str: 0.6, sword: 1 })),
     tail: [[0.4, 'blkWhF', 0.1], [0.9, 'blkWhU', 0.4], [1.35, 'blkWhU', 0], [1.47, 'blkWhC', 0.1, 'in'], [2.1, 'idle', 0.6]], end: 2.1,
@@ -132,13 +132,13 @@ Object.assign(MOVES, {
     tail: [[0.4, 'blkHt', 0.1], [1.2, 'idle', 0.7]], end: 1.2,
   },
   blkClash: {
-    name: 'Ember Clash', who: 'blackSun', ranged: true, delay: 1.6, el: 'fire', aimAt: F => blkClasher(F), plan: (F, a) => blkClashPlan(F, a),
+    name: 'Ember Clash', who: 'blackSun', ranged: true, delay: 1.25, el: 'fire', aimAt: F => blkClasher(F), plan: (F, a) => blkClashPlan(F, a),
     lead: [[0.4, 'blkB1', 0.4], [0.75, 'blkB2', 0.2], [1.1, 'blkB3', 0.2], [1.45, 'blkB4', 0.25], [1.75, 'blkB4', 0], [2.05, 'blkC', 0.28, 'in']],
     blows: [0, 1, 2, 3, 4, 5, 6, 7].map(i => blkBlow(3.5 + i * 0.44, [[0, i % 2 ? 'blkCP' : 'blkC', 0.2]], { wt: 3, mag: 0.12, el: 'fire', clash: true })).concat([blkBlow(7.5, [[-0.5, 'blkC', 0.1], [0, 'blkCE', 0.2, 'in'], [0.2, 'blkCE', 0]], { wt: 14, mag: 1.5, el: 'fire', big: true, over: true })]),
     tail: [[0.5, 'blkCE', 0.1], [1.1, 'blkBEnd', 0.5], [1.8, 'idle', 0.6]], end: 1.8,
   },
   blkSun: {
-    name: 'The Sun Comes Down', who: 'blackSun', ranged: true, delay: 2, ownClock: true, fly: true, el: 'fire', signature: true, ult: true, plan: (F, a) => blkSunPlan(F, a),
+    name: 'The Sun Comes Down', who: 'blackSun', ranged: true, delay: 1.2, ownClock: true, fly: true, el: 'fire', signature: true, ult: true, plan: (F, a) => blkSunPlan(F, a),
     lead: [[0.35, 'blkUpW', 0.35, 'out'], [0.6, 'blkFlyJ', 0.2, 'in'], [1.2, 'blkFly', 0.4]],
     blows: [0, 1, 2].flatMap(s => [0, 1].map(i => blkBlow(3.9 + s * 0.95 + i * 0.44, [[0, 'blkFly', 0.2]], { slot: s, wt: 4, mag: 0.4, el: 'fire' })))
       .concat([0, 1, 2].map(s => blkBlow(8.9 + s * 0.52, s ? [[0, 'blkFly', 0.2]] : [[-1.5, 'blkFly', 0.3], [-1.25, 'blkFlyJ', 0.25], [-0.75, 'blkFlyJ', 0], [-0.6, 'blkFlyB', 0.15, 'in'], [0, 'blkFly', 0.4]], { slot: s, wt: s ? 12 : 15, mag: 1.2, el: 'fire', land: true, big: true }))),
@@ -186,13 +186,16 @@ function blkClashOver(a) { const h = a.blkHero; if (!h) return; h.minHp = 0; if 
 // halves it; nothing stops it.
 const BLK_OVER = 0.9;
 const BLK_CLASH = 11;          // the clash is his unless the pushes come to this: a clean one counts 2, a good one 1, of 16
+// Only the first takeoff. The 35% feint gives every hero time to leave him alone.
+const blkPhaseMove = (F, u) => !u.mem.dead && blkStageOf(u) === 1 && u.hp / u.hpMax <= 0.65 ? 'blkSky' : null;
 function blkAi(F, u) {
   const m = u.mem, st = blkStageOf(u), hp = u.hp / u.hpMax;
   if (st === 3 && m.sunned) u.minHp = 0;          // (2026-12-15) the turn after his ultimate nothing holds him up any more, even if it was cut short (it only ended with the move before, and a fight could go on for ever at 5%)
   const done = id => { m.sinceParty = BLK_PARTY.has(id) ? 0 : (m.sinceParty == null ? 2 : m.sinceParty + 1); m.prev2 = m.prev; m.prev = id; m.turns = (m.turns || 0) + 1; return id; };
   const pick = L => { const ok = L.filter(q => q !== m.prev && q !== m.prev2 && ((m.sinceParty == null ? 2 : m.sinceParty) >= 1 || !BLK_PARTY.has(q)) && !(q === 'blkSwords' && (m.broke || 0) > 4)); return done(ok.length ? aiMix(F, u, ok) : L.find(q => q !== m.prev) || L[0]); };
   if (m.dead) return done(m.answer && !m.answer.down && F.units.includes(m.answer) ? 'blkAnswer' : 'blkWake');
-  if (st === 1 && hp <= 0.65) return done('blkSky');
+  const phase = blkPhaseMove(F, u);
+  if (phase) return done(phase);
   if (st === 2 && m.crash) return m.crash++ >= 2 ? done('blkSky') : pick(['blkFangs', 'blkCoil', 'blkBreath']);
   if (st === 3 && hp <= 0.1 && !m.sunned) { m.sunned = true; return done('blkSun'); }
   if (st === 3 && hp <= 0.2 && !m.clashed) { m.clashed = true; return done('blkClash'); }
@@ -206,7 +209,7 @@ function blkAi(F, u) {
 KITS.blackSun = { name: 'The Black Sun', art: 'blackSun', boss: true, hp: 27000, stats: { str: 70, mag: 102, def: 30, res: 26, spd: 28 }, stagger: 80,
   weak: ['frost', 'water'], resist: ['fire'], immune: ['burn'], aloft: 0.5, aloftStag: true,
   moves: ['blkFangs', 'blkBreath', 'blkSwords', 'blkCoil', 'blkDevour', 'blkSky', 'blkComet', 'blkWheel', 'blkAnswer', 'blkWake', 'blkHeart', 'blkFlame', 'blkClash', 'blkSun'],
-  ai: blkAi,
+  phaseMove: blkPhaseMove, ai: blkAi,
   actEnd(F, u, a) {
     const m = u.mem; m.open = a.id === 'blkHeart';
     if (a.id === 'blkSky') { m.st = 2; m.crash = 0; m.fellT = null; u.grounded = 0; u.minHp = Math.round(u.hpMax * 0.35); fightEmit(F, 'blkStage', { unit: u, n: 2 }); }

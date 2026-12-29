@@ -88,17 +88,17 @@ const ECHO_TWIST = { frostLance: "delays the target's next turn", stormLattice: 
 const echoName = el => el.charAt(0).toUpperCase() + el.slice(1) + ' Echo';
 // a spell's Echo lines for its card, one thing each. have: the Echoes she holds now (a fight's card), which light up
 // the line they would feed
-function echoLines(m, have = null) {
+function echoLines(m, have = null, any = false) {          // (any: plan 91, Any Echo Will Do)
   const L = [], id = Object.keys(MOVES).find(k => MOVES[k] === m);
   if (m.echo) L.push({ s: 'Leaves ' + echoName(m.echo), on: true });
   if (m.uses === 'all') L.push({ s: 'Consumes all Echoes: ' + ECHO_TWIST[id], on: !have || have.length > 0, tag: have && have.length ? 'YOU HAVE ' + have.length : '' });
-  else if (m.uses) { const got = have && have.includes(m.uses); L.push({ s: 'Consumes ' + echoName(m.uses) + ': ' + (ECHO_TWIST[id] || 'stronger'), on: !have || got, tag: got ? 'READY' : '' }); }
+  else if (m.uses) { const got = have && (have.includes(m.uses) || any && have.length > 0); L.push({ s: 'Consumes ' + (any ? 'any Echo' : echoName(m.uses)) + ': ' + (ECHO_TWIST[id] || 'stronger'), on: !have || got, tag: got ? 'READY' : '' }); }
   return L;
 }
 function echoesShown(V, u) {
   const a = V.F.act;
   let used = [];
-  if (a && a.actor === u && (a.echo || a.echoes)) { const fin = a.blows[a.blows.length - 1]; if (fin && fin.at === null) used = a.echoes || [a.echo]; }
+  if (a && a.actor === u && (a.echo || a.echoes)) { const fin = a.blows[a.blows.length - 1]; if (fin && fin.at === null) used = a.echoes || [a.upTook || a.echo]; }
   return { have: u.echoes, used };
 }
 const MageFx = {

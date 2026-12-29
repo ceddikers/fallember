@@ -45,6 +45,7 @@ if (typeof document !== 'undefined' && typeof View !== 'undefined') (function co
   const CiFx = {
     // (far: how far off the middle of the enemy they strike from)
     at(a, T) { const e = a.target; return PATH[a.id](T, a.blows[a.blows.length - 1].L - a.t0, a.actor, { x: e.x, y: e.y, far: (a.move.reach || 0) + (View.artOf(e).front || 0) }, View.dirOf(a.actor)); },
+    kit: a => (typeof PtK !== 'undefined' && PtK.has(a)) || (typeof So !== 'undefined' && So.has(a)),
     actOf(v) { const a = View.F && View.F.act; return a && a.comeIn && a.actor === v.u ? a : null; },
     // where somebody running in is (null: this is not about them)
     path(v, t) {
@@ -52,8 +53,10 @@ if (typeof document !== 'undefined' && typeof View !== 'undefined') (function co
       const a = this.actOf(v); if (!a) { if (v.ciWait) { if (F.ciQ.includes(v.u) || t < v.ciWait) return { x: OFF - 40, y: v.u.y, up: 0, run: 0, flip: null }; v.ciWait = 0; }
         const G = v.ciTag; if (G && t < G.t0 + 0.6 && F.act === G.a) { const k = easeOut(clamp((t - G.t0) / 0.55, 0, 1)); return { x: mix(OFF, v.u.x, k), y: v.u.y, up: 0, run: 1 - k01(k, 0.86, 1), flip: null }; }          // (called in for a pair move)
         return null; }
-      v.ciWait = 0; return Object.assign({ flip: null }, this.at(a, View.dispTime(a, t) - a.t0));
+      v.ciWait = 0; if (this.kit(a)) return null;          // (2026-12-29: js/plus/tagout.js says where they are)
+      return Object.assign({ flip: null }, this.at(a, View.dispTime(a, t) - a.t0));
     },
+    kitRun(v, t) { const a = this.actOf(v), S = a && this.kit(a) && PtK.of(a); return S && S.K.run ? { run: S.K.run(PtK.T(S, t), S) } : null; },          // (and how much of them is running)
     // what a move of theirs sets off where they stand goes to where they are now instead, and goes along with them (a ring off her bell, a flash)
     bring(V, a, n, l, t) {
       const u = a.actor, home = q => typeof q.x === 'number' && Math.abs(q.x - u.x) < 40 && q.y > u.y - 90 && q.y < u.y + 16, v = V.of(u);
@@ -192,14 +195,14 @@ if (typeof document !== 'undefined' && typeof View !== 'undefined') (function co
 
   // ---------------------------------------------------------------- on the stage
   { const h0 = View.posHook, h = function (v, t) { return CiFx.path(v, t) || (h0 ? h0.call(this, v, t) : null); }; if (h0) for (const k in h0) h[k] = h0[k]; View.posHook = h; }
-  const pa0 = PartyFx.act; PartyFx.act = function (V, a, t, due, dir) { if (!a.comeIn) return pa0.apply(this, arguments); const n = Fx.list.length, l = V.lights.length, r = pa0.apply(this, arguments); CiFx.bring(V, a, n, l, t); CiFx.act(V, a, t, due, dir); return r; };
-  const pb0 = PartyFx.beat; PartyFx.beat = function (V, e) { if (!e.act.comeIn) return pb0.apply(this, arguments); const n = Fx.list.length, l = V.lights.length, r = pb0.apply(this, arguments); CiFx.bring(V, e.act, n, l, e.t); return r; };
+  const pa0 = PartyFx.act; PartyFx.act = function (V, a, t, due, dir) { if (!a.comeIn || !PATH[a.id] || CiFx.kit(a)) return pa0.apply(this, arguments); const n = Fx.list.length, l = V.lights.length, r = pa0.apply(this, arguments); CiFx.bring(V, a, n, l, t); CiFx.act(V, a, t, due, dir); return r; };
+  const pb0 = PartyFx.beat; PartyFx.beat = function (V, e) { if (!e.act.comeIn || CiFx.kit(e.act)) return pb0.apply(this, arguments); const n = Fx.list.length, l = V.lights.length, r = pb0.apply(this, arguments); CiFx.bring(V, e.act, n, l, e.t); return r; };
   if (typeof MageFx !== 'undefined') { const ml0 = MageFx.land; MageFx.land = function (V, e) {
     if (e.act.id !== 'inMage' || !e.blow.def.beat) return ml0.apply(this, arguments);
     const g = e.grade, ok = g === 'clean' || g === 'good', v = V.of(e.act.actor), x = v.x + V.dirOf(e.act.actor) * 3, y = v.y - 54; Sfx.play(ok ? 'runeHit' : 'runeBad', 0, 1);
     if (ok) { Fx.star({ x, y, t0: e.t, size: g === 'clean' ? 9 : 6, life: 0.16 }); V.lights.push({ x, y, r: g === 'clean' ? 40 : 28, col: [150, 210, 255], a: 0.24, t0: e.t, life: 0.2 }); }
     V.readout.push({ i: e.blow.i, d: e.d, grade: g, what: 'key Q' }); if (V.readout.length > 3) V.readout.shift();
-  }; const ma0 = MageFx.act; MageFx.act = function (V, a, t, due, dir) { const r = ma0.apply(this, arguments); if (a.comeIn && a.id === 'inMage') CiFx.act(V, a, t, due, dir); return r; }; }
+  }; const ma0 = MageFx.act; MageFx.act = function (V, a, t, due, dir) { const r = ma0.apply(this, arguments); if (a.comeIn && a.id === 'inMage' && !CiFx.kit(a)) CiFx.act(V, a, t, due, dir); return r; }; }
 
   const sr0 = View.swapRun; View.swapRun = function (e) {
     const F = this.F, old = this.vis[e.slot]; if (!F.comeIn) return sr0.apply(this, arguments);
@@ -224,16 +227,28 @@ if (typeof document !== 'undefined' && typeof View !== 'undefined') (function co
       if (O.go == null) { const R = v.run; v.run = null; const r = po0.apply(this, arguments); v.run = R; O.from = Object.assign({}, r.p); return r; }
       const rp = this.runPose(v, t), k = smooth(clamp((t - O.go) / 0.42, 0, 1)), p = {}; if (rp) { if ('drop' in rp) rp.drop += 4; rp.lean = (rp.lean || 0) + 5; rp.tip = (rp.tip || 0) + 9; for (const c in rp) p[c] = typeof rp[c] === 'number' && O.from && typeof O.from[c] === 'number' && c !== 'fl' ? mix(O.from[c], rp[c], k) : rp[c]; p.fl = k > 0.5 ? 1 : 0; return { p, dx: 0, dy: 0, smear: null }; }
     }
-    const r = po0.apply(this, arguments), o = r && r.p && CiFx.actOf(v) ? CiFx.path(v, t) : null; if (o && o.run > 0) r.p = CiFx.legs(v, Object.assign({}, r.p), t, o.run); return r;
+    const r = po0.apply(this, arguments), o = r && r.p && CiFx.actOf(v) ? CiFx.path(v, t) || CiFx.kitRun(v, t) : null; if (o && o.run > 0) r.p = CiFx.legs(v, Object.assign({}, r.p), t, o.run); return r;
   };
 
   // ---------------------------------------------------------------- the menu
-  const when = F => (ciLeft(F) === 1 ? 'next turn' : 'in ' + ciLeft(F) + ' turns');
+  const when = F => (ciLeft(F) === 1 ? 'next party turn' : 'in ' + ciLeft(F) + ' party turns');
   const pr0 = Menu.prompt; Menu.prompt = function () {
-    const F = App.F, c = F && F.comeIn && this.rows && (this.mode === 'swap' || this.mode === 'swapOut' || this.mode === 'more') ? this.rows()[this.sel()] : null, m = c && c.u && this.mode === 'swap' ? MOVES[COMEIN.IDS[c.u.kind]] : null;
-    if (m && !c.u.down) return ciReady(F) ? c.u.name + ' runs in with ' + m.name + '  ·  ' + ciInput(c.u.kind) : c.u.name + ' joins the fight. Swap attack ready ' + when(F) + '.';
-    if (c && c.u && this.mode === 'swapOut') return c.u === F.turn ? this.swapIn.name + (ciReady(F) ? ' attacks on entry, then takes this turn.' : ' takes this turn.') : ciReady(F) ? this.swapIn.name + ' attacks on entry. You keep this turn.' : 'You keep this turn.';
-    if (c && c.id === 'swap') return ciReady(F) ? 'Swap once per turn. The incoming ally gets a free attack.' : 'Swap once per turn. Swap attack ready ' + when(F) + '.';
+    const F = App.F;
+    if (!F?.comeIn || !['more', 'swap', 'swapOut'].includes(this.mode)) return pr0.apply(this, arguments);
+    const c = this.cur();
+    if (c?.id === 'swap') return this.whyNot(c) || (ciReady(F)
+      ? 'Swap once per turn. The incoming ally gets a free attack.'
+      : 'You can still swap. Free attack ' + when(F) + '.');
+    if (c?.id === 'in' && this.can(c)) {
+      const m = MOVES[COMEIN.IDS[c.u.kind]];
+      if (m) return ciReady(F) ? m.name + '  ·  ' + m.note : c.u.name + ' joins the fight. Free attack ' + when(F) + '.';
+    }
+    if (c?.id === 'out') {
+      // The incoming ally attacks from the chosen fighter's spot.
+      const target = ciReady(F) && swapTarget(F, c.u);
+      const turn = c.u === F.turn ? this.swapIn.name + ' takes this turn.' : F.turn.name + ' keeps this turn.';
+      return target ? this.swapIn.name + ' attacks ' + target.name + '. ' + turn : turn;
+    }
     return pr0.apply(this, arguments);
   };
   // (a bottle that raises the fallen only reaches the stage: somebody took their place, so there may be nobody lying there)

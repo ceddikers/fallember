@@ -77,10 +77,15 @@ Object.assign(MOVES, {
   brcThru: brcMv('Through It', brcThruPlan, { delay: 1.1, tail: [[0.44, 'ldA', 0], [0.6, 'crA', 0.12], [0.72, 'jpB', 0.1, 'out'], [1.16, 'crA', 0.12], [1.42, 'idle', 0.22]], end: 1.44, camTall: 200 }),
   brcTide: { name: 'LOW TIDE', who: 'brack', ranged: true, bare: true, delay: 0.7, prep: brcTidePlan, lead: [[BRC_TD.look, 'tdA', 0.4], [1.34, 'tdA', 0], [BRC_TD.dr, 'tdB', 0.12], [2.5, 'tdB', 0], [2.9, 'tdC', 0.36, 'in'], [BRC_TD.two + 0.1, 'tdD', 0.14, 'out'], [4.3, 'tdD', 0], [4.9, 'idle', 0.5]], blows: [], tail: [], end: BRC_TD.end, camTall: 240 },
 });
+const brcPhaseMove = (F, u) => !F.brcHalf && !u.mem.tide && u.hp / u.hpMax <= BRC_HALF ? 'brcTide' : null;
 KITS.brack = { name: 'Brack', art: 'brack', boss: true, hp: 43000, stats: { str: 112, mag: 60, def: 24, res: 26, spd: 29, eva: 0 }, stagger: 100, weak: ['fire', 'earth'], resist: ['water', 'ice'], immune: ['frozen', 'sleep', 'confused', 'stun', 'doom'], pickY: 84, hvNo: true, sfkNo: true, pulNo: true, trFav: 'turn',
+  phaseMove: (F, u, natural) => !natural && u.brcOut ? null : brcPhaseMove(F, u),  // keep the opening from shattering his blade
+  breakRecovery: 0.50,          // shorten the opening after Break, keep ordinary boss push resistance
   moves: ['brcDraw', 'brcShore', 'brcBrittle', 'brcWalk', 'brcHand', 'brcThru', 'brcTide'],
   ai: (F, u) => {
-    const k = u.hp / u.hpMax, m = u.mem; if (k <= BRC_HALF && !F.brcHalf && !m.tide) { m.tide = true; return sfkSay(u, 'brcTide'); } if (F.brcHalf && k <= BRC_LAST && !m.sea && MOVES.brcSea) { m.sea = true; return sfkSay(u, 'brcSea'); }
+    const k = u.hp / u.hpMax, m = u.mem, phase = brcPhaseMove(F, u);
+    if (phase) { m.tide = true; return sfkSay(u, phase); }
+    if (F.brcHalf && k <= BRC_LAST && !m.sea && MOVES.brcSea) { m.sea = true; return sfkSay(u, 'brcSea'); }
     if (F.brcHalf) { if (!m.b2) { m.b2 = 1; return sfkSay(u, 'brcPillar'); } return sfkPick(F, u, [['brcPillar', 1], ['brcBoth', 1.2], ['brcLeft', 1], ['brcKnees', 1.2], ['brcWhite', 0.9]]); }
     if (!m.n || u.brcWas) return sfkSay(u, 'brcDraw'); return sfkPick(F, u, [['brcDraw', 0.7], ['brcShore', 1], ['brcBrittle', 1.1], ['brcWalk', 1], ['brcHand', 1], ['brcThru', 1.1]]);
   } };

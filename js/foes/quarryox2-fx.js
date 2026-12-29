@@ -30,7 +30,7 @@ ART.quarryox.poses.qxScratch = qxT(12, -32, 84, { ff: 7, fb: -7, lean: -1, tip: 
   Fx.draw = function (q, t) {
     const r = d0.call(this, q, t), V = typeof View !== 'undefined' ? View : null;
     if (V && V.F) for (const u of V.F.units) {
-      if (u.kind !== 'quarryox' || u.stance !== 'qxScratch' || u.down) continue;
+      if (typeof REQX_R !== 'undefined' || u.kind !== 'quarryox' || u.stance !== 'qxScratch' || u.down) continue;          // (js/foes/re-quarryox.js: he shows it himself)
       const v = V.of(u); if (!v || v.alpha <= 0) continue;
       const Q = ['.aaa.', 'a...a', '...a.', '..a..', '.....', '..a..'], bob = Math.round(Math.sin(t * 3) * 1.5);
       for (let rr = 0; rr < Q.length; rr++) for (let cc = 0; cc < 5; cc++) if (Q[rr][cc] === 'a') {

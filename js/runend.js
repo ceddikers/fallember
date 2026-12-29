@@ -1,12 +1,184 @@
 'use strict';
 // The end of a run (polish, 2026-12-23): area cleared, home early, or fallen with nothing left to choose. The party's pictures used to stand
 // on top of the words, the button ran through them, and a long list of things to bring home slid under the lines below. Now the left
-// half shows what the run was worth and deals out everything that comes home as pictures, rarest first; the right half is the
+// half shows what the run was worth and names the best finds; the right half is the
 // party's, with the morning light behind them when the area is cleared. The first Space finishes the reveal, the next goes home.
 
+// The same list lets you choose one unit after a loss and inspect the haul
+// afterwards. The second visit reads home.items, never the discarded pack.
+const RunLoot = {
+  per: 8,
+  active() { return RunUI.mode === 'over' && !!Run.s?.home && (Run.s.home.pick > 0 || RunUI.fullLoot); },
+  toggle(index = 0) {
+    if (RunUI.mode !== 'over' || Run.s.home?.pick || !Run.s.home?.items.length) return;
+    RunUI.fullLoot = !RunUI.fullLoot;
+    RunUI.sel = RunUI.fullLoot ? index : 0;
+    RunEnd.reportN = null; RunEnd.skip = RunUI.n; RunEnd.tip = null; RunEnd.cells = [];
+    this.recipe = 0; Sfx.play(RunUI.fullLoot ? 'ui' : 'uiBack');
+  },
+  layout(rows) {
+    const n = rows.length, pages = Array.from({ length: Math.ceil(n / this.per) }, (_, i) => i * this.per);
+    const page = Math.floor(clamp(RunUI.sel, 0, n - 1) / this.per), first = pages[page];
+    const ys = rows.map((_, i) => i >= first && i < first + this.per ? 105 + (i - first) * 24 : null);
+    return { X: 16, W: 280, pages, page, first, ys, h: rows.map(() => 21), slope: 0, level: true,
+      rowAt: (x, y) => x < 16 || x >= 311 ? -1 : ys.findIndex(top => top != null && y >= top - 1 && y < top + 22) };
+  },
+  page(d) {
+    const L = RunUI.layout(), n = L.pages.length;
+    if (n < 2) return;
+    RunUI.sel = L.pages[(L.page + d + n) % n]; Sfx.play('uiMove');
+  },
+  // Run.endRun has already deposited the embers and the safe materials.
+  // Only the selected unit can still be added. A print left behind cannot
+  // teach a recipe, even if it is in the same stack list as a material.
+  // During a run, project a successful return. Results already include
+  // everything banked, so they must never add the pack a second time.
+  recipes(id, picking, run = null) {
+    const I = ITEMS[id], found = [];
+    const pack = run && !run.result ? run.pack : null;
+    const add = (name, cost) => {
+      const lines = (cost.needs || []).map(([part, need]) =>
+        [itemShown(part), (Bank.items[part] || 0) + (pack?.[part] || 0) + (picking && part === id ? 1 : 0), need, part === id]);
+      if (cost.embers) lines.push(['Embers', Bank.embers + (pack ? run.embers : 0), cost.embers]);
+      const missing = lines.reduce((n, [, have, need]) => n + (have < need ? 1 : 0), 0);
+      const helps = !!picking && lines.some(([, have, need, own]) => own && have <= need);
+      found.push({ name, lines, missing, helps });
+    };
+    if (I.kind === 'print') add(GEAR[I.gear].name, GEAR[I.gear]);
+    else if (!I.gear) {
+      for (const k in GEAR) {
+        const G = GEAR[k];
+        if (pack && G.who && G.who !== 'hero' && !rosterOpen(G.who) && !run.party?.some(p => p.kind === G.who)) continue;
+        if (!G.relic && !G.base && (Bank.knows(k) || pack?.['bp_' + k]) && G.needs?.some(([part]) => part === id)) add(G.name, G);
+      }
+      const done = new Set();
+      for (const p of Bank.gear) {
+        const G = GEAR[p.id], key = p.id + ':' + p.lv;
+        if (!G || G.relic || p.lv >= TEMPER_MAX || done.has(key)) continue;
+        const cost = temperCost(G, p.lv);
+        if (cost.needs.some(([part]) => part === id)) add(G.name + ' +' + (p.lv + 1), cost);
+        done.add(key);
+      }
+    }
+    return found.sort((a, b) => b.helps - a.helps || a.missing - b.missing);
+  },
+  tradeLabel(next) {
+    if (itemHad(next)) return ITEMS[next].name;
+    const I = ITEMS[next];
+    return RARITY[I.rar].name + (I.kind === 'core' ? ' core' : ' material');
+  },
+  // Cache by results screen. Banked materials stay fixed until the one pick
+  // is committed, at which point RunUI advances to a new screen.
+  needs(id) {
+    if (this.needScreen !== RunUI.n) { this.needScreen = RunUI.n; this.needed = new Map(); }
+    if (!this.needed.has(id)) this.needed.set(id, this.recipes(id, true).some(r => r.helps));
+    return this.needed.get(id);
+  },
+  current(row) {
+    const key = RunUI.n + ':' + row.item + ':' + !!row.keep;
+    if (key !== this.key) {
+      this.key = key; this.recipe = 0;
+      this.uses = this.recipes(row.item, row.keep);
+    }
+    return this.uses;
+  },
+  cycle(d) {
+    const uses = this.current(RunUI.rows()[RunUI.sel]);
+    if (uses.length < 2) return;
+    this.recipe = (this.recipe + d + uses.length) % uses.length; Sfx.play('uiMove');
+  },
+  draw() {
+    const g = UI.g, s = Run.s, rows = RunUI.rows(), L = this.layout(rows), row = rows[RunUI.sel];
+    const open = RunUI.fullLoot ? 99 : RunEnd.age(), age = UIA.since('end.sel', RunUI.n + ':' + RunUI.sel);
+    const picking = !!row.keep, total = rows.reduce((n, r) => n + r.n, 0);
+    r2Ground(picking ? 'RUN' : 'LOOT', open, { wordX: 230, wordY: 70 });
+    r2Title(picking ? 'KEEP ONE ITEM' : 'LOOT', open, { max: 298 });
+    const safe = s.home.items.reduce((n, [, amount]) => n + amount, 0);
+    uiText(picking ? 'ALREADY SAFE' : 'BROUGHT HOME', 612, 26, { color: HOT[2], track: 1, align: 'right' });
+    const count = picking ? safe : total;
+    const saved = count + (picking ? ' common material' : ' item') + (count === 1 ? '' : 's');
+    uiText(s.home.embers + ' embers  ·  ' + saved, 612, 44, { color: HY.cream, align: 'right' });
+    uiText(picking ? 'CHOOSE FROM' : 'ALL LOOT', 26, 91, { color: HOT[1], track: 1 });
+    uiText(rows.length + (rows.length === 1 ? ' kind' : ' kinds'), 292, 91, { color: HY.dim, align: 'right' });
+    r2List(L, rows, RunUI.sel, open, age, (r, i, x, y, w, h, on) => {
+      const I = ITEMS[r.item];
+      g.drawImage(itemArt(r.item, true), x + 16, y + 2);
+      const needed = picking && !I.gear && this.needs(r.item);
+      uiText(r2Fit(I.name, needed ? 147 : 189), x + 38, y + 13, { color: on ? HOT[0] : RARITY[I.rar].col });
+      if (needed) uiText('NEEDED', x + w - 46, y + 13, { color: HY.gold, align: 'right' });
+      uiText('x' + r.n, x + w - 14, y + 13, { color: on ? HY.gold : HY.body, align: 'right' });
+    });
+    if (L.pages.length > 1) {
+      uiText('< PREV', 26, 315, { color: HY.gold });
+      uiText('PAGE ' + (L.page + 1) + ' / ' + L.pages.length, 161, 315, { color: HY.body, align: 'center' });
+      uiText('NEXT >', 295, 315, { color: HY.gold, align: 'right' });
+      for (const d of [-1, 1]) hit(d < 0 ? 15 : 230, 299, 78, 23, () => {}, { id: 'end.page' + d, click: () => this.page(d) });
+    }
+    this.detail(g, row);
+    const act = picking ? 'KEEP ONE' : 'BACK TO RESULTS';
+    const over = mouseIn(331, 289, 284, 29);
+    r2Blade(g, 332, 291, 278, 25, age, { lean: 7, tip: 7, mark: false });
+    txt(g, act, 475, 297, 1, over ? HOT[0] : HY.gold, { outline: INK, align: 'center' });
+    hit(331, 289, 284, 29, () => {}, { id: picking ? 'end.keep' : 'end.back', click: () => RunUI.key(picking ? 'Space' : 'ShiftLeft') });
+    const keys = [['ARROWS', 'inspect']];
+    if (L.pages.length > 1) keys.push([App.padUsed ? 'LEFT RIGHT' : 'PGUP PGDN', 'page']);
+    if (this.uses.length > 1) keys.push(['Q E', 'recipe']);
+    keys.push(picking ? ['SPACE', 'keep one'] : ['SHIFT', 'back']);
+    r2Foot(picking ? 'Keep one copy. The rest of this list is lost.' : 'All of these came home.', keys);
+  },
+  detail(g, row) {
+    const id = row.item, I = ITEMS[id], G = GEAR[I.gear], tier = RARITY[I.rar], f = itemFor(id), uses = this.current(row);
+    const x = 343, right = 598, width = right - x;
+    r2Panel(g, 320, 74, 300, 206, { lean: 10 });
+    g.drawImage(itemArt(id, true, 3), x, 86);
+    uiText(tier.name.toUpperCase(), x + 58, 97, { track: 1, color: tier.col });
+    uiText(row.keep ? '1 of ' + row.n : 'x' + row.n, right, 97, { color: HY.cream, align: 'right' });
+    const title = I.name.replace(/^(Blueprint|Relic): /, '').toUpperCase();
+    const large = bigText(title, 2, CREAM, { outline: INK }).tw <= width - 58;
+    if (large) txt(g, title, x + 58, 106, 2, CREAM, { outline: INK });
+    else if (bigText(title, 1, CREAM).tw <= width - 58) txt(g, title, x + 58, 110, 1, CREAM, { outline: INK });
+    else uiWrap(title, x + 58, 115, width - 58, { color: CREAM }, 11);
+    uiText(f.text, x, 146, { color: f.col });
+    uiBox(x, 153, width, 1, HOT[4]);
+    if (G) {
+      const stats = Object.entries(gearStat(G, 0)).map(([k, v]) => statText(k, v)).join('  /  ');
+      uiText(stats || (I.kind === 'print' ? 'Unlocks a recipe' : 'Ready to equip'), x, 167, { color: CREAM });
+    } else {
+      const n = Bank.items[id] || 0;
+      uiText('At home  ' + n + (row.keep ? '     After pick  ' + (n + 1) : ''), x, 167, { color: HY.cream });
+    }
+    if (I.kind === 'relic') {
+      uiText('Equip at the Gate. No crafting needed.', x, 185, { color: HY.gold });
+      uiWrap(gearText(G), x, 201, width, { color: HY.body }, 11);
+    } else if (!uses.length) {
+      const next = tradeOf(id);
+      uiWrap(next ? 'At the Stall, trade ' + TRADE_N + ' for 1 ' + this.tradeLabel(next) + '.' : 'No known recipe or next temper step uses this material.', x, 188, width, { color: HY.body }, 12);
+    } else {
+      const use = uses[this.recipe], many = uses.length > 1;
+      uiText(r2Fit(I.kind === 'print' ? 'CRAFTING COST' : use.name, many ? width - 82 : width), x, 184, { color: HY.gold });
+      if (many) {
+        uiText((this.recipe + 1) + ' / ' + uses.length, right - 32, 184, { color: HY.gold, align: 'center' });
+        for (const d of [-1, 1]) {
+          const ax = right - 32 + d * 29;
+          uiText(d < 0 ? '<' : '>', ax, 184, { color: HY.gold, align: 'center' });
+          hit(ax - 10, 172, 21, 16, () => {}, { id: 'end.recipe' + d, click: () => this.cycle(d) });
+        }
+      }
+      uiText(use.missing ? 'Requirements' : 'All costs covered', x, 199, { color: use.missing ? HY.dim : '#a8e08a' });
+      uiText(row.keep ? 'After pick / Needed' : 'At home / Needed', right, 199, { color: HY.dim, align: 'right' });
+      const step = Math.min(13, Math.floor(69 / use.lines.length));
+      use.lines.forEach(([name, have, need, own], i) => {
+        const y = 200 + (i + 1) * step;
+        uiText(name, x, y, { color: own ? HY.gold : HY.body });
+        uiText(have + ' / ' + need, right, y, { color: have >= need ? '#a8e08a' : '#ffac92', align: 'right' });
+      });
+    }
+  },
+};
+
 const RunEnd = {
-  X: 14, Y: 72, W: 322, PX: 18,
-  on() { const s = Run.s; return RunUI.mode === 'over' && !!s && !(s.home && s.home.pick > 0); },
+  X: 14, Y: 72, W: 322,
+  on() { return RunUI.mode === 'over' && !!Run.s && !RunLoot.active(); },
   age() { return this.skip === RunUI.n ? 99 : UIA.since('run.screen', RunUI.n); },
   items() { const H = Run.s.home; return ((H && H.items) || []).slice().sort((a, b) => ITEMS[b[0]].rar - ITEMS[a[0]].rar); },
   // a name that fits its column: without its first word if need be (the picture shows it's a blueprint), then cut short
@@ -85,27 +257,48 @@ const RunEnd = {
       txt(g, String(n), x, y + 7, 2, i === 3 ? HOT[2] : HOT[1], { outline: INK });
       uiText(name, x, y + 40, { color: HY.dim });
     });
-    // what comes home: dealt out as pictures, rarest first
-    y += 60; const L = this.items(), named = L.length <= 12, per = named ? 2 : Math.floor((this.W - 40) / this.PX), px = named ? 146 : this.PX, py = named ? 17 : this.PX + 1, rows = Math.min(named ? 6 : 5, Math.ceil(L.length / per)), show = L.slice(0, rows * per); this.cells = []; const bare = named && L.some(([id, n]) => uiTextW(ITEMS[id].name + (n > 1 ? '  x' + n : '')) > 122);          // (a dozen kinds or fewer: with their names)
+    // The space below the six named rows always leads to the complete list.
+    y += 60;
+    const L = this.items(), fold = L.length > 12;
+    const common = fold ? L.filter(([id]) => fallKeepsAll(id)) : [];
+    const named = fold ? L.filter(([id]) => !fallKeepsAll(id)) : L;
+    const show = named.slice(0, 12), extra = named.length - show.length;
+    this.cells = [];
     uiText('COMES HOME', X + 18, y, { color: HOT[2], track: 2 }); uiText(L.length ? `${L.length} kind${L.length > 1 ? 's' : ''}` : s.home?.embers ? 'Only the embers' : 'No items', X + this.W - 22, y, { color: HY.dim, align: 'right' });
     show.forEach(([id, n], i) => {
-      const a = open - this.dealt(i); if (a <= 0) return; const x = X + 18 + (i % per) * px, yy = y + 6 + Math.floor(i / per) * py, R = ITEMS[id].rar || 1, dy = Math.round((1 - uiEase(a, 0.16)) * -10);
+      const a = open - this.dealt(i); if (a <= 0) return; const x = X + 18 + (i % 2) * 146, yy = y + 6 + Math.floor(i / 2) * 17, R = ITEMS[id].rar || 1, dy = Math.round((1 - uiEase(a, 0.16)) * -10);
       if (i === 0 && R >= 4 && a < 0.15 && this.rareAt !== RunUI.n) { this.rareAt = RunUI.n; Sfx.play('flare'); }
       if (R >= 4) { g.save(); g.globalAlpha *= 0.32; g.fillStyle = RARITY[R].col; g.fillRect(x - 2, yy - 2, 19, 19); g.restore(); }
       g.drawImage(itemArt(id, true), x, yy + dy);
-      if (named) uiText(this.fit(ITEMS[id].name, n > 1 ? '  x' + n : '', 122, bare), x + 20, yy + dy + 11, { color: RARITY[R].col });
-      else if (n > 1) uiText(String(n), x + 16, yy + dy + 16, { color: HY.cream, align: 'right', edge: '#0a0605' });
-      this.cells.push({ id, x, y: yy });
+      uiText(this.fit(ITEMS[id].name, n > 1 ? '  x' + n : '', 122), x + 20, yy + dy + 11, { color: RARITY[R].col });
+      this.cells.push({ id, x, y: yy, index: L.indexOf(show[i]) });
     });
+    if (L.length) {
+      const count = common.reduce((sum, [, n]) => sum + n, 0);
+      const more = [count ? count + (count === 1 ? ' common material' : ' common materials') : '', extra ? extra + (extra === 1 ? ' more kind' : ' more kinds') : ''].filter(Boolean).join('  ·  ');
+      uiBox(X + 18, 261, 282, 1, HY.hot[4]);
+      uiText(more, X + 18, 277, { color: HY.body });
+      uiText('ALL LOOT  >', X + this.W - 22, 277, { color: HY.gold, track: 1, align: 'right' });
+      this.cells.push({ x: X + 16, y: 262, w: 290, index: 0 });
+    }
     g.restore();
   },
   // the party on the right, the hero in front
   party(g, open, won, home) {
     const pose = won ? 'victory' : 'fallen', who = ['hero'].concat((Run.s.party || []).slice(0, 5).map(p => p.kind)).filter(k => pic('full.' + k + '.' + pose, 1)); if (home || !who.length) return;
-    const X0 = 352, X1 = 634, step = Math.min(84, (X1 - X0 - 60) / Math.max(1, who.length - 1)), mid = (X0 + X1) / 2, at = i => mid + (i - (who.length - 1) / 2) * step;
-    const order = who.map((_, i) => i).reverse();          // (the hero last, so he is in front)
-    const place = who.length < 3 ? who.map((_, i) => i) : who.length === 3 ? [1, 0, 2] : who.length === 4 ? [1, 2, 0, 3] : [2, 1, 3, 0, 4];
-    for (const i of order) { const k = uiEase(open - 0.3 - i * 0.1, 0.35); if (k <= 0) continue; const n = 'full.' + who[i] + '.' + pose, im = pic(n, 1); posed(g, n, 1, Math.round(at(place[i]) - im.width / 2), Math.round((i ? 316 : 323) - im.height + (1 - k) * 24), { alpha: k, side: 1 }); }
+    // Stagger the two ranks so every face stays above the nearer fighters
+    // and everyone fits between loot, the area banner and the controls.
+    const back = who.length > 3 ? 2 : 0, front = who.length - back;
+    for (let i = who.length - 1; i >= 0; i--) {
+      const k = uiEase(open - 0.3 - i * 0.1, 0.35); if (k <= 0) continue;
+      const n = 'full.' + who[i] + '.' + pose, im = pic(n, 1), rear = i >= front;
+      const col = rear ? i - front - 0.5 : front === 3 ? [0, -1, 1][i] : i - (front - 1) / 2;
+      const cx = 490 + col * (rear && front === 2 ? 176 : 92);
+      const fit = Math.min(1, 88 / im.width, (rear ? 106 : back ? 112 : 150) / im.height);
+      const floor = (rear ? 264 : i ? 315 : 322) + (1 - k) * 12;
+      g.save(); g.translate(Math.round(cx - im.width * fit / 2), Math.round(floor - im.height * fit)); g.scale(fit, fit);
+      posed(g, n, 1, 0, 0, { alpha: k, side: 1 }); g.restore();
+    }
   },
   // morning behind them: beams turning slowly from the ground up, and embers rising through
   light(g, t, k) {
@@ -118,21 +311,69 @@ const RunEnd = {
   },
 };
 {
-  const er = Run.endRun, dc = RunUI.drawChoices, lo = RunUI.layout, ky = RunUI.key, hv = RunUI.hover, dr = RunUI.draw;
+  const er = Run.endRun, dc = RunUI.drawChoices, lo = RunUI.layout, ky = RunUI.key, hv = RunUI.hover, cl = RunUI.click, dr = RunUI.draw;
+  const cell = (x, y) => (RunEnd.cells || []).find(q => x >= q.x - 1 && x < q.x + (q.w || 143) && y >= q.y - 1 && y < q.y + 16);
   Run.endRun = function () { const s = this.s; if (s && s.result === 'won') s.firstClear = !Bank.story['cleared' + areaOf(s)]; return er.apply(this, arguments); };
   RunUI.drawChoices = function (t) {
+    if (RunLoot.active()) return RunLoot.draw();
     if (!RunEnd.on()) return dc.apply(this, arguments);
     RunEnd.draw(t); const L = this.layout(), rows = this.rows(), open = RunEnd.age(), ps = UIA.since('run.sel', this.n + ':' + this.sel);
     r2List(L, rows, 0, open - 0.4, ps, (r, i, x, y, w, h, on, p, at) => this.drawRow(r, x, y, w, h, on, ps, at));
-    r2Foot(Run.s.result === 'lost' ? 'What you learned comes home too.' : 'All of it is in the Storehouse.', (Run.s.battleReport ? [['B', RunEnd.reportN === this.n ? 'loot' : 'battle record']] : []).concat([['SPACE', 'to town']]));
+    const keys = [];
+    if (Run.s.home?.items.length) keys.push(['TAB', 'all loot']);
+    if (Run.s.battleReport) keys.push(['B', RunEnd.reportN === this.n ? 'results' : 'battle record']);
+    keys.push(['SPACE', 'to town']);
+    const firstReturn = Bank.runs === 1 && Run.s.result !== 'won';
+    let note = firstReturn || Run.s.result === 'lost' ? 'You keep your XP and embers.' : 'All of it is in the Storehouse.';
+    if (firstReturn && typeof TownReady !== 'undefined') {
+      const ready = TownReady.look();
+      if (ready.forge.length) note += ' You can craft gear at the Forge.';
+      else if (ready.temper) note += ' You can temper gear at the Forge.';
+    }
+    r2Foot(note, keys);
   };
-  RunUI.layout = function () { const L = lo.apply(this, arguments); if (!RunEnd.on()) return L; const x = 24, w = 200, ys = [294]; return Object.assign(L, { X: x, W: w, ys, h: [22], rowAt: (mx, my) => (mx >= x && mx <= x + w && my >= 292 && my < 318 ? 0 : -1) }); };
+  RunUI.layout = function () {
+    if (RunLoot.active()) return RunLoot.layout(this.rows());
+    if (!RunEnd.on()) return lo.apply(this, arguments);
+    const x = 24, w = 200;
+    return { X: x, W: w, ys: [294], h: [22], level: true, slope: 0, rowAt: (mx, my) => (mx >= x && mx <= x + w && my >= 292 && my < 318 ? 0 : -1) };
+  };
   RunUI.key = function (code) {
+    if (this.mode === 'over' && (code === 'Tab' || code === 'KeyI')) { RunLoot.toggle(); return true; }
+    if (RunLoot.active()) {
+      if (code === 'PageUp' || code === 'PageDown' ||
+          (App.padUsed && (code === 'ArrowLeft' || code === 'ArrowRight') && this.rows().length > RunLoot.per)) {
+        RunLoot.page(code === 'PageUp' || code === 'ArrowLeft' ? -1 : 1); return true;
+      }
+      if (code === 'KeyQ' || code === 'KeyE') { RunLoot.cycle(code === 'KeyQ' ? -1 : 1); return true; }
+      if (this.fullLoot && (DODGE_KEYS.has(code) || code === 'Backspace' || ACT_KEYS.has(code))) { RunLoot.toggle(); return true; }
+      return ky.apply(this, arguments);
+    }
     if (RunEnd.on() && Run.s.battleReport && code === 'KeyB') {
       RunEnd.reportN = RunEnd.reportN === this.n ? null : this.n;
       RunEnd.skip = this.n; Sfx.play('ui'); return true;
     }
-    if (RunEnd.on() && ACT_KEYS.has(code) && RunEnd.age() < RunEnd.end() && App.wall - this.t0 >= 0.3) { RunEnd.skip = this.n; Sfx.play('coin'); return true; } return ky.apply(this, arguments); };
-  RunUI.hover = function (x, y) { if (RunEnd.on()) { const c = (RunEnd.cells || []).find(q => x >= q.x - 1 && x < q.x + 17 && y >= q.y - 1 && y < q.y + 17); RunEnd.tip = c || null; } return hv.apply(this, arguments); };
+    if (RunEnd.on() && ACT_KEYS.has(code) && uiMotion() && RunEnd.age() < RunEnd.end() && App.wall - this.t0 >= 0.3) { RunEnd.skip = this.n; Sfx.play('coin'); return true; }
+    return ky.apply(this, arguments);
+  };
+  RunUI.hover = function (x, y) {
+    if (RunEnd.on()) {
+      const q = cell(x, y);
+      RunEnd.tip = q?.id && x < q.x + 17 ? q : null;
+    }
+    return hv.apply(this, arguments);
+  };
+  RunUI.click = function (x, y, button) {
+    // Compare freely before committing. Only the explicit Keep button or
+    // the confirm key spends the pick, even on a single-row page.
+    if (RunLoot.active()) {
+      if (button === 2) { if (this.fullLoot) RunLoot.toggle(); }
+      else this.hover(x, y);
+      return;
+    }
+    const q = RunEnd.on() && button !== 2 && cell(x, y);
+    if (q) { RunLoot.toggle(q.index); return; }
+    return cl.apply(this, arguments);
+  };
   RunUI.draw = function () { const r = dr.apply(this, arguments); if (RunEnd.on() && RunEnd.tip) r2ItemTip(RunEnd.tip.id, RunEnd.tip.x, RunEnd.tip.y + 19); return r; };
 }

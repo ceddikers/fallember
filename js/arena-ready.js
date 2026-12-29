@@ -50,7 +50,7 @@ const AR_READY = {
   },
   salt: {
     name: 'Always Swapping', plays: 'Swap as often as you can. A clean swap attack shields whoever comes in, and whoever goes out heals.',
-    boons: ['passingTorch', 'safeLanding', 'openSeam', 'freshLegs', 'glare@hero', 'glare@archer', 'tagOut@duelist', 'tagOut@archer', 'tagOut@mage', 'tagOut@healer'],
+    boons: ['passingTorch', 'safeLanding', 'openSeam', 'freshLegs', 'glare@duelist', 'glare@archer', 'tagOut@duelist', 'tagOut@archer', 'tagOut@mage', 'tagOut@healer'],
     by: { id: 'hstSilver', n: 5, kind: 'host' },
     who: {
       hero: { gear: 'wreckblade+2 oilskin+2 nightCandle+2', arts: 'risingEmber searBrand backdraft wildfire', ult: 'twinEmbers' },

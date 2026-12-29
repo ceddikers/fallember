@@ -133,5 +133,16 @@ const TPFieldPixel = (() => {
       px=nx;py=ny;
     }
   }
-  return {dot,rect,line,oval,polygon,glint,arc,streak,fork};
+  // Effects work in card units. Only the last drawing operation rounds
+  // to a pixel, so crests and particles stay together at mobile scales.
+  function local(x,y,s,K,dir=1) {
+    const p=(i,j)=>[x+s*i,y+s*j*dir];
+    const poly=(color,...points)=>polygon(points.map(q=>p(...q)),color);
+    const bar=(i,j,m,n,color,w=1)=>line(...p(i,j),...p(m,n),color,w*s);
+    const ray=(i,j,m,n,w,b=K)=>streak(...p(i,j),...p(m,n),w*s,b);
+    const star=(i,j,r,b=K)=>glint(...p(i,j),r*s,b);
+    const orb=(i,j,rx,ry,color,w=0)=>oval(...p(i,j),rx*s,ry*s,color,w*s);
+    return {x,y,s,K,dir,p,poly,bar,ray,star,orb};
+  }
+  return {dot,rect,line,oval,polygon,glint,arc,streak,fork,local};
 })();

@@ -428,7 +428,6 @@ ART.roof = {
       if (uu >= 1 && v.rfLand !== v.rfFallT) {          // it hits the floor
         v.rfLand = v.rfFallT; Sfx.play('thud', 0); Sfx.play('rfCrash', 0);
         for (const dd of [-1, 1]) Fx.dust({ x: v.x + dd * 14, y: v.y, dir: dd, n: 8, t0: t });
-        Fx.ring({ x: v.x, y: v.y + 1, r0: 6, r1: 44, ry: 0.3, t0: t, life: 0.4, tones: ['#cfc8d8', '#8a8296', '#4a4456'] });
         Fx.kind('rfGrit', { x: v.x - 4, t0: t, life: 1.4, n: 7, w: 50, seed: 41 });
         Fx.kind('rfCrack', { x: v.x, y: v.y + 1, t0: t, life: 1.6, n: 5, len: 30, seed: 43 });
         View.shake = { t0: t, amp: 5 };
@@ -621,16 +620,7 @@ ART.roof = {
       const f = 0.15 + 0.6 * hash2(i, 12, 85 + A.d), q = mixP(A.sh, A.el, f);
       hang(q, A.d + 5 * k, (4 + hash2(i, 13, 85) * 8) * k, 0.25 + hash2(i, 14, 85) * 0.4);
     }
-    // needle teeth, with gaps: along the skull's underside, and up from the jaw
-    const jv = { x: J.jaw.x - J.hinge.x, y: J.jaw.y - J.hinge.y }, jl = Math.hypot(jv.x, jv.y) || 1, ju = { x: -jv.y / jl, y: jv.x / jl };
-    for (let i = 0; i < 6; i++) {
-      const f = 0.22 + i * 0.13, up = hp(6 + f * 13, -3), lo = at(J.hinge, { x: jv.x / jl, y: jv.y / jl }, 4 + f * 11);
-      for (const sd of [3.4, -1]) {
-        if (p.jaw > 0.2) { M.dot(PH(up, sd), RF.tooth, 3); if (i % 2 === 0) M.dot(PH(at(up, J.hu, -1.1), sd), RF.toothD, 3); }
-        const lt = at(lo, ju, ju.x * J.hu.x + ju.y * J.hu.y > 0 ? 1.4 : -1.4);
-        M.dot(PH(lt, sd), RF.tooth, 3);
-      }
-    }
+    // (no teeth: the jaw is a plain edge of bone; docs/plan/90-areas-1-to-3-again.md)
     // six lamp eyes: three large in the pit under the brow, three small above them on its edge. They light one by
     // one as glow rises from nothing (Roof Fall), blink in turn, and are out when it dies
     const EYES = [[9, 1.9, 8.6, 2], [12, 1.7, 8.2, 2], [15, 1.4, 7.4, 1], [9.5, 4.3, 7.6, 1], [12.6, 4, 7, 1], [15.6, 3.5, 6.2, 1]];
@@ -1174,7 +1164,6 @@ FALL.roof = {
     [0.32, (V, v, t) => { if (!v.rfFloor) Sfx.play('rfFallS'); }],
     [0.7, (V, v, t) => { if (v.rfFloor) return; Sfx.play('thud'); Sfx.play('rfCrash');
       for (const dd of [-1, 1]) Fx.dust({ x: v.u.x + dd * 14, y: v.u.y, dir: dd, n: 8, t0: t });
-      Fx.ring({ x: v.u.x, y: v.u.y + 1, r0: 6, r1: 44, ry: 0.3, t0: t, life: 0.4, tones: ['#cfc8d8', '#8a8296', '#4a4456'] });
       Fx.kind('rfCrack', { x: v.u.x, y: v.u.y + 1, t0: t, life: 1.6, n: 5, len: 30, seed: 47 }); LIFE.shake(V, t, 5, 0.35); }],
     [1.6, (V, v, t) => { if (!v.rfFloor) Sfx.play('rfEye'); }]],
 };

@@ -173,7 +173,9 @@ const Cutscene = {
         Skit.draw(this.skit, this, L, this.typed(), L.text, L.name || L.tag || CUTSCENE_NAMES[L.who] || L.who.toUpperCase());
         return;
       }
-      const face = L.who && TalkFaces.has(L.who), x = 48, w = AW - x - 48, top = AH - BAR - 78;
+      const face = L.who && TalkFaces.has(L.who), x = 48, w = AW - x - 52;
+      const rows = uiWrapLines(L.text, w, { color: HY.cream });
+      const h = Math.max(70, (L.who ? 30 : 22) + (rows.length - 1) * 12 + 12), top = AH - BAR - 8 - h;
       const prev = p.lines[this.li - 1];
       const mix = !prev ? smooth((q - 0.35) / 0.16) : prev.who === L.who && prev.mood === L.mood ? 1 : smooth((t - this.lt0) / 0.15);
       if (mix < 1 && prev?.who && TalkFaces.has(prev.who)) uiTalkBust(prev.who, prev.mood, false, top, { alpha: 1 - mix });
@@ -181,16 +183,15 @@ const Cutscene = {
       if (face) uiTalkBust(L.who, L.mood, false, top, { alpha: mix });
       else if (L.who) p.guestPortrait?.(L, top, mix);
       uiListener(this, L, this.typed(), L.text.length, true, top, 24, AW - 24);
-      uiSlab(24, top, AW - 48, 70, { lean: 12 });
+      uiSlab(24, top, AW - 48, h, { lean: 12 });
       if (L.who) uiNameTag(L.name || L.tag || CUTSCENE_NAMES[L.who] || L.who.toUpperCase(), x, top + 14);
       const ink = L.voice === 'ember' ? '#ffc890' : L.who ? HY.cream : '#e8dcc4';          // (v0.49.0) the ember: no name, warm
       // typed so far, wrapped as the whole line will be (so words never jump from one row to the next)
-      const rows = uiWrapLines(L.text, w, { color: HY.cream });
       let left = this.typed();
       rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + (L.who ? 30 : 22) + i * 12, { color: ink, edge: 'line' }); left -= r.length + 1; });
       // done: a small ember at the slab's corner, pulsing, to go on
-      if (this.typed() >= L.text.length && Math.floor(t * 3) % 2) { uiBox(AW - 46, top + 58, 5, 3, HY.hot[2]); uiBox(AW - 45, top + 61, 3, 1, HY.hot[3]); }
+      if (this.typed() >= L.text.length && Math.floor(t * 3) % 2) { uiBox(AW - 46, top + h - 12, 5, 3, HY.hot[2]); uiBox(AW - 45, top + h - 9, 3, 1, HY.hot[3]); }
     }
-    uiKeys([['SPACE', 'next'], ['SHIFT', 'skip']], AW - 96, 14);
+    uiKeys([['SPACE', 'next'], ['SHIFT', 'skip']], AW - 12, 14, 'right');
   },
 };

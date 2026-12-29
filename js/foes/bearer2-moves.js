@@ -58,7 +58,7 @@ const fb2Beat = (at, keys, o = {}) => Object.assign({ at, input: 'guard', wt: 6,
 Object.assign(MOVES, {
   // ---- phase 1: the giant
   fgFall: {
-    name: 'Glacier Fall', who: 'bearer', reach: 78, delay: 1.4, aimAt: fb2Aim,
+    name: 'Glacier Fall', who: 'bearer', reach: 78, delay: 1.3, aimAt: fb2Aim,
     lead: [[0.55, 'gfStep1', 0.55, 'in'], [1.25, 'gfStep2', 0.7, 'lin'], [1.5, 'gfHaul', 0.25], [1.86, 'gfRear', 0.36, 'out'], [2.15, 'gfRearH', 0.29]],
     blows: [
       { at: 3.0, input: 'guard', wt: 16, str: 1.2, wind: 0, sfx: 'fgCrash', body: true, shock: true,
@@ -346,6 +346,12 @@ function fb2Free1(F, c, how) {
 // At 25%: The Ember Wakes. Phase 3: Steam Cut, Silt Lunge, Anchor; the ember heals him back to 35%; Boiling Point from 32%; Thaw once at 22%;
 // The Last Form from 14%, where he also gets faster (each new one comes first, the moment he has it).
 // A Coffin only with two of them free, and never two running; the cold eats at one left in a coffin under the ice.
+function fb2PhaseMove(F, u) {
+  const phase = u.mem.phase || 1, hp = u.hp / u.hpMax;
+  if (phase === 1 && hp <= 0.60) return 'fgGive';
+  if (phase === 2 && hp <= 0.25) return 'fgWake';
+  return null;
+}
 function fb2Ai(F, u) {
   const m = u.mem, k = u.hp / u.hpMax, done = id => { m.prev = id; return id; };
   if (!m.phase) m.phase = 1;
@@ -357,8 +363,8 @@ function fb2Ai(F, u) {
   }
   // the last one standing is in the ice: it cracks open (no fight goes on against a coffin alone)
   if (!F.living('hero').some(q => !fxHas(q, 'encased'))) for (const c of F.units) if (c.kind === 'fbcoffin' && !c.down && c.mem.who != null) fb2Free1(F, c, 'shatter');
-  if (m.phase === 1 && k <= 0.6) return done('fgGive');
-  if (m.phase === 2 && k <= 0.25) return done('fgWake');
+  const phase = fb2PhaseMove(F, u);
+  if (phase) return done(phase);
   if (m.phase === 3 && k <= 0.22 && !m.thaw) { m.thaw = true; return done('fgThaw'); }
   if (m.phase === 3 && k <= 0.14 && !m.fast) { m.fast = true; u.st.spd = Math.round(u.st.spd * 1.3); fightEmit(F, 'fbFast', { unit: u }); }
   const free = fb2Free(F).filter(q => !fxHas(q, 'encased')).length, cofs = F.units.filter(q => q.kind === 'fbcoffin' && !q.down).length;
@@ -379,6 +385,8 @@ function fb2Ai(F, u) {
 const FB2_OLD = KITS.bearer;
 KITS.bearerOld = FB2_OLD;
 KITS.bearer = { name: 'The Frozen Bearer', art: 'bearer', boss: true, immune: ['frozen'],          // (v0.87.4) ice: can't be Frozen
+  phaseMove: fb2PhaseMove,
+  pushRes: 0.20, breakRecovery: 0.50,          // limit repeated delays during its long swings, including the time it spends Broken
   hp: 9450, stats: { str: 58, mag: 43, def: 26, res: 22, spd: 23, eva: 0 }, stagger: 64,
   weak: ['fire'], resist: ['frost'], coffins: true, eva2: 40, eva3: 25,
   moves: ['fgFall', 'fgBreak', 'fgMirror', 'fgCrown', 'fgCoffin', 'fgGive', 'fgLunge', 'fgCalm', 'fgAnchor', 'fgWake', 'fgSteam', 'fgThaw', 'fgBoil', 'fgForm'], ai: fb2Ai };

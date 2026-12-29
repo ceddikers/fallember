@@ -59,7 +59,7 @@ const LVOF = a => lvPar(actNo({ act: a }), areaOf({ act: a }));
 function build(a, enc, stop) {
   const LV = LVOF(a), H = at('hero', LV), P = PARTY(a);
   const sc = enc.scale || (stop === 'fight' && ACTS[a] && ACTS[a].foeScale) || null;
-  const foes = placeEnemies(enc.kinds).map(e => !sc ? e : Object.assign(e, { hpMax: Math.round(KITS[e.kind].hp * (sc.hp || 1)), stats: { str: Math.round(KITS[e.kind].stats.str * (sc.str || 1)) } }));
+  const foes = placeEnemies(enc.kinds).map(e => runEnemy(e, enc, stop, { act: a }, sc));
   const def0 = { name: enc.name, heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y, hp: H.hp, hpMax: H.hp, stats: H.stats }], enemies: foes };
   const def = enc.solo ? def0 : withParty(def0, P.on.map(k => at(k, LV)), P.bench.map(k => at(k, LV)));
   def.act = actNo({ act: a }); def.area = areaOf({ act: a });

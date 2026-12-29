@@ -231,7 +231,7 @@ const G2 = {
   // ---------------------------------------------------------------- keys and mouse
 
   enterTab(T) {
-    T.col = 0; T.hold = null; T.gfirst = 0;
+    T.col = 0; T.hold = null; T.gfirst = 0; T.skillFirst = 0;
     const tab = T.tab;
     if (this.slot(tab)) { const w = this.equipment().wornPiece(tab), i = T.rows().findIndex(r => r.piece && w && r.piece.uid === w.uid); T.sel = Math.max(0, i); }
     else if (tab === 'outfit') T.sel = Math.max(0, Fits.list(Bank.who).indexOf(Fits.now(Bank.who)));
@@ -286,6 +286,10 @@ const G2 = {
     if (!r) return;
     if (r.k === 'tab') return this.setTab(T, r.tab);
     if (r.k === 'who') return this.setWho(T, r.kind);
+    if (r.k === 'skillPage') {
+      if (T.hold) return;
+      T.col = 0; T.sel = T.skillFirst = r.first; Sfx.play('uiMove'); return;
+    }
     if (r.k === 'more') { T.sel = clamp(T.sel + r.d, 0, T.rows().length - 1); Sfx.play('uiMove'); return; }
     if (r.k === 'upLv') { if (T.sel !== r.i) { T.sel = r.i; this.upSide(T); Sfx.play('uiMove'); } return; }
     if (r.k !== 'row') return;
@@ -333,7 +337,6 @@ const G2 = {
     if (!this.only) TK.embers();
     if (this.burstKey) { const q = this.R.find(r => r.key === this.burstKey); if (q) Sparks.burst(q.x + q.w * 0.7, q.y + q.h / 2, 12, 1, [HOT[0], HOT[1], HOT[2]]); this.burstKey = null; }
     TK.sparks();
-    T.drawMsg();
     this.foot(T);
     TK.version();
     if (this.drag && this.drag.moved) this.ghost(this.drag);
@@ -382,15 +385,18 @@ const G2 = {
       if (!this.only && typeof Ups !== 'undefined' && Ups.owed(kind).length) { uiBox(fx + fw - 6, fy + 1, 5, 5, '#120d0e'); uiBox(fx + fw - 5, fy + 2, 3, 3, '#ffb84a'); }          // (plan 70: an upgrade to pick)
       this.rect(fx - 1, fy - 1, fw + 2, fw + 2, { k: 'who', kind });
     });
-    // the picture: their full-length art at its own size, centred on the frame, feet on the name plate
+    // Keep the figure still while the player browses the list. The item under
+    // their feet is what they have on, even if its row has scrolled away.
+    const ny = y + h - 28, top = y + 48;
+    const bottom = T.tab === 'skills' ? this.nextSkill(who, X, ny, w) : this.slot(T.tab) ? this.equipped(T.tab, who, X, ny, w) : ny;
     const nm = `full.${who}.stand`, im = pic(nm, 2);
     if (im) {
-      const fk = back(UIA.since('gear.who', who) - 0.05, 0.3), px = X + Math.round((w - im.width) / 2), py = y + h - 12 - im.height;
-      g.save(); g.globalAlpha *= clamp(fk * 1.4, 0, 1); posed(g, nm, 2, px, py, { side: 1 }); g.restore();
+      const fk = back(UIA.since('gear.who', who) - 0.05, 0.3), scale = Math.min(1, (bottom - top - 6) / im.height);
+      const px = X + Math.round((w - im.width * scale) / 2), py = Math.round(bottom - 6 - im.height * scale);
+      g.save(); g.globalAlpha *= clamp(fk * 1.4, 0, 1); g.translate(px, py); g.scale(scale, scale);
+      posed(g, nm, 2, 0, 0, { side: 1 }); g.restore();
     }
-    if (T.tab === 'skills') this.nextSkill(who, X, y + h - 28, w);
     // the name plate: name and level
-    const ny = y + h - 28;
     blade(g, X + 6, ny, w - 12, 24, 6, 8, steel);
     txt(g, KITS[who].name.toUpperCase(), X + 18, ny + 4, 2, CREAM, { outline: INK });
     // (2026-12-13) and what they are, over it (his name is the player's own, and can be long)
@@ -398,9 +404,21 @@ const G2 = {
     uiText('LV ' + Levels.level(who), X + w - 22, ny + (who === 'hero' ? (X + 18 + bigText(KITS[who].name.toUpperCase(), 2, CREAM, {}).tw > X + w - 62 ? -4 : 15) : 20), { color: HOT[0], align: 'right', track: 1 });
   },
 
+  equipped(slot, who, x, bottom, w) {
+    const p = this.equipment().wornPiece(slot), y = bottom - 39;
+    slab(UI.g, x + 6, y, w - 12, 39, 4, '#120e16');
+    turnMark(who, x + 15, y + 4, HOT);
+    uiText('EQUIPPED', x + 30, y + 13, { color: HOT[1], track: 1 });
+    const label = slot === 'weapon' ? WEAPON_NAME[who] : SLOT_NAME[slot];
+    uiText(label.toUpperCase(), x + w - 16, y + 13, { color: HY.dim, align: 'right' });
+    if (p) itemLabel(p.id, x + 15, y + 30, { tile: true, lv: p.lv, maxWidth: w - 30 });
+    else uiText('Empty slot', x + 15, y + 30, { color: HY.dim });
+    return y;
+  },
+
   nextSkill(who, x, bottom, w) {
     const I = Levels.intro(who), pending = I && I.pending[0], id = pending || Levels.upcoming(who);
-    if (!id) return;
+    if (!id) return bottom;
     const m = MOVES[id], lv = LEARN[who][id].lv, R = Levels.rec(who);
     const lines = uiWrapLines(SkillPreview.tips[id] || m.hint, w - 28);
     const y = bottom - 41 - lines.length * 10;
@@ -413,6 +431,7 @@ const G2 = {
     const progress = pending ? 1 - n / (I.next === 2 ? 2 : 3) : (R.lv - since + R.xp / lvNeed(R.lv)) / (lv - since);
     uiBox(x + 15, bottom - 8, w - 30, 2, HY.faint);
     uiBox(x + 15, bottom - 8, Math.round((w - 30) * clamp(progress, 0, 1)), 2, HOT[1]);
+    return y;
   },
 
   // the tabs: one leaning blade each, the open one heated steel
@@ -424,8 +443,10 @@ const G2 = {
     const width = s => uiTextW(s, { track: 1 });
     const weaponW = Math.max(...Object.values(WEAPON_NAME).map(n => width(n.toUpperCase())));
     const textW = (tab, name) => tab === 'weapon' ? weaponW : width(name);
-    const room = 392, wide = L.reduce((n, tab) => n + textW(tab, this.tabName(tab, who)) + 26, 0) > room, nameOf = tab => (wide && tab === 'charge' ? 'CHARGE' : this.tabName(tab, who));
-    const pad = wide ? Math.max(8, Math.min(22, Math.floor((room - L.reduce((n, tab) => n + textW(tab, nameOf(tab)) + 4, 0)) / L.length))) : 22;
+    const room = UW - x - 12 - (this.only === 'skills' ? 0 : uiTextW(shownKey('Q')) + uiTextW(shownKey('E')) + 8);
+    const wide = L.reduce((n, tab) => n + textW(tab, this.tabName(tab, who)) + 26, 0) > room;
+    const nameOf = tab => wide && tab === 'charge' ? 'CHARGE' : wide && tab === 'charm2' ? 'STRAP' : this.tabName(tab, who);
+    const pad = wide ? Math.max(6, Math.min(22, Math.floor((room - L.reduce((n, tab) => n + textW(tab, nameOf(tab)) + 4, 0)) / L.length))) : 22;
     for (const tab of L) {
       const s = nameOf(tab), w = textW(tab, s) + pad, on = tab === T.tab, over = !on && mouseIn(X, y, w, 20);
       if (on) { slab(g, X + 3, y + 3, w, 20, 6, '#05040a'); blade(g, X, y, w, 20, 6, 0, steel); }
@@ -441,14 +462,16 @@ const G2 = {
 
   // (plan 70) the level upgrades: the levels down the side, and the lit level's two cards
   upgrades(T, who, x, y, open) {
-    const g = UI.g, lvl = Levels.level(who), w = 88, h = 33, gap = 6;          // (six rows: the level and what it says on the left, the picked one's picture on the right)
+    const g = UI.g, lvl = Levels.level(who), w = 88, h = 21, gap = 2;          // (plan 91: ten rows, so slim ones: the level, and on the right the picked one's picture, PICK, or a lock)
     UP_LEVELS.forEach((lv, i) => {
-      const on = i === T.sel, id = Ups.pick(who, lv), shut = lvl < lv, k = back(open - 0.04 * i, 0.22), rx = x + Math.round((1 - k) * -40), ry = y + i * (h + gap), over = !on && mouseIn(rx, ry, w, h);
-      if (on) { slab(g, rx + 3, ry + 3, w, h, 6, '#05040a', 8); blade(g, rx, ry, w + 6, h, 6, 8, steel); }
-      else { slab(g, rx, ry, w, h, 6, over ? '#2e2224' : 'rgba(24,17,18,0.92)'); g.fillStyle = shut ? '#3a2a26' : HOT[id ? 3 : 1]; g.fillRect(rx + 8, ry + 5, 2, h - 10); }
-      uiText('LEVEL ' + lv, rx + 14, ry + (id && !shut ? 20 : 14), { color: shut ? HY.dim : on ? HOT[0] : CREAM, track: 1 });
-      if (id && !shut) boonIconDraw('up.' + id, rx + 63, ry + 5, { on });
-      else uiText(shut ? 'LOCKED' : 'PICK ONE', rx + 14, ry + 26, { color: shut ? HY.dim : Math.sin(UIK.t * 5) > -0.3 ? '#ffb84a' : HY.gold, track: 1 });
+      const on = i === T.sel, id = Ups.pick(who, lv), shut = lvl < lv, k = back(open - 0.025 * i, 0.22), rx = x + Math.round((1 - k) * -40), ry = y + 1 + i * (h + gap), over = !on && mouseIn(rx, ry, w, h);
+      if (on) { slab(g, rx + 3, ry + 3, w, h, 5, '#05040a', 6); blade(g, rx, ry, w + 6, h, 5, 6, steel); }
+      else { slab(g, rx, ry, w, h, 5, over ? '#2e2224' : 'rgba(24,17,18,0.92)'); g.fillStyle = shut ? '#3a2a26' : HOT[id ? 3 : 1]; g.fillRect(rx + 7, ry + 4, 2, h - 8); }
+      uiText('LEVEL ' + lv, rx + 13, ry + 14, { color: shut ? HY.dim : on ? HOT[0] : CREAM, track: 1 });
+      const im = id && !shut && boonIcon('up.' + id);
+      if (im) g.drawImage(im, rx + 77 - (im.width >> 1), ry + (h - im.height >> 1));
+      else if (shut) { uiBox(rx + 74, ry + 6, 5, 1, HY.dim); uiBox(rx + 73, ry + 7, 1, 3, HY.dim); uiBox(rx + 79, ry + 7, 1, 3, HY.dim); uiBox(rx + 72, ry + 10, 9, 6, HY.dim); }
+      else uiText('PICK', rx + 87, ry + 14, { color: Math.sin(UIK.t * 5) > -0.3 ? '#ffb84a' : HY.gold, align: 'right' });
       this.rect(rx, ry, w + 6, h, { k: 'upLv', i });
     });
     const lv = UP_LEVELS[T.sel], cw = 150, X = x + w + 12, key = who + ':' + lv, a = UIA.since('up.lv', key), age = UIA.since('up.side', key + T.col);
@@ -463,13 +486,32 @@ const G2 = {
   },
 
   // a gear tab or the charge tab: a list (scrolls by wheel, keys or its arrows) and the chosen one's card
-  // (2026-12-23) are its stats better or worse than what they have equipped there: 1, -1, or 0 for much the same. How hard they would hit
-  // times how much they could take; what a piece does besides is on its card. Thirty pieces in a list had nothing to tell them apart by
+  // Both the arrows and the card follow Forge.wear and CampGear.wear. Putting
+  // a duplicate in the main slot frees the strap. The reverse is refused.
+  pieceAt(who, slot) {
+    return this.only === 'gear' ? CampGear.wornPiece(slot, who) : Bank.piece(Bank.wornOf(who)[slot]);
+  },
+  preview(who, slot, p) {
+    if (slot === 'charm2' && p && this.pieceAt(who, 'charm')?.id === p.id) return null;
+    const set = [];
+    for (const s of SLOTS.concat('charm2')) {
+      const q = s === slot ? p : this.pieceAt(who, s);
+      if (q && !(s === 'charm2' && slot === 'charm' && p?.id === q.id)) set.push(q);
+    }
+    return fighterWith(who, set);
+  },
+  // Show mixed changes as a pair of arrows. Avoid ranking perks or awarding
+  // an upgrade for a stat the character cannot use.
   versus(who, p, slot = GEAR[p.id].slot) {
-    const pieceAt = slot => this.only === 'gear' ? CampGear.wornPiece(slot, who) : Bank.piece(Bank.wornOf(who)[slot]);
-    const key = who + ':' + Levels.level(who) + ':' + SLOTS.concat('charm2').map(s => { const q = pieceAt(s); return q ? q.id + q.lv : '-'; }).join() + '|' + slot + p.id + p.lv, C = this.vsC || (this.vsC = {}); if (key in C) return C[key];
-    const now = this.current(who), worth = f => { const s = f.st; return Math.log(Math.max(s.str, s.mag) * (1 + Math.min(100, s.crit) / 100 * (0.5 + (s.cdmg || 0) / 100))) + Math.log(f.hp * (1 + (s.def + s.res) / 200)) + 0.5 * Math.log(s.spd); };
-    const a = worth(fighterWith(who, now)), b = worth(fighterWith(who, SLOTS.concat('charm2').filter(s => s !== slot).map(pieceAt).filter(Boolean).concat({ id: p.id, lv: p.lv }))), d = b - a; return (C[key] = d > 0.01 ? 1 : d < -0.01 ? -1 : 0);
+    const id = q => q ? q.id + ':' + q.lv : '-';
+    const key = who + ':' + SLOTS.concat('charm2').map(s => id(this.pieceAt(who, s))).join() + '|' + slot + ':' + id(p);
+    const C = this.vsC || (this.vsC = {});
+    if (key in C) return C[key];
+    const b = this.preview(who, slot, p);
+    if (!b) return C[key] = 0;
+    const a = fighterWith(who, this.current(who));
+    const changes = [b.hp - a.hp, ...Object.keys(STAT_NAME).filter(k => k !== 'hp' && lvUses(who, k)).map(k => b.st[k] - a.st[k])];
+    return C[key] = (changes.some(d => d > 0) ? 1 : 0) | (changes.some(d => d < 0) ? 2 : 0);
   },
   list(T, who, x, y, open) {
     const g = UI.g, rows = T.rows(), n = rows.length, rh = 18, gap = 3, W = 196, bot = 318, fit = Math.floor((bot - y + gap) / (rh + gap));
@@ -486,15 +528,25 @@ const G2 = {
       if (fl < 0.35) { g.save(); g.globalAlpha = 1 - fl / 0.35; slab(g, rx, ry, W + 8, rh, lean, HOT[0]); g.restore(); }
       const tx = rx + 12 + Math.max(0, lean), R = rx + W - 6;
       if (r.piece) {
-        const p = r.piece, G = GEAR[p.id], by = this.equipment().wearer(p.uid);
+        const p = r.piece, by = this.equipment().wearer(p.uid);
         const at2 = by === who && (this.equipment().wornPiece('charm2')?.uid === p.uid) !== (T.tab === 'charm2');          // (it's on them, in the other of the two places a charm can go)
-        const space = at2 ? 82 : by === who ? 57 : by ? uiTextW('on ' + KITS[by].name) + 6 : p.found ? 44 : 12;
+        const space = at2 ? 82 : by === who ? 57 : by ? uiTextW(KITS[by].name) + 20 : p.found ? 44 : 20;
         itemLabel(p.id, tx, ry + 12, { lv: p.lv, tile: true, col: on ? '#ffffff' : undefined, maxWidth: R - tx - space });
         if (at2) uiText(T.tab === 'charm2' ? 'in the charm slot' : 'on the strap', R, ry + 12, { color: HY.dim, align: 'right' });
         else if (by === who) uiText('EQUIPPED', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
-        else if (by) uiText('on ' + KITS[by].name, R, ry + 12, { color: HY.dim, align: 'right' });
+        else if (by) {
+          const colors = THEMES[by].hot;
+          turnMark(by, R - uiTextW(KITS[by].name) - 14, ry + 4, colors);
+          uiText(KITS[by].name, R, ry + 12, { color: colors[1], align: 'right' });
+        }
         else if (p.found) uiText('IN PACK', R, ry + 12, { color: HY.gold, align: 'right' });
-        else { const d = this.versus(who, p, T.tab); if (d) for (let q = 0; q < 4; q++) { g.fillStyle = d > 0 ? '#8fe07a' : '#d8654a'; g.fillRect(R - 4 - q, d > 0 ? ry + 6 + q : ry + 12 - q, 1 + q * 2, 1); } }
+        else {
+          const d = this.versus(who, p, T.tab);
+          for (let q = 0; q < 4; q++) {
+            if (d & 1) uiBox(R - (d === 3 ? 12 : 4) - q, ry + 6 + q, 1 + q * 2, 1, GEAR_UP);
+            if (d & 2) uiBox(R - 4 - q, ry + 12 - q, 1 + q * 2, 1, GEAR_DOWN);
+          }
+        }
       } else if (r.odMode) {
         const use = odModeOf(who) === r.odMode;
         uiText(OD_MODES[r.odMode].name, tx, ry + 12, { color: on ? '#ffffff' : use ? HY.gold : HY.body });
@@ -512,6 +564,34 @@ const G2 = {
     if (n > fit) { const bh = Math.max(12, Math.round((bot - y) * fit / n)), by = y + Math.round((bot - y - bh) * first / Math.max(1, n - fit)); uiBox(x - 6, y, 1, bot - y, '#2a2022'); uiBox(x - 7, by, 3, bh, HOT[2]); }
     this.card(T, who, x + W + 16, y, 200, bot - y, rows[T.sel], open);
   },
+  // A transfer leaves the old slot empty. A second fighter can also lose
+  // their charm when the party's single Spare Strap changes hands.
+  transfers(who, slot, p, x, y, w) {
+    const by = this.equipment().wearer(p.uid);
+    const strap = slot === 'charm2' && (this.only === 'gear' ? CampGear.strap() : Strap.on());
+    const lost = new Map();
+    if (by && by !== who) lost.set(by, [p]);
+    if (strap && strap !== who) {
+      const old = this.pieceAt(strap, 'charm2');
+      if (old.uid !== p.uid) lost.set(strap, (lost.get(strap) || []).concat(old));
+    }
+    for (const [kind, pieces] of lost) {
+      const colors = THEMES[kind].hot, stats = gearTotals(pieces).stat;
+      turnMark(kind, x, y - 9, colors);
+      const label = (strap === kind ? 'Strap from ' : 'From ') + KITS[kind].name;
+      let dx = 19 + uiText(label, x + 14, y, { color: colors[1] });
+      // Taking off heavy armor can restore speed. Keep the sign and colour
+      // with each whole stat, even when the row has to wrap.
+      for (const k in stats) {
+        if (!stats[k] || !lvUses(kind, k)) continue;
+        const gain = stats[k] < 0, text = (gain ? '+' : '') + -stats[k] + (k === 'crit' || k === 'cdmg' ? '%' : '') + ' ' + STAT_NAME[k];
+        if (dx + uiTextW(text) > w) { y += 11; dx = 14; }
+        dx += uiText(text, x + dx, y, { color: gain ? GEAR_UP : GEAR_DOWN }) + 5;
+      }
+      y += 14;
+    }
+    return y;
+  },
   card(T, who, X, Y, W, H, r, open) {
     const g = UI.g, k = ease(open - 0.06, 0.24);
     g.save(); g.translate(Math.round((1 - k) * 40), 0);
@@ -519,17 +599,22 @@ const G2 = {
     const x = X + 20, tw = W - 34;
     let y = Y + 18;
     if (r && (r.piece || r.off)) {
-      const slot = T.tab, was = this.equipment().wornPiece(slot);
+      const slot = T.tab, was = this.equipment().wornPiece(slot), same = was && was.uid === r.piece?.uid;
+      const cur = fighterWith(who, this.current(who)), alt = this.preview(who, slot, r.piece);
       if (r.piece) {
         y = T.drawPiece(r.piece.id, r.piece.lv, x, y, tw, { who }) + 4;
-        const strap = slot === 'charm2' && (this.only === 'gear' ? CampGear.strap() : Strap.on());
-        const by = this.equipment().wearer(r.piece.uid), same = was && was.uid === r.piece.uid;
-        uiText(same ? 'Equipped now.' : by && by !== who ? 'On ' + KITS[by].name + ' now: equipping moves it here.' : by === who ? (slot === 'charm2' ? 'Already in the charm slot.' : 'On the strap: equipping moves it here.') : slot === 'charm2' && strap && strap !== who ? 'The strap is on ' + KITS[strap].name + '. Equip to move it.' : was ? 'Replaces ' + gearName(was) + '.' : 'Nothing equipped here now.', x, y, { color: same ? HY.gold : HY.dim }); y += 14;
-      } else { uiText('Take off ' + gearName(was) + '.', x, y, { color: HY.body }); y += 14; }
-      // the fighter as they would set out with it: every stat, the changes in green and red
-      const set = SLOTS.concat('charm2').map(s => (s === slot ? (r.piece || null) : r.piece && this.equipment().wornPiece(s)?.uid === r.piece.uid ? null : this.equipment().wornPiece(s))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv }));
-      TK.head(r.piece && was && was.uid === r.piece.uid ? 'STATS' : 'IF EQUIPPED', x, y); y += 12;
-      this.stats(x, y, tw, fighterWith(who, this.current(who)), fighterWith(who, set), who, Y + H - 6);
+        if (!alt) y = uiWrap('Already in the charm slot. You can only wear one of these.', x, y, tw, { color: GEAR_DOWN }) + 3;
+        else if (!same) {
+          y = this.transfers(who, slot, r.piece, x, y, tw);
+          if (slot === 'charm' && this.pieceAt(who, 'charm2')?.id === r.piece.id) {
+            y = uiWrap('The strap will be empty.', x, y, tw, { color: HY.body }) + 3;
+          }
+        }
+      } else y = uiWrap('Take off ' + gearName(was) + '.', x, y, tw, { color: HY.body }) + 4;
+      uiBox(x, y - 6, tw, 1, HOT[4]);
+      turnMark(who, x, y - 1, HOT);
+      uiText(same || !alt ? 'CURRENT STATS' : r.off ? 'IF REMOVED' : 'IF EQUIPPED', x + 15, y + 8, { color: HOT[1], track: 1 });
+      this.stats(x, y + 21, tw, cur, alt || cur, who, Y + H - 6);
     } else if (r && r.odMode) {
       TK.head(OD_MODES[r.odMode].name.toUpperCase(), x, y); y += 14;
       y = uiWrap(OD_MODES[r.odMode].short, x, y, tw, { color: HY.body }) + 8;
@@ -538,7 +623,7 @@ const G2 = {
     } else if (r && r.fit) Fits.card(who, r.on, X, Y, W, H, x, y, tw);
     else if (T.tab !== 'charge') {
       TK.head('STATS', x, y); y += 12;
-      const H0 = fighterWith(who, wornNow()); this.stats(x, y, tw, H0, H0, who);
+      const H0 = fighterWith(who, this.current(who)); this.stats(x, y, tw, H0, H0, who);
     }
     g.restore();
   },
@@ -574,11 +659,26 @@ const G2 = {
 
   // the skills tab: NOT EQUIPPED on the left, EQUIPPED on the right, and the chosen one in full underneath
   skills(T, who, x, y, open) {
-    const g = UI.g, [Lc, Rc] = this.cols(who), A = ARTS[who], W = 196, gap = 3, D = this.drag;
+    const g = UI.g, [Lc, Rc] = this.cols(who), A = ARTS[who], W = 196, gap = 2, D = this.drag;
     const head = (s, hx, n) => { TK.head(s, hx, y + 6); if (n) uiText(n, hx + W - (hx === x + 8 ? 8 : 0), y + 6, { color: HY.dim, align: 'right' }); };
     head('NOT EQUIPPED', x + 8, Lc.length ? '' : 'none');
-    head('EQUIPPED', x + W + 20, artsOf(who).skills.length + ' / ' + A.max + ' skills');
-    const top = y + 14, bot = 238;
+    if (!T.hold) head('EQUIPPED', x + W + 20, artsOf(who).skills.length + ' / ' + A.max + ' skills');
+    const top = y + 14, bot = 230, fit = 7;
+    // Keep full-height targets even when a fighter has learned every skill and unequipped most of them.
+    const last = Math.max(0, Lc.length - fit);
+    let first = clamp(T.skillFirst || 0, 0, last);
+    if (!T.col) first = clamp(first, Math.max(0, T.sel - fit + 1), Math.min(last, T.sel));
+    T.skillFirst = first;
+    if (last) {
+      const mid = x + W - 44;
+      uiText((first + 1) + '-' + (first + fit) + ' / ' + Lc.length, mid, y + 6, { color: HY.dim, align: 'center' });
+      for (const d of [-1, 1]) {
+        const nx = mid + d * 33, next = clamp(first + d * fit, 0, last), active = next !== first && !T.hold;
+        slab(g, nx - 9, y - 5, 18, 14, 3, active ? HOT[4] : '#1c1416');
+        uiText(d < 0 ? '<' : '>', nx, y + 6, { color: active ? HOT[1] : HY.faint, align: 'center' });
+        if (active) this.rect(nx - 9, y - 5, 18, 14, { k: 'skillPage', first: next });
+      }
+    }
     // the columns' areas (dropping a skill on one moves it there)
     this.rect(x - 4, top - 2, W + 12, bot - top + 4, { k: 'colArea', col: 0 });
     this.rect(x + W + 16, top - 2, W + 12, bot - top + 4, { k: 'colArea', col: 1 });
@@ -587,24 +687,24 @@ const G2 = {
       g.save(); g.globalAlpha = a; slab(g, ax, top - 2, W + 12, bot - top + 4, 0, HOT[2]); g.restore();
     }
     const drawCol = (C, cx, col) => {
-      const n = Math.max(1, C.length + (col === 1 ? 1 : 0)), rh = Math.min(20, Math.floor((bot - top - (col === 1 || C.some(e => e.ult) ? 12 : 0)) / n) - gap);
-      // (2026-12-23: the lit row last, on a blade as tall as it needs: with nine or more in the column its hot edge cut through its own name)
-      C.map((e, i) => i).sort((p, q) => (T.col === col && T.sel === p) - (T.col === col && T.sel === q)).forEach(i => {
-        const e = C[i], ry = top + i * (rh + gap) + (col === 1 && e.slot === 'ult' ? 10 : 0) + (col === 0 && e.ult ? 12 : 0), on = T.col === col && T.sel === i && !(D && D.moved);
-        const k = back(open - 0.035 * i - col * 0.05, 0.22), rx = cx + Math.round((1 - k) * (col ? 40 : -40)), lean = 6;
+      const start = col ? 0 : first, n = Math.max(1, col ? C.length : Math.min(fit, C.length));
+      const rh = Math.min(20, Math.floor((bot - top - 12) / n) - gap);
+      C.slice(start, start + n).forEach((e, j) => {
+        const i = start + j, ry = top + j * (rh + gap) + (e.ult ? 12 : 0), on = T.col === col && T.sel === i && !(D && D.moved);
+        const k = back(open - 0.035 * j - col * 0.05, 0.22), rx = cx + Math.round((1 - k) * (col ? 40 : -40)), lean = 6;
         const key = 'art:' + e.id, fl = UIA.now() - (this.flashes[key] || -9), lifted = D && D.moved && D.from === col && D.i === i;
         if (col === 1 && e.slot === 'ult') uiText('ULTIMATE', cx, ry - 3, { color: HOT[2], track: 2 });
-        if (col === 0 && e.ult && !(C[i - 1] || {}).ult) uiText('ULTIMATES', cx + 8, ry - 3, { color: HOT[2], track: 2 });
+        if (col === 0 && e.ult && (!j || !C[i - 1].ult)) uiText('ULTIMATES', cx + 8, ry - 3, { color: HOT[2], track: 2 });
         if (!e.id) {          // an empty slot: an outline waiting for a skill
           g.fillStyle = on ? HOT[2] : '#3a2a2c';
           for (let q = 0; q < W; q += 4) { g.fillRect(rx + q, ry, 2, 1); g.fillRect(rx + q, ry + rh - 1, 2, 1); }
           uiText(T.hold ? 'Space: put it here' : 'empty slot', rx + 12, ry + Math.round(rh / 2) + 4, { color: on ? CREAM : HY.faint });
         } else {
           g.save(); if (lifted) g.globalAlpha = 0.3;
-          if (on) { const bh = Math.max(rh, 16), by = ry - (bh > rh ? 1 : 0); slab(g, rx + 3, by + 3, W, bh, lean, '#05040a'); blade(g, rx, by, W + 8, bh, lean, 8, steel); }
+          if (on) { slab(g, rx + 2, ry + 2, W, rh, lean, '#05040a'); blade(g, rx, ry, W + 8, rh, lean, 8, steel); }
           else { slab(g, rx, ry, W, rh, lean, 'rgba(24,17,18,0.92)'); g.fillStyle = col ? HOT[2] : HOT[4]; g.fillRect(rx + Math.max(0, lean) + 2, ry + 3, 2, rh - 6); }
           if (fl < 0.4) { g.save(); g.globalAlpha = 1 - fl / 0.4; slab(g, rx, ry, W + 8, rh, lean, HOT[0]); g.restore(); }
-          const M = MOVES[e.id], tx = rx + 12 + Math.max(0, lean), mid = ry + Math.round(rh / 2) + 4;
+          const M = MOVES[e.id], tx = rx + 12 + Math.max(0, lean), mid = ry + Math.round(rh / 2) + 3;
           uiText(M.name, tx, mid, { color: on ? '#ffffff' : e.ult ? '#ffd08a' : col ? CREAM : HY.body });
           const tag = moveCostTag(M);
           uiText(tag, rx + W - 6, mid, { color: on ? HOT[0] : HY.dim, align: 'right', track: 1 });
@@ -612,7 +712,12 @@ const G2 = {
           const ro = M.who === 'duelist' && !M.ult ? markRole(M) : '', rw = ro ? { build: 'BUILDS', spend: 'SPENDS', both: 'BOTH' }[ro] : '';
           const tw = uiTextW(tag, { track: 1 }) + (rw ? uiTextW(rw, { track: 1 }) + 10 : 0);
           if (rw) uiText(rw, rx + W - 16 - uiTextW(tag, { track: 1 }), mid, { color: MARK_ROLE_COL[ro], align: 'right', track: 1 });
-          const fk = 'art.' + who + '.' + e.id; if (Fresh.is(fk)) Fresh.draw(rx + W - 12 - tw, mid); if (on) Fresh.look(fk);
+          const fk = 'art.' + who + '.' + e.id;
+          if (Fresh.is(fk)) {
+            if (tx + uiTextW(M.name) + 26 <= rx + W - 12 - tw) Fresh.draw(rx + W - 12 - tw, mid);
+            else uiBox(rx + 12, mid - 6, 4, 4, '#ffb84a');
+          }
+          if (on) Fresh.look(fk);
           g.restore();
         }
         // where a dragged skill would land: the slot under the cursor glows
@@ -628,7 +733,7 @@ const G2 = {
     g.fillStyle = HOT[2]; for (let j = 0; j < 4; j++) g.fillRect(ax + (dir > 0 ? j : 3 - j), ay - 3 + j, 1, 7 - j * 2);
     // a skill being held for a swap (keys), floating by the right column
     if (T.hold) {
-      const s = 'SWAP IN: ' + MOVES[T.hold].name.toUpperCase(), sw = uiTextW(s, { track: 1 }) + 20, sx = x + W + 20 + W - sw, sy = y - 8;
+      const s = 'SWAP IN: ' + MOVES[T.hold].name.toUpperCase(), sw = uiTextW(s, { track: 1 }) + 20, sx = x + W + 20 + W - sw, sy = y - 5;
       blade(g, sx, sy, sw, 14, 4, 6, steel); uiText(s, sx + 10, sy + 10, { color: HOT[0], track: 1 });
     }
     // the chosen skill in full
@@ -656,7 +761,7 @@ const G2 = {
 
   // a dragged skill follows the cursor as a small steel blade
   ghost(D) {
-    const g = UI.g, s = MOVES[D.id].name, w = uiTextW(s) + 28, x = Math.round(D.x - 14), y = Math.round(D.y - 9);
+    const g = UI.g, s = MOVES[D.id].name, w = uiTextW(s) + 28, x = clamp(Math.round(D.x - 14), 4, UW - w - 6), y = clamp(Math.round(D.y - 26), 4, UH - 26);
     g.save(); g.globalAlpha = 0.92;
     slab(g, x + 4, y + 4, w, 18, 6, '#05040a'); blade(g, x, y, w, 18, 6, 8, steel);
     uiText(s, x + 12, y + 13, { color: '#ffffff' });
@@ -671,10 +776,10 @@ const G2 = {
     else if (tab === 'outfit') say = 'Outfits change how they look and nothing else.';
     else if (tab === 'upgrades') { const lv = UP_LEVELS[T.sel]; say = Levels.level(Bank.who) < lv ? 'Unlocks at level ' + lv + '.' : Ups.pick(Bank.who, lv) ? 'Changing is free in town.' : 'Pick one to keep in every run.'; }
     else if (this.only === 'gear') say = 'Gear changes last for this run only.';
-    else say = r && r.off ? 'Take it off. The slot stays empty.' : 'An arrow up: its stats are better than what is equipped. Space or click: equip it.';
+    else say = r && r.off ? 'Take it off. The slot stays empty.' : 'Arrows show stat changes only.';
     const verb = r && r.off ? 'take off' : sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'take off') : tab === 'charge' ? 'use it' : tab === 'outfit' ? 'wear it' : tab === 'upgrades' ? 'pick' : 'equip';
     const pairs = [['ARROWS', 'choose'], ['SPACE', verb]].concat(this.only === 'skills' ? [] : [['Q', ''], ['E', 'tabs']], many ? [['TAB', 'fighter']] : [], [['SHIFT', T.hold ? 'cancel' : 'back']]);
-    TK.foot(say, pairs, T.denyT);
+    TK.foot(say, pairs, T.denyT, T.msg);
   },
 };
 
@@ -722,7 +827,6 @@ const CampSkills = {
   back() { this.shut(); Sfx.play('uiBack'); UIA.v['run.screen'] = RunUI.n = (RunUI.n || 0) + 1; UIA.t['run.screen'] = UIA.now() - 0.1; return true; },
   say(text) { this.msg = { text, t0: App.wall }; },
   no(text) { this.say(text); this.denyT = UIA.now(); Sfx.play('deny'); },
-  drawMsg() { const a = this.msg ? App.wall - this.msg.t0 : 9; if (a < 1.8) TK.msg(this.msg.text, a, 34); },
   rows() { return G2.rows(this); },
   owned(slot) { return CampGear.owned(slot); },
   drawPiece(...args) { return Town.drawPiece(...args); },
@@ -734,7 +838,11 @@ if (typeof RunUI !== 'undefined') (function () {
   RunUI.click = function (x, y, button) { return C.on ? G2.down(C, x, y, button) : b.click.call(this, x, y, button); };
   RunUI.draw = function (t) { return C.on ? withTheme(Bank.who, () => G2.draw(C, t)) : b.draw.call(this, t); };
   RunUI.open = function (mode) { if (C.on) C.shut(); return b.open.call(this, mode); };
-  window.addEventListener('mouseup', e => { if (e.button === 0 && G2.drag && C.on && App.screen === 'run') { const D = G2.drag; G2.up(C, D.x, D.y); } });
+  window.addEventListener('mouseup', e => {
+    if (e.button !== 0 || !G2.drag || !C.on || App.screen !== 'run') return;
+    if (gameWindowOpen()) { G2.drag = null; return; }
+    G2.up(C, G2.drag.x, G2.drag.y);
+  });
 })();
 
 // (plan 41) a fighter's page in the run menu (PARTY) takes their colours too

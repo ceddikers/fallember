@@ -214,9 +214,11 @@ function mrpSet(F, h, n, how) {
   fightEmit(F, 'mrpWheat', { unit: h, n, was, how });
 }
 const mrpAll = F => F.units.concat(F.bench || []).filter(u => u.side === 'hero');
+const mrpPhaseMove = (F, u) => !u.mrpMoon && u.hp <= u.hpMax / 2 ? 'mrpMoon' : null;
 function mrpAi(F, u) {
   const m = u.mem, H = F.living('hero'), many = H.length > 1, W = H.map(h => h.mrpW || 0), go = id => { m.last = id; return id; };
-  if (!u.mrpMoon && u.hp <= u.hpMax / 2) return go('mrpMoon');
+  const phase = mrpPhaseMove(F, u);
+  if (phase) return go(phase);
   if (u.mrpMoon && !m.lastUsed && u.hp <= u.hpMax * MRP_LAST_N) return go('mrpLast');
   // after the moon: Round the Field follows each Harvest Moon, and there is always another move between it and the next harvest
   if (u.mrpMoon && many && (m.last === 'mrpHarvest' || (m.last === 'mrpMoon' && F.rng() < 0.5))) return go('mrpRound');
@@ -229,7 +231,7 @@ function mrpAi(F, u) {
 }
 KITS.reaper = { name: 'Selka, the Moon Reaper', art: 'reaper', bossy: true, hp: 23800, stats: { str: 137, mag: 84, def: 18, res: 20, spd: 56, eva: 4 }, stagger: 65, weak: [], resist: [],
   immune: ['sleep', 'frozen', 'confused', 'doom'],
-  moves: ['mrpSow', 'mrpCast', 'mrpRise', 'mrpMill', 'mrpDouble', 'mrpReap', 'mrpMoon', 'mrpHarvest', 'mrpRound', 'mrpLast'], ai: mrpAi,
+  moves: ['mrpSow', 'mrpCast', 'mrpRise', 'mrpMill', 'mrpDouble', 'mrpReap', 'mrpMoon', 'mrpHarvest', 'mrpRound', 'mrpLast'], ai: mrpAi, phaseMove: mrpPhaseMove,
   // (Round the Field comes back to each of them: one who has fallen since is run past, nobody is cut in their place)
   onLand(F, a, b) { if (a.id === 'mrpRound' && a.blows.some(q => q.i > b.i && q.tgt.down)) { a.blows = a.blows.filter(q => q.i <= b.i || !q.tgt.down); a.blows.forEach((q, i) => { q.i = i; }); } } };
 FIGHTS.reaper = { name: 'Selka, the Moon Reaper', field: 'hillsnight', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'reaper', x: 462, y: FIGHT_Y }] };

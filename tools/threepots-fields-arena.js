@@ -121,7 +121,8 @@ const TPFieldArena = (() => {
       }else this.until=Proto.t+D.deal(.12)+.08;
       this.turn(slots ? 0 : .38);
       this.focus = this.s.players[0].hand[0];
-      this.next = this.until+.55;
+      // Thinking time and pointer tracking use real seconds.
+      this.next = this.until+.55*(Proto.animationRate??1);
     },
     turn(delay=0) {
       const s = this.s, w = s.turn, p = this.actor, n = p.turn;
@@ -130,7 +131,7 @@ const TPFieldArena = (() => {
       if (n===F.CAP) this.say('HIGH STAKES  +3 ATK for cards in play.',2);
     },
     say(text,d=2.5) {
-      this.notice = {text,end:Proto.t+d};
+      this.notice = {text,end:Proto.t+d*(Proto.animationRate??1)};
       document.getElementById('say').textContent = text;
     },
     clear() { this.grip = this.sel = this.skill = this.notice = this.histPin = this.fight = null; },
@@ -234,13 +235,13 @@ const TPFieldArena = (() => {
       const lock=a?.t==='attack' || a?.t==='hit' ? a : null;
       if(lock!==grip.lock) {
         grip.lock=lock;grip.lockAt=t;
-        if(lock && t-grip.sound>.085){
+        if(lock && t-grip.sound>.085*(Proto.animationRate??1)){
           grip.sound=t;
           B.say('tpClashLock',this.gripSound(grip.c));B.buzz(6);
         }
       }
       fx.dragAttack(grip,this.at(p,0,i),lock && this.target(lock),Mouse,t,
-        a?.t==='move',this.attackBounds(p));
+        a?.t==='move',this.attackBounds(p),Proto.animationRate);
     },
     drag(q,skill=null) {
       if (!this.mine || this.s.choice) return;
@@ -310,13 +311,13 @@ const TPFieldArena = (() => {
         const from=this.at(a.p,w,a.i), to=this.target(a,w);
         const defender=a.t==='attack' && this.s.pots[a.p].rows[1-w][a.j];
         const strength=defender?F.clash(c,defender).strike:power(c);
-        const wind=this.wind=fx.launch(a,c,from,to,strength,grip,Proto.t,this.bot);
+        const wind=this.wind=fx.launch(a,c,from,to,strength,grip,Proto.t,this.bot,Proto.cur?.speeds);
         if(wind.lockAt)wind.limits=this.attackBounds(a.p);
         wind.defender=defender;
         wind.shield=!!defender?.shield;
         if(B.calm)B.say('tpThrow');
         else B.say('tpClashReady',{power:strength,suit:cards[c.id].suit,
-          pan:(a.p-1)*.54,span:wind.span,drag:!!grip,back:wind.back,windup:wind.windup,
+          id:c.id,pan:(a.p-1)*.54,span:wind.span,drag:!!grip,back:wind.back,windup:wind.windup,
           lockAt:wind.lockAt,lead:wind.lead});
       } else this.resolve(a);
     },
@@ -324,13 +325,22 @@ const TPFieldArena = (() => {
       const moving=a.t==='move', p=a.to ?? a.p;
       const slot=previous.rows[w].length;
       const e={...summons.plan(c,moving),key:uid(c),p,w,slot};
+      const speeds=Proto.cur?.speeds;
+      if(speeds) {
+        const rate=moving?speeds.move:e.hero?(speeds.summons[c.id]??speeds.summon):speeds.play;
+        // Stretch the actual flight and landing, leaving the shared card
+        // definition intact. Arrival follows the resulting landing time.
+        const scale=speeds.base/rate;
+        e.duration*=scale;
+        e.d*=scale;
+      }
       if(moving && !B.calm)B.say('tpLeafRide',Math.sign(p-a.p)*.55);
       else B.say('tpThrow');
       const light=e.suit==='leaf', heavy=e.suit==='stone';
       const delay=B.fly(uid(c),{
         d:e.duration, flip:!moving && w===1,
         path:(b,u,f,x,y,z)=>{
-          if(e.hero) return summons.flight(e,b,u,f,x,y,z,this.L);
+          if(e.hero) return summons.flight(e,b,u,f,x,y,z);
           const k=1-(1-u)**2, arc=Math.sin(Math.PI*u);
           const lift=moving?15:light?22:heavy?10:14;
           b.x=lerp(f.x,x,k)+(light?arc*(w?-6:6):0);
@@ -453,9 +463,15 @@ const TPFieldArena = (() => {
           B.buzz(Math.round(10+37*shock));
         }
         if(B.calm)B.say('tpCut',1);
-        else B.say('tpClashHit',{power:strength,suit:cards[c.id].suit,pan:(a.p-1)*.54,
-          direct,dodge,blocked:!!hit?.blocked,slay:!!hit?.slay,
-          shield:hit?.blocked || (c.shield && !!hit?.counter)});
+        else {
+          // Check the original target by key. A Chain victim, a later
+          // Farewell or a closing row cannot replace the defender.
+          const landed=!direct && !hit.blocked && frames[0].pots[a.p].rows[1-w]
+            .some(unit=>unit.key===p.rows[1-w][a.j].key);
+          B.say('tpClashHit',{power:strength,suit:cards[c.id].suit,pan:(a.p-1)*.54,
+            id:landed?c.id:undefined,direct,dodge,blocked:!!hit?.blocked,slay:!!hit?.slay,
+            shield:hit?.blocked || (c.shield && !!hit?.counter)});
+        }
         duration=.36;
       } else if (k==='sacrifice' || k==='shatter') {
         if (!B.calm) B.hop(uid(c));
@@ -468,7 +484,9 @@ const TPFieldArena = (() => {
       }
       duration=finish.schedule(this,before,a,duration);
       this.until=t+duration;
-      this.next=this.until+(this.watch?.64:.42);
+      // The speed option changes thinking time without retiming the card art.
+      const pause=[1.7,1,.4][typeof TP!=='undefined'?TP.opt?.()?.speed:1]??1;
+      this.next=this.until+(this.watch?.64:.42)*(Proto.animationRate??1)*pause;
       if(s.over)Gems.end(.2,true);
     },
     burst(q,color,n) {
@@ -526,6 +544,10 @@ const TPFieldArena = (() => {
               jobs.push(()=>B.kick(id,0,w?-recoil:recoil,col===BAD?(w?-1:1)*1.9:0));
             };
             const attacker=hit && w===old.turn && p.i===a.p && i===a.i;
+            if(x && !B.calm && hit && a.t==='attack' && !hit.blocked &&
+                w!==old.turn && p.i===a.p && i===a.j && death.signature(p.rows[old.turn][a.i].id))
+              // Lift damage away from the returning attacker and its counter.
+              r.stroke=w?-1:1;
             // Counterdamage travels with the returning attacker. At contact,
             // offset it toward home so both sides of a trade remain legible.
             if(attacker && a.t==='attack' && !B.calm) {
@@ -556,8 +578,11 @@ const TPFieldArena = (() => {
             else if (change && c.key!==eaten) effect((change>0?'+':'')+change,change>0?GOOD:BAD);
             if (x?.chasing && !c.chasing) pop(r,'RUSH',GOOD);
             if (!x) {
-              // The offering already disposed of its target in the slot.
-              if (this.sequence?.hooked?.key===c.key && c.key===eaten) return;
+              // A hooked card has already sunk below the felt. Keep
+              // only the departing legend's after-effect, never reprint it.
+              const offer=c.key===eaten && this.sequence?.hooked;
+              const consumed=offer && offer.key===c.key;
+              if(consumed && !death.signature(c.id))return;
               const b=combat && B.of(id);
               const from=b?{x:b.x,y:b.y,s:b.s}:r;
               // Separate a dying attacker from its opponent, even if
@@ -571,8 +596,15 @@ const TPFieldArena = (() => {
                 ? old.pots[a.p].rows[1-w][attacker?a.j:a.i]?.id
                 : source && source.p===p.i && source.w!==w && next.event!=='sacrifice'
                   ? source.id : undefined;
-              if(!B.calm && death.signature(killer))r.finisher=w?1:-1;
-              fallen.push({...from,c,p:p.i,w,dx,dy,over:r.over,eaten:c.key===eaten,killer});
+              if(!B.calm && (death.signature(killer)||death.signature(c.id)))r.finisher=w?1:-1;
+              // Chain and Farewell can take a second card from this row.
+              // Only move aside for cards still here when the row closes.
+              const settled=this.s.pots[p.i].rows[w];
+              fallen.push({...from,c,p:p.i,w,dx,dy,over:r.over,eaten:c.key===eaten,killer,
+                home:attacker?this.at(p.i,w,index):null,space:row.length>1?.77:1,
+                vacancy:!attacker && index<settled.length
+                  ? this.at(p.i,w,slots?.get(settled.at(-1).key)?.i??settled.length) : null,
+                offerDelay:consumed?.24*offer.d:undefined});
               if (B.calm && !voiced) jobs.push(()=>B.say('tpCut',0));
             } else {
               if (gain>0 && !paired) effect('+'+gain+' ATK',GOOD);
@@ -597,7 +629,8 @@ const TPFieldArena = (() => {
       if (a.t==='move') {
         const free=F.moveCost(this.actor,c)===0;
         const text=[free?'FREE':'1 MANA'];
-        if (F.arrives(c,p)) text.push('ARRIVAL');
+        const entry=plan || F.entryPreview(c,p,0);
+        if (entry && (entry.target || entry.allies.length || F.arrivalTraits.has(cards[c.id].ruleKeys[0]))) text.push('ARRIVAL');
         if (has(c,'flank') && !c.flanked && foe.some(x=>x.hp<x.max)) text.push('+1 ATK');
         if (has(c,'ferry') && !c.ferried && F.ferryTarget(row,c)) text.push('HEAL');
         if (row.some(x=>has(x,'welcome') && !x.welcomed)) text.push('+1 ATK');
@@ -631,7 +664,7 @@ const TPFieldArena = (() => {
       }
       const folded=p.owner!==null && (B.calm || finish.age(this,p)>=0);
       const fold = p.owner===null && !this.sel && this.moves.find(a=>a.t==='fold' && a.p===p.i);
-      // Give the raised card and its two flanks the full gap between the rows.
+      // Clear the active lane while its summon props cross the health readout.
       const showCard=this.arrivals.find(e=>e.hero && e.p===p.i && Proto.t<e.t);
       // Keep weapon silhouettes clear from the handoff to the hit.
       // Keep the travel path clear while the attacker springs back.
@@ -690,13 +723,13 @@ const TPFieldArena = (() => {
       const a=this.aim;
       if(a?.t==='play'){
         const slot=this.at(a.p,0,this.s.pots[a.p].rows[0].length);
-        const k=B.calm?1:smooth(clamp((Proto.t-this.aimAt-.055)/.089,0,1));
+        const k=B.calm?1:smooth(clamp(((Proto.t-this.aimAt)/(Proto.animationRate??1)-.055)/.089,0,1));
         x=lerp(x,slot.x+clamp((x-slot.x)*.04,-3,3),k);
         y=lerp(y,slot.y-3,k);
         scale=lerp(scale,slot.s*1.055,k);
       }
       const mass=fx.heft(power(c)),dx=x-(B.of(key)?.x??x);
-      const speed=44-14*mass;
+      const speed=(44-14*mass)/(Proto.animationRate??1);
       return B.body(key,x,y,scale,{k:speed*speed,c:1.64*speed,kr:670,cr:30,
         r:a?.t==='play'?0:clamp(.022+dx*.003,-.133,.133)});
     },
@@ -748,8 +781,9 @@ const TPFieldArena = (() => {
       if (this.grip?.c===c) b={...b,...this.grip.pose};
       if (this.wind?.c===c && !B.calm) b={...b,...fx.wind(this.wind,Proto.t-this.wind.t)};
       const poor=hand && !this.s.turn && cards[c.id].cost>this.s.players[0].mana;
-      const raised=b.fly && this.arrivals.some(e=>e.hero && e.key===key);
+      const raised=b.fly && this.arrivals.find(e=>e.hero && e.key===key);
       const draw=()=>{
+        if (b.hide) return;
         const moving=b.fly || drag || pressed || this.wind?.c===c;
         const x0=b.x-b.s*CW/2,y0=b.y-b.s*CH/2;
         const locked=this.wind?.back && this.wind.defender===c &&
@@ -766,6 +800,9 @@ const TPFieldArena = (() => {
         if(this.dawn && Proto.t-this.dawn.t<this.dawn.times.get(c.key))print.v-=F.STAKES;
         B.put(b,print,{free:!hand,tucked:options.tucked && !active && !b.fly,poor:poor && !active && !b.fly,sel:active && !b.fly && !target && !pressed && !(drag && this.grip),
           enlarged:b.s>1.2,back:flip?this.backOf(+!hand):null,turn:flip?b.turn:1},0,pressed?12*brush.seg(Proto.t-U.Press.t,.036,.136):drag && !this.grip?15:raise);
+        // The sequence snapshot owns the block until contact, including
+        // Shields granted by other cards and while aiming an attack.
+        if (!hand && !b.fly && c.shield) table.barrier(b);
         if (moving || hand) return;
         if (has(c,'guard') || c.shield) table.status(b,has(c,'guard'),c.shield);
         if (pick>=0) {
@@ -773,7 +810,7 @@ const TPFieldArena = (() => {
         }
         else if (choosing && i===offer.source) this.tag('+'+F.offering+'/+1',b.x,y0+CH*b.s-15,GOOD);
         else if (forced) this.tag('DIES',b.x,b.y,BAD);
-        else if (suit?.target===c) this.tag(c.shield?'BLOCK':'-2 HP',b.x,b.y,c.shield?ice:BAD);
+        else if (suit?.target===c) this.tag(c.shield?'BLOCK':c.hp<=suit.damage?'DIES':'-'+suit.damage+' HP',b.x,b.y,c.shield?ice:BAD);
         else if (suit?.allies.includes(c)) this.tag('+1/+1',b.x,b.y,GOOD);
         else if (fight && w && fight.report.chain.includes(i)) {
           const uncertain=fight.report.chain.length>1;
@@ -791,7 +828,7 @@ const TPFieldArena = (() => {
             c.shield && guard || b.s*CW<40 && (c.shield || guard));
         }
       };
-      if (raised) this.raised={key,draw};
+      if (raised) this.raised={key,draw:()=>summons.print(raised,b,draw)};
       else if (!hand && this.sequence?.hooked?.key===c.key) sequence.submerge(this,g,draw);
       else if (pressed || drag || b.fly || this.wind?.c===c || hand && active) this.late.push(draw);
       else draw();
@@ -1023,6 +1060,7 @@ const TPFieldArena = (() => {
           const q=UI.g,{tx,ty,tw,th}=this.L;
           q.save();q.beginPath();q.rect(tx,ty,tw,th);q.clip();
           for(const d of this.deaths)death.ashes(d,t-d.t);
+          for(const d of this.deaths)if(!d.vacancy)death.farewell(d,t-d.t);
           q.restore();
         }
         sequence.paint(this,false);
@@ -1038,7 +1076,8 @@ const TPFieldArena = (() => {
       });
       for (const {at,lines,t:start,d} of this.pops) {
         const u=(t-start)/d, lift=B.calm?0:1-(1-u)**3;
-        const y=at.y+(at.finisher ? at.finisher*(6+29*lift)*at.s : at.s ? (4-8*lift)*at.s : -17*lift);
+        const y=at.y+(at.finisher ? at.finisher*(6+29*lift)*at.s :
+          at.stroke ? at.stroke*(6+14*lift)*at.s : at.s ? (4-8*lift)*at.s : -17*lift);
         const compact=at.s<.9 || lines.length>2;
         g.save(); g.globalAlpha=clamp(3-3*u,0,1);
         lines.forEach(({text,color},i)=>{
@@ -1083,9 +1122,11 @@ const TPFieldArena = (() => {
       if(this.dawn && Proto.t-this.dawn.t>=this.dawn.span+.27)this.dawn=null;
       const shock=this.impact && Proto.t-this.impact.t<.275;
       if(this.paths.length || this.arrivals.length || this.sequence?.casts.length ||
-         shock || this.dawn || this.deaths.some(d=>d.over)) fx.pixels(()=>{
+         shock || this.dawn || this.deaths.some(d=>d.over || d.vacancy)) fx.pixels(()=>{
         if(shock)fx.pound(this.impact,Proto.t-this.impact.t);
         for(const d of this.deaths)death.scorch(d,Proto.t-d.t);
+        // Exit behind the surviving prints as they slide to fill the row.
+        for(const d of this.deaths)if(d.vacancy)death.farewell(d,Proto.t-d.t);
         if(this.dawn)fx.stakes(this,this.dawn,Proto.t-this.dawn.t,false);
         for(const e of this.arrivals) summons.draw(e,L,Proto.t-e.t);
         sequence.paint(this,true);

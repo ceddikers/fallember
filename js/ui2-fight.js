@@ -317,7 +317,7 @@ const DUEL_LOOK = {
   duelString: { g: 'foil', cut: 'slash' }, duelChainBare: { g: 'foil', cut: 'slash' }, remise: { g: 'twin', cut: 'twin' }, tierce: { g: 'sabre', cut: 'fan' }, arabesque: { g: 'skate', cut: 'curl' }, fleche: { g: 'dartR', cut: 'lunge' },
   coup: { cut: 'slash' }, rend: { cut: 'cross' }, expose: { cut: 'crack' }, deathSpiral: { cut: 'spiral' }, rmLock_duelist: { cut: 'horn' },
   duelChain: { ring: 'cross', cut: 'slash' }, feint: { ring: 'ghost', cut: 'thrust' }, estoc: { ring: 'spikes', cut: 'lunge' }, waltz: { ring: 'petals', cut: 'petals' }, veil: { ring: 'moons', cut: 'crescent' },
-  lastCurtain: { g: 'mask', cut: 'petals' },
+  lastCurtain: { g: 'mask', cut: 'petals' }, tripleAxel: { g: 'skate', cut: 'spiral' }, blackIce: { g: 'skate', cut: 'curl' }, partyOfOne: { g: 'twin', cut: 'twin' },
 };
 // his plain blows: blades close on the point of contact at the old ring's rate (r: how far off they still are, null: not yet)
 function cueDuelRing(look, x, y, r, now) {
@@ -670,7 +670,7 @@ function kitPanel(x, y, w, h, o = {}) {
 // Kindle, Focus and their own gauge. The one choosing is heated steel and pushed out. Everything the old panel showed is
 // here, with its hover notes. PLATE is also what the lessons point at (coach.js, coachRect).
 const PLATE = { x: AW - 214, y: 42, w: 206, h: 25, step: 27 };
-function plateAt(i) { return { x: PLATE.x + i * 4, y: PLATE.y + i * PLATE.step, w: PLATE.w, h: PLATE.h }; }
+function plateAt(i) { return { x: PLATE.x + Math.min(i * 4, 4), y: PLATE.y + i * PLATE.step, w: PLATE.w, h: PLATE.h }; }
 function plateGaugeX(p) { return p.x + 36 + FOCUS_MAX * 8 + 6; }
 
 // A fighter's own gauge (Heat, Echoes, Steady, Resonance, Marks) from (gx, y), with its hover note: on their plate and by
@@ -679,7 +679,7 @@ function ownGauge(F, u, gx, y, t, off) {
   const gy = y + 3;
   if (u.heatMax) heatPips(u, gx, y, 9, t);
   if (u.echoMax) echoPips(u, gx, gy, 9, t);
-  if (u.steadyMax) for (let q = 0; q < u.steadyMax; q++) gaugeDiamond(gx + q * 9, gy, q < u.steady ? PFX.archer : null, u.steady >= u.steadyMax && Math.floor(t * 6) % 3 === 0);
+  if (u.steadyMax) for (let q = 0; q < u.steadyMax; q++) gaugeDiamond(gx + q * 9, gy, q < u.steady ? PFX.archer : null, upSteadyFull(u) && Math.floor(t * 6) % 3 === 0);
   if (u.chimeMax) for (let q = 0; q < u.chimeMax; q++) gaugeDiamond(gx + q * 9, gy, q < u.chime ? PFX.healer : null, u.chime >= u.chimeMax && Math.floor(t * 6) % 3 === 0);
   const gt = (n, max, id, left) => Tips.add(gx - 4, y - 2 + off, max * 9, 10, GLOSS[id].name + ' ' + n + '/' + max, GLOSS[id].short, id, left);
   if (u.heatMax) gt(Math.floor((u.heat || 0) / 2), u.heatMax / 2, 'heat', burnChance(u) ? Math.round(burnChance(u) * 100) + '% Burn chance a hit' : '');
@@ -714,19 +714,118 @@ function menuFocus(F, u, x, y, t, need, res) {
   return x + w;
 }
 
+// The same little insignia travels with each fighter from their commands to
+// their plate. Four tones, indexed into the fighter's existing menu palette.
+const TURN_MARKS = {
+  hero: [  // a tongue of flame
+    '      2', '     12', '    112  3', ' 2  012  2', ' 12201122',
+    ' 21101112', ' 21000112', ' 12001012', '  1000112', '  310012', '    22',
+  ],
+  mage: [  // frost crystal
+    '     1', '   2 0 2', ' 1  101  1', '  01 0 10', ' 2  101  2',
+    '10000000001', ' 2  101  2', '  01 0 10', ' 1  101  1', '   2 0 2', '     1',
+  ],
+  duelist: [  // rapier and glint
+    '          0', '   1     01', '  101   01', '   1   02', '      02',
+    ' 2   02', '  1 02', '  201', '  0221', ' 1   2', '2',
+  ],
+  archer: [  // a fletched arrow
+    '      00001', '        001', '       01 2', '      01  2', '     01   2',
+    '    01', ' 2 01', ' 201', '20222', '02', '2',
+  ],
+  healer: [  // handbell
+    '    111', '    1 2', '   10012', '  1011222', '  1011222',
+    '  1011222', '  1112222', ' 012222223', '10000000001', '    12', '    22',
+  ],
+};
+function turnMark(kind, x, y, colors) {
+  const rows = TURN_MARKS[kind];
+  if (!rows) return;
+  for (let j = 0; j < rows.length; j++) {
+    const row = rows[j];
+    for (let i = 0; i < row.length; i++) if (row[i] !== ' ') uiBox(x + i, y + j, 1, 1, colors[row[i]]);
+  }
+}
+function fightFace(u) {
+  return pic(`face.${u.kind}.${faceState(u)}.20`, 1) || pic(`face.${u.kind}.normal.20`, 1);
+}
+const fightName = u => (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase();
+const FRIEND_AIM = '#85f5cc', FOE_AIM = '#ffe08c';
+
+// Keep the portrait, name and personal mark together when the list collapses
+// to one action. The face is cropped vertically to keep its native pixel grid.
+function turnBadge(u, x, y) {
+  const g = UI.g, name = fightName(u), face = fightFace(u);
+  const label = bigText(name, 1, HOT[0], { outline: INK }), nx = x + (face ? 27 : 8);
+  const edge = nx + label.tw + 4, end = edge + 18;
+  slab(g, x, y, end - x, 16, 5, INK);
+  slab(g, x + 1, y + 1, end - x - 2, 14, 5, HOT[4]);
+  uiBox(x, y + 15, end - x, 1, HOT[2]);
+  if (face) {
+    uiBox(x + 3, y - 2, 22, 20, INK);
+    g.drawImage(face, 0, 1, 20, 18, x + 4, y - 1, 20, 18);
+    uiBox(x + 4, y + 17, 20, 1, HOT[1]);
+  }
+  drawT(g, label, nx, y + 2);
+  slab(g, edge - 2, y + 1, 19, 14, 5, INK);
+  turnMark(u.kind, edge + 3, y + 2, HOT);
+  return end + 3;
+}
+
+// A small upward point at the actor's feet. Targets use open corners instead.
+// Leave the bottom key prompts and the action itself completely clear.
+function turnPoint(u) {
+  const v = View.of(u);
+  if (!v || v.alpha <= 0 || u.down) return;
+  const p = View.toUI(v.x, v.y), x = Math.round(p.x), y = Math.round(p.y) + 3;
+  if (y > AH - 39) {
+    // On the lowest rank the prompt is directly under their boots.
+    const ax = x - 27, ay = y - 16;
+    for (let i = -4; i <= 4; i++) {
+      const tip = ax - Math.abs(i);
+      uiBox(tip - 2, ay + i, 7, 1, INK);
+      uiBox(tip, ay + i, 3, 1, Math.abs(i) <= 2 ? HOT[0] : HOT[2]);
+    }
+    return;
+  }
+  for (let i = 0; i < 5; i++) uiBox(x - i - 1, y + i - 1, i * 2 + 3, 3, INK);
+  for (let i = 0; i < 5; i++) {
+    uiBox(x - i, y + i, i * 2 + 1, 1, i < 3 ? HOT[0] : HOT[2]);
+  }
+  for (const dx of [-14, 6]) {
+    uiBox(x + dx - 1, y + 3, 10, 3, INK);
+    uiBox(x + dx, y + 4, 8, 1, HOT[2]);
+  }
+}
+
 drawParty = function (t, off) {
   const F = App.F, hs = F.units.filter(q => q.side === 'hero'), g = UI.g, AIM = View.aimOf(F), aimed = AIM && !(View.slowK(t) > 0) ? AIM.units : [];
   const inK = uiEase(UIA.since('fight', F) - 0.3, 0.18), blink = Math.floor(t * 5) % 2, cost = Menu.previewCost();
   const lost = F.over === 'lost' && App.overAt ? clamp((App.wall - App.overAt - overWait(F)) / 0.3, 0, 1) : 0;          // (2026-12-23: with three of them it showed through behind the DEFEATED banner's words)
   const sc = Math.max(View.sceneHide ? View.sceneHide(F, t) : 0, clamp((off || 0) / 76, 0, 1), lost); off = 0;          // (a scene has the screen: out to the right, not down across it. 2026-12-23: a finisher and a counter too: it slid down through the enemies and their numbers, from when it stood at the bottom)
-  g.save(); g.translate(Math.round(Math.max(1 - inK, sc) * 240), off || 0);
+  const slide = Math.round(Math.max(1 - inK, sc) * 240);
+  g.save(); g.translate(slide, off || 0);
   const busy = plateBusy(F, t, off || 0);
   hs.forEach((u, i) => {
-    const P = plateAt(i), mine = F.turn === u && F.phase === 'menu', k = mine ? uiBack(UIA.since('plate.' + u.id, mine, UIA.now()), 0.24) : 0;
+    const P = plateAt(i), mine = F.turn === u && F.phase === 'menu' && !!Menu.mode && !F.over;
+    const age = UIA.since('plate.' + u.id, mine, UIA.now()), k = mine ? uiBack(age, 0.24) : 0;
     const fa = plateFade(u, busy(P), t); if (fa < 1) g.globalAlpha = fa;
-    const x = Math.round(P.x - k * 10), y = P.y, w = P.w, h = P.h, v = View.of(u), name = (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase();
+    const x = Math.round(P.x - k * 10), y = P.y, w = P.w, h = P.h, v = View.of(u), name = fightName(u);
+    const picked = Menu.mode === 'target' && Menu.aims(u);
+    const colors = mine && THEMES[u.kind] ? THEMES[u.kind].hot : HOT;
+    Menu.nameHits.push([u, x + slide, y, w + (mine ? 10 : 8), h]);
     slab(g, x + 3, y + 3, w, h, 8, 'rgba(5,4,10,0.85)');
-    if (mine) blade(g, x, y - 1, w, h + 4, 8, 0, steel); else slab(g, x, y, w, h, 8, 'rgba(14,10,11,0.92)');
+    if (mine) {
+      withTheme(u.kind, () => blade(g, x, y - 1, w, h + 2, 8, 0, steel));
+      slab(g, x + w - 8, y + 4, 16, 17, 4, INK);
+      turnMark(u.kind, x + w - 4, y + 7, colors);
+    } else slab(g, x, y, w, h, 8, 'rgba(14,10,11,0.92)');
+    if (picked) {
+      // The friendly target and the actor can be two different fighters.
+      slab(g, x, y, w, h, 8, 'rgba(68,230,174,0.12)');
+      slab(g, x, y + 2, 3, h - 4, 6, FRIEND_AIM);
+      uiBox(x + 35, y, w - 31, 1, FRIEND_AIM);
+    }
     if (aimed.includes(u)) {
       slab(g, x, y, w, h, 8, 'rgba(215,52,33,0.24)');
       slab(g, x - 7, y + 3, 4, h - 6, 3, blink ? '#ff5a4a' : '#c8283a');
@@ -741,11 +840,11 @@ drawParty = function (t, off) {
       Tips.add(fx - 3, fy - 3, 26, 26, 'ULTIMATE ' + (full ? 'READY' : Math.floor(u.od) + '%'), OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short, 'ultimate');
     }
     g.fillStyle = '#05040a'; g.fillRect(fx, fy, 20, 20);
-    const fc = pic(`face.${u.kind}.${faceState(u)}.20`, 1) || pic(`face.${u.kind}.normal.20`, 1);
+    const fc = fightFace(u);
     if (fc) { g.save(); if (u.down) g.globalAlpha = 0.4; g.drawImage(fc, fx, fy); g.restore(); }
     // name; effects after it; health on the right
     const low = !u.down && u.hp < u.hpMax * 0.25, pulse = low && Math.floor(t * 3) % 2 === 0;
-    const nw = uiText(name, x + 36, y + 9, { color: u.down ? HY.faint : pulse ? '#ff5a4a' : mine ? HOT[0] : low ? '#ff9a8a' : CREAM, track: 1 });
+    const nw = uiText(name, x + 36, y + 9, { color: u.down ? HY.faint : pulse ? '#ff5a4a' : picked ? FRIEND_AIM : mine ? colors[1] : low ? '#ff9a8a' : CREAM, track: 1 });
     if (u.down) uiText(u.ofrBed ? 'ASLEEP' : 'DOWN', x + 42 + (nw || uiTextW(name, { track: 1 })), y + 9, { color: u.ofrBed ? '#9ab4e8' : '#e8503a' });
     else statusRow(F, u, x + 42 + (nw || uiTextW(name, { track: 1 })), y + 6, off || 0, 58);
     const hpNow = shownHp(u, v, t); uiText(hpNow + ' / ' + u.hpMax, x + w - 12, y + 9, { color: u.down ? HY.faint : u.hp / u.hpMax < 0.3 ? '#ff8a6e' : HOT[0], align: 'right' });
@@ -814,47 +913,128 @@ function plateBusy(F, t, off) {
   if (typeof QTE_SEEN !== 'undefined') QTE_SEEN.length = 0;
   return P => pts.some(q => q.x + q.r > P.x && q.x - q.r < P.x + P.w && q.y + q.r > P.y + off && q.y - q.r < P.y + P.h + off);
 }
-// (2026-12-15) an enemy's name tag (main.js drawHud, centred on cx, its name at top) that would sit on the plates slides
-// left until it clears them, and back out after; it glides there, it doesn't jump
-const TAG_CLEAR = {};
-function tagClear(F, u, cx, top) {
-  const n = F.units.filter(q => q.side === 'hero').length, S = TAG_CLEAR[u.id] || (TAG_CLEAR[u.id] = { dx: 0, w: plateClock() });
-  const now = plateClock(), dt = clamp(now - S.w, 0, 0.1); S.w = now;
-  const x0 = PLATE.x - 6, y1 = PLATE.y + (n - 1) * PLATE.step + PLATE.h + (F.five ? 11 : 0) + 4;
-  const want = n > 1 && cx + 34 > x0 && top - 12 < y1 && top + 22 > PLATE.y - 4 ? Math.min(0, x0 - 34 - cx) : 0;
-  S.dx += (want - S.dx) * Math.min(1, dt * 12);
-  if (Math.abs(want - S.dx) < 0.5) S.dx = want;
-  return Math.round(cx + S.dx);
-}
-// (2026-12-23) the same for the card that names an enemy's move (main.js drawHud): a name tag under it glides down until it is clear, and back
-const FOE_CARD = { x: 0, y: 0, w: 0, h: 0, t: -9 }, CARD_CLEAR = {};
+const FOE_CARD = { x: 0, y: 0, w: 0, h: 0, t: -9 };
 // (2026-12-24) a spoken line that would be printed across that card goes under it (x: its middle, hw: half as wide as it is, y: where it's written)
 const offCard = (x, hw, y) => { const C = FOE_CARD, n = plateClock() - C.t; return n >= 0 && n < 0.1 && y > C.y && y - 9 < C.y + C.h && x + hw > C.x && x - hw < C.x + C.w ? C.y + C.h + 12 : y; };
 // where the press cue is drawn (the bar, the bells, the keys): on a tall enemy its name lay right under it, and neither could be read
 const CUE_BOX = { x0: 0, x1: 0, y0: 0, y1: 0, t: -9 };
 function cueBox(x0, x1, y0, y1) { Object.assign(CUE_BOX, { x0, x1, y0, y1, t: plateClock() }); }
-function cueClear(u, cx, top, now) {
-  const Q = CUE_BOX, h = Math.max(34, uiTextW(u.name) / 2 + 6); if (now - Q.t > 0.1 || now < Q.t || cx + h < Q.x0 || cx - h > Q.x1 || top - 12 > Q.y1 || top + 16 < Q.y0) return 0;
-  const dn = Q.y1 + 14 - top, up = Q.y0 - 18 - top; return top + up > 56 && -up < dn ? up : dn;
+// Occupied rectangles in HUD pixels, shared by names, hover descriptions and quiet notices.
+const TAG_ROW = [];
+function fightObstacles(F) {
+  const blocks = [], party = F.units.filter(u => u.side === 'hero').length;
+  const now = plateClock(), Q = CUE_BOX, C = FOE_CARD;
+  if (party) blocks.push([PLATE.x - 14, PLATE.y - 3, AW, party * PLATE.step + 6]);
+  if (now - C.t < 0.1 && now >= C.t) blocks.push([C.x, C.y, C.w, C.h]);
+  if (now - Q.t < 0.1 && now >= Q.t) blocks.push([Q.x0, Q.y0, Q.x1 - Q.x0, Q.y1 - Q.y0]);
+  if (Tutorial.on()) blocks.push([6, 35, 316, 55]);
+  if (F.act && !Menu.mode) blocks.push([252, 124, 136, 36]); // the central timing grade
+  if (Menu.mode === 'target') blocks.push([6, 108, 214, 138], [106, 34, 306, 70]);
+  else if (Menu.mode === 'analyze') blocks.push([0, 88, 214, 232]);
+  else if (Menu.mode) blocks.push([4, 91, 356, 85], [6, 174, 208, 148]);
+  if (App.fightBoonHits?.length) blocks.push([6, 18, 102, 56]);
+  for (const v of View.vis) {
+    if (v.alpha <= 0 || v.u.down) continue;
+    const u = v.u, art = v.art || {}, h = art.tall || 44, width = art.wide || (u.side === 'hero' ? 16 : 24);
+    if (u.side === 'enemy' && (KITS[u.kind].boss || KITS[u.kind].topBar || u.aso)) blocks.push([110, 35, 300, 55]);
+    const p = View.toUI(v.x - width, v.y + (v.lift || 0) - h), b = View.toUI(v.x + width, v.y + 4);
+    // A flier's painted head can be well above its standing height.
+    const tag = u.side === 'enemy' && v.tag && !art.tagFoot && !u.tagFoot ? View.toUI(v.tag.x, v.tag.y) : null;
+    const top = tag ? Math.min(p.y, tag.y + (art.floats ? -6 : 7)) : p.y;
+    blocks.push([p.x, top, b.x - p.x, b.y - top]);
+    // Reserve the damage stack for the entire hit sequence. A tall target can fit
+    // either its name or the hit results under the party plates, rarely both.
+    const a = F.act;
+    if (tag && ((a && (a.target === u || a.blows?.some(q => q.tgt === u))) ||
+      View.nums.some(e => e.u === u && F.t >= e.t0 && F.t < e.t0 + e.life))) {
+      const floor = tag.x > PLATE.x - 38 ? PLATE.y + party * PLATE.step + 3 : 36;
+      const end = Math.max(floor + 30, tag.y - 17);
+      blocks.push([tag.x - 40, Math.max(floor, end - 56), 80, Math.min(56, end - floor)]);
+    }
+  }
+  return blocks.concat(TAG_ROW);
 }
-function cardClear(u, cx, top) {
-  const C = FOE_CARD, S = CARD_CLEAR[u.id] || (CARD_CLEAR[u.id] = { dy: 0, w: plateClock() }), now = plateClock(), dt = clamp(now - S.w, 0, 0.1); S.w = now;
-  const want = now - C.t < 0.1 && now >= C.t && cx + 34 > C.x && cx - 34 < C.x + C.w && top - 12 < C.y + C.h && top + 16 > C.y ? C.y + C.h + 12 - top : cueClear(u, cx, top, now);
-  S.dy += (want - S.dy) * Math.min(1, dt * 20); if (Math.abs(want - S.dy) < 0.5) S.dy = want;
-  return Math.round(S.dy);
+
+// Prefer a free spot near the hovered item. On a crowded stage, place the
+// temporary note over other information before letting it cover a character.
+function fightTipAt(item, w, h) {
+  const obstacles = fightObstacles(App.F);
+  const options = [[item.x, item.y - h - 9], [item.x, item.y + item.h + 8],
+    [118, 40], [12, 40], [AW - w - 10, AH - h - 40], [12, 100], [216, 104]];
+  const players = View.vis.filter(v => v.alpha > 0).map(v => {
+    const p = View.toUI(v.x, v.y + (v.lift || 0));
+    return [p.x - 24, p.y - 60, 48, 66];
+  });
+  let best, cost = Infinity;
+  for (const [a, b] of options) {
+    const x = clamp(Math.round(a), 10, AW - w - 10), y = clamp(Math.round(b), 38, AH - h - 38);
+    const area = ([l, t, W, H]) => Math.max(0, Math.min(l + W, x + w + 4) - Math.max(l, x - 4)) * Math.max(0, Math.min(t + H, y + h + 3) - Math.max(t, y));
+    const n = obstacles.reduce((n, r) => n + area(r), 0) + players.reduce((n, r) => n + 100 * area(r), 0) + 100 * area([item.x, item.y, item.w, item.h]);
+    if (n < cost) { best = [x, y]; cost = n; }
+    if (!n) break;
+  }
+  return best;
 }
-// two names that would land on the same spot (both slid clear of the plates): the later one glides left of the other
-const TAG_ROW = [], TAG_SIDE = {};
-function tagSide(u, cx, top) {
-  const now = plateClock(), S = TAG_SIDE[u.id] || (TAG_SIDE[u.id] = { dx: 0, w: now }), dt = clamp(now - S.w, 0, 0.1); S.w = now;
-  let want = 0; for (let k = 0; k < 3; k++) { const o = TAG_ROW.find(o => o.u !== u && Math.abs(o.x - cx - want) < 80 && Math.abs(o.y - top) < 28); if (!o) break; want = o.x - 81 - cx; }
-  if (Math.abs(want) > 230 || cx + want < 32) want = 0;          // (three names in a row are two steps, 162: the Ash Mother and her copies)
-  S.dx += (want - S.dx) * Math.min(1, dt * 14); if (Math.abs(want - S.dx) < 0.5) S.dx = want;
-  TAG_ROW.push({ u, x: cx + want, y: top }); TAG_AT[u.id] = { x: cx + S.dx, y: top, w: now }; return Math.round(S.dx);
+
+// Try the natural anchor first, then the edges of nearby obstacles and the space under
+// this foe's feet. Reserve the *drawn* bounds, including optional numbers and effects.
+function placeFoeTag(F, v, cx, top, aimed) {
+  const u = v.u, half = Math.ceil(Math.max(74, uiTextW(u.name.toUpperCase()) + 18) / 2) + 3;
+  const effects = !u.down && unitStatuses(F, u).length;
+  const right = Math.max(half, u.cyl ? 80 : 0, Settings.foeHp ? 34 + uiTextW(String(Math.ceil(v.hpLag))) : 0,
+    (u.marks || 0) * 7 - 24 + Math.min(72, effects * 15));
+  // Hold the cursor's space open while aiming so a label cannot move out
+  // from under the mouse as it becomes the target.
+  const cursor = aimed || Menu.mode === 'target' || Menu.mode === 'analyze';
+  const up = 14 + (u.broken ? 10 : 0) + (cursor ? 10 : 0), down = (u.marks || effects ? 20 : u.platesMax ? 17 : u.stagMax ? 11 : 7) + (u.platesMax ? 7 : 0);
+  const w = half + right, h = up + down, blocks = fightObstacles(F);
+  const x = clamp(Math.round(cx) - half, 4, AW - w - 4), y = clamp(Math.round(top) - up, 38, AH - h - 38);
+  const feet = Math.round(View.toUI(v.x, v.y).y) + 7;
+  // At the boundary of two free spaces, keep the same side through idle bobbing.
+  const last = v.tagSlot;
+  let best, score = Infinity;
+  function tryAt(a, b) {
+    a = clamp(Math.round(a), 4, AW - w - 4); b = clamp(Math.round(b), 38, AH - h - 38);
+    let s = Math.abs(a - x) + Math.min(Math.abs(b - y), 42 + Math.abs(b - feet));
+    if (last && Math.abs(last.x - a) + Math.abs(last.y - b) > 12) s += 8;
+    if (s >= score) return;
+    for (const [l, t, W, H] of blocks) {
+      const dx = Math.min(l + W + 2, a + w) - Math.max(l - 2, a), dy = Math.min(t + H + 2, b + h) - Math.max(t - 2, b);
+      if (dx > 0 && dy > 0) s += 500 + dx * dy;
+      if (s >= score) return;
+    }
+    score = s; best = [a, b, w, h];
+  }
+  tryAt(x, y);
+  if (score) {
+    tryAt(x, feet);
+    // A name beside another name often needs to move a few pixels horizontally
+    // AND vertically. Check intersections of free edges before moving it away.
+    const xs = [x], ys = [y, feet];
+    for (const [l, t, W, H] of blocks) {
+      xs.push(l - w - 3, l + W + 3);
+      ys.push(t - h - 3, t + H + 3);
+    }
+    for (const a of xs) {
+      if (Math.abs(a - x) >= score) continue;
+      for (const b of ys) tryAt(a, b);
+    }
+  }
+  v.tagSlot = { x: best[0], y: best[1] };
+  TAG_ROW.push(best);
+  const px = best[0] + half, py = best[1] + up;
+  TAG_AT[u.id] = { x: px, y: py, box: best };
+  return [px, py];
 }
-// where each name was last drawn, for the numbers (js/nums.js): on a tall enemy a stack of them, let down from the top of the screen, lay across its name
+// Use this frame's reserved space, including statuses, even if the renderer was
+// slow between the name pass and the number pass.
 const TAG_AT = {};
-function tagFloor(u, x, top, bottom) { const T = TAG_AT[u.id]; return T && plateClock() - T.w < 0.5 && Math.abs(x - T.x) < 60 && top < T.y + 15 && bottom > T.y - 11 ? T.y + 20 : 0; }
+function tagFloor(u, x, top, bottom) {
+  const tag = TAG_AT[u.id];
+  if (!tag || !TAG_ROW.includes(tag.box)) return 0;
+  const [l, y, w, h] = tag.box;
+  return x + 24 > l && x - 24 < l + w && top < y + h + 4 && bottom > y - 4 ? y + h + 8 : 0;
+}
 // how far down the numbers over an enemy must start so they don't cover the party's plates: under them, and under its own name if that is there too
 function plateFloor(F, x, top, bottom, tagY) {
   const n = F ? F.units.filter(q => q.side === 'hero').length : 0; if (n < 2 || x + 38 < PLATE.x) return 0;
@@ -877,24 +1057,28 @@ Menu.lift = function () { return 0; };
 // the rest coal with a hot stripe. Same rows, keys and mouse as before (Menu.rows / confirm / back); only the look and
 // where each row sits changed. Up / Down (and Left / Right) walk the list.
 const MENU2 = {
+  count: 6,
+  first(i) { return Math.floor(i / this.count) * this.count; },
   at(mode, n) {
-    const main = mode === 'main', step = main ? 19 : 18, at = { x: 12, step, stag: main ? 6 : 4, slope: main ? -0.08 : -0.06, side: 1, n: 1, n2: 2, minW: main ? 112 : 170 };
-    Object.assign(at, { punch: 8, pad: 36, selTag: main || mode === 'items' || mode === 'swap' || mode === 'swapOut' });          // (2026-12-23: how many are left and how hurt they are belong to the row, not beside the Focus of whoever's turn it is)
-             // (2026-12-12) a shorter blade: it ran over the fighters
-    const extra = Math.max(0, 12 * at.n2 + 6 - 14 - (step - 14) + 6);
-    at.extra = extra; at.y = AH - 64 - ((n - 1) * step + Math.max(extra + 14, 27));
+    const main = mode === 'main', step = main ? 19 : 18;
+    // One origin across commands, skills, items and swaps, including the last short page.
+    const at = { x: 12, y: 189, step, stag: main ? 5 : 2, slope: main ? -0.08 : -0.06, side: 1, n: 1, n2: 2, minW: main ? 112 : 148 };
+    Object.assign(at, { punch: 6, pad: 36, selTag: main || mode === 'items' || mode === 'swap' || mode === 'swapOut' });
+    at.extra = 30 - step + 6;
     return at;
   },
   // (2026-12-12) how far right a blade between y0 and y1 may reach before it covers one of the party, where the menu's
   // own camera puts them (View.menuCam); AW when no one is in its way
   clear(y0, y1) {
-    const c = View.menuCam, F = App.F; if (!c || !F) return AW;
-    let lim = AW;
+    const c = View.menuCam || View.camNow, F = App.F; if (!c || !F) return 214;
+    let lim = 218;
     for (const u of F.units) {
       if (u.side !== 'hero' || (F.bench || []).includes(u)) continue;
       const v = View.of(u); if (!v) continue;
       const x = (v.u.x - c.x) * c.z + AW / 2, y = (v.u.y - c.y) * c.z + AH / 2;
-      if (y1 > y - 46 && y0 < y + 2) lim = Math.min(lim, x - 14);
+      if (y1 > y - 46 && y0 < y + 2) lim = Math.min(lim, x - 22);
+      const here = View.toUI(v.x, v.y);
+      if (y1 > here.y - 50 && y0 < here.y + 3) lim = Math.min(lim, here.x - 22);
     }
     return lim;
   },
@@ -921,28 +1105,39 @@ const MENU2 = {
       const heat = modsOf(F, u).heatPay * F.costOf(r.move, u, false, false, true);
       tag = heat ? heat + ' HEAT' : 'FREE';
     }
-    if (r.from && !r.locked) tag = LORE[r.from].name.toUpperCase() + (tag ? '   ' + tag : '');
     // (2026-12-15, the user: "i think these should have something denoting whether is adds or procs marks") Simon's moves
     // say whether they lay Marks, spend them, or both
     // (2026-12-16, the user: "it seems so busy with his menu", then "could we color the words instead, purple being mark
     // builder orange being mark spender") the move's name is drawn in its role's colour; the words are on the card above
     const ro = r.move && r.move.who === 'duelist' && !r.ult && tag !== 'TAKEN' ? markRole(r.move) : '';
-    if (r.move && r.move.markBuild && u && u.bare) tag = 'UNMASKED';
+    if (r.move && upNoMarks(u, r.move)) tag = 'UNMASKED';
     const ill = ok && typeof mjRowLaw === 'function' && !!mjRowLaw(r); if (ill) tag = 'AGAINST THE LAW';          // (plan 56, the Magistrate) it can still be chosen
-    return { k: (r.ult ? 'Ultimate' : r.label).toUpperCase(), tag, col: ro ? MARK_ROLE_COL[ro] : '', dim: !ok || ill, ult: r.ult, ok };
+    const k = (r.ult ? 'Ultimate' : r.label).toUpperCase();
+    // Lore sources are in the description. Only shorten a cost when the full
+    // label would extend beyond the command column.
+    if (r.move && !r.ult && tag && bigText(k, 1, CREAM, {}).tw + 48 + uiTextW(tag) > 186) {
+      tag = tag.replace(' FOCUS', ' F').replace(' RESONANCE', ' R').replace('AGAINST THE LAW', 'ILLEGAL');
+    }
+    const showSwap = (r.id === 'more' || r.id === 'swap') && typeof Coach !== 'undefined' &&
+      Coach.tip?.id === 'swap' && Coach.tip.turn === F.turn && Coach.tipLive();
+    const ready = ok && !ill && u && (showSwap || (typeof FirstFeedback !== 'undefined' && FirstFeedback.active(F) && FirstFeedback.ready(F, u, r)));
+    if (ready && r.id === 'skills' && !tag) tag = 'READY';
+    return { k, tag, pip: ready ? HY.gold : null, col: ro ? MARK_ROLE_COL[ro] : '', dim: !ok || ill, ult: r.ult, ok };
   },
   // where each row is once it has settled (the mouse and the lessons' pointers use these): [x, y, w, h] before the lean
   rects(mode, rows, sel) {
-    const at = this.at(mode, rows.length), tagW = m => (m.tag ? uiTextW(m.tag) + 14 : 0) + (m.pip ? 12 : 0);
-    return rows.map((r, i) => {
-      const m = this.row(r), x = at.x + i * at.stag, y = at.y + i * at.step + (i > sel ? this.gap(at, rows, sel) : 0) - (i < sel ? 3 : 0);
-      if (i !== sel) return [x, y, Math.max(at.minW, bigText(m.k, 1, CREAM, {}).tw + 34 + tagW(m)), 14];
+    const at = this.at(mode, rows.length), first = this.first(sel), tagW = m => (m.tag ? uiTextW(m.tag) + 14 : 0) + (m.pip ? 12 : 0);
+    return rows.map((r, index) => {
+      const i = index - first;
+      if (i < 0 || i >= this.count) return null;
+      const m = this.row(r), x = at.x + i * at.stag, y = at.y + i * at.step + (index > sel ? this.gap(at, rows, sel) : 0) - (index < sel ? 3 : 0);
+      if (index !== sel) return [x, y, Math.max(at.minW, bigText(m.k, 1, CREAM, {}).tw + 34 + tagW(m)), 14];
       const n2 = this.size(at, m, i);
-      return [x + at.punch, y - 3, Math.max(at.minSel || at.minW, bigText(m.k, n2, INK, {}).tw + at.pad + (at.selTag ? tagW(m) : 0)), 12 * n2 + 6];
+      return [x + at.punch, y - 3, Math.max(at.minSel || at.minW, bigText(m.k, n2, INK, {}).tw + at.pad + (at.selTag ? tagW(m) : m.pip ? 12 : 0)) + 10, 12 * n2 + 6];
     });
   },
   // how far the rows under the chosen one step down for its blade (as cmdList does)
-  gap(at, rows, sel) { return rows[sel] ? Math.max(0, 12 * this.size(at, this.row(rows[sel]), sel) + 6 - 14 - (at.step - 14) + 6) : at.extra; },
+  gap(at, rows, sel) { return rows[sel] ? Math.max(0, 12 * this.size(at, this.row(rows[sel]), sel - this.first(sel)) + 6 - 14 - (at.step - 14) + 6) : at.extra; },
   lean(mode, rows, x) { return Math.round((x - 12) * this.at(mode, rows.length).slope); },
 };
 // a duelist move and Marks: BUILDS MARKS (it lays them), SPENDS MARKS (a finisher uses them up), or both. (plan 58, the
@@ -956,18 +1151,36 @@ function markRole(m) {
 function markWord(m) { return { both: 'BUILDS + SPENDS', build: 'BUILDS MARKS', spend: 'SPENDS MARKS' }[markRole(m)] || ''; }
 Menu.cells = function () {
   const rows = this.rows(), sel = this.curRow(), R = MENU2.rects(this.mode, rows, sel);
-  return R.map(([x, y, w, h]) => [x, y + MENU2.lean(this.mode, rows, x + w / 2), w, h]);          // (for the lessons' spotlight: placed with the lean at its middle)
+  return R.map(r => { if (!r) return null; const [x, y, w, h] = r; return [x, y + MENU2.lean(this.mode, rows, x + w / 2), w, h]; });          // (for the lessons' spotlight: placed with the lean at its middle)
 };
 Menu.box = function () {
-  const C = this.cells(), x = Math.min(...C.map(c => c[0])), y = Math.min(...C.map(c => c[1])), r = Math.max(...C.map(c => c[0] + c[2])), b = Math.max(...C.map(c => c[1] + c[3]));
+  const C = this.cells().filter(Boolean), x = Math.min(...C.map(c => c[0])), y = Math.min(...C.map(c => c[1])), r = Math.max(...C.map(c => c[0] + c[2])), b = Math.max(...C.map(c => c[1] + c[3]));
   return { x, y, w: r - x, h: b - y, n: C.length };
 };
 Menu.cellOf = function (id) { const i = this.rows().findIndex(r => r.id === id); return i < 0 ? null : this.cells()[i]; };
 Menu.rowAt = function (x, y) {
   const rows = this.rows(), R = MENU2.rects(this.mode, rows, this.curRow()), yy = y - MENU2.lean(this.mode, rows, x);
-  return R.findIndex(([rx, ry, rw, rh]) => x >= rx - 4 && x < rx + rw + 4 && yy >= ry - 2 && yy < ry + rh + 2);
+  return R.findIndex(r => { if (!r) return false; const [rx, ry, rw, rh] = r; return x >= rx - 4 && x < rx + rw + 4 && yy >= ry - 2 && yy < ry + rh + 2; });
 };
 {
+  const click0 = Menu.click;
+  Menu.click = function (x, y, button) {
+    // A fixed-target command can also be confirmed on its own blade. In
+    // particular, Vigil may have no visible fighter to click on the field.
+    if (!button && this.mode === 'target' && this.pick?.button) {
+      const [l, top, w, h] = this.pick.button;
+      if (x >= l && x < l + w && y >= top && y < top + h) return this.confirm();
+    }
+    if (!button && this.mode !== 'analyze' && this.mode !== 'target' && y >= 310 && y < 328 && x >= 10 && x < 174) {
+      const n = this.rows().length;
+      if (n > MENU2.count) {
+        const pages = Math.ceil(n / MENU2.count), page = Math.floor(this.curRow() / MENU2.count);
+        this.setRow(((page + (x < 92 ? -1 : 1) + pages) % pages) * MENU2.count);
+        Sfx.play('uiMove'); return;
+      }
+    }
+    return click0.apply(this, arguments);
+  };
   const key0 = Menu.key;
   // (2026-12-12, the user, from Persona's commands: one press each) the row with that number, picked at once
   const pick = (M, i) => {
@@ -994,37 +1207,76 @@ Menu.rowAt = function (x, y) {
     if (this.mode === 'analyze') return draw0.call(this, t);
     const w = UIA.now(), open = UIA.since('menu.mode', this.mode, w), g = UI.g, F = App.F, u = this.hero();
     MENU2.sparks(w);
+    if (F.phase === 'menu' && !F.over && u?.side === 'hero') turnPoint(u);
     if (this.mode === 'target') {
       // what is being aimed, on a blade where the list was; the enemy's card top left
-      const m = this.pick.move, k = back(open, 0.24), word = m.name.toUpperCase(), ly = AH - 100, n = 12 + bigText(word, 2, HOT[0], { outline: HOT[4] }).tw + 50 <= MENU2.clear(ly, ly + 30) ? 2 : 1, T = bigText(word, n, HOT[0], { outline: HOT[4] });
-      const bx = 12 - Math.round((1 - k) * 120), bw = T.tw + 50;
+      const m = this.pick.move, k = back(open, 0.24), word = m.name.toUpperCase(), ly = 208, n = 12 + bigText(word, 2, HOT[0], { outline: HOT[4] }).tw + 38 <= MENU2.clear(ly, ly + 30) ? 2 : 1, T = bigText(word, n, HOT[0], { outline: HOT[4] });
+      const bx = 12 - Math.round((1 - k) * 120), bw = T.tw + 38;
       slab(g, bx + 4, ly + 4, bw, 30, 10, '#05040a'); blade(g, bx, ly, bw, 30, 10, 10, steel);
-      popWord(g, word, bx + 22, ly + (n > 1 ? 5 : 10), n, open, HOT[0], null, { outline: HOT[4] });
-      uiText(m.self ? (u && ['hero', 'duelist'].includes(u.kind) ? 'HIMSELF' : 'HERSELF') : m.party ? 'THE WHOLE PARTY' : m.all ? 'EVERY ENEMY' : m.ally ? 'CHOOSE WHO' : 'CHOOSE A TARGET', bx + 14, ly - 5, { color: HOT[1], track: 1 });
-      const tu = F.units.find(q => q.id === this.targetId());
-      if (tu) { g.save(); g.translate(-(AW - 196) + 6, 0); this.drawTarget(tu, m, t); g.restore(); MENU2.corners(tu, w); }
+      popWord(g, word, bx + 18, ly + (n > 1 ? 5 : 10), n, open, HOT[0], null, { outline: HOT[4] });
+      const scope = this.targetScope(), targets = F.units.filter(q => this.aims(q));
+      if (scope !== 'one' && open >= 0.24) this.pick.button = [bx + 6, ly, bw - 6, 30];
+      if (scope === 'fallen' && !targets.length) {
+        // The engine still allows the song. Don't show a healthy party
+        // member's stats as if they were about to be revived.
+        turnBadge(u, bx, ly - 20);
+        uiCut(12, 135, 204, 25, { cut: 'left', lean: 8 });
+        uiText(foreseeGift(m, u), 26, 151, { color: HY.gold });
+        return;
+      }
+      const targetId = this.targetId();
+      const tu = targets.find(q => q.id === targetId) || targets[0];
+      if (tu) {
+        // The card inspects one unit, even when the command covers a group.
+        this.drawTarget(tu, m, t);
+        const y = ly - 20, x = turnBadge(u, bx, y);
+        const color = tu.side === 'hero' ? FRIEND_AIM : FOE_AIM;
+        const group = { self: 'SELF', party: 'WHOLE PARTY', all: 'ALL ENEMIES', fallen: 'FALLEN ALLIES' };
+        const limit = MENU2.clear(y, ly) - (x - bx + 12) - 26;
+        let label = group[scope] || fightName(tu);
+        if (uiTextW(label) > limit) label = label.replace(/^THE /, '');
+        // Keep the distinguishing letter for groups of the same enemy.
+        if (uiTextW(label) > limit) {
+          const suffix = label.match(/ [A-Z]$/)?.[0] || '';
+          while (label.length && uiTextW(label + '...' + suffix) > limit) label = label.slice(0, -1);
+          label += '...' + suffix;
+        }
+        const track = uiTextW(label, { track: 1 }) <= limit ? 1 : 0;
+        slab(g, x, y + 1, uiTextW(label, { track }) + 22, 14, 4, INK);
+        for (let j = -3; j <= 3; j++) uiBox(x + 9 - Math.abs(j), y + 8 + j, 3, 1, color);
+        uiText(label, x + 16, y + 11, { track, color });
+        for (const q of targets) MENU2.corners(q, w);
+      }
       return;
     }
     const rows = this.rows(), sel = this.sel(), K = rows.map((r, i) => Object.assign(MENU2.row(r), { num: MENU2.num(this.mode, r, i) })), at = MENU2.at(this.mode, rows.length);
-    if (K[sel]) at.n2 = MENU2.size(at, K[sel], sel);
+    const first = MENU2.first(sel);
+    if (K[sel]) at.n2 = MENU2.size(at, K[sel], sel - first);
     const ps = UIA.since('menu.sel', this.mode + ':' + sel, w), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
-    // the fighter's name over the list, in their hot colour
-    if (u) txt(g, (u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase(), 14 + deny, at.y - 27, 1, HOT[1], { outline: INK, shear: -0.08 });
-    // their Focus beside it, so the menu can be read without looking across to their plate
-    const lw = this.mode === 'lore' ? 84 + uiTextW('LORE  ·  ' + this.lore().length + ' learned') + 10 : 14 + bigText(u ? ((u.kind === 'hero' ? KITS.hero.name : u.name).toUpperCase()) : '', 1, HOT[1], { outline: INK, shear: -0.08 }).tw + 8, pm = rows[sel] && rows[sel].move;
-    const fx = u ? menuFocus(F, u, lw + deny, at.y - 27, t, pm && pm.cost ? F.costOf(pm) : 0, (pm && pm.resCost && F.resOf(pm)) || 0) : 0;
-    // what the chosen one costs, after it: its blade keeps clear of the party, so the note isn't on it (left out where it would
-    // run over one of them: the card says it too)
-    if (u && !at.selTag && this.mode !== 'lore' && K[sel] && K[sel].tag && fx + 8 + uiTextW(K[sel].tag) <= MENU2.clear(at.y - 27, at.y - 14) + 6) uiText(K[sel].tag, fx + 8, at.y - 17, { color: K[sel].dim ? '#ff8a7a' : HY.gold, edge: 'line' });
-    if (this.mode === 'lore') uiText('LORE  ·  ' + this.lore().length + ' learned', 14 + (u ? 70 : 0), at.y - 14, { color: '#b8f08a' });
-    const tip = cmdList(K, at, sel, UIK.t - ps, open);
+    const y = at.y - 29, pm = rows[sel]?.move;
+    const edge = u ? turnBadge(u, 12 + deny, y) : 12;
+    const fx = u ? menuFocus(F, u, edge, y + 1, t, pm?.cost ? F.costOf(pm) : 0, (pm?.resCost && F.resOf(pm)) || 0) : edge;
+    const limit = MENU2.clear(y, y + 16);
+    if (this.mode === 'lore') {
+      uiText('LORE ' + this.lore().length, fx + 4, y + 11, { color: '#b8f08a', edge: 'line' });
+    } else if (!at.selTag && K[sel]?.tag && fx + 4 + uiTextW(K[sel].tag) <= limit) {
+      uiText(K[sel].tag, fx + 4, y + 11, { color: K[sel].dim ? '#ff8a7a' : HY.gold, edge: 'line' });
+    }
+    const tip = cmdList(K.slice(first, first + MENU2.count), at, sel - first, UIK.t - ps, open);
+    if (rows.length > MENU2.count) {
+      uiSlab(12, 311, 158, 16, { lean: 5 });
+      uiText('< PREV', 22, 322, { color: HY.gold });
+      uiText((first / MENU2.count + 1) + ' / ' + Math.ceil(rows.length / MENU2.count), 91, 322, { color: HY.cream, align: 'center' });
+      uiText('NEXT >', 158, 322, { color: HY.gold, align: 'right' });
+    }
     if (tip && deny) { /* the refused buzz moves the whole list a little */ }
     // the chosen row's card: what it does, just above the list
     const sr = rows[sel], C = this.cells()[sel];
-    if (sr && open > 0.1) this.drawCard(sr.move, 12, at.y - 31, 300, keyWords(this.prompt()));
+    if (sr && open > 0.1) this.drawCard(sr.move, 12, at.y - 31, 338, keyWords(this.prompt()));
     if (C) this.selRect = C;
-    // hover notes on the tags that need one
-    if (C && sr && sr.move && !sr.ult) Tips.add(C[0], C[1], C[2], C[3], sr.label.toUpperCase(), sr.move.hint || '', 'speed');
+    // The move description is already visible above the selection. Preserve its
+    // glossary shortcut without opening a second, identical card on the fighter.
+    if (C && sr && sr.move && !sr.ult) Tips.add(C[0], C[1], C[2], C[3], sr.label.toUpperCase(), '', 'speed');
   };
 }
 MENU2.sparks = function () {
@@ -1034,17 +1286,30 @@ MENU2.sparks = function () {
   const dt = Math.min(0.1, w - Sparks._t); if (dt > 0) { Sparks.step(dt); Sparks._t = w; }
   Sparks.draw(UI.g);
 };
-// four hot corners closing in round the aimed one, as in the concept
+// Special foes can reposition this frame. Keep that hook per unit, but only
+// start the single-target close-in once. Group marks sit still at each base.
 MENU2.corners = function (u, w) {
   const v = View.of(u); if (!v) return;
-  const g = UI.g, p = View.toUI(v.x, v.y), hd = v.tag ? View.toUI(v.tag.x, v.tag.y + 14) : View.toUI(v.x, v.y - 48), kk = back(UIA.since('menu.aim', u.id, w), 0.24);
-  const top = Math.min(p.y - 24, hd.y + 4), bot = p.y + 5, half = Math.round(clamp((bot - top) * 0.42, 16, 56)), off = Math.round((1 - kk) * 26 + Math.sin(w * 6));
-  const L = p.x - half - off, R = p.x + half + off, T = top - off, B = bot + off;
+  const scope = Menu.targetScope(), group = scope === 'all' || scope === 'party' || scope === 'fallen';
+  const p = View.toUI(v.x, v.y), hd = v.tag ? View.toUI(v.tag.x, v.tag.y) : View.toUI(v.x, v.y - 48);
+  const friendly = u.side === 'hero', color = friendly ? FRIEND_AIM : FOE_AIM;
+  // A flier's wing tips can reach above the anchor for its head.
+  const top = Math.min(p.y - (friendly ? 47 : 32), hd.y + (v.art?.floats ? -12 : 2)), bot = p.y + 5;
+  const half = group ? 22 : friendly ? 23 : Math.round(clamp((bot - top) * 0.46, 23, 56));
+  const off = group ? 0 : Math.round((1 - back(UIA.since('menu.aim', u.id, w), 0.2)) * 12);
+  const L = Math.max(3, p.x - half - off), R = Math.min(AW - 4, p.x + half + off);
+  const T = Math.max(36, top - off), B = Math.min(AH - 34, bot + off);
+  const n = group ? 7 : friendly ? 8 : 11;
   const corner = (x, y, dx, dy) => {
-    for (const [c, s] of [[INK, 4], [HOT[1], 2]]) { const o = (s - 2) / 2; g.fillStyle = c; g.fillRect(Math.min(x, x + dx * 11) - o, y - o - (dy < 0 ? 1 : 0), 12 + o * 2, s); g.fillRect(x - o - (dx < 0 ? 1 : 0), Math.min(y, y + dy * 11) - o, s, 12 + o * 2); }
-    g.fillStyle = HOT[0]; g.fillRect(x - (dx < 0 ? 1 : 0), y - (dy < 0 ? 1 : 0), 2, 2);
+    for (const o of [1, 0]) {
+      const c = o ? INK : color;
+      uiBox(Math.min(x, x + dx * n) - o, y - o - (dy < 0 ? 1 : 0), n + 1 + o * 2, 2 + o * 2, c);
+      uiBox(x - o - (dx < 0 ? 1 : 0), Math.min(y, y + dy * n) - o, 2 + o * 2, n + 1 + o * 2, c);
+    }
+    uiBox(x - (dx < 0 ? 1 : 0), y - (dy < 0 ? 1 : 0), 2, 2, '#ffffff');
   };
-  corner(L, T, 1, 1); corner(R, T, -1, 1); corner(L, B, 1, -1); corner(R, B, -1, -1);
+  if (!group) { corner(L, T, 1, 1); corner(R, T, -1, 1); }
+  corner(L, B, 1, -1); corner(R, B, -1, -1);
 };
 
 // ---------------------------------------------------------------- the cue log (tools/cuecheck.js)

@@ -22,7 +22,8 @@ const RFE_KINDS = new Set(['firechief', 'shipwright', 'kitefighter', 'spwork']);
 // one press for everybody: a blow for each of them at the same moment (def.crash). The first takes the press and the rest are given it, as octAll and octCrash do for the elites of the open sea. (2026-12-26) It goes by def.crash alone, whoever's move it is. It used to go by RFE_KINDS, and twenty enemies who weren't in there hit two of you through a clean block
 const rfeAll = (F, a, T, def) => F.living('hero').slice().sort((p, q) => !!fxHelpless(p) - !!fxHelpless(q)).map(h => sfkB(a, T, h, Object.assign({ crash: true, big: true, ranged: true }, def)));
 function rfeCrash(F, a, b) {
-  if (a.actor.side === 'hero' || !b.grade || a.done) return; const n0 = a.blows[a.bi]; if (!n0 || !n0.def.crash) return; const same = q => q.def.crash && !q.grade && Math.abs(q.L - n0.L) < 1e-6; let cut = false;
+  if (a.actor.side === 'hero' || !b.grade || a.done) return; const n0 = a.blows[a.bi]; if (!n0 || !n0.def.crash || !n0.tgt) return;          // (no tgt: ???'s blows for one of you alone. There's nobody to share it with, and asking stopped the game in Hang In There)
+  const same = q => q.def.crash && !q.grade && Math.abs(q.L - n0.L) < 1e-6; let cut = false;
   for (let j = a.blows.length - 1; j >= a.bi; j--) { const q = a.blows[j]; if (same(q) && (q.tgt.down || a.blows.some((p, i) => i !== j && i >= a.bi && same(p) && p.tgt === q.tgt))) { a.blows.splice(j, 1); cut = true; } else if (same(q) && b.def.crash && Math.abs(b.L - q.L) < 1e-6 && q.tgt === b.tgt) { a.blows.splice(j, 1); cut = true; } }
   if (cut) { a.blows.forEach((q, i) => (q.i = i)); if (a.bi >= a.blows.length) { a.done = true; a.endT = b.L + a.move.end; return; } } const n = a.blows[a.bi]; a.target = n.tgt;
   if (b.def.crash && Math.abs(n.L - b.L) < 1e-6 && !n.grade) { const no = fxHelpless(n.tgt); n.pressT = no ? null : b.pressT; n.d = b.d; n.key = no ? null : b.key; n.grade = no ? 'miss' : b.grade; }

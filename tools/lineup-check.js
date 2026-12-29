@@ -57,26 +57,23 @@ vm.runInContext(`{
   for (const rare of [false, true]) for (const lv of [0, TEMPER_MAX]) {
     roster[3].gear = rare ? [{ id: 'tempoDial', lv }, { id: 'partingMantle', lv }] : [];
     s.gear = [{ id: 'rallyCoat', lv }, { id: 'dawnChime', lv }];
-    for (const kind of ROSTER) for (const acting of [true, false]) for (const grade of ['clean', 'good', 'miss']) {
+    for (const kind of ROSTER) for (const acting of [true, false]) {
       const partner = kind === 'mage' ? 'archer' : 'mage';
       const def = withParty(FIGHTS.golem, [{ kind: partner }], [{ kind }]);
       const F = makeFight({ ...def, swapHit: true }, { seed: 1, mods: Run.mods(), od: true });
       const [hero, out] = F.units, inn = F.bench[0];
       F.phase = 'menu'; F.turn = acting ? out : hero; hero.focus = 1;
       assert.ok(F.swap(out, inn));
-      const a = F.act, b = a.blows[0], t = b.L - (grade === 'good' ? F.win.clean + 0.015 : 0);
-      if (grade !== 'miss') {
-        if (b.input === 'hold') F.press('act', b.open + 0.03);
-        F.press(b.input === 'hold' ? 'release' : fightWants(b), t);
-      }
+      const a = F.act;
+      assert.equal(fightPresses(a).length, 0);          // (2026-12-29: swap attacks need no press, and always count as clean)
       while (F.t < 8 && F.phase !== 'menu' && !F.over) F.step();
-      const clean = grade === 'clean';
-      assert.equal(b.grade, grade);
+      const clean = true;
+      assert.ok(a.blows.every(b => b.grade === 'clean'));
       assert.equal(F.turn, acting ? inn : hero);
       assert.equal(F.canSwap(), false);
       assert.equal(ciReady(F), false);
       assert.equal(ciLeft(F), rare && clean ? 2 : 3);
-      const key = [lv, kind, acting, grade].join('/');
+      const key = [lv, kind, acting].join('/');
       if (!rare) baseFocus[key] = inn.focus;
       else assert.equal(inn.focus, baseFocus[key] + (lv && clean ? 1 : 0));
       assert.equal(hero.ward?.n || 0, rare ? Math.ceil(out.hpMax * (lv ? 0.09 : 0.06)) : 0);
@@ -89,7 +86,7 @@ vm.runInContext(`{
       cases++;
     }
   }
-  // Play a clean entry, a plain swap while recharging and a miss in the same fight.
+  // Play an entry, a plain swap while recharging and another entry in the same fight.
   const def = withParty(FIGHTS.golem, [{ kind: 'archer' }, { kind: 'mage' }], [{ kind: 'duelist' }]);
   const F = makeFight({ ...def, swapHit: true }, { seed: 1, mods: Run.mods() });
   const [hero, out, other] = F.units, inn = F.bench[0];
@@ -107,8 +104,6 @@ vm.runInContext(`{
   assert.ok(F.swap(out, inn));
   assert.equal(other.ward.n, 999);
   assert.ok(hero.ward && !inn.ward);
-  const b = F.act.blows[0];
-  F.press(fightWants(b), b.L);
   menu();
   assert.equal(ciLeft(F), 2);
   next();
@@ -125,8 +120,33 @@ vm.runInContext(`{
   assert.equal(F.act.comeIn, 'swap');
   assert.ok(!hero.ward && !other.ward);
   menu();
-  assert.equal(ciLeft(F), 3);
-  for (const left of [2, 1, 0]) { next(); assert.equal(ciLeft(F), left); }
+  assert.equal(ciLeft(F), 2);
+  for (const left of [1, 0]) { next(); assert.equal(ciLeft(F), left); }
   assert.ok(ciReady(F));
+  // A second menu on Sophie's turn must not speed up the swap attack.
+  const G = makeFight({ ...def, swapHit: true }, { seed: 4 });
+  const [ash, tess, sophie, foe] = G.units;
+  ash.next = 0; sophie.next = 0.1; tess.next = 1; foe.next = 999;
+  sophie.mods.upDouble = 1; sophie.focus = 9;
+  const reachMenu = () => {
+    while (!G.over && G.t < 30 && G.phase !== 'menu') G.step();
+    assert.equal(G.phase, 'menu');
+  };
+  reachMenu();
+  assert.ok(G.swap(tess, G.bench[0]));
+  reachMenu();
+  assert.ok(G.choose({ cmd: 'brace' }));
+  reachMenu();
+  assert.equal(G.turn, sophie);
+  assert.equal(ciLeft(G), 2);
+  const turn = G.stats.turns;
+  assert.ok(G.choose({ cmd: 'skill', move: 'frostLance', target: foe.id }));
+  reachMenu();
+  assert.equal(G.turn, sophie);
+  assert.equal(G.stats.turns, turn);
+  assert.equal(ciLeft(G), 2);
+  assert.ok(G.choose({ cmd: 'brace' }));
+  reachMenu();
+  assert.equal(ciLeft(G), 1);
   console.log('Camp lineup, reward filters and ' + cases + ' entry attacks passed.');
 }`, ctx);

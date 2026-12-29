@@ -71,13 +71,17 @@ Object.assign(MOVES, {
   ottStone: Object.assign({ name: 'A Stone', who: 'otto', ranged: true, delay: 1.15, camTall: 130, prep: ottStonePlan, lead: [], blows: ottBare(4), tail: [[0.5, 'wtA', 0], [0.9, 'idle', 0.3]], end: 1.6 }, OTT_ROW),
   ottShake: { name: 'Handshake', who: 'otto', ranged: true, delay: 1.1, camTall: 130, prep: ottShakePlan, lead: [], blows: ottBare(2), tail: [[0.5, 'hsC', 0], [0.72, 'wk', 0.2], [1.4, 'wk', 0], [1.56, 'idle', 0.14]], end: 1.65 },
 });
+const ottPhaseMove = (F, u) => !u.ottHalf && u.hp / u.hpMax <= OTT_HALF ? 'ottTurn' : null;
 function ottAi(F, u) {
-  const m = u.mem, k = u.hp / u.hpMax; if (k <= OTT_HALF && !u.ottHalf) { u.ottHalf = true; return sfkSay(u, 'ottTurn'); } if (F.ottUp && k <= OTT_LAST && !m.ottBoth) { m.ottBoth = true; return sfkSay(u, 'ottBoth'); }
+  const m = u.mem, k = u.hp / u.hpMax, phase = ottPhaseMove(F, u);
+  if (phase) { u.ottHalf = true; return sfkSay(u, phase); }
+  if (F.ottUp && k <= OTT_LAST && !m.ottBoth) { m.ottBoth = true; return sfkSay(u, 'ottBoth'); }
   if (F.ottUp) { if (!m.ottB1) { m.ottB1 = 1; return sfkSay(u, 'ottRun'); } if (m.ottB1 === 1) { m.ottB1 = 2; return sfkSay(u, 'ottTwice'); } return sfkPick(F, u, [['ottRun', 1.3], ['ottTwice', 1.3], ['ottAir', 1.1], ['ottSorry', 1.2]]); }
   if (!m.n) return sfkSay(u, 'ottBow'); if (m.n === 1) return sfkSay(u, 'ottWalk'); return sfkPick(F, u, [['ottBow', 1], ['ottWalk', 1.2], ['ottRain', 1.1], ['ottStone', 1.2], ['ottShake', 1.1]]);
 }
 KITS.otto = { name: 'Otto', art: 'otto', boss: true, hp: 58000, stats: { str: 110, mag: 80, def: 34, res: 34, spd: 42, eva: 0 }, stagger: 100, weak: ['storm'], resist: ['water'], immune: ['sleep', 'frozen', 'confused', 'doom'], pickY: 56, pulNo: true, sfkNo: true,
-  moves: ['ottBow', 'ottWalk', 'ottRain', 'ottStone', 'ottShake', 'ottTurn', 'ottRun', 'ottTwice', 'ottAir', 'ottSorry', 'ottBoth'], ai: ottAi };
+  moves: ['ottBow', 'ottWalk', 'ottRain', 'ottStone', 'ottShake', 'ottTurn', 'ottRun', 'ottTwice', 'ottAir', 'ottSorry', 'ottBoth'], ai: ottAi,
+  phaseMove: (F, u, natural) => !natural && u.ottOut ? null : ottPhaseMove(F, u) };
 
 // ---------------------------------------------------------------- the rule
 const ottKind = u => !!(u && u.kind === 'otto');

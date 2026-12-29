@@ -18,7 +18,7 @@ const g={globalAlpha:1,scale:noop,drawImage:noop,save:noop,restore:noop,
     pixels++;
   }};
 const script=name=>fs.readFileSync(__dirname+'/threepots-'+name+'.js','utf8');
-const scripts=['pixel','summons','finish-blades','finish-house','finish-tide','death','sequence','arena'];
+const scripts=['pixel','summons','finish-blades','finish-house','finish-tide','fall-blades','fall-house','fall-tide','death','sequence','arena'];
 const {arena,seq,death,show}=vm.runInNewContext([script('brush'),...scripts.map(n=>script('fields-'+n)),
   'TPBrush.use(UI.g);({arena:TPFieldArena,seq:TPFieldSequence,death:TPFieldDeath,show:TPFieldSummons})'
 ].join('\n'),{
@@ -100,17 +100,27 @@ for(const w of [0,1])for(const calm of [false,true]){
   const credits=ds=>ds.map(d=>[d.c.key,d.killer,d.over]).sort((a,b)=>a[0]-b[0]);
   assert.deepEqual(credits(run(w,'attack',card('xSix',60),[foe(1),foe(1,71)])),
     [[70,'xSix',5],[71,'xSix',0]]);
+  // The second victim is still alive in the first snapshot. Neither
+  // death should slide into the other's seat as the Chain resolves.
+  const chain=run(w,'attack',card('xSix',60),[
+    card('xGlass',70,{shield:false}),card('xTailor',71,{hp:1})]);
+  assert.equal(chain.length,2);
+  assert.ok(chain.every(d=>!d.vacancy));
+  assert.notEqual(chain[0].x,chain[1].x);
   assert.deepEqual(credits(run(w,'attack',card('xSix',60),[card('xKnight',70)])),
     [[60,'xKnight',1],[70,'xSix',0]]);
   // The attacker survives contact but dies on Rocket's separate Farewell.
   assert.deepEqual(credits(run(w,'attack',card('xKnight',60,{hp:2}),[card('xRocket',70)])),
     [[60,'xRocket',0],[70,'xKnight',5]]);
-  assert.deepEqual(credits(play('xTailor',[card('xKite',70)])),[[70,'xTailor',1]]);
+  assert.deepEqual(credits(play('xTailor',[card('xKite',70)])),[[70,'xTailor',0]]);
+  assert.deepEqual(credits(play('xTailor',[card('b2',70)])),[[70,'xTailor',1]]);
   assert.deepEqual(credits(run(w,'shatter',card('xGlass',60),[foe(1)])),[[70,'xGlass',1]]);
   const reaper=play('xReaper',[foe(2)],[card('b2',61)]);
-  assert.deepEqual(credits(reaper.filter(d=>!d.eaten)),[[70,'xReaper',0]]);
+  assert.deepEqual(credits(reaper.filter(d=>!d.eaten)),[]);
   assert.ok(!reaper.some(d=>d.c.key===61 && (!d.eaten||d.killer)),'no kill on Sacrifice');
-  assert.deepEqual(credits(play('b1',[foe(1)])),[[70,'b1',1]]);
+  assert.deepEqual(credits(play('b1',[foe(1)])),[[70,'b1',0]]);
+  assert.deepEqual(credits(play('b1',[{...foe(1),max:2}])),[]);
+  assert.deepEqual(credits(play('b1',[{...foe(1),shield:true}])),[]);
   assert.equal(run(w,'attack',card('xKnight',60),[card('sMail',70)]).length,0);
   assert.equal(run(w,'attack',card('xKnight',60),[foe(7)]).length,0);
 }

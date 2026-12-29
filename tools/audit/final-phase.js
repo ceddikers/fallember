@@ -4,7 +4,7 @@
 async S => {
   if (S) return [];
   const out = [];
-  for (let lv = 30; lv <= 50; lv++) {
+  for (let lv = LV_ROAD; lv <= LV_MAX; lv++) {
     const s = AU.run({ act: 3, area: 6, lv, party: ['mage', 'duelist', 'archer', 'healer'] });
     const enc = ACTS[s.act].enc.boss[0];
     const e = runEnemy({ kind: enc.kinds[0], x: 500, y: 200 }, enc, 'boss', s, enc.scale);
@@ -18,7 +18,6 @@ async S => {
     fightHurt(F, u, u.hpMax);
     if (u.hp !== u.minHp || ai() !== 'slzBreak' || !u.mem.brk) throw Error('Missing break at ' + lv);
 
-    if (lv > LV_MAX) { out.push({ lv, hp: u.hpMax, floor: u.minHp }); continue; }          // (nobody earns XP above the cap)
     Bank.story.cleared6 = false;
     const pay = (props = {}, kind = 'boss') => Levels.xpOf({ units: F.units, bench: F.bench, def: { ...F.def, ...props } }, kind);
     const first = pay();

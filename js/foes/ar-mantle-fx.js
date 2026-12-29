@@ -33,13 +33,14 @@ function mtlStream(q, P, o) {
 }
 // ================================================================ the dragon. x, y: where its jaws are hinged, a: which way it's looking on the screen, k: how big, op: how open (0 shut, 1 as wide as in the picture)
 function mtlHead(q, x, y, o = {}) {
+  if (typeof drgReady === 'function' && drgReady()) return drgHead(q, x, y, { a: o.a ?? 180, k: o.k, op: Math.min(1.5, o.op ?? 1), g: o.g ?? 0.85 * clamp((o.op ?? 1) * 1.6 - 0.2, 0, 1), al: o.al ?? 0.94, keep: o.keep });          // (js/foes/ar-dragon.js)
   const U = mtlArt('up'), L = mtlArt('low'); if (!U || !L) return; const k = o.k ?? 1, a = o.a ?? 180, lf = o.keep || Math.cos(a * D2R) <= 0, z = k < 0.7 ? Math.round(k * 40) / 40 : 1, D1 = z < 1 ? arxSized(U, z) : U, D2 = z < 1 ? arxSized(L, z) : L, c = k / z, op = o.op ?? 1; q.save(); q.imageSmoothingEnabled = false; q.globalAlpha *= o.al ?? 0.94; q.translate(Math.round(x), Math.round(y)); q.rotate((lf ? a - 180 : a) * D2R); q.scale(lf ? c : -c, c);
   q.save(); q.rotate(7 * (op - 1) * D2R); q.drawImage(D1.c, -D1.ox, -D1.oy); q.restore(); q.save(); q.rotate(-19 * (op - 1) * D2R); q.drawImage(D2.c, -D2.ox, -D2.oy); q.restore(); q.restore();
 }
 // (the same, but it can turn round toward us: e how far it's looking down, fx 1 to the left, -1 to the right, anything between while it's turning)
 function mtlHeadE(q, x, y, o = {}) { const f = o.fx ?? 1; q.save(); q.translate(Math.round(x), Math.round(y)); q.scale(Math.abs(f) < 0.12 ? 0.12 : f, 1); mtlHead(q, 0, 0, { a: 180 - (o.e || 0), k: o.k, op: o.op, al: o.al, keep: 1 }); q.restore(); }
 // (its neck, from where it comes out to the back of its head)
-const mtlNeck = (q, P, w0, w1, o = {}) => mtlStream(q, P.slice().reverse(), Object.assign({ tex: 'n', v: 0, tip: 0, tail: 0, w: u => lerp(w1, w0, u), al: 0.94 }, o));
+const mtlNeck = (q, P, w0, w1, o = {}) => typeof drgReady === 'function' && drgReady() ? drgNeck(q, P, { w: u => lerp(w0, w1, u), side: o.side ?? -1, g: o.g, al: o.al ?? 0.94 }) : mtlStream(q, P.slice().reverse(), Object.assign({ tex: 'n', v: 0, tip: 0, tail: 0, w: u => lerp(w1, w0, u), al: 0.94 }, o));
 // ================================================================ what's in the air. While it goes in, everything's pulled toward her mouth
 function mtlPull(q, x, y, k, t, n = 26, o = {}) { if (k <= 0) return; const R = o.r || 190; for (let i = 0; i < n; i++) { const h = j => hash2(i, j, o.sd || 3421), z = ((t * (1.1 + 0.8 * h(1)) + h(2)) % 1 + 1) % 1, a = (o.a ?? 180) * D2R + (h(3) - 0.5) * (o.sp ?? 200) * D2R, d = R * (0.35 + 0.65 * h(4)) * (1 - z * z), L = 5 + 22 * z * z, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d * 0.72, X2 = x + Math.cos(a) * Math.max(3, d - L), Y2 = y + Math.sin(a) * Math.max(3, d - L) * 0.72, m = Math.ceil(Math.hypot(X2 - X, Y2 - Y)); q.fillStyle = MTL_BM[z > 0.6 ? 5 : z > 0.3 ? 4 : 3]; q.globalAlpha = Math.min(1, z * 4) * k; for (let j = 0; j <= m; j++) q.fillRect(Math.round(lerp(X, X2, j / m)), Math.round(lerp(Y, Y2, j / m)), z > 0.7 && j > m * 0.5 ? 2 : 1, 1); } q.globalAlpha = 1; }
 // what she's holding: it gets smaller and whiter the nearer it is to coming out

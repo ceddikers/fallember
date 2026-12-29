@@ -3,7 +3,8 @@
 const TPFieldsUI = (() => {
   const F=TPFields, A=TPFieldArena, U=TPUI, C=TPFieldCards;
   const {btn,tap,panel,over,Stage,STILL}=U,{cards}=F;
-  const ids=Object.keys(cards).filter(id=>!TP.DEFS[id]?.from)
+  const host=TP.host, fire=host?.at==='fire', road=host?.at==='road';
+  const collection=()=>TPFieldUnlocks.collection()
     .sort((a,b)=>cards[a].cost-cards[b].cost || cards[a].name.localeCompare(cards[b].name));
   const text=(s,x,y,color=CREAM)=>uiText(s,x,y,{align:'center',color});
   const title=(s,x,y,n=2)=>{
@@ -11,31 +12,61 @@ const TPFieldsUI = (() => {
     drawT(UI.g,T,x-T.tw/2,y);
   };
   const button=(id,word,x,y,w,h,click,opts={})=>btn(x,y,w,h,word,{id,click,...opts});
-  let selected='Crossroads',view,seats,builder,opening;
+  let selected='Crossroads',view,seats,builder,opening,playing,session,ids,series,focus,menuRules,cup,fixed;
+  const owed=()=>host && TP.save.won.dealer && host.owed.length;
+  function route(then,resume){
+    const prizes=session.prizes||[];
+    if(host && (owed()||prizes.length))Proto.go('tpFound',{then,resume,prizes},'cut');
+    else if(then==='out')host.leave();
+    else Proto.go(then,resume,'cut');
+  }
+  const leaveTable=()=>route('out');
+  function recordResult() {
+    if(!playing||!A.s?.over)return;
+    session.dealt();
+    if(session.finish(A.s.winner)) seats.refresh();
+    playing=null;
+  }
   function lobby() {
+    recordResult();
+    const finished=view==='game' && !playing && !A.watch && A.s?.over;
+    const abandoned=playing;
+    if(playing || session.next)session.cancel();
+    playing=null;
     builder?.close();builder=null;opening=null;
+    if(fire && host.sat)return leaveTable();
+    if(cup && (abandoned || finished))return exit();
+    if(owed() || session.prizes?.length)return route(road?'out':'tpFields');
+    // A newly won signature can enter drafts and premades immediately.
+    if(host && ids.length!==TPFieldUnlocks.collection().length)return screenUI.enter({series});
     A.modal=null;view='ready';TP.song='cards';U.Pointer.off();
     TPFeel.clear();TPGems.clear();TPDeck.clear();C.tooltip(null);
     seats.show();selected=seats.state().mine;
   }
   function opponents(){
+    if(fixed)return exit();
     view='opponents';U.Pointer.off();C.tooltip(null);
   }
   function start(choice,watch=false) {
-    const {foe,mine,seat,deck}=choice;
+    recordResult();
+    const {foe,mine,seat}=choice;
+    if(!choice.deck.every(id=>ids.includes(id))||!session.begin(foe.id,watch,series))return;
+    const deck=watch?TPFieldUnlocks.deck(choice.deck):choice.deck;
     const first=seat==='Random'?+(Math.random()<.5):+(seat==='Opponent');
-    const theirs=F.rosters[foe.deck]||F.featured[foe.deck];
+    const theirs=TPFieldUnlocks.deck(F.rosters[foe.deck]||F.featured[foe.deck],foe.id);
+    playing=foe.id;
     selected=mine;
     U.Pointer.off();C.tooltip(null);
     CardFace.fetch([...deck,...theirs,'l5x']);
     A.start(F.newGame(deck,theirs,first),watch,[mine,foe.deck],foe.name);
     view='game';
-    if(watch)A.open(F.redraw(A.s.players[0]));
+    if(watch){A.open(F.redraw(A.s.players[0]));session.dealt();}
     else opening=TPFieldOpening.begin(A,choice,{button,feltBox,giltHeading,lobby});
   }
   function editor(name,original,save) {
     view='edit';
-    builder=TPFieldBuilder.open({ids,name,original,feltBox,giltHeading,veil,lobby,save});
+    builder=TPFieldBuilder.open({ids,name,original,feltBox,giltHeading,veil,lobby,save,focus});
+    focus=null;
   }
   // A shallow walnut lip, brass fittings and a recessed patch of table felt.
   // The bevels are in the same logical pixels as the card frames.
@@ -100,8 +131,8 @@ const TPFieldsUI = (() => {
     const columns=[
       [['TAKE TWO POTS','Each side has 10 HP and three slots per pot. Clear its defenders, then hit the pot. Take it at 0 HP.'],
        ['PLAY','Start with five cards. Redraw up to two. Arrival triggers on first entry to each pot, even after a fold. Sacrifice an ally if able.'],
-       ['SUITS','Both icons count. On first entry, Blade deals 2 to the eligible enemy with the most HP. Cup gives all allies here +1/+1. Stone blocks Blade. Leaf can move.'],
-       ['MANA','Draw and refill each turn. First player skips the first draw. Second gets a coin and starts at 2, 3, then 3 mana. Maximum 7.']],
+       ['SUITS','On Arrival, Blade hits the unhurt foe with the most HP for 1. It skips Stone. Cup gives another wounded ally +1/+1, lowest HP first. Leaf can move.'],
+       ['MANA','Draw and refill each turn. First player skips the first draw. Second gets a coin and starts at 2, 2, then 3 mana. Maximum 7.']],
       [['ATTACK','Attack once per turn, starting next turn. Rush can attack cards immediately. Both deal damage together. Damage never lowers Attack.'],
        ['MOVE AND FOLD','Drag a Leaf to move. First move each turn is free, then 1 mana. Crossing triggers on every move. Fold to concede a pot and return survivors to hand.'],
        ['HIGH STAKES','From turn 7, cards already in play gain +3 Attack on your turn. When both reach turn 7 with empty decks, two passes settle open pots by HP.']]
@@ -114,7 +145,7 @@ const TPFieldsUI = (() => {
         yy=uiWrap(body,x,yy+12,235,{color:CREAM},10)+10;
       }
     });
-    button('close','BACK',cx-57,y+236,114,24,()=>{A.modal=null;},{hot:true});
+    button('close','BACK',cx-57,y+236,114,24,closeModal,{hot:true});
   }
   // Small enamel counters in the choice tray. These marks belong to the
   // action itself, so card suits remain exclusive to the printed cards.
@@ -167,15 +198,17 @@ const TPFieldsUI = (() => {
   }
   function choice(q) {
     const cx=Math.floor(W/2),cy=Math.floor(H/2),deal=q.type==='deal',items=q.items;
-    const tactic=q.type==='discover',step=tactic?58:41;
-    const w=deal?538:tactic?446:366,h=deal?Math.min(308,H-8):86+items.length*step;
+    const scout=q.type==='scout',cardsUp=deal||scout,tactic=q.type==='discover',step=tactic?58:41;
+    const w=deal?538:scout?408:tactic?446:366,h=cardsUp?Math.min(308,H-8):86+items.length*step;
     const top=cy-Math.floor(h/2);
-    const hd={deal:'DRAW A CARD',discover:'CHOOSE A TACTIC',bridge:'MOVE POT HP'}[q.type];
+    const hd={deal:'DRAW A CARD',scout:'SCOUT',discover:'CHOOSE A TACTIC',bridge:'MOVE POT HP'}[q.type];
     feltBox(cx-w/2,top,w,h);
-    giltHeading(hd,cx,top+(deal?12:16),w-42);
-    if(!deal)text('From the '+F.name(q.p).toLowerCase()+' pot',cx,top+50,HOT[1]);
+    const compact=scout&&h<306;
+    giltHeading(hd,cx,top+(scout&&!compact?10:cardsUp?12:16),w-42,compact?1:2);
+    if(scout)text('Choose your next draw. The other card goes to the bottom.',cx,top+(compact?34:41),HOT[1]);
+    else if(!deal)text('From the '+F.name(q.p).toLowerCase()+' pot',cx,top+50,HOT[1]);
     const pick=i=>A.act({t:'choose',i});
-    if (deal) {
+    if (cardsUp) {
       let hover;
       const taking=U.Drag?.deal===q?U.Drag:null;
       const g=UI.g;
@@ -191,7 +224,8 @@ const TPFieldsUI = (() => {
         g.save();
         if(taking)g.globalAlpha*=taking.i===i ? .17 : .53;
         C.big({id},x-68,y);g.restore();
-        tap(...hit,'pick'+i,()=>pick(i),{pad:0,drag:takeChoice(q,i)});
+        // Only a real draw can be dragged to hand. Scout leaves both in the deck.
+        tap(...hit,'pick'+i,()=>pick(i),{pad:0,drag:deal?takeChoice(q,i):null});
       });
       C.tooltip(hover,hover?.x-68,y);
       if(taking){
@@ -216,6 +250,10 @@ const TPFieldsUI = (() => {
       if(on)TPHist.arrow(x+bw-19,y+bh/2,5,HOT[1]);
     });
   }
+  function closeModal(){
+    A.modal=null;
+    if(menuRules)exit();
+  }
   function dialog() {
     const s=A.s, m=A.modal, cx=W/2, cy=H/2;
     if (m==='rules') { veil(); rules(); return; }
@@ -224,7 +262,16 @@ const TPFieldsUI = (() => {
     if (!m && s.choice && s.choice.type!=='offer' && !A.bot && !A.busy) { veil(); choice(s.choice); return; }
     if(!m && s.over && A.showResult) {
       Mouse.hits=[]; U.lists.length=0; U.HOVER=null;
-      if(Proto.t>=A.doneAt)TPFieldFinish.result(A,()=>start(seats.state(),A.watch),()=>{A.showResult=false;},lobby);
+      if(Proto.t>=A.doneAt){
+        const done=fire && host.sat && !session.next;
+        const next=cup?(session.cupFoe?'CONTINUE':'FINISH'):session.next?'NEXT GAME':done?'RETURN':'REMATCH';
+        const note=[session.score && 'Set '+session.score,session.note].filter(Boolean).join('  /  ');
+        const play=cup?()=>session.cupFoe?route('tpFields',{cup:true}):exit():
+          done?leaveTable:()=>start(seats.state(),A.watch);
+        TPFieldFinish.result(A,play,()=>{A.showResult=false;},
+          done||cup?exit:fixed&&!A.watch?leaveTable:lobby,
+          {play:next,back:done||cup?'MENU':fixed&&!A.watch?'LEAVE':'DECKS',note});
+      }
       return;
     }
     if(!m)return;
@@ -233,14 +280,16 @@ const TPFieldsUI = (() => {
     feltBox(cx-198,cy-77,396,154);
     if(fold)TPFieldFX.trophy(cx,cy-77,.85,false);
     giltHeading(fold?'FOLD '+F.name(m.p).toUpperCase()+'?':'LEAVE MATCH?',cx,cy-47,337);
-    text(fold?'Survivors return to hand. Your opponent takes this pot.':'This match will end.',cx,cy-4,HOT[1]);
+    text(fold?'Survivors return to hand. Your opponent takes this pot.':
+      cup&&!s.over?'Leaving forfeits this Cup match.':fire&&host.sat&&!s.over?
+      'Leaving ends this sitting.':'This match will end.',cx,cy-4,HOT[1]);
     button('cancel','CANCEL',cx-124,cy+16,121,30,()=>{A.modal=null;});
     button('yes',fold?'FOLD':'LEAVE',cx+3,cy+16,121,30,()=>{
       A.modal=null;
       if (fold) A.act(m); else lobby();
     },{red:true});
   }
-  function exit() { Proto.go('tpTitle',null,'cut'); }
+  function exit() {route('tpTitle');}
   function rotate() {
     title('THREE POTS',W/2,H/2-47,1);
     text('Turn your device sideways to play.',W/2,H/2-17);
@@ -254,15 +303,38 @@ const TPFieldsUI = (() => {
     if (view!=='edit' && (view!=='game'||A.s.opening||A.s.over))
       button('exit','BACK',W/2-40,H/2+70,80,22,()=>view==='opponents'?exit():view==='ready'?opponents():lobby());
   }
+  // Speeds relative to the original motion. Keep a single clock for
+  // overlapping effects and convert just the exceptions to its units.
+  const speeds={
+    base:.85, play:.95, move:.92, summon:.80, strike:.95, overkill:.80, fall:.75,
+    // Reaper can chain into two casts. Leave room for all six shots.
+    summons:{xReaper:.85,xSix:.78}
+  };
   const screenUI={
+    animationRate:TPFeel.calm?1:speeds.base,
+    speeds:TPFeel.calm?null:speeds,
     get deckView(){ return view==='game'?A:null; },
-    enter() {
+    enter(args) {
       C.load();
+      session=TPFieldSession.create(TP);
+      playing=null;view='ready';
+      cup=!!args?.cup;
+      const cupFoe=cup?session.cupStart():null;
+      if(cup&&!cupFoe)return exit();
+      fixed=fire||road||cup;
+      menuRules=!!args?.rules;
+      series=fire&&args?.series===3?3:1;
+      focus=args?.focus;
+      ids=collection();
       const shelf=TPFieldSeats.library(ids);
       if(!shelf.lists[selected])selected='Crossroads';
+      const heading=cup?session.cupRound:fire?(series===3?'BEST OF 3':'QUICK GAME'):road?'PLAY THE DEALER':null;
       seats=TPFieldSeats.open({shelf,selected,editor,exit,rules:()=>{A.modal='rules';},
-        start,button,feltBox,giltHeading});
-      lobby();opponents();
+        start,button,feltBox,giltHeading,fixed,heading,cupFoe});
+      if(menuRules){view='ready';A.modal='rules';return;}
+      lobby();
+      if(args?.edit)seats.edit();
+      else if(!fixed)opponents();
     },
     key(code) {
       if (U.Drag || U.Press?.moved) {
@@ -270,7 +342,7 @@ const TPFieldsUI = (() => {
         return;
       }
       if (code==='KeyM') return TP.flipMusic();
-      if (A.modal) { if (code==='Escape') A.modal=null; return; }
+      if (A.modal) { if (code==='Escape') closeModal(); return; }
       if (!Stage.wide)return;
       if (view==='opponents'||view==='ready') {
         seats.key(code,view==='ready',lobby,opponents);
@@ -292,7 +364,12 @@ const TPFieldsUI = (() => {
       if(view!=='game')return;
       if(A.s.opening){
         if(Stage.wide && !U.Peek)opening.step();
-      }else A.step();
+        if(opening?.locked || !A.s.opening)session.dealt();
+      }else {
+        if(playing)session.dealt();
+        A.step();
+        recordResult();
+      }
     },
     draw(){
       U.TIP=U.HOVER=null;
@@ -325,6 +402,5 @@ const TPFieldsUI = (() => {
   },true);
   Proto.add('tpFields',screenUI);
   const show=()=>Proto.go('tpFields',null,'cut');
-  if (new URLSearchParams(location.search).has('fields')) window.addEventListener('load',show);
   return {show};
 })();

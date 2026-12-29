@@ -22,7 +22,7 @@ Object.assign(PRESS_ART, {
   hHorns: 'w...........w/cw.........wc/ccw.......wcc/cccw.....wccc/.cccc...cccc./..cccc.cccc../...eee.eee.../....ee.ee....',
 });
 const HERO_ICON = { heroChain: 'hSword', quickSlash: 'hStreak', risingEmber: 'hRise', heartfire: 'hHeart', cinderWheel: 'hWheel', searBrand: 'hBrand', blazingRush: 'hRush', phoenixSpiral: 'phoenix',
-  sunbreaker: 'sun', backdraft: 'hWalls', wildfire: 'flame', hearthguard: 'guard', rmLock_hero: 'hHorns' };
+  sunbreaker: 'sun', backdraft: 'hWalls', wildfire: 'flame', hearthguard: 'guard', rmLock_hero: 'hHorns', runawayBlade: 'hWheel', ashfall: 'flame', splitSecond: 'hStreak' };
 const HERO_DISC = 12, HERO_HIT = 0.16, HERO_END = 0.34;          // the disc's size; how long a press in time and a miss show
 // the icon of the move he is using; null for anyone else, and for a pair move
 const heroPress = a => (a && a.actor.kind === 'hero' && !a.move.pair && (HERO_ICON[a.id] || HERO_ICON[Object.keys(HERO_ICON).find(k => MOVES[k] === a.move)] || 'hSword')) || null;
@@ -30,7 +30,7 @@ function heroDisc(x, y, r, c) {
   const g = UI.g; g.fillStyle = c; for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(Math.max(0, (r + 0.4) * (r + 0.4) - j * j))); g.fillRect(x - w, y + j, w * 2 + 1, 1); }
 }
 function cueHeroRing(id, a, x, y, r, now) {
-  const b = a.blows[a.bi]; if (!b || b.input === 'auto') return;          // (a blow that lands by itself asks for nothing)
+  const b = a.blows[a.bi]; if (!b || (b.input === 'auto' && !(a.move.scene && a.move.scene.film))) return;          // (a blow that lands by itself asks for nothing)
   x = Math.round(x); y = Math.round(y);
   heroDisc(x, y, HERO_DISC + 1, INK); heroDisc(x, y, HERO_DISC - 1, now ? '#fff3d6' : '#2a1a1c');
   pressArc(x, y, HERO_DISC, 1, 0, TAU, now ? '#ffffff' : '#ff9a30', 1); pressPose(id, x, y, now ? { how: '#b03010' } : {});

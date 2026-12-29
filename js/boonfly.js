@@ -30,6 +30,9 @@ const BoonFly = {
     const now = UIA.now(); this.L = this.L.filter(q => now < q.t0 + q.hold + q.fly + (q.links && q.links.length ? 1.7 : 0.5)); if (!this.L.length || App.screen !== 'run') return;
     const g = UI.g;
     for (const q of this.L) {
+      // A landed boon belongs to that screen's shelf. Don't move its caption
+      // onto the next event's stat panel when the player advances quickly.
+      if (q.done && q.landedOn !== RunUI.n) continue;
       const k = now - q.t0; if (k < 0) continue; const C = this.col(q), F = q.from || { x: 192, y: 150, w: 400, h: 44 }, to = this.spot(q), ix = F.x + 27, iy = F.y + 16;
       g.save();
       if (k < q.hold) {          // the card: a white flash, then it glows in its colour, and folds up toward its picture
@@ -51,7 +54,7 @@ const BoonFly = {
         for (let i = 9; i > 0; i--) { const v = u - i * 0.035; if (v < 0) continue; const p = at(v), s = Math.max(1, Math.round((3 + q.rank) * (1 - i / 10))); g.globalAlpha = 0.75 * (1 - i / 10); g.fillStyle = i < 3 ? C[0] : i < 6 ? C[1] : C[2]; g.fillRect(Math.round(p.x + Math.sin(i * 9.1 + q.seed) * i * 0.7 - s / 2), Math.round(p.y + Math.cos(i * 5.3 + q.seed) * i * 0.6 - s / 2), s, s); }
         g.globalAlpha = 1; const p = at(u); this.icon(g, q, p.x, p.y, lerp(1.5, 1, u), false);
       } else {          // landed: a flash on the picture, and sparks thrown off it
-        if (!q.done) { q.done = true; Sfx.play(q.rank ? 'levelUp' : 'uiMove'); q.links = typeof BoonFit !== 'undefined' && !BoonFit.stops(q.e).length ? BoonFit.goes(q.e).slice(0, 4) : []; q.lit = 0; }
+        if (!q.done) { q.done = true; q.landedOn = RunUI.n; Sfx.play(q.rank ? 'levelUp' : 'uiMove'); q.links = typeof BoonFit !== 'undefined' && !BoonFit.stops(q.e).length ? BoonFit.goes(q.e).slice(0, 4) : []; q.lit = 0; }
         this.link(g, q, to, k - q.hold - q.fly);
         const v = Math.min(1, (k - q.hold - q.fly) / 0.5), out = 1 - (1 - v) * (1 - v), n = 8 + q.rank * 4;
         if (v < 0.25) { g.globalAlpha = 0.8 * (1 - v / 0.25); g.fillStyle = '#ffffff'; g.fillRect(Math.round(to.x - 11), Math.round(to.y - 11), 22, 22); }

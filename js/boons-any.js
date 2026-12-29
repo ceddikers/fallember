@@ -31,8 +31,8 @@ const ANY_BOONS = {
 Object.assign(ANY_BOONS, {
   grandFinish: { tier: 1, name: 'Grand Finish',    text: "Get every press CLEAN to land an extra hit for 30% of the attack's damage.", mod: { grandFinish: 0.3 } },          // Hi-Fi Rush
   oneMore:     { tier: 1, name: 'One More!',       text: "Take another turn as soon as you break a foe.", mod: { oneMore: 1 } },          // Persona
-  tagOut:      { tier: 1, name: 'Tag Out',         text: "Recover 15% of max HP when you swap out.", mod: { tagHeal: 0.15 } },          // Pokemon's Regenerator
-  glare:       { tier: 1, name: 'Glare',           text: "Weaken the nearest foe for 2 turns when you swap in.", mod: { glare: 2 } },          // Pokemon's Intimidate
+  tagOut:      { tier: 1, bench: true, name: 'Tag Out',         text: "Recover 15% of max HP when you swap out.", mod: { tagHeal: 0.15 } },          // Pokemon's Regenerator
+  glare:       { tier: 1, bench: true, name: 'Glare',           text: "Weaken the nearest foe for 2 turns when you swap in.", mod: { glare: 2 } },          // Pokemon's Intimidate
   finalAct:    { tier: 1, name: 'Final Act',       text: "When a foe knocks you out, strike back once for the damage of a counter.", mod: { finalAct: 1 } },          // FF7's Final Attack
   copycat:     { tier: 1, name: 'Copycat Counter', text: 'After they counter, they hit again for half the damage of their last attack.', mod: { copyCounter: 0.5 } },          // FF7's Counter + Mime
   stickyCharge:{ tier: 1, name: 'Sticky Charge',   text: 'A clean hit sticks a charge on the enemy. It goes off when the enemy\'s next turn starts, for 60% of that hit.', mod: { sticky: 0.6 } },          // Risk of Rain's Sticky Bomb
@@ -75,7 +75,17 @@ for (const id in ANY_TWIN) { const base = BOONS[id].text; Object.defineProperty(
 const anyWho = s => ['hero'].concat((s.party || []).map(p => p.kind));
 // (2026-12-23: and not one whose own gear already does just this, which a second time does nothing: Dancer's Bells and Copy Step)
 const anyWorn = (s, id, k) => { const m = (ANY_BOONS[id] || {}).mod || {}, x = m.copyStep ? 'copyStep' : m.oneMore ? 'oneMore' : null, L = k === 'hero' ? s.gear : ((s.party || []).find(p => p.kind === k) || {}).gear; return !!x && (L || []).some(p => GEAR[p.id] && GEAR[p.id].fx && GEAR[p.id].fx[x]); };
-const anyFree = (s, id) => anyWho(s).filter(k => !s.boons.includes(id + '@' + k) && !anyWorn(s, id, k));
+// General boons bypass Run.draw. Check both the offer and the recipient, including copies.
+// Leave already owned cards alone, so an older run can still trade them in at the shop.
+function anyBlocked(s, id, k) {
+  if (ANY_BOONS[id].bench) {
+    if (k === 'hero') return KITS.hero.name + ' always stays in';
+    if ((s.party || []).length <= PARTY_MAX) return 'No one on the bench';
+  }
+  if (anyWorn(s, id, k)) return 'Their gear does this already';
+  return s.boons.includes(id + '@' + k) ? 'Has it already' : '';
+}
+const anyFree = (s, id) => anyWho(s).filter(k => !anyBlocked(s, id, k));
 {
   // the party's card after a fight: sometimes one of these (one that someone can still take). Not in an elite's or a
   // treasure's rare pick, and never in place of a pair move that is ready
@@ -85,8 +95,14 @@ const anyFree = (s, id) => anyWho(s).filter(k => !s.boons.includes(id + '@' + k)
     if (this.pactPick) return out;          // an act boss's three boss boons stay as they are
     // Open Hand: one more, for someone on the field (before the party's card)
     if (s.boons.includes('openHand')) { const W = this.field(), e = this.draw(W[Math.floor(s.r() * W.length)], tier2, out); if (e) { const j = out.findIndex(q => !boonWho(q)); if (j >= 0) out.splice(j, 0, e); else out.push(e); } }
-    const i = out.findIndex(e => !boonWho(e));
+    let i = out.findIndex(e => !boonWho(e));
     if (tier2 || (i >= 0 && boonOf(out[i]).pair) || s.r() >= ANY_CHANCE) return out;
+    // Not Yet removed the party slot. A general card can still replace a
+    // fighter's card within those two choices. Keep any Open Hand bonus.
+    if (i < 0 && out.length >= 2 && this.runMod('fewer')) {
+      i = boonOf(out[1]).follow ? 0 : 1;
+      if (boonOf(out[i]).follow) return out;
+    }
     const L = Object.keys(ANY_BOONS).filter(id => (id === 'blueprint' ? anyWho(s).some(k => bpCands(s, k).length) : anyFree(s, id).length));
     if (L.length) { const e = L[Math.floor(s.r() * L.length)] + '@any'; if (i >= 0) out[i] = e; else out.push(e); }
     return out;
@@ -135,23 +151,30 @@ const anyFree = (s, id) => anyWho(s).filter(k => !s.boons.includes(id + '@' + k)
     const R = rw.apply(this, arguments), s = Run.s, R0 = this.reward;
     if (this.mode === 'reward' && s && s.boons.includes('emptyBowl') && !this.reward.whoFor && !this.reward.copyFor) {
       const i = R.findIndex(r => r.label === 'Take nothing');
-      if (i >= 0) { const a0 = R[i].act; R[i] = Object.assign({}, R[i], { sub: 'Everyone heals 10%', act: () => { R0.sure = true; for (const p of runParty(s)) if (p.hp > 0) p.set(Math.min(p.hpMax, p.hp + Math.ceil(p.hpMax * 0.1))); Sfx.play('mend'); a0(); } }); }
+      if (i >= 0) { const a0 = R[i].act; R[i] = Object.assign({}, R[i], { sub: 'Everyone heals 10%', heal: 0.1, act: () => { R0.sure = true; for (const p of runParty(s)) if (p.hp > 0) p.set(Math.min(p.hpMax, p.hp + Math.ceil(p.hpMax * 0.1))); Sfx.play('mend'); a0(); } }); }
     }
     return R;
   };
 }
 // Blueprint: what each fighter could copy (a general boon someone else holds that they don't)
-const bpCands = (s, k) => Object.keys(ANY_BOONS).filter(id => id !== 'blueprint' && !s.boons.includes(id + '@' + k) && anyWho(s).some(w => w !== k && s.boons.includes(id + '@' + w)));
+const bpCands = (s, k) => Object.keys(ANY_BOONS).filter(id => id !== 'blueprint' && !anyBlocked(s, id, k) && anyWho(s).some(w => w !== k && s.boons.includes(id + '@' + w)));
 // the reward screen's steps for a general boon: who gets it; for Blueprint, then which boon to copy
 function anyRows(UI) {
-  const R = UI.reward, s = Run.s, P = runParty(s), back = f => ({ label: 'Back', act: () => { f(); UI.sel = 0; Sfx.play('uiBack'); } });
+  const R = UI.reward, s = Run.s, P = runParty(s);
+  const back = leave => ({ label: 'Back', act: () => {
+    const fighter = R.copyFor, boon = R.whoFor;
+    leave();
+    const index = UI.rows().findIndex(row => fighter ? row.face === fighter : row.boon && boonId(row.boon) === boon);
+    UI.sel = Math.max(0, index);
+    Sfx.play('uiBack');
+  } });
   if (R.copyFor) { const k = R.copyFor; return bpCands(s, k).map(id => ({ boon: id + '@' + k, act: () => { R.copyFor = R.whoFor = null; R.taken(id + '@' + k); } })).concat([back(() => { R.copyFor = null; })]); }
   const id = R.whoFor, bp = id === 'blueprint';
   return anyWho(s).map((k, i) => {
-    const worn = !bp && anyWorn(s, id, k), has = worn || !bp && s.boons.includes(id + '@' + k), nc = bp ? bpCands(s, k).length : 0, ok = bp ? nc > 0 : !has;
+    const nc = bp ? bpCands(s, k).length : 0, why = bp ? (nc ? '' : 'Nothing to copy') : anyBlocked(s, id, k);
     const holds = s.boons.filter((e, j) => (boonWho(e) === k || BOONS[boonId(e)] && BOONS[boonId(e)].who === k) && s.boons.indexOf(e) === j);
-    return { label: KITS[k].name, face: k, ok, holds, sub: bp ? (nc ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : 'Nothing to copy') : worn ? 'Their gear does this already' : has ? 'Has it already' : [anySub(s, id, k, P[i]), typeof BoonFit !== 'undefined' ? BoonFit.sub(id, k, holds) : ''].filter(Boolean).join('   '),
-      act: () => { if (!ok) return UI.no(bp ? 'Nothing to copy' : worn ? 'Their gear does this already' : 'Has it already'); if (bp) { R.copyFor = k; UI.sel = 0; Sfx.play('ui'); return; } R.whoFor = null; R.taken(id + '@' + k); } };
+    return { label: KITS[k].name, face: k, ok: !why, holds, sub: why || (bp ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : [anySub(s, id, k, P[i]), typeof BoonFit !== 'undefined' ? BoonFit.sub(id, k, holds) : ''].filter(Boolean).join('   ')),
+      act: () => { if (why) return UI.no(why); if (bp) { R.copyFor = k; UI.sel = 0; Sfx.play('ui'); return; } R.whoFor = null; R.taken(id + '@' + k); } };
   }).concat([back(() => { R.whoFor = null; })]);
 }
 

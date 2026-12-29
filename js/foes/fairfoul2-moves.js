@@ -166,7 +166,7 @@ function ffrAfter(F, a) { if (!F.ffHalf || F.ffFree) return; const o = ffrOut(F)
 const ff2Mv = (who, name, prep, n, o) => ffrMv(who, name, prep, n, Object.assign({ camTall: 190, end: 1.5 }, o));
 Object.assign(MOVES, {
   ffrKick: ff2Mv('fair', 'Keep It Up', ffrKickPlan, 3, FFR_ROW), ffrTrick: ff2Mv('fair', 'Hat Trick', ffrTrickPlan, 3, FFR_ROW), ffrSteam: ff2Mv('fair', 'Steam', ffrSteamPlan, 2, { spread: 'row', carryAll: true }),
-  ffrCatch: ff2Mv('foul', 'Lost Umbrella', ffrCatchPlan, 3, { camTall: 220 }), ffrMix: ff2Mv('foul', 'Wintry Mix', ffrMixPlan, 4, FFR_ROW), ffrClap: ff2Mv('foul', 'Clap of Thunder', ffrClapPlan, 4),
+  ffrCatch: ff2Mv('foul', 'Lost Umbrella', ffrCatchPlan, 3, { camTall: 220 }), ffrMix: ff2Mv('foul', 'Wintry Mix', ffrMixPlan, 4, FFR_ROW), ffrClap: ff2Mv('foul', 'Clap of Thunder', ffrClapPlan, 4, { delay: 0.95 }),
   ffrChange: { name: 'Changeable', who: 'fair', ranged: true, bare: true, hint: 'The dial can\'t make up its mind', delay: 0.6, noCounter: true, prep: ffrChangePlan, lead: [], blows: [], tail: [], end: 4.6 },
   ffrDance: ff2Mv('fair', 'Sun and Rain', ffrDancePlan, 11, Object.assign({}, FFR_ROW, { ult: true, delay: 1.2, camTall: 260, carryAll: true, noCounter: true })),
 });

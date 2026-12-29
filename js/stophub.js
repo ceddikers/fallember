@@ -296,7 +296,6 @@ const CampLineup = {
       uiText(p.hp + ' / ' + p.hpMax + ' HP', x + 274, y + 29, { color: CREAM, align: 'right' });
       if (move) {
         uiText(move.name, x + 65, y + 43, { color: HY.gold });
-        uiText(ciInput(k), x + 274, y + 43, { color: HY.body, align: 'right' });
         uiText(move.note, x + 65, y + 56, { color: HY.body });
       }
     });
@@ -304,7 +303,7 @@ const CampLineup = {
     center(a.held === null ? 'Pick two companions to trade places.' : a.held === a.cursor ? 'Select ' + name(a.held) + ' again to cancel.' :
       'Swap ' + name(a.held) + ' and ' + name(a.cursor) + '?', 320, 285, HY.gold);
     if (typeof COMEIN !== 'undefined') {
-      const time = COMEIN.every + ' party turns' + (a.haste ? ' (' + (COMEIN.every - 1) + ' on clean)' : '');
+      const time = COMEIN.every + ' party turns' + (a.haste ? ' (' + (COMEIN.every - 1) + ' with your gear)' : '');
       const guard = a.ward ? '   /   Each fighter\'s first exit gives ' + Math.round(a.ward * 100) + '% shield for allies who stay' : '';
       center('Free attack on first swap, then every ' + time + guard, 320, 304, CREAM);
     }
@@ -398,16 +397,15 @@ const CampLineup = {
       }
       return base.click.call(this, x, y, button);
     },
-    // where the tiles sit: the shop's high under its gold line, the fire's low, clear of the fire itself
-    // (plan 40) in the new interface's content column, right of the party panel
+    // Keep the fire, seated party and guests visible below both rows, including at a full camp.
     tileLayout(T = this.tiles()) {
       if (this.mode === 'rest') {
         // The two rows stay distinct even with both camp games available.
         const boxes = [], leaves = t => ['rest', 'sleep', 'train', 'home'].includes(t.id);
         for (const leave of [false, true]) {
           const row = T.filter(t => leaves(t) === leave), gap = 6;
-          const w = Math.min(leave ? 162 : 86, Math.floor((376 + gap) / row.length) - gap);
-          row.forEach((t, i) => { boxes[T.indexOf(t)] = { x: 244 + i * (w + gap), y: leave ? 176 : 108, w, h: leave ? 32 : 59, leave }; });
+          const w = Math.min(leave ? 162 : 86, Math.floor((388 + gap) / row.length) - gap);
+          row.forEach((t, i) => { boxes[T.indexOf(t)] = { x: 236 + i * (w + gap), y: leave ? 91 : 43, w, h: leave ? 27 : 41, leave }; });
         }
         return { boxes };
       }
@@ -424,18 +422,18 @@ const CampLineup = {
     },
     campButtons(T, boxes, sel, ps) {
       const g = UI.g;
-      for (const [label, y] of [['STAY', 140], ['LEAVE', 195]]) {
-        uiText(label, 215, y, { align: 'center', color: HY.gold, edge: 'line', track: 1 });
+      for (const [label, y] of [['STAY', 68], ['LEAVE', 108]]) {
+        uiText(label, 210, y, { align: 'center', color: HY.gold, edge: 'line', track: 1 });
       }
       T.forEach((tile, i) => {
         const b = boxes[i], on = i === sel, name = HUB_NAMES[tile.id].toUpperCase();
-        const size = b.leave ? 26 : 36, track = uiTextW(name, { track: 1 }) < b.w - 10 ? 1 : 0;
+        const size = b.leave ? 21 : 24, track = uiTextW(name, { track: 1 }) < b.w - 10 ? 1 : 0;
         const cx = b.x + Math.round(b.w / 2);
         if (on) r2Blade(g, b.x, b.y, b.w, b.h, ps, { lean: 5, tip: 0, mark: false });
         else r2Slab(g, b.x, b.y, b.w, b.h, { lean: 5, tick: false, col: 'rgba(20,14,15,0.94)' });
         const ix = cx - (b.leave ? Math.round((size + uiTextW(name, { track }) + 5) / 2) : size / 2);
         g.drawImage(hubIcon(tile.id), ix, b.y + 3, size, size);
-        uiText(name, b.leave ? ix + size + 5 : cx, b.y + (b.leave ? 19 : 51), { align: b.leave ? 'left' : 'center', track, color: on ? HOT[0] : CREAM });
+        uiText(name, b.leave ? ix + size + 5 : cx, b.y + (b.leave ? 17 : 37), { align: b.leave ? 'left' : 'center', track, color: on ? HOT[0] : CREAM });
         if (tile.id === 'skills' && runArtsNew(Run.s)) Fresh.draw(b.x + b.w - 4, b.y + 10);
       });
     },
@@ -447,7 +445,7 @@ const CampLineup = {
     },
     // over a tile's list: its picture and name on a small blade, so it's clear where you are
     drawSubHead() {
-      const L = this.layout(), y = (L.ys[0] || 130) - 26, open = UIA.since('run.screen', this.n), k = r2In(open, 0.25), g = UI.g;
+      const L = this.layout(), y = L.top - 26, open = UIA.since('run.screen', this.n), k = r2In(open, 0.25), g = UI.g;
       if (k <= 0) return;
       const nm = HUB_NAMES[this.sub].toUpperCase(), w = uiTextW(nm) + 52, x = L.X - (1 - k) * 120;
       slab(g, x + 3, y - 9, w, 20, 6, '#05040a'); blade(g, x, y - 12, w, 20, 6, 6, steel);
@@ -482,10 +480,10 @@ const CampLineup = {
       const tile = T[sel], dk = uiEase(open - 0.3, 0.2);
       if (!tile || dk <= 0) return;
       g.globalAlpha = dk;
-      const rest = this.mode === 'rest', lines = this.tileWords(tile).slice(0, rest ? 2 : 3), dy = rest ? 78 : TL.y + TL.h + 24;
-      const bw = Math.min(424, Math.max(...lines.map(l => uiTextW(l.text))) + 40);
-      r2Panel(g, Math.round(403 - bw / 2), dy - 13, bw, lines.length * 12 + 8, { lean: 8 });
-      lines.forEach((l, j) => uiText(l.text, 406, dy + j * 12, { color: l.col || HY.body, align: 'center' }));
+      const rest = this.mode === 'rest', lines = this.tileWords(tile).slice(0, rest ? 2 : 3), dy = rest ? 17 : TL.y + TL.h + 24;
+      const bw = Math.min(424, Math.max(...lines.map(l => uiTextW(l.text))) + 40), cx = rest ? 418 : 403;
+      r2Panel(g, Math.round(cx - bw / 2), dy - 13, bw, lines.length * 12 + 8, { lean: 8 });
+      lines.forEach((l, j) => uiText(l.text, cx + 3, dy + j * 12, { color: l.col || HY.body, align: 'center' }));
       g.globalAlpha = 1;
     },
     tileTag(tile) {
@@ -503,7 +501,13 @@ const CampLineup = {
       if (tile.id === 'leave') return [{ text: 'Back to the map. You can’t come back to this shop' }];
       if (tile.id === 'rest' || tile.id === 'sleep') {
         // (2026-12-13) how much is shown on the HP bars at the left (RunUI.healShown), so the words only say what happens
-        const full = runParty(s).every(p => p.hp >= p.hpMax), then = tile.id === 'sleep' ? r.sub : 'Then you move on';
+        const full = runParty(s).every(p => p.hp >= p.hpMax);
+        let then = tile.id === 'sleep' ? r.sub : 'Then you move on';
+        if (tile.id === 'rest' && s.act === 1 && !Bank.story.beatShell) then = 'Or train for a random boon instead of healing.';
+        if (tile.id === 'sleep' && s.act === 2 && Bank.story.beenAct?.[2] === 1 &&
+            artsKnown('hero', 'twinEmbers') && artsOf('hero').ult !== 'twinEmbers') {
+          then = 'Before Act 2, you can equip Twin Embers in Skills.';
+        }
         return [{ text: full ? 'Everyone is already at full HP' : !r.heal ? 'Resting heals nothing while you hold Burning Pact' : tile.id === 'sleep' ? 'Everyone heals in full' : 'Each fighter recovers ' + Math.round(r.heal * 100) + '% of max HP' }, { text: then, col: HY.dim }];
       }
       if (tile.id === 'train') return [{ text: 'Gain one random boon for this run instead of healing.' }];

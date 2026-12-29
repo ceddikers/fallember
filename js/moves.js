@@ -42,7 +42,7 @@
 
 // (polish, 2026-12-23) How hard each fighter's ultimate hits. The gauge takes two or three fights to fill, and an ultimate
 // with every key in time dealt less than Rising Ember, a 2 Focus skill (3031 to 3348 at level 20, tools/audit/movepower.js).
-// Now one is worth three to four plain attacks.
+// These are the starting ultimates. Faster and group variants have their own numbers (plan 102).
 const ULT_POWER = { hero: 2, mage: 1.8, duelist: 1.75, archer: 1.9, healer: 1.7 };
 const MOVES = {
   // milestone 0's test move: three cuts with uneven gaps, the last one heavy
@@ -147,7 +147,7 @@ const MOVES = {
   // cut stays hanging in the air, and the fifth sets them all off and splits the screen); a missed cut
   // still lands, weak and dull, and the combo goes on (noCut).
   lastEmber: {
-    name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.8, power: ULT_POWER.hero, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
+    name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.5, power: ULT_POWER.hero, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
     hint: 'Five cuts for massive damage to one enemy. Press both charge keys, then each key as the ember lands.',
     note: 'Time both charges for full power.',
     // (dashAt: when he pushes off: after the charge)
@@ -190,7 +190,7 @@ const MOVES = {
   // enemy, then a rising cut; each one sends fire out along the floor through every enemy standing (all:
   // the same blow lands on each). Weaker on one enemy than Rising Ember, far better on three.
   cinderWheel: {
-    name: 'Cinder Wheel', who: 'hero', reach: 56, cost: 3, delay: 1.15, kind: 'press', el: 'fire', all: true,
+    name: 'Cinder Wheel', who: 'hero', reach: 56, cost: 3, delay: 1.15, power: 1.1, kind: 'press', el: 'fire', all: true,
     hint: 'Sweep through all enemies twice. Quick recovery.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
@@ -300,12 +300,12 @@ const MOVES = {
   // enemy, a node a key; then she throws the book up and down and the net drops. Heavy.
   stormLattice: {
     name: 'Storm Lattice', who: 'mage', ranged: true, cost: 4, delay: 1.4, kind: 'cast', el: 'storm', noCut: true, seq: 'QAWSE', echo: 'storm', uses: 'water',
-    power: 1.5,          // (v0.80.0) at 4 Focus it dealt less over time than Chain Spark at 3; now more
+    power: 1.35,         // A Water Echo can arc the drop to the rest of the field.
     // (v0.15.8, the user: "a set for the build of the lattice and a press to execute") Q A W S burst up
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },
     hint: 'Strike one enemy with lightning for massive damage.',
-    note: 'Get every key clean to break 1 shell plate.',
+    note: 'All Clean breaks 1 plate and paralyzes the main target for 2 turns (1 on bosses).',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     // (2026-12-13) its four keys 0.28 s apart, not 0.22: the spark had no time to be seen landing
     blows: [
@@ -320,7 +320,7 @@ const MOVES = {
       // the drop: E alone, a second after the net is built
       { at: 3.18, input: 'e', beat: true, wt: 0, wind: -0.1, sfx: 'rune',
         keys: [[-0.1, 'trA', 0.09], [0, 'trAh', 0.04, 'in']] },
-      { at: 3.64, input: 'auto', wt: 16, mag: 4.2, storm: true, sunder: 1,          // (v0.87.5, the user: "storm lattice doesn't need to do pushback": its push taken off)
+      { at: 3.64, input: 'auto', wt: 16, mag: 4.2, storm: true, sunder: 1, cleanOnly: true, inflict: { id: 'paralyze', n: 2, primary: true },          // (v0.87.5, the user: "storm lattice doesn't need to do pushback": its push taken off)
      
         keys: [[-0.22, 'stormUp', 0.08], [0, 'stormDown', 0.045, 'in'], [0.16, 'stormDownF', 0.1, 'out']] },          // (v0.57.1: her arms go up over 0.08 s, not in one frame)
     ],
@@ -610,10 +610,16 @@ const POUCH = {
   rain:    { name: 'Rainwater',     unburn: true, rare: true, hint: 'Cures Burn for all active allies and puts out the fires under them.', tones: ['#ffffff', '#8ac8f0', '#2a5a9a'] },
   pin:     { name: 'Copper Pin',    unstatic: true, rare: true, hint: 'Removes all Static from one ally. Each stack removed gives them 1 Focus.', tones: ['#fff0d8', '#f0a060', '#a0501c'] },
 };
-function pouchMax() { const s = typeof Run !== 'undefined' && Run.s; return POUCH_MAX + (s && s.boons && s.boons.includes('roomInBoat') ? 2 : 0); }          // (area 5's boon, Room in the Boat)
 const POUCH_ORDER = ['potion', 'draught', 'clear', 'ash', 'honey', 'rain', 'pin'], POUCH_MAX = 5, POUCH_START = { potion: 3, draught: 1, clear: 1, ash: 1 };
-// who an item can go to: the fallen for Rising Ash, the standing for the rest
-const pouchFits = (id, u) => !!u && (POUCH[id].raise ? u.down : !u.down);
+// Room in the Boat changes how many can be picked up. Bottles already earned
+// stay in the bank when the run ends, including through a save and reload.
+const POUCH_BOAT_MAX = POUCH_MAX + 2;
+function pouchMax() {
+  const s = typeof Run !== 'undefined' && Run.s;
+  return s && !s.result && s.boons && s.boons.includes('roomInBoat') ? POUCH_BOAT_MAX : POUCH_MAX;
+}
+// Rising Ash cannot reach allies held in an Abbey lantern or lost when it went dark.
+const pouchFits = (id, u) => !!u && (POUCH[id].raise ? u.down && u.vgKept == null && !u.vgLost : !u.down);
 
 const KITS = {
   puppet: { name: 'Stand-in', art: 'puppet', hp: 300, stats: { str: 25, def: 10, spd: 20 }, basic: 'testChain', counter: 1.9 },

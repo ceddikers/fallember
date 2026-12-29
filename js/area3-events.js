@@ -251,7 +251,7 @@
             { name: 'THE PEDDLER', text: 'Well, you spoiled it for her.' },
             { say: 'They fill her saddlebags with rocks until all four feet stay on the ground. He pays them, and gives Sophie a jar of honey.' },
           ], gain: '+50 gold  ·  +1 Honey  ·  {hero} -40 HP' },
-        { label: 'Buy some honey', sub: '-30 gold. +2 Honey: a rare item that heals 20% of max HP and gives 2 Focus', need: s => s.gold >= 30, fx: s => { RE.gold(s, -30); RE.bottle('honey', 2); },
+        { label: 'Buy some honey', sub: '-30 gold. +2 Honey: a rare item that heals 20% of max HP and gives 2 Focus', need: s => s.gold >= 30, blocked: () => RE.room('honey', 2) ? '' : 'Need room for 2 Honey', fx: s => { RE.gold(s, -30); RE.bottle('honey', 2); },
           after: [
             { name: 'THE PEDDLER', text: 'Now? You want to buy honey now?' },
             { who: 'mage', mood: 'neutral', friends: { hero: 'tilt' }, cueWord: 'jars', text: "Two jars, please. I can hold the rope while you get them." },

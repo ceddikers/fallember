@@ -19,12 +19,24 @@ function cdrHead(S, T) {
   { const r = CDR_UP + 0.85, q = T > r && T < r + 0.9 ? 1.1 * smooth(cdrK(T, r, r + 0.16)) * (1 - smooth(cdrK(T, r + 0.6, r + 0.9))) : 0; op = Math.max(op, q); } o.op = op; const c = Math.cos((o.a + 5 * op) * D2R), s = Math.sin((o.a + 5 * op) * D2R); o.mx = o.x + 122 * o.k * c; o.my = o.y + 122 * o.k * s + 4; return o;
 }
 const cdrAl = (S, T) => (T < CDR_UP ? 0 : clamp((T - CDR_UP) / 0.2, 0, 1) * (1 - smooth(cdrK(T, S.len - 1.0, S.len - 0.45))));
-// ================================================================ it. Out of the floor behind them, in one bend
+// ================================================================ it. Out of the floor behind them, in one bend. (Its pictures: js/foes/ar-dragon.js)
+// how much light there is in it: it comes up its neck while it breathes in, and it's all in its mouth when it lets go
+const cdrLit = (S, T) => { let g = 0; [0, 1, 2].forEach(j => { const M = S.mem, a = M.p[j] - CDR_IN[j], w = [0.7, 0.8, 1][j], h = M.h[j]; if (T < a || T > h + 1.6) return; g = Math.max(g, w * (T < M.p[j] ? Math.pow(cdrK(T, a, M.p[j]), 0.8) : T < h ? 1 : 1 - smooth(cdrK(T, h + (j === 2 ? 1.1 : 0.2), h + (j === 2 ? 1.6 : 0.7))))); }); return g; };
+// its wings: they come open before the last breath, they go back while it breathes in, and they come down with it
+function cdrWing(S, T) {
+  const p = S.mem.p[2], h = S.mem.h[2], a = p - 2.7; if (T < a || T > h + 2.3) return null; const op = 1.06 * cdrBack(cdrK(T, a, a + 0.62)) * (1 - smooth(cdrK(T, h + 1.5, h + 2.2))), hold = smooth(cdrK(T, a + 0.6, p)), z = T - h;
+  return { op, rot: -10 * hold + (z > -0.16 ? 24 * smooth(cdrK(z, -0.16, 0.05)) : 0) * (1 - smooth(cdrK(z, 0.9, 1.7))) + (z > 0 && z < 1.3 ? 1.1 * Math.sin(T * 41) : 1.6 * Math.sin(T * 2.3)), g: Math.max(0, cdrLit(S, T) * 0.95) };
+}
+const cdrBack = u => (u <= 0 ? 0 : u >= 1 ? 1 : 1 + 2.3 * Math.pow(u - 1, 3) + 1.3 * Math.pow(u - 1, 2));
 function cdrBody(q, T, S) {
-  const al = cdrAl(S, T); if (al <= 0) return; const H = cdrHead(S, T), b = castAt({ x: H.x, y: H.y }, H.a + 180), n = b(10 * H.k), n2 = b(46 * H.k), sway = 6 * Math.sin(T * 1.3); q.save(); q.globalAlpha *= al;
-  const P = [[52 + 0.1 * H.x, 356], [20 + 0.2 * sway, 316], [-2 + sway, lerp(270, H.y + 40, 0.4)], [lerp(-10, n2.x, 0.45), lerp(H.y + 30, n2.y, 0.4)], [n2.x, n2.y], [n.x, n.y]]; mtlNeck(q, P, 46 * H.k, 27 * H.k); mtlHead(q, H.x, H.y, { a: H.a, k: H.k, op: H.op }); q.restore();
-  // a light down its throat while it's holding one
-  [0, 1, 2].forEach(j => { const a = S.mem.p[j] - CDR_IN[j], z = T < S.mem.p[j] ? cdrK(T, a, S.mem.p[j]) : 1 - 0.5 * cdrK(T, S.mem.p[j], S.mem.h[j]); if (T < a || T > S.mem.h[j]) return; arxGlow(q, H.x + (H.mx - H.x) * 0.45, H.y + (H.my - H.y) * 0.45, 20 + Math.round(30 * z * H.k), '#1c8cf4', 0.7 * z * al); });
+  const al = cdrAl(S, T); if (al <= 0) return; const H = cdrHead(S, T), b = castAt({ x: H.x, y: H.y }, H.a + 180), n = b(20 * H.k), n2 = b(62 * H.k), sway = 6 * Math.sin(T * 1.3), g = cdrLit(S, T), W = cdrWing(S, T); q.save(); q.globalAlpha *= al;
+  if (W) { const y = lerp(300, H.y + 90, 0.5); drgWing(q, -26, y - 6, { k: 0.8, op: W.op, rot: W.rot * 0.8 - 26, lf: 1, g: W.g * 0.7 }); drgWing(q, 26, y, { k: 1, op: W.op, rot: W.rot, g: W.g }); }
+  const P = [[52 + 0.1 * H.x, 366], [16 + 0.2 * sway, 316], [-8 + sway, lerp(270, H.y + 40, 0.4)], [lerp(-14, n2.x, 0.45), lerp(H.y + 30, n2.y, 0.4)], [n2.x, n2.y], [n.x, n.y]];
+  // (the light goes up its neck in lumps while it's filling)
+  drgNeck(q, P, { w: u => lerp(52, 30, Math.pow(u, 0.8)) * H.k, g: u => (g <= 0 ? 0 : clamp(g * 1.5 - (1 - u) * 0.9, 0, 1) * (0.66 + 0.34 * Math.sin(u * 15 - T * 13))), lift: H.op });
+  drgHead(q, H.x, H.y, { a: H.a, k: H.k, op: H.op, g, bite: H.bite }); q.restore();
+  // smoke out of its nose, whenever it's shut
+  if (H.op < 0.3 && al > 0.9) { const N = drgAt(H.x, H.y, H, -112, -13); for (let i = 0; i < 7; i++) { const h = j => hash2(i, j, 3661), z = ((T * 0.8 + h(1)) % 1 + 1) % 1, d = 5 + 26 * z, r = (H.a - 24 + 18 * (h(2) - 0.5)) * D2R; q.globalAlpha = 0.5 * (1 - z) * al; q.fillStyle = MTL_BM[z < 0.3 ? 4 : z < 0.6 ? 3 : 2]; const s = 1 + Math.round(3 * z); q.fillRect(Math.round(N.x + Math.cos(r) * d), Math.round(N.y + Math.sin(r) * d - 12 * z * z), s, s); } q.globalAlpha = 1; }
 }
 // the hole it comes out of: light under the floor
 function cdrFloor(q, T, S) {
@@ -63,11 +75,11 @@ ArCallKit.add('callDragon', {
   who: 'archer', need: [], exit: 2.0, bars: 0.66, count: 'DRAW', lamps: [0.3, 0.6],
   start(S) {
     const M = S.mem, L = S.L, J = S.J, m = J.mid(0); M.p = [L[0], L[2], L[4]]; M.h = [L[1], L[3], L[5]]; M.out = []; M.g = { x: clamp(m[0], 400, 520), y: Math.round(clamp(m[1], 268, 304)) }; M.keys = cdrKeys(S); M.home = {}; for (const u of S.F.living('hero')) M.home[u.kind] = { x: u.x, y: u.y };
-    M.aside = S.F.living('hero').filter(u => u.kind !== 'archer').sort((a, b) => a.y - b.y).map(u => u.kind); M.y0 = Math.min(280, ...J.L.map(o => o.y), ...Object.values(M.home).map(o => o.y)) - 1; mtlTex();
+    M.aside = S.F.living('hero').filter(u => u.kind !== 'archer').sort((a, b) => a.y - b.y).map(u => u.kind); M.y0 = Math.min(280, ...J.L.map(o => o.y), ...Object.values(M.home).map(o => o.y)) - 1; mtlTex(); { const zs = new Set(); let was = M.keys[0][4]; for (const K of M.keys) { for (let i = 0; i <= 8; i++) zs.add(drgZ(lerp(was, K[4], i / 8))); was = K[4]; } drgWarm([...zs].filter(z => z < 1), true); DRG_TODO.push(['wing', 0.8], ['wingG', 0.8]); }          // (its sizes, made while she jumps)
   },
   foes(S) { cdrPlan(S); },
   tick(S, T) {          // she lets go. Never, or far too soon: next to nothing comes out
-    const M = S.mem; [0, 1, 2].forEach(j => { if (M.out[j]) return; const b = S.a.blows[j * 2], g = b.grade; if (!g && b.pressT == null) return; const ok = b.pressT != null && (g === 'clean' || g === 'good'); if (T < M.p[j] - 0.06) return; if (!g) return; M.out[j] = { t: T, g: ok ? (g === 'clean' ? 1 : 0.8) : 0 }; Sfx.play('mtlTurnS', 0, { big: j === 2 ? 1 : 0, i: j }); Sfx.play('mtlOutS', 0, { d: Math.max(0.2, M.h[j] - T), i: j, big: j === 2 ? 1 : 0 }); cdrPlan(S); });
+    drgStep(); const M = S.mem; [0, 1, 2].forEach(j => { if (M.out[j]) return; const b = S.a.blows[j * 2], g = b.grade; if (!g && b.pressT == null) return; const ok = b.pressT != null && (g === 'clean' || g === 'good'); if (T < M.p[j] - 0.06) return; if (!g) return; M.out[j] = { t: T, g: ok ? (g === 'clean' ? 1 : 0.8) : 0 }; Sfx.play('mtlTurnS', 0, { big: j === 2 ? 1 : 0, i: j }); Sfx.play('mtlOutS', 0, { d: Math.max(0.2, M.h[j] - T), i: j, big: j === 2 ? 1 : 0 }); cdrPlan(S); });
   },
   land(S, e) { const j = [null, 0, null, 1, null, 2, 3][e.blow.i], k = [0, 1, 2, 2][j]; if (j == null || !cdrG(S, k)) return; Sfx.play(j === 2 ? 'mtlBigHitS' : 'mtlFireHitS', 0, j === 3 ? 0.8 : 1); },
   // she's down in front of it, beside its mouth. The others get out of the way

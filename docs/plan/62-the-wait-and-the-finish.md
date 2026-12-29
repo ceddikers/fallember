@@ -1,6 +1,6 @@
 # Plan 62: the wait and the finish, for every animation
 
-2026-12-17. The user sent a second study of Ash's sword (E:\hyuugame\docs\reference\ash-sword-motion-claude.md and
+2026-12-17. The user sent a second study of Ash's sword (docs/reference/ash-sword-motion-claude.md and
 ash-sword-motion.html) and asked for what it teaches to be used to polish every animation in the game and make each one
 more satisfying. Their favourite is the revised Heartfire.
 

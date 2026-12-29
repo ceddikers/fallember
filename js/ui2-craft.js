@@ -8,7 +8,7 @@
 const GEAR_TABS = { craft: 1, temper: 1, break: 1 };
 const WEAPON_MANY = { hero: 'Swords', mage: 'Grimoires', duelist: 'Rapiers', archer: 'Bows', healer: 'Lanterns' };
 const CraftTabs = {
-  cur: 'hero', rects: [],
+  cur: 'hero', rects: [], shared: 'hero', faces: [],
   of(id) { const G = GEAR[id]; return G.slot === 'weapon' ? gearWho(G) : G.slot; },
   idOf(r) { return r.gear || (r.piece && r.piece.id); },
   // the tabs with something in them, of the whole list
@@ -56,21 +56,60 @@ const CraftTabs = {
       x += w + 3;
     });
   },
-  // what a weapon would change for its fighter, against what they have equipped: only the stats that move. Returns the y under it
-  compare(T, id, lv, x, y, w) {
-    const who = this.who(T); if (!who || GEAR[id].slot !== 'weapon') return y;
-    const was = Bank.piece(Bank.wornOf(who).weapon), now = fighterWith(who, wornNowOf(who));
-    const set = wearSlots(who).map(s => (s === 'weapon' ? { id, lv } : Bank.piece(Bank.wornOf(who)[s]))).filter(Boolean).map(p => ({ id: p.id, lv: p.lv })), alt = fighterWith(who, set);
+  // A weapon always belongs to one fighter. Shared pieces remember the
+  // fighter being compared as the player looks through the recipes.
+  recipients(id) { return ['hero'].concat(partyOf()).filter(k => fitsWho(GEAR[id], k)); },
+  recipient(id) {
+    const P = this.recipients(id);
+    return P.includes(this.shared) ? this.shared : P[0];
+  },
+  choose(id, kind) {
+    if (this.recipients(id).length > 1 && this.recipient(id) !== kind) { this.shared = kind; Sfx.play('uiMove'); }
+  },
+  cycle(id, d = 1) {
+    if (!id) return false;
+    const P = this.recipients(id); if (P.length < 2) return false;
+    this.choose(id, P[(P.indexOf(this.recipient(id)) + P.length + d) % P.length]);
+    return true;
+  },
+  faceAt(id, x, y) { return this.faces.find(f => f.id === id && Math.abs(x - f.x - 10) < 12 && Math.abs(y - f.y - 10) < 12)?.kind; },
+  // The recipe and the finished item use the same preview as the Gate.
+  compare(id, lv, x, y, w, bottom = 309, slide = 0) {
+    const who = this.recipient(id), P = this.recipients(id), slot = GEAR[id].slot;
+    this.faces = [];
+    if (!who) return;
+    const was = G2.pieceAt(who, slot), now = fighterWith(who, wornNowOf(who));
+    const alt = G2.preview(who, slot, { id, lv }), clears = slot === 'charm' && G2.pieceAt(who, 'charm2')?.id === id;
     const val = (H, k) => (k === 'hp' ? H.hp : H.st[k]), fmt = (k, v) => (k === 'cdmg' ? 'x' + (CRIT_BASE + v / 100).toFixed(2) : v + (k === 'crit' ? '%' : ''));
     const D = ['hp', 'str', 'mag', 'def', 'res', 'spd', 'crit', 'cdmg'].filter(k => val(now, k) !== val(alt, k) && lvUses(who, k));
-    uiBox(x, y - 4, w, 1, HY.hot[4]); y += 9;
-    uiText(was ? 'COMPARED WITH ' + gearName(was).toUpperCase() : 'WITH IT EQUIPPED', x, y, { color: HY.hot[2], track: 1 }); y += 13;
-    if (!D.length) { uiText(was && was.id === id ? 'Equipped now.' : 'The same stats.', x, y, { color: HY.dim }); return y + 11; }
-    D.forEach((k, i) => {
-      const a = val(now, k), b = val(alt, k), cx = x + (i % 2) * Math.floor(w / 2), cy = y + Math.floor(i / 2) * 11;
-      uiText(STAT_NAME[k], cx, cy, { color: HY.dim }); uiText(fmt(k, a) + ' > ' + fmt(k, b), cx + 52, cy, { color: b > a ? GEAR_UP : GEAR_DOWN });
+    const hot = THEMES[who].hot;
+    const dense = y + 33 + (Math.ceil(D.length / 2) - 1) * 11 > bottom;
+    const cols = dense ? 4 : 2, cw = Math.floor((w + 8) / cols);
+    const h = 33 + Math.max(0, Math.ceil(D.length / cols) - 1) * 11;
+    y = Math.max(y, bottom - Math.max(44, h));
+    uiBox(x, y - 4, w, 1, hot[3]);
+    P.forEach((kind, i) => {
+      const fx = x + i * 24, fy = y + 1, on = who === kind, over = mouseIn(fx + slide, fy, 21, 21);
+      uiBox(fx - 1, fy - 1, 22, 22, on ? hot[1] : over ? THEMES[kind].hot[2] : '#493940');
+      uiPic(r2Face(kind, on ? 'ready' : 'normal'), fx, fy);
+      if (!on && !over) uiBox(fx, fy, 20, 20, 'rgba(9,6,10,0.45)');
+      if (P.length > 1) this.faces.push({ id, kind, x: fx + slide, y: fy });
     });
-    return y + Math.ceil(D.length / 2) * 11;
+    const tx = x + P.length * 24 + 4;
+    turnMark(who, tx, y - 1, hot);
+    uiText(KITS[who].name.toUpperCase(), tx + 15, y + 8, { color: hot[1], track: 1 });
+    if (clears) uiText('Empties strap', x + w, y + 8, { color: HY.gold, align: 'right' });
+    uiText(was ? 'Replaces ' + gearName(was) : 'Empty ' + slotName(GEAR[id], who).toLowerCase() + ' slot', tx, y + 20, { color: HY.body });
+    y += 33;
+    if (!D.length) { uiText('No stat change.', x, y, { color: HY.dim }); return; }
+    D.forEach((k, i) => {
+      const a = val(now, k), b = val(alt, k), cx = x + (i % cols) * cw, cy = y + Math.floor(i / cols) * 11;
+      const color = b > a ? GEAR_UP : GEAR_DOWN, delta = (b > a ? '+' : '') + (b - a) + (k === 'crit' || k === 'cdmg' ? '%' : '');
+      const label = STAT_NAME[k], values = fmt(k, a) + ' > ' + fmt(k, b);
+      uiText(label, cx, cy, { color: HY.dim });
+      uiText(delta, cx + cw - 8, cy, { color, align: 'right' });
+      if (uiTextW(label) + uiTextW(values) + uiTextW(delta) + 17 <= cw) uiText(values, cx + cw - 14 - uiTextW(delta), cy, { color: HY.cream, align: 'right' });
+    });
   },
 };
 (function () {
@@ -88,13 +127,22 @@ const CraftTabs = {
   };
   Town.rows = function () { return GEAR_TABS[this.mode] ? C.rows(this) : b.rows.call(this); };
   Town.key = function (code) {
+    if (this.mode === 'craft' && code === 'Tab' && C.cycle(this.rows()[this.sel]?.gear)) return true;
     if (C.shown(this)) {
       const d = { KeyQ: -1, ArrowLeft: -1, KeyA: -1, KeyE: 1, ArrowRight: 1, KeyD: 1, Tab: 1 }[code];
       if (d) { C.step(this, d); return true; }
     }
     return b.key.call(this, code);
   };
-  Town.click = function (x, y, button) { const k = button !== 2 && C.shown(this) && C.at(x, y); if (k) return C.go(this, k); return b.click.call(this, x, y, button); };
+  Town.click = function (x, y, button) {
+    if (this.mode === 'craft' && button === 0) {
+      const id = this.rows()[this.sel]?.gear, kind = C.faceAt(id, x, y);
+      if (kind) return C.choose(id, kind);
+    }
+    const k = button !== 2 && C.shown(this) && C.at(x, y);
+    if (k) return C.go(this, k);
+    return b.click.call(this, x, y, button);
+  };
   Town.hover = function (x, y) { if (C.shown(this) && C.at(x, y)) return; return b.hover.call(this, x, y); };
   Town.draw = function (t) { const k = C.who(this); return k ? withTheme(k, () => b.draw.call(this, t)) : b.draw.call(this, t); };
 })();

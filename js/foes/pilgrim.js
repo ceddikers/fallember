@@ -96,7 +96,7 @@ function pgSwordPx(k, s, hot, chg, T) {
   const seam = Math.sin(k * 0.33) * 0.9 + (hash2(Math.floor(k / 5), 9, 7) - 0.5) * 1.8 + 0.3, d = Math.abs(s - seam);
   if (hot > 0.01) {          // the heat, climbing back up it from the end
     const h = hot * 1.5 - (PG_BLADE - k) / 34 + (hash2(Math.floor(k / 2), Math.floor(s), 3) - 0.5) * 0.16 - Math.abs(s) * 0.02;
-    if (h > 0.12) return PG_GLOW[h > 0.95 ? 4 : h > 0.66 ? 3 : h > 0.42 ? 2 : h > 0.24 ? 1 : 0];
+    if (h > 0.12) return PG_GLOW[h > 1.3 && Math.abs(s) < 1.6 ? 4 : h > 1.05 && Math.abs(s) < 3.4 ? 3 : h > 0.62 ? 2 : h > 0.3 ? 1 : 0];          // (2026-12-29: red hot with a bright middle; it burned out to a white block)
   }
   if (k > 7 && k < PG_BLADE - 9) {          // the crack, alight
     const G = chg > 0.5 ? PG_STORM : PG_GLOW, p = 0.5 + 0.5 * Math.sin(T * (chg > 0.5 ? 9 : 2.6) - k * 0.14) + (hash2(Math.floor(k / 3), Math.floor(T * 5), 3) - 0.5) * 0.5;
@@ -338,7 +338,7 @@ ART.pilgrim = {
   glowOf(v, t, out) {
     const p = v.p; if (!p || p.held < 0.5) return; const G = pgRig(p), s = v.flip ? -1 : 1, m = G.at(38), e = G.at(66), vi = p.chg > 0.5;
     out.push({ x: v.x + s * m.x, y: v.y + m.y, r: 34, col: vi ? [170, 140, 255] : [255, 130, 50], a: (0.16 + 0.03 * Math.sin(t * 3)) * (v.alpha == null ? 1 : v.alpha) });
-    if (p.hot > 0.05) out.push({ x: v.x + s * e.x, y: v.y + e.y, r: 26 + 34 * p.hot, col: [255, 160, 70], a: 0.4 * p.hot });
+    if (p.hot > 0.05) out.push({ x: v.x + s * e.x, y: v.y + e.y, r: 24 + 24 * p.hot, col: [255, 140, 60], a: 0.26 * p.hot });
   },
   draw(p, st, o = {}) {
     const ch = castRamps(PGK), R = PGK.R, G = pgRig(p), w = p.held > 0.5, z = G.sw.z, cp = Math.cos(p.pa * D2R), away = G.tc < -0.3 || G.ts < -0.6;

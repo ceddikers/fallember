@@ -67,9 +67,17 @@ if (typeof Town !== 'undefined' && !Town.area6) {
   Town.reachedActs = function () {
     const out = de0.call(this); if (!(Bank.story.cleared5 && ACTS[16])) return out;
     const hero = Levels.level('hero'), r6 = Bank.story.cleared6 ? 3 : clamp(+Bank.story.reach6 || 1, 1, 3);
-    for (let n = 1; n <= r6; n++) { const id = 15 + n, A = ACTS[id]; if (!A) continue; const par = lvPar(n, 6), k = lvXpK(hero, par);
-      out.push({ area: 6, id, label: 'Area 6 · Act ' + n + ': ' + A.name, text: 'Usual level ' + par + '.  ' + (k >= 1 ? 'Full XP for your level.' : k > 0.5 ? 'Less XP: you are past this act.' : 'Little XP: you are well past this act.') }); }
+    for (let n = 1; n <= r6; n++) { const id = 15 + n, A = ACTS[id]; if (!A) continue; const par = lvPar(n, 6);
+      out.push({ area: 6, id, label: 'Area 6 · Act ' + n + ': ' + A.name, text: 'Usual level ' + par + '.  ' + lvXpSay(hero, par) }); }
     return out;
+  };
+}
+
+// ---------------------------------------------------------------- past level 30 (plan 91): everything met in area 6 has a bit more health and strength for each level over (lvCatch, js/levels.js)
+if (typeof runEnemy === 'function') {
+  const re0 = runEnemy; runEnemy = function (e, enc, kind, s) {
+    const r = re0.apply(this, arguments), K = KITS[r.kind]; if (areaOf(s) !== 6 || lvCatch('hp') === 1) return r;
+    r.hpMax = Math.round((r.hpMax || K.hp) * lvCatch('hp')); r.stats = Object.assign({}, r.stats, { str: Math.round((r.stats && r.stats.str != null ? r.stats.str : Object.assign({}, STATS0, K.stats).str) * lvCatch('str')) }); return r;
   };
 }
 

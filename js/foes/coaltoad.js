@@ -237,7 +237,7 @@ ART.coaltoad = {
     lip(G.low, 2.4); if (p.jaw > 0.04) lip(G.top, -0.6); const M = G.low; for (let i = 0; i < 5; i++) { prLine(M[i], M[i + 1], TOAD_T[0]); if (i) prLine(M[i], ntMix(M[i], M[i + 1], p.wh ? 1 : 0.6), lit); }
     if (p.lick > 0.05) { const a = ntMix(G.low[3], G.low[4], 0.5), k = p.lick, fl = q => ({ x: q.x, y: Math.min(q.y, -3) }); prPart(); prChain([ntOff(G.low[3], -4, -1), ntOff(a, 3, 1), fl(ntOff(a, 6 + 2 * Math.sin(t * 2), 9 * k)), fl(ntOff(a, 10 + 4 * Math.sin(t * 2 - 0.5), 17 * k))], [2.4, 2.8, 3, 2.2], R.tongue); }
     const n = G.U(53, -14); prDot(n, TOAD_T[0]); prDot(ntOff(n, -1, 0), TOAD_T[0]);
-    const eyes = () => { toadEye(G.U, 48, -24, 3.8, p.lidB, p.look, dead); toadEye(G.U, 25, -26, 5, p.lid, p.look, dead); }; eyes();
+    const eyes = () => { const sk = p.sink || 0; toadEye(G.U, 48, -24 + 5.5 * sk, 3.8 - 0.8 * sk, p.lidB, p.look, dead); toadEye(G.U, 25, -26 + 6.5 * sk, 5 - sk, p.lid, p.look, dead); }; eyes();
     for (let i = 0; i < TOAD_WARTS.length; i++) { const [x, y, r] = TOAD_WARTS[i]; toadWart(B(x, y), r, clamp(0.2 + hot * 0.75 + 0.28 * Math.sin(t * 1.7 - i * 0.55), 0, 1) * (1 - dead)); }
     // the near legs: a folded thigh with its long foot under it (kicked out behind when it jumps), and a short bowed arm
     const k = clamp(p.leg, 0, 1), F = G.foot; if (k < 0.98) toadMass(B, [[-33, -14, lerp(18, 14, k), lerp(13.5, 10, k), 13, -14]], H(7.5, 14), (x, y) => heat(x, y) * 0.7);

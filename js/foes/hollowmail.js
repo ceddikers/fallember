@@ -66,7 +66,7 @@ const HML_SWORD = 40, HML_WHOLE = 66;
 function hmlSword(h, ang, R, bl = 0) {
   const u = castAt(h, ang), len = HML_SWORD; prPart(); prCap(u(-10), u(2), 1.4, 1.4, R.strap); for (const k of [-8, -5, -2]) prLine(u(k, -1.4), u(k + 1, 1.4), R.strap.h, true); prPart(); prEll(u(-12), 2.2, 2.2, R.edge);
   prPart(); prChain([u(3, -9), u(4, -4), u(4, 4), u(3, 9)], [1.6, 1.4, 1.4, 1.6], R.edge);
-  if (bl > 0.02) { const e = lerp(len - 6, HML_WHOLE, bl); for (let k = len - 8; k <= e; k += 0.5) { const w = Math.min(3.8, (e - k) * 0.9); for (let j = -w; j <= w; j += 0.5) { const q = Math.abs(j) / 3.8, c = u(k, j); if (k > e - 5 && hash2(Math.round(k * 2), Math.round(j * 2), 3) > 0.6) continue; hmlPx(c, HML_LIGHT[q < 0.35 ? 0 : q < 0.7 ? 1 : 2]); } } }
+  if (bl > 0.02) { const e = lerp(len - 6, HML_WHOLE, bl); for (let k = len - 8; k <= e; k += 0.5) { const w = Math.min(3.8, (e - k) * 0.9); for (let j = -w; j <= w; j += 0.5) { const c = u(k, j); if (k > e - 5 && hash2(Math.round(k * 2), Math.round(j * 2), 3) > 0.6) continue; hmlPx(c, j < -w + 1.1 ? HML_LIGHT[1] : j < 0 ? '#5c6478' : '#3c4256'); } } }
   prPart(); prPoly([u(5, -4), u(len - 8, -3.6), u(len - 3, -4), u(len - 5, -1), u(len + 2, 0.5), u(len - 3, 1.6), u(len - 1, 3.6), u(len - 7, 3.4), u(5, 4)], R.steel, 0.5); ntLine([u(6, 0.4), u(len - 8, 0.4)], R.steel.d, true); ntLine([u(6, -0.8), u(len - 9, -0.8)], R.steel.h, true); ntLine([u(6, -3.4), u(len - 6, -3)], R.steel.h, true);
   for (const [k, j] of [[18, 3.4], [27, -3.4], [12, 3.6]]) { prDot(u(k, j), R.steel.d); prDot(u(k + 1, j), R.steel.d); } prLine(u(len - 4, -3.4), u(len + 1, 0.5), R.hot.m, true); prLine(u(len - 3, 2), u(len - 1, 3.4), R.hot.m, true);
 }

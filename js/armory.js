@@ -85,7 +85,7 @@ const GearPassives = {
     return paid;
   },
   mark(t, u, n, gold) {
-    if (!t || t.down || !u.markMax || u.bare) return false;
+    if (!t || t.down || !u.markMax || u.bare && !(u.mods && u.mods.upFaces)) return false;
     const m = t.marks || 0, g = t.gold || 0;
     t.marks = Math.min(u.markMax, m + n);
     t.gold = Math.min(t.marks, g + gold);

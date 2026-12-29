@@ -28,6 +28,6 @@ function gnrSamePlan(F, a) {
   gnrSet(F, a, S, [...D.map((t, i) => sfkB(a, t, W[i], { str: 0.56, wt: 12, big: true, ranged: true, back: true, gnK: 'drag', gnL: i })), ...rfeAll(F, a, T1, { str: 0.8, wt: 18, gnK: 'half', gnL: 0 }), ...rfeAll(F, a, T2, { str: 1.15, wt: 24, gnK: 'half', gnL: 1 })]); gnrAfter(a, up + 0.7);
 }
 Object.assign(MOVES, {
-  gnrYears: gnrM('NINE YEARS', gnrYearsPlan, Object.assign({ ult: true, noCounter: true, delay: 1.4 }, GNR_ROW)),
+  gnrYears: gnrM('NINE YEARS', gnrYearsPlan, Object.assign({ ult: true, noCounter: true, delay: 1.1 }, GNR_ROW)),
   gnrSame: gnrM('THE SAME WAVE', gnrSamePlan, Object.assign({ ult: true, noCounter: true, delay: 1.6 }, GNR_ROW)),
 });

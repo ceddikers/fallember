@@ -362,6 +362,7 @@ const TPFieldFX = (() => {
     return min(1,1.45*a/(a+5));
   };
   const hold = power => .036+.091*heft(power);
+  const weapons={...TPFieldAttackBlades,...TPFieldAttackHouse,...TPFieldAttackTide};
   const palette = c => weapons[c.id]?.[0] || ink[TPFields.cards[c.id].suit];
   const rest = from => ({...from,r:0,h:0,q:0,sh:0});
   function grasp(c,from,p,t,body) {
@@ -373,11 +374,13 @@ const TPFieldFX = (() => {
   // A board card is held by the spot where it was picked up. Its centre
   // follows the pointer until the print would cross a brass divider. When
   // the top edge reaches a defender, leave their face and HP badge exposed.
-  function dragAttack(grip,from,to,mouse,t,moving,limits) {
+  function dragAttack(grip,from,to,mouse,t,moving,limits,rate=1) {
     grip.limits=limits;
     const {left,right,top,bottom}=limits;
     const z=from.s, dx=mouse.x-grip.x, dy=mouse.y-grip.y;
-    const dt=clamp(t-grip.last,0,.06),mass=grip.mass,age=t-grip.t;
+    // The drag follows the finger in real time. On release the match
+    // clock takes over for the windup and the strike.
+    const dt=clamp((t-grip.last)/rate,0,.06),mass=grip.mass,age=(t-grip.t)/rate;
     grip.last=t;
     grip.back=moving?0:max(grip.back,seg(dy/z,2,37));
     const stretch=moving?0:to?1:max(grip.back,.65*seg(-dy/z,0,112));
@@ -410,7 +413,7 @@ const TPFieldFX = (() => {
     if(Y!==b.y)grip.vy=0;
     b.x=X;b.y=Y;b.sh=lift*(14+mass*7+grip.load*3);
   }
-  function launch(a,c,from,to,power,grip,t,bot=false) {
+  function launch(a,c,from,to,power,grip,t,bot=false,speeds) {
     const mass=heft(power), dx=to.x-from.x, dy=to.y-from.y;
     const d=Math.hypot(dx,dy)||1, vx=dx/d, vy=dy/d, z=from.s;
     const load=grip?.load||0, start=grip?{...grip.pose}:rest(from);
@@ -443,6 +446,8 @@ const TPFieldFX = (() => {
       w.peak={x:start.x-pull*vx*(1-.45*carried),y:start.y-vy*pull,
         s:z*(1.176+.137*mass),r:lerp(-vx*.16-vy*.068,start.r,load*.64),sh:17+12*mass};
     }
+    // Give the target and backswing their full beat, then drive in fast.
+    if(speeds)w.travel*=speeds.base/speeds.strike;
     w.span=TPFeel.calm?.04:w.windup+w.travel;
     w.impact=t+w.span;
     return w;
@@ -483,6 +488,17 @@ const TPFieldFX = (() => {
       b.y-=vy*spring*3.5*w.from.s;
       b.r+=arc*peak.r*.55;
       b.s+=w.from.s*(.064*arc+.029*spring);
+    }
+    // Give each stroke a little weight before release without changing
+    // the chosen target, contact time or recovery. Keep both endpoints
+    // exact, including when a flick starts already above the defender.
+    if(t>(w.lead||0) && t<w.span) {
+      const pull=seg(t,w.lead||0,windup), k=sin(PI*pull*.5)*(1-f*f);
+      const bank=backswing[w.c.id];
+      if(bank) {
+        b.x-=vy*bank*k*w.from.s;
+        b.r-=vy*bank*k*.013;
+      }
     }
     if(w.limits && t>0 && t<w.span) {
       const {left,right,top,bottom}=w.limits;
@@ -598,18 +614,23 @@ const TPFieldFX = (() => {
         }
       }
     }
-    rails(w.c,b,lerp(w.load,1,seg(age,0,windup))*(1-f*f),age,-Math.sign(vy));
+    const weapon=weapons[w.c.id];
+    if(weapon) {
+      const u=seg(age,w.lead||0,windup);
+      const fade=seg(u,0,.25)*(1-seg(f,.57,1));
+      if(fade)stroke(weapon,1,b,-Math.sign(vy),u,f,fade);
+    } else rails(w.c,b,lerp(w.load,1,seg(age,0,windup))*(1-f*f),age,-Math.sign(vy));
     if(f<=0)return;
     const z=b.s;
     const tail=wind(w,max(windup,age-travel*.54));
-    TPBrush.dim(.42*sin(PI*f),()=>{
+    TPBrush.dim((weapon?.22:.42)*sin(PI*f),()=>{
       const point=(p,k)=>[p.x-vy*k,p.y+vx*k];
       polygon([point(tail,-11*z),point(tail,11*z),point(b,25*z),point(b,-25*z)],K[2]);
       line(...point(tail,0),...point(b,0),K[4],4);
     });
     for(const m of [-1,1]){
       const side=m*19*z;
-      for(let i=0;i<4;i++){
+      for(let i=0;i<(weapon?2:4);i++){
         const start=wind(w,max(windup,age-travel*(.29+i*.09)));
         const a=side+m*(i*5), d=i*7;
         streak(start.x-vy*a-vx*d,start.y+vx*a-vy*d,b.x-vy*side,b.y+vx*side,
@@ -618,33 +639,20 @@ const TPFieldFX = (() => {
       glint(b.x-vy*side+vx*20,b.y+vx*side+vy*20,6*sin(PI*f),K);
     }
   }
-  // Small, weapon-specific contact signatures. These still leave room for damage numbers.
-  const weapons={
-    xHaru:[C.coral,(f,K,x,y,s)=>{
-      cut(f,.27,K,x,y,96*s,-17,2,.075);
-      scatter(f,.37,K,x,y,{n:13,shape:'petal',dx:-1,dy:-.3,spin:14,speed:150});
-    }],
-    xReaper:[C.moon,(f,K,x,y,s,dir)=>{
-      if(f<.25) arc(x,y,36*s,32*s,dir*(.3+4*(f/.25)**2),dir*(.31+4.88*easeOut((f+.018)/.092)),10*(1-f/.25),K);
-      if(f>.065 && f<.25) arc(x,y,31*s,26*s,dir*(3.65-3*seg(f,.09,.25)),0,5,C.red);
-    }],
-    xSable:[C.violet,(f,K,x,y,s)=>{
-      for(const m of [-1,1])cut(f-.058*(m+1),.17,K,x,y,74*s,m*39,3);
-    }],
-    xTailor:[C.steel,(f,K,x,y,s)=>{
-      for(const m of [-1,1])cut(f,.19,m<0?K:C.gold,x,y,76*s,m*33*(1-easeOut(f/.11)));
-    }],
-    xGlass:[C.jade,(f,K,x,y,s)=>{
-      fracture(f+.08,.41,K,x,y,24*s,15);pulse(f,.22,K,x,y,30*s,1);
-    }],
-    xKnight:[C.storm,(f,K,x,y,s,dir)=>{
-      fork(x+25,y-dir*80*s,x,y,f/.235,K,8);
-      split(f,K,x,y,41*s);
-    }],
-    xSix:[C.fire,(f,K,x,y,s,dir,a)=>{
-      cut(f+.018,.16,C.gold,x,y,91*s,a);pulse(f,.24,K,x,y,33*s,1);
-    }]
+  // Keep straight thrusts on the line. Hooks, throws and sweeping
+  // weapons lean away from their release side during the wind-up.
+  const backswing={
+    xReaper:-7,xHaru:6,xSix:-3,xSable:4,xStranger:5,xGlass:-3,
+    xTailor:4,xTicket:-4,xClerk:5,xHost:-2,xJuggler:5,xHoard:-4,
+    xAdmirals:3,xAnchor:-6,xWash:6,xTwo:-3,s6:-4,s5:4,c4:6
   };
+  // Both halves of an attack use the same print-relative pixel grid.
+  // Mirror the vertical axis at the dealer's seat, never the card art.
+  function stroke(weapon,phase,{x,y,s=1},dir,u,flight,fade) {
+    const K=weapon[0];
+    const ink=TPFieldPixel.local(x,y,s,K,dir);
+    TPBrush.dim(fade,()=>weapon[phase]({...ink,u,flight,fade}));
+  }
   // Broad blows send a pressure wave along the felt, behind all the
   // printed cards. The bright centre belongs to the weapon and the hit.
   function pound(e,t) {
@@ -690,6 +698,7 @@ const TPFieldFX = (() => {
     if(t<0 || t>=.57) return;
     const {from,to,hit,extra}=e, {x,y}=to;
     const suit=TPFields.cards[e.id].suit, weapon=weapons[e.id];
+    const signature=weapon && !e.direct && !hit.blocked && !e.finisher;
     const s=to.s||1, dir=Math.sign(y-from.y);
     const K=hit.blocked||e.word==='SHATTER'?C.ice:weapon?.[0]||ink[suit];
     const f=t-min(max(0,t-.035),hold(hit.strike)*.65);
@@ -707,8 +716,9 @@ const TPFieldFX = (() => {
         streak(X-dx*length,Y-dy*length,X,Y,(2+4*force)*(1-u),K);
       }
     }
-    if(!e.direct && t<.23) {
-      const u=t/.23, len=(13+30*force)*s;
+    const span=signature?.135:.23;
+    if(!e.direct && t<span) {
+      const u=t/span, len=(signature?12+12*force:13+30*force)*s;
       const angle=a*PI/180, ring=1-(1-u)**3;
       const r0=(17+ring*(26+force*12))*s;
       for(const side of [-1,1]) {
@@ -739,7 +749,8 @@ const TPFieldFX = (() => {
       // Keep the collision rim. The lethal print owns the centre from
       // here, without a second weapon striking through its silhouette.
     } else if(weapon) {
-      weapon[1](f,K,x,y,s,dir,a);
+      const u=seg(t,0,.275);
+      if(u<1)stroke(weapon,2,to,-dir,u,1,1-seg(u,.62,1));
     } else if(suit==='stone') {
       split(f,K,x,y,r+7);
       pulse(f,.29,K,x,y,r+9,.56,6,5);
@@ -748,14 +759,17 @@ const TPFieldFX = (() => {
       if(f<.21)arc(x+dir*r*.7,y,r,r,1.25+3.2*(f/.21)**2,1.25+3.76*easeOut((f+.016)/.084),7,K);
       cut(f,.16,K,x,y,2*r,a+31,2.3);
     }
-    if(hit.ravage && !hit.blocked && !e.finisher) {
+    if(hit.ravage && !hit.blocked && !e.finisher && !signature) {
       for(let j=-1;j<=1;j++)cut(f+.006-.024*(j+1),.22,C.red,x+j*7,y,2.35*r,-dir*46,2.6);
     }
-    if(f<.16 && !e.finisher) {
+    if(signature) {
+      // Preserve the first frame of impact, then let the weapon read.
+      if(t<.09)flare(t,.09,K,x,y,15*s);
+    } else if(f<.16 && !e.finisher) {
       TPBrush.glow(x,y,r*1.76,K[2],(1-f/.16)*.83);
       flare(f,.16,K,x,y,r*.83);
     }
-    for(const m of [-1,1]) sparks(f,x,y,K,m,dir*.68,e.finisher?4:6+power,218+16*power,m+8);
+    for(const m of [-1,1]) sparks(f,x,y,K,m,dir*.68,e.finisher||signature?4:6+power,218+16*power,m+8);
     if(!hit.counter && !e.direct)for(const m of [-1,1]) {
       const u=seg(t,.038,.314);
       if(u>0 && u<1) {

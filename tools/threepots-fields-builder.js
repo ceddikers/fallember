@@ -29,7 +29,7 @@ const TPFieldBuilder=(()=>{
     }else U.mark(tabs[i],x-4,y-4,1,c);
   }
 
-  function open({ids,name,original,lobby,save,feltBox,giltHeading,veil}){
+  function open({ids,name,original,lobby,save,feltBox,giltHeading,veil,focus}){
     let draft=original.slice(), tab='all', mana=0, swap=null;
     let notice=null, page=null, leaving=false, hovered=null, read=null;
     let fx=null, closing=false, sheet=[], spread=0, pages=1;
@@ -40,6 +40,7 @@ const TPFieldBuilder=(()=>{
     }));
     // Keep native IME, paste and mobile keyboards. The visible field is pixel text.
     search.type='search';search.autocomplete='off';
+    if(focus && ids.includes(focus))search.value=cards[focus].name;
     search.setAttribute('aria-label','Search cards by name or ability');
     search.style.cssText='position:fixed;top:0;left:0;opacity:0;width:1px;pointer-events:none;font-size:16px';
     search.oninput=()=>{
@@ -55,6 +56,7 @@ const TPFieldBuilder=(()=>{
     document.body.appendChild(search);
     // An edit in progress starts from the current heights of the mana bars.
     const levels=Array(7).fill(0);
+    const rate=Proto.animationRate??1;
     let lastFrame=Proto.t;
     function shortcut(e){
       if(e.target===search || U.Drag || U.Press || leaving || closing || swap)return;
@@ -309,7 +311,7 @@ const TPFieldBuilder=(()=>{
       // The generic hold preview expects Classic rules. Keep a held card
       // here in the Fields inspector and consume its release without editing.
       if(read && read.press!==p)read=null;
-      if(U.Stage.touch && p?.h?.id===hit && !p.moved && Proto.t-p.t>.35){
+      if(U.Stage.touch && p?.h?.id===hit && !p.moved && Proto.t-p.t>.35*rate){
         read={press:p,id};
       }
       tap(...box,hit,()=>{
@@ -524,7 +526,7 @@ const TPFieldBuilder=(()=>{
         preview={id,fromList,t:Proto.t};C.tooltip(null);
       }
       const delay=U.Stage.touch?.30:fromList?.13:.21;
-      const a=Proto.t-preview.t-delay;
+      const a=Proto.t-preview.t-delay*rate;
       if(a<0)return;
       // Keep the in-deck list visible while inspecting either side. Float
       // the print over the opposite page, clear of the pointer.

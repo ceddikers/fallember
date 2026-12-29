@@ -114,19 +114,22 @@ Object.assign(MOVES, {
   hesThere: hesMv('There Now', hesTherePlan, { delay: 1, tail: [[0.4, 'thC', 0], [0.7, 'thT', 0.26], [0.96, 'wk', 0.2], [1.5, 'wk', 0], [1.7, 'idle', 0.2]], end: 1.72 }),
   hesSit: hesMv('Sit Down', hesSitPlan, { delay: 1.05, tail: [[0.4, 's3C', 0], [0.66, 'thT', 0.24], [0.86, 'wk', 0.18], [1.3, 'wk', 0], [1.5, 'idle', 0.2]], end: 1.52 }),
   hesBack: hesRow('Behind You', hesBackPlan, { delay: 1.05, tail: [[0.3, 'shC', 0], [0.54, 'wk', 0.22], [1.2, 'wk', 0], [1.4, 'idle', 0.2]], end: 1.42 }),
-  hesTurn: hesRow('Turn Round', hesTurnPlan, { delay: 1.1, tail: [[0.3, 'thC', 0], [0.46, 'hoA', 0.14], [0.6, 'hoB', 0.12, 'out'], [1.24, 'hoB', 0], [1.36, 'hoA', 0.1], [1.56, 'idle', 0.2]], end: 1.58 }),
+  hesTurn: hesRow('Turn Round', hesTurnPlan, { delay: 1, tail: [[0.3, 'thC', 0], [0.46, 'hoA', 0.14], [0.6, 'hoB', 0.12, 'out'], [1.24, 'hoB', 0], [1.36, 'hoA', 0.1], [1.56, 'idle', 0.2]], end: 1.58 }),
   hesWay: hesMv('This Way', hesWayPlan, { delay: 1.05, tail: [[0.36, 'thC', 0], [0.6, 'wk', 0.22], [1.3, 'wk', 0], [1.5, 'idle', 0.2]], end: 1.52 }),
   hesKnow: hesMv('I Know', hesKnowPlan, { delay: 0.7, tail: [[0.4, 'knC', 0], [0.6, 'wk', 0.2], [1.2, 'wk', 0], [1.4, 'idle', 0.2]], end: 1.42 }),
   hesOther: { name: 'HER OTHER HAND', who: 'hester', ranged: true, bare: true, delay: 0.7, prep: hesOtherPlan, lead: [[0.4, 'idle', 0], [0.8, 'otA', 0.4], [HES_TD.out - 0.2, 'otA', 0], [HES_TD.out, 'otB', 0.2, 'in'], [HES_TD.day - 0.34, 'otB', 0], [HES_TD.day - 0.1, 'dyA', 0.22], [HES_TD.day, 'dyC', 0.07, 'in'], [HES_TD.day + 0.7, 'dyC', 0], [HES_TD.day + 1.1, 'oT', 0.34], [HES_TD.shut - 0.08, 'oT', 0], [HES_TD.shut, 'oS', 0.08, 'in'], [HES_TD.shut + 0.3, 'oS', 0], [HES_TD.end - 0.1, 'idO', 0.3]], blows: [], tail: [], end: HES_TD.end, camTall: 190 },
-  hesSix: hesRow('Six', hesSixPlan, { delay: 1.1, tail: [[0.3, 'oT', 0], [0.5, 'wkO', 0.2], [1.2, 'wkO', 0], [1.4, 'idO', 0.2]], end: 1.42, camTall: 190 }),
+  hesSix: hesRow('Six', hesSixPlan, { delay: 0.95, tail: [[0.3, 'oT', 0], [0.5, 'wkO', 0.2], [1.2, 'wkO', 0], [1.4, 'idO', 0.2]], end: 1.42, camTall: 190 }),
   hesEyes: hesMv("Don't Look", hesEyesPlan, { delay: 1.1, tail: [[0.34, 'oS', 0], [0.48, 'hoA', 0.14], [0.62, 'hoB', 0.12, 'out'], [1.26, 'hoB', 0], [1.4, 'hoA', 0.1], [1.6, 'idO', 0.2]], end: 1.62 }),
-  hesDay: hesRow('Daylight', hesDayPlan, { delay: 1.15, tail: [[0.4, 'oS', 0], [0.6, 'wkO', 0.2], [1.3, 'wkO', 0], [1.5, 'idO', 0.2]], end: 1.52, camTall: 190 }),
+  hesDay: hesRow('Daylight', hesDayPlan, { delay: 1.05, tail: [[0.4, 'oS', 0], [0.6, 'wkO', 0.2], [1.3, 'wkO', 0], [1.5, 'idO', 0.2]], end: 1.52, camTall: 190 }),
   hesSaw: hesRow('WHAT SHE SAW', hesSawPlan, { ult: true, noCounter: true, delay: 1.6, tail: [[0.6, 'ohC', 0], [1.0, 'oT', 0.36], [HES_SW.day + 0.3, 'oT', 0], [HES_SW.day + 0.42, 'oS', 0.09, 'in'], [HES_SW.day + 0.7, 'oS', 0], [HES_SW.day + 0.9, 'wkO', 0.2], [3.2, 'wkO', 0], [3.44, 'idO', 0.24]], end: 3.5, camTall: 200 }),
 });
 KITS.hester = { name: 'Hester', art: 'hester', boss: true, hp: 44000, stats: { str: 108, mag: 80, def: 34, res: 34, spd: 36, eva: 0 }, stagger: 110, weak: ['dark', 'earth'], resist: ['light'], immune: ['sleep', 'frozen', 'confused', 'stun', 'doom'], pickY: 78, hvNo: true, sfkNo: true, pulNo: true, trFav: 'turn',
   moves: ['hesThere', 'hesSit', 'hesBack', 'hesTurn', 'hesWay', 'hesKnow', 'hesOther', 'hesSix', 'hesEyes', 'hesDay', 'hesSaw'],
+  phaseMove: (F, u) => !F.hesHalf && !u.mem.oth && u.hp / u.hpMax <= HES_HALF ? 'hesOther' : null,
   ai: (F, u) => {
-    const k = u.hp / u.hpMax, m = u.mem; if (k <= HES_HALF && !F.hesHalf && !m.oth) { m.oth = true; m.hesAt = null; return sfkSay(u, 'hesOther'); } if (F.hesHalf && k <= HES_LAST && !m.saw) { m.saw = true; m.hesAt = null; return sfkSay(u, 'hesSaw'); }
+    const k = u.hp / u.hpMax, m = u.mem, phase = KITS.hester.phaseMove(F, u);
+    if (phase) { m.oth = true; m.hesAt = null; return sfkSay(u, phase); }
+    if (F.hesHalf && k <= HES_LAST && !m.saw) { m.saw = true; m.hesAt = null; return sfkSay(u, 'hesSaw'); }
     if (m.hesAt) { if (!m.hesAt.down && !m.hesAt.off) return sfkSay(u, 'hesKnow'); m.hesAt = null; }
     if (F.hesHalf) { if (!m.b2) { m.b2 = 1; return sfkSay(u, 'hesSix'); } return sfkPick(F, u, [['hesSix', 1.2], ['hesEyes', 1], ['hesDay', sfkAgo(u, 'hesDay') > 2 ? 1.1 : 0], ['hesThere', 0.8], ['hesSit', 0.8], ['hesBack', 0.6]]); }
     if (!m.n) return sfkSay(u, 'hesThere'); return sfkPick(F, u, [['hesThere', 0.9], ['hesSit', 1.1], ['hesBack', 1], ['hesTurn', 1.1], ['hesWay', 1.1]]);

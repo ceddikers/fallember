@@ -4,7 +4,7 @@
 // receive exactly the cards shown, including non-sequential replacements.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const F=require('./threepots-fields'),{TP}=require('./threepots-lab-core');
-const code=['seats','opening'].map(k=>fs.readFileSync(__dirname+'/threepots-fields-'+k+'.js','utf8')).join('\n');
+const code=['unlocks','seats','opening'].map(k=>fs.readFileSync(__dirname+'/threepots-fields-'+k+'.js','utf8')).join('\n');
 const noop=()=>{};
 function run(calm,first,manual){
   const store=new Map(),hits=new Map(),shown=[],sounds=[],clock={t:0};

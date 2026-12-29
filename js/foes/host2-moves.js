@@ -67,8 +67,11 @@ Object.assign(MOVES, {
   hstSwing: { name: 'The Big Light', who: 'host', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, prep: hstSwingPlan, lead: [], blows: hstBare(3), tail: hstTail('swLf', 0.36, 'runN'), end: 1.5, camTall: 170 },
   hstFeast: { name: 'DINNER IS SERVED', who: 'host', ult: true, ranged: true, spread: 'row', mix: true, wild: true, delay: 1.5, prep: hstFeastPlan, lead: [], blows: hstBare(10), tail: [[0.6, 'glF', 0], [0.98, 'fsLk', 0.34], [1.3, 'fsLk', 0], [1.52, 'fsLk2', 0.26], [1.68, 'fsLk2', 0], [1.86, 'fsN', 0.2], [2.52, 'fsN', 0], [2.72, 'fsLk', 0.2], [2.84, 'runN', 0.14], [3.4, 'runN', 0], [3.64, 'idle', 0.24]], end: 3.68, camTall: 150 },
 });
+KITS.host.phaseMove = (F, u) => !u.hstHalf && u.hp / u.hpMax <= HST_HALF ? 'hstBall' : null;
 function hst2Ai(F, u) {
-  const m = u.mem, k = u.hp / u.hpMax; if (k <= HST_HALF && !u.hstHalf) { u.hstHalf = true; m.hst2 = 0; return 'hstBall'; } if (!u.hstHalf) return null;
+  const m = u.mem, k = u.hp / u.hpMax, phase = KITS.host.phaseMove(F, u);
+  if (phase) { u.hstHalf = true; m.hst2 = 0; return phase; }
+  if (!u.hstHalf) return null;
   if (k <= HST_LAST && !m.hstUlt) { m.hstUlt = true; return twnDid(u, 'hstFeast'); } if (!m.hst2) { m.hst2 = 1; return twnDid(u, F.rng() < 0.5 ? 'hstWaltz' : 'hstCarve'); } return null;
 }
 const hst2List = (F, u) => (u.hstHalf ? [['hstWaltz', 1.7], ['hstCarve', F.living('hero').length > 1 ? 1.7 : 1], ['hstSwing', F.living('hero').length > 1 ? 1.6 : 0.8]] : []);

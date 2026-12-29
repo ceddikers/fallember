@@ -82,7 +82,7 @@ N3.move('nobUp', {
     const S = pgS(a), G = POST, N = a.nb, d = S.d, H = a.actor, K = [[0.15, 0.6, { x: S.g.x, y: H.y - 58, z: 1.25 }], [0.8, 1.3, { x: S.g.x + d * 14, y: H.y - 30, z: 1.75 }], [1.8, 2.2, N3.WIDE], [2.35, 2.7, N3.WIDE], [3.2, 3.8, { x: S.g.x + d * 10, y: H.y - 28, z: 1.7 }], [3.98, 4.25, N3.WIDE], [4.7, 5.3, { x: S.g.x + d * 10, y: H.y - 30, z: 1.6 }], [G.go, G.go + 0.4, { x: S.m.x - d * 20, y: S.m.y - 44, z: 1.25 }], [N.L - 0.2, N.L + 0.3, { x: AW / 2, y: AH / 2 - 8, z: 1.02 }], [N.Z - 1.0, N.Z - 0.1, { x: S.m.x, y: S.m.y - 56, z: 1.45 }]].filter(z => !a.done || z[0] < a.lastL - a.t0); if (a.done) { const e = a.lastL - a.t0; K.push([e + 0.9, e + 1.7, c]); } return K;
   },
   act(a, d, Sp, e) {
-    const G = POST, S = pgS(a), N = a.nb; Sp('nobCloth', 0.5); Sp('nmThud', 0.9); for (const L of [...G.k, G.go + G.fly]) { Sp('pgPull', L - G.fly - 0.5); Sp('pgLoose', L - G.fly); } Sp('tbSlide', G.go + 0.2); Sp('tbWhirl', N.L - 0.1); Sp('pgFall', N.Z - 1.0); Fx.kind('pgFly', { a, t0: a.t0, life: 16 }); Fx.kind('pgShade', { floor: true, a, t0: a.t0, life: 16 }); View.nmShake = [{ t: a.t0 + 0.92, amp: 3 }];
+    const G = POST, S = pgS(a), N = a.nb; Sp('nobCloth', 0.5); Sp('nmThud', 0.9); for (const L of [...G.k, G.go + G.fly]) { Sp('pgPull', L - G.fly - 0.5); Sp('pgLoose', L - G.fly); } Sp('tbSlide', G.go + 0.2); Sp('tbWhirl', N.L - 0.1); Sp('nobTumble', N.Z - 1.0); Fx.kind('pgFly', { a, t0: a.t0, life: 16 }); Fx.kind('pgShade', { floor: true, a, t0: a.t0, life: 16 }); View.nmShake = [{ t: a.t0 + 0.92, amp: 3 }];
     const F = View.F; (View.props = View.props || []).push({ F, t0: 0, t1: e.t + 16, y: () => (F.act === a ? a.actor.y - 10 : 1e9), draw(g, t) { if (F.act === a) pgPosts(g, a, N3.now(a), t, false); } });
   },
   stop(a, d, Sp) { Sp('nmRing'); Sp('nmGrow', 1.0); },
@@ -109,5 +109,5 @@ Object.assign(FX_KINDS, {
 });
 Object.assign(SOUNDS, {
   pgPull(S, t) { S.tone(t, 0.46, { type: 'sawtooth', f0: 60, f1: 150, gain: 0.05, attack: 0.1 }); for (let i = 0; i < 5; i++) S.burst(t + 0.08 * i, { dur: 0.02, f: 900 + 160 * i, q: 3, gain: 0.12 }); }, pgLoose(S, t) { S.tone(t, 0.5, { type: 'triangle', f0: 150, f1: 74, gain: 0.22, attack: 0.002 }); S.swish(t, { dur: 0.22, f0: 600, fp: 2600, f1: 700, q: 0.8, gain: 0.3, peak: 0.3, pan: -0.3 }); S.thump(t, { f0: 170, f1: 60, dur: 0.12, gain: 0.4 }); },
-  pgHit(S, t) { S.thump(t, { f0: 210, f1: 54, dur: 0.18, gain: 0.6 }); S.burst(t, { dur: 0.07, f: 1200, f1: 400, q: 0.8, gain: 0.35 }); S.tone(t, 0.35, { type: 'triangle', f0: 320, f1: 300, gain: 0.07, attack: 0.001 }); }, pgFall(S, t) { S.tone(t, 0.98, { type: 'sine', f0: 1500, f1: 420, gain: 0.07, attack: 0.1 }); S.swish(t + 0.4, { dur: 0.6, f0: 300, fp: 1400, f1: 1800, q: 0.6, gain: 0.2, peak: 0.9 }); },
+  pgHit(S, t) { S.thump(t, { f0: 210, f1: 54, dur: 0.18, gain: 0.6 }); S.burst(t, { dur: 0.07, f: 1200, f1: 400, q: 0.8, gain: 0.35 }); S.tone(t, 0.35, { type: 'triangle', f0: 320, f1: 300, gain: 0.07, attack: 0.001 }); }, nobTumble(S, t) { S.tone(t, 0.98, { type: 'sine', f0: 1500, f1: 420, gain: 0.07, attack: 0.1 }); S.swish(t + 0.4, { dur: 0.6, f0: 300, fp: 1400, f1: 1800, q: 0.6, gain: 0.2, peak: 0.9 }); },
 });

@@ -75,7 +75,7 @@ async (S, N, A) => {
         }
         // 'old' retains both the previous bench share and previous finale payout.
         Bank.story.cleared6 = mode !== 'old';
-        Bank.lv = { hero: AU.at('hero', 30), healer: AU.at('healer', 30) };
+        Bank.lv = { hero: AU.at('hero', LV_ROAD), healer: AU.at('healer', LV_ROAD) };
         let runs = 0;
         while (Levels.level('hero') < LV_MAX) {
           for (let act = 16; act <= 18; act++)

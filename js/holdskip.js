@@ -16,6 +16,7 @@ const HoldSkip = {
   k() { return this.downAt == null ? 0 : clamp((this.now() - this.downAt) / this.HOLD, 0, 1); },
   // called each frame the hint is drawn: once held long enough, the press goes through
   tick() {
+    if (typeof gameWindowOpen === 'function' && gameWindowOpen()) { this.downAt = null; return; }
     if (this.downAt == null || this.k() < 1) return;
     const code = this.code; this.downAt = null;
     // (after this frame is drawn: the scene ends between frames, as it would on a real press)
@@ -64,7 +65,7 @@ const HoldSkip = {
   window.addEventListener('keydown', e0 => {
     if (HoldSkip.passing) return;
     if (HoldSkip.downAt != null && e0.code === HoldSkip.code) { e0.preventDefault(); e0.stopImmediatePropagation(); return; }          // held: its repeats
-    if (e0.repeat || !skipKey(e0) || !HoldSkip.shown() || (typeof Options !== 'undefined' && Options.open)) return;
+    if (e0.repeat || !skipKey(e0) || !HoldSkip.shown() || (typeof gameWindowOpen === 'function' && gameWindowOpen())) return;
     if (e0.metaKey || e0.ctrlKey || e0.altKey) return;
     e0.preventDefault(); e0.stopImmediatePropagation();
     HoldSkip.downAt = HoldSkip.now(); HoldSkip.code = e0.code;

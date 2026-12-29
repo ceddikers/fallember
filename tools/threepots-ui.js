@@ -19,7 +19,13 @@ const TPUI = (() => {
   // (2026-12-23, for phones) The notch, the round corners and the bar at the foot of the glass: the stage keeps clear of them. Only a page that says viewport-fit=cover has any
   let probe = null; const edgesOf = () => { if (!probe) { probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.appendChild(probe); } const s = getComputedStyle(probe); return [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(v => parseFloat(v) || 0); };
   function fit() {
-    const [et, er, eb, el] = edgesOf(), c = App.canvas, cw = Math.max(160, innerWidth - el - er), ch = Math.max(160, innerHeight - et - eb), r = window.devicePixelRatio || 1, wide = cw / ch >= 1.2, [mw, mh] = wide ? [560, 300] : [270, 480];
+    // Phone toolbars can reduce the visible area without resizing the layout
+    // viewport. Ignore transient zero sizes and leave pinch zoom to the browser.
+    const vv = window.visualViewport;
+    const visible = vv && vv.scale === 1 && vv.width > 0 && vv.height > 0;
+    const width = visible ? Math.min(innerWidth, vv.width) : innerWidth;
+    const height = visible ? Math.min(innerHeight, vv.height) : innerHeight;
+    const [et, er, eb, el] = edgesOf(), c = App.canvas, cw = Math.max(160, width - el - er), ch = Math.max(160, height - et - eb), r = window.devicePixelRatio || 1, wide = cw / ch >= 1.2, [mw, mh] = wide ? [560, 300] : [270, 480];
     const most = Math.min(cw * r / mw, ch * r / mh); let k = Math.floor(most + 0.001), u = k / r, whole = true;
     // (a whole number of dots to a unit, unless that would leave the words too small to read: then a finer stage is made and brought down)
     // (on a phone's fine glass nobody sees the difference, so there the stage fills the screen: a phone on its side had words an eighth smaller than they could be)
@@ -121,7 +127,7 @@ const TPUI = (() => {
     },
     off() { if (Drag) Drag.drop(-999, -999); Drag = null; Press = null; if (Peek && !Peek.stay) Peek = null; Mouse.x = Mouse.y = -999; Mouse.hoverId = null; },
     wheel(e) { const L = lists.find(q => mouseIn(q.bx, q.by, q.bw, q.bh)); if (L) { L.y = clamp(L.y + e.deltaY / Stage.u * 0.6, 0, L.max); L.v = 0; } },
-    step(dt) { const P = Press; if (P && !P.moved && !P.held && P.h && P.h.hold && Proto.t - P.t > (Stage.touch ? 0.32 : 0.6)) { P.held = true; Peek = { c: P.h.hold, t: Proto.t }; }
+    step(dt) { const P = Press; if (P && !P.moved && !P.held && P.h && P.h.hold && Proto.t - P.t > (Stage.touch ? 0.32 : 0.6) * (Proto.animationRate ?? 1)) { P.held = true; Peek = { c: P.h.hold, t: Proto.t }; }
       for (const L of lists) if (Math.abs(L.v) > 4 && !(P && P.list === L)) { L.y = clamp(L.y + L.v * dt, 0, L.max); L.v *= Math.pow(0.04, dt); } },
   };
 

@@ -213,8 +213,9 @@ const Arena = {
   // given up, or left in the middle: the same as losing it
   quit() { ArenaBook.put(d => { d.going = null; }); this.off(); Town.open('arena', true); },
 
-  // how strong an enemy is: as written for the level the tournament is meant for, and two thirds of the way up with a party past it
-  scale(T, k) { const over = Math.max(0, Levels.level('hero') - T.lv); return 1 + over * AR_CATCH[k]; },
+  // how strong an enemy is: as written for the level the tournament is meant for, and two thirds of the way up with a party past it (past 30 by lvCatch, js/levels.js:
+  // with AR_CATCH all the way the last tournament was harder at 50 than at 30)
+  scale(T, k) { const over = Math.max(0, Math.min(LV_ROAD, Levels.level('hero')) - T.lv); return (1 + over * AR_CATCH[k]) * lvCatch(k); },
   // the fight itself. o: { T, R, G } and for practice { part, move }
   def(o) {
     const { T, R } = o, E = this.enc(R), s = Run.s, all = s.party.map(p => ({ kind: p.kind, hp: p.hp, hpMax: p.hpMax, stats: Run.statsOf(p.kind), od: p.od || 0 }));
@@ -239,7 +240,7 @@ const Arena = {
     const O = this.on; if (O.kind !== 'row') return this.practiceOver();
     const G = O.G, s = G.s, mine = F.units.filter(u => u.side === 'hero').concat(F.bench || []);
     if (F.over !== 'won') { this.last = { lost: true, T: O.T, R: O.R, i: O.i, name: G.name, run: G.run, by: this.fell(F), near: HowClose.get(F) }; ArenaBook.put(d => { d.going = null; d.fell = d.fell || {}; d.fell[O.T.id] = (d.fell[O.T.id] || 0) + 1; }); G.over = true; RunUI.open('arenaLost'); return; }
-    const at = k => mine.find(u => u.kind === k); s.od = (at('hero') || {}).od || 0; for (const p of s.party) p.od = (at(p.kind) || {}).od || 0;
+    const at = k => mine.find(u => u.kind === k); s.od = (at('hero') || {}).od || 0; if (typeof upKeepHeat === 'function') upKeepHeat(F, s); for (const p of s.party) p.od = (at(p.kind) || {}).od || 0;
     s.party.sort((a, b) => { const i = mine.findIndex(q => q.kind === a.kind), j = mine.findIndex(q => q.kind === b.kind); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     if (F.emberUsed) s.emberUsed = true; if (F.pouch) Object.assign(G.pouch, F.pouch);
     for (const k of new Set(F.units.filter(u => u.side === 'enemy').map(u => u.kind))) ArenaBook.put(d => { const B = d.beat = d.beat || {}; B[k] = (B[k] || 0) + 1; });

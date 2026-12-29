@@ -292,42 +292,77 @@ function duelOver(F) {
   Bank.story.rivalScore = { him: (Bank.story.rivalScore && Bank.story.rivalScore.him) || 0, you: (Bank.story.rivalScore && Bank.story.rivalScore.you) || 0 };
   if (won) Bank.story.rivalScore.you++; else Bank.story.rivalScore.him++;
   RunUI.stats = F.stats ? Object.assign({}, F.stats) : null;
-  // a rematch on the road: no story scenes, just the result
-  if (s.rematch) {
-    s.rematch = false;
-    if (won) {
-      s.hp = hero ? Math.max(1, hero.hp) : 1;
-      const g = 30 + Math.floor(s.r() * 9); s.gold += g;
-      RunUI.reward = { gold: g, boons: Run.pick(true), title: 'ONE MORE FOR YOU', stats: RunUI.stats, drops: [], embers: 0, bottles: [] };
-      Bank.save(); RunUI.open('reward');
-    } else {
-      s.hp = Math.max(1, Math.round(s.hpMax * 0.35));
-      Bank.save(); RunUI.msg = null; RunUI.open('map');
-    }
-    return;
-  }
+  // A close win should never leave Ash with less HP than a loss. Apply any
+  // earned post-fight healing on top, just once, before picking a new boon.
+  const rematch = !!s.rematch, remaining = won && hero ? hero.hp : 0;
+  if (rematch) s.rematch = false;
+  s.hp = Math.max(1, Math.round(s.hpMax * 0.35), remaining);
   if (won) {
-    s.hp = hero ? Math.max(1, hero.hp) : 1;
+    Run.healAfterWin();
     const g = 30 + Math.floor(s.r() * 9);
     s.gold += g;
-    RunUI.reward = { gold: g, boons: Run.pick(true), title: 'YOU LASTED', stats: RunUI.stats, drops: [], embers: 0, bottles: [] };
-    Bank.save();
-    Cutscene.play('rivalWon', () => RunUI.open('reward'));
-  } else {
-    // he lets him up, and leaves a potion
-    s.hp = Math.max(1, Math.round(s.hpMax * 0.35));
-    if ((Bank.pouch.potion || 0) < POUCH_MAX) Bank.pouch.potion = (Bank.pouch.potion || 0) + 1;
-    Bank.save();
-    Cutscene.play('rivalLost', () => { RunUI.msg = null; RunUI.open('map'); });
+    RunUI.reward = { gold: g, boons: Run.pick(true), title: rematch ? 'ONE MORE FOR YOU' : 'YOU LASTED',
+      duelHeal: s.hp - remaining, stats: RunUI.stats, drops: [], embers: 0, bottles: [] };
+    if (!rematch && typeof fuSimonOffer === 'function') fuSimonOffer(s, RunUI.reward);
+    if (F.duelLevels) lvRunHp(F.duelLevels);
+  } else if (!rematch && (Bank.pouch.potion || 0) < POUCH_MAX) {
+    Bank.pouch.potion = (Bank.pouch.potion || 0) + 1;
   }
+  Bank.save();
+  const finish = () => {
+    if (!won) RunUI.msg = null;
+    RunUI.open(won ? 'reward' : 'map');
+  };
+  if (rematch) finish();
+  else Cutscene.play(won ? 'rivalWon' : 'rivalLost', finish);
 }
 
 // ---------------------------------------------------------------- act 2's map: the duel on the third row, once
+// On the first trip, either choice at Simon's meeting leads to the duel. Offer
+// one evasive foe at the fork after it. Use the real scaled encounter so the
+// preview, the fight and a resumed run agree, without spending the run's dice.
+function mistFirstFork(M, duel) {
+  const enc = ACTS[2].enc.early.find(e => e.kinds.length === 1 && e.kinds[0] === 'stalker');
+  if (!enc) return;
+  const paths = M.edges[duel.id], stops = paths.map(id => M.nodes[id]), row = duel.row + 1;
+  let fight = stops.find(n => n.type === 'fight');
+  // If the fork has room, share a neighbour's outer path to the treasure.
+  // Keep the lanes in order, a single lane apart at most, with no crossings.
+  if (!fight && stops.length < 4) {
+    for (const n of stops) {
+      for (const d of [-1, 1]) {
+        const c = n.c + d, id = row + ',' + c, out = M.edges[n.id], to = out[d < 0 ? 0 : out.length - 1];
+        if (c < 0 || c >= MAP_LANES || M.nodes[id] || Math.abs(M.nodes[to].c - c) > 1) continue;
+        fight = M.nodes[id] = { id, row, c, type: 'fight' };
+        M.edges[id] = [to]; paths.push(id); paths.sort((a, b) => M.nodes[a].c - M.nodes[b].c);
+        break;
+      }
+      if (fight) break;
+    }
+  }
+  // On a full fork trade places with a later fight. Leave elites, fixed
+  // events and campfires where they are. A spare Unknown can be a fight too.
+  if (!fight) {
+    const later = Object.values(M.nodes).find(n => n.row > row && n.type === 'fight' && !n.enc);
+    const unknown = stops.find(n => n.type === 'unknown');
+    const swap = unknown || stops.find(n => n.type === 'shop' || n.type === 'smith' || (n.type === 'event' && n.road && !n.event));
+    if (swap && later) {
+      later.type = swap.type;
+      if (swap.road) { later.road = true; delete swap.road; }
+      fight = swap;
+    } else fight = unknown || later;
+  }
+  if (fight) { fight.type = 'fight'; fight.enc = enc; }
+}
+
 if (typeof actMap === 'function') {
   const act2BaseMap = actMap;
   actMap = function (s) {
     const M = act2BaseMap(s);
-    if (s.act === 2 && !Bank.story.rival1) mapGate(M, 2, { type: 'event', event: 'rivalDuel' });
+    if (s.act === 2 && !Bank.story.rival1) {
+      const duel = mapGate(M, 2, { type: 'event', event: 'rivalDuel' });
+      if (!Bank.story.metDuelist) mistFirstFork(M, duel);
+    }
     // (2026-12-10) after the first duel he is on the road every run (the user: "guaranteed but randomly placed but by the
     // time you make it to the boss you 100% have it"): somewhere between the fourth stop and the eighth every road comes together on him
     // (2026-12-15: one stop, not a row of him). Of those rows, one of the two with the least on them to lose.

@@ -34,8 +34,23 @@ const RE = {
   },
   // a share of max HP, on or off everyone
   all(s, f) { for (const p of runParty(s)) p.set(clamp(p.hp + Math.round(p.hpMax * f), 1, p.hpMax)); },
+  // A paid heal must reach someone other than the fighter paying in HP.
+  healLock(s, except) {
+    if (runParty(s).some(p => p.kind !== except && p.hp < p.hpMax)) return '';
+    return except ? 'Everyone else is at full HP' : 'Everyone is at full HP';
+  },
+  ringLock(s, all = false) {
+    if ((s.od || 0) < OD_MAX) return '';
+    if (all && (s.party || []).slice(0, PARTY_MAX).some(p => (p.od || 0) < OD_MAX)) return '';
+    return all ? 'All active ultimates are ready' : 'Ultimate already ready';
+  },
+  room(id, count = 1) { return (Bank.pouch?.[id] || 0) + count <= pouchMax(); },
   gold(s, n) { s.gold = Math.max(0, s.gold + n); },
-  bottle(id, n = 1) { if (typeof Bank !== 'undefined' && Bank.pouch) Bank.pouch[id] = Math.min(pouchMax(), (Bank.pouch[id] || 0) + n); },
+  bottle(id, n = 1) {
+    if (typeof Bank === 'undefined' || !Bank.pouch) return;
+    const have = Bank.pouch[id] || 0;
+    Bank.pouch[id] = n < 0 ? Math.max(0, have + n) : Math.min(have + n, Math.max(have, pouchMax()));
+  },
   // parts for the Forge, into the pack
   parts(s, n) {
     const dr = makeRng((s.seed * 389 + s.n * 53) >>> 0), got = {};
@@ -43,7 +58,17 @@ const RE = {
     Run.stow(got, 0);
   },
   // for the next fight only: k is a fighter's kind, or 'all'
-  next(s, k, mods) { const N = s.nextFx = s.nextFx || {}; N[k] = Object.assign(N[k] || {}, mods); },
+  next(s, k, mods) {
+    const N = s.nextFx = s.nextFx || {}, prev = N[k] || {};
+    // Consecutive stops affect the same fight. Add Focus changes in either order,
+    // preserving a "no Focus" penalty and the other modifiers' existing rules.
+    if (mods.startFocus != null && prev.startFocus != null) {
+      const none = -FOCUS_MAX * 2;
+      const startFocus = prev.startFocus === none || mods.startFocus === none ? none : prev.startFocus + mods.startFocus;
+      mods = { ...mods, startFocus };
+    }
+    N[k] = Object.assign(prev, mods);
+  },
   // (v0.84.0) the rarer things an event can give
   // an ultimate's ring filled now, so it starts the next fight full (k: a kind, or 'all' on the field)
   ring(s, k) { for (const q of k === 'all' ? Run.field() : [k]) { const o = q === 'hero' ? s : (s.party || []).find(p => p.kind === q); if (o) o.od = OD_MAX; } },
@@ -257,7 +282,7 @@ const ROAD_EVENTS = {
       { name: 'THE COOK', friends: { mage: 'look', hero: 'tilt' }, cueWord: "on the road", text: 'Barley and onion, and a duskwing I found on the road this morning.' },
     ],
     choices: [
-      { label: 'Buy two bowls', sub: '-20 gold. Everyone heals 40% of max HP', need: s => s.gold >= 20, fx: s => { RE.gold(s, -20); RE.all(s, 0.4); },
+      { label: 'Buy two bowls', sub: '-20 gold. Everyone heals 40% of max HP', need: s => s.gold >= 20, blocked: RE.healLock, fx: s => { RE.gold(s, -20); RE.all(s, 0.4); },
         after: [
           { who: 'mage', mood: 'worried', text: "Could we swap? I think I've got the foot." },
           { who: 'hero', mood: 'neutral', friends: { mage: 'soft' }, cueWord: 'barley', text: "Here. Mine's mostly barley." },
@@ -472,7 +497,7 @@ const ROAD_EVENTS = {
           { who: 'hero', mood: 'worried', text: 'Watch your fingers.' },
           { say: 'The frozen sap breaks off clean. She keeps the biggest lump of amber for the forge.' },
         ], gain: '+1 material for the Forge  ·  Cold hands next fight' },
-      { label: 'Wait for it to soften', sub: 'Everyone loses 10% of max HP to the cold. +1 Honey', fx: s => { RE.all(s, -0.1); RE.bottle('honey'); },
+      { label: 'Wait for it to soften', sub: 'Everyone loses 10% of max HP to the cold. +1 Honey', need: () => RE.room('honey'), needSay: 'Honey pouch full', fx: s => { RE.all(s, -0.1); RE.bottle('honey'); },
         after: [
           { who: 'hero', mood: 'neutral', text: 'It goes soft when it warms up. We just wait.' },
           { who: 'mage', mood: 'worried', text: 'How long?' },
@@ -1060,7 +1085,7 @@ const ROAD_EVENTS = {
             { who: 'hero', mood: 'half', text: "How does he like his eggs?" },
             { name: 'THE OLD MINER', text: "Fried.", friends: { healer: 'look', mage: 'laugh' }, cueWord: 'Fried' },
           ], gain: '+40 gold  ·  +2 materials for the Forge' } },
-      { label: 'Walk him up to daylight', sub: '+1 Potion. Everyone starts the next fight with 1 less Focus', fx: s => { RE.bottle('potion'); RE.next(s, 'all', { startFocus: -1 }); },
+      { label: 'Walk him up to daylight', sub: '+1 Potion. Everyone starts the next fight with 1 less Focus', need: () => RE.room('potion'), needSay: 'Potion pouch full', fx: s => { RE.bottle('potion'); RE.next(s, 'all', { startFocus: -1 }); },
         after: [
           { who: 'healer', mood: 'neutral', text: "If you can show us the way out, I can fix that arm in daylight." },
           { name: 'THE OLD MINER', text: "All right. Just till they're gone." },
@@ -1543,7 +1568,7 @@ Object.assign(ROAD_EVENTS, {
           { say: 'They leave the kite by the path with a stone on it, where its owner might look.' },
           { who: 'archer', mood: 'cocky', text: "I'm keeping the string. It's good string." },
         ], gain: 'Tess and Sophie: bond +3  ·  Tess -30 HP  ·  Keepsake: Kite String' },
-      { label: 'Hold it up in the storm', sub: "{hero} loses 60 HP. {hero}'s ultimate starts the next fight full", fx: s => { RE.hurt(s, 'hero', 60); RE.ring(s, 'hero'); },
+      { label: 'Hold it up in the storm', sub: "{hero} loses 60 HP. {hero}'s ultimate starts the next fight full", blocked: RE.ringLock, fx: s => { RE.hurt(s, 'hero', 60); RE.ring(s, 'hero'); },
         after: [
           { who: 'hero', mood: 'hurt', text: 'Ow.' },
           { who: 'mage', mood: 'surprised', friends: { duelist: 'look' }, cueWord: 'hair', text: "Your hair's standing straight up!" },
@@ -1704,10 +1729,16 @@ const RoadEv = {
     this.E = null; Bank.save(); RunUI.open('map');
   },
 
+  // Recheck the same requirements on selection as when displaying the choice.
+  lockedReason(c, s) {
+    if (c.need && !c.need(s)) return c.needSay || 'Not enough gold';
+    return c.blocked ? c.blocked(s) : '';
+  },
   // a choice taken: its cost now, then its after-talk
   choose(c) {
     const s = Run.s;
-    if (c.need && !c.need(s)) { RunUI.no(c.needSay || 'Not enough gold'); return; }          // (v0.84.0: needSay)
+    const reason = this.lockedReason(c, s);
+    if (reason) { RunUI.no(reason); return; }
     if (c.game) { this.game = { c, seq: [], at: 0, t0: App.wall + 0.6, n: 0, miss: false }; const r = makeRng((s.seed * 211 + s.n * 7) >>> 0), q = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } this.game.seq = q; this.phase = 'game'; return; }
     if (c.fight) {
       // the lines before it, then the fight; what comes after it waits in s.roadAfter
@@ -1737,8 +1768,14 @@ const RoadEv = {
     if (A.won.fx) A.won.fx(s);
     if (A.won.gold) { RE.gold(s, A.won.gold); if (RunUI.reward) RunUI.reward.gold += A.won.gold; }          // (on the reward screen's gold too)
     this.out = { gain: RE.costText((typeof A.won.gain === 'function' ? A.won.gain(s) : A.won.gain) || '', s), toReward: true };
+    // The reward already includes the extra gold. Keep a separate recap for special effects, gifts or other news.
+    const R = RunUI.reward, bonus = A.won.gold;
+    const covered = !this.out.gain || (bonus > 0 && this.out.gain === '+' + bonus + ' gold');
+    if (covered && !A.won.fx && R && !R.plain && !R.whoFor && !R.copyFor) {
+      this.out.onDone = () => { if (!this.out.items?.length) this.finish(); };
+    }
     this.play(A.won.after, 'done');
-    RunUI.open('event');
+    if (this.E) RunUI.open('event');          // an empty after-talk may already have opened the reward
     return true;
   },
   // (plan 21) a road fight that can be lost (Sable): everyone keeps what she left them (at least a quarter), the rest of
@@ -1773,7 +1810,11 @@ const RoadEv = {
 
   rows() {
     const s = Run.s;
-    if (this.phase === 'choose') return this.E.choices.map(c => ({ label: c.label, sub: RE.costText(c.sub, s), tall: true, act: () => this.choose(c), dim: c.need && !c.need(s) }));
+    if (this.phase === 'choose') return this.E.choices.map(c => {
+      const lockedReason = this.lockedReason(c, s);
+      return { label: c.label, sub: RE.costText(c.sub, s), tall: true, act: () => this.choose(c),
+        dim: !!lockedReason, lockedReason };
+    });
     if (this.phase === 'done') return [{ label: this.out && this.out.boon ? 'Choose a boon' : this.out && this.out.toReward ? 'On to the spoils' : 'On down the road', act: () => this.finish() }];
     return [];
   },

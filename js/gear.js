@@ -131,14 +131,14 @@ const GEAR = {
     fx: { cinderBurst: 1 }, text: 'The first time the wearer drops below 50% HP each fight, all enemies take 1 Burn.',
     fx5: { cinderBurst: 2 }, text5: 'The first time the wearer drops below 50% HP each fight, all enemies take 2 Burn.', embers: 200 },
   rallyCoat:    { name: 'Rally Coat', slot: 'armor', rar: 4, relic: true, bench: true, stat: { hp: 80, def: 9, res: 7 },
-    fx: { entryFocus: 1 }, text: 'Any CLEAN swap attack gives all other active allies 1 Focus.',
-    fx5: { entryFocus: 2 }, text5: 'Any CLEAN swap attack gives all other active allies 2 Focus.', embers: 200 },
+    fx: { entryFocus: 1 }, text: 'Any swap attack gives all other active allies 1 Focus.',
+    fx5: { entryFocus: 2 }, text5: 'Any swap attack gives all other active allies 2 Focus.', embers: 200 },
   dawnChime:    { name: 'Dawn Chime', slot: 'charm', rar: 4, relic: true, bench: true, stat: { spd: 2, hp: 50 },
-    fx: { entryCharge: 15 }, text: "A CLEAN swap attack fills 15% of the attacker's ultimate ring.",
-    fx5: { entryCharge: 25 }, text5: "A CLEAN swap attack fills 25% of the attacker's ultimate ring.", embers: 200 },
+    fx: { entryCharge: 15 }, text: "Your swap attack fills 15% of the attacker's ultimate ring.",
+    fx5: { entryCharge: 25 }, text5: "Your swap attack fills 25% of the attacker's ultimate ring.", embers: 200 },
   tempoDial:    { name: 'Tempo Dial', slot: 'charm', rar: 4, relic: true, bench: true, relicWeight: 0.5, stat: { spd: 3, crit: 2 },
-    fx: { entryHaste: 1 }, text: 'A CLEAN swap attack recharges in 2 party turns instead of 3.',
-    fx5: { entryHaste: 1, entryRefund: 1 }, text5: 'A CLEAN swap attack recharges in 2 party turns instead of 3 and grants the attacker 1 Focus.', embers: 200 },
+    fx: { entryHaste: 1 }, text: 'Your swap attack recharges in 2 party turns instead of 3.',
+    fx5: { entryHaste: 1, entryRefund: 1 }, text5: 'Your swap attack recharges in 2 party turns instead of 3 and grants the attacker 1 Focus.', embers: 200 },
   partingMantle: { name: 'Parting Mantle', slot: 'armor', rar: 4, relic: true, bench: true, relicWeight: 0.5, stat: { hp: 90, def: 8, res: 8 },
     fx: { partingWard: 0.06 }, text: "On each fighter's first swap out, allies who stay get a shield worth 6% of that fighter's max HP. Shields don't stack.",
     fx5: { partingWard: 0.09 }, text5: "On each fighter's first swap out, allies who stay get a shield worth 9% of that fighter's max HP. Shields don't stack.", embers: 200 },
@@ -263,7 +263,7 @@ const gearFx = (G, lv = 0) => (lv >= TEMPER_MAX && G.fx5 ? G.fx5 : G.fx) || null
 const gearText = (G, lv = 0) => (lv >= TEMPER_MAX && G.text5 ? G.text5 : G.text) || '';
 const gearName = p => GEAR[p.id].name + gearSuffix(p.lv);
 // "STR +14  ·  CRIT DMG +10%"
-const statText = (k, v) => STAT_NAME[k] + ' +' + v + (k === 'crit' || k === 'cdmg' ? '%' : '');
+const statText = (k, v) => STAT_NAME[k] + (v > 0 ? ' +' : ' ') + v + (k === 'crit' || k === 'cdmg' ? '%' : '');
 
 // Everything a set of pieces ([{ id, lv }]) adds: stats (hp among them) and the changes to a fight.
 function gearTotals(pieces) {
@@ -300,7 +300,7 @@ const Forge = {
     Bank.embers -= embers;
   },
   // Each returns null when done, or why not.
-  craft(id) {
+  craft(id, equipEmpty = true) {
     const G = GEAR[id];
     if (!G || G.relic || !Bank.knows(id)) return 'No blueprint';
     const no = this.short(G.needs, G.embers);
@@ -308,7 +308,12 @@ const Forge = {
     this.pay(G.needs, G.embers);
     const p = { uid: Bank.uid++, id, lv: 0 };
     Bank.gear.push(p);
-    { const W = Bank.wornOf(G.slot === 'weapon' ? G.who || 'hero' : 'hero'); if (!Bank.piece(W[G.slot])) W[G.slot] = p.uid; }      // an empty slot (its owner's, for a weapon): put it straight on
+    // The town reveal lets the player decide who gets it, including leaving
+    // the slot empty. Calls without a reveal still fill an empty slot.
+    if (equipEmpty) {
+      const W = Bank.wornOf(G.slot === 'weapon' ? G.who || 'hero' : 'hero');
+      if (!Bank.piece(W[G.slot])) W[G.slot] = p.uid;
+    }
     Bank.save();
     return null;
   },

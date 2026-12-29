@@ -66,8 +66,11 @@ Object.assign(MOVES, {
   pltAlong: { name: 'Along the Top', who: 'pilot', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.25, prep: pltAlongPlan, lead: [], blows: pltBare(4), tail: pltTail('twBf'), end: 1.5, camTall: 190 },
   pltWalk: { name: 'I\'LL WALK YOU IN', who: 'pilot', ult: true, ranged: true, spread: 'row', mix: true, wild: true, delay: 1.5, prep: pltWalkPlan, lead: [], blows: pltBare(9), tail: [[0.5, 'twBf', 0], [0.95, 'arU', 0.36], [2.3, 'arU', 0], [2.5, 'runH', 0.2], [3.12, 'runH', 0], [3.36, 'idle', 0.24]], end: 3.4, camTall: 150 },
 });
+KITS.pilot.phaseMove = (F, u) => !u.pltHalf && u.hp / u.hpMax <= PLT_HALF ? 'pltFogIn' : null;
 function plt2Ai(F, u) {
-  const m = u.mem, k = u.hp / u.hpMax; if (k <= PLT_HALF && !u.pltHalf) { u.pltHalf = true; m.plt2 = 0; return 'pltFogIn'; } if (!u.pltHalf) return null;
+  const m = u.mem, k = u.hp / u.hpMax, phase = KITS.pilot.phaseMove(F, u);
+  if (phase) { u.pltHalf = true; m.plt2 = 0; return phase; }
+  if (!u.pltHalf) return null;
   if (k <= PLT_LAST && !m.pltUlt) { m.pltUlt = true; return twnDid(u, 'pltWalk'); } if (!m.plt2) { m.plt2 = 1; return twnDid(u, F.rng() < 0.5 ? 'pltWhich' : 'pltHaul'); } return null;
 }
 const plt2List = (F, u) => (u.pltHalf ? [['pltWhich', 1.7], ['pltHaul', 1.6], ['pltAlong', 1.7]] : []);

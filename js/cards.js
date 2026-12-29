@@ -70,6 +70,10 @@ const Cards = {
   },
   load(K) {
     const S = this.save(), job = {
+      // The town remembers the furthest area reached across runs in this slot.
+      // Boss identities still require a personal encounter or an owned card.
+      area: Math.max(1, ...[2,3,4,5,6].filter(n => Bank.story['reach'+n] || Bank.story['cleared'+(n-1)]),
+        typeof Run !== 'undefined' && Run.s && typeof areaOf === 'function' ? areaOf(Run.s) : 1),
       at: K.at, save: S, here: this.here(), met: this.met(), owed: this.owed(), pay: CARD_PAY, sat: this.sat(), calm: !uiMotion(), shop: K.at === 'town' ? this.wares() : null, embers: Bank.embers,
       opt: { sound: Settings.sound ? Settings.sfxVol : 0, music: Settings.musicVol, on: !!Settings.music && Settings.musicVol > 0 },
     };

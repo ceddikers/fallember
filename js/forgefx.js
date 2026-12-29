@@ -1,31 +1,43 @@
 'use strict';
 // Making a piece at the Forge (polish, 2026-12-23). It used to be a line of text over the list. Now the piece lies glowing on the anvil, the
 // hammer comes down on it (twice; three times for a rare one), sparks fly in the colour of its rarity, and it lifts off finished with
-// its name and what it does. Space during the blows goes to the finished piece. A weapon can be equipped right there. Tempering is one
+// its name and what it does. Space during the blows goes to the finished piece. Equip it or store it, even with reduced motion. Tempering is one
 // blow and never holds the list up: press again and the next blow starts.
 
 const ForgeShow = {
   on: null, sparks: [],
+  canShow(temper) { return App.live && (!temper || uiMotion()) && (App.screen === 'town' || (temper && App.screen === 'run')); },
   start(o) {
-    const G = GEAR[o.id]; if (!App.live || !uiMotion() || (App.screen !== 'town' && !(App.screen === 'run' && o.temper))) return false;          // (on the road too: the smith's temper)
+    const G = GEAR[o.id]; if (!this.canShow(o.temper)) return false;
     if (typeof StopFX !== 'undefined' && StopFX.on && !StopFX.on.then) StopFX.on = null;          // (one at a time)
     const n = o.temper ? 1 : G.rar >= 4 ? 3 : 2, at = Array.from({ length: n }, (_, i) => (o.temper ? 0.2 : 0.42 + i * 0.36));
-    this.on = Object.assign({ G, at, last: at[n - 1], hit: 0, t0: UIA.now(), col: (RARITY[G.rar] || RARITY[1]).col }, o); this.sparks = []; this.lastW = UIA.now();
+    const still = !uiMotion();
+    this.on = Object.assign({ G, at, last: at[n - 1], still, hit: still ? n : 0, t0: UIA.now(), col: (RARITY[G.rar] || RARITY[1]).col }, o); this.sparks = []; this.lastW = UIA.now();
     return true;
   },
-  t() { return UIA.now() - this.on.t0; },
+  t() { return this.on.still ? this.on.last + 1.2 : UIA.now() - this.on.t0; },
   shown() { return this.on ? this.t() - this.on.last - (this.on.temper ? 0.06 : 0.2) : -1; },
-  // who could put it on now: a weapon's fighter, when they have joined and it isn't on them already
-  wearer() { const o = this.on; if (o.temper || o.G.slot !== 'weapon' || !o.uid) return null; const k = o.G.who || 'hero'; return (k === 'hero' || rosterOpen(k)) && !Bank.wearer(o.uid) ? k : null; },
+  wearer() { const o = this.on; return o && !o.temper && o.uid && !Bank.wearer(o.uid) ? CraftTabs.recipient(o.id) : null; },
   key(code) {
     const o = this.on; if (!o) return false;
     const go = ACT_KEYS.has(code), back = DODGE_KEYS.has(code) || code === 'Backspace';
     if (o.temper) { if (this.t() > o.last + 0.06) { this.on = null; return false; } return true; }          // (after the blow the list has the keys again)
+    if (this.shown() >= 0 && ['Tab', 'ArrowLeft', 'ArrowRight', 'KeyQ', 'KeyE'].includes(code)) {
+      CraftTabs.cycle(o.id, code === 'ArrowLeft' || code === 'KeyQ' ? -1 : 1);
+      return true;
+    }
     if (!go && !back) return true;
     if (this.shown() < 0) { for (; o.hit < o.at.length; o.hit++); o.t0 = UIA.now() - o.last - 0.2; this.blow(o.at.length - 1); return true; }
     if (this.shown() < 0.25) return true;
     const k = this.wearer();
-    if (go && k) { const was = Bank.who; Bank.who = k; Forge.wear('weapon', o.uid); Bank.who = was; Sfx.play('equip'); Town.say(KITS[k].name + ' has it equipped'); } else Sfx.play('uiBack');
+    if (go && k) {
+      const was = Bank.who;
+      try { Bank.who = k; Forge.wear(o.G.slot, o.uid); } finally { Bank.who = was; }
+      Sfx.play('equip'); Town.say(KITS[k].name + ' equipped ' + o.G.name + '.');
+    } else {
+      Sfx.play('uiBack');
+      if (!Bank.wearer(o.uid)) Town.say(o.G.name + ' stored.');
+    }
     this.on = null; return true;
   },
   PX: 320, PY: 226,
@@ -59,7 +71,10 @@ const ForgeShow = {
     g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(1 + squash * 0.18, 1 - squash * 0.3); g.drawImage(c, -Math.round(c.width / 2), -c.height); g.restore();
   },
   draw() {
-    const o = this.on; if (!o) return; if (Options.open) { o.t0 += UIA.now() - this.lastW; this.lastW = UIA.now(); }
+    const o = this.on; if (!o) return;
+    if (!TK.live()) { o.t0 += UIA.now() - this.lastW; this.lastW = UIA.now(); }
+    if (!o.temper) UI.keyHits.length = 0; // The buttons behind the reveal are not active.
+    if (!uiMotion()) { o.still = true; o.hit = o.at.length; this.sparks = []; }
     const g = UI.g, t = this.t(), w = UIA.now(), dt = clamp(w - this.lastW, 0, 0.05), S = this.shown(); this.lastW = w;
     while (o.hit < o.at.length && t >= o.at[o.hit]) this.blow(o.hit++);
     if (o.temper && t > o.last + 0.9) { this.on = null; return; }
@@ -68,7 +83,7 @@ const ForgeShow = {
     const up = S > 0 && !o.temper ? uiBack(S, 0.32) : 0, heat = S > 0 ? Math.max(0, 0.9 - S * 1.6) : clamp(1 - o.hit * (0.35 / o.at.length), 0.55, 1), px = this.PX, py = this.PY;
     // the fire's light on everything, stronger as the hammer lands
     { const G = g.createRadialGradient(px, py - 10, 6, px, py - 10, 190); const L = 0.32 + (since < 0.2 ? 0.45 * (1 - since / 0.2) : 0); G.addColorStop(0, `rgba(255,170,80,${L})`); G.addColorStop(0.5, `rgba(200,70,24,${L * 0.45})`); G.addColorStop(1, 'rgba(120,30,10,0)'); g.fillStyle = G; g.fillRect(0, 0, UW, UH); }
-    if (up > 0 && o.G.rar >= 3) { g.save(); const n = o.G.rar >= 4 ? 14 : 9; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + w * 0.35, R0 = (o.G.rar >= 4 ? 170 : 120) * Math.min(1, up), d = 0.05 + 0.02 * Math.sin(w * 1.3 + i * 2); g.globalAlpha = 0.16 * inn; g.fillStyle = o.col; g.beginPath(); g.moveTo(px, 118); g.lineTo(px + Math.cos(a - d) * R0, 118 + Math.sin(a - d) * R0); g.lineTo(px + Math.cos(a + d) * R0, 118 + Math.sin(a + d) * R0); g.fill(); } g.restore(); }
+    if (!o.still && up > 0 && o.G.rar >= 3) { g.save(); const n = o.G.rar >= 4 ? 14 : 9; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + t * 0.35, R0 = (o.G.rar >= 4 ? 170 : 120) * Math.min(1, up), d = 0.05 + 0.02 * Math.sin(t * 1.3 + i * 2); g.globalAlpha = 0.16 * inn; g.fillStyle = o.col; g.beginPath(); g.moveTo(px, 118); g.lineTo(px + Math.cos(a - d) * R0, 118 + Math.sin(a - d) * R0); g.lineTo(px + Math.cos(a + d) * R0, 118 + Math.sin(a + d) * R0); g.fill(); } g.restore(); }
     this.anvil(g, px, py + kick, S > 0 ? Math.max(0, 1 - S * 2) : 1);
     this.piece(g, px, lerp(py + 2 + kick, 150, up), 4, heat, since < 0.1 ? 1 - since / 0.1 : 0);
     const H = this.swing(t); if (!H.gone && !(S > 0)) { g.save(); g.imageSmoothingEnabled = false; g.translate(px + 50, py - 34 + kick); g.rotate(-H.a); g.drawImage(this.art(), -52, -6); g.restore(); }
@@ -81,19 +96,39 @@ const ForgeShow = {
       else if (k > 0) {
         g.save(); g.globalAlpha *= k; const T = bigText(nm.toUpperCase(), uiTextW(nm) > 130 ? 2 : 3, '#fff4dc', { outline: INK, ow: 2, shear: -0.05 }); drawT(g, T, Math.round(px - T.tw / 2), 30 - Math.round((1 - k) * 10)); uiGems(px + (o.G.rar - 1) * 2.5, 76 + (T.extra || 0), o.G.rar); const who = this.wearer();
         const txt2 = [Object.entries(gearStat(o.G, o.lv || 0)).map(e => statText(e[0], e[1])).join('   '), gearText(o.G) || ''].filter(Boolean).join('. '), L = uiWrapLines(txt2, 400, {}); if (txt2) { r2Panel(g, 110, 158, 420, 10 + L.length * 11, { lean: 8 }); L.forEach((l, i) => uiText(l, px, 170 + i * 11, { color: CREAM, align: 'center' })); }
-        TK.foot(Bank.wearer(o.uid) ? KITS[Bank.wearer(o.uid)].name + ' has it equipped.' : 'Finished. It is with the rest of your gear.', who ? [['SPACE', 'equip on ' + KITS[who].name], ['SHIFT', 'not now']] : [['SPACE', 'done']]); g.restore();
+        if (who) {
+          const many = CraftTabs.recipients(o.id).length > 1;
+          r2Panel(g, 110, 245, 420, 75, { lean: 8 });
+          CraftTabs.compare(o.id, 0, 130, 256, 380, 310);
+          TK.foot('Ready to equip.', (many ? [['TAB', 'fighter']] : []).concat([['SPACE', 'equip on ' + KITS[who].name], ['SHIFT', 'store']]));
+        } else TK.foot('Finished.', [['SPACE', 'done']]);
+        g.restore();
       }
     } else if (!o.temper) TK.foot('', [['SPACE', 'skip']]);
     g.restore();
   },
 };
 {
-  const cr = Town.craft, te = Town.temper, ky = Town.key, dr = Town.draw, ck = Town.click;
+  const cr = Town.craft, te = Town.temper, ky = Town.key, dr = Town.draw, ck = Town.click, hv = Town.hover;
   Town.craft = function (id) { const n = Bank.gear.length, r = cr.apply(this, arguments); if (Bank.gear.length > n && ForgeShow.start({ id, uid: Bank.gear[Bank.gear.length - 1].uid })) this.msg = null; return r; };
   Town.temper = function (p) { const lv = p.lv, r = te.apply(this, arguments); if (p.lv > lv && ForgeShow.start({ id: p.id, lv: p.lv, temper: true })) { if (!(p.lv >= TEMPER_MAX && GEAR[p.id].fx5)) this.msg = null; } return r; };
   Town.key = function (code) { if (ForgeShow.on && this.mode !== 'street' && code !== 'Escape' && ForgeShow.key(code)) return true; return ky.apply(this, arguments); };
-  Town.click = function (x, y, button) { // (a click equips it only on the piece itself or on the words that say so: one to put this away used to change your weapon)
-    if (ForgeShow.on) { const on = Math.abs(x - ForgeShow.PX) < 90 && y > 40 && y < 158 || y > UH - 34; if (ForgeShow.key(button === 2 || (ForgeShow.shown() >= 0 && ForgeShow.wearer() && !on) ? 'ShiftLeft' : 'Space')) return; }
-     return ck.apply(this, arguments); };
+  Town.hover = function (x, y) { if (!ForgeShow.on || ForgeShow.on.temper) return hv.apply(this, arguments); };
+  Town.click = function (x, y, button) {
+    const o = ForgeShow.on;
+    if (o) {
+      const ready = ForgeShow.shown() >= 0 && ForgeShow.wearer();
+      if (ready && button === 0) {
+        const kind = CraftTabs.faceAt(o.id, x, y);
+        if (kind) return CraftTabs.choose(o.id, kind);
+        if (x >= 110 && x < 530 && y >= 245 && y < 320) return;
+      }
+      // The actual equip/store buttons are handled by uiKeyAt. Outside them
+      // only the finished item equips, so dismissing the reveal is safe.
+      const on = Math.abs(x - ForgeShow.PX) < 90 && y > 40 && y < 158;
+      if (ForgeShow.key(button === 2 || (ready && !on) ? 'ShiftLeft' : 'Space')) return;
+    }
+    return ck.apply(this, arguments);
+  };
   Town.draw = function () { const r = dr.apply(this, arguments); if (ForgeShow.on && (App.screen !== 'town' || this.mode === 'street')) ForgeShow.on = null; ForgeShow.draw(); return r; };
 }

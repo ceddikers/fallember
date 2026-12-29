@@ -1,5 +1,7 @@
 // Campaign encounters in the real game. Areas 1-3 by default, areas:[1,2,3,4,5,6] for the whole road.
 // ns overrides n per stage, e.g. ns:{boss:24,elite:10}. gifts:true equips prior boss gifts in areas 5 and 6.
+// streaks:true records peak party turns and actions per seed. Include 'duel' in stages for the first Rival duel without the other elites.
+// defenses:true records starting defenses, enemy moves, turns lost to Break, enemy-side streaks and the lowest HP fraction of any party member.
 //   node tools/audit.js tools/audit/fights.js out.json 6 '{"areas":[1],"skills":[0.4,0.6,0.8],"n":24}'      then node tools/audit/fights-table.js out.json
 // The party is set up as a run brings it there (SET below: level, gear, number of boons, bonds), the fight goes through Run.fight (or Run.duel), so scale,
 // places, act rules, boons, gear, upgrades and the ultimate's own gauge are the game's. Played by the auto-battle AI with a set share of clean presses (botMake).
@@ -100,7 +102,7 @@ async (S, N, A) => {
       for (const solo of duel ? [true, false] : [false]) ROWS.push({ name: (act === 1 && st === 'boss' ? '' : '') + e.name + (duel ? solo ? ' (alone)' : ' (together)' : ''), act, st, e, set: SET[act][i], solo: duel ? solo : null }); } });
     if (act === 2) ROWS.push({ name: 'The Rival (duel 1, alone)', act, st: 'elite', e: { name: 'The Rival', kinds: ['rival'] }, set: [4, SET[2][0][1], SET[2][0][2], SET[2][0][3]], duel1: true });
     for (const [name, kinds, a, lv, more] of OPT) if (a === act) ROWS.push({ name, act, st: 'opt', e: Object.assign({ name, kinds }, more), set: [lv, SET[act][2][1], SET[act][2][2], SET[act][2][3]] }); }
-  const want = ROWS.filter(R => A.stages.includes(R.st) && (!A.only || [].concat(A.only).some(o => R.name.toLowerCase().includes(o.toLowerCase()))));
+  const want = ROWS.filter(R => (A.stages.includes(R.st) || (R.duel1 && A.stages.includes('duel'))) && (!A.only || [].concat(A.only).some(o => R.name.toLowerCase().includes(o.toLowerCase()))));
   const cells = []; want.forEach(R => A.skills.forEach(k => { for (let i = 0; i < (A.ns?.[R.st] ?? A.n); i++) cells.push([R, k, i]); }));
   // (dealt out by fight number, so every tab has some of each)
   const mine = cells.filter((c, i) => (i * 7 + Math.floor(i / N)) % N === S), out = {};
@@ -115,14 +117,57 @@ async (S, N, A) => {
       if (!App.F && R.solo != null) RunUI.event.choices[R.solo ? 0 : 1].act();
       const F = App.F; if (!F) { O.err.push('no fight'); continue; }
       const H0 = F.units.filter(u => u.side === 'hero').concat(F.bench || []), B = botMake(F, { seed: seed * 31 + 7, skill, auto: true }), down = new Set(); let big = 0, bigBy = '', heroTurns = 0, t0 = null, last = null;
+      const peak = A.streaks && { seed, turns: 0, actions: 0, after: null, moves: [] };
+      const enemies = A.defenses && F.units.filter(u => u.side === 'enemy');
+      const defense = A.defenses && {
+        seed, duel: !!R.duel1, low: 1, moves: [], phases: 0, enemyRun: 0,
+        foes: enemies.map(u => ({ kind: u.kind, hp: u.hpMax, def: u.st.def, res: u.st.res, stagger: u.stagMax, acts: 0, lost: 0 }))
+      };
+      let consecutive = 0;
+      let seen = null, after = null, regular = 0;
+      const moves = [];
       while (!F.over && F.t < A.cap) {
         botStep(B); const hp = F.units.map(u => u.hp); F.step();
+        // A multi-hit move counts once. A lost enemy turn leaves the streak intact.
+        if ((peak || defense) && F.act && F.act !== seen) {
+          seen = F.act;
+          if (seen.actor.side === 'enemy') {
+            after = seen.id; regular = 0; moves.length = 0;
+            if (defense) {
+              defense.moves.push(seen.id);
+              const foe = defense.foes[enemies.indexOf(seen.actor)];
+              if (foe) foe.acts++;
+              if (seen.phaseOpener) defense.phases++;
+              if (!seen.free) defense.enemyRun = Math.max(defense.enemyRun, ++consecutive);
+            }
+          } else if (peak) {
+            moves.push(seen.id);
+            if (!seen.free) regular++;
+            peak.turns = Math.max(peak.turns, regular);
+            if (moves.length > peak.actions) {
+              peak.actions = moves.length; peak.after = after; peak.moves = moves.slice();
+            }
+          }
+          if (seen.actor.side === 'hero') consecutive = 0;
+        }
+        if (defense) {
+          for (const u of H0) defense.low = Math.min(defense.low, Math.max(0, u.hp) / u.hpMax);
+          for (const v of F.events) if (v.type === 'lost' && !v.why) {
+            const foe = defense.foes[enemies.indexOf(v.unit)];
+            if (foe) foe.lost++;
+          }
+        }
         if (t0 == null && F.stats.turns) t0 = F.t; if (F.turn !== last || F.stats.turns !== O.tn) { if (F.stats.turns !== O.tn && F.turn && F.turn.side === 'hero') heroTurns++; O.tn = F.stats.turns; last = F.turn; }
         for (const v of F.events) if (v.type === 'land' && v.act.actor.side === 'enemy') { const u = v.blow.struckU || v.blow.tgt || v.act.target; if (u && u.side === 'hero' && v.dmg / u.hpMax > big) { big = v.dmg / u.hpMax; bigBy = v.act.id + ' on ' + u.kind + ' (' + v.grade + ')'; } const j = F.units.indexOf(u); if (u && u.side === 'hero' && v.dmg / u.hpMax >= 0.5) { const q = v.act.id + ' ' + v.grade; (O.big[q] = O.big[q] || []).push([u.kind, +(v.dmg / u.hpMax).toFixed(2), j >= 0 && hp[j] >= u.hpMax * 0.98 ? 1 : 0, i, v.dmg / u.hpMax >= 1.4 ? (Run.s.boons || []).map(b => b.id || b).join('+') + ' |fx ' + Object.keys(u.fx || {}).join('+') : '']); } if (u && u.side === 'hero' && j >= 0 && hp[j] >= u.hpMax * 0.98 && u.down) O.one.push(v.act.id + ' on ' + u.kind + ' (' + v.grade + ') ' + Math.round(100 * v.dmg / u.hpMax) + '%'); }
         F.events.length = 0; for (const u of F.units) if (u.side === 'hero' && u.down) down.add(u.kind);
         if (F.over) F.nobDone = true;
       }
       const won = F.over === 'won' ? 1 : 0, hs = [...new Set(F.units.filter(u => u.side === 'hero').concat(F.bench || []))], es = F.units.filter(u => u.side === 'enemy');
+      if (peak) (O.streaks || (O.streaks = [])).push(peak);
+      if (defense) {
+        defense.low = +defense.low.toFixed(3);
+        (O.defenses || (O.defenses = [])).push(defense);
+      }
       if (!F.over) O.long++;
       O.won.push(won); O.t.push(+(F.t - (t0 || 0)).toFixed(1)); O.turns.push(F.stats.turns); O.ht.push(heroTurns); O.ko.push(down.size); O.hit.push([+big.toFixed(3), bigBy]);
       if (won) O.hp.push(+(hs.reduce((a, u) => a + Math.max(0, u.hp), 0) / hs.reduce((a, u) => a + u.hpMax, 0)).toFixed(3)); else { const b = es.find(u => KITS[u.kind].boss || KITS[u.kind].bossy) || es[0]; O.foe.push(+(Math.max(0, b.hp) / b.hpMax).toFixed(3)); }

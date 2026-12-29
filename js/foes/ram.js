@@ -487,7 +487,7 @@ ART.ram.actFx = function (V, a, t, due, dir) {
       if (safe || (g && g !== 'clean') || late) {
         a.fired.add('dis');
         // (from where its horns are now: the press may come a moment after the landing, when it is already driving on)
-        const T = Math.max(t, b.L), hf = trHornFront(av.p), ht = trHornTop(av.p), hx = av.x + hf.x * fl, hy = av.y + av.lift + hf.y, tx = av.x + ht.x * fl, ty = av.y + av.lift + ht.y;
+        const T = Math.max(t, b.L), P0 = av.p || ART.ram.poses.idle, hf = trHornFront(P0), ht = trHornTop(P0), hx = av.x + hf.x * fl, hy = av.y + av.lift + hf.y, tx = av.x + ht.x * fl, ty = av.y + av.lift + ht.y;
         if (safe) {
           Fx.kind('trBolt', { bolts: [[hx, hy, hx + dir * 6, av.y + 1], [tx, ty, hx - dir * 6, av.y + 1]], seed: 81, t0: T, life: 0.3, sp: 1.3, max: 2, forks: 0.3, floorY: av.y + 1 });
           Fx.kind('trScorch', { x: hx, y: av.y + 1, n: 5, k: 1.1, seed: 83, t0: T, life: 0.8 });

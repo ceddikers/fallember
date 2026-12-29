@@ -57,9 +57,9 @@ Object.assign(MOVES, {
     name: 'Rush Bite', who: 'crawler', reach: 40, delay: 0.9,
     lead: [[0.08, 'rbLow', 0.08], [0.4, 'rbRun', 0.32, 'lin']],
     blows: [
-      { at: 0.68, input: 'guard', wt: 4, str: 0.5, body: true, wind: -0.3, sfx: 'mcRush',
+      { at: 1.08, input: 'guard', wt: 4, str: 0.5, body: true, wind: -0.3, sfx: 'mcRush',
         keys: [[-0.12, 'rbRear', 0.16], [0, 'rbBite', 0.1, 'in'], [0.1, 'rbClamp', 0.1, 'out']] },
-      { at: 1.1, input: 'guard', wt: 6, str: 0.6, body: true, wind: -0.26, sfx: 'mcCrunch',
+      { at: 1.5, input: 'guard', wt: 6, str: 0.6, body: true, wind: -0.26, sfx: 'mcCrunch',
         keys: [[-0.16, 'rbHaul', 0.1], [0, 'rbWrench', 0.1, 'in'], [0.16, 'rbWrenchF', 0.16, 'out']] },
     ],
     tail: [[0.36, 'backA', 0.2], [0.76, 'backB', 0.4, 'lin'], [0.94, 'idle', 0.18, 'out']], end: 0.96,

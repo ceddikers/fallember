@@ -19,9 +19,9 @@ const ArenaCalls = {
 Object.assign(MOVES, {
   // The Old Mammoth. He leads and it follows: four times he drives his sword into the ground and a foot lands, and what runs through the floor from it hits everybody. Then he cuts upwards and it throws the ground they're standing on, and comes down on them with both front feet as he does. Each wave is as good as its tap.
   callMammoth: {
-    name: 'The Old Mammoth', who: 'hero', ranged: true, cost: 6, delay: 1.4, power: ULT_POWER.hero, kind: 'ult', ult: true, noCut: true, all: true, el: 'earth', ultWord: 'TAP', ownClock: true, call: 'stone',
+    name: 'The Old Mammoth', who: 'hero', ranged: true, cost: 6, delay: 1.4, power: 1.2, kind: 'ult', ult: true, noCut: true, all: true, el: 'earth', ultWord: 'TAP', ownClock: true, call: 'stone',
     hint: 'Call the Old Mammoth to hit all enemies 6 times. Press the key each time it steps.',
-    note: 'Each tap powers its own hit. The last one is the strongest.',
+    note: 'Each tap powers its own hit. The last one is the strongest. Get every tap clean for one more hit.',
     qte: { groups: [[0, 1, 2, 3], [4], [5]] },
     lead: [[0.1, 'ready', 0.1], [0.36, 'sbLift', 0.2], [0.58, 'sbPlant', 0.06, 'in'], [0.72, 'sbPlantF', 0.12], [1.1, 'sbHold', 0.24], [3.2, 'sbCoil', 0.24], [3.46, 'sbTear', 0.1, 'in'], [3.62, 'sbTearF', 0.12, 'out']],
     blows: [
@@ -40,7 +40,7 @@ Object.assign(MOVES, {
   },
   // The Lion and the Man. He's got the end of its braid in his free hand, and how long he leaves it is what it does: short, short, long, twice over. He does with his sword what it does with its paws. For the last one he lets go of the braid altogether. The first six leave Marks on everybody and the last one spends them.
   callLion: {
-    name: 'The Lion and the Man', who: 'duelist', ranged: true, cost: 6, delay: 1.6, power: ULT_POWER.duelist, kind: 'ult', ult: true, noCut: true, all: true, el: 'fire', ultWord: 'KEY', ownClock: true, call: 'fire',
+    name: 'The Lion and the Man', who: 'duelist', ranged: true, cost: 6, delay: 1.6, power: 1.5, kind: 'ult', ult: true, noCut: true, all: true, el: 'fire', ultWord: 'KEY', ownClock: true, call: 'fire',
     hint: 'Call the lion to hit all enemies 7 times. Short, short, long.',
     note: 'Clean hits build Marks on every enemy. The last hit spends them all for +30% damage per Mark.',
     qte: { groups: [[0, 1, 2], [3, 4, 5], [6]] },
@@ -89,7 +89,7 @@ Object.assign(MOVES, {
   },
   // The Black Peacock. Her bell gives the rhythm, the bird's eyes blink it, and you ring it back: each of the five answers opens one ring of its eyes, from the inside out. Then the rings go off one after the other in the rhythm she rang (each as good as its note), and last the big eye in the middle, three times and once more. It spends her Resonance.
   callPeacock: {
-    name: 'The Black Peacock', who: 'healer', ranged: true, cost: 6, delay: 1.4, power: ULT_POWER.healer, kind: 'ult', ult: true, noCut: true, all: true, ultWord: 'SHOT', ownClock: true, call: 'glass',
+    name: 'The Black Peacock', who: 'healer', ranged: true, cost: 6, delay: 1.4, power: 2.1, kind: 'ult', ult: true, noCut: true, all: true, ultWord: 'SHOT', ownClock: true, call: 'glass',
     hint: 'Call the Black Peacock to hit all enemies 9 times. Spend all Resonance.',
     note: 'Listen to 5 notes, then play them back. Each note powers one of its volleys.',
     prompt: () => '',          // (what to do stands with the notes, in the black bar)

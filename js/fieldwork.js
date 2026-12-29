@@ -87,7 +87,7 @@ if (typeof document === 'undefined') {
         const F = FIELDS[m.id], pic = b => { const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); return c; };
         const same = new Map(); FieldPics(m.props, ImageBitmap, b => { if (!same.has(b)) { same.set(b, pic(b)); b.close(); } return same.get(b); });
         Object.assign(F, m.props);
-        if (m.keep && F.keep) m.keep.forEach((v, i) => { F.keep[i].length = 0; for (const q of v) F.keep[i].push(q); });
+        if (Array.isArray(m.keep) && F.keep) m.keep.forEach((v, i) => { F.keep[i].length = 0; for (const q of v) F.keep[i].push(q); });
         Stage.cache[m.id] = { bg: pic(m.bg), front: pic(m.front), wounds: m.wounds };
       }
       if (m.bg) { m.bg.close(); m.front.close(); }

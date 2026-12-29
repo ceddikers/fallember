@@ -843,7 +843,7 @@ const Street = {
   drawHud(t) {
     // (v0.57.6) the cursor over a building shows its name too, as standing at its door does
     const cam = Math.round(this.cam), g = UI.g, near = this.near();
-    let P = (App.mouse && this.placeAt(...App.mouse)) || near;
+    let P = (App.mouse && this.placeAt(...App.mouse)) || near, label = null;
     TK.embers();
     // (2026-12-10) walking away, the name fades out as it faded in, instead of blinking off
     if (P) { this.hudLast = P; this.hudGone = null; this.hudAt = P === near; } else if (this.hudLast && this.hudGone == null) this.hudGone = UIA.now();
@@ -853,9 +853,11 @@ const Street = {
       const age = UIA.since('street.at', P.id), k = out > 0 ? 1 - out : ease(age, 0.14), name = P.name.toUpperCase(), at = out > 0 ? this.hudAt : P === near;
       if (out > 0) UIA.since('street.at', '');
       const T = bigText(name, 1, at ? HOT[0] : P.open ? HOT[1] : HY.dim, at ? { outline: HOT[4] } : { outline: INK }), w = Math.max(T.tw + 40, 96), h = 20;
-      const x = Math.round(clamp(P.x - cam, w / 2 + 6, AW - w / 2 - 6) - w / 2 + (at ? 4 * back(age, 0.22) : 0));
+      const half = Math.max(w, P.open ? 0 : uiTextW(TOWN_WAITS[P.id] || 'Closed for now')) / 2;
+      const x = Math.round(clamp(P.x - cam + (at ? 4 * back(age, 0.22) : 0), half + 6, AW - half - 6) - w / 2);
       let y = P.label - streetG(P.x) + Math.round(streetF(P.x)) + STREET.DY + Math.round((1 - k) * 6);
       if (x + w > AW - 150 && y < 46) y = 46;          // (clear of the embers, top right)
+      label = { left: x + w / 2 - half, right: x + w / 2 + half, y };
       g.save(); g.globalAlpha = clamp(k * 1.2, 0, 1);
       if (at && P.open) { slab(g, x + 4, y + 4, w, h, 8, '#05040a', 8); blade(g, x, y, w, h, 8, 8, steel); }
       else { slab(g, x + 3, y + 3, w, h, 8, '#05040a'); slab(g, x, y, w, h, 8, '#191213'); g.fillStyle = P.open ? HOT[3] : '#3a2a26'; g.fillRect(x + 7, y + 4, 2, h - 8); g.fillStyle = '#3a1a16'; g.fillRect(x, y + h, w - 8, 1); }
@@ -865,24 +867,24 @@ const Street = {
       else uiText(TOWN_WAITS[P.id] || 'Closed for now', Math.round(x + w / 2), y + h + 12, { color: HY.dim, align: 'center', edge: 'line' });          // (2026-12-10: says when it opens)
       g.restore();
     } else UIA.since('street.at', '');
-    Town.drawMsg();
     // (2026-12-10) before the first run: where to go. A new player was left on the street with no idea where the road starts.
     const ups = !!Bank.runs && typeof Ups !== 'undefined' && Ups.waiting().length > 0;          // (plan 70) and when someone has an upgrade to pick
     if ((!Bank.runs || ups) && !(P && P.id === 'gate')) {
       const G = STREET_PLACES.find(q => q.id === 'gate'), right = G && G.x > Walker.x, k = Math.sin(App.wall * 3);
       const T = bigText(ups ? 'PICK YOUR UPGRADES AT THE GATE' : 'THE ROAD STARTS AT THE GATE', 1, HOT[0], { outline: HOT[4] }), w = T.tw + 50, x = (right ? AW - w - 10 : 10) + Math.round(k * 2) * (right ? 1 : -1);
-      slab(g, x + 4, 72, w, 20, 8, '#05040a', 8); blade(g, x, 68, w, 20, 8, 8, steel);
-      drawT(g, T, x + (right ? 16 : 30), 68 + Math.round((20 - T.th) / 2));
+      const y = label && label.right + 8 > x && label.left < x + w + 8 && label.y < 96 && label.y + 44 > 68 ? label.y + 44 : 68;
+      slab(g, x + 4, y + 4, w, 20, 8, '#05040a', 8); blade(g, x, y, w, 20, 8, 8, steel);
+      drawT(g, T, x + (right ? 16 : 30), y + Math.round((20 - T.th) / 2));
       // an arrow pointing the way
       const ax = right ? x + w - 16 : x + 14, d = right ? 1 : -1;
       g.fillStyle = HOT[0];
-      for (let j = 0; j < 4; j++) g.fillRect(ax + d * j, 74 + j, 1, 8 - j * 2);
-      g.fillRect(right ? ax - 6 : ax + 1, 77, 6, 2);
+      for (let j = 0; j < 4; j++) g.fillRect(ax + d * j, y + 6 + j, 1, 8 - j * 2);
+      g.fillRect(right ? ax - 6 : ax + 1, y + 9, 6, 2);
     }
     // the footer: the door he stands at in plain words, and the keys
     const PL = near && typeof PLACES !== 'undefined' ? PLACES.find(q => q.id === near.id) : null;
     const say = near ? (near.open ? (typeof TownReady !== 'undefined' && TownReady.says(near.id) ? near.name + ': ' + TownReady.says(near.id) : PL ? near.name + ': ' + PL.text : near.name) : near.name + ': ' + (TOWN_WAITS[near.id] || 'closed for now') + '.') : 'Walk to a door, or click a building to go there.';
-    TK.foot(say, [['ARROWS', Settings.townRun === false ? 'walk' : 'run'], ['SHIFT', Settings.townRun === false ? 'run' : 'walk']].concat(near && near.open ? [['SPACE', 'enter']] : [], [['TAB', 'list'], ['ESC', 'options']]));          // (2026-12-10) SPACE only at an open door
+    TK.foot(say, [['ARROWS', Settings.townRun === false ? 'walk' : 'run'], ['SHIFT', Settings.townRun === false ? 'run' : 'walk']].concat(near && near.open ? [['SPACE', 'enter']] : [], [['TAB', 'list'], ['ESC', 'options']]), Town.denyT, Town.msg);
     TK.version();
   },
 };

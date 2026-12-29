@@ -60,9 +60,9 @@ Object.assign(MOVES, {
     name: 'Dart', who: 'moth', reach: 12, delay: 0.9,
     lead: [[0.1, 'lmLift', 0.1], [0.46, 'dtDive', 0.36, 'in']],
     blows: [
-      { at: 0.72, input: 'guard', wt: 4, str: 0.4, wind: -0.26, sfx: 'lmDart', body: true, dart: 1,
+      { at: 1.11, input: 'guard', wt: 4, str: 0.4, wind: -0.26, sfx: 'lmDart', body: true, dart: 1,
         keys: [[0, 'dt1', 0.26, 'in'], [0.12, 'dt1F', 0.12, 'out']] },
-      { at: 1.02, input: 'guard', wt: 4, str: 0.38, wind: -0.1, sfx: 'lmFlap', body: true, dart: 2,
+      { at: 1.41, input: 'guard', wt: 4, str: 0.38, wind: -0.1, sfx: 'lmFlap', body: true, dart: 2,
         keys: [[0, 'dt2', 0.12, 'in'], [0.14, 'dt2F', 0.14, 'out']] },
     ],
     tail: [[0.36, 'lmOut', 0.22], [0.76, 'home', 0.4]], end: 0.78,

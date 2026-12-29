@@ -1,6 +1,6 @@
 'use strict';
 // Three Fields • a seat at the table. The character is tied to a real
-// Fields deck. Classic's unlocks, stakes and house rules stay in Classic.
+// Fields deck. Opponent art follows the same area rules as their cards.
 const TPFieldSeats=(()=>{
   const U=TPUI,F=TPFields,B=TPFeel;
   const {round,floor,min,max,cos,sin,PI}=Math;
@@ -10,16 +10,24 @@ const TPFieldSeats=(()=>{
   const premade={...F.rosters,...F.featured};
   const rivals=[
     ['dealer','Crossroads','xDealer',.60,.31,'A balanced mix of all four suits.'],
-    ['smith','Steel rush','xGrinder',.46,.32,'Blades cut down your biggest allies.'],
+    ['smith','Steel rush','xGrinder',.46,.32,'Blades wound. Rush finishes the job.'],
     ['gate','Stone circle','xRoped',.54,.34,'Stones hold the line against Blades.'],
-    ['scholar','Second wind','xSurveyor',.55,.29,'Cups strengthen a crowded pot.'],
+    ['scholar','Second wind','xSurveyor',.55,.29,'Cups strengthen wounded allies.'],
     ['spar','Wild leaves','xFell',.49,.36,'Leaves move between pots for fresh Arrivals.'],
     ['charm','Lucky draw','xTamer',.52,.31,'Extra draws keep the hand full.'],
     ['judge','Last Call','xMagistrate',.55,.23,'Sacrifices turn Farewells into fuel.']
-  ].map(([id,deck,art,x,y,tip])=>({id,deck,art,x,y,tip,name:TP.FOES.find(f=>f.id===id).name}));
+  ].filter(([id])=>!TP.host || (TP.host.at==='town' ?
+    (TP.host.here||['dealer']).includes(id) : id==='dealer'))
+    .map(([id,deck,originalArt,x,y,tip])=>({id,deck,originalArt,x,y,tip}));
   const surprise={name:'RANDOM',deck:'Any opponent',tip:'Let the house choose your opponent.'};
   const chairs=[...rivals,surprise], turns=['Random','You','Opponent'];
-  const load=()=>CardFace.fetch(rivals.map(f=>f.art));
+  function load() {
+    for (const f of rivals) {
+      f.art=TPFieldUnlocks.portrait(f.originalArt,f.id);
+      f.name=TPFieldUnlocks.name(f.id);
+    }
+    CardFace.fetch(rivals.map(f=>f.art));
+  }
   const wrap=(i,n)=>(i+n)%n;
 
   // Keep the original custom deck readable in older builds. Saving a
@@ -27,31 +35,48 @@ const TPFieldSeats=(()=>{
   const key='tp.fields.deck.2',more='tp.fields.cases.1';
   function library(ids){
     const read=k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
+    const campaign=!!TP.host;
+    const fit=d=>campaign?TPFieldUnlocks.playerDeck(d,ids):d;
+    const lists=Object.fromEntries(Object.entries(premade).map(([k,d])=>[k,fit(d)]));
     const expand=old=>{
-      if(F.valid(old))return old;
+      if(F.valid(old))return fit(old);
       if(!Array.isArray(old)||old.length!==12||new Set(old).size!==12||!old.every(id=>ids.includes(id)))return;
       const score=list=>list.filter(id=>old.includes(id)).length;
-      const closest=Object.values(premade).sort((a,b)=>score(b)-score(a))[0];
+      const closest=Object.values(lists).sort((a,b)=>score(b)-score(a))[0];
       return [...old,...closest.filter(id=>!old.includes(id))].slice(0,F.SIZE);
     };
-    const own=read(key), rest=read(more), classic=expand(TP.save.deck), legacy=expand(read('tp.fields.deck.1'));
-    const lists={...premade}, slots=[];
-    if(classic)lists['Classic + 8']=classic;
-    if(F.valid(own))slots.push(own);
-    else if(legacy)lists['Custom + 8']=legacy;
-    if(Array.isArray(rest))slots.push(...rest.filter(d=>F.valid(d)));
+    const slots=[];
+    // Campaign decks belong to the same save slot as the collection.
+    // Browser cases remain intact for standalone play.
+    if(campaign) {
+      const saved=TP.save.fields?.decks;
+      if(Array.isArray(saved))slots.push(...saved.filter(d=>F.valid(d)));
+    } else {
+      const own=read(key),rest=read(more),legacy=expand(read('tp.fields.deck.1'));
+      if(F.valid(own))slots.push(own);
+      else if(legacy)lists['Custom + 8']=legacy;
+      if(Array.isArray(rest))slots.push(...rest.filter(d=>F.valid(d)));
+    }
+    const imported=expand(TP.save.deck);
+    if(imported && TP.save.deck.some(id=>!TP.parts.START_DECK.includes(id)))
+      lists['Imported']=imported;
     const label=i=>i?'Custom '+(i+1):'Custom';
-    slots.forEach((list,i)=>lists[label(i)]=list);
+    slots.forEach((list,i)=>lists[label(i)]=fit(list));
     function save(name,draft){
-      if(!F.valid(draft))return;
-      let i=slots.indexOf(lists[name]);
+      if(!F.valid(draft)||!draft.every(id=>ids.includes(id)))return;
+      let i=slots.findIndex((_,j)=>label(j)===name);
       if(i<0){
         const same=slots.findIndex(d=>d.every(id=>draft.includes(id)));
         if(same>=0)return label(same);
         i=slots.length;
       }
       const next=slots.slice();next[i]=draft;
-      try{localStorage.setItem(i?more:key,JSON.stringify(i?next.slice(1):draft));}
+      try{
+        if(campaign){
+          TP.save.fields={...TP.save.fields,decks:next};
+          TP.parts.keep();
+        }else localStorage.setItem(i?more:key,JSON.stringify(i?next.slice(1):draft));
+      }
       catch{return;}
       slots[i]=lists[label(i)]=draft;
       return label(i);
@@ -105,14 +130,16 @@ const TPFieldSeats=(()=>{
     rect(x+5,base,w-10,15,'#130e12');text(f.deck,cx,base+11,on?gold:'#e0c395');
     if(on)rect(x+7,y+h-4,w-14,2,'#ffae48');
   }
-  function open({shelf,selected,editor,exit,rules,start,button,feltBox,giltHeading}){
+  function open({shelf,selected,editor,exit,rules,start,button,feltBox,giltHeading,fixed=false,heading,cupFoe}){
     let foe=0, cursor=0, seat=0, mine=selected, timed=Proto.t, tab=0, page=0;
+    if(cupFoe)foe=rivals.findIndex(f=>f.id===cupFoe);
     let manual=false, carried=null, returning=null;
     let lastHover=-1;
     const lists=shelf.lists, saved=Object.keys(lists).filter(k=>!premade[k]);
     const pools=[Object.keys(premade),saved];
     const emblem={'Crossroads':'xBell','Wild leaves':'xHunter','Steel rush':'xLancer',
       'Stone circle':'s6','Second wind':'c3','Lucky draw':'xOcto','Last Call':'xReaper'};
+    for(const k of Object.keys(emblem)) emblem[k]=TPFieldUnlocks.portrait(emblem[k]);
     CardFace.fetch(Object.values(emblem));
     const state=()=>({foe:rivals[foe],mine,manual,seat:turns[seat],deck:lists[mine]});
     const tabFor=()=>{tab=premade[mine]?0:1;page=floor(pools[tab].indexOf(mine)/8);};
@@ -196,7 +223,7 @@ const TPFieldSeats=(()=>{
       const cx=round(W/2),top=y+(compact?38:52),bottom=y+h-(compact?36:46);
       const gap=compact?5:8,step=floor((w+gap)/4),rh=floor((bottom-top+gap)/2);
       giltHeading('CHOOSE YOUR OPPONENT',cx,y+(compact?5:11),w-146);
-      button('exit','BACK',x,y+9,67,22,exit);
+      button('exit','MENU',x,y+9,67,22,exit);
       button('rules','RULES',x+w-67,y+9,67,22,rules);
       const spots=chairs.map((_,i)=>[x+i%4*step,top+floor(i/4)*rh,step-gap,rh-gap]);
       const hot=spots.findIndex(r=>U.over(...r));
@@ -225,8 +252,12 @@ const TPFieldSeats=(()=>{
         {id:'watch',word:'WATCH',x:rx+span+2,w:span-2,y:foot,h:fh,go:()=>game(true)},
         {id:'start',word:'PLAY',x:rx+2*span+3,w:rw-2*span-3,y:foot,h:fh,go:()=>game(false)}
       ];
-      giltHeading('GET READY',cx,y+(compact?5:10),w-202);
-      button('back','OPPONENTS',x,y+9,93,22,back);
+      if(cupFoe){
+        actions.splice(1,1);
+        actions[0].w=2*span;
+      }
+      giltHeading(heading||'GET READY',cx,y+(compact?5:10),w-202);
+      button('back',fixed?'BACK':'OPPONENTS',x,y+9,93,22,back);
       button('rules','RULES',right-65,y+9,65,22,rules);
       const ph=rh-(compact?56:69);
       frame(f,x,top,lw,ph,true);
@@ -325,7 +356,7 @@ const TPFieldSeats=(()=>{
       }else{
         if(code==='KeyE')edit();
         if(code==='KeyF')turn(1);
-        if(code==='KeyW')game(true);
+        if(code==='KeyW'&&!cupFoe)game(true);
         if(d){
           const keys=Object.keys(lists);
           select(keys[wrap(keys.indexOf(mine)+d,keys.length)]);
@@ -333,7 +364,7 @@ const TPFieldSeats=(()=>{
       }
     }
     load();tabFor();
-    return {choose,ready,key,show,state,pick};
+    return {choose,ready,key,show,state,pick,edit,refresh:load};
   }
   return {open,library,art};
 })();

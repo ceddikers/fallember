@@ -1,10 +1,10 @@
 'use strict';
-// Rites grow from the sides of the raised 70 x 90 print. Map local coordinates
-// to the pixel grid before drawing, so even a swinging blade keeps its edges.
+// Work in slot coordinates. Flip travel down the lane for the dealer,
+// but keep the sky, the weight of a lantern and falling shards upright.
 const TPFieldRitual = (() => {
-  const {C,seg,h1,glow,dim}=TPBrush;
-  const {dot,rect,line,oval,polygon,glint,streak,arc}=TPFieldPixel;
-  const {PI,sin,cos,abs,round,sqrt,max,min}=Math;
+  const {C,seg,h1,glow}=TPBrush;
+  const {dot,rect,line,oval,polygon,glint,streak}=TPFieldPixel;
+  const {PI,sin,cos,abs,round,sqrt,min}=Math;
   const sides=[-1,1],gold=C.gold;
   const dusk=['#100c22','#37275d','#9062c7','#d0b5ff','#fff6ff'];
   const ivory=['#271825','#7d554b','#e0b67d','#ffeac9','#fff9fa'];
@@ -34,89 +34,61 @@ const TPFieldRitual = (() => {
     dot(x,y-1,K[4]);
   }
 
-  // Two As One. Independently articulated dark and ivory wings open behind
-  // the two suit relics. Both pendants arrest on the same chain snap.
-  function wing(v,m,K) {
-    const beat=pulse(v,.21,.48)-.55*pulse(v,.48,.73);
-    for(let i=7;i>=0;i--) {
-      const lag=.012*i,f=hold(v,lag,.29+lag,.64+lag,.88+lag);
-      if(f<.01)continue;
-      const x=31, y=-15+i*5, dx=(47-3.4*i-6*beat)*f;
-      const dy=(-31+7.4*i+13*beat)*f;
-      const p=(q,h)=>[m*(x+dx*q),y+dy*q+(h+7*sin(q*PI))*f];
-      const tip=p(1,0);
-      polygon([p(0,-10),p(.62,-7),tip,p(.91,5),p(.69,7),p(.63,5),p(.6,9),p(.3,11),p(0,10)],K[0]);
-      polygon([p(0,-9),p(.59,-6),p(.96,0),p(.8,5),p(.38,7),p(0,9)],K[1]);
-      polygon([p(0,-8),p(.61,-5),p(.96,0),p(.5,2),p(.42,0),p(.2,4)],K[2]);
-      edge(K[3],2,p(.18,-4),p(.6,-6),tip);
-      line(...p(.64,-6),...tip,K[4]);
-      line(...p(.32,0),...p(.82,-1),K[3]);
-      if(i%2===0)glint(...p(.78,-2),6*pulse(v,.35+i*.035,.51+i*.035),K);
+  // Two As One. One great wing catches the card in its fall. The dark
+  // primaries cup the air first, then ivory coverts fan over the wrist.
+  function xAsOne(u,{side:m,dir:d,x,y,s,r}) {
+    const riseBack=rise(u,.1,.28),snap=pulse(u,.28,.47),lift=pulse(u,.47,.72);
+    const span=hold(u,0,.32,.69,.99);
+    if(span<.01)return;
+    const anchor=riseBack*min(s,1.3);
+    const X=(19+(m*x-19)*riseBack)+12*anchor,Y=d*54+(y-d*54)*riseBack;
+    const pose=axis(m,X,Y,span,.17*d+.24*snap-.43*lift+m*r*.5);
+    const wrist=pose(27,-19);
+    glow(...wrist,70,dusk[2],.82*span);
+    // The outer quills lag the leading edge. Split tips, spines and a
+    // scalloped underside turn with each quill, including on the downbeat.
+    for(let tier=0;tier<2;tier++){
+      const K=tier?ivory:dusk;
+      for(let i=9;i>=0;i--){
+        const v=i/9, start=.011*i+.085*tier;
+        const f=hold(u,start,.25+start,.65+start,.92+start);
+        if(f<.02)continue;
+        const a=-.91+v*1.7+.47*(1-f)+.19*sin(12*u-1.5*v);
+        const length=(tier?41:76)*(1-.41*v)*f;
+        const ox=12-16*v,oy=-11+29*v;
+        const p=(q,h)=>{
+          const bend=h*f+sin(q*PI)*(6+8*v);
+          return pose(ox+length*q*cos(a)-bend*sin(a),oy+length*q*sin(a)+bend*cos(a));
+        };
+        polygon([p(0,-8),p(.6,-8),p(1,0),p(.83,6),p(.69,7),p(.58,4),p(.59,9),p(.24,10),p(0,8)],K[0]);
+        polygon([p(0,-7),p(.6,-7),p(.96,0),p(.79,5),p(.48,3),p(.51,7),p(0,7)],K[1]);
+        polygon([p(0,-5),p(.58,-6),p(.94,0),p(.56,1),p(.45,-2),p(.43,2),p(0,4)],K[2]);
+        edge(K[3],2,p(.08,-5),p(.59,-7),p(.97,0));
+        line(...p(.63,-6),...p(1,0),K[4]);
+        edge(K[3],1,p(.12,0),p(.5,-2),p(.83,0));
+        if(i%2===0)glint(...p(.9,-1),8*pulse(u,.38+.022*i,.51+.022*i),K);
+      }
     }
-  }
-  function xAsOne(u) {
-    for(const m of sides) {
-      const K=m<0?dusk:ivory, t=u-(m+1)*.034;
-      glow(m*44,0,42,K[2],.88*pulse(t,0,.92),1.4);
-      wing(t,m,K);
-      const h=hold(t,.10,.42,.65,.91);
-      if(!h)continue;
-      const lock=seg(u,.34,.47)**2, bounce=pulse(u,.47,.59);
-      const y=11-16*(1-lock)+4*bounce, x=29+26*h+3*bounce;
-      const p=axis(m,x,y,h,(1-lock)*.43-.1*bounce);
-      glow(...p(0,-3),29,K[0],h);
-      // Alternate the links edge-on and face-on. Take the slack out as the
-      // pendants fall, then let the chain recoil behind the metalwork.
-      for(let i=0;i<=9;i++) {
-        const q=i/9,X=m*(30+(x-30)*q),Y=-34+(y+5)*q+(14*(1-lock)+3*bounce)*sin(q*PI);
-        oval(X,Y,3,3,gold[0]);oval(X,Y,i%2?2:1,2,gold[2],1);
-        line(X-1,Y-1,X+1,Y-2,gold[4]);
-      }
-      if(m<0) {
-        polygon([p(-5,-8),p(-5,-27),p(0,-43),p(5,-27),p(5,-8),p(0,-4)],dusk[0]);
-        polygon([p(-4,-8),p(-4,-27),p(0,-41),p(1,-7)],dusk[2]);
-        polygon([p(0,-7),p(0,-41),p(4,-27),p(4,-8)],pearl[3]);
-        edge(pearl[4],1,p(4,-8),p(4,-27),p(0,-42),p(0,-10));
-        line(...p(-2,-20),...p(-2,-10),dusk[1]);
-        line(...p(0,-7),...p(0,9),gold[0],5);
-        for(let i=0;i<4;i++)line(...p(-1,-4+3*i),...p(1,-5+3*i),gold[3],2);
-        for(const n of sides) {
-          const a=p(13*n,-13);
-          edge(gold[0],5,p(0,-6),p(n*9,-9),a);
-          edge(gold[2],3,p(0,-6),p(n*9,-9),a);
-          edge(gold[4],1,p(0,-7),p(n*9,-10),a);
-        }
-        jewel(...p(0,-7),5,crimson);jewel(...p(0,10),4,gold);
-        glint(...p(0,-40),11*pulse(u,.36,.62),dusk);
-      } else {
-        for(const n of sides){
-          oval(...p(10*n,-16),6*h,7*h,gold[0],3);
-          oval(...p(10*n,-16),5*h,6*h,gold[3],1);
-        }
-        line(...p(0,-8),...p(0,8),gold[0],6);
-        line(...p(0,-8),...p(0,8),gold[2],4);
-        for(const [w,c] of [[11,0],[10,1],[8,2],[4,3]]) {
-          polygon([p(-w,-22),p(w,-22),p(.75*w,-11),p(0,-5),p(-.75*w,-11)],gold[c]);
-          polygon([p(-w,11),p(0,3),p(w,11)],gold[c]);
-        }
-        oval(...p(0,-22),11*h,4*h,gold[4]);
-        oval(...p(0,-22),9*h,3*h,crimson[2]);
-        line(...p(-9,-17),...p(9,-17),gold[4]);
-        jewel(...p(0,-13),4,crimson);jewel(...p(0,1),4,gold);
-        glint(...p(-7,-24),12*pulse(u,.4,.62),gold);
-      }
-      glint(...p(0,-8),12*pulse(u,.45,.57),K);
-      for(let i=0;i<11;i++) {
-        const q=seg(t,.35+.18*h1(i,m),.76+.19*h1(i,5));
-        if(!q||q>=1)continue;
-        const X=m*(43+(15+20*h1(i,6))*easeOut(q)),Y=h1(i,2)*60-36+22*q*q;
-        streak(X-5*m,Y+3*sin(i+q*6),X,Y,1.7*sin(PI*q),K);
-      }
+    const clasp=pose(17,2);
+    for(let i=0;i<9;i++) {
+      const q=i/8;
+      const [a,b]=pose(18+22*sin(PI*q),-19+39*q+5*lift);
+      oval(a,b,3,3,gold[0]);oval(a,b,2,1+i%2,gold[3],1);dot(a,b-2,gold[4]);
+    }
+    jewel(...clasp,10*span,dusk);glint(...clasp,21*pulse(u,.41,.6),gold);
+    // Loose feathers peel free only after the catch.
+    for(let i=0;i<11;i++) {
+      const t=seg(u,.39+.18*h1(i,1),.76+.22*h1(i,5));
+      if(!t||t===1)continue;
+      const k=sin(PI*t),K=i%3?ivory:dusk;
+      const p=axis(m,42+35*h1(i,2)+22*t,d*(66+h1(i,4)*33)+t*t*49,sqrt(k),i+4*t);
+      polygon([p(-9,0),p(-3,-3),p(6,-2),p(9,0),p(-2,3)],K[2]);
+      line(...p(-8,0),...p(9,0),K[4]);
     }
   }
 
-  // Saint. Resolve the phases into an illuminated face on a brass orrery.
-  // Two offset dials counter-rotate, then the equators spill beads of light.
+  // Saint. A brass orrery rises from the card. Draw the far side of
+  // each tilted orbit first so the moons pass behind the central star.
   function moon(m,x,y,r,phase) {
     r=round(r);
     if(r<1)return;
@@ -132,54 +104,53 @@ const TPFieldRitual = (() => {
       for(const [i,j,w] of [[-6,1,2],[-4,4,1],[3,-5,1],[6,-3,2],[5,4,1]])oval(x+m*i,y+j,w,w,pearl[3]);
     }
   }
-  function xSaint(u) {
-    const spread=hold(u,0,.32,.66,.94), turn=rise(u,.05,.5);
-    const align=hold(u,.21,.5,.58,.86), flare=pulse(u,.41,.68);
-    for(const m of sides) {
-      const x=m*(30+26*spread),y=round(7*m*(1-turn));
-      const s=hold(u,.06,.36,.7,.93);
-      if(s<.01)continue;
-      glow(x,y,47,gold[2],s*.94,1.23);
-      const ring=(a,r)=>[x+m*r*cos(a)*s,y+r*sin(a)*s];
-      oval(x,y,22*s,22*s,pearl[0]);
-      oval(x,y,21*s,21*s,gold[2],1);
-      oval(x,y,18*s,18*s,pearl[1],1);
-      for(let i=0;i<24;i++){
-        const a=i*PI/12+turn*PI/2*m;
-        line(...ring(a,16+(i%3)),...ring(a,20),gold[i%3===0?4:2]);
-        if(i%3===0) {
-          const tooth=1+6*pulse(u,.3,.84);
-          polygon([ring(a-.12,21),ring(a,21+tooth),ring(a+.12,21)],gold[2]);
-          line(...ring(a,20),...ring(a,21+tooth),gold[4]);
+  function xSaint(u,{side:m,dir:d,x,y}) {
+    const k=hold(u,.01,.31,.71,.99),align=pulse(u,.4,.6);
+    if(k<.02)return;
+    const X=x*(1-k)+m*68*k,Y=y*(1-k)+d*84*k;
+    const sun=13*k+5*align;
+    glow(X,Y,68*k,gold[2],.86+.14*align);
+    const orbits=[];
+    for(let i=0;i<3;i++) {
+      const tilt=-.73+.71*i+u*.36;
+      const p=axis(m,m*X,Y,k,tilt);
+      const path=a=>p((41+i*8)*cos(a),(11+i*3)*sin(a));
+      const a=(u-.49)*(i===1?-9:7+i*2)+(i===1?PI:0);
+      orbits.push({path,a});
+    }
+    for(const front of [false,true]) {
+      if(front===true) {
+        // Hinged gold rays spring from the rim at conjunction.
+        for(let i=0;i<16;i++){
+          const a=PI*i/8+u*.74;
+          const r=sun+(i%2?4:11)*k+8*align;
+          const point=(theta,v)=>[X+v*cos(theta),Y+v*sin(theta)];
+          polygon([point(a-.16,sun-1),point(a,r),point(a+.16,sun-1)],gold[1]);
+          edge(gold[3],2,point(a-.14,sun-1),point(a,r-1),point(a+.09,sun-2));
+          line(...point(a,sun-1),...point(a,r-3),gold[4]);
         }
+        for(const [f,c] of [[1.15,0],[1.08,2],[1,1],[.9,3],[.68,4]])oval(X,Y,sun*f,sun*f,gold[c]);
+        glint(X-3,Y-5,18*align,ivory);
       }
-      for(const n of sides) {
-        const start=.4+m*n*(1-turn)*PI*.68+(n<0?PI:0);
-        arc(x,y,16*s,16*s,start,start+2.36,5*s,gold);
-      }
-      moon(m,x,y,11*s,-.79+1.79*align);
-      // The small moons slide along tilted ellipses instead of rotating
-      // rigidly with the hour marks on the dial.
-      for(const n of sides){
-        const orbit=f=>[m*(34+33*spread*sin(f*1.4)),n*(47-23*f)];
-        for(let k=1;k<=14;k++)line(...orbit((k-1)/14),...orbit(k/14),gold[k%3?2:3]);
-        for(let i=0;i<3;i++){
-          const k=hold(u,.05*i,.31+.052*i,.63+.04*i,.81+.065*i);
-          if(k<=0)continue;
-          const q=(.12+.43*i)*k, [X,Y]=orbit(q);
-          moon(m*n,X,Y,(3.3+1.6*i)*k,-.67+i*.48);
-          glint(X,Y,7*pulse(u,.18+.087*i,.37+.087*i),gold);
+      for(const [i,{a,path}] of orbits.entries()) {
+        const start=front?0:PI;
+        for(let j=0;j<28;j++){
+          const t=start+j*PI/28, A=path(t),B=path(t+PI/28);
+          line(...A,...B,gold[0],2);
+          line(...A,...B,gold[front?3:2]);
+          if(!(j%7))oval(...A,1.6,1.6,gold[4]);
         }
+        if((sin(a)>=0)!==front)continue;
+        const [px,py]=path(a),radius=(6+1.55*i)*(1+.16*sin(a))*k;
+        moon(m,px,py,radius,cos(a+i)*.75);
+        glint(px-3,py-2,9*align,pearl);
       }
-      glint(...ring(-PI*.25,13),11*flare,gold);
-      glint(x,y+11*s,13*flare,pearl);
-      for(let i=0;i<16;i++) {
-        const t=seg(u,.34+.21*h1(i,m),.73+.26*h1(i,6));
-        if(!t||t>=1)continue;
-        const X=m*(37+h1(i,4)*39),Y=-28+17*h1(i)+64*t*t;
-        rect(X,Y-9*sin(PI*t),1,9*sin(PI*t),gold[2]);
-        if(i%3)dot(X,Y,gold[4]);else glint(X,Y,4*sin(PI*t),gold);
-      }
+    }
+    for(let i=0;i<17;i++){
+      const t=seg(u,.49+.13*h1(i,6),.78+.21*h1(i,4));
+      if(!t||t===1)continue;
+      const a=i*2.4,L=17+(27+27*h1(i,3))*easeOut(t),r=sin(t*PI);
+      streak(X+L*cos(a),Y+L*sin(a),X+(L+11*r)*cos(a),Y+(L+11*r)*sin(a),1.8*r,gold);
     }
   }
 
@@ -195,68 +166,65 @@ const TPFieldRitual = (() => {
       a=c;b=d;
     }
   }
-  // Nobody. Ragged fabric peels off the wrapped sword. The coat snaps
-  // apart along a dark seam, revealing a green stare under the fringe.
-  function xNobody(u) {
-    const open=hold(u,.04,.28,.7,.92),blink=hold(u,.29,.4,.58,.695);
-    for(const m of sides) {
-      const t=u-.022*m;
-      glow(m*52,-2,38,mint[2],open*.87,1.42);
-      const h=hold(t,.01,.26,.68,.91);
-      if(h<=0)continue;
-      // Black, wind-blown panels leave a pair of bare slits.
-      for(let j=-3;j<=3;j++) {
-        const k=abs(j), a=hold(t,.017*k,.21+.04*k,.56+.04*k,.79+.04*k);
-        const P=(x,y)=>[m*(31+x*a),j*9+y*a+(j>0?4:-4)*blink];
-        polygon([P(0,-10),P(16,-7),P(44-4*k,-17),P(36-5*k,-4),P(45-4*k,-6),P(31-3*k,5),P(0,10)],mint[0]);
-        polygon([P(0,-10),P(16,-7),P(44-4*k,-17),P(31-4*k,-9),P(0,-2)],mint[1]);
-        line(...P(16,-7),...P(44-4*k,-17),mint[2]);
+  // Nobody. A rent races diagonally up the cloak. The eye under it
+  // opens, tracks the arriving card and closes with a single whip.
+  function xNobody(u,{side:m,dir:d}) {
+    const spread=hold(u,.01,.28,.69,.96),open=hold(u,.21,.39,.58,.68);
+    if(spread<.01)return;
+    const X=m*58,Y=d*74;
+    const p=axis(m,58,Y,spread,.49*d);
+    glow(X,Y,68,mint[2],.69*spread,1.04);
+    const rip=rise(u,.07,.39);
+    for(let i=-4;i<=4;i++) {
+      const pos=i*9,offset=abs(i)*.016;
+      const f=hold(u,offset,.26+offset,.62+offset,.91+offset);
+      const v=55+17*h1(i,7)+5*sin(12*u+i)-abs(i)*5;
+      const k=(x,y)=>p(x*f,pos+y+open*i*2);
+      polygon([k(-55,7),k(-69,-4),k(-17,-12),k(28,-7),k(v,-17),k(v-12,-2),
+        k(v+2,-5),k(35,11),k(-34,7),k(-62,16)],mint[0]);
+      polygon([k(-50,-2),k(-17,-11),k(28,-5),k(v,-17),k(v-17,-6),k(-19,-4)],mint[1]);
+      line(...k(28,-6),...k(v,-17),mint[2]);
+    }
+    // Alternating dark and luminous bands along the frayed eyelids.
+    const lid=(x,h)=>p(x,h*(1-(x/49)**2));
+    const gap=2+18*open;
+    for(const [r,j] of [[gap+9,0],[gap+2,2],[gap,3],[gap*.71,4]]) {
+      const top=[],bottom=[];
+      for(let i=0;i<=24;i++) {
+        const x=98*rip*i/24-49;
+        top.push(lid(x,-r));bottom.push(lid(x,r));
       }
-      const p=axis(m,28+29*h,-2,h,.32+.32*(1-h));
-      polygon([p(-6,29),p(-6,-29),p(1,-50),p(6,-29),p(6,29)],C.ink[0]);
-      polygon([p(-5,28),p(-5,-28),p(1,-48),p(4,-27),p(4,28)],C.shade[2]);
-      edge(mint[3],1,p(5,26),p(5,-28),p(1,-48),p(1,-23));
-      line(...p(-5,-29),...p(1,-48),mint[2],2);
-      for(let i=0;i<11;i++) {
-        const f=rise(t,.03+i*.017,.21+i*.035);
-        const y=-33+i*5, r=6*(1-f),offset=f*(4+5*sin(i*3+u*7));
-        if(r>.06){
-          polygon([p(-r,y+3),p(r,y-2),p(r,y+4),p(-r,y+9)],bone[1]);
-          edge(bone[3],2,p(-r,y+4),p(r,y-1));
-        }
-        if(i%3===0 && f>0){
-          const at=(q,z)=>p(offset*q+(i%2?-1:1)*16*q*f,y+13*q+4*sin(q*6+t*11)*q+z);
-          ribbon(at,3*f,bone);
-        }
+      polygon(top.concat(bottom.reverse()),mint[j]);
+      if(j===2)edge(mint[4],1,...top);
+    }
+    for(let j=-42;j<98*rip-49;j+=7){
+      line(...lid(j,-gap-3),...lid(j+4,-gap-11),mint[2]);
+    }
+    if(open>.04){
+      const focus=10-19*smooth(seg(u,.37,.54));
+      const iris=(x,y)=>p(focus+x,y*open);
+      for(const [r,i] of [[1,0],[.91,1],[.78,2],[.59,3]]) {
+        polygon(Array.from({length:24},(_,n)=>iris(17*r*cos(n*PI/12),20*r*sin(n*PI/12))),mint[i]);
       }
-      if(blink>0){
-        const x=m*54,y=-3;
-        for(let j=-17;j<=17;j++) {
-          const r=(1-(j/17)**2),Y=y-.28*j,X=x+m*j;
-          rect(X,Y-12*r,1,2+22*r,mint[0]);
-          rect(X,Y-8*r*blink,1,1+15*r*blink,mint[2]);
-          rect(X,Y-6*r*blink,1,1+10*r*blink,mint[3]);
-          if(abs(j)<14)rect(X,Y-4*r*blink,1,2*r*blink,mint[4]);
-          dot(X,Y-7*r*blink,mint[4]);
-          if(j%4===0&&j>0)line(X,Y-7*r*blink,X+m*4,Y-7*r*blink-4,mint[3]);
-        }
-        const dx=4-10*smooth(seg(u,.39,.53)), X=x+m*dx, Y=y-.28*dx;
-        polygon([[X,Y-9*blink],[X+4,Y],[X,Y+8*blink],[X-4,Y]],mint[0]);
-        line(X,Y-5*blink,X,Y+5*blink,mint[3]);
-        glint(X-1,Y-2,8*pulse(u,.32,.49),mint);
-        const g=pulse(u,.54,.7);
-        streak(X,Y,m*(54+28*g),Y-7*g,2*g,mint);
+      for(let i=0;i<13;i++){
+        const a=i*2.4;
+        line(...iris(cos(a)*8,sin(a)*9),...iris(cos(a)*12,sin(a)*14),mint[3]);
       }
-      // Wind catches the tips of the barley in the portrait.
-      for(let i=0;i<6;i++){
-        const k=hold(u,.015*i,.32+.04*i,.58+.03*i,.81+.03*i);
-        const a=q=>[m*(30+6*i+k*(12+6*sin(10*t+i*.8))*q),43-k*(13+11*h1(i,m))*q];
-        line(...a(0),...a(1),bone[2]);
-        for(let j=0;j<6;j++) {
-          const [X,Y]=a(.53+j*.09);
-          line(X,Y,X+m*(j%2?-1:4)*k,Y-4*k,bone[j%2?2:3]);
-        }
-      }
+      polygon([iris(0,-19),iris(6,-4),iris(5,7),iris(0,19),iris(-5,5),iris(-5,-6)],mint[0]);
+      glint(...iris(-5,-6),4+9*pulse(u,.32,.49),mint);
+      dot(...iris(4,6),mint[4]);
+    }
+    // Torn bindings stream off the far edge. A thread of light runs
+    // down the seam into the print when the eye blinks out.
+    for(let i=0;i<3;i++) {
+      const q=rise(u,.16+.05*i,.42+.06*i);
+      if(q>0)ribbon((a,h)=>p(25+42*q*a,(-27+i*31)+a*11*sin(6*a+14*u+i)+h),4*q,bone);
+    }
+    const close=seg(u,.63,.8);
+    if(close>0&&close<1){
+      const tip=p(43-110*close,0);
+      streak(...p(59,0),...tip,5*sin(PI*close),mint);
+      glint(...tip,13*sin(PI*close),mint);
     }
   }
 
@@ -271,21 +239,6 @@ const TPFieldRitual = (() => {
     }
     oval(x,y,1.3*s,s,gold[2]);dot(x,y,gold[4]);
   }
-  function branch(m,t,u) {
-    const wood=['#1b0d20','#512339','#923b44','#d87560'];
-    const p=axis(m,30,-37,t,-.03*sin(12*u));
-    const stem=[p(-2,3),p(11,-3),p(23,0),p(38,-4),p(48,-13)];
-    edge(wood[0],5,...stem);edge(wood[1],3,...stem);
-    edge(wood[3],1,p(0,1),p(11,-5),p(23,-2),p(38,-6),p(48,-14));
-    for(const [x,y,a,b] of [[8,-3,18,-16],[19,0,35,-11],[33,-3,47,7],[11,-2,8,9]]) {
-      edge(wood[0],3,p(x,y),p(a-4,b+2),p(a,b));
-      edge(wood[2],1,p(x,y),p(a-4,b+2),p(a,b));
-      const f=t*rise(u,.06+.002*x,.29+.003*x);
-      flower(...p(a,b),f,x);
-      flower(...p(a-6,b+5),.68*f,y);
-    }
-    return p(24,-1);
-  }
   // Stranger. The cords carry the weight of the brass caps. The shade
   // flares through its paper ribs and the tassel trails the pendulum.
   function lamp(m,u,x,y,k) {
@@ -293,7 +246,7 @@ const TPFieldRitual = (() => {
     const a=-.49*sin(PI*(lag*2.4-.32))*(1-lag)**.8;
     const axisPoint=axis(m,x*m,y,k,a);
     const p=(i,j)=>[axisPoint(0,j)[0]+m*i*k,axisPoint(0,j)[1]];
-    const lit=rise(u,.26,.34), hot=pulse(u,.26,.48);
+    const lit=rise(u,.24,.3), hot=pulse(u,.24,.36)+pulse(u,.38,.49);
     const wick=p(0,36), cord=p(0,13);
     edge(gold[0],3,[x,y],cord);edge(gold[2],1,[x,y],cord);
     oval(...p(0,12),4*k,4*k,gold[2],1);
@@ -329,27 +282,50 @@ const TPFieldRitual = (() => {
     // Glowing paper, with a small red plum flower painted on the belly.
     if(lit>.5)flower(...wick,1.25*k,.24);
   }
-  function xStranger(u) {
-    for(const m of sides) {
-      const v=u-(m+1)*.064,t=hold(v,0,.27,.68,.88);
-      if(!t)continue;
-      const k=hold(v,.06,.30,.62,.85);
-      const pivot=branch(m,t,v);
-      if(k>.04)lamp(m,v,...pivot,k);
-      for(let i=0;i<18;i++) {
-        const b=seg(u,.36+h1(i,m)*.23,.69+h1(i,6)*.29);
-        if(b<=0||b>=1)continue;
-        const x=m*(39+h1(i,8)*35+6*sin(b*8+i));
-        const y=-42+b*b*(46+49*h1(i,4));
-        const p=axis(m,x*m,y,sin(b*PI)**.52,b*(3+i*.3));
-        polygon([p(-3,0),p(0,-2),p(3,-1),p(1,2)],blossom[2]);
-        line(...p(-2,0),...p(2,-1),blossom[i%2?3:4]);
-      }
+  function xStranger(u,{side:m,dir:d}) {
+    const grow=hold(u,0,.27,.79,.99);
+    if(grow<.01)return;
+    const wood=['#1b0d20','#512339','#923b44','#d87560'];
+    // The branch extends over the swinging card. Gravity keeps the
+    // lantern upright on either seat, pivoting on the same hanging cord.
+    const base=d*78-41;
+    const p=axis(m,9,base,grow,.05*sin(11*u));
+    const arm=[p(-17,41),p(9,14),p(30,12),p(46,0),p(81,-1),p(97,-8),p(114,-26)];
+    for(let i=0;i<arm.length-1;i++){
+      const w=(12-i*1.65)*grow;
+      line(...arm[i],...arm[i+1],wood[0],w+2);
+      line(...arm[i],...arm[i+1],wood[1],w);
+      line(arm[i][0],arm[i][1]-w*.31,arm[i+1][0],arm[i+1][1]-w*.27,wood[2],w*.36);
+    }
+    const lit=rise(u,.25,.43);
+    for(const [i,[x,y,a,b]] of [[9,14,3,-9],[27,12,50,25],[44,0,34,-18],[58,-1,76,-20],
+      [85,-3,108,9],[99,-12,91,-28],[105,-17,117,-19]].entries()) {
+      const f=hold(u,.04+i*.03,.22+i*.04,.72+.025*i,.91+.015*i);
+      const end=p(x+(a-x)*f,y+(b-y)*f);
+      edge(wood[0],3,p(x,y),p(a-4,b+4),end);
+      edge(wood[3],1,p(x,y),p(a-4,b+4),end);
+      flower(...end,1.34*f,x);
+      flower(...p(a-7,b+6),.86*f,y);
+      if(i%2)glint(...end,9*pulse(u,.42+.014*i,.57+.014*i),gold);
+    }
+    const pivot=p(67,-1);
+    const k=hold(u,.06,.28,.7,.93);
+    if(k>.04)lamp(m,u,...pivot,1.23*k);
+    // The final gust takes the petals in a wide arc down to the slot.
+    for(let i=0;i<23;i++) {
+      const q=seg(u,.42+h1(i,2)*.18,.78+h1(i,6)*.21);
+      if(!q||q===1)continue;
+      const start=30+75*h1(i,1),X=start*(1-.86*q)+18*sin(q*6+i);
+      const Y=base-19+17*h1(i,8)+q*q*(65+51*h1(i,4));
+      const a=axis(m,X,Y,sqrt(sin(q*PI)),q*(3+i*.3));
+      polygon([a(-4,0),a(-1,-2),a(3,-1),a(1,2)],blossom[2]);
+      line(...a(-3,0),...a(2,-1),blossom[i%2?3:4]);
+      if(i%4===1)glint(...a(-2,0),4*lit*sin(q*PI),ivory);
     }
   }
 
-  // Scaled Lancer. Horned bone guards open like jaws around each shaft.
-  // The second lance stays loaded until the first has hit its stop.
+  // Scaled Lancer. The horned skull is the guard of a single siege
+  // lance. The jaws hinge apart and the spear strikes a beat later.
   function drake(p,open,flare) {
     const P=(n,...pts)=>polygon(pts,bone[n]);
     // Recurved horns, with the rear horn in shade.
@@ -387,45 +363,50 @@ const TPFieldRitual = (() => {
     dot(...p(3,-13),gold[4]);
     glint(...p(3,-13),9*flare,crimson);
   }
-  function xLancer(u) {
-    for(const m of sides){
-      const v=u-(m+1)*.065,h=hold(v,0,.23,.62,.86);
-      if(!h)continue;
-      const lock=seg(v,.25,.4)**3, reach=lock*(1-smooth(seg(v,.52,.7)));
-      const open=hold(v,.15,.29,.54,.72), recoil=pulse(v,.4,.57);
-      const p=axis(m,28+(21-3*recoil)*h,-4+(1-h)*12,h,-.23+.48*open);
-      glow(...p(5,-2),43,crimson[2],h);
-      // Red scale armour with a trailing, forked tassel.
-      for(let i=0;i<2;i++) {
-        const cord=(a,r)=>p(-6+(25+6*i)*a,8+(21+i*8)*a+6*a*sin(8*a+16*v+i)+r);
-        ribbon(cord,5-i,crimson);
+  function xLancer(u,{side:m,dir:d}) {
+    const h=hold(u,0,.24,.7,.98);
+    if(h<.01)return;
+    const drive=seg(u,.22,.4)**2,kick=pulse(u,.4,.53),recoil=rise(u,.57,.89);
+    const X=87-drive*24+9*kick+14*recoil;
+    const Y=d*(78-18*drive+14*kick+16*recoil);
+    const open=hold(u,.22,.4,.54,.73);
+    const p=axis(-m,-X,Y,1.45*h,-d*(.33+.27*drive-.12*open));
+    glow(...p(0,-3),76*h,crimson[2],.9);
+    // The flared scale plates wind round a curved, tapering neck.
+    for(let i=7;i>=0;i--) {
+      const t=i/7,shift=sin(t*4-9*u)*t*5;
+      const x=-10-34*t,y=3-15*t+shift;
+      const tile=(a,b)=>p(x+(1-.44*t)*a,y+(1-.26*t)*b);
+      for(const [w,j] of [[15,0],[13,1],[10,2]]){
+        polygon([tile(-6,-w),tile(5,-w-3),tile(9,-7),tile(5,w),tile(-8,w-4)],crimson[j]);
       }
-      for(let i=3;i>=0;i--)for(let j=0;j<3;j++) {
-        const x=-12+j*9-2*i,y=5+6*i+3*recoil;
-        const a=(dx,dy)=>p(x+dx,y+dy);
-        polygon([a(-8,-4),a(5,-4),a(7,2),a(3,10),a(-5,6)],crimson[0]);
-        polygon([a(-7,-3),a(4,-3),a(6,2),a(3,8),a(-4,5)],crimson[1]);
-        polygon([a(-4,-3),a(4,-3),a(6,2),a(3,8)],crimson[2]);
-        edge(crimson[3],1,a(5,-1),a(6,2),a(3,8),a(-2,5));
-        dot(...a(4,5),gold[4]);
-      }
-      if(open>0){
-        const a=(x,y)=>p(-6+10*open+reach*30+x,3+y*open);
-        polygon([a(-28,-5),a(-14,-8),a(1,0),a(-14,8),a(-28,6)],C.steel[0]);
-        polygon([a(-28,-4),a(-14,-7),a(0,0),a(-14,0),a(-28,5)],C.steel[2]);
-        polygon([a(-24,-2),a(-14,-6),a(0,0),a(-15,-2)],C.steel[4]);
-        line(...a(-14,6),...a(0,0),crimson[3],2);
-        line(...a(-14,0),...a(0,0),gold[4]);
-        for(let i=0;i<3;i++)line(...a(-23+3*i,-6),...a(-21+3*i,6),gold[i+1],2);
-        glint(...a(0,0),8*pulse(v,.35,.51),crimson);
-      }
-      drake(p,open,pulse(v,.22,.41));
-      for(let i=0;i<12;i++) {
-        const t=seg(v,.36+.11*h1(i,1),.57+.23*h1(i,m));
-        if(!t||t===1)continue;
-        const Y=-21+43*h1(i,2),X=m*(43+35*rise(t,0,1));
-        streak(X-m*14*(1-t),Y,X,Y+4*t,1.6*sin(PI*t),crimson);
-      }
+      edge(crimson[1],2,tile(2,-10),tile(6,-4),tile(3,4),tile(-3,7));
+      edge(crimson[3],1,tile(0,-10),tile(4,-4),tile(1,3));
+      line(...tile(-1,-6),...tile(1,-5),gold[3]);
+      edge(crimson[3],1,tile(-5,9),tile(4,11),tile(7,-6));
+      polygon([tile(-4,-10),tile(-9,-23),tile(4,-13)],crimson[0]);
+      line(...tile(-8,-22),...tile(3,-13),gold[3],2);
+    }
+    ribbon((t,z)=>p(-11-38*t,6+13*t+9*t*sin(9*t+16*u)+z),6,crimson);
+    const stab=seg(u,.4,.53)**2*(1-smooth(seg(u,.6,.83)));
+    const a=(x,y)=>p(-4+12*open+stab*46+x,1+y*open);
+    if(open>0){
+      line(...a(-56,0),...a(-11,0),crimson[0],7);
+      line(...a(-56,0),...a(-11,0),gold[2],3);
+      polygon([a(-36,-4),a(-26,-8),a(-19,-5),a(1,0),a(-26,8),a(-36,4)],C.steel[0]);
+      polygon([a(-35,-3),a(-26,-7),a(0,0),a(-26,6),a(-35,3)],C.steel[2]);
+      polygon([a(-32,-2),a(-26,-6),a(0,0),a(-26,0)],C.steel[4]);
+      line(...a(-26,6),...a(0,0),crimson[3],2);
+      line(...a(-29,0),...a(0,0),gold[4]);
+      for(let i=0;i<3;i++)line(...a(-34+3*i,-4),...a(-32+3*i,4),gold[i+1],2);
+      glint(...a(0,0),16*pulse(u,.48,.64),crimson);
+    }
+    drake(p,open,pulse(u,.31,.49));
+    for(let i=0;i<14;i++) {
+      const t=seg(u,.4+.13*h1(i,1),.65+.22*h1(i,4));
+      if(!t||t===1)continue;
+      const y=-16+31*h1(i,2),x=7+48*easeOut(t);
+      streak(...p(x-17*(1-t),y),...p(x,y+7*t),1.8*sin(PI*t),crimson);
     }
   }
 
@@ -472,33 +453,62 @@ const TPFieldRitual = (() => {
     line(...a(.12,.31),...a(.82,.47),frost[2]);
     glint(...top,7*shine,frost);
   }
-  function xBearer(u) {
-    for(const m of sides){
-      const v=u+.012*m, d=seg(v,.07,.34)**2, strike=pulse(v,.34,.47);
-      const h=hold(v,0,.18,.68,.92);
-      if(!h)continue;
-      const x=28+28*h, y=h*(-18+16*d-2*strike);
-      const p=axis(m,x,y,h,.37*(1-d)+.08*d);
-      glow(m*x,y+11,39,frost[2],h,1.39);
-      const cloth=(t,z)=>p(2+26*t,-23+(14+14*d)*t+t*6*sin(8*t-u*14)+z);
-      ribbon(cloth,8,crimson);
-      ribbon((t,z)=>cloth(t,z+7),5,crimson);
-      greatsword(p,v);
-      // Stair the heights so the quillons are visible over the ice.
-      for(const [i,base,height,angle] of [[0,3,26,.15],[1,9,46,.35],[2,-8,39,-.28],[3,13,24,.56],[4,-3,19,.19]]){
-        const growth=hold(v,.32+.025*i,.48+.025*i,.68+.012*i,.8+.014*i);
-        if(!growth)continue;
-        const r=axis(m,x+base,40,growth,angle);
-        spire(r,i===1?8:6,height,pulse(v,.43+.028*i,.61+.025*i));
+  function xBearer(u,{side:m,dir:d}) {
+    const h=hold(u,.01,.18,.78,.98),drop=seg(u,.09,.34)**3;
+    if(h<.01)return;
+    const rebound=pulse(u,.34,.45);
+    const Y=72*d+40, X=73;
+    const p=axis(m,X+17*(1-drop),Y-45-42*(1-drop)-3*rebound,
+      1.25*h,.41*(1-drop)+.18*drop);
+    glow(...p(0,17),55*h,frost[2],.78);
+    // A slanted glacier with a dark, vertically faceted edge.
+    const deck=axis(m,X,Y,h,-.1);
+    const slope=[deck(-53,-2),deck(-26,-10),deck(-6,-7),deck(19,-13),deck(49,-2)];
+    polygon([...slope,deck(43,10),deck(-9,25),deck(-44,16)],frost[0]);
+    for(let j=0;j<4;j++){
+      const a=slope[j],b=slope[j+1];
+      const c=deck(-43+24*j,13+8*sin(PI*j/4));
+      polygon([a,b,c],frost[1+j%2]);
+      line(...a,...c,frost[3]);
+    }
+    polygon([...slope,deck(-9,6)],frost[2]);
+    edge(frost[3],2,...slope);
+    const cloth=(t,z)=>p(2+37*t,-23+(8+15*drop)*t+t*5*sin(8*t-u*14)+z);
+    ribbon(cloth,7,crimson);
+    ribbon((t,z)=>cloth(t,z+6),4,crimson);
+    greatsword(p,u);
+    // Advancing fracture. Each shard rises when its base is reached.
+    const reach=seg(u,.34,.69);
+    if(reach>0) {
+      const point=j=>{
+        const q=j/10;
+        return [m*(X-8-(X-12)*q+5*sin(j*11)),Y*(1-q)+6*sin(j*2.8)];
+      };
+      for(let i=0;i<10;i++){
+        const k=seg(reach*10,i,i+1);
+        if(!k)break;
+        const a=point(i),b=point(i+1);
+        const tip=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+        for(const [w,j] of [[6,0],[4,2],[1,4]])line(...a,...tip,frost[j],w);
+        if(k<1)glint(...tip,12,frost);
+        if(i%2===0) {
+          const v=hold(u,.34+i*.035,.46+i*.035,.72+i*.013,.9+i*.01);
+          const r=axis(m,m*a[0],a[1],v,-.6+.03*i);
+          spire(r,7,31-i*1.2,pulse(u,.38+.035*i,.59+.035*i));
+        }
       }
-      for(let i=0;i<16;i++) {
-        const t=seg(v,.33+.32*h1(i,m),.7+.28*h1(i,4));
-        if(!t||t>=1)continue;
-        const X=m*(36+(10+36*h1(i,1))*easeOut(t)),Y=36-(36+49*h1(i,5))*sin(PI*t*.86);
-        const a=axis(1,X,Y,sin(PI*t),t*7+i);
-        polygon([a(-2,0),a(0,-5),a(2,1),a(0,3)],frost[2]);
-        line(...a(-2,0),...a(0,-5),frost[4]);
-      }
+    }
+    for(const [i,x,height,angle] of [[0,14,33,.23],[1,25,55,.32],[2,38,25,.55],[3,-32,43,-.36]]) {
+      const growth=hold(u,.36+.023*i,.49+.029*i,.68+.02*i,.85+.019*i);
+      if(growth>.01)spire(axis(m,X+x,Y+2,growth,angle),9,height,pulse(u,.45+.03*i,.63+.03*i));
+    }
+    for(let i=0;i<17;i++) {
+      const t=seg(u,.33+.36*h1(i,2),.75+.24*h1(i,4));
+      if(!t||t>=1)continue;
+      const x=X+(h1(i,1)-.5)*102*easeOut(t),y=Y-(36+56*h1(i,5))*sin(PI*t*.86);
+      const a=axis(m,x,y,sin(PI*t),t*7+i);
+      polygon([a(-2,0),a(0,-5),a(2,1),a(0,3)],frost[2]);
+      line(...a(-2,0),...a(0,-5),frost[4]);
     }
   }
   return {xAsOne,xSaint,xNobody,xStranger,xLancer,xBearer};

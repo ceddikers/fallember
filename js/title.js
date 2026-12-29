@@ -273,7 +273,7 @@ const TitleSlots = {
     const gold = on ? '#ffcf84' : '#b09d97', text = on ? '#fff4d2' : '#d1c9c6';
     const small = on ? '#e8c7a8' : '#afa4b0', cx = x + 22, left = x + 48;
     this.frame(g, x, y, w, h, on);
-    if (!on) this.diamond(cx, y + 23, '#796076');
+    if (!on && n !== title.panel.cur) this.diamond(cx, y + 23, '#796076');
     uiText('0' + n, cx, y + 46, { align: 'center', font: 'M', color: gold });
     uiBox(cx - 7, y + 55, 15, 1, on ? '#b86636' : '#594458');
     uiBox(x + 41, y + 10, 1, h - 20, on ? '#794332' : '#362e43');
@@ -294,7 +294,12 @@ const TitleSlots = {
     uiText(info.name, left, y + 18, { font: 'M', track: 1, color: text });
     uiText('LV. ' + info.hero, x + w - 12, y + 17, { color: gold, align: 'right', track: 1 });
     uiText(info.where, left, y + 31, { color: small });
-    if (n === title.panel.cur) uiText('Last played', x + w - 12, y + 31, { color: gold, align: 'right' });
+    if (n === title.panel.cur) {
+      // A long area name needs the whole line. Keep the current-save mark in the slot gutter.
+      if (uiTextW(info.where) + uiTextW('Last played') + 8 <= x + w - 12 - left)
+        uiText('Last played', x + w - 12, y + 31, { color: gold, align: 'right' });
+      else uiText('LAST', cx, y + 29, { color: gold, align: 'center' });
+    }
     g.save(); g.globalAlpha *= on ? 1 : 0.71;
     info.party.slice(0, 5).forEach((who, i) => uiPortrait(who, 'neutral', left + 35 * i, y + 37, 32));
     g.restore();

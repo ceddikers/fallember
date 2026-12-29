@@ -52,7 +52,15 @@ if (typeof HR_POSES !== 'undefined') {          // (the balance tools load this 
 }
 
 // ---------------------------------------------------------------- laying each one out. a.hr: P where he is [t, x, gy, how he gets there, a bow in the path], fl which way he faces [t, 1 at the party]
-const hrB = (a, T, tgt, def) => Object.assign(jgBlow(Object.assign({ at: 0, input: 'guard', keys: [] }, def), a.t0 + T, tgt), { hrFor: tgt });          // (hrFor: who it was planned for)
+// hrFor remembers the intended target. The Arena's fast chains cue the hand
+// coming back as well as the swing, including inside And You, Too.
+function hrB(a, T, tgt, def) {
+  const d = Object.assign({ at: 0, input: 'guard', keys: [] }, def);
+  if (a.actor.kind === 'arHaru' && (a.id === 'hrBeats' || (a.id === 'hrTaps' && !d.hrD))) {
+    d.sfx = 'foeTell'; d.wind = -0.3;
+  }
+  return Object.assign(jgBlow(d, a.t0 + T, tgt), { hrFor: tgt });
+}
 const HR_LT = { wt: 4, str: 0.5 }, HR_MD = { wt: 7, str: 0.92 }, HR_HV = { wt: 11, str: 1.5, big: true, hrD: true, hr: 'draw' };
 const hrGy = (a, g) => g.y - a.actor.y + 2;
 const hrDraw = (K, tick, cut) => K.push([tick - 0.04, 'drH', 0.14], [tick, 'drK', 0.04, 'in'], [cut - HR_GO, 'drX', cut - HR_GO - tick, 'lin'], [cut - HR_GO + 0.13, 'drL', 0.13, 'out'], [cut - 0.075, 'drL', 0], [cut, 'drC', 0.075, 'in']);
@@ -77,12 +85,28 @@ function hrPassPlan(F, a) {
 }
 const HR_SEQ = [['hi', 'lo', 'hi', 'rt', 'lf', 'rt'], ['hi', 'lo', 'lf', 'rt', 'hi', 'lo'], ['hi', 'lo', 'hi', 'lo', 'lf', 'rt']];
 function hrBeatsPlan(F, a) {
-  const u = a.actor, g = hrOnly(a), B = jgBeat(F, a, HR_BT.hrBeats), Q = HR_SEQ[HR_BT.hrBeats.indexOf(B)] || HR_SEQ[0], gy = hrGy(a, g), X = g.x + HR_REACH, z = B[6], K = [[0.2, 'out', 0.2], [0.42, 'out', 0], [0.66, Q[0] + 'A', 0.2]], P = [[0.3, u.x, 0], [0.62, X, gy, 'out'], [B[5] + 0.2, X, gy], [B[5] + 0.42, X + 13, gy, 'out'], [z - 0.13, X + 13, gy], [z, X, gy, 'in']];
-  B.forEach((T, i) => { const n = i < 6 ? Q[i] : 'bg'; K.push([T - 0.1, n + 'A', 0], [T, n + 'C', 0.09, 'in']); if (i < 6) K.push([T + 0.24, (i < 5 ? Q[i + 1] : 'bg') + 'A', i < 5 ? 0.22 : 0.24]); });
+  const u = a.actor, g = hrOnly(a), B = jgBeat(F, a, HR_BT.hrBeats), Q = HR_SEQ[HR_BT.hrBeats.indexOf(B)] || HR_SEQ[0], gy = hrGy(a, g), X = g.x + HR_REACH, z = B[6], K = [[0.2, 'out', 0.2], [0.42, 'out', 0]], P = [[0.3, u.x, 0], [0.62, X, gy, 'out'], [B[5] + 0.2, X, gy], [B[5] + 0.42, X + 13, gy, 'out'], [z - 0.13, X + 13, gy], [z, X, gy, 'in']];
+  // In the Arena the blade carries through the last swing. Pull back on the next
+  // beat's own clock so a long rest doesn't look like an imminent strike.
+  const arena = u.kind === 'arHaru';
+  if (!arena) K.push([0.66, Q[0] + 'A', 0.2]);
+  B.forEach((T, i) => {
+    const n = i < 6 ? Q[i] : 'bg';
+    K.push([T - 0.1, n + 'A', arena ? 0.2 : 0], [T, n + 'C', 0.09, 'in']);
+    if (i < 6) {
+      if (arena) K.push([T + 0.12, n + 'T', 0.12, 'out']);
+      else K.push([T + 0.24, (i < 5 ? Q[i + 1] : 'bg') + 'A', i < 5 ? 0.22 : 0.24]);
+    }
+  });
   a.hr = { B, P, fl: [[0, 1]], Q }; jgLead(a, K); jgSet(F, a, B.map((T, i) => hrB(a, T, g, i < 6 ? Object.assign({ hr: Q[i] }, HR_LT) : Object.assign({ hr: 'bg', big: true }, HR_MD))));
 }
 function hrTapsPlan(F, a) {
-  const u = a.actor, g = hrOnly(a), R = jgBeat(F, a, HR_BT.hrTaps), [T0, T1] = R.B, gy = hrGy(a, g), X = g.x + HR_REACH + 2, K = [[0.24, 'tpU', 0.22], [0.5, 'tpU', 0], [0.66, 'tpA', 0.16], [T0 - 0.09, 'tpA', 0], [T0, 'tpC', 0.08, 'in'], [T0 + 0.22, 'tqA', 0.18], [T1 - 0.08, 'tqA', 0], [T1, 'tqC', 0.07, 'in'], [T1 + 0.12, 'tqC', 0], [T1 + 0.22, 'tqN', 0.1], [T1 + 0.3, 'tqN', 0]];
+  const u = a.actor, g = hrOnly(a), R = jgBeat(F, a, HR_BT.hrTaps), [T0, T1] = R.B, gy = hrGy(a, g), X = g.x + HR_REACH + 2;
+  // Give both scabbard taps the same visible preparation even on the late pattern.
+  const K = [[0.24, 'tpU', 0.22], [0.5, 'tpU', 0]];
+  if (u.kind === 'arHaru') K.push([T0 - 0.09, 'tpA', 0.21], [T0, 'tpC', 0.08, 'in'], [T1 - 0.08, 'tqA', 0.22]);
+  else K.push([0.66, 'tpA', 0.16], [T0 - 0.09, 'tpA', 0], [T0, 'tpC', 0.08, 'in'], [T0 + 0.22, 'tqA', 0.18], [T1 - 0.08, 'tqA', 0]);
+  K.push([T1, 'tqC', 0.07, 'in'], [T1 + 0.12, 'tqC', 0], [T1 + 0.22, 'tqN', 0.1], [T1 + 0.3, 'tqN', 0]);
   const P = [[0.24, u.x, 0], [0.58, X, gy, 'out'], [T1 + 0.18, X, gy], [R.tick - 0.02, g.x + HR_OFF, gy]]; hrDraw(K, R.tick, R.cut); hrLunge(P, g, gy, R.cut); a.hr = Object.assign({}, R, { P, fl: [[0, 1]] });
   jgLead(a, K); jgSet(F, a, [hrB(a, T0, g, Object.assign({ hr: 'tap' }, HR_LT)), hrB(a, T1, g, Object.assign({ hr: 'tap2' }, HR_LT)), hrB(a, R.cut, g, HR_HV)]);
 }

@@ -1156,7 +1156,7 @@ const HeroFx = {
     if (cur && !a.move.team) {
       // (v0.70.2) a pair move's own cuts between the keys (the arrow hops, the flurry in the wave) keep the count of keys so far
       const cuts = P.filter(q => !q.def.beat), label = cur.input === 'auto' && a.partner ? `${U.a.move.ultWord || 'CUT'} ${Math.max(1, P.filter(q => q.L <= cur.L).length)} / ${P.length}`
-        : cur.input === 'auto' ? (cur.def.ult === 'fall' ? 'THE KNOT' : 'RELEASE')
+        : cur.input === 'auto' ? (cur.def.word || (cur.def.ult === 'fall' ? 'THE KNOT' : 'RELEASE'))
         : U.mage ? `${cur.def.bind ? 'BIND' : (cur.def.el || '').toUpperCase()} ${P.indexOf(cur) + 1} / ${P.length}`
         : cur.def.toll ? `TOLL ${P.indexOf(cur) + 1} / ${P.length}` : cur.def.beat ? 'CHARGE' : `${U.a.move.ultWord || 'CUT'} ${cuts.indexOf(cur) + 1} / ${cuts.length}`;
       uiText(label, AW / 2, y + 10, { color: '#b9c0dc', align: 'center', track: 1 });

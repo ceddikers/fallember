@@ -27,7 +27,7 @@ Object.assign(MOVES, {
   // Twin Embers (hero, his second ultimate): the same charge, then two heavy cuts and the fall. Three keys
   // where Last Ember has five: each one carries more, so a missed key costs more and a clean set is simpler.
   twinEmbers: {
-    name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 0.8, power: ULT_POWER.hero, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
+    name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 0.8, power: 1.6, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
     hint: 'Three cuts for massive damage. Press both charge keys, then each key as the ember lands.',
     note: 'Time both charges for full power. Faster recovery than Last Ember.',
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
@@ -54,7 +54,7 @@ Object.assign(MOVES, {
   // leaves a Mark. Weaker than Coup on a marked enemy; the answer to a plated one.
   estoc: {
     markBuild: true,
-    name: 'Estoc', who: 'duelist', reach: 46, cost: 2, delay: 1, power: 1.87, kind: 'press',
+    name: 'Estoc', who: 'duelist', reach: 46, cost: 2, delay: 1, power: 1.35, kind: 'press',
     hint: "One heavy thrust ignores 60% of the target's Plate.",
     note: 'A clean hit adds 1 Mark, or 2 if the enemy is bleeding.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],

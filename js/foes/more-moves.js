@@ -19,11 +19,11 @@ Object.assign(MOVES, {
   // swing it slashes them back down the other way.
   tkRip: {
     name: 'Tusk Rip', who: 'tusker', reach: 78, delay: 0.9,
-    lead: [[0.12, 'tqSet', 0.12]],
+    lead: [[0.28, 'tqSet', 0.28]],
     blows: [
-      { at: 0.72, input: 'guard', wt: 6, str: 0.55, wind: -0.46, sfx: 'tkSqueal',
+      { at: 0.88, input: 'guard', wt: 6, str: 0.55, wind: -0.46, sfx: 'tkSqueal',
         keys: [[-0.46, 'tqSpring', 0.14], [-0.08, 'tqLunge', 0.38, 'in'], [0, 'tqRip', 0.08, 'lin'], [0.14, 'tqRipF', 0.14, 'out']] },
-      { at: 1.08, input: 'guard', wt: 6, str: 0.55, wind: -0.12, sfx: 'tkSlash',
+      { at: 1.24, input: 'guard', wt: 6, str: 0.55, wind: -0.12, sfx: 'tkSlash',
         keys: [[-0.1, 'tqBack', 0.1], [0, 'tqRip2', 0.08, 'in'], [0.16, 'tqRip2F', 0.16, 'out']] },
     ],
     tail: [[0.36, 'settle', 0.2], [0.56, 'turn', 0.2, 'in'], [0.8, 'trotHome', 0.24, 'lin'], [0.96, 'home', 0.16, 'out']], end: 0.98,
@@ -48,7 +48,7 @@ Object.assign(MOVES, {
     name: 'Snap', who: 'duskwing', reach: 58, delay: 0.9,
     lead: [[0.1, 'launch', 0.1]],
     blows: [
-      { at: 0.74, input: 'guard', wt: 6, str: 0.75, wind: -0.3, sfx: 'dwSnapS',
+      { at: 1.06, input: 'guard', wt: 6, str: 0.75, wind: -0.3, sfx: 'dwSnapS',
         keys: [[-0.5, 'dqDart', 0.14], [-0.1, 'dqSkim', 0.4, 'in'], [0, 'bite', 0.1, 'lin'], [0.16, 'biteF', 0.16, 'out']] },
     ],
     tail: [[0.34, 'flyOut', 0.2], [0.66, 'home', 0.32]], end: 0.7,

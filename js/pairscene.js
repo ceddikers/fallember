@@ -127,7 +127,7 @@ const PairScene = {
     let foes = P.targets === 'one' ? [a.target] : L.map((_, k) => L[(i0 + k) % L.length]);
     // (2026-12-28) a scene has room for four (kit.most: fewer). Of a boss with more bodies than that (the Lodger, the Stranger and his swords) the one you picked and the three
     // biggest are in it (or as many as there's room for). The rest are hurt like the others and are back when it's over
-    const most = (P.kit && P.kit.most) || 4; if (P.kit && foes.length > most) { const big = new Set([foes[0], ...foes.slice(1).sort((u, v) => v.hpMax - u.hpMax).slice(0, most - 1)]); foes = foes.filter(u => big.has(u)); }
+    if (P.kit && typeof DuoPhoto !== 'undefined') foes = DuoPhoto.seen(foes); const most = (P.kit && P.kit.most) || 4; if (P.kit && foes.length > most) { const big = new Set([foes[0], ...foes.slice(1).sort((u, v) => v.hpMax - u.hpMax).slice(0, most - 1)]); foes = foes.filter(u => big.has(u)); }
     const keep = new Set([a.actor, a.partner, ...foes].filter(Boolean));
     S.hidden = new Set(F.units.filter(u => !keep.has(u)));
     S.saved = new Map();
@@ -435,14 +435,14 @@ const PairScene = {
   },
   // a line said over the speaker's head: [t, kind, text, how long]
   drawLine(t, V, L) {
-    const S = this.S, [at, who, text, dur] = L, q = t - S.t0 - at;
+    const S = this.S, [at, who, text, dur, off = [0, 0]] = L, q = t - S.t0 - at;          // (off: moved over that far, where somebody stands in the way)
     if (q < 0 || q > dur) return;
     const u = who === S.a.actor.kind || !S.a.partner ? S.a.actor : S.a.partner, v = V.of(u);
     if (!v) return;
     // (v0.70.8) over the head, where the key prompts go, unless a key is coming: then under the feet, clear of them
     const t0 = S.t0 + at, keyNear = S.a.blows.some(b => b.def.input === 'press' && b.L > t0 - 0.2 && b.L - t0 - dur < 0.95);          // (settled for the whole line, so it never jumps)
     const p = V.toUI(v.x, keyNear ? v.y + 16 : v.y + (v.lift || 0) - (v.art.tall || 50) - 6), up = uiMotion() ? Math.round(4 * (1 - easeOut(Math.min(1, q / 0.1)))) : 0;
-    const s = '"' + text + '"', w = uiTextW(s) + 14, x = clamp(p.x, w / 2 + 4, AW - w / 2 - 4), y = clamp(p.y, 52, AH - 40) + up;
+    const s = '"' + text + '"', w = uiTextW(s) + 14, x = clamp(p.x + off[0], w / 2 + 4, AW - w / 2 - 4), y = clamp(p.y + off[1], 52, AH - 40) + up;
     const col = PS_SAY[who] || PS_SAY.hero;
     // a small sword-cut slab: slanted ends, a line of their colour under it
     for (let j = 0; j < 13; j++) uiBox(Math.round(x - w / 2 + (12 - j) * 0.4), y - 10 + j, w, 1, '#0a060e');

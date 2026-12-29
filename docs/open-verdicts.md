@@ -13,7 +13,7 @@ Changelog: area6-gear-boons-songs-2026-12-28. Nothing here has been heard or pla
 - **The gear**: is any piece an automatic pick? Is any one never worth making?
 - **The False Bottom** (one of your last run's boons at the start of the next): too strong?
 
-## Pair moves and the team move (2026-12-27, being built)
+## Pair moves and the team move (2026-12-27, online since 2026-12-29)
 
 What it is: docs/plan/89-pair-moves-storm.md. Films of each were sent in chat on 2026-12-27. All of them have been worked on since, and only Sunfall has been filmed again (2026-12-28), because they don't want films until they ask. To see the others: `Ultimate-Preview.html`. Firestorm is approved; the others are measured against it.
 
@@ -23,7 +23,7 @@ What it is: docs/plan/89-pair-moves-storm.md. Films of each were sent in chat on
 - **Dawnbreak, Rime Spiral, Great Bell, Night Hunt, Tide Hymn, made again** (films sent 2026-12-27): is the cut into the dawn the breathtaking one they asked for? Does the light look as far away as it should now? Does each have its own way of fighting?
 - **Tide Hymn, the whale attacks now**: is it doing the damage the way they wanted? Tail, jaws, thrown, then it lands on them.
 - **Night Hunt**: is it too dark in the hunt at the start (0:05 to 0:12)?
-- **All of Us** (fourth version, 2026-12-28, no film): is everyone busy all the way through now, with nobody waiting for a turn? Do the pairs read (Simon and Tess, Ash and Celestia)? Is the run down the knight's sword (0:46 to 0:50) fun? Is the slice into the sunset still the one they love? 59 seconds: right for once a fight?
+- **All of Us**: liked 2026-12-28 ("you cooked so well", "super cool"). They asked for better visuals and a shorter run down the sword, and both are in (no film). Is the run (0:46 to 0:48) the right length now? Do the swing (0:45), the flight on the arrow (0:05) and the fire out of the last cut (0:50) look better to them? Since 2026-12-29 the last cut (0:49 to 0:51) and the way the knight raises the sword (0:43) are redrawn too. Do they like both?
 - **When it opens**: from the second pair move you've learned, three rings full. Too early, too late?
 
 ## Ash's sister is called Wren (2026-12-28)

@@ -63,7 +63,7 @@ FIELDS.stormfield = {
     // black. The wound shows through a gap in it.
     const lumps = [];
     for (let i = 0, x = -30; x < AW + 40; i++) { const r = 14 + hash2(i, 1, 1411) * 14; lumps.push([x, sfDeck(x) - r * 0.35, r, i]); x += r * (1.2 + hash2(i, 2, 1411) * 0.5); }
-    const gapIn = (x, y) => Math.hypot((x - SF.wound[0]) / 1.5, y - SF.wound[1] - 4) < 30 + 6 * Math.sin(x * 0.3);
+    const gapIn = (x, y) => Math.hypot((x - SF.wound[0]) / 1.5, y - SF.wound[1] - 4) < 30 + 26 * (flbNoise(x * 0.055, y * 0.085, 11) - 0.5) + 13 * (flbNoise(x * 0.17, y * 0.25, 12) - 0.5) + 5 * (flbNoise(x * 0.5, y * 0.6, 13) - 0.5);
     for (let y = -c.M; y < 130; y++) for (let x = -c.M; x < AW + c.M; x++) {
       if (gapIn(x, y)) continue;
       const base = sfDeck(x);

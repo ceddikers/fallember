@@ -519,6 +519,8 @@ const FIGHT_MODS = {
   fuPile: 1,          // Pile On: the second fighter to follow the same move deals this many times the damage
   fuTwice: 0,         // Double Up: the first after each enemy's turn happens twice
   fuAll: 0,           // Everyone In: an enemy breaks, and everyone else on the field follows up on it
+  // equipment that follows up (js/followup-gear.js)
+  fuNth: 0, fuTopple: 0, fuCopy: 0, fuCopyKeep: 0, fuCall: 0, fuCallCrit: 0, fuGuard: 0, fuGuardWeak: 0, fuWatch: 0, fuWatchMax: 0, fuRow: 0, fuRowTwice: 0,
 };
 // How two sources of the same change combine (a run's boons and the pieces worn): multiplied, the
 // lower, the higher, or (anything not named here) added.
@@ -1167,7 +1169,7 @@ function fightItem(F, a) {
 }
 // Brace: no attack; Focus, and less damage until this hero's next turn. A short move with no blows.
 function fightBrace(F, u) {
-  u.brace = true;
+  u.brace = true; u.braceFell = false;
   if (!fxHas(u, 'gloom')) fightGain(u, BRACE_FOCUS);          // (plan 21, Sable's Gloom: no Focus on its own)
   const UM = modsOf(F, u);
   if (UM.braceWard && !u.ward) { const n = Math.ceil(u.hpMax * UM.braceWard * UM.wardMul); u.ward = { n, max: n, by: u.id }; }      // (Shell of Will)
@@ -1489,7 +1491,7 @@ function fightHurt(F, u, dmg) {
   // (v0.31.0) Revive: it gets straight back up, once
   if (u.hp <= 0 && !u.down && u.fx && u.fx.revive) { delete u.fx.revive; fightCleanse(u); u.hp = Math.max(1, Math.round(u.hpMax * FX.revive.hp)); fightEmit(F, 'fxEnd', { unit: u, id: 'revive', how: 'rise', heal: u.hp }); return; }
   if (u.hp <= 0 && !u.down) {
-    u.down = true; u.fellBroken = !!u.broken; u.fx = {}; u.upOn = false;          // (plan 91: a turn that was going on is over too)
+    u.down = true; u.fellBroken = !!u.broken; u.fx = {}; u.upOn = false; u.braceFell = !!u.brace;          // (plan 91: a turn that was going on is over too. braceFell: Sentry's Coat ends here)
     if (u.ink.length) inkOff(F, u, u.ink, 'fell');          // (plan 44)
     if (KITS[u.kind].onFall) KITS[u.kind].onFall(F, u);          // (plan 44, Six-Shot) what he lifted goes back
     if (u.side === 'enemy' && KITS[u.kind].mends) fightWards(F);          // (plan 18, stranger) a lamp out: is he still warded?
@@ -3104,7 +3106,7 @@ function fightNextTurn(F) {
   if (u.side === 'hero' && !on) { u.turnN = (u.turnN || 0) + 1; u.calm = Math.min(5, (u.calm || 0) + 1); }          // (2026-12-15, Slow Fuse and Untouched)
   if (u.side === 'hero' && !on) { fightOd(F, u, 'ally', OD_GAIN.turn); if (u.hp < u.hpMax / 2) fightOd(F, u, 'daredevil', OD_GAIN.lowTurn); }          // (v0.62.0)
   if ((F.carry || u.off) && typeof fightCarryTurn === 'function' && fightCarryTurn(F, u)) return;          // (plan 18, hunter) she comes back down with the one she carried
-  if (u.bare && --u.bareTurns <= 0) fightMask(F, u);
+  if (u.bare && !on && --u.bareTurns <= 0) fightMask(F, u);
   u.brace = false;
   if (u.exposed > 0 && !on) u.exposed--;          // (v0.30.0) Exposed wears off as its turns come
   // what the turn starts with has been played by now (fightTurnFx); anything left of it (a check that calls this itself) goes at once
@@ -3587,7 +3589,7 @@ const fuBenched = (F, u) => !!(F.bench && F.bench.includes(u));
 // (Team Spirit, Better Together and Pile On add up, they don't multiply each other: a full set stays near a full set of any others)
 // u strikes t for d (str or mag, el) of theirs, at seconds after the move's end. o: mul, more(r) what else its event says
 function followHit(F, id, u, t, d, at, o = {}) {
-  const M = modsOf(F, u), P = F.mods, crit = (P.fuSure && t.broken) || fightCrit(F, u, true);
+  const M = modsOf(F, u), P = F.mods, crit = o.sure || (P.fuSure && t.broken) || fightCrit(F, u, true);
   const k = (t.broken ? M.breakMult : 1) * upTeam(F, u) * upOn(F, u, t) * (u.steadyMax ? 1 + (STEADY_STEP + (M.steadyMore || 0)) * u.steady : 1)
     * (1 + (P.fuMore || 0) + (P.fuMul || 1) - 1 + (o.mul || 1) - 1) * (crit ? critMul(u) : M.nonCritMul || 1);
   const r = sigHit(F, t, fightDamage(u, t, Object.assign({ arrow: !!u.steadyMax }, d), null, k, F.K));
@@ -3596,7 +3598,7 @@ function followHit(F, id, u, t, d, at, o = {}) {
   if (crit) { F.stats.crits++; if (P.fuSure && t.broken) fightBoonOnce(F, F.lastAct || {}, null, 'fuSure'); }
   F.followWait = Math.max(F.followWait || 0, (e.unmask ? e.end : at) + FOLLOW[id].wait + (e.unmask ? FOLLOW[id].maskWait : 0));
   fightEmit(F, 'follow', e);
-  fuAfter(F, u, t, r, crit);
+  if (!o.quiet) fuAfter(F, u, t, r, crit);          // (quiet: more of the same follow-up, on another enemy)
   return r;
 }
 // what every follow-up may do besides (the party's boosts)
@@ -3657,10 +3659,11 @@ const fuCutTime = (n, twice) => n ? (n - 1) * FOLLOW.cutIn.link + FOLLOW.cutIn.l
 // (js/followfx.js) how long after this move ends her shot goes, so she is seen drawing before it does; null: she has none
 function fuShotAt(F, a) {
   const L = F.upBroken, s = L && F.living('hero').find(q => q.mods && q.mods.upCut), n = s && fuAble(s) ? L.filter(q => q.by !== s && !q.u.down).length : 0;
-  let at = fuCutTime(n, F.fuFirst), first = !!F.fuFirst && !n;
+  let at = fuCutTime(n, F.fuFirst), first = !!F.fuFirst && !n; if (n && fuGearLate({ u: s })) return null;
   for (const j of fuJobs(F, a, L)) {
     if (n && j.u === s) continue;
     if (j.id === 'openShot' || j.id === 'coverFire') return { w: j.u, t: j.t, at };
+    if (fuGearLate(j, first)) return null;
     at += FOLLOW[j.id].len + (first ? FU_TWICE_GAP : 0); first = false;
   }
   return null;
@@ -3669,40 +3672,42 @@ function upActEnd(F) {
   const a = F.lastAct, L = F.upBroken, P = F.mods; F.upBroken = null;
   if (a && a.comeIn) return;          // discard any breaks from a swap or a replacement
   if (a && a.actor.side === 'enemy' && P.fuTwice) F.fuFirst = true;          // (Double Up: an enemy has had its turn)
-  let at = 0, n = 0;
+  let at = fuGuarded(F, a, L), n = at ? 1 : 0;          // (Sentry's Coat, js/followup-gear.js)
   const s = L && F.living('hero').find(q => q.mods && q.mods.upCut), cut = s && fuAble(s) ? L.filter(q => q.by !== s && !q.u.down) : [];
   const J = fuJobs(F, a, L).filter(j => !cut.length || j.u !== s);
   const mul = u => (n > 0 && P.fuPile > 1 ? P.fuPile : 1), said = () => { if (n > 0 && P.fuPile > 1) fightBoonOnce(F, a || {}, null, 'fuPile'); };
   // Double Up belongs to the first hit, even if it finishes the target. Repeat
   // the damage, not the Mark, the Burn extension or the rest of a Cut In path.
-  function repeat(id, u, t, d, start) {
-    if (!F.fuFirst) return;
+  function repeat(id, u, t, d, start, sure) {
+    if (!F.fuFirst) return null;
     F.fuFirst = false;
-    if (t.down || t.off) return;
-    followHit(F, id, u, t, d, start + FU_TWICE_GAP, { mul: mul(u), more: () => ({ again: true }) });
+    if (t.down || t.off) return null;
+    const r = followHit(F, id, u, t, d, start + FU_TWICE_GAP, { mul: mul(u), sure, more: () => ({ again: true }) });
     fightBoon(F, u, 'fuTwice');
+    return r;
   }
   // (Cut In) one enemy after another, without coming home between them
   if (cut.length) {
-    const C = FOLLOW.cutIn, end = (cut.length - 1) * C.link, path = cut.map(q => q.u), d = { str: s.mods.upCut };
-    at = fuCutTime(path.length, F.fuFirst);
-    path.forEach((t, i) => {
-      followHit(F, 'cutIn', s, t, d, i * C.link, { more: r => Object.assign({ link: i, path, end }, r.killed || s.bare && !s.mods.upFaces ? {} : upCutMark(F, s, t, i * C.link, end)) });
-      if (!i) repeat('cutIn', s, t, d, 0);
+    const C = FOLLOW.cutIn, c0 = at, end = c0 + (cut.length - 1) * C.link, path = cut.map(q => q.u), d = { str: s.mods.upCut };
+    at = c0 + fuCutTime(path.length, F.fuFirst);
+    let down = false; path.forEach((t, i) => {
+      down = followHit(F, 'cutIn', s, t, d, c0 + i * C.link, { more: r => Object.assign({ link: i, path, end }, r.killed || s.bare && !s.mods.upFaces ? {} : upCutMark(F, s, t, c0 + i * C.link, end)) }).killed || down;
+      if (!i) repeat('cutIn', s, t, d, c0);
     });
-    fightBoon(F, s, 'upCut'); n++;
+    fightBoon(F, s, 'upCut'); n++; at += fuGearChain(F, { u: s }, down, at, 1);
   }
   for (const j of J) {
-    let t = j.t; if (t.down) { const o = a && a.upHit && [...a.upHit].find(q => !q.down && !q.off); if (!o || j.key !== 'fuAll' && !(j.key === 'fuEcho' || j.key === 'fuLight')) continue; t = o; }
+    let t = j.t; if (t.down) { if (!(t = fuGearAim(F, a, j))) continue; }          // (js/followup-gear.js)
     const C = FOLLOW[j.id]; said();
-    followHit(F, j.id, j.u, t, j.d, at, { mul: mul(j.u) });
+    fuGearSet(j, t); let dead = followHit(F, j.id, j.u, t, j.d, at, { mul: mul(j.u), sure: j.sure, more: j.row && (() => ({ pierce: j.row.filter(q => !q.down && !q.off) })) }).killed; fuGearDone(j, t); dead = fuGearRow(F, j, t, at, mul(j.u)) || dead;
     if (j.fan && !t.down && t.fx && t.fx.burn) t.fx.burn.n = Math.min(Math.max(FU_BURN_MAX, t.fx.burn.n), t.fx.burn.n + 1);          // (Fan the Flames: and its Burn lasts a turn longer)
     if (j.lit) { j.lit.fuLit = null; }
     fightBoon(F, j.party ? null : j.u, j.key);
-    if (F.fuFirst) { repeat(j.id, j.u, t, j.d, at); at += FU_TWICE_GAP; }
-    at += C.len; n++;
+    if (F.fuFirst) { if (j.key === 'fuRow' && j.again) at += FU_TWICE_GAP; const r = repeat(j.id, j.u, t, j.d, at, j.sure); dead = !!r && r.killed || dead; at += FU_TWICE_GAP; }
+    at += C.len + fuGearChain(F, j, dead, at, mul(j.u)); n++;
   }
   if (P.fuMul > 1 && n) upFirst(F, 'fuMul');
+  fuGearCount(F, a);
 }
 // (Cut In) the golden Mark it leaves: like any Mark of his it can spread, and a full set takes his mask off (as he lands:
 // end, how long the rest of the row takes)
@@ -3767,6 +3772,7 @@ function upAfter(F, a, b, c) {
     if (end && M.upDazzle && a.id === 'dazzle' && clean) { if (foes().filter(o => fightAfflict(F, o, 'blind', { n: M.upDazzle, by: u })).length) fightBoon(F, u, 'upDazzle'); }
     if (M.upStudy && b.def.study && c.noMiss && c.inTime) fightBoonOnce(F, a, u, 'upStudy');
     // (plan 73, Answering Light) whoever she sings to is lit: her beam follows their next attack
+    if (M.fuCall && u.side === 'hero') fuGearCall(F, a, b, c, u, m, M);
     if (M.fuLight && u.side === 'hero') {
       const L = new Set((c.heals || []).map(q => q.unit)), t0 = b.struckU || a.target;
       if (b.def.heal) L.add(t0);
@@ -3910,7 +3916,7 @@ function upBegin(F, a, u, m, M) {
   if (M.upSun && u.upSunK && hits) { a.upSun = u.upSunK; u.upSunK = 0; fightBoon(F, u, 'upSun'); }
   if (el && M.upColors) { const S = u.upEls = u.upEls || new Set(), n = S.size; S.add(el); if (n < M.upColors && S.size >= M.upColors) fightBoon(F, u, 'upColors'); }
   if (el && M.upSame) { if (u.upLastEl === el && hits) { a.upSame = M.upSame; u.upLastEl = null; fightBoon(F, u, 'upSame'); } else u.upLastEl = el; }
-  if (go) { a.upFree = go; a.free = a.hasted = true; if (go === 'upBeside') u.upHelped = true; else if (go === 'upDouble') u.upDoubled = (u.upDoubled || 0) + 1; else u.upSang = (u.upSang || 0) + 1; }
+  if (go) { a.upFree = go; a.free = a.hasted = true; if (go === 'upBeside') u.upHelped = true; else if (go === 'upDouble') u.upDoubled = (u.upDoubled || 0) + 1; else if (go === 'fuWatch') { u.watchReady = false; u.watchUsed = (u.watchUsed || 0) + 1; } else u.upSang = (u.upSang || 0) + 1; }
   else if (M.upLoreTwice && !u.upLored && upIsLore(u, m)) { u.upLored = true; a.upLoreAgain = true; a.free = a.hasted = true; }
 }
 // ...and is over, as its last blow lands (upAfter)
@@ -4112,3 +4118,13 @@ function botStep(B) {
     else { b.want = 'wrong'; F.press(other, b.L + (r() * 2 - 1) * W.clean * 0.9); }
   }
 }
+// (js/followup-gear.js replaces these; the check tools load the engine without that file)
+function fuGearAim(F, a, j) { return ['fuAll', 'fuEcho', 'fuLight'].includes(j.key) && a && a.upHit && [...a.upHit].find(q => !q.down && !q.off) || null; }
+function fuGearSet() {}
+function fuGearDone() {}
+function fuGearRow() { return false; }
+function fuGearLate() { return false; }
+function fuGearChain() { return 0; }
+function fuGearCount() {}
+function fuGearCall() {}
+function fuGuarded() { return 0; }

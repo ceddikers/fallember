@@ -102,8 +102,8 @@ if (typeof STATUS_ART !== 'undefined') Object.assign(STATUS_ART, {
     for (const h of F.units) if (h.saddleUp) { h.saddleUp = false; if (!h.down && h.side === 'hero') { h.next = Math.min(h.next, F.now - 1e-6); const n = Math.min(h.hpMax - h.hp, Math.round(h.hpMax * SADDLE_HEAL)); h.hp += n; fightEmit(F, 'fxTick', { unit: h, id: 'regen', heal: n }); } }
   };
   const nt0 = fightNextTurn; fightNextTurn = function (F) {
-    const out = nt0.apply(this, arguments), u = F.turn;
-    if (u && u.side === 'hero' && !u.down && F.mods.spur && (u.spurN || 0) < SPUR_MAX) { const n = (u.spurN || 0) + 1; u.spd = Math.round(faster(u, n) * (1 + F.mods.spur * n)); if (n === SPUR_MAX) fightBoon(F, u, 'spur'); }
+    const n0 = F.stats.turns, out = nt0.apply(this, arguments), u = F.turn;          // (a turn that goes on isn't another turn)
+    if (F.stats.turns !== n0 && u && u.side === 'hero' && !u.down && F.mods.spur && (u.spurN || 0) < SPUR_MAX) { const n = (u.spurN || 0) + 1; u.spd = Math.round(faster(u, n) * (1 + F.mods.spur * n)); if (n === SPUR_MAX) fightBoon(F, u, 'spur'); }
     return out;
   };
   const fh0 = fightHurt; fightHurt = function (F, u, dmg) {

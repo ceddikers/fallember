@@ -21,7 +21,7 @@
 </head>
 <body>
 <canvas id="game" tabindex="0" aria-label="Game"></canvas>
-<div id="load" data-kb="69882" role="progressbar" aria-label="Loading"><div class="fire"><canvas width="256" height="44"></canvas></div><div class="bar"><i></i></div><p></p></div>
+<div id="load" data-kb="69926" role="progressbar" aria-label="Loading"><div class="fire"><canvas width="256" height="44"></canvas></div><div class="bar"><i></i></div><p></p></div>
 <script>
 (function () {
   var L = document.getElementById('load'), g = L.querySelector('canvas').getContext('2d'), bar = L.querySelector('i'), P = Math.PI * 2, N = 8, C = [['#7a1c10', 1, 1], ['#b83a14', .84, .96], ['#f0781e', .64, .82], ['#ffc25a', .42, .6], ['#fff2cc', .2, .38]];
@@ -131,12 +131,12 @@
 <script src="js/camp.js?v=0.88.2-fireside-layout1"></script>
 <script src="js/camp-lit.js?v=0.88.2-company"></script>
 <script src="js/title-camp.js?v=0.88.2-firefiles"></script>
-<script src="js/engine.js?v=0.88.2-recovery-balance1-team1-arena-timing1-skills102-effects1-phases1-phases2-stunguard1-refund1-crewfloor1-gearfix1"></script><script src="js/foerhythm.js"></script>
+<script src="js/engine.js?v=0.88.2-recovery-balance1-team1-arena-timing1-skills102-effects1-phases1-phases2-stunguard1-refund1-crewfloor1-gearfix1-fugear1"></script><script src="js/foerhythm.js"></script>
 <script src="js/moves.js?v=0.88.2-story1-abbey1-balance101-skills102-effects1"></script>
 <script src="js/items.js?v=0.88.2-story1-review1-balance2-balance101"></script>
 <script src="js/slots.js?v=0.88.2"></script>
 <script src="js/lessons.js?v=0.88.2-story1-layout1-first1"></script>
-<script src="js/coach.js?v=0.88.2-layout1-balance1-first1-team1-firstfollow1"></script>
+<script src="js/coach.js?v=0.88.2-layout1-balance1-first1-team1-firstfollow1-fugear1"></script>
 <script src="js/gear.js?v=0.88.2-story1-journey1-review1"></script>
 <script src="js/weapons.js?v=0.88.2-story1-gearfix1"></script>
 <script src="js/weapons-ash.js?v=0.88.2-story1"></script>
@@ -192,7 +192,7 @@
 <script src="js/plus/technique-fx.js"></script>
 <script src="js/plus/ash-end.js?v=skills102"></script>
 <script src="js/view.js?v=0.88.2-techniques-arena-timing1-effects1-phases1-phases2-again1"></script>
-<script src="js/glossary.js?v=0.88.2-pairs-story1-layout1-balance2-team1-bossicons1-effects1-phases1-phases2-stunguard1"></script>
+<script src="js/glossary.js?v=0.88.2-pairs-story1-layout1-balance2-team1-bossicons1-effects1-phases1-phases2-stunguard1-fugear1"></script>
 <script src="js/sigfx.js?v=0.88.2-team1"></script>
 <script src="js/weapons-nobody-fx.js?v=0.88.2-story1"></script>
 <script src="js/rivalsword.js?v=0.88.2-story1"></script>
@@ -776,7 +776,7 @@
 <script src="js/scene-vault.js?v=0.88.2-story1"></script>
 <script src="js/fieldwork.js?v=1.0.0-keep1"></script>
 <script src="js/away.js"></script>
-<script src="js/main.js?v=0.88.2-upgrades-story1-layout1-turn1-review1-balance2-spoils1-first1-duel1-team1-firstfollow1-bossicons1-effects1-stunguard1"></script>
+<script src="js/main.js?v=0.88.2-upgrades-story1-layout1-turn1-review1-balance2-spoils1-first1-duel1-team1-firstfollow1-bossicons1-effects1-stunguard1-fugear1"></script>
 <script src="js/first-feedback.js?v=0.88.2-first1"></script>
 <script src="js/foes/dealer.js"></script>
 <script src="js/foes/dealer-moves.js"></script>
@@ -810,17 +810,17 @@
 <script src="js/boons37.js?v=0.88.2-story1-anywhere1"></script>
 <script src="js/boons-ash.js?v=0.88.2-story1-team1-anywhere1"></script>
 <script src="js/boons-any.js?v=0.88.2-story1-journey1-team1-firstfollow1"></script>
-<script src="js/keeps-ash.js"></script>
+<script src="js/keeps-ash.js?v=fugear1"></script>
 <script src="js/gear-ash.js?v=0.88.2-story1"></script>
 <script src="js/plus/archer-lore2.js?v=0.88.2-story1-skills102"></script>
 <script src="js/archer-notes.js"></script>
-<script src="js/boonpop.js?v=0.88.2-upgrades"></script><script src="js/cleanrow.js?v=layout1"></script><script src="js/trophies.js"></script>
+<script src="js/boonpop.js?v=0.88.2-upgrades-fugear1"></script><script src="js/cleanrow.js?v=layout1"></script><script src="js/trophies.js"></script>
 <script src="js/painter.js?v=0.88.2-story1"></script>
 <script src="js/scene-painter.js?v=0.88.2-story1"></script>
 <script src="js/gunman.js?v=0.88.2-story1"></script>
 <script src="js/drumman.js?v=0.88.2-story1"></script>
 <script src="js/moonmaid.js?v=0.88.2-story1"></script>
-<script src="js/outrider-gifts.js?v=0.88.2-story1"></script><script src="js/magistrate-gifts.js?v=0.88.2-story1"></script><script src="js/dealer-gifts.js?v=0.88.2-story1"></script><script src="js/juggler-gifts.js?v=0.88.2-story1"></script><script src="js/climber-gifts.js"></script><script src="js/haru-gifts.js?v=0.88.2-story1"></script><script src="js/gear-trophies.js?v=0.88.2-story1"></script><script src="js/storehouse.js?v=journey1"></script><script src="js/runend.js?v=layout1-review1-spoils1-first1"></script>
+<script src="js/outrider-gifts.js?v=0.88.2-story1-fugear1"></script><script src="js/magistrate-gifts.js?v=0.88.2-story1"></script><script src="js/dealer-gifts.js?v=0.88.2-story1"></script><script src="js/juggler-gifts.js?v=0.88.2-story1"></script><script src="js/climber-gifts.js"></script><script src="js/haru-gifts.js?v=0.88.2-story1"></script><script src="js/gear-trophies.js?v=0.88.2-story1-fugear1"></script><script src="js/storehouse.js?v=journey1"></script><script src="js/runend.js?v=layout1-review1-spoils1-first1"></script>
 <script src="js/sidefx.js?v=0.88.2-balance101"></script><script src="js/boonfly.js?v=looks1"></script><script src="js/spoils.js"></script><script src="js/forgefx.js?v=review1"></script>
 <script src="js/flats.js"></script>
 <script src="js/court.js"></script><script src="js/square.js"></script><script src="js/roomfortwo.js"></script><script src="js/uppergate.js"></script>
@@ -889,7 +889,7 @@
 <script src="js/foes/fortyswords-hooks.js"></script><script src="js/foes/theduel-hooks.js"></script><script src="js/foes/tiger-hooks.js"></script><script src="js/foes/skylark-hooks.js"></script><script src="js/foes/ringdancer-hooks.js"></script><script src="js/foes/sundogs-hooks.js"></script><script src="js/foes/shades-hooks.js"></script><script src="js/foes/ringer-hooks.js"></script><script src="js/foes/olddusk-hooks.js"></script><script src="js/foes/thunderhead-hooks.js"></script><script src="js/foes/strangerlast-hooks.js?v=0.88.2-story1"></script>
 <script src="js/foes/fairfoul-hooks.js?v=0.88.2-story1"></script><script src="js/foes/modeller-hooks.js?v=0.88.2-story1"></script><script src="js/foes/lodger-hooks.js?v=0.88.2-story1"></script>
 <script src="js/foes/rival4-hooks.js?v=0.88.2-story1"></script>
-<script src="js/area4-gear.js?v=0.88.2-story1-gearfix1"></script>
+<script src="js/area4-gear.js?v=0.88.2-story1-gearfix1-fugear1"></script>
 <script src="js/area4-events.js?v=0.88.2-story1"></script>
 <script src="js/area4-story.js?v=0.88.2-story1"></script><script src="js/sistercarry.js"></script>
 <script src="js/boss-approaches.js?v=0.88.2-story1"></script>
@@ -901,6 +901,7 @@
 <script src="js/scene-thread.js"></script>
 <script src="js/foes/nobody-hits.js"></script>
 <script src="js/followfx.js?v=team1-firstfollow1"></script>
+<script src="js/followup-gear.js"></script>
 <script src="js/sixfx.js"></script>
 <script src="js/fiveweave.js"></script>
 <script src="js/anim62-react.js"></script>
@@ -1273,7 +1274,8 @@
 <script src="js/plus/tess-end-wild.js"></script>
 <script src="js/plus/cel-kit.js"></script>
 <script src="js/plus/tagout.js"></script>
-<script src="js/plus/followup.js"></script>
+<script src="js/plus/followup.js?v=fugear1"></script>
+<script src="js/plus/followup-gear-fx.js"></script>
 <script src="js/plus/cel-sfx.js"></script>
 <script src="js/plus/cel-again-a.js"></script>
 <script src="js/plus/cel-again-b.js"></script>

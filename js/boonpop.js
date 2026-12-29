@@ -49,7 +49,7 @@ const BoonPop = {
     if (u && V.F && typeof fuBenched === 'function' && fuBenched(V.F, u)) { const H = V.F.living('hero'), b = H.reduce((m, q) => (q.x < m.x ? q : m), H[0] || u); return View.toUI(b.x - 34, Math.min(...H.map(q => q.y)) - 90); }          // (plan 73: Tess from the bench, where she leaps in)
     const hs = u ? [u] : (V.F ? V.F.living('hero') : []);
     if (!hs.length) return { x: AW / 2, y: 140 };
-    const away = v => v.react && /^fu/.test(v.react.kind);          // (a follow-up: its name stays where he set off from)
+    const away = v => v.react && /^f[uk]/.test(v.react.kind);          // (a follow-up: its name stays where he set off from)
     const x = hs.reduce((n, q) => n + (V.of(q) && !away(V.of(q)) ? V.of(q).x : q.x), 0) / hs.length, top = Math.min(...hs.map(q => q.y - ((ART[artOf(q.kind)] || {}).tall || 60)));
     return View.toUI(x, top - 14);
   },
@@ -57,12 +57,20 @@ const BoonPop = {
   wait(t) { const n = new Map(); for (const p of this.pops) if (p.named && p.id.startsWith('up.')) { p.t0 = Math.max(p.t0, t + 0.05 + (n.get(p.u) || 0)); n.set(p.u, p.t0 - t - 0.05 + this.gap(p)); } },
   // a line of text at (x, y) that a boon's name would cover: how far down it goes to be clear of it (main.js, View.sayLines)
   clear(x, y, hw, t) { let d = 0; for (const p of this.pops) if (p.at && p.at[3] === t && Math.abs(p.at[0] - x) < hw + 40 && y + d > p.at[1] - 1 && y + d - 9 < p.at[2]) d = p.at[2] + 10 - y; return d; },
+  // the row of boons keeps its corner, and so do the count of clean presses (cleanrow.js) and the card of the first follow-up ever (followfx.js): a pop
+  // that would be on top of one goes just below
+  under(x, y, h) {
+    const C = typeof CleanRow !== 'undefined' ? CleanRow : null, T = typeof Tutorial !== 'undefined' && Tutorial.on(), Z = typeof FollowFx !== 'undefined' && FollowFx.first, age = Z && Z.wall != null && !Z.finale ? App.wall - Z.wall : 9; if (!View.F || View.F.over) return y;
+    const box = [], B = App.fightBoonHits || []; if (B.length) box.push([B[0].y, Math.max(...B.map(q => q.y)) + 23, 104]); if (C && C.n >= C.FROM && !T) { const top = 74 + (C.dy || 0); box.push([top, top + (Menu.mode ? 14 : C.n >= 10 ? 32 : 26), 104]); } if (age >= 0 && age < 1.4) box.push([77, 116, 160]);
+    for (const [top, low, w] of box) if (x < w && y + h > top && y - 12 < low) y = Math.round(low + 13);
+    return y;
+  },
   draw(t) {
     const V = View, F = V.F; if (!F) return;
     this.pops = this.pops.filter(p => t < p.t0 + 1.4);
     for (const p of this.pops) {
       const k = t - p.t0; if (k < 0 || this.pops.some(q => q !== p && q.u === p.u && q.t0 > p.t0 && t >= q.t0)) continue;          // (the next one is up)
-      const a = Math.min(uiEase(k, 0.12), 1 - clamp((k - 1.0) / 0.4, 0, 1)), at = this.spot(V, p.u), x = Math.round(at.x), y = Math.round(at.y - Math.min(k, 0.5) * 16);
+      const a = Math.min(uiEase(k, 0.12), 1 - clamp((k - 1.0) / 0.4, 0, 1)), at = this.spot(V, p.u), y1 = Math.max(60, Math.round(at.y - Math.min(k, 0.5) * 16)), half = p.named ? uiTextW(this.name(p.id).toUpperCase(), { track: 1 }) / 2 + 9 : 13, x = Math.round(clamp(at.x, Math.min(half, UW / 2), Math.max(UW - half, UW / 2))), y = this.under(x - half, y1, p.named ? 26 : 14);          // (the camera comes in for a follow-up: a name at the edge was cut off)
       const g = UI.g; g.save(); g.globalAlpha = a;
       const pop = k < 0.1 ? 1 + (0.1 - k) * 4 : 1; p.at = [x, y - 12, y + (p.named ? 26 : 14), t];
       boonIconDraw(p.id, x - 11, y - 11 - Math.round((pop - 1) * 6), { on: k < 0.25 });
@@ -80,20 +88,21 @@ const BoonPop = {
     if (!F.over && typeof fightCounters === 'function') for (const c of fightCounters(F)) {
       const e = this.entry(c.key, c.unit); if (!e) continue;
       const fk = this.flash[c.key + (c.unit ? '@' + c.unit.kind : '')], q = cnt[e], turn = !!c.unit && F.turn === c.unit, age = fk == null ? 9 : F.t - fk, hop = age >= 0 && age < 0.5 ? age : 9;
-      if (!q || turn || (!q.turn && c.n > q.n)) cnt[e] = { n: c.n, max: c.max, turn, hop: Math.min(hop, q ? q.hop : 9) }; else q.hop = Math.min(q.hop, hop);
+      const note = [q && q.note, c.note].filter(Boolean).join(' ');          // (left, who, note: a piece worn on the bench says whose it is and how many are left)
+      if (!q || turn || (!q.turn && (c.left == null ? c.n > q.n : c.left < q.left))) cnt[e] = { n: c.n, max: c.max, left: c.left, who: c.who, note, turn, hop: Math.min(hop, q ? q.hop : 9) }; else { q.hop = Math.min(q.hop, hop); q.note = note; }
     }
     for (const e in cnt) if (!all.includes(e)) all.push(e);
     let show = all;
     if (all.length > 8) { const keep = new Set(all.filter(e => cnt[e]).slice(-7)); for (let i = all.length - 1; i >= 0 && keep.size < 7; i--) keep.add(all[i]); show = all.filter(e => keep.has(e)); }
     show.forEach((e, i) => {
       const c = cnt[e], own = !e.startsWith('gear.') && !e.startsWith('up.'), hop = c ? c.hop : 9, x = 8 + (i % 4) * 24, y = 22 + (i >> 2) * 26, by = y - (hop < 0.2 ? Math.round(4 * Math.sin(Math.PI * hop / 0.2)) : 0);
-      const n = own ? Run.owns(e) : 1, w = own ? boonWho(e) : null;
+      const n = own ? Run.owns(e) : 1, w = own ? boonWho(e) : c ? c.who : null;
       boonIconDraw(boonId(e), x, by, { on: App.fightTip === e || hop < 0.5 || (c && c.n === c.max - 1) });
       if (w && KITS[w]) uiText(r2Initial(w), x + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[w] ? IT_WHO[w][1] : '#ffffff', edge: 'line' });
-      if (c) { const s = String(c.n), sw = uiTextW(s) + 4; slab(UI.g, x + 22 - sw, by + 15, sw + 2, 9, 2, '#120d0e'); uiText(s, x + 21, by + 23, { color: c.n === c.max - 1 ? '#ffd27a' : HY.cream, align: 'right' }); }
+      if (c) { const s = String(c.left == null ? c.n : c.left), sw = uiTextW(s) + 4; slab(UI.g, x + 22 - sw, by + 15, sw + 2, 9, 2, '#120d0e'); uiText(s, x + 21, by + 23, { color: c.n === c.max - 1 ? '#ffd27a' : HY.cream, align: 'right' }); }
       else if (n > 1) uiText(boonMaxOf(e) > 1 ? BOON_ROMAN_OF(n) : 'x' + n, x + 23, by + 23, { color: HY.gold, edge: 'line', align: 'right' });
       if (own) App.fightBoonHits.push({ id: e, x, y: y + off });
-      else Tips.add(x, y + off, 22, 22, this.name(e), e.startsWith('gear.') ? gearText(GEAR[e.slice(5)]) : UPGRADES[e.slice(3)].text);
+      else Tips.add(x, y + off, 22, 22, this.name(e), c && c.note ? c.note : e.startsWith('gear.') ? gearText(GEAR[e.slice(5)]) : UPGRADES[e.slice(3)].text);
     });
     if (show.length < all.length) uiText('+' + (all.length - show.length), 8 + 3 * 24 + 11, 63, { color: HY.dim, edge: 'line', align: 'center' });
   },

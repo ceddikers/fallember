@@ -470,6 +470,10 @@ const Coach = {
       : has('fuFan') ? 'Burn + hit > follow-up'
       : F.mods.fuAll || has('upCut') ? 'Break > follow-up'
       : has('fuLight') ? 'Song + hit > follow-up'
+      : has('fuTopple') ? 'Hit to low HP > follow-up'
+      : has('fuCopy') ? 'Skill, then ally hit > follow-up'
+      : has('fuCall') ? 'Song, then hit > follow-up'
+      : has('fuGuard') ? 'Brace > follow-ups'
       : fuAble(tess) ? (tess.mods.fuOpen ? 'Crit > Tess shoots' : 'Hit studied foe > Tess') : null;
     if (!text || !this.offer('followUp', text)) return false;
     F.coached = 'followUp';

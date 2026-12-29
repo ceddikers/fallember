@@ -94,7 +94,7 @@ const trophyArea = () => (typeof Run !== 'undefined' && Run.s && typeof areaOf =
     const area = trophyArea(), L = pp0(tier, have).filter(id => !FAR_PRINTS.includes(id) && !TAUGHT_PRINTS.includes(id) && (id !== 'furnaceShell' || area > 1));
     if (area !== 3 || tier === 'normal') return L;
     // area 3's own first, its Mythics only from a boss; then the steppe's that are still missing
-    const far = FAR_PRINTS.filter(id => !have[id] && (TROPHY_GEAR[id].rar < 5 || tier === 'boss')), easy = far.filter(id => TROPHY_GEAR[id].rar < 5);
+    const far = FAR_PRINTS.filter(id => !have[id] && (GEAR[id].rar < 5 || tier === 'boss')), easy = far.filter(id => GEAR[id].rar < 5);
     if (easy.length) return easy; if (far.length) return far;
     const ash = typeof ASH_PRINTS !== 'undefined' ? ASH_PRINTS.filter(id => !have[id]) : [];
     return ash.length ? ash : L;

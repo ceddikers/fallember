@@ -123,8 +123,8 @@ for (const id in A4_GIVEN) (A4_GIVES[A4_GIVEN[id].of] = A4_GIVES[A4_GIVEN[id].of
   // (the Diver's Suit: anything that calls it a push)
   const fp0 = fightPush; fightPush = function (F, u, p, kind) { const k = u && u.side === 'hero' && u.mods ? u.mods.holdFast || 0 : 0; if (k && p > 0) { p *= Math.max(0, 1 - k); fightBoon(F, u, 'holdFast'); } return fp0(F, u, p, kind); };
   const nt0 = fightNextTurn; fightNextTurn = function (F) {
-    const out = nt0.apply(this, arguments), u = F.turn;
-    if (u && u.side === 'hero' && !u.down && u.mods && u.mods.watchBell) {
+    const n0 = F.stats.turns, out = nt0.apply(this, arguments), u = F.turn;          // (a turn that goes on isn't another turn)
+    if (F.stats.turns !== n0 && u && u.side === 'hero' && !u.down && u.mods && u.mods.watchBell) {
       const to = u.focus < FOCUS_MAX ? u : F.living('hero').filter(h => !h.off && h.focus < FOCUS_MAX)
         .sort((a, b) => a.focus - b.focus || a.id - b.id)[0];
       if (to) { fightGain(to, u.mods.watchBell); fightBoon(F, u, 'watchBell'); }

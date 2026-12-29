@@ -643,6 +643,7 @@ function drawHud(t) {
         if (hp) uiText(hp, bx + BW, by + (hb ? 20 : -4), { color: '#e8d8c4', edge: 'line', align: 'right' });
         if (u.aso && typeof asoBars === 'function') asoBars(bx, by, BW, u, v, t); else uiBar(bx, by, BW, 5, foeHpShown(v, t) / u.hpMax, HY.scarf, v.hpLag / u.hpMax);          // (plan 50) two lives, two bars
         if (!u.aso) uiBox(bx + Math.round(BW / 2), by - 1, 1, 7, '#0a0607');          // the half mark: where it changes
+        if (!u.aso && typeof fuNotch === 'function') fuNotch(F, u, bx, by, BW, 5);
         if (u.stagMax) { uiBar(bx, by + 7, Math.round(BW * 0.6), 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]); Tips.add(bx - 2, by + 5, Math.round(BW * 0.6) + 4, 6, u.broken ? 'BROKEN' : 'STAGGER ' + Math.floor(100 * u.stag / u.stagMax) + '%', u.broken ? 'It takes more damage and can\'t dodge.' : 'Fill it to break the enemy. Clean presses, clean blocks and counters fill it.', 'stagger'); }
         if (KITS[u.kind].bar2) KITS[u.kind].bar2(bx, by, BW, u, v, t);          // (plan 64) a boss's own gauge in the stagger's place (the Master's Guard)
         if (u.broken) uiText('BROKEN', hb ? bx : bx + BW - (hp ? uiTextW(hp) + 10 : 0), by + (hb ? 20 : -4), { color: blink ? '#ffe08c' : '#ffb060', edge: 'line', align: hb ? 'left' : 'right' });
@@ -675,6 +676,7 @@ function drawHud(t) {
         }
         uiText(typeof UI2 !== 'undefined' ? u.name.toUpperCase() : u.name, cx, top - 5, { color: aimed ? '#ffe08c' : HY.cream, edge: 'line', align: 'center' });
         uiBar(x, top, 56, 3, foeHpShown(v, t) / u.hpMax, KITS[u.kind].barCol || HY.scarf, v.hpLag / u.hpMax);          // (plan 56: barCol, a bar that isn't health)
+        if (typeof fuNotch === 'function') fuNotch(F, u, x, top, 56, 3);
         if (Settings.foeHp && !u.down) uiText(String(Math.ceil(v.hpLag)), x + 59, top + 4, { color: '#e8d8c4', edge: 'line' });
         // the stagger gauge under it, amber; full and flashing while broken
         if (u.stagMax) {

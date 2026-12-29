@@ -4,6 +4,18 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="follow-up-equipment-2026-12-29"></a>
+## Seven pieces of equipment for follow-ups (2026-12-30, online)
+
+The user: "Design some", then "Build them". Details and numbers: docs/plan/follow-up-gear/README.md.
+
+- **Area 2:** Warm-Up Jacket (follows up after every 4 ally attacks, even from the bench), Dominoes (follows up on enemies below 30% HP, and a knockout sends them on to the next).
+- **Area 3:** Copybook (Sophie's skills leave copies that follow up later). **Area 4:** Signal Lamp (Celestia's song calls an ally), Sentry's Coat (Brace, then follow up on everything until your next turn).
+- **Area 5:** Stopwatch (everybody follows up on the first basic attack). **Area 6:** Skewer (Simon follows up on every marked enemy a skill hit).
+- **To see:** Simon, Sophie and Celestia jump in from the bench; the chain goes from enemy to enemy; pages float behind Sophie; a lamp hangs over whoever answers next; a notch on enemy HP bars shows how low is low enough. Icons with hover text for the rest.
+- **Fixed on the way:** right after a move by Simon, Tess or Celestia, most of a follow-up's own effects were missing. They show now. A boon's or a piece's name could be cut off at the edge of the screen, or land on the boon icons or the count of clean presses. It keeps clear of them.
+- **A turn that goes on is one turn.** Three Breaths, Spur, Ship's Bell and Simon's unmasked turns counted it again. They don't anymore.
+
 <a id="online-2026-12-29"></a>
 ## Put online: the remade party moves and Codex's finished work (2026-12-29)
 

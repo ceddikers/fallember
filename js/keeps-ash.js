@@ -105,8 +105,8 @@ function paintPair(F) {
   // Three Breaths: the turns begun since the last hurt; at three, the next skill is free
   const fn0 = fightNextTurn;
   fightNextTurn = function (F) {
-    const r = fn0(F), u = F.turn;
-    if (u && u.side === 'hero' && F.phase === 'menu' && keepM(u, 'threeBreaths') && !u.breathFree) {
+    const n0 = F.stats.turns, r = fn0(F), u = F.turn;          // (a turn that goes on isn't another turn)
+    if (F.stats.turns !== n0 && u && u.side === 'hero' && F.phase === 'menu' && keepM(u, 'threeBreaths') && !u.breathFree) {
       u.breathN = u.breathN == null ? 0 : u.breathN + 1;
       if (u.breathN >= keepM(u, 'threeBreaths')) { u.breathFree = true; fightBoon(F, u, 'threeBreaths'); }
     }

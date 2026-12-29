@@ -5,3 +5,7 @@ __pycache__/
 Thumbs.db
 desktop.ini
 tools/.filmlock/
+# only the game's own pages go on GitHub; every other page stays in the folder (2026-12-29)
+*.html
+!/index.html
+!/tools/threepots.html

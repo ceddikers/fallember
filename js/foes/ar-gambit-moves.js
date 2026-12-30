@@ -80,7 +80,7 @@ axmLoad(() => {
   MOVES.gmbHalf = axmBare('arGambit', 'A SECOND BOARD', GMB_HALF.end, 'half');
   arEnemy('arGambit', {
     name: 'Gambit, Three Moves Ahead', hp: 92000, str: 114, spd: 47, def: 26, res: 30, stagger: 98, weak: ['storm'], resist: ['fire'], x: GMB_X, row: true, half: 'gmbHalf', big: 'gmbLast', bigAt: 0.22, late: ['gmbFour', 'gmbHands', 'gmbDrop', 'gmbQueens', 'gmbLast'],
-    moves: ALL, drill: ALL, say: 'She moves a little chess piece, and the one as big as a house does the same. The squares it\'s going over light up first. A rook comes straight, a bishop comes at a slant, and a knight jumps two squares on and one across. Every square takes the same time, and a jump takes as long as three. It hits when it\'s on your square. Every whole attack you get through clean takes a piece off her. With three gone she\'s in check, and open.',
+    moves: ALL, drill: ALL, say: 'She moves a small chess piece, and a giant piece attacks the same way. The squares in its path light up first. A rook moves straight, a bishop diagonally, and a knight jumps two squares on and one across. Every square takes the same time, and a jump takes as long as three. The hit comes when the piece is on the target\'s square. Every whole attack blocked or dodged clean takes one of her pieces. With three taken she is in check and Open.',
     ai: gmbNext, set: (F, u) => { u.mem.gmN = 3; }, setHalf: (F, u, quick) => { if (quick) u.axP = 1; },
     hit: (F, u, a, b) => { if (a.id === 'gmbLast') axmLost(F, a, b, 'gmZ', GMB_ULT.T.map(t => t + 0.4)); if (b.def.gmZ && !a.sf.st.gone) { a.sf.st.gone = true; u.axP = 2; } },
     end: (F, u, a, r) => { if (!/^gmb/.test(a.id)) return; if (a.id === 'gmbHalf') { u.axP = 1; return; } if (r.n && r.all && !u.down) { const S = a.sf && a.sf.st && a.sf.st.S; u.gmL = S ? S[S.length - 1].k : 'p'; axmCount(F, u, 'gmP', 3, 'gmbTake', 'check'); } },
@@ -92,5 +92,5 @@ axmLoad(() => {
   const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = gmbOf(F); if (u) { u.axP = 0; u.gmP = 0; } return F; };
   KITS.arGambit.arCard = 'low'; KITS.arGambit.arDef = def => { def.arRow = true; };
   arFights('arGambit', 'arboard');
-  sfkGloss([{ id: 'gmbPc', name: 'Pieces Taken', icon: 'gmbPc', short: 'Get through a whole attack clean and you take the piece she used.', full: 'Block or dodge every hit of an attack clean and you take the piece Gambit used for it. When you\'ve taken three she\'s in check, and she\'s open until her next turn.' }]);
+  sfkGloss([{ id: 'gmbPc', name: 'Pieces Taken', icon: 'gmbPc', short: 'Block or dodge a whole attack clean to take the piece she used.', full: 'Blocking or dodging every hit of an attack clean takes the piece Gambit used for it. With three pieces taken she is in check and Open until her next turn.' }]);
 });

@@ -596,7 +596,9 @@ const MOVES = {
 // in engine.js). weak, resist: lists of elements. passive: never takes a turn. ai(F, unit): picks an enemy's move.
 // (v0.8.0: the numbers are set so each fight takes as many clean chains, and each enemy blow takes the same share of the hero's health, as before the stats came in:
 // tools/check.js prints both.)
-// (v0.48.0) The pouch: what the Item command can use. Kept between runs in Bank.pouch (items.js); found after fights.
+// (v0.48.0) The pouch: what the Item command can use. (2026-12-31, plan 106) Every fight starts with this many of each (POUCH_START),
+// and what is left over goes with the fight. Bank.pouch is what each fight of this run starts with: an item found or bought on the
+// road is one more of it in every fight until the run ends.
 // heal: a share of max HP; focus: Focus given; cleanse: clears bad statuses; raise: brings back a fallen one with
 // that share of max HP (only on the fallen).
 const POUCH = {
@@ -610,14 +612,15 @@ const POUCH = {
   rain:    { name: 'Rainwater',     unburn: true, rare: true, hint: 'Cures Burn for all active allies and puts out the fires under them.', tones: ['#ffffff', '#8ac8f0', '#2a5a9a'] },
   pin:     { name: 'Copper Pin',    unstatic: true, rare: true, hint: 'Removes all Static from one ally. Each stack removed gives them 1 Focus.', tones: ['#fff0d8', '#f0a060', '#a0501c'] },
 };
-const POUCH_ORDER = ['potion', 'draught', 'clear', 'ash', 'honey', 'rain', 'pin'], POUCH_MAX = 5, POUCH_START = { potion: 3, draught: 1, clear: 1, ash: 1 };
-// Room in the Boat changes how many can be picked up. Bottles already earned
-// stay in the bank when the run ends, including through a save and reload.
-const POUCH_BOAT_MAX = POUCH_MAX + 2;
-function pouchMax() {
-  const s = typeof Run !== 'undefined' && Run.s;
-  return s && !s.result && s.boons && s.boons.includes('roomInBoat') ? POUCH_BOAT_MAX : POUCH_MAX;
+const POUCH_ORDER = ['potion', 'draught', 'clear', 'ash', 'honey', 'rain', 'pin'], POUCH_MAX = 5, POUCH_START = { potion: 2, draught: 2, clear: 2, ash: 2 };
+// The most of one kind that the road can add up to. Boons and equipment (bagMore) go past it.
+function pouchMax() { return POUCH_MAX; }
+// What a fight starts with: the run's own, and bagMore of each more (js/item-boons.js). A rare one only once it has been found.
+function pouchFill(mods) {
+  const P = typeof Bank !== 'undefined' && Bank.pouch, more = (mods && mods.bagMore) || 0; if (!P) return null;
+  const out = {}; for (const id of POUCH_ORDER) { const n = P[id] || 0; out[id] = n || !POUCH[id].rare ? Math.max(0, n + more) : 0; } return out;
 }
+const pouchReset = () => { if (typeof Bank !== 'undefined') Bank.pouch = Object.assign({}, POUCH_START); };
 // Rising Ash cannot reach allies held in an Abbey lantern or lost when it went dark.
 const pouchFits = (id, u) => !!u && (POUCH[id].raise ? u.down && u.vgKept == null && !u.vgLost : !u.down);
 

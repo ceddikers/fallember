@@ -222,8 +222,8 @@ rfeReady(() => {
   SFK_STAT.push((F, u, add) => { if (!ygtIs(u) || u.down || !F.ygt) return; if (F.ygt.st === 'down') add('ygtBare'); else if (F.ygt.who === u) add('ygtHas'); });
   SFK_AUTO.push((F, u, id, m, t) => { if (!ygtIs(t) || !F.ygt || !m) return 0; const c = m.cost || 0; return (F.ygt.st === 'down' ? 5 + 5 * c + (m.ult ? 24 : 0) : 0) + 9 * (1 - t.hp / t.hpMax); });
   sfkGloss([
-    { id: 'ygtHas', name: 'Has the Sword', icon: 'ygtHas', short: "Hits 50% harder and can't be broken. Hurt them and they pass it on.", full: "Whoever's holding NOT YET hits 50% harder with it and can't be broken. Hurt them and they pass it to the next one. Block it clean while it's in the air and you knock it down." },
-    { id: 'ygtBare', name: 'No Sword', icon: 'ygtBare', short: "The sword's in the sand. All of them take a third more damage.", full: "You knocked the sword out of the air. Until one of them pulls it out of the sand, all of them take a third more damage." },
+    { id: 'ygtHas', name: 'Has the Sword', icon: 'ygtHas', short: "Hits 50% harder. Cannot be broken. Passes the sword when hurt.", full: "The one holding NOT YET hits 50% harder with it and cannot be broken. When hurt, they pass it to the next one. Blocking it clean while it is in the air knocks it down." },
+    { id: 'ygtBare', name: 'No Sword', icon: 'ygtBare', short: "The sword is in the sand. They all take a third more damage.", full: "The sword was knocked out of the air. Until one of them pulls it out of the sand, all of them take a third more damage." },
   ]);
 });
 // one fewer of them: the ones who are left are quicker, and what each of them does with it changes when there's only one

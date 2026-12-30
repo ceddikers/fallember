@@ -53,7 +53,7 @@ const COACH = {
     'Fill it and the enemy is BROKEN. It loses its next turn, takes more damage and can\'t dodge.',
   ] },
   items: { who: 'master', face: 'lesson', title: 'ITEMS', pages: [
-    { say: 'Hurt? ITEMS uses a bottle from the pouch. Anyone can use one, on anyone in the party.', at: 'menu:items' },
+    { say: 'Hurt? Pick ITEMS. Every fight starts with 2 of each, and anyone can use one on anyone in the party.', at: 'menu:items' },
   ] },
   dodge: { who: 'master', face: 'lesson', title: 'DODGE', pages: [
     'Shift dodges. A dodge in time takes no damage, like a CLEAN block.',
@@ -340,12 +340,12 @@ function coachRect(at) {
 // In the opening, save the spotlight for an actual request. Later mechanics keep their own introductions.
 const COACH_SHOWN = new Set(['menu', 'grades', 'litBlade', 'esHeat', 'ultReady', 'wetInk', 'cylinder', 'thdDrums', 'mrpWheat', 'ouHorse', 'mjLaws', 'dlPot', 'openHand', 'bridgeGround', 'rivalTrap', 'openSword', 'saiHalo', 'twoSides', 'upTown']);
 const ROAD_HINTS = {
-  map: 'Routes', mage: 'Follow the light', duelist: 'Gold counts twice', plates: 'Let me hit it!',
+  map: 'Routes', mage: 'Follow the light', duelist: 'Golden Marks count as 2', plates: 'Let me hit it!',
   skills: 'Spend Focus in Skills', grades: 'Block as each hit lands', items: 'Items can heal allies',
-  stagger: 'Break to stop a turn', brace: 'Brace for 2 Focus',
+  stagger: 'A broken enemy loses a turn', brace: 'Brace for 2 Focus',
   dodge: 'Dodge avoids damage', evasion: 'Marks lower evasion', ultReady: 'Ultimate costs no Focus',
   swap: 'More > Swap for a free hit',
-  archer: 'Hold, then release', healer: 'Listen, then play it back',
+  archer: 'Hold, then release', healer: 'Listen, then repeat the rhythm',
   unmask: 'Spend the Marks now',
 };
 // (2026-12-23) what every fight runs on. A first player had lost two runs before hearing what Focus is for, how to dodge or what the stagger bar
@@ -475,7 +475,7 @@ const Coach = {
       : has('fuCopy') ? 'Skill, then ally hit > follow-up'
       : has('fuCall') ? 'Song, then hit > follow-up'
       : has('fuGuard') ? 'Brace > follow-ups'
-      : fuAble(tess) ? (tess.mods.fuOpen ? 'Crit > Tess shoots' : 'Hit studied foe > Tess') : null;
+      : fuAble(tess) ? (tess.mods.fuOpen ? 'Crit > Tess shoots' : 'Hit Studied enemy > Tess') : null;
     if (!text || !this.offer('followUp', text)) return false;
     F.coached = 'followUp';
     return true;
@@ -643,12 +643,12 @@ const Coach = {
       const move = Menu.previewMove();
       let hint = this.tip.hint;
       if (id === 'mage' && move?.seq) hint = move.seq.split('').map(shownKey).join(' ') + '   Follow the light';
-      if (id === 'duelist' && move?.sweep) hint = shownKey('Q') + ' as the blade hits its mark';
+      if (id === 'duelist' && move?.sweep) hint = shownKey('Q') + ' as the blade reaches its outline';
       if (id === 'duelist' && move?.string) hint = 'Press the keys in order';
       if (id === 'grades') hint = shownKey('SPACE') + ' as each hit lands';
       if (id === 'dodge') hint = shownKey('SHIFT') + ' dodges, no counter';
-      if (id === 'archer') hint = 'Hold ' + shownKey('SPACE') + ', release on the line';
-      if (id === 'healer' && move?.song) hint = 'Play it back with ' + shownKey('SPACE');
+      if (id === 'archer') hint = 'Hold ' + shownKey('SPACE') + ', release at the outline';
+      if (id === 'healer' && move?.song) hint = 'Repeat the rhythm: ' + shownKey('SPACE');
       const pair = id === 'followUp' || id === 'swap';
       const inset = pair ? 42 : id === 'plates' ? 26 : 8;
       const right = x + w - 5, room = w - uiTextW(shownKey('G')) - inset - 18;
@@ -711,7 +711,7 @@ const Coach = {
     let left = this.typed();
     rows.forEach((r, i) => { if (left <= 0) return; uiTextTint(r.slice(0, left), tx, y + 28 + i * 11, { color: HY.cream, edge: 'line' }, COACH_TINT); left -= r.length + 1; });
     if (P.pic) this.pic(P.pic, x + 24, y + 86 + extra, w - 48, t);
-    if (this.typed() >= P.say.length) uiKeys([['SPACE', this.on.i < this.on.pages.length - 1 ? 'next' : 'got it'], ['ESC', 'or'], ['SHIFT', 'skip']], x + w / 2 + 10, y + h + 12);
+    if (this.typed() >= P.say.length) uiKeys([['SPACE', this.on.i < this.on.pages.length - 1 ? 'next' : 'close'], ['ESC', 'or'], ['SHIFT', 'skip']], x + w / 2 + 10, y + h + 12);
   },
   // (v0.61.0) the timing bars, drawn small: a needle sweeps across and the zone it is in lights up
   pic(kind, x, y, w, t) {

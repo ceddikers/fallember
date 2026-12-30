@@ -70,5 +70,5 @@ KITS.sidewinder = { name: 'The Sidewinder', art: 'sidewinder', hp: 1800, stats: 
   RFE_KINDS.add('sidewinder'); sfkFights('sidewinder', 'The Sidewinder', { low: 0.45, enemies: [{ kind: 'sidewinder', x: 486, y: FIGHT_Y }] }); for (const e of ['', 'Act', 'Low', 'One']) if (FIGHTS['sidewinder' + e]) FIGHTS['sidewinder' + e] = Object.assign({}, FIGHTS['sidewinder' + e], { field: 'lastbeach' });
   SFK_DMG.push((F, u) => (sdwIs(u) && u.sdwOut ? SDW_WEAK : 1)); SFK_STAT.push((F, u, add) => { if (sdwIs(u) && u.sdwOut) add('sdwOut'); });
   SFK_AUTO.push((F, u, id, m, t) => (sdwIs(t) && t.sdwOut ? 3 : 0));
-  sfkGloss([{ id: 'sdwOut', name: 'Stretched Out', icon: 'sdwOut', short: 'It takes half again as much until its next turn.', full: 'Its bite was blocked clean, so it is lying stretched out on the sand. It takes half again as much until its next turn, when it coils up again.' }]);
+  sfkGloss([{ id: 'sdwOut', name: 'Stretched Out', icon: 'sdwOut', short: 'Takes 50% more damage until its next turn.', full: 'Its bite was blocked clean, so it is lying stretched out on the sand. It takes 50% more damage until its next turn, when it coils up again.' }]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

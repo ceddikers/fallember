@@ -104,7 +104,7 @@ function hstToastPlan(F, a) {
   twnSet(F, a, { P: [[0.06, u.x, 0], [0.42, u.x - 36, 2, 'walk']], fl: [[0, 1]], home: { at: 0.6, dur: 0.44 } }, K, [twnB(a, C, one, Object.assign({ pk: 'cork', far: true }, HST_MD))].concat(Q.map((h, i) => twnB(a, B + i * gap, h, Object.assign({ pk: 'fizz', far: true, el: 'water' }, HST_MD, { str: 1 })))));
 }
 Object.assign(MOVES, {
-  hstWell: { name: 'Is Everything All Right?', who: 'host', hint: 'He heals all of you. Whoever is at full health goes to bed', ranged: true, bare: true, delay: 0.6, prep: hstWellPlan, lead: [], blows: [], tail: [], end: 2.6 },
+  hstWell: { name: 'Is Everything All Right?', who: 'host', hint: 'He heals the party. A fighter at full HP is put to bed', ranged: true, bare: true, delay: 0.6, prep: hstWellPlan, lead: [], blows: [], tail: [], end: 2.6 },
   hstChair: { name: 'Do Sit Down', who: 'host', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.1, prep: hstChairPlan, lead: [], blows: hstBare(3), tail: [[0.4, 'chWait', 0], [0.7, 'run', 0.24], [0.9, 'idle', 0.2]], end: 0.94, camTall: 110 },
   hstCloth: { name: 'Tablecloth', who: 'host', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.1, prep: hstClothPlan, lead: [], blows: hstBare(2), tail: [[0.56, 'clLay', 0], [0.78, 'runN', 0.18], [1.16, 'runN', 0], [1.4, 'idle', 0.24]], end: 1.44, camTall: 120 },
   hstSilver: { name: 'Silver Service', who: 'host', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, prep: hstSilverPlan, lead: [], blows: hstBare(5), tail: [[0.34, 'svLc', 0], [0.6, 'run', 0.24], [0.9, 'idle', 0.24]], end: 0.94, camTall: 110 },
@@ -126,7 +126,7 @@ KITS.host = { name: 'The Host', art: 'host', boss: true, hp: 33000, stats: { str
   moves: ['hstWell', 'hstChair', 'hstCloth', 'hstSilver', 'hstTrolley', 'hstRope', 'hstTuck', 'hstCork', 'hstToast'], ai: hstAi };
 // who he has his eye on: a small moon over anyone at full health when he is about to ask
 { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (u.side !== 'hero' || u.down) return; const h = F.units.find(hstIs); if (!h || h.down) return; if (hstFull(u) && F.living('hero').length > 1 && !F.units.some(q => q.hstNap)) add('hstBed'); }; }
-if (typeof GLOSSARY !== 'undefined') for (const g of [{ id: 'hstBed', name: 'Ready for Bed', icon: 'hstBed', short: 'At full health. When the Host next asks if everything is all right, he puts them to bed.', full: 'Every fourth move the Host heals the whole party. If somebody is already at full health, he takes one of them off to bed for two of his moves. They get up again at full health. He never takes the last one standing.' }]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
+if (typeof GLOSSARY !== 'undefined') for (const g of [{ id: 'hstBed', name: 'Ready for Bed', icon: 'hstBed', short: 'At full HP. The Host puts them to bed the next time he heals the party.', full: 'Every fourth move the Host heals the whole party. If any fighter is already at full HP, he puts one of them to bed for two of his moves. They get up again at full HP. He never takes the last fighter standing.' }]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 // (to try him: tools/film.html?fight=hostAct. hostFull: everyone at full health; hostHalf, hostBall, hostLow: his second half)
 {
   const H = () => [{ kind: 'hero', x: 232, y: FIGHT_Y }], two = [{ kind: 'mage' }, { kind: 'duelist' }];

@@ -149,10 +149,10 @@ function hoStatuses(F, u, add) {
   else if (u.side === 'hero' && F.units.some(o => hoIs(o) && !o.down && hoWatch(F, o) === u)) add('hoSeen');
 }
 if (typeof GLOSSARY !== 'undefined') for (const e of [
-  { id: 'hoStare', name: 'Staring', icon: 'hoStare', short: 'It dodges everything from the fighter it is watching. Everyone else\'s hits crit if you press in time.',
-    full: 'The Hush Owl always watches one fighter. It dodges every attack from them, except ultimates and pair moves. It can\'t see anyone else, so it never dodges them, and their hits always crit if you press in time. When its turn ends, it looks at whoever hurt it most since its last turn. Simon\'s Marks make it dodge less. Swap out the fighter it is watching and it loses them until its next turn.' },
+  { id: 'hoStare', name: 'Staring', icon: 'hoStare', short: 'Dodges everything from the fighter it is watching. Everyone else\'s hits crit if pressed in time.',
+    full: 'The Hush Owl always watches one fighter. It dodges every attack from them, except ultimates and pair moves. It cannot see anyone else, so it never dodges them, and their hits always crit if pressed in time. When its turn ends, it looks at the fighter who hurt it most since its last turn. Simon\'s Marks make it dodge less. Swapping out the fighter it is watching makes it lose them until its next turn.' },
   { id: 'hoSeen', name: 'Watched', icon: 'hoSeen', short: 'The owl is watching this fighter. It will dodge their attacks, and it attacks them next.', full: 'The Hush Owl is watching this fighter. It dodges all their attacks, except ultimates and pair moves. Heal, help the others, or swap out.' },
-  { id: 'hoBlind', name: 'Can\'t See You', icon: 'hoBlind', short: 'It isn\'t watching anyone. Until its next turn, every hit crits if you press in time.', full: 'The Hush Owl has lost sight of everyone. Until its next turn it dodges nothing, and every hit crits if you press in time.' },
+  { id: 'hoBlind', name: 'Can\'t See You', icon: 'hoBlind', short: 'Not watching anyone. Until its next turn, every hit crits if pressed in time.', full: 'The Hush Owl has lost sight of everyone. Until its next turn it dodges nothing, and every hit crits if pressed in time.' },
 ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 function hoIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.hoStare) return;

@@ -18,7 +18,7 @@ const nobField = s => (s && s.act === 5 ? 'ridge' : 'hills');
 Object.assign(FIGHT_MODS, { elseMul: 0, mineBack: 0, upAgain: 0 });
 PARTY_MODS.push('elseMul', 'mineBack', 'upAgain');
 Object.assign(BOONS, {
-  nbElse: { party: true, tier: 2, set: true, own: '???', name: 'Do Something Else', text: "A fighter's skill deals 25% more damage when it isn't the one they used last.", mod: { elseMul: 0.25 } },
+  nbElse: { party: true, tier: 2, set: true, own: '???', name: 'Do Something Else', text: "A fighter's skill deals 25% more damage if it differs from their last skill.", mod: { elseMul: 0.25 } },
   nbMine: { party: true, tier: 2, set: true, own: '???', name: 'Mine Now', text: 'Once each fight, when a fighter blocks every hit of an attack CLEAN, the enemy takes all of its damage.', mod: { mineBack: 1 } },
   nbUp:   { party: true, tier: 2, set: true, own: '???', name: 'Five More Minutes', text: 'The first fighter knocked out in each fight gets back up after the next enemy turn, with 40% of their HP.', mod: { upAgain: 0.4 } },
 });
@@ -109,7 +109,7 @@ function nobSpoils(s, F) {
 }
 const NOB_WEAPON_OF = { hero: 'nobHero', mage: 'nobMage', duelist: 'nobDuelist', archer: 'nobArcher', healer: 'nobHealer' };
 function nobGainLine(G) {          // (on a win the reward screen says the rest)
-  const L = []; if (G.weapon) L.push('The weapon, for ' + KITS[G.last].name); if (G.fit) L.push('An outfit for ' + KITS[G.fit].name + ' (at the Gate)'); return L.join('  ·  ');
+  const L = []; if (G.weapon) L.push('A weapon for ' + KITS[G.last].name); if (G.fit) L.push('An outfit for ' + KITS[G.fit].name + ' (at the Gate)'); return L.join('  ·  ');
 }
 // the reward screen's picks: one of his boons, and then another if two of his forms gave one
 function nobPicks(G, R) { if (!G.boons) { R.boons = []; return; } const left = NOB_BOONS.filter(id => !Run.owns(id)); R.boons = left; if (G.boons > 1) R.again = () => NOB_BOONS.filter(id => !Run.owns(id)); }
@@ -148,11 +148,11 @@ ROAD_EVENTS.nobody = {
   choices: [
     ...[['fight', 'nobody'], ['hands', 'nobody2']].map(([go, kind]) => ({ label: go === 'fight' ? 'Wake him up' : '"Take your hands out of your pockets."', go,
       fight: { name: '???', kinds: [kind], kind: 'elite', get field() { return nobField(Run.s); }, calm: true },
-      won: { fx: s => { s.nobWay = null; const F = App.F, R = RunUI.reward; if (R) s.gold = Math.max(0, s.gold - R.gold); const G = nobSpoils(s, F); nobKeep(G.beat >= 4 ? 'won' : 'bored', nobForms(F)); if (G.beat >= 4) RE.all(s, 1); if (R) { R.title = G.beat >= 4 ? 'YOU BEAT HIM' : 'HE WALKED OFF'; R.gold = G.gold; R.drops = (G.weapon ? [['relic_' + G.weapon, 1]] : []).concat(itemList(G.got)); R.xp = Levels.lastXp; delete R.keep; nobPicks(G, R); } },
-        get after() { return nobAfterWon(Run.s || {}); }, gain: s => nobGainLine(s.nobGot || {}) || (s.nobGot.gold || s.nobGot.boons ? 'He left you something' : 'Nothing gained') },
+      won: { fx: s => { s.nobWay = null; const F = App.F, R = RunUI.reward; if (R) s.gold = Math.max(0, s.gold - R.gold); const G = nobSpoils(s, F); nobKeep(G.beat >= 4 ? 'won' : 'bored', nobForms(F)); if (G.beat >= 4) RE.all(s, 1); if (R) { R.title = G.beat >= 4 ? '??? DEFEATED' : '??? WALKED AWAY'; R.gold = G.gold; R.drops = (G.weapon ? [['relic_' + G.weapon, 1]] : []).concat(itemList(G.got)); R.xp = Levels.lastXp; delete R.keep; nobPicks(G, R); } },
+        get after() { return nobAfterWon(Run.s || {}); }, gain: s => nobGainLine(s.nobGot || {}) || (s.nobGot.gold || s.nobGot.boons ? 'Reward gained' : 'Nothing gained') },
       lost: { fx: s => {
         const F = App.F, G = nobSpoils(s, F); s.nobWay = null; nobKeep('lost', nobForms(F)); RE.bottle('potion'); Bank.save();
-        if (G.beat || G.gold) { const R = RunUI.reward = { gold: G.gold, xp: Levels.lastXp, boons: [], title: 'WHAT YOU EARNED', drops: itemList(G.got), embers: 0 }; nobPicks(G, R); }
+        if (G.beat || G.gold) { const R = RunUI.reward = { gold: G.gold, xp: Levels.lastXp, boons: [], title: 'REWARDS EARNED', drops: itemList(G.got), embers: 0 }; nobPicks(G, R); }
       }, reward: s => !!s.nobGot.beat && (s.nobGot.gold > 0 || s.nobGot.boons > 0), get after() {
         const G = Run.s.nobGot || {}, L = [{ who: 'healer', mood: 'hurt', text: "Who left this by my hand? I thought we'd used the last one." }, { who: 'archer', mood: 'hurt', text: 'He did. He got down on one knee and put it by your hand.' }];
         L.push(...(G.beat >= 3 ? [{ who: 'duelist', mood: 'hurt', text: 'He was smiling. The whole time, he was smiling.' }, { who: 'hero', mood: 'determined', text: "We'll find him again." }] : G.beat >= 1 ? [{ who: 'duelist', mood: 'hurt', text: "But we won! I heard the music!" }, { who: 'hero', mood: 'tired', text: "I don't think he did." }] : [{ who: 'duelist', mood: 'hurt', text: 'He never even took his hands out of his pockets!' }, { who: 'mage', mood: 'hurt', text: 'I know. I was there.' }]));

@@ -55,7 +55,7 @@ axmLoad(() => {
   MOVES.ltcHalf = axmBare('arLatch', 'THEIR OWN LOCK', LTC_HALF.end, 'half');
   arEnemy('arLatch', {
     name: 'Latch, With the Last Key', hp: 80000, str: 137, spd: 46, def: 26, res: 30, stagger: 96, weak: ['storm'], resist: ['light'], x: LTC_X, row: true, half: 'ltcHalf', big: 'ltcLast', bigAt: 0.22, late: ['ltcSky', 'ltcChest', 'ltcSlam', 'ltcLast'],
-    moves: ALL, drill: ALL, say: 'Look at the row of doors before the first one opens. The clicks come toward you at one speed, so a gap in the row takes twice as long. The hit comes when the last door opens. Every whole attack you get through clean breaks a tooth off the key. With three gone it won\'t turn, and then they\'re open.',
+    moves: ALL, drill: ALL, say: 'Watch the row of doors before the first one opens. The doors click open toward the target at one speed, so a gap in the row takes twice as long. The hit comes when the last door opens. Every whole attack blocked or dodged clean breaks a tooth off the key. With three teeth gone, Latch is Open.',
     ai: ltcNext, set: (F, u) => { u.mem.ltN = 2; }, setHalf: (F, u, quick) => { if (quick) u.axP = 1; },
     hit: (F, u, a, b) => { if (a.id === 'ltcLast') axmLost(F, a, b, 'ltZ', [LTC_ULT.dark]); if (b.def.ltZ && !a.sf.st.gone) { a.sf.st.gone = true; u.axP = 2; } },
     end: (F, u, a, r) => { if (!/^ltc/.test(a.id)) return; if (a.id === 'ltcHalf') { u.axP = 1; return; } if (r.n && r.all && !u.down) axmCount(F, u, 'ltT', 3, 'ltcTooth', 'key'); },
@@ -67,5 +67,5 @@ axmLoad(() => {
   const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = ltcOf(F); if (u) { u.axP = 0; u.ltT = 0; } return F; };
   KITS.arLatch.arCard = 'low'; KITS.arLatch.arDef = def => { def.arRow = true; };
   arFights('arLatch', 'ardoors');
-  sfkGloss([{ id: 'ltcKey', name: 'The Last Key', icon: 'ltcKey', short: 'Get through a whole attack clean and it loses a tooth.', full: 'Block or dodge every hit of an attack clean and a tooth breaks off the key. With three gone it won\'t turn any more, and they\'re open until their next turn.' }]);
+  sfkGloss([{ id: 'ltcKey', name: 'The Last Key', icon: 'ltcKey', short: 'Block or dodge a whole attack clean to break a tooth.', full: 'Blocking or dodging every hit of an attack clean breaks a tooth off the key. With three teeth gone the key no longer turns, and Latch is Open until their next turn.' }]);
 });

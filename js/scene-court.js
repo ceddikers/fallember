@@ -204,7 +204,7 @@ const Court = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
 Object.defineProperty(Court, 'CHOICES', { configurable: true, get() {
   const s = Run.s, poor = !s || s.gold < COURT_FINE;
   return [
-    { label: 'Stand trial', sub: 'Fight the Magistrate. You keep going whether you win or lose', go: 'fight' },
+    { label: 'Stand trial', sub: 'Fight the Magistrate. The run goes on after a win or a loss', go: 'fight' },
     { label: 'Pay the fine', sub: poor ? `You need ${COURT_FINE} gold` : `-${COURT_FINE} gold. You get a receipt`, go: 'pay', dim: poor },
     { label: 'Leave the room', sub: 'Nothing gained, nothing lost', go: 'walk' },
   ];

@@ -77,7 +77,7 @@ function gwkNext(F, u) {
     const ALL = ['gwkThree', 'gwkStairs', 'gwkIron', 'gwkRound', 'gwkNever', 'gwkBoot', 'gwkAll', 'gwkUp'];
     arEnemy('arGale', {
       name: 'Gale, in Iron Boots', hp: 76000, str: 150, spd: 44, def: 26, res: 22, stagger: 92, weak: ['earth'], resist: ['wind'], x: GWK_X, half: 'gwkHalf', big: 'gwkUp', bigAt: 0.2, late: ['gwkNever', 'gwkBoot', 'gwkAll', 'gwkUp'],
-      moves: ALL, drill: ALL, say: 'What he kicks stays in the air. When his heel comes down, they all come at you with the same gaps he kicked them. Block one clean and it goes back and cuts him.',
+      moves: ALL, drill: ALL, say: 'His kicks leave crescents in the air. When his heel comes down, they attack with the same gaps as the kicks. A crescent blocked clean goes back and cuts him.',
       ai: gwkNext, set: (F, u) => { u.mem.gwN = 2; u.mem.gwUp = true; }, setHalf: (F, u, quick) => { if (quick) gwkPlace(F, u, 1, true); },
       hit: (F, u, a, b) => {
         if (arBlock(b)) gwkHome(F, u, a, b);
@@ -94,7 +94,7 @@ function gwkNext(F, u) {
     const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = gwkOf(F); if (u) u.gwP = 0; return F; };
     KITS.arGale.arCard = 'low';
     arFights('arGale', 'arwind');
-    sfkGloss([{ id: 'gwkBare', name: 'Boots Off', icon: 'gwkBare', short: 'He doesn\'t land any more. When he stamps on the wind, they come.', full: 'Without his iron boots he never touches the floor, so there\'s no heel to wait for. He stands on a crescent. When he stamps on it and it breaks, everything he kicked comes at you, with the same gaps as always.' }]);
+    sfkGloss([{ id: 'gwkBare', name: 'Boots Off', icon: 'gwkBare', short: 'No longer lands. The crescents attack when he stamps on one.', full: 'Without his iron boots he never touches the floor, so his heel gives no warning. He stands on a crescent. When he stamps on it and it breaks, every crescent he kicked attacks, with the same gaps as always.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

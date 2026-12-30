@@ -137,7 +137,7 @@ function nckGive(F, h, n, why) { const was = nckKeysOn(h), now = clamp(was + n, 
   const sw0 = fightSwap; fightSwap = function (F, out, inn) { const n = nckKeysOn(out), r = sw0(F, out, inn); if (n && F.units.includes(inn) && !F.units.includes(out)) { out.nckN = 0; inn.nckN = Math.max(nckKeysOn(inn), n); } return r; };          // (the room is booked: whoever comes in has the keys)
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'nckIn', name: 'Checked In', icon: 'nckIn', short: 'Every hit of his you don\'t block hangs a room key on you. At three, he drops you through the floor.', full: 'The Night Clerk hangs a room key on a fighter each time one of his hits gets past their block. Block one of his hits CLEAN and that fighter hands a key back. At three keys their room is ready: on his next turn he drops them through the floor for heavy damage, and the keys are gone. Late Fee and Ring for Service hit more times the more keys you have.' },
+  { id: 'nckIn', name: 'Checked In', icon: 'nckIn', short: 'Each unblocked hit adds a room key. At three, the Night Clerk drops this fighter through the floor.', full: 'The Night Clerk hangs a room key on a fighter each time one of his hits gets past their block. Blocking one of his hits CLEAN removes a key. At three keys their room is ready: on his next turn he drops them through the floor for heavy damage, and the keys are gone. More keys add more hits to Late Fee and Ring for Service.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function nckStatuses(F, u, add) { if (u.side === 'hero' && !u.down && u.nckN) add('nckIn', u.nckN); }
 

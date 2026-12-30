@@ -55,7 +55,7 @@ axmLoad(() => {
   MOVES.plsHalf = axmBare('arPulse', 'THE PLATE COMES OFF', PLS_HALF.end, 'half');
   arEnemy('arPulse', {
     name: 'Pulse, With the Engine Running', hp: 82000, str: 138, spd: 48, def: 27, res: 26, stagger: 98, weak: ['water'], resist: ['fire'], x: PLS_X, row: true, half: 'plsHalf', big: 'plsLast', bigAt: 0.22, late: ['plsGears', 'plsPump', 'plsJet', 'plsLast'],
-    moves: ALL, drill: ALL, say: 'Count along. One, two, three, and she hits on the fourth beat, every time. The count never changes, only how fast it goes. The line in the sky behind her jumps on every beat, and the marks on it show how far apart the next ones are. Every whole attack you get through clean chokes two of her pipes. With all six out the engine stalls, and then she\'s open.',
+    moves: ALL, drill: ALL, say: 'Count to four: she hits on every fourth beat. The count never changes, only its speed. The line in the sky behind her jumps on every beat, and the marks on it show how far apart the next beats are. Every whole attack blocked or dodged clean puts out two of her pipes. With all six out, the engine stalls and she is Open.',
     ai: plsNext, set: (F, u) => { u.mem.plN = 2; }, setHalf: (F, u, quick) => { if (quick) u.axP = 1; },
     hit: (F, u, a, b) => { if (a.id === 'plsLast') axmLost(F, a, b, 'plZ', PLS_ULT.T.map(t => t + 0.55)); if (b.def.plZ && !a.sf.st.gone) { a.sf.st.gone = true; u.axP = 2; } },
     end: (F, u, a, r) => { if (!/^pls/.test(a.id)) return; if (a.id === 'plsHalf') { u.axP = 1; return; } if (r.n && r.all && !u.down) axmCount(F, u, 'plH', 3, 'plsCough', 'engine'); },
@@ -67,5 +67,5 @@ axmLoad(() => {
   const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = plsOf(F); if (u) { u.axP = 0; u.plH = 0; } return F; };
   KITS.arPulse.arCard = 'low'; KITS.arPulse.arDef = def => { def.arRow = true; };
   arFights('arPulse', 'arpiston');
-  sfkGloss([{ id: 'plsPipe', name: 'The Engine', icon: 'plsPipe', short: 'Get through a whole attack clean and two of her pipes go out.', full: 'Block or dodge every hit of an attack clean and two of her six pipes choke. When all six are out the engine stalls, and she\'s open until her next turn.' }]);
+  sfkGloss([{ id: 'plsPipe', name: 'The Engine', icon: 'plsPipe', short: 'Block or dodge a whole attack clean to put out two pipes.', full: 'Blocking or dodging every hit of an attack clean puts out two of her six pipes. With all six out, the engine stalls and she is Open until her next turn.' }]);
 });

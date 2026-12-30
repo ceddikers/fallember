@@ -8,7 +8,7 @@ const ArenaCalls = {
     fire: { who: 'duelist', move: 'callLion', text: 'He holds the end of its braid. Short, short, long, and at the end he lets go of it.' },
     sky: { who: 'mage', move: 'callSpider', text: 'It hangs its hills round them and strings chains between them. She plays the chains.' },
     salt: { who: 'archer', move: 'callAmmonite', text: 'It lies down next to her like a second bow. Its lights go on while she draws, and when she lets go, it fires.' },
-    glass: { who: 'healer', move: 'callPeacock', text: 'She rings five notes, and every note you ring back opens more of its eyes. Then they all fire.' },
+    glass: { who: 'healer', move: 'callPeacock', text: 'She rings five notes. Each note played back opens more of its eyes. Then they all fire.' },
     iron: { who: 'archer', move: 'callDragon', text: 'She draws, and the last dragon breathes in with her. When she lets go, it takes just as long to come out.' },
     light: { who: 'duelist', move: 'callLancet', text: 'Her window stands up behind them. Each time he thrusts, something comes out of it, and for the last one he goes through the middle himself.' },
   },
@@ -76,7 +76,7 @@ Object.assign(MOVES, {
   callSpider: {
     name: 'What Caught the Hills', who: 'mage', ranged: true, cost: 6, delay: 1.4, power: ULT_POWER.mage, kind: 'ult', ult: true, noCut: true, all: true, keyed: 'spell', ultWord: 'KEY', ownClock: true, call: 'sky',
     hint: 'Call the spider to hit all enemies 7 times. Press 5 keys, and each one lays a chain.',
-    note: 'Each key powers its own chain. The last two hits get stronger with every key you hit.',
+    note: 'Each key powers its own chain. The last two hits get stronger with every key pressed in time.',
     qte: { groups: [[0, 1, 2, 3, 4]], style: 'arc' },
     lead: [[0.1, 'ready', 0.1], [0.8, 'harpL', 0.2, 'in'], [1.6, 'harpL', 0.4], [2.5, 'harpA', 0.24]],
     blows: [

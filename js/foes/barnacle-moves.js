@@ -59,8 +59,8 @@ function brnKeelPlan(F, a) {
     const near = m => m && !m.ranged && !m.ally; SFK_AUTO.push((F, u, id, m, t) => (!brnIs(t) ? 0 : t.brnN === 0 ? 30 : t.brnN > BRN_CUT && near(m) && u.hp < u.hpMax * 0.35 ? -16 : (m && m.blows ? Math.min(4, m.blows.length) * 2 : 0)));
     sfkGloss([
       { id: 'brnShl', name: 'Shells', icon: 'brnShl', short: 'How many clumps of shell he has left. Every hit knocks one off. With none left he takes much more damage.', full: 'The Barnacle Man starts with twelve clumps of shell. Every hit knocks one off, and a critical hit knocks off two. With none left, he takes 60% more damage for the rest of the fight.' },
-      { id: 'brnShp', name: 'Sharp', icon: 'brnShp', short: 'Close attacks on him hurt whoever makes them a little, until he is down to four clumps.', full: 'He still has more than four clumps of shell, and they are sharp. Whoever hits him from close up takes a little damage each time, at most three times in one attack. It never knocks anybody out. Arrows and spells are safe.' },
-      { id: 'brnBar', name: 'Scraped Clean', icon: 'brnBar', short: 'He has no shells left. He takes 60% more damage.', full: 'You knocked every shell off him. He is only an old statue now, and takes 60% more damage for the rest of the fight.' },
+      { id: 'brnShp', name: 'Sharp', icon: 'brnShp', short: 'Close attacks on him hurt the attacker slightly until he is down to four clumps.', full: 'He still has more than four clumps of shell, and they are sharp. Whoever hits him from close up takes a little damage each time, at most three times in one attack. It never knocks anybody out. Arrows and spells are safe.' },
+      { id: 'brnBar', name: 'Scraped Clean', icon: 'brnBar', short: 'He has no shells left. He takes 60% more damage.', full: 'All his shells are knocked off. He takes 60% more damage for the rest of the fight.' },
     ]);
     const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments); for (const u of F.units) if (brnIs(u) && u.brnN == null) u.brnN = BRN_MAX; return F; };
     const fr0 = fightResolve; fightResolve = function (F, a, b) {

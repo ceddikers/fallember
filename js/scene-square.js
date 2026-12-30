@@ -353,7 +353,7 @@ const Square = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   pick(i) { if (App.wall - this.chooseT < 0.35) return; Crossroads.pick.call(this, i); },
   end() { Fx.list = this.fx0 || []; this.SF = null; Crossroads.end.call(this); },
   CHOICES: [
-    { label: 'Sit down and watch', sub: 'It turns into a hard fight. You keep going whether you win or lose', go: 'fight' },
+    { label: 'Sit down and watch', sub: 'It turns into a hard fight. The run goes on after a win or a loss', go: 'fight' },
     { label: 'Ask for a lesson', sub: `Catch what she throws. 1 gold for each one, up to ${SQUARE_PAY}`, go: 'lesson' },
     { label: 'Walk past', sub: 'Nothing gained, nothing lost', go: 'walk' },
   ],

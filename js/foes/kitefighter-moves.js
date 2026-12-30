@@ -132,7 +132,7 @@ KITS.kfkite = { name: 'The Dragon Kite', art: 'kfkite', thing: true, hp: KFR_N, 
       { id: 'kfrFly', name: 'Behind the Kite', icon: 'kfrFly', short: 'Takes half damage while his kite flies. Cut its string.', full: 'The Kite Fighter takes half damage from everything while his kite flies. A clean press on the kite cuts 1 strand of its string, up to 2 in one attack. With no strands left it flies away.' },
       { id: 'kfrStrand', name: 'String', icon: 'kfrStrand', short: 'Strands left. A clean press cuts 1, up to 2 in one attack.', full: 'The number is how many strands hold the kite. A clean press on the kite cuts 1, up to 2 in one attack. When they are all gone the kite flies away and the Kite Fighter loses his next turn. He ties it back with 1 strand more.' },
       { id: 'kfrOpen', name: 'Lost His Kite', icon: 'kfrOpen', short: 'Takes 50% more damage, and spends his next turn getting the kite back.', full: 'His kite flew away. The Kite Fighter takes 50% more damage until he has it back, and he spends his whole next turn running after it.' },
-      { id: 'kfrHold', name: 'Holding the String', icon: 'kfrHold', short: 'You have the kite until his next turn. It does not protect him.', full: 'You traded for a go on the kite. Until the Kite Fighter\'s next turn he takes full damage. Then he takes it back.' },
+      { id: 'kfrHold', name: 'Holding the String', icon: 'kfrHold', short: 'Holds the kite until his next turn. It does not protect him.', full: 'This fighter traded for the kite. Until the Kite Fighter\'s next turn he takes full damage. Then he takes the kite back.' },
     ]);
   });
 }

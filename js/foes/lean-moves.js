@@ -17,10 +17,10 @@ const LN_KINDS = new Set(['octopus', 'rocketeer', 'theeight', 'swordfish', 'walr
 const LN_DOWN = 0.25, LN_UP = 1 / 6, LN_BAG = [1, -1, 0, 1, -1], LN_BIG = [0, 0, 1, 0, 0];
 // at the wheel, once a fight. pick: they ask which
 const LN_WHEEL = {
-  hero: { text: 'Tilt the deck steeply in your favor. The party hits downhill for 50% more damage', short: 'STEEP' },
-  mage: { text: 'Tilt the deck your way. A wave washes bad effects off both sides', short: 'A WAVE' },
+  hero: { text: 'Tilt the deck steeply. The party hits downhill for 50% more damage', short: 'STEEP' },
+  mage: { text: 'Tilt the deck downhill. A wave washes bad effects off both sides', short: 'A WAVE' },
   duelist: { text: 'Hold the current tilt for 2 more rounds', short: 'HELD' },
-  archer: { text: 'Keep the deck flat or tilted your way for 2 rounds', short: 'YOU CHOOSE', pick: true },
+  archer: { text: 'Keep the deck flat or downhill for 2 rounds', short: 'CHOOSE', pick: true },
   healer: { text: 'Level the deck for 2 rounds and restore 8% of each ally\'s max HP', short: 'FLAT' },
 };
 const leanOn = F => !!(F && F.ln && F.ln.on), lnSide = u => (u.side === 'hero' ? 1 : -1), lnK = (F, u) => (leanOn(F) ? F.roll * lnSide(u) : 0);
@@ -93,7 +93,7 @@ function lnWant(F) {
   if (typeof autoChoose === 'function') { const ac0 = autoChoose; autoChoose = function (F) { const w = lnCanWheel(F, F.turn) ? lnWant(F) : null; if (w) lnWheel(F, ...w); return ac0(F); }; }
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'lnLean', name: 'The Lean', icon: 'lnLean', short: 'Hits going downhill do 25% more. Hits going uphill do a sixth less.', full: 'The deck leans one way or the other, and changes once a round. Whoever is higher up hits 25% harder; whoever is lower down hits a sixth softer. The lamp on the mast swings toward the next lean a round early. A big swell counts double. Once a fight, someone on the bench can take the wheel.' },
+  { id: 'lnLean', name: 'The Lean', icon: 'lnLean', short: 'Hits going downhill do 25% more. Hits going uphill do a sixth less.', full: 'The deck leans one way or the other, and changes once a round. Whoever is higher up hits 25% harder; whoever is lower down hits a sixth softer. The lamp on the mast swings toward the next lean a round early. A big swell counts double. Once per fight, a fighter on the bench can take the wheel.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 // to try the rule on its own: tools/film.html?fight=a5Lean
 if (typeof FIGHTS !== 'undefined') FIGHTS.a5Lean = { name: 'The deck leans', lean: true, field: 'opensea', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'quiet', x: 452, y: FIGHT_Y }] };

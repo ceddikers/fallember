@@ -243,8 +243,8 @@ EVENTS.duelistMeet.lines = ['The fencer is holding off two Duskwings at once.', 
 // joining pictures only play when that scene isn't there
 const duelistJoinCut = () => (EVENTS.duelistMeet.scene && typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES[EVENTS.duelistMeet.scene]) ? null : 'duelistJoin';
 EVENTS.duelistMeet.choices = [
-  { label: 'Take the one behind him', sub: 'Fight them together. He joins you', act: s => { Run.join('duelist'); s.afterCut = duelistJoinCut(); Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
-  { label: 'Shout a warning', sub: 'He wins alone, with a cut to show for it. He joins you', act: s => { Run.join('duelist'); const p = s.party.find(q => q.kind === 'duelist'); if (p) p.hp = Math.round(p.hpMax * 0.7); if (duelistJoinCut()) Cutscene.play('duelistJoin', () => RunUI.open('map')); else RunUI.open('map'); } },
+  { label: 'Take the one behind him', sub: 'Fight them together. He joins the party', act: s => { Run.join('duelist'); s.afterCut = duelistJoinCut(); Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
+  { label: 'Shout a warning', sub: 'He wins alone, with a cut to show for it. He joins the party', act: s => { Run.join('duelist'); const p = s.party.find(q => q.kind === 'duelist'); if (p) p.hp = Math.round(p.hpMax * 0.7); if (duelistJoinCut()) Cutscene.play('duelistJoin', () => RunUI.open('map')); else RunUI.open('map'); } },
 ];
 }
 
@@ -273,7 +273,7 @@ EVENTS.rivalAgain = {
   },
   choices: [
     { label: 'Fight him again', sub: 'One on one. Losing won’t end the run. Win: gold and a boon', act: s => { s.rematch = true; s.rivalAgain = 'fought'; Run.duel({ name: 'The Rival, again', kinds: ['rival'] }); } },
-    { label: '"Not today."', sub: 'He leaves a potion anyway', act: s => { s.rivalAgain = 'no'; if ((Bank.pouch.potion || 0) < POUCH_MAX) Bank.pouch.potion = (Bank.pouch.potion || 0) + 1; Bank.save(); RunUI.msg = null; RunUI.open('map'); } },
+    { label: '"Not today."', sub: '+1 Potion each fight anyway', act: s => { s.rivalAgain = 'no'; if ((Bank.pouch.potion || 0) < POUCH_MAX) Bank.pouch.potion = (Bank.pouch.potion || 0) + 1; Bank.save(); RunUI.msg = null; RunUI.open('map'); } },
   ],
 };
 Run.duel = function (enc) {

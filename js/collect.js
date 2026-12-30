@@ -19,11 +19,11 @@ const COLLECT_BOON = { 1: 'followThru', 2: 'comesBack', 3: 'shutDoor', 5: 'snag'
     followThru: B('Follow Through', 'Each hit after the first in one move does 8% more damage than the hit before it.', { followThru: 0.08 }),
     comesBack: B('Comes Back', "Each fighter's first attack in a fight hits again at the start of their next turn, for half the damage.", { comesBack: 0.5 }),
     shutDoor: B('Shut the Door', 'Each fighter takes 15% less damage from the enemy they attacked last.', { shutDoor: 0.15 }),
-    snag: B('Snag', 'A clean block takes one good effect off the enemy. If it has none, that fighter gets 1 Focus. Once per enemy move.', { snag: 1 }),
-    caughtYou: B('Caught You', 'Once each fight, when a hit would make a fighter fall, the friend with the most HP takes it for them, at half damage.', { caughtYou: 0.5 }),
-    neverTwice: B('Never Twice', "A move does 15% more damage if that fighter didn't use it on their last turn.", { neverTwice: 0.15 }),
+    snag: B('Snag', 'A clean block removes one good effect from the enemy. If it has none, that fighter gets 1 Focus. Once per enemy move.', { snag: 1 }),
+    caughtYou: B('Caught You', 'Once each fight, when a hit would knock out a fighter, the ally with the most HP takes that hit instead, at half damage.', { caughtYou: 0.5 }),
+    neverTwice: B('Never Twice', "A move does 15% more damage if that fighter did not use it on their last turn.", { neverTwice: 0.15 }),
     stuckFast: B('Stuck', "Once each fight, a clean block on the last hit of an enemy's move makes it lose its next turn. A boss's next turn comes later instead.", { stuckFast: 0.5 }),
-    lastWord: B('Last Word', 'Whoever acts right before an enemy does 20% more damage.', { lastWord: 0.2 }),
+    lastWord: B('Last Word', 'A fighter who acts right before an enemy does 20% more damage.', { lastWord: 0.2 }),
   });
 }
 if (typeof BOON_ICONS !== 'undefined') {

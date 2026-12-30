@@ -81,7 +81,7 @@ function aelHome(F, u, a, b) {
     arEnemy('arEel', {
       name: 'The Cloud Eel', hp: 92000, str: 96, spd: 36, pace: [1, 1, 1.85, 2.8], def: 22, res: 26, stagger: 96, weak: ['frost'], resist: ['storm', 'water'], row: true, x: AEL_X, y: 0, half: 'aelBreak', big: 'aelMile', late: ['aelWire', 'aelBoth', 'aelCloud', 'aelRoll', 'aelShed', 'aelMile'],
       moves: ['aelLoops', 'aelHead', 'aelTight', 'aelSails', 'aelWire', 'aelBoth', 'aelCloud', 'aelRoll', 'aelShed', 'aelMile'], drill: ['aelLoops', 'aelHead', 'aelTight', 'aelSails', 'aelWire', 'aelBoth', 'aelCloud', 'aelRoll', 'aelShed', 'aelMile'],
-      say: "Watch the light in its body. It hits when the light gets to you, not when it lights up. Block a whole attack clean and it goes stiff.",
+      say: "Watch the light in its body. The hit comes when the light reaches the target. A whole attack blocked or dodged clean makes it Open.",
       ai: (F, u) => { const m = u.mem; if (!m.aeMet) { m.aeMet = true; if (!u.arHalf) return sfkSay(u, 'aelFirst'); } if (u.arHalf && !m.aeUp) { m.aeUp = true; return sfkSay(u, 'aelWire'); } return sfkPick(F, u, (u.aelUp ? BACK : ROCK)(u)); },
       set: (F, u) => { u.mem.aeMet = true; }, setHalf: (F, u, quick) => { if (quick) { u.aelUp = true; fightEmit(F, 'aelPlace', { unit: u, up: true, quick: true }); } },
       hit: (F, u, a, b) => { if (arBlock(b)) aelHome(F, u, a, b); },

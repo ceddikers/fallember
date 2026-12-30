@@ -3,6 +3,14 @@
 Things built or written that the user hasn't given a verdict on yet. When a verdict comes, write it into the build's
 section of docs/changelog.md (or the plan it belongs to) and take the line out of here. Gathered 2026-12-11.
 
+## Items every fight, twenty new boons, plainer menu text (2026-12-31)
+
+What it is: docs/changelog.md, items-every-fight-2026-12-31.
+
+- **2 of each**: is it the right number? Do you use them now, or still forget them?
+- **The new boons**: which ones do you want to pick, and which would you never take?
+- **Menu text**: does any line still sound like somebody talking to you?
+
 ## Five runaways, eleven road events, boons that travel (2026-12-29)
 
 What it is: docs/changelog.md, runaways-2026-12-29. To play one: `tools/playroad.html?fight=flintfoot` (or `winterstoat`, `huefin`, `stormpatter`, `glasscrab`).

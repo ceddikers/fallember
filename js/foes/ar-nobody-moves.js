@@ -144,7 +144,7 @@ function anbStart(F, u, a) {
     const N = ANB_SET[1].concat(ANB_SET[2], ANB_SET[3], 'anbTurn'), kits = { leans: true, bossy: true, pickY: 78, arLeft: u => (3 - anbForm(u) + clamp(u.hp / u.hpMax, 0, 1)) / 3 };
     const base = {
       name: '???', hp: ANB_HP, str: ANB_STR, spd: 60, def: 30, res: 28, stagger: 100, x: 452, y: 0, ai: anbAi, moves: N, drill: N, start: anbStart, kit: kits,
-      say: 'Only a perfect press touches him. Anything less he catches, and does it back to whoever it was. Block the last hit of an attack clean and it stops there. He has three healths. After each he puts something down, and gets harder.',
+      say: 'Only a clean press damages him. He catches anything else and does it back to the attacker. Blocking the last hit of an attack clean ends the attack. He has three HP bars. After each one he puts something down and gets harder.',
       set: (F, u, id) => anbTo(F, u, anbFormOf(id), true),
       // (in the big move your turns can't finish him, only the last of it can)
       floor: F => { const a = F.act; return a && a.id === 'anbTurn' && !a.nb.fin ? 1 : null; },
@@ -177,10 +177,10 @@ function anbStart(F, u, a) {
     };
     for (const k of ANB_KINDS) arFights(k, 'arflat');
     sfkGloss([
-      { id: 'anbCatch', name: 'Only Perfect', icon: 'anbCatch', short: 'Only a perfect press touches him. He catches the rest and does it back.', full: 'Only a perfect press touches him. Anything less he catches, and does the same thing back to whoever pressed it. Block every hit of that perfectly and it lands on him after all.' },
-      { id: 'anbForm1', name: 'Three Healths Left', icon: 'anbForm1', short: 'When this one is empty he puts his swords down.', full: 'He has three healths, one after the other. When this one is empty he puts his three swords down and goes on with something bigger. An attack of his stops where you block the last hit of a part of it clean.' },
-      { id: 'anbForm2', name: 'Two Healths Left', icon: 'anbForm2', short: 'When this one is empty he gives the sword back.', full: 'He has two healths left, this one and one more. He is using half of the Ash Knight\'s sword. When this one is empty he gives it back. Block the last hit of an attack clean and it stops there.' },
-      { id: 'anbForm3', name: 'Last Health', icon: 'anbForm3', short: 'His hands are out of his pockets. This is the last of him.', full: 'This is the last of his health, and his hands are out of his pockets. Once a quarter of it is left he does Nobody\'s Turn: you hit him and he hits you, by turns. Only a clean press lands a hit on him there.' },
+      { id: 'anbCatch', name: 'Only Clean', icon: 'anbCatch', short: 'Only a clean press damages him. He catches the rest and does it back.', full: 'Only a clean press damages him. He catches anything else and does the same thing back to the attacker. Blocking every hit of that clean makes it land on him after all.' },
+      { id: 'anbForm1', name: 'Three HP Bars Left', icon: 'anbForm1', short: 'After this HP bar he puts his swords down.', full: 'He has three HP bars, one after the other. When this one is empty, he puts his three swords down and fights on with something bigger. Blocking the last hit of a part of his attack clean ends the attack there.' },
+      { id: 'anbForm2', name: 'Two HP Bars Left', icon: 'anbForm2', short: 'After this HP bar he gives the sword back.', full: 'He has two HP bars left, including this one. He is using half of the Ash Knight\'s sword. When this one is empty, he gives it back. Blocking the last hit of an attack clean ends the attack there.' },
+      { id: 'anbForm3', name: 'Last HP Bar', icon: 'anbForm3', short: 'His hands are out of his pockets. This is his last HP bar.', full: 'This is his last HP bar, and his hands are out of his pockets. At a quarter of it he uses Nobody\'s Turn: he and the party take turns attacking. Only a clean press damages him there.' },
     ]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);

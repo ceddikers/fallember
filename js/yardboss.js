@@ -55,7 +55,7 @@ const YardBoss = {
       if (q.enc.kinds[0] === 'collector' && typeof collPicks === 'function') def.cqPicks = collPicks(s);
       def.act = actNo(s); def.area = areaOf(s);
       FIGHTS.rematch = def; App.fight = 'rematch'; App.runKind = null; App.yardKind = q.kind;
-      beginFight(Run.dress(def), seed, Run.mods()); App.F.pouch = Object.assign({}, Bank.pouch);          // (its own bottles: what is drunk here isn't gone)
+      beginFight(Run.dress(def), seed, Run.mods()); App.F.pouch = pouchFill(App.F.mods);
     } finally { this.busy = false; }
   },
   // what was learned stays learned (effects seen, moves tried, lessons); what a fight writes down about the story (the Rival's count,

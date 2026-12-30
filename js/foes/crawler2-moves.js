@@ -92,8 +92,8 @@ function otAuto(F, u, id, m, t) {
 // ---------------------------------------------------------------- its status icon (main.js unitStatuses asks otStatuses)
 function otStatuses(F, u, add) { if (otOn(u)) add('oreTail'); }
 if (typeof GLOSSARY !== 'undefined') {
-  const e = { id: 'oreTail', name: 'Ore Tail', icon: 'oreTail', short: 'Its tail is a club of ore. Break it and the ore falls off: no Ore Whip, a weaker Coil and Lash, and ore for the forge.',
-    full: 'A Mine Crawler\'s tail end is crusted with ore, and it swings it like a club. Break it and the ore cracks off. After that it can\'t use Ore Whip, its Coil and Lash hits two times instead of three, and the fight drops extra stone and iron for the forge.' };
+  const e = { id: 'oreTail', name: 'Ore Tail', icon: 'oreTail', short: 'Its tail is a club of ore. Breaking it knocks the ore off: no Ore Whip, a weaker Coil and Lash, and ore for the forge.',
+    full: 'A Mine Crawler\'s tail end is crusted with ore, and it swings the tail like a club. Breaking the crawler cracks the ore off. After that it cannot use Ore Whip, its Coil and Lash hits two times instead of three, and the fight drops extra stone and iron for the forge.' };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 function otIcons() {

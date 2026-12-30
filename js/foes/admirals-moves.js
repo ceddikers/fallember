@@ -153,8 +153,8 @@ Object.assign(MOVES, {
   admRepel: admMv('B', 'Repel Boarders', admRepelPlan, 4, { tail: [[0.36, 'rp4R', 0], [0.6, 'idle', 0.22], [1.54, 'idle', 0]], end: 1.58 }),
   admHands: admMv('B', 'Hands Off', admHandsPlan, 2, Object.assign({ delay: 1.2, carryAll: true, tail: [[0.34, 'hoX2', 0], [0.6, 'idle', 0.24], [1.6, 'idle', 0]], end: 1.62 }, ADM_ROW)),
   admCross: admMv('R', 'Crossfire', admCrossPlan, 4, Object.assign({ delay: 1.2, noCounter: true, tail: [], end: 1 }, ADM_ROW)),
-  admSpatR: { name: 'An Accident', who: 'admiralred', ranged: true, bare: true, hint: "She's looking for something, and he's in the way", delay: 0.9, prep: admSpatRPlan, lead: [], blows: [], tail: [], end: 3.5 },
-  admSpatB: { name: 'Another Accident', who: 'admiralblue', ranged: true, bare: true, hint: "He's polishing his wheel. It slips", delay: 0.9, prep: admSpatBPlan, lead: [], blows: [], tail: [], end: 3.3 },
+  admSpatR: { name: 'An Accident', who: 'admiralred', ranged: true, bare: true, hint: "She hits the other admiral by accident", delay: 0.9, prep: admSpatRPlan, lead: [], blows: [], tail: [], end: 3.5 },
+  admSpatB: { name: 'Another Accident', who: 'admiralblue', ranged: true, bare: true, hint: "His wheel slips and hits the other admiral", delay: 0.9, prep: admSpatBPlan, lead: [], blows: [], tail: [], end: 3.3 },
 });
 
 // ---------------------------------------------------------------- their minds
@@ -220,10 +220,10 @@ function admGrow(u) { if (!u || u.admTwo) return; u.admTwo = true; u.st.str = Ma
     // (hitting whoever has more left keeps them level, and level is best: neither of them ends up with both hats)
     SFK_AUTO.push((F, u, id, m, t) => { if (!admIs(t)) return 0; const o = admMate(F, t); return o ? clamp((t.hp / t.hpMax - o.hp / o.hpMax) * 60, -9, 9) : 0; });
     sfkGloss([
-      { id: 'admRedF', name: 'Red Flag', icon: 'admRedF', short: 'The Red Admiral likes this fighter and will not attack them.', full: 'Hit the Blue Admiral on your turn and the Red Admiral likes you. She never attacks anybody flying a red flag. Hit both of them in one turn and your flag comes down. An admiral with nobody left to attack attacks the other admiral.' },
-      { id: 'admBlueF', name: 'Blue Flag', icon: 'admBlueF', short: 'The Blue Admiral likes this fighter and will not attack them.', full: 'Hit the Red Admiral on your turn and the Blue Admiral likes you. He never attacks anybody flying a blue flag. Hit both of them in one turn and your flag comes down. An admiral with nobody left to attack attacks the other admiral.' },
-      { id: 'admNone', name: 'Nobody to Fight', icon: 'admNone', short: 'Everybody is flying this admiral\'s flag, so the next attack is on the other admiral.', full: 'Everybody in your party is flying this admiral\'s color. With nobody left to attack, this admiral attacks the other one on the next turn, and it does real damage.' },
-      { id: 'admTwo', name: 'Both Hats', icon: 'admTwo', short: 'Has moves from both of them, hits harder and moves sooner.', full: 'One admiral is down and the other one is wearing both hats. This admiral uses moves from both of them, hits 22% harder, and takes turns sooner. Bring both of them down at about the same time and you never see this.' },
+      { id: 'admRedF', name: 'Red Flag', icon: 'admRedF', short: 'The Red Admiral will not attack this fighter.', full: 'A fighter who hits the Blue Admiral on their turn gets a red flag. The Red Admiral never attacks a fighter with a red flag. Hitting both admirals in one turn removes the flag. An admiral with nobody left to attack attacks the other admiral.' },
+      { id: 'admBlueF', name: 'Blue Flag', icon: 'admBlueF', short: 'The Blue Admiral will not attack this fighter.', full: 'A fighter who hits the Red Admiral on their turn gets a blue flag. The Blue Admiral never attacks a fighter with a blue flag. Hitting both admirals in one turn removes the flag. An admiral with nobody left to attack attacks the other admiral.' },
+      { id: 'admNone', name: 'Nobody to Fight', icon: 'admNone', short: 'Every fighter has this admiral\'s flag, so the next attack is on the other admiral.', full: 'Every fighter has this admiral\'s flag. With nobody left to attack, this admiral attacks the other admiral on the next turn, and that attack does damage.' },
+      { id: 'admTwo', name: 'Both Hats', icon: 'admTwo', short: 'Uses both admirals\' moves, hits harder and acts sooner.', full: 'One admiral is down, and the other is wearing both hats. This admiral uses moves from both of them, hits 22% harder, and takes turns sooner. Defeating both admirals at about the same time prevents this.' },
     ]);
   }; if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

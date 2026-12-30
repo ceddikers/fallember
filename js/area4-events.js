@@ -95,7 +95,7 @@
             { who: 'hero', mood: 'half', text: "I think he was making bad moves on purpose near the end." },
             { who: 'mage', mood: 'sad', friends: { hero: 'soft' }, cueWord: 'writing', text: "So she'd keep writing? I thought so too." },
           ], gain: '{hero} and Sophie: bond +3' },
-        { label: 'Borrow a few of the bottles', sub: '+1 Potion and +1 Focus Draught', fx: s => { RE.bottle('potion', 1); RE.bottle('draught', 1); },
+        { label: 'Borrow a few of the bottles', sub: '+1 Potion and +1 Focus Draught each fight', fx: s => { RE.bottle('potion', 1); RE.bottle('draught', 1); },
           after: [
             { who: 'healer', mood: 'neutral', text: "Could I have a couple of the empty ones for my medicine?" },
             { who: 'mage', mood: 'worried', text: "But the letters..." },
@@ -357,7 +357,7 @@
           { who:'hero', mood:'neutral', text:"Is that why you went back?" },
           { who:'duelist', mood:'smirk', text:"I told you. I went fishing.", friends:{hero:'soft'}, cueWord:'fishing' },
           ], gain: '{hero}: +2 Focus next fight' },
-        { label: 'Hand something in', sub: '-1 Potion. +2 materials', need: s => (Bank.pouch.potion || 0) > 0, needSay: 'No Potion to hand in', fx: s => { Bank.pouch.potion--; RE.parts(s, 2); },
+        { label: 'Hand something in', sub: '-1 Potion each fight. +2 materials', need: s => (Bank.pouch.potion || 0) > 0, needSay: 'No Potion to hand in', fx: s => { Bank.pouch.potion--; RE.parts(s, 2); },
           after: [{ who: 'mage', mood: 'neutral', text: 'Somebody dropped this.' }, { name: 'THE CLERK', text: 'Who?' }, { who: 'mage', mood: 'flustered', friends: { archer: 'soft' }, cueWord: 'Me', text: '...Me. Just now.' }, { name: 'THE CLERK', text: "Oh! Hang on. I've got a different book for this.", friends: { mage: 'notice' }, cueWord: 'book' },
             { say: 'Nobody has ever handed anything in before. There\'s a reward, it turns out, and it\'s been adding up.' }], gain: '-1 Potion  ·  +2 materials' },
       ],

@@ -17,7 +17,7 @@ Object.assign(MOVES, {
   // the catch: the same small throw as an item, the other way round. It's over in under a second and takes no turn
   emberCatch: {
     name: 'Catch an Ember', who: 'hero', ranged: true, ally: true, noCut: true, delay: 0, self: true, embers: true,
-    hint: 'Press as the ember reaches your hand. Gain 2 Focus on CLEAN or 1 on GOOD. Once per turn, free',
+    hint: 'Press as the ember reaches the hand. CLEAN gives 2 Focus, GOOD 1. Once per turn. Costs no turn',
     lead: [[0.2, 'tossW', 0.2]],
     blows: [{ at: 0.78, input: 'act', wt: 0, beat: true, keys: [[-0.14, 'tossW', 0.1], [0, 'toss', 0.14, 'in'], [0.14, 'tossF', 0.14, 'out']] }],
     tail: [[0.42, 'idle', 0.24]], end: 0.44,
@@ -121,6 +121,6 @@ if (typeof autoChoose === 'function') {
 }
 
 if (typeof GLOSSARY !== 'undefined') {
-  const g = { id: 'embers', name: 'Falling Embers', icon: 'burn', short: 'Catch an ember for Focus before an enemy takes it.', full: 'One ember falls at the start of the fight and another each round. Once per turn, try to catch one for free. Press as it reaches your hand. CLEAN gives 2 Focus and GOOD gives 1. Some enemies grab any you leave behind. Some eat them.' };
+  const g = { id: 'embers', name: 'Falling Embers', icon: 'burn', short: 'Catch an ember for Focus before an enemy takes it.', full: 'One ember falls at the start of the fight and another each round. Once per turn, try to catch one. It costs no turn. Press as the ember reaches the hand. CLEAN gives 2 Focus and GOOD gives 1. Some enemies grab the embers left behind. Some eat them.' };
   GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g;
 }

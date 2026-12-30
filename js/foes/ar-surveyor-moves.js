@@ -86,7 +86,7 @@ function srvRip(F, u, a) {
     const all = ['srvFault', 'srvCross', 'srvGrid', 'srvStar', 'srvScale', 'srvLevel', 'srvHill', 'srvWalk', 'srvBack', 'srvNorth'];
     arEnemy('arSurveyor', {
       name: 'The Surveyor', hp: 92000, str: 100, spd: 50, def: 20, res: 20, stagger: 92, weak: ['storm'], resist: ['earth'], x: SRV_X, y: 0, half: 'srvLetGo', big: 'srvNorth', late: ['srvHill', 'srvWalk', 'srvBack', 'srvNorth'], moves: all, drill: all,
-      say: "Whatever she draws on the map is on the ground 1.2 seconds later. Watch whose light the pen goes through, then count. Block a whole drawing clean and the map tears, and three tears leave her Open.",
+      say: "Whatever she draws on the map is on the ground 1.2 seconds later. Watch whose light the pen goes through, then count. A whole drawing blocked or dodged clean tears the map, and three tears make her Open.",
       ai: srvNext, set: (F, u) => { u.mem.srMet = u.mem.srNew = true; }, setHalf: (F, u, quick) => { if (u.srvTorn) { u.srvTear = 0; u.srvRips = []; u.srvTorn = false; } if (quick) u.srvQuick = true; },
       hit: (F, u, a) => { const n = arTally(a); if (!a.srRip && n.all && !u.broken && a.blows.filter(b => b.input === 'guard').length === n.n) { a.srRip = true; srvRip(F, u, a); } },          // (as soon as the last one's blocked)
       shut: (F, u) => { u.srvTear = 0; u.srvRips = []; u.srvTorn = false; u.srvNew = true; },
@@ -94,7 +94,7 @@ function srvRip(F, u, a) {
       auto: (F, u, id, m, t) => { const c = (m && m.cost) || 0; return !t.arOpen && (t.srvTear || 0) >= SRV_TEARS - 1 ? -0.7 * c : 0; },
     });
     arFights('arSurveyor', 'arhills');
-    sfkGloss([{ id: 'srvTear', name: 'Torn Map', icon: 'srvTear', short: 'How many times her map is torn. At 3 it comes apart, and she is Open.', full: 'Every drawing you block clean from start to finish tears her map once. At 3 tears it comes apart and she is Open until her next turn. Then she starts with a new map.' }]);
+    sfkGloss([{ id: 'srvTear', name: 'Torn Map', icon: 'srvTear', short: 'How many times her map is torn. At 3 it comes apart, and she is Open.', full: 'Every drawing blocked or dodged clean from start to finish tears her map once. At 3 tears the map comes apart and she is Open until her next turn. Then she starts with a new map.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

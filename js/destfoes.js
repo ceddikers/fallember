@@ -103,16 +103,16 @@ Object.assign(Town, {
     // what the card pointed at holds
     let fy = y + Math.ceil(kinds.length / cols) * (ch + 4) + 10;
     uiBox(x, fy - 4, tw, 1, HY.hot[4]); fy += 9;
-    if (!lit) { uiWrap(met.length ? 'Point at an enemy to see what it drops, or walk to one with left and right.' : 'Everyone you meet here gets a picture, with what they drop.', x, fy, tw, { color: HY.dim }); return; }
+    if (!lit) { uiWrap(met.length ? 'Choose an enemy with left and right or the mouse to see its drops.' : 'No enemies met yet. Enemies appear here with their drops after a fight.', x, fy, tw, { color: HY.dim }); return; }
     uiText(KITS[lit].name.toUpperCase(), x, fy, { color: HY.hot[2], track: 1 });
     const D = destDrops(lit);
     fy += 13;
-    if (ROAD_GIVES[lit]) fy = uiWrap('Met at a road event. ' + (lit === 'asone' ? 'They give these when you beat them.' : lit === 'inkmaster' || (typeof SECRET !== 'undefined' && Object.values(SECRET).some(q => q.kind === lit && q.her)) ? 'She gives these when you beat her.' : 'He gives these when you beat him.'), x, fy, tw, { color: HY.dim }) + 2;
+    if (ROAD_GIVES[lit]) fy = uiWrap('Met at a road event. ' + (lit === 'asone' ? 'Gives these rewards when beaten.' : lit === 'inkmaster' || (typeof SECRET !== 'undefined' && Object.values(SECRET).some(q => q.kind === lit && q.her)) ? 'Gives these rewards when beaten.' : 'Gives these rewards when beaten.'), x, fy, tw, { color: HY.dim }) + 2;
     if (!D.length) { uiText('Drops no materials.', x, fy, { color: HY.dim }); return; }
     for (const id2 of D) {
       const I = ITEMS[id2], s = destGot(lit, id2);
       if (s) itemLabel(id2, x, fy, { text: destItem(id2) }); else { uiGems(x + (I.rar - 1) * 5, fy - 6, I.rar); uiText(RARITY[I.rar].name || 'A material', x + I.rar * 5 + 4, fy, { color: HY.faint }); }
-      uiText(s ? (I.gear ? 'yours' : 'have ' + (Bank.items[id2] || 0)) : 'not found yet', x + tw, fy, { color: s ? HY.dim : HY.faint, align: 'right' });
+      uiText(s ? (I.gear ? 'owned' : 'have ' + (Bank.items[id2] || 0)) : 'not found yet', x + tw, fy, { color: s ? HY.dim : HY.faint, align: 'right' });
       fy += s ? 13 : 11;
     }
   },

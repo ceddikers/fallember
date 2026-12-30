@@ -70,7 +70,7 @@ const RoadGain = {
     if (O.chips) return O.chips;
     const items = O.items || [], names = items.map(q => this.name(q[0]).toLowerCase());
     const parts = String(nameIn(O.gain || '')).split(/\s+·\s+/).filter(Boolean).filter(p => { const l = p.toLowerCase(); return !(items.length && /^\+\d+ materials?\b/.test(l)) && !names.some(n => l === n || l.startsWith(n + ',') || new RegExp('^\\+\\d+ ' + n.replace(/[^a-z0-9 ]/g, '.') + 's?$').test(l)); });
-    const L = parts.map(text => ({ text, bad: /(^|\s)-\d|\bno focus\b|\bless\b/i.test(text) })).sort((a, b) => a.bad - b.bad), it = items.map(([id, n]) => ({ id, text: this.name(id) + (n > 1 ? '  x' + n : ''), rar: this.rar(id) }));
+    const L = parts.map(text => ({ text, bad: /(^|\s)-\d|\bno focus\b|\bless\b/i.test(text) })).sort((a, b) => a.bad - b.bad), it = items.map(([id, n]) => ({ id, text: POUCH[id] ? '+' + n + ' ' + this.name(id) + ' each fight' : this.name(id) + (n > 1 ? '  x' + n : ''), rar: this.rar(id) }));
     // a bottle there was no room for: said, not claimed as gained
     for (const c of L) { const m = /^\+\d+ (.+?)s?$/.exec(c.text), b = m && POUCH_ORDER.find(k => POUCH[k].name.toLowerCase() === m[1].toLowerCase()); if (b) { c.text = POUCH[b].name + ': no room (' + pouchMax() + ' is the most)'; c.bad = true; } }
     return (O.chips = L.filter(c => !c.bad).concat(it, L.filter(c => c.bad)));

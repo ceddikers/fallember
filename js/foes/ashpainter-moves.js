@@ -193,7 +193,7 @@ function apAuto(F, u, id, m, t) {
 function apStatuses(F, u, add) { if (!u.down && apJoined(F, u)) add('apJoined'); }
 if (typeof GLOSSARY !== 'undefined') {
   const e = { id: 'apJoined', name: 'Joined', icon: 'apJoined', short: 'Joined by a painted line. When one of them is hurt, the others take half as much. A clean block breaks it.',
-    full: 'The Ash Painter has painted a line between your fighters. When one of them is hurt, each of the others on the line takes half as much. A clean block by anyone on the line breaks it. Swapping one of them out breaks it too.' };
+    full: 'The Ash Painter has painted a line between several fighters. When a fighter on the line is hurt, each of the others on it takes half as much. A clean block by anyone on the line breaks it. Swapping one of them out breaks it too.' };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 

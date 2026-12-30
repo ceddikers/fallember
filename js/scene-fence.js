@@ -594,7 +594,7 @@ const Fence = Object.assign(Object.create(Painter), {
 Object.defineProperty(Fence, 'CHOICES', { configurable: true, get() {
   const s = Run.s, poor = !s || s.gold < CUP.bet;
   return [
-    { label: 'Take his bet', sub: 'This will be a hard fight, but you keep going whether you win or lose', go: 'fight' },
+    { label: 'Take his bet', sub: 'A hard fight. The run goes on after a win or a loss', go: 'fight' },
     { label: 'Shoot the cups instead', sub: poor ? `You need ${CUP.bet} gold to bet` : `Bet ${CUP.bet} gold. Hit 4 of the 5 cups to win ${CUP.win}, or all 5 to win ${CUP.all}`, go: 'cups', dim: poor },
     { label: 'Keep walking', sub: 'Nothing gained, nothing lost', go: 'walk' },
   ];

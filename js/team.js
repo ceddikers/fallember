@@ -19,7 +19,7 @@ const OFT = {
   knows() { if (window.TEAM_ON) return true; const b = typeof Bank !== 'undefined' && Bank.story && Bank.story.bonds; return !!(b && (b.moves || []).length >= 2); },
   here(F) { const u = F && F.turn; return !!(u && u.kind === 'hero' && u.side === 'hero' && this.knows() && !F.teamUsed && this.front(F).length >= 3 && !(F.def && F.def.duel) && !F.sisStep); },
   why(F) {
-    const busy = this.front(F).find(q => q !== F.turn && typeof PAIR_BUSY !== 'undefined' && PAIR_BUSY.find(id => fxHas(q, id))); if (busy) return KITS[busy.kind].name + ' can\'t act right now';
+    const busy = this.front(F).find(q => q !== F.turn && typeof PAIR_BUSY !== 'undefined' && PAIR_BUSY.find(id => fxHas(q, id))); if (busy) return KITS[busy.kind].name + ' cannot act right now';
     if (F.odOn) { const low = this.front(F).filter(q => KITS[q.kind].ult && q.od < OD_MAX); if (low.length) return 'Needs all three ultimate rings full. ' + low.map(q => KITS[q.kind].name + ': ' + Math.floor(q.od) + '%').join(', '); } return null;
   },
   ready(F) { return this.here(F) && !F.over && F.living('enemy').length > 0 && !this.why(F); },
@@ -161,7 +161,7 @@ const OFT = {
 MOVES.allOfUs = {
   name: 'All of Us', who: 'hero', team: { who: OFU_LINE }, reach: 58, cost: 0, delay: 1.6, kind: 'ult', ult: 'team', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true, ranged: true,
   hint: 'Everyone in the party joins in, even from the bench. Hits all enemies for massive damage. Enter the keys in order.',
-  note: 'The last hit delays the target. Once per fight. Uses the whole front row\'s turns and all three full ultimate rings.',
+  note: 'The last hit delays the target. Once per fight. Uses the turns of the whole front line and all three full ultimate rings.',
   lead: [[0.1, 'ready', 0.1]], tail: [[0.3, 'ready', 0.2], [0.9, 'idle', 0.25]], end: 0.9, blows: [],
   scene: { team: true, area: 'hillsnight', portAt: 0.3, bannerOut: 0, place: { actor: [204, 302] }, frames: [], lines: [], cutins: [], keys: [[0, 'idle', 0.01]], pcKeys: 6 },
 };

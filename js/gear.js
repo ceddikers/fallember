@@ -107,7 +107,7 @@ const GEAR = {
     needs: [['emberShard', 2], ['redCrest', 1]], embers: 180 },
   // (plan 30) made from the Quickscale's scale: known from the start, so catching one is all it takes
   quickstep:   { name: 'Quickstep Boots', slot: 'charm', rar: 3, known: true, stat: { spd: 5, crit: 2 },
-    fx: { sidestep: 0.12 }, text: "If the wearer misses a block or dodge, there's a 12% chance the hit misses too.", fx5: { sidestep: 0.18 }, text5: "If the wearer misses a block or dodge, there's an 18% chance the hit misses too.",
+    fx: { sidestep: 0.12 }, text: "If the wearer misses a block or dodge, there is a 12% chance the hit misses too.", fx5: { sidestep: 0.18 }, text5: "If the wearer misses a block or dodge, there is an 18% chance the hit misses too.",
     needs: [['duskFeather', 3], ['quicksilverScale', 1], ['bristleHide', 2]], embers: 120 },
   // ---- relics: found whole (about 1 in 40 elite kills and treasure stops), never made
   dawnsplitter: { name: 'Dawnsplitter', slot: 'weapon', rar: 4, relic: true, stat: { str: 18, cdmg: 15 },
@@ -122,8 +122,8 @@ const GEAR = {
   // relics". Their rules are in js/engine.js (sigAfter and the rest), their moments on screen in js/sigfx.js. Four more,
   // each a weapon for one of the party, are in js/weapons.js.
   oathbell:     { name: 'Oathbell', slot: 'charm', rar: 4, relic: true, stat: { def: 6, res: 6 },
-    fx: { oathBlock: 1 }, text: 'Once per fight, a mistimed block counts as CLEAN. You still have to press.',
-    fx5: { oathBlock: 2 }, text5: 'Twice per fight, a mistimed block counts as CLEAN. You still have to press.', embers: 200 },
+    fx: { oathBlock: 1 }, text: 'Once per fight, a mistimed block counts as CLEAN. A press is still needed.',
+    fx5: { oathBlock: 2 }, text5: 'Twice per fight, a mistimed block counts as CLEAN. A press is still needed.', embers: 200 },
   hourglass:    { name: "Hunter's Hourglass", slot: 'charm', rar: 4, relic: true, stat: { spd: 4, crit: 4 },
     fx: { hourglass: 1 }, text: "Once per fight, knock out an enemy to act again immediately.",
     fx5: { hourglass: 2 }, text5: "Twice per fight, knock out an enemy to act again immediately.", embers: 200 },
@@ -134,14 +134,14 @@ const GEAR = {
     fx: { entryFocus: 1 }, text: 'Any swap attack gives all other active allies 1 Focus.',
     fx5: { entryFocus: 2 }, text5: 'Any swap attack gives all other active allies 2 Focus.', embers: 200 },
   dawnChime:    { name: 'Dawn Chime', slot: 'charm', rar: 4, relic: true, bench: true, stat: { spd: 2, hp: 50 },
-    fx: { entryCharge: 15 }, text: "Your swap attack fills 15% of the attacker's ultimate ring.",
-    fx5: { entryCharge: 25 }, text5: "Your swap attack fills 25% of the attacker's ultimate ring.", embers: 200 },
+    fx: { entryCharge: 15 }, text: "Each swap attack fills 15% of the attacker's ultimate ring.",
+    fx5: { entryCharge: 25 }, text5: "Each swap attack fills 25% of the attacker's ultimate ring.", embers: 200 },
   tempoDial:    { name: 'Tempo Dial', slot: 'charm', rar: 4, relic: true, bench: true, relicWeight: 0.5, stat: { spd: 3, crit: 2 },
-    fx: { entryHaste: 1 }, text: 'Your swap attack recharges in 2 party turns instead of 3.',
-    fx5: { entryHaste: 1, entryRefund: 1 }, text5: 'Your swap attack recharges in 2 party turns instead of 3 and grants the attacker 1 Focus.', embers: 200 },
+    fx: { entryHaste: 1 }, text: 'The swap attack recharges in 2 party turns instead of 3.',
+    fx5: { entryHaste: 1, entryRefund: 1 }, text5: 'The swap attack recharges in 2 party turns instead of 3 and grants the attacker 1 Focus.', embers: 200 },
   partingMantle: { name: 'Parting Mantle', slot: 'armor', rar: 4, relic: true, bench: true, relicWeight: 0.5, stat: { hp: 90, def: 8, res: 8 },
-    fx: { partingWard: 0.06 }, text: "On each fighter's first swap out, allies who stay get a shield worth 6% of that fighter's max HP. Shields don't stack.",
-    fx5: { partingWard: 0.09 }, text5: "On each fighter's first swap out, allies who stay get a shield worth 9% of that fighter's max HP. Shields don't stack.", embers: 200 },
+    fx: { partingWard: 0.06 }, text: "On each fighter's first swap out, allies who stay get a shield worth 6% of that fighter's max HP. Shields do not stack.",
+    fx5: { partingWard: 0.09 }, text5: "On each fighter's first swap out, allies who stay get a shield worth 9% of that fighter's max HP. Shields do not stack.", embers: 200 },
   relayFlint:   { name: 'Relay Flint', slot: 'charm', rar: 4, relic: true, stat: { spd: 3, hp: 45 },
     fx: { relayFocus: 2 }, text: "On the wearer's first swap in or out each fight, the incoming fighter gains 2 Focus.",
     fx5: { relayFocus: 4 }, text5: "On the wearer's first swap in or out each fight, the incoming fighter gains 4 Focus.", embers: 200 },
@@ -343,8 +343,8 @@ const Forge = {
     const p = Bank.piece(uid);
     if (!p) return 'Nothing there';
     if (GEAR[p.id].relic) return 'A relic cannot be broken down';
-    if (GEAR[p.id].base) return 'Base gear stays with its owner';
-    if (Bank.wearer(uid)) return 'Take it off first';
+    if (GEAR[p.id].base) return 'Base gear cannot be broken down';
+    if (Bank.wearer(uid)) return 'Equipped gear cannot be broken down';
     for (const [id, n] of breakYield(GEAR[p.id])) Bank.add(id, n);
     Bank.gear = Bank.gear.filter(q => q !== p);
     Bank.save();
@@ -361,8 +361,8 @@ const Forge = {
   // three of a part for one of its monster's next grade (items.js)
   trade(id) {
     const to = tradeOf(id);
-    if (!to) return 'Nothing to trade it into';
-    if ((Bank.items[id] || 0) < TRADE_N) return 'It takes ' + TRADE_N + ' ' + ITEMS[id].name;
+    if (!to) return 'This material cannot be traded';
+    if ((Bank.items[id] || 0) < TRADE_N) return 'Needs ' + TRADE_N + ' ' + ITEMS[id].name;
     this.pay([[id, TRADE_N]], 0);
     Bank.add(to, 1);
     Bank.save();

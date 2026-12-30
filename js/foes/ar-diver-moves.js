@@ -69,7 +69,7 @@ function awdWound(F, u, M) { if (u.down || u.arHalf) return; if (M.bonk) { u.awW
     const early = ['awdSwing', 'awdTwice', 'awdDrop', 'awdDrag', 'awdLamps', 'awdPress'], late = ['awdThree', 'awdAgain', 'awdHelm', 'awdReel'];
     arEnemy('arDiver', {
       name: 'The Diver', hp: 84000, str: 114, spd: 40, def: 26, res: 22, stagger: 92, weak: ['storm'], resist: ['water', 'frost'], x: AWD_X, half: 'awdNobody', big: 'awdReel', late, moves: early.concat(late), drill: early.concat(late),
-      say: "With no hose wound round the mast he takes 2.4 seconds to get to you, with one turn 1.95 and with two 1.5. When it's all wound up he hits the mast and he's Open. Then it comes off again, and he takes longer every time.",
+      say: "The hose winds round the mast. With no turns of hose on it he arrives after 2.4 seconds, with one 1.95 and with two 1.5. At the third turn he hits the mast and is Open. Then the hose comes off, and he takes longer every time.",
       ai: awdNext, set: (F, u, id) => { u.mem.awMet = u.mem.awNew = true; if (id === 'awdTwice') u.awW = 0; }, setHalf: (F, u) => { u.awW = 0; u.awD = 1; u.awThree = true; },
       // (the hose is wound a moment after the last hit, when he gets there. A counter holds that up)
       hit: (F, u, a) => { const M = a.sf && a.sf.aw; if (!a.done || a.awSet || !M) return; if (M.S) { a.awSet = true; se5Due(F, F.t + (a.tailLate || 0) + AWD_BONK, () => awdWound(F, u, M)); } if (M.id === 'three' && arTally(a).all) { a.awSet = true; M.tangle = true; se5Due(F, F.t + (a.tailLate || 0) + AWD_BONK, () => { if (!u.down && arOpen(F, u, 'tangle')) fightEmit(F, 'awTangle', { unit: u }); }); } },
@@ -80,14 +80,14 @@ function awdWound(F, u, M) { if (u.down || u.arHalf) return; if (M.bonk) { u.awW
     });
     const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = awdHim(F); if (u) { u.awW = u.awW || 0; u.awD = u.awD || 1; } return F; };
     arFights('arDiver', 'artrench');
-    const round = 'How long he takes to get to you goes by the turns of hose on the mast as he sets off: 2.4 seconds with none, 1.95 with one, 1.5 with two. ';
+    const round = 'The turns of hose on the mast when he sets off decide how long he takes to arrive: 2.4 seconds with none, 1.95 with one, 1.5 with two. ';
     sfkGloss([
-      { id: 'awUp0', name: 'No Turns', icon: 'awUp0', short: 'No hose wound round the mast. It takes him 2.4 seconds to get to you.', full: round + 'Only Swung and Twice Round wind it. At the third turn he hits the mast and he is Open.' },
-      { id: 'awUp1', name: 'One Turn', icon: 'awUp1', short: 'One turn of hose on the mast. It takes him 1.95 seconds to get to you.', full: round + 'It\'s winding up, so he\'s quicker every time. At the third turn he hits the mast and he is Open.' },
-      { id: 'awUp2', name: 'Two Turns', icon: 'awUp2', short: 'Two turns of hose on the mast. It takes him 1.5 seconds to get to you.', full: round + 'It\'s winding up. The next time he goes round he hits the mast and he is Open.' },
-      { id: 'awOff1', name: 'One Turn, Coming Off', icon: 'awOff1', short: 'One turn of hose on the mast. It takes him 1.95 seconds to get to you.', full: round + 'It\'s coming off again, so he\'s slower every time, and he comes from the other side.' },
-      { id: 'awOff2', name: 'Two Turns, Coming Off', icon: 'awOff2', short: 'Two turns of hose on the mast. It takes him 1.5 seconds to get to you.', full: round + 'It\'s coming off again, so he\'s slower every time, and he comes from the other side.' },
-      { id: 'awThree', name: 'Three Hoses', icon: 'awThree', short: 'The short hose takes 1.5 seconds, the middle one 1.95 and the long one 2.4.', full: 'One arm is on the short hose and gets to you in 1.5 seconds. The other arm is on the middle one and takes 1.95. The rest of the suit is on the long one and takes 2.4. Block all of All Three clean and the hoses tangle, and it is Open.' },
+      { id: 'awUp0', name: 'No Turns', icon: 'awUp0', short: 'No hose is wound round the mast. He arrives after 2.4 seconds.', full: round + 'Only Swung and Twice Round wind it. At the third turn he hits the mast and he is Open.' },
+      { id: 'awUp1', name: 'One Turn', icon: 'awUp1', short: 'One turn of hose on the mast. He arrives after 1.95 seconds.', full: round + 'The hose is winding up, so he is quicker every time. At the third turn he hits the mast and he is Open.' },
+      { id: 'awUp2', name: 'Two Turns', icon: 'awUp2', short: 'Two turns of hose on the mast. He arrives after 1.5 seconds.', full: round + 'The hose is winding up. The next time he goes round, he hits the mast and he is Open.' },
+      { id: 'awOff1', name: 'One Turn, Coming Off', icon: 'awOff1', short: 'One turn of hose on the mast. He arrives after 1.95 seconds.', full: round + 'The hose is coming off again, so he is slower every time, and he comes from the other side.' },
+      { id: 'awOff2', name: 'Two Turns, Coming Off', icon: 'awOff2', short: 'Two turns of hose on the mast. He arrives after 1.5 seconds.', full: round + 'The hose is coming off again, so he is slower every time, and he comes from the other side.' },
+      { id: 'awThree', name: 'Three Hoses', icon: 'awThree', short: 'The short hose takes 1.5 seconds, the middle one 1.95 and the long one 2.4.', full: 'One arm is on the short hose and arrives after 1.5 seconds. The other arm is on the middle hose and takes 1.95. The rest of the suit is on the long hose and takes 2.4. Blocking all of All Three clean tangles the hoses, and the suit is Open.' },
     ]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);

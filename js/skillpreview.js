@@ -24,7 +24,7 @@ const SkillPreview = {
     callSpider: 'Press 5 keys. Every enemy takes 7 hits.',
     searBrand: 'Weaken one enemy before it attacks.',
     blazingRush: 'Land all 3 hits and finish cleanly for Burn.',
-    phoenixSpiral: 'Finish a 6-hit chain cleanly to delay one foe.',
+    phoenixSpiral: 'Finish a 6-hit chain cleanly to delay one enemy.',
     sunbreaker: 'Hit every enemy hard. Long recovery.',
     backdraft: 'Time both strikes. A clean finish Stuns.',
     wildfire: 'Start on one enemy and spread Burn to all.',
@@ -40,19 +40,19 @@ const SkillPreview = {
     hailbloom: 'Freeze all enemies with a clean cast.',
     riptide: 'Push one enemy back in the turn order.',
     chainSpark: 'Bounce 4 hits between enemies.',
-    fireLark: 'Set one foe on fire with a two-hit spell.',
-    thinIce: 'Hit all foes twice. A Water Echo adds Slow.',
-    cloudNine: 'Strike one foe. A Water Echo adds Stun.',
-    closedBook: 'Hit all foes. An Earth Echo adds Silence.',
+    fireLark: 'Burn one enemy with a two-hit spell.',
+    thinIce: 'Hit all enemies twice. A Water Echo adds Slow.',
+    cloudNine: 'Strike one enemy. A Water Echo adds Stun.',
+    closedBook: 'Hit all enemies. An Earth Echo adds Silence.',
     smallWorld: 'Each Echo doubles its matching element.',
-    rend: 'Spend Marks to make a foe bleed for 3 turns.',
+    rend: 'Spend Marks to make an enemy bleed for 3 turns.',
     expose: "Stop dodges and boost Simon's crit chance.",
-    feint: 'Wait for the thrust to delay a foe and add Marks.',
+    feint: 'Wait for the thrust to delay an enemy and add Marks.',
     estoc: 'Pierce thick Plate while building Marks.',
     waltz: 'Build Marks with six quick hits.',
     arabesque: 'Earn Haste with three clean hits.',
     fleche: 'Aim for gold to add 3 Marks in one thrust.',
-    deathSpiral: 'Finish the keys for Doom or, against immune foes, Vulnerable.',
+    deathSpiral: 'Finish the keys for Doom or, against immune enemies, Vulnerable.',
     tripleAxel: 'Lift one enemy, add Marks, then drop on it.',
     blackIce: 'Hit every enemy 4 times and Mark them all.',
     partyOfOne: 'Spend Marks. More keys bring more copies.',
@@ -62,13 +62,13 @@ const SkillPreview = {
     longShot: 'Hold one long shot for one huge hit.',
     runWild: 'Press 7 keys. Every animal runs through every enemy.',
     heartseeker: 'Pierce armor. A Clean shot inflicts Poison for 2 turns.',
-    arrowRain: 'Hit all foes 3 times. Full damage in the air.',
+    arrowRain: 'Hit all enemies 3 times. Flying enemies take full damage.',
     piercingShot: 'Pierce every enemy and ignore 25% of Plate.',
     hawkDive: 'Land a critical hit with a clean shot.',
     quickdraw: 'Build Steady with 5 quick shots.',
     blessing: "Boost an ally's damage before a big attack.",
     benediction: 'Heal the party. Hit every note to cure ailments.',
-    dazzle: 'Buy time by delaying the whole enemy group.',
+    dazzle: 'Delay the whole enemy group.',
     lullaby: 'Put all enemies to Sleep with a clean song.',
     sanctuary: 'Give everyone Protect and healing over time.',
     lanternComet: 'Blind one enemy with a clean song.',
@@ -76,13 +76,13 @@ const SkillPreview = {
   // Give a concrete example when the second half of a combination unlocks.
   // A recruit may already know both skills, even if one isn't equipped.
   links: {
-    firebreak: ['heartfire', 'Aim Heartfire at a Burning foe. With 2 embers ready, land both Firebreak cuts cleanly.'],
+    firebreak: ['heartfire', 'Aim Heartfire at a Burning enemy. With 2 embers ready, land both Firebreak cuts cleanly.'],
     splitSecond: ['phoenixSpiral', 'Build Heat with six Clean cuts. Spend 2 embers on a Clean slash for +25% damage.'],
     partyOfOne: ['waltz', 'Start with 8 Focus. A Clean Blade Waltz sets up 5 Marks for Party of One.'],
-    longShot: ['bowShot', 'Fill Steady with two Clean attacks. Save the guaranteed crit for the big arrow.'],
-    openTheDoor: ['lanternComet', 'Build Resonance to heal more HP when the door opens.'],
+    longShot: ['bowShot', 'Fill Steady with two Clean attacks. Save the guaranteed crit for Long Shot.'],
+    openTheDoor: ['lanternComet', 'Build Resonance first to heal more HP with Open the Door.'],
     kilnfall: ['fireLark', 'Fire Lark leaves a Fire Echo. Kilnfall uses it to spread Burn.'],
-    halfMeasure: ['coup', 'Spend plain Marks first. Save a golden Mark for Coup to make its last hit count.'],
+    halfMeasure: ['coup', 'Spend normal Marks first. Save a golden Mark for Coup to make its last hit count.'],
     sunderShot: ['study', 'Study first. A clean Sunder Shot also weakens that enemy for 2 turns.'],
     vespers: ['blessing', 'Bless an ally first to give them an extra turn of Shell.'],
     blazingRush: ['heartfire', 'Burn the enemy, then land Heartfire cleanly for an extra ember.'],
@@ -199,7 +199,7 @@ const SkillPreview = {
     uiText(this.cue(a), 146, film ? 254 : 260, { align: 'center', color: CREAM });
     this.drawLink(g, E.kind, id);
     if (!LevelShow.swap) {
-      const labels = m.ult ? [shownKey('E') + '   EQUIP', shownKey('SPACE') + '   KEEP CURRENT'] : [shownKey('SPACE') + '   EQUIP', 'K   LEAVE OUT'];
+      const labels = m.ult ? [shownKey('E') + '   EQUIP', shownKey('SPACE') + '   KEEP CURRENT'] : [shownKey('SPACE') + '   EQUIP', 'K   DO NOT EQUIP'];
       labels.forEach((label, i) => {
         const X = 23 + i * 126;
         blade(g, X, 283, 125, 26, 6, 7, steel);

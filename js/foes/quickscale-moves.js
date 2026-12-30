@@ -232,7 +232,7 @@ function qsAuto(F, u, id, m, t) {
 function qsStatuses(F, u, add) { if (!qsOn(u)) return; if (qsLeft(u) > 0) add('qsRun', qsLeft(u)); const K = QS_KINDS[u.kind]; if (K.status) K.status(F, u, add); }
 if (typeof GLOSSARY !== 'undefined') {
   const e = { id: 'qsRun', name: 'Runs Away', icon: 'qsRun', short: 'It runs away on its third turn. The number is its turns left. Sleep or Stun stops the count.',
-    full: 'Each area has one rare enemy that never attacks. It runs away on its third turn, and if it was alone the fight ends. The number on the icon is how many of its turns are left. A turn it loses to Sleep, Stun or Frozen does not count, and while it can\'t move it can\'t dodge. It dodges spells too, and a press out of time never touches it. Each of Simon\'s Marks on it makes it easier to hit.' };
+    full: 'Each area has one rare enemy that never attacks. It runs away on its third turn, and if it was alone the fight ends. The number on the icon is how many of its turns are left. A turn it loses to Sleep, Stun or Frozen does not count, and while it cannot move it cannot dodge. It dodges spells too, and a press out of time always misses. Each of Simon\'s Marks on it makes it easier to hit.' };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 function qsIcons() {

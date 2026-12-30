@@ -86,7 +86,7 @@ KITS.iris = { name: 'Iris', art: 'iris', elite: true, hp: 3300, stats: { str: 82
   SFK_STAT.push((F, u, add) => { if (prsIs(u)) add(u.prsHalf ? 'prsCrack' : 'prsRule'); if (u.prsNo > 0) add('prsNo', u.prsNo); });
   sfkGloss([
     { id: 'prsRule', name: 'Seven Colors', icon: 'prsRule', short: 'In the light she splits into seven colors. Each color always hits at the same moment: red first, violet last.', full: 'When Iris\'s turn is in the light she splits into seven colors, and some of them attack. Each color always hits at the same moment, and always the same way: red, orange, yellow, green, blue, indigo, violet, half a second apart. After a turn out of the light, the light moves closer to her.' },
-    { id: 'prsCrack', name: 'Seven Colors, Cracked', icon: 'prsCrack', short: 'One more of her colors attacks each time she splits.', full: 'Iris is under half her health. One more of her seven colors attacks every time she splits. Each color still hits at its own moment, red first and violet last.' },
+    { id: 'prsCrack', name: 'Seven Colors, Cracked', icon: 'prsCrack', short: 'One more of her colors attacks each time she splits.', full: 'Iris is under half HP. One more of her seven colors attacks every time she splits. Each color still hits at its own moment, red first and violet last.' },
     { id: 'prsNo', name: 'No Color', icon: 'prsNo', short: 'Being in the light does nothing for them.', full: 'Iris took their color. If their turn comes up in the light they get no bonus from it. It wears off after two of their turns.' },
   ]);
 }; if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

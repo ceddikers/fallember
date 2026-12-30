@@ -158,7 +158,7 @@ NobMetal.AT.nobBare = function (a, t, u) {
   const up1 = View.update; View.update = function (t) { const r = up1.call(this, t); if (this.nmShake) { while (this.nmShake.length && t >= this.nmShake[0].t) { const s = this.nmShake.shift(); this.shake = { t0: t, amp: s.amp, down: true, len: 0.3 }; } if (!this.nmShake.length) this.nmShake = null; } return r; };
   const ui0 = HeroFx.drawUI; HeroFx.drawUI = function (t) {
     const r = ui0.apply(this, arguments), F = View.F, u = NobMetal.boss(F); if (!u || !F.nobBare || !u.mem.metal || App.noHud || F.over) return r; const p = NobMetal.foot(u, u.mem.metal.k), q = View.toUI(p.x, p.y), N = { hero: 'a sword', mage: 'a book', duelist: 'a needle', archer: 'a bow', healer: 'a staff' }[u.mem.metal.k];
-    Tips.add(q.x - 14, q.y - 90, 28, 88, 'Black metal', 'It turns into the weapon of whoever hit him last. Right now it is ' + N + ', so that is what he attacks with next. Hit him with someone else to change it.'); return r;
+    Tips.add(q.x - 14, q.y - 90, 28, 88, 'Black metal', 'It turns into the weapon of whoever hit him last. Right now it is ' + N + ', so that is what he attacks with next. A hit from another fighter changes it.'); return r;
   };
   const cam0 = ART.nobody.cineCam; ART.nobody.cineCam = function (V, a, t, c) {
     if (a.id !== 'nobBare') return cam0.call(this, V, a, t, c); if (Settings.motion === 'reduced') return null; const s = V.dispTime(a, t) - a.t0, u = a.actor, d = V.dirOf(u), k = smooth(clamp(s / 0.5, 0, 1)), o = smooth(clamp((s - 2.62) / 0.5, 0, 1)), z = lerp(1.9, 1.02, o); return { x: lerp(c.x, lerp(u.x + d * 6, AW / 2, o), k), y: lerp(c.y, lerp(u.y - 34, AH / 2 - 4, o), k), z: lerp(c.z, z, k) };

@@ -682,14 +682,14 @@ function ownGauge(F, u, gx, y, t, off) {
   if (u.steadyMax) for (let q = 0; q < u.steadyMax; q++) gaugeDiamond(gx + q * 9, gy, q < u.steady ? PFX.archer : null, upSteadyFull(u) && Math.floor(t * 6) % 3 === 0);
   if (u.chimeMax) for (let q = 0; q < u.chimeMax; q++) gaugeDiamond(gx + q * 9, gy, q < u.chime ? PFX.healer : null, u.chime >= u.chimeMax && Math.floor(t * 6) % 3 === 0);
   const gt = (n, max, id, left) => Tips.add(gx - 4, y - 2 + off, max * 9, 10, GLOSS[id].name + ' ' + n + '/' + max, GLOSS[id].short, id, left);
-  if (u.heatMax) gt(Math.floor((u.heat || 0) / 2), u.heatMax / 2, 'heat', burnChance(u) ? Math.round(burnChance(u) * 100) + '% Burn chance a hit' : '');
+  if (u.heatMax) gt(Math.floor((u.heat || 0) / 2), u.heatMax / 2, 'heat', burnChance(u) ? Math.round(burnChance(u) * 100) + '% Burn chance per hit' : '');
   if (u.echoMax) gt((u.echoes || []).length, u.echoMax, 'echoes');
   if (u.steadyMax) gt(u.steady || 0, u.steadyMax, 'steady');
   if (u.chimeMax) gt(u.chime || 0, u.chimeMax, 'resonance');
   if (u.markMax) {
     const mt = F.living('enemy').reduce((b, e) => (e.marks || 0) > (b ? b.marks || 0 : 0) ? e : b, null), mk = mt ? mt.marks : 0, gd = mt ? Math.min(mk, mt.gold || 0) : 0;
     for (let q = 0; q < u.markMax; q++) gaugeDiamond(gx + q * 9, gy, q < mk ? (q < gd ? GOLD_TONES : PFX.duelist) : null, mk >= u.markMax && Math.floor(t * 6) % 3 === 0);
-    Tips.add(gx - 4, y - 1 + off, u.markMax * 9, 9, mt ? marksTitle(mt) : 'Marks', mt ? marksNote(F, mt) : 'None yet.', 'marks');
+    Tips.add(gx - 4, y - 1 + off, u.markMax * 9, 9, mt ? marksTitle(mt) : 'Marks', mt ? marksNote(F, mt) : 'No enemy has Marks.', 'marks');
   }
 }
 // (2026-12-13, the user: "on the skill menu, maybe you could have a little ui that shows your focus closer to that side of
@@ -705,7 +705,7 @@ function menuFocus(F, u, x, y, t, need, res) {
     focusPip(x + 9 + q * 8, y + 3, have ? (spend ? (blink ? '#fff6dc' : '#ff9a4a') : '#ffd27a') : null);
     if (!have && short && q < need) for (const [i, j] of EMBER) uiPx(x + 10 + q * 8 + i, y + 3 + j, blink ? '#c8283a' : '#7a1a24');          // (flat, no bright tip: not one they have)
   }
-  Tips.add(x + 6, y, FOCUS_MAX * 8, 13, 'Focus ' + u.focus + '/' + FOCUS_MAX, GLOSS.focus ? GLOSS.focus.short : 'Skills spend it.', 'focus');
+  Tips.add(x + 6, y, FOCUS_MAX * 8, 13, 'Focus ' + u.focus + '/' + FOCUS_MAX, GLOSS.focus ? GLOSS.focus.short : 'Skills cost Focus.', 'focus');
   if (n) {
     const gx = x + 9 + FOCUS_MAX * 8 + 8;
     ownGauge(F, u, gx, y + 3, t, 0);
@@ -1103,7 +1103,7 @@ const MENU2 = {
     if (r.ult) tag = F.odOn && u ? (ok ? 'READY' : Math.floor(u.od) + '%') : rc + ' FOCUS';
     else if (r.move && typeof cqLocked === 'function' && cqLocked(u, r.id)) tag = 'TAKEN';          // (plan 45) the Collector has it
     else if (rc) tag = ok ? rc + ' FOCUS' : 'NEED ' + rc;
-    else if (r.move && r.move.resCost) { const n = F.resOf(r.move); tag = !ok ? 'NEED ' + n : u && u.chime < n ? 'FREE IF LOW' : n ? n + ' RESONANCE' : 'FREE'; }          // (plan 70, Emergency Song: only on an ally low enough)
+    else if (r.move && r.move.resCost) { const n = F.resOf(r.move); tag = !ok ? 'NEED ' + n : u && u.chime < n ? 'LOW HP: FREE' : n ? n + ' RESONANCE' : 'FREE'; }          // (plan 70, Emergency Song: only on an ally low enough)
     else if (r.move && r.move.cost && ok && !tag) {
       const heat = modsOf(F, u).heatPay * F.costOf(r.move, u, false, false, true);
       tag = heat ? heat + ' HEAT' : 'FREE';

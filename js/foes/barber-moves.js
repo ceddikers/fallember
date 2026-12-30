@@ -82,7 +82,7 @@ KITS.barber = { name: 'The Barber', art: 'barber', hp: 1180, stats: { str: 62, m
   const fu0 = fightUpdate; fightUpdate = function (F) { const r = fu0.apply(this, arguments); for (const h of F.units) if (h.brbIn) { const w = F.units[h.brbIn - 1]; if (h.down || !w || w.down || !brbIs(w)) brbUp(F, h, 'gone'); } return r; };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'brbIn', name: 'In the Chair', icon: 'brbIn', short: "Can't be swapped out, and the Barber only goes for this fighter. Block the last cut of a razor move clean to get up.", full: "This fighter is in the Barber's chair. They can't be swapped out, and he goes for nobody else but with his pole. Block the last cut of Just a Trim or Close Shave clean and they get up with 1 more Focus." },
+  { id: 'brbIn', name: 'In the Chair', icon: 'brbIn', short: "Cannot be swapped out. The Barber attacks only this fighter. Block the last cut of a razor move clean to get up.", full: "This fighter is in the Barber's chair. They cannot be swapped out, and he attacks nobody else except with his pole. Blocking the last cut of Just a Trim or Close Shave clean gets them up with 1 more Focus." },
   { id: 'brbFoam', name: 'Lathered', icon: 'brbFoam', short: "The Barber's razor hits this fighter 40% harder. Blocking any hit takes it off.", full: "Covered in foam. The last cut of Just a Trim and Close Shave deal 40% more damage to this fighter. Blocking any hit takes the foam off." },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function brbStatuses(F, u, add) { if (u.side !== 'hero' || u.down) return; if (u.brbIn) add('brbIn', 1); if (u.brbFoam) add('brbFoam', 1); }

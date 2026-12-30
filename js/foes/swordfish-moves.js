@@ -81,5 +81,5 @@ function se5At(P, s) { let i = P.findIndex(q => s < q[0]); if (i === 0) i = 1; i
 se5Late(() => {
   sfkFights('swordfish', 'The Swordfish', { x: 462 }); se5Field('swordfish');
   SFK_DMG.push((F, u) => (swfStuck(u) ? SWF_IN : 1)); SFK_STAT.push((F, u, add) => { if (swfStuck(u)) add('swfIn'); }); SFK_AUTO.push((F, u, id, m, t) => (swfStuck(t) ? 36 : 0));
-  sfkGloss([{ id: 'swfIn', name: 'Stuck in the Deck', icon: 'swfIn', short: 'Its nose is in the planks. Hits on it do half as much again.', full: 'You blocked it clean and it went into the deck nose first. It cannot get out until its next turn. Until then hits on it do 50% more damage, and swords reach it.' }]);
+  sfkGloss([{ id: 'swfIn', name: 'Stuck in the Deck', icon: 'swfIn', short: 'Its nose is in the planks. Takes 50% more damage.', full: 'It was blocked CLEAN and went into the deck nose first. It cannot get out until its next turn. Until then hits on it do 50% more damage, and swords reach it.' }]);
 });

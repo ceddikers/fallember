@@ -204,9 +204,9 @@ function rmStatuses(F, u, add) {
 if (typeof GLOSSARY !== 'undefined') {
   const es = [
     { id: 'headToHead', name: 'Head to Head', icon: 'headToHead', short: 'The ram is aiming at one ally. Have them use Attack to lock horns before it charges.',
-      full: 'Use Attack on the ram with the fighter it faces. Match the prompts to throw it aside and Stun it for 1 turn. Lose and it charges at close range. Ignore it and it charges even harder. Swap out and the incoming ally takes your place.' },
-    { id: 'facedDown', name: 'Faced Down', icon: 'headToHead', short: 'The ram is aiming at you. Use Attack to lock horns or take a stronger charge.',
-      full: 'Use Attack on the ram, then match your fighter\'s prompts. Win to Stun it for 1 turn. Lose and it charges you. Ignore it and the charge hits even harder.' },
+      full: 'Use Attack on the ram with the fighter it faces. Match the prompts to throw it aside and Stun it for 1 turn. A loss makes it charge at close range. Ignoring it makes it charge even harder. After a swap, it faces the incoming ally.' },
+    { id: 'facedDown', name: 'Faced Down', icon: 'headToHead', short: 'The ram\'s target. Use Attack to lock horns, or its charge gets stronger.',
+      full: 'Use Attack on the ram, then match the fighter\'s prompts. A win Stuns it for 1 turn. A loss makes it charge this fighter. Ignoring it makes the charge hit even harder.' },
   ];
   for (const e of es) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 }

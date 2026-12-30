@@ -174,5 +174,5 @@ Fits.card = function (who, on, X, Y, W, H, x, y, tw) {
   } finally { this.force = f0; delete Looks.over[who]; }
   const cx = Math.round(X + W / 2 + 2), fy = Y + H - 44, rg = g.createRadialGradient(cx, fy - 50, 4, cx, fy - 50, 74); rg.addColorStop(0, on ? 'rgba(120,150,255,0.24)' : 'rgba(255,190,120,0.2)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(cx - 76, fy - 126, 152, 152);
   uiBox(cx - 32, fy - 2, 64, 3, '#05030a'); g.save(); g.scale(3, 3); sprDraw(g, v.st, Math.round(cx / 3), Math.round(fy / 3), {}); g.restore();
-  uiText(this.now(who) === on ? 'Wearing it now.' : 'Space or click: wear it.', x, Y + H - 18, { color: this.now(who) === on ? HY.gold : HY.dim });
+  uiText(this.now(who) === on ? 'Equipped.' : 'Space or click: equip.', x, Y + H - 18, { color: this.now(who) === on ? HY.gold : HY.dim });
 };

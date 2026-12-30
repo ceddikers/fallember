@@ -4,7 +4,7 @@
 // What happens is in js/arena.js.
 
 const ArenaUI = {
-  MODES: { arena: 'THE ARENA', arenaRun: 'WHICH RUN?', arenaRuns: 'YOUR RUNS', arenaRunDo: 'YOUR RUNS', arenaFull: 'NO MORE ROOM', arenaFoe: 'PRACTICE', arenaPart: 'PRACTICE' },
+  MODES: { arena: 'THE ARENA', arenaRun: 'CHOOSE A RUN', arenaRuns: 'SAVED RUNS', arenaRunDo: 'SAVED RUN', arenaFull: 'DELETE A RUN', arenaFoe: 'PRACTICE', arenaPart: 'PRACTICE' },
   UP: { arena: 'street', arenaRun: 'arena', arenaRuns: 'arena', arenaRunDo: 'arenaRuns', arenaFull: 'street', arenaFoe: 'arena', arenaPart: 'arenaFoe' },
   T: null, R: null, run: null, foe: null,          // chosen so far: the tournament, a finished run, who to practice against
   mine(m) { return Object.prototype.hasOwnProperty.call(this.MODES, m); },
@@ -18,36 +18,36 @@ const ArenaUI = {
   rows(m) {
     const go = (mode, f) => () => { Sfx.play('ui'); if (f) f(); Town.open(mode); }, G = Arena.going();
     if (m === 'arena') {
-      const L = Arena.list().map(T => ({ T, k: T.name.toUpperCase(), tag: G && G.T === T.id ? 'ROUND ' + (G.round + 1) + ' WAITING' : Arena.won(T) ? 'WON' + (Arena.won(T) > 1 ? ' ' + Arena.won(T) : '') : '', act: () => this.pick(T) }));
+      const L = Arena.list().map(T => ({ T, k: T.name.toUpperCase(), tag: G && G.T === T.id ? 'ROUND ' + (G.round + 1) + ' PAUSED' : Arena.won(T) ? 'WON' + (Arena.won(T) > 1 ? ' ' + Arena.won(T) : '') : '', act: () => this.pick(T) }));
       if (Arena.known().length) L.push({ k: 'PRACTICE', practice: true, act: go('arenaFoe') });
-      if (Arena.runs().length) L.push({ k: 'YOUR RUNS', runs: true, tag: String(Arena.runs().length), act: go('arenaRuns') });
+      if (Arena.runs().length) L.push({ k: 'SAVED RUNS', runs: true, tag: String(Arena.runs().length), act: go('arenaRuns') });
       return L;
     }
-    if (m === 'arenaRun') return this.bring(this.T).map(R => ({ R, act: () => { Sfx.play('ui'); const go1 = () => Arena.start(this.T, R); if (Arena.fit(R, this.T) === 0) Confirm.ask('This run is a lot weaker than what is waiting in there. Take it anyway?', go1); else go1(); } }));
+    if (m === 'arenaRun') return this.bring(this.T).map(R => ({ R, act: () => { Sfx.play('ui'); const go1 = () => Arena.start(this.T, R); if (Arena.fit(R, this.T) === 0) Confirm.ask('This run is much weaker than the enemies in this tournament. Start the tournament?', go1); else go1(); } }));
     if (m === 'arenaRuns') return Arena.runs().map(R => ({ R, act: go('arenaRunDo', () => { this.run = R; }) }));
-    if (m === 'arenaFull') return Arena.runs().map(R => ({ R, act: () => { if (R.lock) return Town.no('It\'s locked.'); Confirm.ask('Throw this one away? You can\'t get it back.', () => { Arena.drop(R.id); Sfx.play('uiBack'); Town.open(Arena.full() ? 'arenaFull' : 'arena', true); }); } }));
+    if (m === 'arenaFull') return Arena.runs().map(R => ({ R, act: () => { if (R.lock) return Town.no('This run is locked.'); Confirm.ask('Delete this run? This cannot be undone.', () => { Arena.drop(R.id); Sfx.play('uiBack'); Town.open(Arena.full() ? 'arenaFull' : 'arena', true); }); } }));
     if (m === 'arenaRunDo') { const R = Arena.runs().find(r => r.id === (this.run || {}).id); if (!R) return []; return [
-      { k: 'RENAME', act: () => { const back = () => {}; Naming.ask(back, back, { value: R.name || 'Run', max: 12, dflt: 'Run', title: 'WHAT DO YOU CALL IT?', set: n => Arena.rename(R.id, n), pic: (g, x, y) => uiPortrait('armourer', 'neutral', x, y, 64, {}) }); } },
+      { k: 'RENAME', act: () => { const back = () => {}; Naming.ask(back, back, { value: R.name || 'Run', max: 12, dflt: 'Run', title: 'RUN NAME', set: n => Arena.rename(R.id, n), pic: (g, x, y) => uiPortrait('armourer', 'neutral', x, y, 64, {}) }); } },
       { k: R.lock ? 'UNLOCK' : 'LOCK', act: () => { Arena.lock(R.id); Sfx.play('ui'); } },
-      { k: 'THROW AWAY', act: () => { if (R.lock) return Town.no('It\'s locked.'); Confirm.ask('Throw this run away? You can\'t get it back.', () => { Arena.drop(R.id); Sfx.play('uiBack'); Town.open(Arena.runs().length ? 'arenaRuns' : 'arena', true); }); } },
+      { k: 'DELETE', act: () => { if (R.lock) return Town.no('This run is locked.'); Confirm.ask('Delete this run? This cannot be undone.', () => { Arena.drop(R.id); Sfx.play('uiBack'); Town.open(Arena.runs().length ? 'arenaRuns' : 'arena', true); }); } },
     ]; }
     if (m === 'arenaFoe') return Arena.known().map(q => ({ foe: q, act: go('arenaPart', () => { this.foe = q; }) }));
-    if (m === 'arenaPart') { const q = this.foe; if (!q) return []; const start = (part, move) => () => { const R = this.practiceRun(); if (!R) return Town.no('Win a run first.'); Sfx.play('ui'); Arena.practice(q.T, q.R, R, part, move); };
+    if (m === 'arenaPart') { const q = this.foe; if (!q) return []; const start = (part, move) => () => { const R = this.practiceRun(); if (!R) return Town.no('Practice needs a saved run. Win a run first.'); Sfx.play('ui'); Arena.practice(q.T, q.R, R, part, move); };
       return Arena.parts(q.R).map(p => ({ label: p.label, part: p.part, act: start(p.part) })).concat(Arena.moves(q.R).map(v => ({ label: MOVES[v.id].name, move: v, act: start('move', v) }))); }
     return [];
   },
   pick(T) {
     const G = Arena.going(); Sfx.play('ui'); this.T = T;
     if (G && G.T === T.id) return Arena.resume();
-    if (G) return Confirm.ask('Another tournament is still waiting. Start this one and that one ends.', () => { ArenaBook.put(d => { d.going = null; }); Town.open('arenaRun'); });
+    if (G) return Confirm.ask('Start this tournament? The paused tournament ends.', () => { ArenaBook.put(d => { d.going = null; }); Town.open('arenaRun'); });
     Town.open('arenaRun');
   },
   // the rows of the screens between rounds
   between(m) {
     if (m === 'arena') { const s = Run.s, L = [{ k: 'FIGHT', act: () => Arena.fight() }]; if ((s.party || []).length > PARTY_MAX) L.push({ k: 'LINEUP', act: () => { Sfx.play('ui'); CampLineup.open(); } }); L.push({ k: 'GEAR', act: () => CampSkills.open(true) }); if (runArtsChoice(s)) L.push({ k: 'SKILLS', act: () => CampSkills.open() });
-      return L.concat([{ k: 'STOP FOR NOW', act: () => { Sfx.play('uiBack'); Arena.stop(); } }, { k: 'GIVE UP', act: () => Confirm.ask('Give up? The tournament ends here.', () => { Sfx.play('uiBack'); Arena.quit(); }) }]); }
+      return L.concat([{ k: 'STOP FOR NOW', act: () => { Sfx.play('uiBack'); Arena.stop(); } }, { k: 'GIVE UP', act: () => Confirm.ask('End this tournament? The next attempt starts from round 1.', () => { Sfx.play('uiBack'); Arena.quit(); }) }]); }
     const L = Arena.last || {};
-    if (m === 'arenaLost') { const O = [{ k: 'AGAIN', act: () => { Sfx.play('ui'); Arena.again(); } }], by = L.by, mv = by && Arena.moves(L.R).find(v => v.id === by.id); O.push(mv ? { k: 'PRACTICE THAT', act: () => this.practiceNow(L, 'move', mv) } : { k: 'PRACTICE IT', act: () => this.practiceNow(L, 'whole') }); return O.concat([{ k: 'BACK TO TOWN', act: () => { Sfx.play('uiBack'); Arena.leave(); } }]); }
+    if (m === 'arenaLost') { const O = [{ k: 'AGAIN', act: () => { Sfx.play('ui'); Arena.again(); } }], by = L.by, mv = by && Arena.moves(L.R).find(v => v.id === by.id); O.push(mv ? { k: 'PRACTICE ATTACK', act: () => this.practiceNow(L, 'move', mv) } : { k: 'PRACTICE FIGHT', act: () => this.practiceNow(L, 'whole') }); return O.concat([{ k: 'BACK TO TOWN', act: () => { Sfx.play('uiBack'); Arena.leave(); } }]); }
     if (m === 'arenaWon') { if (L.gifts && L.gifts.length && !L.took) return L.gifts.map(id => ({ gift: id, act: () => { ArenaGifts.take(L.T, id); L.took = id; L.at = UIA.now(); Sfx.play('flare'); RunUI.sel = 0; } })); return [{ k: 'BACK TO TOWN', act: () => { Sfx.play('ui'); Arena.leave(); } }]; }
     return [];
   },
@@ -87,7 +87,7 @@ const ArenaUI = {
   },
   tipDraw() {
     const m = App.mouse, q = m && TK.live() ? this.spots.find(s => m[0] >= s.x && m[0] < s.x + s.w && m[1] >= s.y && m[1] < s.y + s.h) : null; this.tip = q || null; if (!q) return;
-    const head = q.e ? boonNameOf(q.e, q.n) + (boonWho(q.e) ? '  (' + KITS[boonWho(q.e)].name + ')' : '') : q.gear ? gearName(q.gear) : q.head, body = (q.e ? boonTextOf(q.e, q.n) + (q.off ? ' Does nothing in the Arena.' : boonId(q.e) === 'burningPact' ? ' The cost doesn\'t count in the Arena.' : '') : q.gear ? gearText(GEAR[q.gear.id], q.gear.lv) || 'Stats only.' : q.text);
+    const head = q.e ? boonNameOf(q.e, q.n) + (boonWho(q.e) ? '  (' + KITS[boonWho(q.e)].name + ')' : '') : q.gear ? gearName(q.gear) : q.head, body = (q.e ? boonTextOf(q.e, q.n) + (q.off ? ' This boon has no effect in the Arena.' : boonId(q.e) === 'burningPact' ? ' The cost does not apply in the Arena.' : '') : q.gear ? gearText(GEAR[q.gear.id], q.gear.lv) || 'Stats only.' : q.text);
     const W = 210, L = uiWrapLines(body, W - 16), h = 22 + L.length * 11, x = clamp(q.x + 12, 6, UW - W - 6), y = q.y + q.h + 6 + h > 330 ? q.y - h - 6 : q.y + q.h + 6, g = UI.g;
     slab(g, x + 3, y + 3, W, h, 5, '#05040a'); slab(g, x, y, W, h, 5, '#2a1c1e'); g.fillStyle = HOT[2]; g.fillRect(x + 5, y, W - 5, 1); uiText(head, x + 10, y + 12, { color: HOT[1] }); L.forEach((l, i) => uiText(l, x + 10, y + 24 + i * 11, { color: HY.cream }));
   },
@@ -98,8 +98,8 @@ const ArenaUI = {
     TK.back(m === 'arena' ? 'ARENA' : this.MODES[m], open, { dark: 0.8 });
     if (m === 'arena') this.board(T0, rows, cur, open, selT); else this.lists(T0, m, rows, cur, open, selT);
     titleSlab(this.MODES[m], open, { n: 3 }); TK.sparks(); this.tipDraw();
-    const say = { arena: cur ? cur.practice ? 'Everything you have stood in front of in here. You win nothing and lose nothing.' : cur.runs ? 'Every run you win is kept. There is room for twelve.' : Arena.going() && Arena.going().T === cur.T.id ? 'Go on where you stopped.' : 'Five fights in a row. Lose and you\'re back at the first.' : '', arenaRun: 'Its boons, gear and skills as they were. Levels are the ones you have today.', arenaRuns: 'Every run you win is kept here.', arenaFull: 'There\'s room for ' + arNum(AR_ROOM).toLowerCase() + '. Pick one to throw away.', arenaRunDo: cur && cur.k === 'LOCK' ? 'A locked run is never the one that goes when there\'s no more room.' : '', arenaFoe: 'Anyone you\'ve reached in here.', arenaPart: 'R starts it again, T comes back here.' }[m];
-    const verb = !cur ? null : m === 'arena' ? (cur.practice || cur.runs ? 'open' : Arena.going() && Arena.going().T === cur.T.id ? 'go on' : 'choose') : m === 'arenaRun' ? 'take it' : m === 'arenaFull' ? 'throw away' : m === 'arenaPart' ? 'start' : 'choose', pairs = (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat(verb ? [['SPACE', verb]] : [], m === 'arenaPart' && this.bring(this.foe.T).length > 1 ? [['Q', ''], ['E', 'other run']] : [], [['SHIFT', 'back']]);
+    const say = { arena: cur ? cur.practice ? 'Arena enemies reached so far. Practice gives no rewards and costs nothing.' : cur.runs ? 'Won runs are saved here, up to twelve.' : Arena.going() && Arena.going().T === cur.T.id ? 'Continue from the paused round.' : 'Five fights in a row. A loss restarts from the first fight.' : '', arenaRun: 'Boons, gear and skills come from the chosen run. Fighters use their current levels.', arenaRuns: 'Won runs are saved here, up to twelve.', arenaFull: 'Up to ' + arNum(AR_ROOM).toLowerCase() + ' runs can be saved. Choose a run to delete.', arenaRunDo: cur && cur.k === 'LOCK' ? 'A locked run cannot be deleted.' : '', arenaFoe: 'Arena enemies reached so far.', arenaPart: 'R restarts, T returns to this list.' }[m];
+    const verb = !cur ? null : m === 'arena' ? (cur.practice || cur.runs ? 'open' : Arena.going() && Arena.going().T === cur.T.id ? 'continue' : 'choose') : m === 'arenaRun' ? 'start' : m === 'arenaFull' ? 'delete' : m === 'arenaPart' ? 'start' : 'choose', pairs = (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat(verb ? [['SPACE', verb]] : [], m === 'arenaPart' && this.bring(this.foe.T).length > 1 ? [['Q', ''], ['E', 'other run']] : [], [['SHIFT', 'back']]);
     TK.foot(say, pairs, T0.denyT, T0.msg); TK.version(); coverOpen(open, T0.backDir ? -1 : 1);
   },
   board(T0, rows, cur, open, selT) {
@@ -109,25 +109,25 @@ const ArenaUI = {
     // ten rows stand close enough to cover the feet of each other's tags, so those go on last
     if (many && open > 0.45) rows.forEach((r, i) => { if (i === T0.sel || !r.tag) return; const x = 24 + i * 3 + Math.max(150, bigText(r.k, 2, CREAM, {}).tw + 34 + uiTextW(r.tag) + 14) - 12, y = 65 + i * step + (i > T0.sel ? (12 * n2 + 12 - step) * ease(UIK.t - selT, 0.18) : -3); uiText(r.tag, x, Math.round(y + 19 - (x - 24) * 0.03), { color: HOT[2], align: 'right' }); }); if (!cur) return;
     const x = 306, y = 58, w = 318, h = 262, ck = back(open - 0.05, 0.3), cx = Math.round(x + (1 - ck) * 200); TK.card(cx, y, w, h); const tx = cx + 20, tw = w - 36;
-    if (cur.practice) { TK.head('PRACTICE', tx, y + 18); let yy = uiWrap('The whole fight, only its big move, or one attack over and over until you\'ve got it.', tx, y + 34, tw, { color: HY.body }) + 6; Arena.known().slice(-10).forEach((q, i) => this.frame(Arena.face(q.R), tx + (i % 5) * 56, yy + Math.floor(i / 5) * 62, 48, 54)); return; }
-    if (cur.runs) { TK.head('YOUR RUNS', tx, y + 18); let yy = y + 34; for (const R of Arena.runs().slice(0, 12)) { uiText(Arena.name(R), tx, yy, { color: HY.cream }); uiText((R.lock ? 'locked  ·  ' : '') + R.boons.length + ' boons', tx + tw, yy, { color: HY.dim, align: 'right' }); yy += 13; } return; }
+    if (cur.practice) { TK.head('PRACTICE', tx, y + 18); let yy = uiWrap('Practice the whole fight, the big move only, or one attack on repeat.', tx, y + 34, tw, { color: HY.body }) + 6; Arena.known().slice(-10).forEach((q, i) => this.frame(Arena.face(q.R), tx + (i % 5) * 56, yy + Math.floor(i / 5) * 62, 48, 54)); return; }
+    if (cur.runs) { TK.head('SAVED RUNS', tx, y + 18); let yy = y + 34; for (const R of Arena.runs().slice(0, 12)) { uiText(Arena.name(R), tx, yy, { color: HY.cream }); uiText((R.lock ? 'locked  ·  ' : '') + R.boons.length + ' boons', tx + tw, yy, { color: HY.dim, align: 'right' }); yy += 13; } return; }
     const T = cur.T, L = arRounds(T), k = Arena.reached(T), G = Arena.going(), on = G && G.T === T.id, won = Arena.won(T);
     TK.head(T.name.toUpperCase(), tx, y + 18); uiText('LEVEL ' + T.lv, tx + tw, y + 18, { color: Levels.level('hero') < T.lv - 1 ? '#ff9a6a' : HY.dim, align: 'right' });
     let yy = y + 30; const age = UIK.t - selT;
-    if (!k) { yy = uiWrap('Nobody has gone in yet. ' + arNum(L.length) + ' fights, one after another.', tx, yy + 8, tw, { color: HY.body }); }
+    if (!k) { yy = uiWrap('Not attempted yet. ' + arNum(L.length) + ' fights in a row.', tx, yy + 8, tw, { color: HY.body }); }
     else {
       L.slice(0, k).forEach((R, i) => { const q = back(age - 0.03 - i * 0.05, 0.24); if (q > 0) this.frame(Arena.face(R), Math.round(tx + i * 57), Math.round(yy + (1 - q) * 14), 50, 96, { hot: on ? i === G.round : i === k - 1, beat: won ? true : on ? i < G.round : i < k - 1 }); });
       yy += 112; L.slice(0, k).forEach((R, i) => { uiText((i + 1) + '', tx, yy, { color: HOT[2] }); uiText(Arena.enc(R).name, tx + 14, yy, { color: on && i === G.round ? HOT[1] : HY.cream }); yy += 12; });
-      if (k < L.length) { uiText(L.length - k === 1 ? 'and one more after that' : 'and ' + arNum(L.length - k).toLowerCase() + ' more after that', tx + 14, yy, { color: HY.dim }); yy += 12; }
+      if (k < L.length) { uiText(L.length - k === 1 ? 'One more fight' : arNum(L.length - k) + ' more fights', tx + 14, yy, { color: HY.dim }); yy += 12; }
     }
-    yy += 6; if (on) { uiBox(tx, yy - 4, tw, 1, '#3a1a16'); uiText('Waiting at round ' + (G.round + 1), tx, yy + 8, { color: HY.gold }); uiText('with ' + (G.name || 'a finished run'), tx + tw, yy + 8, { color: HY.body, align: 'right' }); yy += 16; }
-    if (typeof ArenaGifts !== 'undefined') { const P = ArenaGifts.of(T), had = P.filter(id => ArenaGifts.has(id)); if (had.length) { uiBox(tx, yy - 4, tw, 1, '#3a1a16'); uiText('WON HERE', tx, yy + 9, { color: HOT[2], track: 1 }); had.forEach((id, i) => { arIcon(id, tx + 70 + i * 19, yy - 2); this.spots.push({ gear: { id, lv: 0 }, x: tx + 70 + i * 19, y: yy - 2, w: 15, h: 15 }); }); } }
+    yy += 6; if (on) { uiBox(tx, yy - 4, tw, 1, '#3a1a16'); uiText('Paused at round ' + (G.round + 1), tx, yy + 8, { color: HY.gold }); uiText('with ' + (G.name || 'a saved run'), tx + tw, yy + 8, { color: HY.body, align: 'right' }); yy += 16; }
+    if (typeof ArenaGifts !== 'undefined') { const P = ArenaGifts.of(T), had = P.filter(id => ArenaGifts.has(id)); if (had.length) { uiBox(tx, yy - 4, tw, 1, '#3a1a16'); uiText('PRIZES WON', tx, yy + 9, { color: HOT[2], track: 1 }); had.forEach((id, i) => { arIcon(id, tx + 70 + i * 19, yy - 2); this.spots.push({ gear: { id, lv: 0 }, x: tx + 70 + i * 19, y: yy - 2, w: 15, h: 15 }); }); } }
   },
   lists(T0, m, rows, cur, open, selT) {
     const h = m === 'arenaRunDo' ? 22 : 17, gap = 3, fit = Math.floor((TK.LIST_BOT - TK.LIST_TOP) / (h + gap)), first = clamp(T0.sel - Math.floor(fit / 2), 0, Math.max(0, rows.length - fit)), last = Math.min(rows.length, first + fit);
     TK.list({ rows, x: 18, y: TK.LIST_TOP, w: 270, h, gap, first, last, sel: T0.sel, selT, open, deny: T0.denyT ? uiDeny(UIA.now() - T0.denyT) : 0, draw: (r, i, x, y, w, hh, on) => {
       const col = on ? '#ffffff' : HY.cream, R = x + w - 10, ty = y + Math.round(hh / 2) + 3;
-      if (r.R) { uiText(Arena.name(r.R), x, ty, { color: col }); const f = m === 'arenaRun' ? Arena.fit(r.R, this.T) : 2; uiText(m === 'arenaRun' ? ['too weak', 'a bit weak', ''][f] || r.R.boons.length + ' boons' : (r.R.lock ? 'locked  ·  ' : '') + r.R.boons.length + ' boons', R, ty, { color: f === 0 ? '#ff7a5a' : f === 1 ? '#ffb27a' : on ? HY.cream : HY.dim, align: 'right' }); }
+      if (r.R) { uiText(Arena.name(r.R), x, ty, { color: col }); const f = m === 'arenaRun' ? Arena.fit(r.R, this.T) : 2; uiText(m === 'arenaRun' ? ['too weak', 'weak', ''][f] || r.R.boons.length + ' boons' : (r.R.lock ? 'locked  ·  ' : '') + r.R.boons.length + ' boons', R, ty, { color: f === 0 ? '#ff7a5a' : f === 1 ? '#ffb27a' : on ? HY.cream : HY.dim, align: 'right' }); }
       else if (r.foe) { uiText(Arena.enc(r.foe.R).name, x, ty, { color: col }); uiText(r.foe.T.name, R, ty, { color: on ? HY.cream : HY.dim, align: 'right' }); }
       else if (r.label) { uiText(r.label, x, ty, { color: r.part ? (on ? '#ffffff' : HY.gold) : col }); if (r.move) uiText(MOVES[r.move.id].blows.filter(b => b.input === 'guard').length + (MOVES[r.move.id].blows.filter(b => b.input === 'guard').length === 1 ? ' hit' : ' hits'), R, ty, { color: on ? HY.cream : HY.dim, align: 'right' }); }
       else uiText(r.k, x, ty, { color: col, track: 1 });
@@ -135,9 +135,9 @@ const ArenaUI = {
     if (last < rows.length) uiText('more below', 270, TK.LIST_BOT + 4, { color: HY.dim, align: 'right' });
     if (!cur) return; const ck = back(open - 0.05, 0.3), x = Math.round(306 + (1 - ck) * 200), y = 58, w = 318, hh = 262; TK.card(x, y, w, hh); const tx = x + 20, tw = w - 36;
     if (m === 'arenaFoe' || m === 'arenaPart') { const q = m === 'arenaFoe' ? cur.foe : this.foe, E = Arena.enc(q.R), K = KITS[E.kinds[0]]; TK.head(E.name.toUpperCase(), tx, y + 18); this.frame(E.kinds[0], tx, y + 30, 118, 118, { hot: true, lean: 12 });
-      let yy = y + 40; const bx = tx + 134, bw = tw - 134; if (K.arSay) { uiText('WHAT TO WATCH', bx, yy, { color: HOT[2], track: 1 }); yy = uiWrap(K.arSay, bx, yy + 14, bw, { color: HY.cream }) + 6; }
+      let yy = y + 40; const bx = tx + 134, bw = tw - 134; if (K.arSay) { uiText('TIPS', bx, yy, { color: HOT[2], track: 1 }); yy = uiWrap(K.arSay, bx, yy + 14, bw, { color: HY.cream }) + 6; }
       if (m === 'arenaPart') { if (cur.move) { const v = MOVES[cur.move.id], tell = foeTell({ id: cur.move.id, actor: { kind: cur.move.kind } }, cur.move.id); uiText(v.name.toUpperCase(), bx, yy, { color: HY.gold, track: 1 }); if (tell) uiWrap(tell, bx, yy + 13, bw, { color: HY.body }); }
-        const R = this.practiceRun(); uiBox(tx, y + 162, tw, 1, '#3a1a16'); if (R) { uiText('WITH', tx, y + 176, { color: HOT[2], track: 1 }); uiText(Arena.name(R), tx + 34, y + 176, { color: HY.cream }); this.gear(R, tx, y + 184); } } return; }
+        const R = this.practiceRun(); uiBox(tx, y + 162, tw, 1, '#3a1a16'); if (R) { uiText('RUN', tx, y + 176, { color: HOT[2], track: 1 }); uiText(Arena.name(R), tx + 34, y + 176, { color: HY.cream }); this.gear(R, tx, y + 184); } } return; }
     const R = cur.R || Arena.runs().find(r => r.id === (this.run || {}).id); if (!R) return; TK.head(Arena.name(R).toUpperCase(), tx, y + 18); uiText('AREA ' + R.area, tx + tw, y + 18, { color: HY.dim, align: 'right' });
     if (R.plays) uiWrap(R.plays, tx, y + 32, tw, { color: HY.body }); const y1 = y + (R.plays ? 58 : 32); this.gear(R, tx, y1); uiBox(tx, y1 + 46, tw, 1, '#3a1a16'); uiText('BOONS', tx, y1 + 60, { color: HOT[2], track: 1 }); this.icons(R, tx, y1 + 66, 12, 4);
   },
@@ -145,33 +145,33 @@ const ArenaUI = {
   // ------------------------------------------------ drawing: between rounds
   run_(U, t) {
     TK.start(); this.spots = []; const g = UI.g, m = U.mode, open = UIA.since('run.screen', U.n), selT = TK.selT('arena.sel', U.n + ':' + U.sel), rows = U.rows(), cur = rows[U.sel], L = Arena.last || {}, O = Arena.on; g.fillStyle = 'rgba(11,6,7,0.62)'; g.fillRect(0, 0, UW, UH);
-    const word = m === 'arena' ? 'ROUND ' + (O.i + 1) : m === 'arenaLost' ? 'BEATEN' : L.T.name.toUpperCase() + ' WON'; TK.back(word, open, { dark: 0.3 });
+    const word = m === 'arena' ? 'ROUND ' + (O.i + 1) : m === 'arenaLost' ? 'DEFEATED' : L.T.name.toUpperCase() + ' WON'; TK.back(word, open, { dark: 0.3 });
     if (m === 'arena') this.rest(U, O, rows, open, selT); else if (m === 'arenaLost') this.lost(U, L, rows, open, selT); else this.won(U, L, rows, open, selT);
     titleSlab(word, open, { n: 3 }); TK.sparks(); if (ArenaBook.bad) uiText('Your browser has no room left to save this.', UW - 14, 20, { color: '#ff9a6a', align: 'right', edge: 'line' }); this.tipDraw();
-    const say = m === 'arena' ? ({ FIGHT: O.i ? 'Everybody is at full health. Their ultimate rings are as they were.' : 'Everybody starts at full health.', LINEUP: 'Who starts, and who waits on the bench.', GEAR: 'Change what everyone has equipped.', SKILLS: 'Change the skills and ultimate everyone brings.', 'STOP FOR NOW': 'It waits here until you come back, even after you close the game.', 'GIVE UP': 'Ends this tournament. You start over from round 1 next time.' })[cur && cur.k] || '' : m === 'arenaLost' ? ({ AGAIN: 'From round 1, with the same run.', 'BACK TO TOWN': 'The levels you got on the way are yours to keep.' })[cur && cur.k] || 'You win nothing and lose nothing there.' : cur && cur.gift ? (rows.length > 1 ? 'Pick one. The others are still here the next time you win.' : 'This is the last one you don\'t have yet.') : L.embers ? 'They go in with the rest of your embers.' : 'It\'s waiting for you at home.';
-    TK.foot(say, (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat([['SPACE', cur && cur.gift ? 'take it' : 'choose']]), U.denyT, U.msg); TK.version();
+    const say = m === 'arena' ? ({ FIGHT: O.i ? 'All fighters start at full HP. Ultimate rings keep their charge.' : 'All fighters start at full HP.', LINEUP: 'Choose the starting fighters and the bench.', GEAR: 'Change the gear of each fighter.', SKILLS: 'Change the skills and ultimate of each fighter.', 'STOP FOR NOW': 'Saves the tournament at this round. It can be continued later, even after the game is closed.', 'GIVE UP': 'Ends this tournament. The next attempt starts from round 1.' })[cur && cur.k] || '' : m === 'arenaLost' ? ({ AGAIN: 'Restart from round 1 with the same run.', 'BACK TO TOWN': 'Levels gained in the tournament are kept.' })[cur && cur.k] || 'Practice gives no rewards and costs nothing.' : cur && cur.gift ? (rows.length > 1 ? 'Choose one prize. The others are offered again after the next win.' : 'This is the last prize not owned yet.') : L.embers ? 'The embers are added to the total in town.' : 'The prize is stored in town.';
+    TK.foot(say, (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat([['SPACE', cur && cur.gift ? 'take' : 'choose']]), U.denyT, U.msg); TK.version();
   },
   rest(U, O, rows, open, selT) {
     TK.cmd(rows, { x: 24, y: 72, step: 34, n: 2, n2: 3, w: 230, minW: 140, slope: -0.03, stag: 3 }, U.sel, selT, open);
     const g = UI.g, E = Arena.enc(O.R), kind = E.kinds[0], ck = back(open - 0.05, 0.3), x = Math.round(306 + (1 - ck) * 200), y = 52, w = 318; TK.card(x, y, w, 186); const tx = x + 20, tw = w - 36, L = arRounds(O.T);
     uiText(O.T.name.toUpperCase(), tx, y + 16, { color: HOT[2], track: 2 }); L.forEach((R, i) => { const px = tx + tw - (L.length - i) * 13; uiBox(px, y + 9, 10, 6, '#0a0607'); uiBox(px + 1, y + 10, 8, 4, i < O.i ? HOT[2] : i === O.i ? HOT[0] : '#3a2622'); });
     this.frame(kind, tx, y + 28, 138, 142, { hot: true, lean: 14 }); const bx = tx + 158, bw = tw - 158; let yy = y + 40; uiText('NEXT', bx, yy, { color: HY.dim, track: 1 }); yy += 14; for (const l of uiWrapLines(E.name, bw)) { uiText(l, bx, yy, { color: '#ffffff' }); yy += 12; }
-    const K = KITS[kind], F = ArenaBook.get(); if (K.arSay && ((F.beat || {})[kind] || (F.fell || {})[O.T.id])) { yy += 6; uiText('WHAT TO WATCH', bx, yy, { color: HOT[2], track: 1 }); uiWrap(K.arSay, bx, yy + 13, bw, { color: HY.body }); }
-    // the party as they'll start: their rings, and what's left in the bag
+    const K = KITS[kind], F = ArenaBook.get(); if (K.arSay && ((F.beat || {})[kind] || (F.fell || {})[O.T.id])) { yy += 6; uiText('TIPS', bx, yy, { color: HOT[2], track: 1 }); uiWrap(K.arSay, bx, yy + 13, bw, { color: HY.body }); }
+    // the party as they'll start: their rings, and the items a fight starts with
     const y2 = 248, s = Run.s, P = [{ kind: 'hero', od: s.od }].concat(s.party); TK.card(x, y2, w, 72); P.forEach((p, i) => { const cx = tx - 4 + i * 58; uiBox(cx, y2 + 8, 22, 22, '#0a0605'); uiPic(r2Face(p.kind, (p.od || 0) >= OD_MAX ? 'ready' : null), cx + 1, y2 + 9); bar(UI.g, cx, y2 + 33, 46, 3, (p.od || 0) / OD_MAX, (p.od || 0) >= OD_MAX ? HOT[1] : HOT[3]); uiText(i <= PARTY_MAX ? 'starts' : 'bench', cx + 26, y2 + 22, { color: i <= PARTY_MAX ? HY.gold : HY.dim }); });
-    let bxx = tx; uiText('BAG', bxx, y2 + 54, { color: HOT[2], track: 1 }); bxx += 30; const B = POUCH_ORDER.filter(id => O.G.pouch[id] > 0); if (!B.length) uiText('empty', bxx, y2 + 54, { color: HY.dim }); for (const id of B) { bottleIcon(bxx, y2 + 45, POUCH[id].tones); uiText('x' + O.G.pouch[id], bxx + 12, y2 + 54, { color: HY.body }); this.spots.push({ head: POUCH[id].name, text: POUCH[id].hint, x: bxx - 2, y: y2 + 44, w: 24, h: 14 }); bxx += 34; }
+    let bxx = tx; uiText('ITEMS', bxx, y2 + 54, { color: HOT[2], track: 1 }); bxx += 38; const Q = pouchFill(Run.s ? Run.mods() : {}), B = POUCH_ORDER.filter(id => Q[id] > 0); if (!B.length) uiText('empty', bxx, y2 + 54, { color: HY.dim }); for (const id of B) { bottleIcon(bxx, y2 + 45, POUCH[id].tones); uiText('x' + Q[id], bxx + 12, y2 + 54, { color: HY.body }); this.spots.push({ head: POUCH[id].name, text: POUCH[id].hint, x: bxx - 2, y: y2 + 44, w: 24, h: 14 }); bxx += 34; }
   },
   lost(U, L, rows, open, selT) {
     TK.cmd(rows, { x: 24, y: 150, step: 38, n: 2, n2: U.sel ? 2 : 3, w: 300, minW: 160, slope: -0.03, stag: 3 }, U.sel, selT, open);
     const E = Arena.enc(L.R), x = 340, y = 52, ck = back(open - 0.05, 0.3), cx = Math.round(x + (1 - ck) * 200), w = 284; TK.card(cx, y, w, 262); const tx = cx + 20, tw = w - 36, B = L.by; this.frame(E.kinds[0], tx, y + 20, 92, 92, { hot: true, lean: 10 });
-    const bx = tx + 104, bw = tw - 104; let yy = y + 30; uiText('ROUND ' + (L.i + 1), bx, yy, { color: HY.dim, track: 1 }); yy += 14; for (const l of uiWrapLines(E.name, bw)) { uiText(l, bx, yy, { color: '#ffffff' }); yy += 12; } if (L.near) uiText(L.near.pct + '% left', bx, yy + 4, { color: HOT[1] });
-    yy = y + 130; if (B) { uiText('WHAT DID IT', tx, yy, { color: HOT[2], track: 2 }); yy += 18; const T = bigText(B.name, 2, CREAM, { outline: INK }); if (T.tw < tw) { drawT(UI.g, T, tx, yy - 8); yy += 26; } else { uiText(B.name, tx, yy, { color: '#ffffff' }); yy += 14; }
-      uiText((B.of > 1 ? arNth(B.n) + ' of its ' + arNum(B.of).toLowerCase() + ' hits, on ' : 'On ') + KITS[B.who].name, tx, yy, { color: HY.body }); yy += 14; const ms = B.d == null ? null : Math.abs(B.d); uiText(ms == null ? 'Nobody pressed in time.' : B.grade === 'clean' ? 'Blocked clean, but there wasn\'t enough health left.' : 'You pressed ' + ms.toFixed(2) + ' seconds ' + (B.d < 0 ? 'too early.' : 'too late.'), tx, yy, { color: HOT[1] }); yy += 18; }
+    const bx = tx + 104, bw = tw - 104; let yy = y + 30; uiText('ROUND ' + (L.i + 1), bx, yy, { color: HY.dim, track: 1 }); yy += 14; for (const l of uiWrapLines(E.name, bw)) { uiText(l, bx, yy, { color: '#ffffff' }); yy += 12; } if (L.near) uiText(L.near.pct + '% HP left', bx, yy + 4, { color: HOT[1] });
+    yy = y + 130; if (B) { uiText('FINAL HIT', tx, yy, { color: HOT[2], track: 2 }); yy += 18; const T = bigText(B.name, 2, CREAM, { outline: INK }); if (T.tw < tw) { drawT(UI.g, T, tx, yy - 8); yy += 26; } else { uiText(B.name, tx, yy, { color: '#ffffff' }); yy += 14; }
+      uiText((B.of > 1 ? arNth(B.n) + ' of ' + arNum(B.of).toLowerCase() + ' hits, on ' : 'On ') + KITS[B.who].name, tx, yy, { color: HY.body }); yy += 14; const ms = B.d == null ? null : Math.abs(B.d); uiText(ms == null ? 'Nothing was pressed in time.' : B.grade === 'clean' ? 'The block was clean, but not enough HP was left.' : 'Pressed ' + ms.toFixed(2) + ' seconds ' + (B.d < 0 ? 'too early.' : 'too late.'), tx, yy, { color: HOT[1] }); yy += 18; }
     const K = KITS[E.kinds[0]]; if (K.arSay) { uiBox(tx, yy - 6, tw, 1, '#3a1a16'); uiWrap(K.arSay, tx, yy + 8, tw, { color: HY.body }); }
   },
   won(U, L, rows, open, selT) {
     const g = UI.g, cards = rows.filter(r => r.gift); if (cards.length) {
-      const say = L.n === 1 && typeof ArHouse !== 'undefined' ? ArHouse.SAY[L.T.id] : null; if (say) uiPortrait('armourer', 'laughing', 556, 20, 62, {}); uiText(say || 'Pick what she makes out of it.', 24, 76, { color: HY.cream, edge: 'line' }); const w = 190, h = 214, y = 92;
+      const say = L.n === 1 && typeof ArHouse !== 'undefined' ? ArHouse.SAY[L.T.id] : null; if (say) uiPortrait('armourer', 'laughing', 556, 20, 62, {}); uiText(say || 'Choose a prize.', 24, 76, { color: HY.cream, edge: 'line' }); const w = 190, h = 214, y = 92;
       cards.forEach((r, i) => { const G = GEAR[r.gift], on = i === U.sel, q = back(open - 0.1 - i * 0.07, 0.3), lift = on ? Math.round(5 * ease(UIK.t - selT, 0.14)) : 0, x = Math.round(20 + i * 204 + (1 - q) * 260), cy = y - lift; if (q <= 0) return;
         slab(g, x + 5, cy + 5, w, h, 12, '#05040a'); slab(g, x, cy, w, h, 12, on ? '#33211f' : '#1c1416'); g.fillStyle = on ? HOT[1] : HOT[4]; g.fillRect(x + 12, cy, w - 12, 2); const F = itemFor(r.gift); arIcon(r.gift, x + 20, cy + 14, 3);
         uiText(G.slot === 'weapon' ? (F.who ? KITS[F.who].name + "'s weapon" : 'Weapon') : G.slot === 'armor' ? 'Armor' : 'Charm', x + 74, cy + 28, { color: F.who ? F.col : HY.dim }); let yy = cy + 76; for (const l of uiWrapLines(G.name.toUpperCase(), w - 34)) { uiText(l, x + 16, yy, { color: on ? '#ffffff' : HY.cream, track: 1 }); yy += 13; }
@@ -181,14 +181,14 @@ const ArenaUI = {
     TK.cmd(rows, { x: 24, y: 262, step: 34, n: 2, n2: 2, w: 230, minW: 140, slope: -0.03 }, U.sel, selT, open); let y = 92; const x = 24;
     if (L.took) { const G = GEAR[L.took]; slab(g, x + 4, y + 4, 300, 62, 10, '#05040a'); slab(g, x, y, 300, 62, 10, '#241719'); arIcon(L.took, x + 14, y + 9, 3); uiText(G.name, x + 68, y + 20, { color: '#ffffff' }); uiWrap(gearText(G), x + 68, y + 34, 220, { color: HY.body }); y += 78; }
     if (L.call) { const v = MOVES[L.call.move]; slab(g, x + 4, y + 4, 300, 70, 10, '#05040a'); slab(g, x, y, 300, 70, 10, '#33211f'); g.fillStyle = HOT[1]; g.fillRect(x + 10, y, 290, 2); uiPic(r2Face(L.call.who, 'ready'), x + 18, y + 14); uiText('NEW ULTIMATE FOR ' + KITS[L.call.who].name.toUpperCase(), x + 48, y + 18, { color: HOT[1], track: 1 }); uiText(v ? v.name : '', x + 48, y + 32, { color: '#ffffff' }); uiWrap(L.call.text, x + 48, y + 45, 236, { color: HY.body }); y += 86; }
-    if (!L.took && !L.call) uiWrap(L.gifts && L.gifts.length ? '' : 'You already have everything there is to win here' + (L.embers ? ', so she gives you ' + L.embers + ' embers instead.' : '.'), x, y + 10, 300, { color: HY.cream, edge: 'line' });
+    if (!L.took && !L.call) uiWrap(L.gifts && L.gifts.length ? '' : 'Every prize from this tournament is already owned.' + (L.embers ? ' Reward: ' + L.embers + ' embers.' : ''), x, y + 10, 300, { color: HY.cream, edge: 'line' });
     const R = L.T.rounds; let fx = 360; arRounds(L.T).forEach((q, i) => { this.frame(Arena.face(q), 372 + (i % 3) * 84 - Math.floor(i / 3) * 12, 86 + Math.floor(i / 3) * 104, 74, 92, { hot: true, beat: true }); });
   },
 };
 const arNum = n => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][n] || String(n);
 const arNth = n => ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'][n] || n + 'th';
 // boons that do nothing in here: gold, shops, maps, campfires, or a rule only their own area has
-const AR_IDLE = new Set(['tithe', 'purse', 'kHatSimon', 'kFinders', 'spareChange', 'kMistLantern', 'openHand', 'blueprint', 'emptyBowl', 'climbRule', 'tlrSeams', 'kDeck', 'kRedBall', 'goodCompany', 'kReceipt', 'dressing', 'openPouch', 'kHatSister', 'sisTwo', 'sisGuard', 'seaLegs', 'hardBargain', 'followLight', 'grounded', 'groundStake', 'kEelSkin', 'goldTooth', 'bothHalf', 'mercyKnife', 'kRoadStar', 'nightVision']);
+const AR_IDLE = new Set(['tithe', 'purse', 'kHatSimon', 'kFinders', 'spareChange', 'kMistLantern', 'openHand', 'blueprint', 'emptyBowl', 'climbRule', 'tlrSeams', 'kDeck', 'kRedBall', 'goodCompany', 'kReceipt', 'dressing', 'kHatSister', 'sisTwo', 'sisGuard', 'seaLegs', 'hardBargain', 'followLight', 'grounded', 'groundStake', 'kEelSkin', 'goldTooth', 'bothHalf', 'mercyKnife', 'kRoadStar', 'nightVision']);
 // a piece's picture on its tile, n times its size (15 by 15)
 function arIcon(id, x, y, n = 1) { const g = UI.g, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(itemArt(id, true, n), Math.round(x), Math.round(y)); g.imageSmoothingEnabled = sm; }
 
@@ -227,7 +227,7 @@ function arIcon(id, x, y, n = 1) { const g = UI.g, sm = g.imageSmoothingEnabled;
 
 // ---------------------------------------------------------------- the place: the old Tannery, lit again
 {
-  const SPOT = { id: 'arena', name: 'The Arena', text: 'Take a finished run through a row of super bosses.', x: 1072, get label() { const H = typeof ArHouse !== 'undefined' ? ArHouse : null; return H && H.has('glass') ? 42 : H && H.has('sky') ? 62 : H && H.has('stone') ? 80 : 92; }, get open() { return Arena.here(); } };
+  const SPOT = { id: 'arena', name: 'The Arena', text: 'Fight super bosses in a row with a saved run.', x: 1072, get label() { const H = typeof ArHouse !== 'undefined' ? ArHouse : null; return H && H.has('glass') ? 42 : H && H.has('sky') ? 62 : H && H.has('stone') ? 80 : 92; }, get open() { return Arena.here(); } };
   STREET_PLACES.push(SPOT); PLACES.push(SPOT);
   const to = townOpen; townOpen = function (id) { return id === 'arena' ? Arena.here() : to.apply(this, arguments); };
 }

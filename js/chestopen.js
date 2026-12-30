@@ -121,7 +121,7 @@ const Chest = {
         const name = it.gold ? '+' + amt + ' GOLD' : (ITEMS[it.id].name.replace(/^Relic: /, '') + (it.n > 1 ? ' x' + it.n : '')).toUpperCase();
         const col = it.gold ? '#ffd27a' : RARITY[ITEMS[it.id].rar] ? RARITY[ITEMS[it.id].rar].col : '#e8dcc8';
         let T = bigText(name, 2, col, { outline: '#140a08' }); if (T.tw > gap - 10) T = bigText(name, 1, col, { outline: '#140a08' });
-        const gr = it.relic && GEAR[ITEMS[it.id].gear], sub = it.gold ? 'For the shops on the road' : gr && gr.text ? gr.text : itemFor(it.id).text || 'Material';          // (a relic: what it does)
+        const gr = it.relic && GEAR[ITEMS[it.id].gear], sub = it.gold ? 'For shops on this run' : gr && gr.text ? gr.text : itemFor(it.id).text || 'Material';          // (a relic: what it does)
         { const w = Math.max(T.tw, uiTextW(sub)) + 22, yt = y0 + (it.relic ? 44 : 34) - 5; slab(g, Math.round(tx - w / 2), yt, w, T.th + 24, 7, 'rgba(12,7,9,0.8)'); g.fillStyle = col; g.fillRect(Math.round(tx - w / 2 + 7), yt, w - 7, 1); }          // (its words on a dark slab: they lay on the fence and the lake)
         drawT(g, T, Math.round(tx - T.tw / 2), y0 + (it.relic ? 44 : 34));
         uiText(sub, tx, y0 + (it.relic ? 44 : 34) + T.th + 12, { color: it.relic ? '#ffd27a' : HY.body, align: 'center' });
@@ -131,7 +131,7 @@ const Chest = {
       }
     });
     const done = t >= this.end();
-    r2Foot(this.lent ? 'Lent for this run only.' : done ? (this.R.boons && this.R.boons.length ? 'Then choose a boon.' : 'Then on to the map.') : 'A chest by the road.', [['SPACE', done ? 'next' : 'skip']]);
+    r2Foot(this.lent ? 'Lent for this run only.' : done ? (this.R.boons && this.R.boons.length ? 'Next: choose a boon.' : 'Next: the map.') : 'A chest by the road.', [['SPACE', done ? 'next' : 'skip']]);
   },
 };
 

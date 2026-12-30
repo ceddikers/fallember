@@ -139,7 +139,7 @@ KITS.rival4 = { name: 'The Rival', art: 'rival4', bossy: true, immune: ['stun'],
   FIGHTS.rival4 = { name: 'The Rival, over the roofs', area: 5, field: 'rooftops5', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'rival4', x: R4_AT[1], y: FIGHT_Y }] }; FIGHTS.rival4Low = Object.assign({}, FIGHTS.rival4, { sfkLow: 0.27 });
   SFK_STAT.push((F, u, add) => { if (r4Is(u)) { const n = r4M(u).gap; add(n ? 'r4Ahead' : 'r4Level', n || undefined); } });
   sfkGloss([
-    { id: 'r4Ahead', name: 'Ahead', icon: 'r4Ahead', short: 'How far ahead he is. The further he gets, the less your hits do. Block a whole attack CLEAN to catch up.', full: 'This is how far ahead of you the rival is, from one to three. At one, your hits do 20% less. At two or three, they do 45% less. Block every hit of one of his attacks CLEAN and you catch up. Miss one and he gets further ahead. At three he stops and waits for you.' },
-    { id: 'r4Level', name: 'Caught Up', icon: 'r4Level', short: 'You caught up with him. Your hits do 30% more.', full: 'You have caught up with the rival. Your hits do 30% more until his next attack.' },
+    { id: 'r4Ahead', name: 'Ahead', icon: 'r4Ahead', short: 'How far ahead he is. The further he gets, the weaker {hero}\'s hits. Block a whole attack CLEAN to catch up.', full: 'This is how far ahead of {hero} the rival is, from one to three. At one, {hero}\'s hits do 20% less damage. At two or three, they do 45% less. Blocking every hit of one of his attacks CLEAN lets {hero} catch up. A missed block puts him further ahead. At three he stops and waits.' },
+    { id: 'r4Level', name: 'Caught Up', icon: 'r4Level', short: 'Caught up with him. Hits do 30% more damage.', full: '{hero} has caught up with the rival. {hero}\'s hits do 30% more damage until the rival\'s next attack.' },
   ]);
 }

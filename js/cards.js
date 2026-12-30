@@ -141,7 +141,7 @@ const Cards = {
   },
 
   // ---------------------------------------------------------------- his table on the street
-  SPOT: { id: 'cards', name: "The Dealer's Table", get x() { return typeof Arena !== 'undefined' && Arena.here() ? 1128 : 1085; } /* (plan 86: beside the Arena's door, not in front of it) */, label: 124, open: true, text: 'Sit down for a game of Three Pots.' },
+  SPOT: { id: 'cards', name: "The Dealer's Table", get x() { return typeof Arena !== 'undefined' && Arena.here() ? 1128 : 1085; } /* (plan 86: beside the Arena's door, not in front of it) */, label: 124, open: true, text: 'Play Three Pots with the Dealer.' },
   place() {
     const on = this.open(); for (const L of [STREET_PLACES, PLACES]) { const i = L.indexOf(this.SPOT); if (on && i < 0) L.push(this.SPOT); else if (!on && i >= 0) L.splice(i, 1); }
     if (on) this.warm();
@@ -169,7 +169,7 @@ window.addEventListener('message', e => Cards.hear(e));
   const raw0 = RunUI.rawRows; RunUI.rawRows = function () {
     const L = raw0.call(this); if (this.mode !== 'rest' || this.noHub || !L.length || !Cards.open() || Cards.sat()) return L; const i = L.findIndex(r => r.label === 'Go home');
     L.splice(i < 0 ? L.length : i, 0, { label: 'Cards', sub: 'Play the Dealer for gold', act: () => Cards.start('fire', r => {
-      RunUI.sel = 0; RunUI.n = (RunUI.n || 0) + 1; if (r.failed) RunUI.no("The card game didn't load. Try again in a moment"); else if (r.gold) { RunUI.msg = { text: `You won ${r.gold} gold from the Dealer`, t0: App.wall }; Sfx.play('coin', 0.2); }
+      RunUI.sel = 0; RunUI.n = (RunUI.n || 0) + 1; if (r.failed) RunUI.no('The card game did not load. Try again in a moment'); else if (r.gold) { RunUI.msg = { text: `Won ${r.gold} gold from the Dealer`, t0: App.wall }; Sfx.play('coin', 0.2); }
     }) }); return L;
   };
   const sec0 = hubSec; hubSec = function (mode, r) { return r.label === 'Cards' ? 'cards' : sec0(mode, r); };
@@ -179,14 +179,14 @@ window.addEventListener('message', e => Cards.hear(e));
     const back = (x0, y0, x1, y1) => { P.line(x0, y0, x1, y1, '#174a30', 10); P.line(x0, y0, x1, y1, '#2a7048', 8); P.line(x0, y0 + 1, x1, y1 - 1, '#5aa47a', 1); };
     back(9, 22, 7, 9); back(14, 21, 15, 7); P.line(21, 24, 23, 10, '#b4ac98', 11); P.line(21, 24, 23, 10, '#f4eedc', 9); P.tri(22, 12, 18.4, 17, 25.6, 17, '#cc4848'); P.tri(18.4, 17, 25.6, 17, 22, 22, '#a02430'); P.rect(19, 9, 1, 2, '#a02430'); P.rect(24, 24, 1, 2, '#a02430');
   };
-  const tw0 = RunUI.tileWords; RunUI.tileWords = function (T) { return T.id !== 'cards' ? tw0.call(this, T) : [{ text: 'Play Three Pots with the Dealer for gold. Free, one sitting at each campfire' }, { text: 'You can still rest or train', col: HY.dim }]; };
+  const tw0 = RunUI.tileWords; RunUI.tileWords = function (T) { return T.id !== 'cards' ? tw0.call(this, T) : [{ text: 'Play Three Pots with the Dealer for gold. Free, once per campfire' }, { text: 'Does not replace resting or training', col: HY.dim }]; };
 }
 
 // ---------------------------------------------------------------- the town
 {
   const open0 = Town.open; Town.open = function (mode) {
     Cards.place(); if (mode !== 'cards') return open0.apply(this, arguments); if (!Cards.open() || Cards.on) return;
-    if (this.mode !== 'street') open0.call(this, 'street'); Street.put('cards'); Cards.start('town', r => { if (r.failed) Town.no("The card game didn't load. Try again in a moment"); });
+    if (this.mode !== 'street') open0.call(this, 'street'); Street.put('cards'); Cards.start('town', r => { if (r.failed) Town.no('The card game did not load. Try again in a moment'); });
   };
   // (his chair is outside: no door is painted open, so the street isn't painted again for it)
   Street.doors = function () { return STREET_PLACES.filter(P => P.id !== 'cards').map(P => (P.open ? 1 : 0)).join(''); };

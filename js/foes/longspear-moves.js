@@ -76,5 +76,5 @@ KITS.longspear = { name: 'The Long Spear', art: 'longspear', hp: 1800, stats: { 
   RFE_KINDS.add('longspear'); sfkFights('longspear', 'The Long Spear', { low: 0.5, enemies: [{ kind: 'longspear', x: 498, y: FIGHT_Y }] }); for (const e of ['', 'Act', 'Low', 'One']) if (FIGHTS['longspear' + e]) FIGHTS['longspear' + e] = Object.assign({}, FIGHTS['longspear' + e], { field: 'lastbeach' });
   SFK_DMG.push((F, u) => (lgsIs(u) && u.lgsOut ? LGS_WEAK : 1)); SFK_STAT.push((F, u, add) => { if (lgsIs(u) && u.lgsOut) add('lgsOut'); });
   SFK_AUTO.push((F, u, id, m, t) => (lgsIs(t) && t.lgsOut ? 3 : 0));
-  sfkGloss([{ id: 'lgsOut', name: 'Spear Still Out', icon: 'lgsOut', short: 'The next hit does half again as much.', full: 'The spear is still stretched out across the beach. The first hit on the guard does half again as much, and then he pulls it back.' }]);
+  sfkGloss([{ id: 'lgsOut', name: 'Spear Still Out', icon: 'lgsOut', short: 'The next hit does 50% more damage.', full: 'The spear is still stretched out across the beach. The first hit on the guard does 50% more damage, and then he pulls it back.' }]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

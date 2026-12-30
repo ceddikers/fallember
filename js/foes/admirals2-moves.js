@@ -91,8 +91,8 @@ function admGrandPlan(F, a) {
 }
 
 Object.assign(MOVES, {
-  admAgree: { name: 'ON THIS WE AGREE', who: 'admiralred', ranged: true, bare: true, hint: 'They have both had the same paper', delay: 0.6, camTall: 150, prep: admAgreePlan, lead: [], blows: [], tail: [], end: 7.6 },
-  admHats: { name: 'BOTH HATS', who: 'admiralred', ranged: true, bare: true, hint: "One of them is wearing both hats now", delay: 0.6, camTall: 150, prep: (F, a) => { admHatsPlan(F, a); a.move = Object.assign({}, a.move, { end: 4.34 + a.sf.hats.w }); }, lead: [], blows: [], tail: [], end: 4.34 },
+  admAgree: { name: 'ON THIS WE AGREE', who: 'admiralred', ranged: true, bare: true, hint: 'The flags come down. The admirals fight as a pair', delay: 0.6, camTall: 150, prep: admAgreePlan, lead: [], blows: [], tail: [], end: 7.6 },
+  admHats: { name: 'BOTH HATS', who: 'admiralred', ranged: true, bare: true, hint: "One admiral now wears both hats", delay: 0.6, camTall: 150, prep: (F, a) => { admHatsPlan(F, a); a.move = Object.assign({}, a.move, { end: 4.34 + a.sf.hats.w }); }, lead: [], blows: [], tail: [], end: 4.34 },
   admFore: admMv('R', 'Fore and Aft', admForePlan, 2, { delay: 1.2, noCounter: true }), admUp: admMv('R', "Up, Ma'am", admUpPlan, 1, { delay: 1.2, camTall: 220 }), admTurn: admMv('R', 'About Turn', admTurnPlan, 5, Object.assign({ delay: 1.3 }, ADM_ROW)), admAfter: admMv('R', 'After You', admAfterPlan, 2, { delay: 1.1 }),
   admGrand: admMv('R', 'THE GRAND ACTION', admGrandPlan, 12, Object.assign({ ult: true, noCounter: true, delay: 1.5, camTall: 230 }, ADM_ROW, { aimAt: null })),
 });

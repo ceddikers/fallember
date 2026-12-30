@@ -73,8 +73,8 @@ EVENTS.duelistMeet = {
   scene: 'duelistMeet',          // (plan 41) played as an animated scene (js/scene-duelist.js), the choice taken in it
   lines: ['Steel rings out in the fog. Someone is holding off three Duskwings at once.', 'A masked fencer. He glides and spins between them.', 'One of them drops in behind him.'],
   choices: [
-    { label: 'Take the one behind him', sub: 'Fight them together. He joins you', act: s => { Run.join('duelist'); Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
-    { label: 'Shout a warning', sub: 'He wins alone, with a cut to show for it. He joins you', act: s => { Run.join('duelist'); const p = s.party.find(q => q.kind === 'duelist'); if (p) p.hp = Math.round(p.hpMax * 0.7); RunUI.open('map'); } },
+    { label: 'Take the one behind him', sub: 'Fight them together. He joins the party', act: s => { Run.join('duelist'); Run.fight({ name: 'In the mist', kinds: ['duskwing', 'duskwing'] }, 'fight'); } },
+    { label: 'Shout a warning', sub: 'He wins alone, with a cut to show for it. He joins the party', act: s => { Run.join('duelist'); const p = s.party.find(q => q.kind === 'duelist'); if (p) p.hp = Math.round(p.hpMax * 0.7); RunUI.open('map'); } },
   ],
 };
 // (v0.49.0) met before, in an earlier run: they are waiting in their act, and come along
@@ -82,8 +82,8 @@ EVENTS.duelistBack = {
   title: 'SIMON AGAIN',
   lines: ['Simon waves from the first pine in the fog.', 'He\'s worn a path all the way round it.', '"Oh, good. I thought I\'d missed you."'],
   choices: [
-    { label: 'Wave him over', sub: 'He joins you', act: s => { Run.join('duelist'); RunUI.open('map'); } },
-    { label: 'Race him to the next stop', sub: 'He joins you. He says he let you win', act: s => { Run.join('duelist'); RunUI.open('map'); } },
+    { label: 'Wave him over', sub: 'He joins the party', act: s => { Run.join('duelist'); RunUI.open('map'); } },
+    { label: 'Race him to the next stop', sub: 'He joins the party. He says he let you win', act: s => { Run.join('duelist'); RunUI.open('map'); } },
   ],
 };
 EVENTS.pairBack = {

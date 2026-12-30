@@ -263,7 +263,7 @@ if (typeof GLOSSARY !== 'undefined') {
     { id: 'esRed', name: 'Red Iron', icon: 'esRed', short: 'His hammer is red hot. One more attack and it is white. Water or frost now only cools it.',
       full: 'Red hot iron. Water or frost on it now only cools it back to gray. Wait for white.' },
     { id: 'esWhite', name: 'White Iron', icon: 'esWhite', short: 'White hot: his attacks hit 25% harder and burn, even through a good block. Water or frost now cracks it.',
-      full: 'White hot iron. His attacks hit 25% harder, cause Burn, and only a clean block stops the Burn. Hit him with water or frost now: that spell does 50% more, the iron cracks and goes cold, and he loses his next turn. If you don\'t, he draws a great blade from the forge on his next turn.' },
+      full: 'White-hot iron. His attacks hit 25% harder, cause Burn, and only a clean block stops the Burn. A water or frost spell now does 50% more damage, cracks and cools the iron, and makes him lose his next turn. Otherwise he draws a great blade from the forge on his next turn.' },
     { id: 'esForge', name: 'Forge Open', icon: 'esForge', short: 'The forge door is open. His iron never cools below red.',
       full: 'Below half HP the Ember Smith kicks his forge door open. From then his iron never cools below red, and he can tip the forge over (Slag Wave).' },
   ];

@@ -94,7 +94,7 @@ const Painter = Object.assign(Object.create(Crossroads), {
   ],
   CHOICES: [
     { label: 'Stand for her', sub: 'She gives you a small sketch to keep. The enemies in your next fight act first', go: 'stand' },
-    { label: 'Ask her to paint you in motion', sub: 'This will be a hard fight, but you keep going whether you win or lose', go: 'fight' },
+    { label: 'Ask her to paint you in motion', sub: 'A hard fight. The run goes on after a win or a loss', go: 'fight' },
     { label: 'Keep walking', sub: 'Nothing gained, nothing lost', go: 'walk' },
   ],
 

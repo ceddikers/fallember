@@ -127,7 +127,7 @@ function nigNext(F, u) {
     arEnemy('arShroud', {
       name: 'The Shrouded Man, and the Night', hp: 128000, str: 150, spd: 40, def: 28, res: 28, stagger: 92, weak: [], resist: [], x: NIG_X, half: 'nigUp', big: 'nigFall', bigAt: 0.2, late: LATE,
       moves: ['nigFirst'].concat(OLD, NEW, ['nigUp'], LATE), drill: OLD.concat(NEW, LATE),
-      say: 'He has no turn of his own. What you do shuts his sword: an attack one piece, a skill two, an ultimate or a pair move three. Whoever shuts the last piece is the one he goes for. In the second half every piece goes into the giant\'s sword too, and when that\'s full it cuts all of you. If all of you get that cut clean, he\'s open.',
+      say: 'He has no turn of his own. The party\'s moves shut his sword: an attack one piece, a skill two, an ultimate or pair move three. He attacks whoever shuts the last piece. In the second half every piece also goes into the giant\'s sword. When that is full it cuts the whole party. If every fighter gets that cut clean, he is Open.',
       ai: nigNext, set: (F, u, id) => { u.mem.nigN = 3; if (id === 'nigCut') { u.nigBig = nigMax(F); u.mem.giant = true; } },
       setHalf: (F, u, quick) => { if (quick) { u.shrWing = true; u.nigBig = u.nigBig || 0; nigPlace(F, u, 1, true); nigReset(F, u, 'half'); } },
       start: (F, u, a) => {
@@ -153,8 +153,8 @@ function nigNext(F, u) {
     });
     KITS.arShroud.arCard = 'low'; arFights('arShroud', 'arnight');
     sfkGloss([
-      { id: 'nigOpen', name: 'Open Sword', icon: 'shrOpen', short: 'Pieces of his sword still open. An attack or item shuts 1, a skill 2, an ultimate or pair move 3. Then he goes for whoever shut the last one.', full: 'How many pieces of his sword are still open. He has no turn of his own: an attack, an item or a Brace shuts 1, a skill that costs Focus 2, an ultimate or a pair move 3. When the last one shuts he goes for whoever shut it. Then it opens again. Staggering him opens 2 again at most.' },
-      { id: 'nigNight', name: 'The Night\'s Sword', icon: 'nigNight', short: 'Pieces the giant\'s sword still needs. When it has them all, it cuts all of you.', full: 'How many more pieces the giant\'s sword needs. Every piece of his sword you shut goes into it too. When it\'s full it cuts all of you at once. If he\'s due as well, he goes first. If all of you get its cut clean, both swords come open and he takes 50% more damage until his next turn.' }]);
+      { id: 'nigOpen', name: 'Open Sword', icon: 'shrOpen', short: 'Pieces of his sword still open. An attack or item shuts 1, a skill 2, an ultimate or pair move 3. Then he attacks whoever shut the last one.', full: 'How many pieces of his sword are still open. He has no turn of his own: an attack, an item or a Brace shuts 1, a skill that costs Focus 2, an ultimate or a pair move 3. When the last one shuts, he attacks whoever shut it. Then it opens again. Breaking him opens 2 again at most.' },
+      { id: 'nigNight', name: 'The Night\'s Sword', icon: 'nigNight', short: 'Pieces the giant\'s sword still needs. At 0 it cuts the whole party.', full: 'How many more pieces the giant\'s sword needs. Every piece of his sword that shuts also goes into it. When it is full it cuts the whole party at once. If he is due as well, he goes first. If every fighter gets its cut clean, both swords come open and he takes 50% more damage until his next turn.' }]);
     // ---- in the engine (wrapped, not edited)
     const mf0 = makeFight; makeFight = function () {
       const F = mf0.apply(this, arguments), u = nigOf(F); if (!u) return F; u.nigP = 0; u.nigBig = 0; nigReset(F, u, 'start'); const tf = F.turnFloor; F.turnFloor = (q, nx) => { if (!nigIs(q) && tf) tf(q, nx); }; nigSync(F);

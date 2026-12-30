@@ -97,7 +97,7 @@ MOVES.dawnbreak = (function () {
   });
   return {
     name: 'Dawnbreak', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
-    hint: "Celestia's song lights your blade. Hit all enemies for massive damage and heal the party. Enter the keys in order.",
+    hint: "Celestia's song lights the sword. Massive damage to all enemies, and heals the party. Enter the keys in order.",
     note: 'The last strike delays the target. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
     qte: { groups: [[0, 1, 2], [3], [4, 5, 6], [7], [8, 9, 10], [11], [12, 13, 14, 15], [16], [17], [18], [19], [20]] },
     lead: [[0.14, 'ulCall', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [DB.pose, 'ulCall', 0.16, 'out'], [DB.pose + 0.9, 'ready', 0.3]],

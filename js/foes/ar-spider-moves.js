@@ -67,7 +67,7 @@ function wvPlace(F, u, n, quick) { if ((u.wvAt || 0) === n) return; u.wvAt = n; 
     const ALL = ['wvPluck', 'wvChord', 'wvFeel', 'wvHot', 'wvHill', 'wvEight', 'wvUnder', 'wvRound', 'wvCome', 'wvUlt'];
     arEnemy('arSpider', {
       name: 'What Caught the Hills', hp: 130000, str: 110, spd: 42, def: 26, res: 24, stagger: 100, weak: ['fire', 'storm'], resist: ['wind', 'dark'], x: WV_X, y: 0, row: true, half: 'wvCut', big: 'wvUlt', late: ['wvUnder', 'wvRound', 'wvCome'], moves: ALL, drill: ALL,
-      say: 'Watch your own chain, not the spider. Block a shake clean and it runs back up and knocks a foot off. Six feet off, and it falls.',
+      say: 'Watch the target\'s chain, not the spider. A shake blocked or dodged clean knocks one of its feet off the web. With six off, it falls.',
       ai: (F, u) => (!u.mem.wvSeen && !u.wvAt ? sfkSay(u, 'wvPluck') : sfkPick(F, u, u.wvAt === 1 ? WEB : HILL)),
       setHalf: (F, u, quick) => { if (quick) { wvBack(F, u); wvPlace(F, u, 1, true); } },
       start: (F, u, a) => {
@@ -80,7 +80,7 @@ function wvPlace(F, u, n, quick) { if ((u.wvAt || 0) === n) return; u.wvAt = n; 
       auto: (F, u, id, m) => (m && m.ult && u.arHigh && !u.arOpen && (u.wvOff || 0) >= 3 ? -5 : 0),
     });
     KITS.arSpider.arCard = 'low'; arFights('arSpider', 'arweb');
-    sfkGloss([{ id: 'wvFeet', name: 'Feet', icon: 'wvFeet', short: 'How many feet it still has on the web. It falls when six of them are off.', full: 'How many feet it still has on the web. Every hit you block clean knocks one off. When six of them are off it falls, everybody can reach it, and it is open.' }]);
+    sfkGloss([{ id: 'wvFeet', name: 'Feet', icon: 'wvFeet', short: 'How many feet it still has on the web. It falls when six of them are off.', full: 'How many feet it still has on the web. Every hit blocked or dodged clean knocks one foot off. With six feet off it falls, every fighter can reach it, and it is Open.' }]);
     const ms0 = makeFight; makeFight = function () { const F = ms0.apply(this, arguments), u = wvOf(F); if (u && !u.wvDown) u.arHigh = true; return F; };          // (up there from the start, before anybody has had a turn)
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);

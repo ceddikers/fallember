@@ -32,7 +32,7 @@ function spdWindPlan(F, a) {
 const spdM = (name, prep, o) => Object.assign({ name, who: 'spindle', ranged: true, delay: 1.05, camTall: 150, prep, lead: [], blows: RFE_B1, tail: [], end: 1.2 }, o);
 Object.assign(MOVES, { spdWrap: spdM('Wrap', spdWrapPlan), spdNeedle: spdM('Needlework', spdNeedlePlan, RFE_ROW), spdWind: spdM('Wind In', spdWindPlan, { aimAt: (F, u) => spdHim(F, u) }),
   // one of yours, cutting another one out. The swing is their own first one (spdCutGo)
-  spdCut: { name: 'Cut Them Out', who: 'hero', ally: true, noCut: true, delay: 1, hint: 'Cut the threads binding an ally. You both gain 1 Focus. Deals no damage', lead: [[0.12, 'ready', 0.1]], blows: [{ at: 0.6, input: 'act', wt: 0, beat: true, keys: [] }], tail: [[0.5, 'idle', 0.24]], end: 0.56 } });
+  spdCut: { name: 'Cut Them Out', who: 'hero', ally: true, noCut: true, delay: 1, hint: 'Cut the threads binding an ally. Both gain 1 Focus. Deals no damage', lead: [[0.12, 'ready', 0.1]], blows: [{ at: 0.6, input: 'act', wt: 0, beat: true, keys: [] }], tail: [[0.5, 'idle', 0.24]], end: 0.56 } });
 const spdCan = (u, h) => !!(u && h && h !== u && h.side === u.side && h.spdIn && !h.down && !h.off);
 function spdCutGo(F, u, h) {
   const id = kitBasic(u), m = MOVES[id], b = m.blows[0], bell = u.kind === 'healer', at = bell ? 0.95 : b.at; F.inputs.push([F.t, 'choose', 'spdCut', h.id]); fightStart(F, u, 'spdCut', h); const a = F.act, q = a.blows[0];
@@ -67,6 +67,6 @@ KITS.spindle = { name: 'The Spindle', art: 'spindle', hp: 1550, stats: { str: 74
   if (typeof botChoose === 'function') { const bc0 = botChoose; botChoose = function (B) { const F = B.F, u = F.turn; if (F.phase === 'menu' && u && u.spdIn) return F.choose({ cmd: 'brace' }); const h = F.phase === 'menu' ? cut(F) : null; if (h && F.choose({ cmd: 'attack', target: h.id })) return true; return bc0.apply(this, arguments); }; }
   if (typeof pairOk === 'function') { const po0 = pairOk; pairOk = function (F, u, m) { const r = po0.apply(this, arguments); if (!r) return r; const p = typeof pairPartner === 'function' ? pairPartner(F, u, m) : null; return p && p.spdIn || u && u.spdIn ? false : r; }; }
   SFK_STAT.push((F, u, add) => { if (u.spdIn) add('spdIn'); });
-  sfkGloss([{ id: 'spdIn', name: 'Wrapped', icon: 'spdIn', short: 'Can only Brace. A friend can Attack them to cut them out.', full: 'Wrapped in thread, a fighter can only Brace, and they are out by the start of their next turn. A friend can cut them out sooner: choose Attack and aim at them. It does no damage, and both of them gain 1 Focus.' }]);
+  sfkGloss([{ id: 'spdIn', name: 'Wrapped', icon: 'spdIn', short: 'Can only Brace. An ally can use Attack to cut them out.', full: 'Wrapped in thread, a fighter can only Brace, and they are out by the start of their next turn. An ally can cut them out sooner: choose Attack and aim at them. It does no damage, and both of them gain 1 Focus.' }]);
 }; if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }
 if (typeof albPairs === 'function') albPairs();

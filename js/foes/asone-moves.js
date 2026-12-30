@@ -170,10 +170,10 @@ if (typeof withParty === 'function') FIGHTS.asoneAct = withParty(FIGHTS.asone, [
 // ---------------------------------------------------------------- its icons and words (main.js unitStatuses asks asoStatuses)
 function asoStatuses(F, u, add) { if (!asoIs(u) || u.down || !u.aso) return; if (u.aso.dn != null) add(u.aso.dn ? 'asoNoHer' : 'asoNoHim', u.aso.left); else add(u.aso.side ? 'asoHer' : 'asoHim'); }
 {
-  const all = ' It has two health bars, his and hers. Your hits only hurt the side turned to you, and that side makes the next attack. Then it turns around. Pair moves hurt both sides, and so does anything while it\'s staggered. When one side falls, you have 3 turns to finish the other, or it brings the first one back with 40% of its health.';
+  const all = ' It has two HP bars, his and hers. Attacks only damage the side facing the party, and that side makes the next attack. Then it turns around. Pair moves damage both sides, and so does everything while it is broken. When one side falls, the other has to fall within 3 turns, or it brings the first one back with 40% of its HP.';
   if (typeof GLOSSARY !== 'undefined') for (const e of [
-    { id: 'asoHim', name: 'His Side', icon: 'asoHim', short: 'His side is turned to you. Your hits hurt him, not her, and he attacks next. Then it turns around.', full: 'His side is turned to you.' + all },
-    { id: 'asoHer', name: 'Her Side', icon: 'asoHer', short: 'Her side is turned to you. Your hits hurt her, not him, and she attacks next. Then it turns around.', full: 'Her side is turned to you.' + all },
+    { id: 'asoHim', name: 'His Side', icon: 'asoHim', short: 'His side faces the party. Attacks damage him, not her, and he attacks next. Then it turns around.', full: 'His side faces the party.' + all },
+    { id: 'asoHer', name: 'Her Side', icon: 'asoHer', short: 'Her side faces the party. Attacks damage her, not him, and she attacks next. Then it turns around.', full: 'Her side faces the party.' + all },
     { id: 'asoNoHim', name: 'He Is Down', icon: 'asoNoHim', unit: 'turn', short: 'His side is down. Finish her before the count runs out, or she brings him back.', full: 'His side is down.' + all },
     { id: 'asoNoHer', name: 'She Is Down', icon: 'asoNoHer', unit: 'turn', short: 'Her side is down. Finish him before the count runs out, or he brings her back.', full: 'Her side is down.' + all },
   ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }

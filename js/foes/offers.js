@@ -118,7 +118,7 @@ const ofrMenu = () => {
     const r = draw0.call(this, t), F = App.F, u = F && F.turn; this.ofrR = null; if (this.mode !== 'main' || !ofrCan(F, u)) return r;
     const O = OFR[u.ofr.id], p = View.toUI(u.x + OFR_X, u.y + OFR_Y - 34), last = (u.ofrN || 0) + 1 >= OFR_BED && !ofrLast(F, u), y = Math.max(58, p.y - 14 - Math.round(1.5 * Math.sin(UIA.now() * 4)));
     cueKey(p.x, y, 13, { letter: App.padUsed ? (typeof PAD_NAME !== 'undefined' ? PAD_NAME.KeyA : 'LT') : 'C', next: true });
-    uiText('THANK YOU', p.x, y - 27, { color: HY.gold, align: 'center', edge: 'line' }); uiText(last ? 'Their third. They\'ll go to bed' : (u.ofrN || 0) + ' of 3 taken', p.x, y - 16, { color: last ? '#ff9a8a' : HY.dim, align: 'center', edge: 'line' });
+    uiText('THANK YOU', p.x, y - 27, { color: HY.gold, align: 'center', edge: 'line' }); uiText(last ? 'Third gift: they go to bed' : (u.ofrN || 0) + ' of 3 taken', p.x, y - 16, { color: last ? '#ff9a8a' : HY.dim, align: 'center', edge: 'line' });
     this.ofrR = [p.x - 18, y - 12, 36, 40]; Tips.add(...this.ofrR, O.name.toUpperCase(), O.text + '. ' + GLOSS.ofrN.short, 'ofrN'); return r;
   };
   const key0 = Menu.key; Menu.key = function (code) { if (this.mode === 'main' && ofrKey(code) && ofrCan(App.F, App.F.turn)) { if (ofrTake(App.F)) { Sfx.play('ui'); if (App.F.phase !== 'menu') this.mode = null; } return true; } return key0.call(this, code); };

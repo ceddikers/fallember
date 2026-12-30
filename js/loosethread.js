@@ -25,8 +25,8 @@ Object.assign(FIGHT_MODS, {
 const TAILOR_BOONS = ['tlrMend', 'tlrOffcut', 'tlrSeams'];
 if (typeof BOONS !== 'undefined') Object.assign(BOONS, {
   tlrMend:   { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Invisible Mending', text: 'Each CLEAN block restores 6% of the fighter\'s max HP.', mod: { blockHeal: 0.06 } },
-  tlrOffcut: { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Offcut', text: "Lose over a third of max HP in one hit to recover half the loss next turn. Once per fighter per fight.", mod: { offcut: 0.5 } },
-  tlrSeams:  { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Room in the Seams', text: 'Take 2 boons at your next boon choice.', mod: { seamRoom: 1 } },
+  tlrOffcut: { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Offcut', text: "After losing over a third of max HP to one hit, a fighter recovers half the loss next turn. Once per fighter per fight.", mod: { offcut: 0.5 } },
+  tlrSeams:  { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Room in the Seams', text: 'Take 2 boons at the next boon choice.', mod: { seamRoom: 1 } },
   kScarf:    { party: true, keep: true, set: true, tier: 2, name: 'A Mended Scarf', text: 'Ash takes 8% less damage.', mod: { mendScarf: LT_SCARF } },
 });
 if (typeof BOON_ICONS !== 'undefined') {
@@ -43,8 +43,8 @@ if (typeof BOON_ICONS !== 'undefined') {
   for (const id in I) { BOON_ICONS[id] = I[id].map(r => r.padEnd(15, '.').slice(0, 15)); if (typeof boonIconCache !== 'undefined') delete boonIconCache[id]; }
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'offcut', name: 'Offcut', icon: 'offcut', short: 'Recover half the HP lost to that hit next turn.', full: 'That hit cost over a third of this fighter\'s max HP. Offcut restores half the loss at the start of their next turn. Once per fighter per fight.' },
-  { id: 'uncut', name: 'Open Cut', icon: 'uncut', short: 'The next hit on this enemy deals more damage.', full: "Sophie's spell opened this cut. The first hit of the next attack that lands here deals extra damage and closes the cut." },
+  { id: 'offcut', name: 'Offcut', icon: 'offcut', short: 'Next turn, recover half the HP lost to one hit.', full: 'One hit cost over a third of this fighter\'s max HP. Offcut restores half the loss at the start of their next turn. Once per fighter per fight.' },
+  { id: 'uncut', name: 'Open Cut', icon: 'uncut', short: 'The next hit on this enemy deals more damage.', full: "Sophie's spell opened this cut. The first hit of the next attack that lands on this enemy deals extra damage and closes the cut." },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 if (typeof STATUS_ART !== 'undefined') {
   STATUS_ART.offcut = { pal: { r: '#e8485c', w: '#f6f1e6', y: '#ffd27a' }, rows: ['w.....w', '.w...w.', '..w.w..', '...y...', '..y.y..', '.rrr...', 'rrwrr..'] };
@@ -130,7 +130,7 @@ if (typeof ROAD_SCENES !== 'undefined') {
             if (n < 2) return [{ who: 'hero', mood: 'tired', text: 'Can you sew it back up? The sky?' }, { name: ltThem, text: "I cut. That's a different shop." }, { who: 'duelist', mood: 'surprised', text: "There's another shop?" }, { name: ltThem, text: "I've never needed it." },
               { name: ltSis, text: 'You missed a stitch.' }, { say: 'They look down. They look for quite a while.' }, { name: ltThem, text: '...So I did.' }].concat(C, s.ltBook ? [{ name: ltThem, text: 'Which of you reads?' }, { who: 'mage', mood: 'happy', text: 'Me! I do!' }, { name: ltThem, text: 'Take this, then. Nobody has ever cut the pages.' }, { say: 'It has a needle through it to keep it shut. The needle is still threaded.' }] : [{ say: 'They pick the seam open again and start over. She holds the lamp for them.' }]);
             return [{ name: ltThem, text: 'That was the same leg as last time.' }, { who: 'archer', mood: 'half', text: "It's a skirt." }, { name: ltThem, text: 'The same panel, then.' }, { name: ltSis, text: "I'll thread it for you. You're slow at that bit." }, { name: ltThem, text: '...Thank you.' }].concat(C);
-          }, gain: s => (s.ltBook ? 'The Uncut Book (a grimoire for Sophie)  ·  +1 Heartstone' : '+2 Heartstones') + (s.ltCloaks ? '  ·  five cloaks (at the Gate)' : '') + '  ·  one of their three boons' },
+          }, gain: s => (s.ltBook ? 'The Uncut Book (a grimoire for Sophie)  ·  +1 Heartstone' : '+2 Heartstones') + (s.ltCloaks ? '  ·  five cloaks (at the Gate)' : '') + '  ·  one of the Tailor\'s boons' },
         lost: { fx: s => { ltKeep('lost'); ltNote(s); },
           get after() {
             return [{ name: ltThem, text: 'All done. Your things are on the chair.' }, { who: 'duelist', mood: 'worried', text: "Where's my other sleeve? I had a very good handkerchief in there." }, { name: ltThem, text: 'I kept the better one.' }, { who: 'hero', mood: 'worried', text: "Where's my sister?" }, { name: ltSis, text: "I'm here. I'm all right." }, { name: ltThem, text: "I asked her about the thread. She said no, so that's that." }, { say: 'They hold the edge of it open until everyone has climbed out.' }];

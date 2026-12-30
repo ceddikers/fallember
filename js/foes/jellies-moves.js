@@ -85,5 +85,5 @@ KITS.jellies = { name: 'Jellies', art: 'jellies', hp: 1500, stats: { str: 74, ma
   sfkFights('jellies', 'The Jellies', { x: 446 }); for (const e of ['', 'Act']) if (FIGHTS['jellies' + e]) FIGHTS['jellies' + e] = Object.assign({}, FIGHTS['jellies' + e], { field: 'opensea' });
   SFK_STAT.push((F, u, add) => { if (jlyIs(u) && !u.down && !jlyLast(u)) add('jlySting'); });
   SFK_AUTO.push((F, u, id, m, t) => { if (!jlyIs(t) || jlyLast(t) || m.ranged || m.kind === 'cast' || !(m.blows || []).some(b => b.str)) return 0; return -14 - 8 * (u.static || 0) - (u.hp < u.hpMax * 0.3 ? 16 : 0); });
-  sfkGloss([{ id: 'jlySting', name: 'Stings', icon: 'jlySting', short: 'Run into them to attack and you get stung.', full: 'Attack the Jellies up close and you lose a little health and get 1 Static. Arrows, spells and anything thrown are safe. They drift to whichever end of the deck is lower. At their end they sting their own side.' }]);
+  sfkGloss([{ id: 'jlySting', name: 'Stings', icon: 'jlySting', short: 'Close attacks sting the attacker.', full: 'Attacking the Jellies up close costs a little HP and gives 1 Static. Arrows, spells and thrown items are safe. They drift to the lower end of the deck. At their own end they sting their own side.' }]);
 }; if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

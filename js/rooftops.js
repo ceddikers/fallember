@@ -58,7 +58,7 @@ stowRivalBlade: false,
       add('same', 'rival', 'neutral', "I'd like to know which of us would win, just once. Wouldn't you?", { friends: { hero: 'bow' }, cueWord: "know", pre: 0.5 });
     });
   },
-  CHOICES() { return [{ label: 'Put it out', sub: '{hero} fights him alone, with no fire. You keep going whether you win or lose', go: 'fight' }, { label: 'Just race him', sub: '{hero}\'s ultimate is ready at the start of the next fight', go: 'race' }, { label: 'Sit down for a bit', sub: 'Nothing gained, nothing lost', go: 'sit' }].map(c => Object.assign(c, { sub: c.sub.replace('{hero}', typeof KITS !== 'undefined' ? KITS.hero.name : 'Ash') })); },
+  CHOICES() { return [{ label: 'Put it out', sub: '{hero} fights him alone, with no fire. The run goes on after a win or a loss', go: 'fight' }, { label: 'Just race him', sub: '{hero}\'s ultimate is ready at the start of the next fight', go: 'race' }, { label: 'Sit down for a bit', sub: 'Nothing gained, nothing lost', go: 'sit' }].map(c => Object.assign(c, { sub: c.sub.replace('{hero}', typeof KITS !== 'undefined' ? KITS.hero.name : 'Ash') })); },
   more(go) {
     if (go === 'fight') return a5Say(add => {
       add('f0', 'hero', 'neutral', '...', { pre: 0.5, hold: 1.3 });
@@ -100,7 +100,7 @@ if (typeof A5_AFTER_AT !== 'undefined') A5_AFTER_AT.rival4 = 'rooftops5';
 {
   const R = (mood, text) => ({ who: 'rival', mood, text }), A = (mood, text) => ({ who: 'hero', mood, text }), FOUR = ['mage', 'duelist', 'archer', 'healer'];
   const won = {
-    fx: s => { a5Spoils(s, 'rival4', 'YOU BEAT HIM', ['ashWhetstone']); for (const k of FOUR) if (RE.has(s, k)) RE.bond(s, 'hero', k, 1); },
+    fx: s => { a5Spoils(s, 'rival4', 'THE RIVAL DEFEATED', ['ashWhetstone']); for (const k of FOUR) if (RE.has(s, k)) RE.bond(s, 'hero', k, 1); },
     get after() {
       const n = a5Past('rival4').won || 0, s = Run.s || {}, g = s.a5Got && s.a5Got.g, L = [];
       if (n < 2) L.push({ say: 'They\'re both lying on somebody\'s roof. A window opens underneath them, and a broom comes out and hits the tiles twice.' }, { say: 'He holds a hand out. It takes two goes, because they both pull.' }, R('neutral', 'Works fine without it.'), A('neutral', '...'), { say: 'Then it lights again, all by itself. Down on the deck, somebody\'s waving at them with both arms.' });
@@ -120,7 +120,7 @@ if (typeof A5_AFTER_AT !== 'undefined') A5_AFTER_AT.rival4 = 'rooftops5';
   if (typeof DEST_EXTRA !== 'undefined') (DEST_EXTRA[RTP_ACT] = DEST_EXTRA[RTP_ACT] || []).push('rival4');
   if (typeof ROAD_GIVES !== 'undefined') { ROAD_GIVES.rival4 = ['relic_ashWhetstone', 'heartstone']; ROAD_BOSS.rival4 = true; }
 }
-a5Secret('rival4', { kind: 'rival4', acts: [RTP_ACT], row: 4, name: 'THE RIVAL', tag: 'RIVAL', col: '#e8c878', say: 'The rival has his own stop on the map from your next run on.' }, P => {
+a5Secret('rival4', { kind: 'rival4', acts: [RTP_ACT], row: 4, name: 'THE RIVAL', tag: 'RIVAL', col: '#e8c878', say: 'The rival has his own stop on the map from the next run on.' }, P => {
   // two roofs with a gap between them, and somebody halfway over it
   P.box(0, 14, 8, 5, '#141226'); P.box(0, 15, 7, 4, '#a8443c'); P.box(0, 15, 7, 1, '#e88468'); P.box(12, 12, 8, 7, '#141226'); P.box(13, 13, 7, 6, '#38705c'); P.box(13, 13, 7, 1, '#80c898'); P.line(7, 10, 12, 6, '#141226', 4); P.line(7, 11, 9, 8, '#3a3450', 1.6); P.line(9, 8, 13, 8, '#3a3450', 1.6); P.line(9, 8, 11, 4, '#f4ecd8', 2); P.disc(12, 3, 1.8, '#f4ecd8'); P.px(13, 3, '#e8b890'); P.line(9, 3, 4, 6, '#e8c878', 1.6); P.line(12, 6, 18, 3, '#e8f0ff', 1); P.px(18, 3, '#ffffff'); P.px(3, 3, '#ffd45a'); P.px(16, 9, '#ffd45a');
 });

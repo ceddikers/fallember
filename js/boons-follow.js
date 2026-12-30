@@ -3,23 +3,23 @@
 // could give boons an entirely new sub section", "id love if her followup damage worked even when shes not on the field ... so
 // people could realistically build her into a crit machine from the back", then "Yes to all please".
 // A follow-up: after someone's attack, another fighter steps in by themselves and hits too. Free, no keys, no turn used. It
-// can't miss, it can crit, it never fills the stagger bar, and it never starts another one. The rules are in js/engine.js
+// can't miss, it can crit, it never fills the stagger bar, and it never starts another one. One a move, and they take turns. The rules are in js/engine.js
 // (FOLLOW, fuJobs), how each looks is in js/followfx.js. Here: the boons, their icons, and when they are offered.
 // Five give one fighter their follow-up. Ten make every follow-up better, and only come up once someone in the party has one.
 const FU_COL = '#7fd8ff', FU_CHANCE = 0.3;          // (their own colour in the menus; how often the party's card after a fight is one of these)
 const FU_BOONS = {
-  fanFlames:   { for: 'hero',     tier: 2, name: 'Fan the Flames',  text: 'After an ally attacks an enemy that has Burn, Ash follows up with a fire slash. That Burn lasts 1 turn longer.', mod: { fuFan: 1.5 } },
+  fanFlames:   { for: 'hero',     tier: 2, name: 'Fan the Flames',  text: 'After an ally attacks an enemy that has Burn, {hero} follows up with a fire slash. That Burn lasts 1 turn longer.', mod: { fuFan: 1.5 } },
   secondBlade: { for: 'duelist',  tier: 2, name: 'Second Blade',    text: 'After an ally attacks an enemy with 3 or more Marks, Simon follows up with a slash. The Marks stay.', mod: { fuBlade: 2 } },
-  openShot:    { for: 'archer',   tier: 2, name: 'Open Shot',       text: "After an ally's critical hit, Tess follows up with an arrow. After their other attacks, the chance is the same as her CRIT. It works from the bench.", mod: { fuOpen: 1, fuEye: 1 } },
+  openShot:    { for: 'archer',   tier: 2, name: 'Open Shot',       text: "After an ally's critical hit, Tess follows up with an arrow. After other ally attacks, the chance is the same as her CRIT. She can follow up from the bench.", mod: { fuOpen: 1, fuEye: 1 } },
   looseMagic:  { for: 'mage',     tier: 2, name: 'Loose Magic',     text: "After an ally hits with a skill, one of Sophie's Echoes follows up on the same enemy. She keeps the Echo.", mod: { fuEcho: 1.4 } },
-  answerLight: { for: 'healer',   tier: 2, name: 'Answering Light', text: "After Celestia sings to an ally, their next attack is followed up by a beam of light.", mod: { fuLight: 1.8 } },
+  answerLight: { for: 'healer',   tier: 2, name: 'Answering Light', text: "After Celestia sings to an ally, she can follow up on one of their attacks with a beam of light.", mod: { fuLight: 1.8 } },
   teamSpirit:  { party: true, boost: true, tier: 1, name: 'Team Spirit',   text: 'Follow-ups deal 30% more damage.', mod: { fuMore: 0.3 } },
   safeTogether:{ party: true, boost: true, tier: 1, name: 'Safe Together', text: 'Each follow-up gives the ally with the lowest HP a ward worth 5% of their max HP. It can build up to 15%.', mod: { fuWard: 0.05 } },
   standingBy:  { party: true, boost: true, tier: 1, name: 'Standing By',   text: 'Every 3rd follow-up gives 1 Focus to the fighter whose attack started it.', mod: { fuFocus: 3 } },
-  chargeUp:    { party: true, boost: true, tier: 1, name: 'Charge Up',     text: "Each follow-up fills 5% of that fighter's ultimate.", mod: { fuRing: 0.05 } },
+  chargeUp:    { party: true, boost: true, tier: 1, name: 'Charge Up',     text: "A fighter who follows up fills 5% of their ultimate ring.", mod: { fuRing: 0.05 } },
   cheapShot:   { party: true, boost: true, tier: 2, name: 'Cheap Shot',    text: 'When a follow-up is a critical hit, the enemy is Weakened for 1 turn.', mod: { fuWeak: 1 } },
   easyTarget:  { party: true, boost: true, tier: 2, name: 'Easy Target',   text: 'Follow-ups on broken enemies are always critical hits.', mod: { fuSure: 1 } },
-  pileOn:      { party: true, boost: true, tier: 2, name: 'Pile On',       text: 'When more than one fighter follows up on the same attack, all but the first deal double damage.', mod: { fuPile: 2 } },
+  pileOn:      { party: true, boost: true, tier: 2, name: 'Pile On',       text: 'Two fighters can follow up on the same attack.', mod: { fuPile: 2 } },
   doubleUp:    { party: true, boost: true, tier: 2, name: 'Double Up',     text: "After each enemy's turn, the next follow-up happens twice.", mod: { fuTwice: 1 } },
   betterTogether:{ party: true, boost: true, tier: 2, name: 'Better Together', text: 'Risky: follow-ups deal double damage, but all other attacks deal 15% less.', mod: { fuMul: 2, glassMul: 0.85 } },
   everyoneIn:  { party: true, change: true, tier: 3, name: 'Everyone In',  text: 'When an enemy breaks, everyone else on the field follows up on it.', mod: { fuAll: 1 } },

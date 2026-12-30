@@ -125,7 +125,7 @@ function fwnNext(F, u) {
     arEnemy('arFell', {
       name: 'The One Who Fell', hp: 88000, str: 115, spd: 40, def: 24, res: 24, stagger: 92, weak: ['water'], resist: ['fire'], x: FWN_HOMEX, y: 0, half: 'fwnBig', halfAt: FWN_LAST, big: 'fwnAll', bigAt: 0.12, late: ['fwnBig', 'fwnAll'],
       moves: ['fwnChain'].concat(mine.slice(1), own, ['fwnUp', 'fwnBig', 'fwnAll']), drill: ['fwnChain'].concat(mine.slice(1), own, ['fwnUp', 'fwnBig', 'fwnAll']),
-      say: 'It fights with your own skills. Block one clean, and the next time it tries that one your counter does double.',
+      say: 'It uses the party\'s own skills. Once a skill is blocked or dodged clean, counters against that skill do double damage.',
       ai: (F, u) => { if (arDue(F, u) === 'fwn') return sfkSay(u, 'fwnUp'); return fwnNext(F, u); },
       floor: (F, u) => (u.fwnLife ? null : Math.ceil(u.hpMax * FWN_STOP)),
       setHalf: (F, u, quick) => { u.fwnLife = 2; if (quick) u.fwnTall = true; if (F.units.includes(u)) u.x = FWN_TALLX; fightEmit(F, 'fwnLife', { unit: u, n: 2, quick: !!quick }); },
@@ -145,7 +145,7 @@ function fwnNext(F, u) {
     // the first stop is another one of its moments: as soon as it's there, it's its turn
     const ad0 = arDue; arDue = function (F, u) { if (fwnIs(u) && !u.down && !u.fwnLife) return u.hp <= Math.ceil(u.hpMax * FWN_STOP) ? 'fwn' : null; return ad0.apply(this, arguments); };
     const mf0 = makeFight; makeFight = function (def) { const F = mf0.apply(this, arguments); for (const u of F.units) if (fwnIs(u)) { u.fwnLife = 0; u.fwnRuns = fwnRuns(def); } return F; };
-    sfkGloss([{ id: 'fwnKnow', name: 'You Know This One', icon: 'fwnKnow', short: 'Moves of its you\'ve blocked clean. When it tries one of them again, your counter does double.', full: 'The number is how many of its moves you\'ve blocked clean from start to finish. Each time it tries one of those again, in any of its lives, your counter does double.' }]);
+    sfkGloss([{ id: 'fwnKnow', name: 'You Know This One', icon: 'fwnKnow', short: 'How many of its moves were blocked or dodged clean. Counters against them do double damage.', full: 'The number is how many of its moves were blocked or dodged clean from start to finish. Each time it uses one of those moves again, in any of its lives, the counter does double damage.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

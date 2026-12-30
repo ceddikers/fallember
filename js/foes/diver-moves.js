@@ -95,8 +95,8 @@ function dvrTear(F, u, quiet) { if (u.pulNever) return; u.pulNever = true; u.st 
   const fd0 = fightDamage; fightDamage = function (from, to, d, m, mul, K) { return fd0(from, to, d, m, dvrIs(to) && to.pulNever && from && from.side === 'hero' ? mul * DVR_LEAK : mul, K); };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'dvrHose', name: 'On His Hose', icon: 'dvrHose', short: 'While he\'s in the air everything does 60% more to him.', full: 'The Diver\'s air hose is his weak spot, and it\'s only within reach while the wound has him off the ground. Until he comes back down everything does 60% more to him. He uses his turn up there to swing through the whole party and back.' },
-  { id: 'dvrFree', name: 'Hose Off', icon: 'dvrFree', short: 'Hits 25% harder and takes 25% more. The wound can\'t lift him now.', full: 'The Diver tore his hose off. He hits a quarter harder, and he takes a quarter more damage through the hole it left. The wound can\'t lift him any more.' },
+  { id: 'dvrHose', name: 'On His Hose', icon: 'dvrHose', short: 'Takes 60% more damage while he is in the air.', full: 'The Diver\'s air hose is his weak spot, and it is only within reach while the wound has him off the ground. Until he comes back down he takes 60% more damage. He uses his turn in the air to swing through the whole party and back.' },
+  { id: 'dvrFree', name: 'Hose Off', icon: 'dvrFree', short: 'Hits 25% harder and takes 25% more damage. Cannot be lifted.', full: 'The Diver tore his hose off. He hits 25% harder, and he takes 25% more damage through the hole it left. The wound can no longer lift him.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function dvrStatuses(F, u, add) { if (!dvrIs(u) || u.down) return; add(u.pulNever ? 'dvrFree' : 'dvrHose'); }
 function dvrAuto(F, u, id, m, t) { if (!dvrIs(t) || m.ally) return 0; return pulUpNow(t) ? 45 : pulOn(F) && F.pul.next === t && !t.pulNever && (m.cost || 0) >= 3 ? -15 : 0; }

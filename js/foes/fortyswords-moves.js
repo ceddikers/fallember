@@ -127,5 +127,5 @@ KITS.fortyswords = { name: 'The Forty Swords', art: 'fortyswords', hp: 1700, sta
 { const load = () => {
   RFE_KINDS.add('fortyswords'); sfkFights('fortyswords', 'The Forty Swords', { low: 0.5, x: 492 }); for (const e of ['', 'Act', 'Low', 'One']) if (FIGHTS['fortyswords' + e]) FIGHTS['fortyswords' + e] = Object.assign({}, FIGHTS['fortyswords' + e], { field: 'dunes' });
   SFK_STAT.push((F, u, add) => { if (ftyIs(u)) add('ftySwords', u.ftyN == null ? FTY_N : u.ftyN); });
-  sfkGloss([{ id: 'ftySwords', name: 'Forty Swords', icon: 'ftySwords', short: 'Block the last hit of a sword clean and it breaks.', full: 'Which sword they pull out tells you what is coming. Block the last hit of one clean and it breaks: they cannot use that one again, and their stagger goes up.' }]);
+  sfkGloss([{ id: 'ftySwords', name: 'Forty Swords', icon: 'ftySwords', short: 'Block the last hit of a sword clean to break it.', full: 'The sword they pull out shows which attack is coming. Blocking the last hit of a sword clean breaks it: they cannot use that sword again, and their stagger bar goes up.' }]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

@@ -129,8 +129,8 @@ if (typeof ELITE_KIND !== 'undefined') ELITE_KIND.lancer = true;
 // ---------------------------------------------------------------- his icons and words (main.js unitStatuses asks lcStatuses)
 function lcStatuses(F, u, add) { if (u.down) return; if (lcIs(u)) { add('lcBreath', { n: u.lcBr || 0 }); if (u.lcLit) add('lcLit'); } else if (u.lcPin) add('lcPin'); }
 if (typeof GLOSSARY !== 'undefined') for (const e of [
-  { id: 'lcBreath', name: 'Dragon\'s Breath', icon: 'lcBreath', short: 'How many fire moves the Lancer has left. At 0 the Lancer must Refill.', full: 'Each fire move drinks a vial of dragon\'s breath. With none left, the Scaled Lancer spends a whole turn on Refill and is Vulnerable until the next one. That is the time for your biggest hits.' },
-  { id: 'lcLit', name: 'Lit', icon: 'lcLit', short: 'The Lancer can use Burning Jump now.', full: 'At half health the Scaled Lancer catches fire and stays lit. Burning Jump is added to the Lancer\'s moves.' },
+  { id: 'lcBreath', name: 'Dragon\'s Breath', icon: 'lcBreath', short: 'How many fire moves the Lancer has left. At 0 the Lancer must Refill.', full: 'Each fire move uses up a vial of dragon\'s breath. With none left, the Scaled Lancer spends a whole turn on Refill and is Vulnerable until the next one. That is the best time for strong attacks.' },
+  { id: 'lcLit', name: 'Lit', icon: 'lcLit', short: 'The Lancer can use Burning Jump now.', full: 'At half HP the Scaled Lancer catches fire and stays lit. Burning Jump is added to the Lancer\'s moves.' },
   { id: 'lcPin', name: 'Cloak Pinned', icon: 'lcPin', short: 'The next Jump comes at this fighter and hits 25% harder. A swap frees them.', full: 'The Lancer\'s short spear is through this fighter\'s cloak. The next Jump comes at them and hits 25% harder. Swap them out to get them free.' },
 ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 if (typeof ITEMS !== 'undefined' && typeof DROPS_OF !== 'undefined') {

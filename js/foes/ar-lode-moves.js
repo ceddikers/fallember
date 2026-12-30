@@ -77,7 +77,7 @@ function ldhNext(F, u) {
     for (const k of [...ALL, 'ldhHalf']) MOVES[k].cardX = 252;          // (its name stands right of Simon's feet: on the left it covered him, and he's the one who gets hit there)
     arEnemy('arLode', {
       name: 'Lode, With Half a Sword', hp: 95000, str: 132, spd: 40, def: 28, res: 20, stagger: 92, weak: ['fire'], resist: ['storm', 'earth'], x: LDH_X, half: 'ldhHalf', big: 'ldhAll', bigAt: 0.2, late: ['ldhWhole', 'ldhRide', 'ldhApart', 'ldhLoose', 'ldhAll'],
-      moves: ALL, drill: ALL, say: 'The other half of his sword is stuck in the floor behind you. When he opens his hand it comes back: 1.2 seconds from the near spot, 1.6 from the middle, 2 from the far one. Block it clean and it ends up one step farther away.',
+      moves: ALL, drill: ALL, say: 'The other half of his sword is stuck in the floor behind the party. When he opens his hand it comes back: 1.2 seconds from the near spot, 1.6 from the middle, 2 from the far one. A clean block moves it one step farther away.',
       ai: ldhNext, set: (F, u) => { u.mem.ldN = 2; u.mem.ldUp = true; }, setHalf: (F, u, quick) => { if (quick) ldhPlace(F, u, 1, true); },
       start: (F, u, a) => { u.ldOver = false; if (a && a.id !== 'ldhBack') u.ldSeen = true; },
       hit: (F, u, a, b) => {
@@ -94,8 +94,8 @@ function ldhNext(F, u) {
     KITS.arLode.arCard = 'low';
     arFights('arLode', 'ariron');
     sfkGloss([
-      { id: 'ldhStuck', name: 'The Other Half', icon: 'ldhStuck', short: 'How many steps away it\'s stuck. 1 step: 1.2 seconds to come back. 2 steps: 1.6. 3 steps: 2.', full: 'The other half of his sword is stuck in the floor behind you. The number is how many steps away it is. Once his hand is open it takes 1.2 seconds from 1 step away, 1.6 from 2 and 2 from 3. Block it clean and it ends up one step farther away. Knock it over the edge and he\'s open. If it gets through, it ends up one step nearer.' },
-      { id: 'ldhOne', name: 'One Sword', icon: 'ldhOne', short: 'Both halves are together. How far away it is still tells you when it hits.', full: 'He\'s got both halves, and they\'re one sword again. How far away it is still tells you when it hits. When it comes apart, block the half that comes from behind clean and he\'s open. Block all three passes clean when he rides it and he\'s open too.' }]);
+      { id: 'ldhStuck', name: 'The Other Half', icon: 'ldhStuck', short: 'How many steps away it is. 1 step: comes back in 1.2 seconds. 2 steps: 1.6. 3 steps: 2.', full: 'The other half of his sword is stuck in the floor behind the party. The number is how many steps away it is. After his hand opens it takes 1.2 seconds from 1 step away, 1.6 from 2 and 2 from 3. Blocking it clean moves it one step farther away. Knocking it over the edge makes him Open. If it gets through, it ends up one step nearer.' },
+      { id: 'ldhOne', name: 'One Sword', icon: 'ldhOne', short: 'Both halves are one sword again. Its distance still shows when it hits.', full: 'Both halves are one sword again. Its distance still shows when it hits. When the sword comes apart, blocking the half that comes from behind clean makes him Open. Blocking all three passes clean when he rides it also makes him Open.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

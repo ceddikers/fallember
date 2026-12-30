@@ -30,22 +30,22 @@
 const TOAD_HARD = 0.1, TOAD_BURST = 0.08, TOAD_EARLY = 0.7, TOAD_EATS = ['whelp', 'jackal'];
 Object.assign(MOVES, {
   toadLick: {
-    name: 'Lick It Up', who: 'coaltoad', hint: 'It eats the fire. Next it will breathe it at you', ranged: true, delay: 0.7, blows: [], bare: true, gob: 'fire',
+    name: 'Lick It Up', who: 'coaltoad', hint: 'It eats the fire. Next turn it breathes the fire out', ranged: true, delay: 0.7, blows: [], bare: true, gob: 'fire',
     lead: [[0.3, 'tdPeer', 0.3], [0.52, 'tdShut', 0.2], [0.62, 'tdOut', 0.08, 'in'], [0.95, 'tdLap', 0.2], [1.16, 'tdIn', 0.18, 'in'], [1.36, 'tdGulp', 0.16, 'out'], [1.75, 'tdFull', 0.34], [2.0, 'tdFull', 0]],
     tail: [], end: 2.05,
   },
   toadRock: {
-    name: 'Bite the Hill', who: 'coaltoad', hint: 'It eats a rock. Next it will spit it at you', ranged: true, delay: 0.7, blows: [], bare: true, gob: 'rock',
+    name: 'Bite the Hill', who: 'coaltoad', hint: 'It eats a rock. Next turn it spits the rock at a fighter', ranged: true, delay: 0.7, blows: [], bare: true, gob: 'rock',
     lead: [[0.28, 'tdDown', 0.28], [0.52, 'tdGape', 0.22, 'out'], [0.64, 'tdChomp', 0.1, 'in'], [0.9, 'tdTug', 0.2], [1.02, 'tdTugB', 0.1], [1.16, 'tdTear', 0.12, 'in'], [1.4, 'tdToss', 0.22, 'out'], [1.56, 'tdGulp', 0.13, 'in'], [1.95, 'tdFull', 0.34], [2.15, 'tdFull', 0]],
     tail: [], end: 2.2,
   },
   toadAsh: {
-    name: 'Deep Breath', who: 'coaltoad', hint: 'It breathes in the ash. Next it will cough it over all of you', ranged: true, delay: 0.7, blows: [], bare: true, gob: 'ash',
+    name: 'Deep Breath', who: 'coaltoad', hint: 'It breathes in the ash. Next turn it coughs the ash over the party', ranged: true, delay: 0.7, blows: [], bare: true, gob: 'ash',
     lead: [[0.35, 'tdBlow', 0.32], [0.62, 'tdDraw', 0.24, 'out'], [1.5, 'tdDrawB', 0.8], [1.66, 'tdGulp', 0.12, 'in'], [2.0, 'tdFull', 0.3], [2.2, 'tdFull', 0]],
     tail: [], end: 2.25,
   },
   toadGulp: {
-    name: 'Gulp', who: 'coaltoad', hint: 'It swallows its friend. Next it will spit them at you', ranged: true, delay: 0.7, blows: [], bare: true, gob: 'friend',
+    name: 'Gulp', who: 'coaltoad', hint: 'It swallows another enemy. Next turn it spits them at a fighter', ranged: true, delay: 0.7, blows: [], bare: true, gob: 'friend',
     lead: [[0.35, 'tdSide', 0.3], [0.6, 'tdSide', 0], [0.74, 'tdGape', 0.14], [0.82, 'tdOut', 0.07, 'in'], [1.12, 'tdWide', 0.26, 'in'], [1.28, 'tdGulp', 0.12, 'in'], [1.5, 'tdGulpB', 0.2], [1.85, 'tdFull', 0.32], [2.25, 'tdFull', 0]],
     tail: [], end: 2.3,
   },
@@ -223,7 +223,7 @@ if (typeof GLOSSARY !== 'undefined') for (const e of [
   ['toadAsh', 'Mouth Full: Ash', 'Its next move is Smokestack, three hits that can blind you. Hit it hard now and it chokes.', 'The Coal Toad is holding ash in its mouth. On its next turn it coughs it over all of you, three times. It can blind you.'],
   ['toadPal', 'Mouth Full: Friend', 'Its next move is Express: it spits its friend at you. Hit it hard now and it chokes.', 'The Coal Toad is holding one of its friends in its mouth. On its next turn it spits them at you, and then they bite. If it chokes, its friend gets out.'],
 ]) { const g = { id: e[0], name: e[1], icon: e[0], short: e[2], full: e[3] + ' Take a tenth of its health off with one move and it chokes: it gets hurt and Broken, and the attack never comes. A smaller hit makes it spit right away, but 30% weaker.' }; GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
-if (typeof GLOSSARY !== 'undefined') { const g = { id: 'toadHic', name: 'Hiccups', icon: 'toadHic', short: 'You hit it too softly. It spits on its next turn, which comes right away, 30% weaker.', full: 'A hit that doesn\'t make the Coal Toad choke gives it the hiccups. It spits what it has in its mouth right away, but the attack is 30% weaker.' }; GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
+if (typeof GLOSSARY !== 'undefined') { const g = { id: 'toadHic', name: 'Hiccups', icon: 'toadHic', short: 'The hit was too weak. It spits right away, but 30% weaker.', full: 'A hit too weak to make the Coal Toad choke gives it the hiccups. It spits what it has in its mouth right away, but the attack is 30% weaker.' }; GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function toadIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.toadFire) return;
   const pal = { k: '#241b1d', K: '#63504b', y: '#fff2b8', o: '#ffa030', r: '#d8480c', g: '#ffc83c', a: '#8c8284', A: '#5c5458', w: '#d8d0cc' };

@@ -61,7 +61,7 @@ KITS.longshort = { name: 'Long and Short', art: 'longshort', hp: 1700, stats: { 
   SFK_AUTO.push((F, u, id, m, t) => { if (!lshIs(t)) return 0; const h = lshYou(F, t); return !h ? 10 : h === u ? 14 : F.living('enemy').length > 1 ? -34 : -8; });
   sfkGloss([
     { id: 'lshYou', name: 'It Picked You', icon: 'lshYou', short: 'Long and Short only fights this fighter, and only their hits do full damage to it.', full: 'Long and Short only attacks this fighter. Their hits do full damage to it. Hits from anyone else do a third.' },
-    { id: 'lshOne', name: 'One at a Time', icon: 'lshOne', short: 'It picked one of you. Hits from anyone else do a third.', full: "Long and Short picks one of you and only fights that one. Their hits do full damage. Everyone else's do a third. If you swap that fighter out, everyone does full damage until it picks again on its next turn." },
-    { id: 'lshNone', name: 'Nobody Picked', icon: 'lshNone', short: "It hasn't picked anyone. Everyone's hits do full damage until its next turn.", full: "Long and Short hasn't picked anyone. Everyone's hits do full damage until its next turn, when it picks." },
+    { id: 'lshOne', name: 'One at a Time', icon: 'lshOne', short: 'Picked one fighter. Others do a third of the damage.', full: "Long and Short picks one fighter and only fights that fighter. Their hits do full damage. Everyone else's do a third of the damage. If that fighter is swapped out, everyone does full damage until it picks again on its next turn." },
+    { id: 'lshNone', name: 'Nobody Picked', icon: 'lshNone', short: "No fighter is picked. Everyone's hits do full damage until its next turn.", full: "Long and Short has not picked a fighter. Everyone's hits do full damage until its next turn, when it picks." },
   ]);
 }; if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

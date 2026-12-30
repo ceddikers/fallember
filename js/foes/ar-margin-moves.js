@@ -63,7 +63,7 @@ axmLoad(() => {
   MOVES.mgnHalf = axmBare('arMargin', 'SHE TURNS THE PAGE', MGN_HALF.end, 'half');
   arEnemy('arMargin', {
     name: 'Margin, Between the Panels', hp: 90000, str: 114, spd: 46, def: 26, res: 28, stagger: 98, weak: ['fire'], resist: ['wind'], x: MGN_X, row: true, half: 'mgnHalf', big: 'mgnLast', bigAt: 0.22, late: ['mgnFour', 'mgnTwo', 'mgnBoot', 'mgnPages', 'mgnLast'],
-    moves: ALL, drill: ALL, say: 'She lays out a page before she hits: one panel for every hit, with whoever it\'s for drawn in it. Then her arm goes in at the edge and the ink runs through the panels one after another, always at the same speed. When it gets to you in the picture you\'re hit out here, so block right then. A big panel takes longer than a small one. Every whole attack you get through clean breaks one side of the frame round her. When all three are broken she\'s stuck and open.',
+    moves: ALL, drill: ALL, say: 'She lays out a page before she attacks: one panel for every hit, with its target drawn inside. Then her arm goes in at the edge, and the ink runs through the panels one after another, always at the same speed. The hit comes when the ink reaches the target in the panel. A big panel takes longer than a small one. Every whole attack blocked or dodged clean breaks one side of the frame round her. With all three sides broken she is stuck and Open.',
     ai: mgnNext, set: (F, u) => { u.mem.mgN = 2; }, setHalf: (F, u, quick) => { if (quick) u.axP = 1; },
     hit: (F, u, a, b) => { if (a.id === 'mgnLast') axmLost(F, a, b, 'mgZ', MGN_ULT.T.map(t => t + 0.4)); if (b.def.mgZ && !a.sf.st.gone) { a.sf.st.gone = true; u.axP = 2; } },
     end: (F, u, a, r) => { if (!/^mgn/.test(a.id)) return; if (a.id === 'mgnHalf') { u.axP = 1; return; } if (r.n && r.all && !u.down) axmCount(F, u, 'mgF', 3, 'mgnBreak', 'frame'); },
@@ -75,5 +75,5 @@ axmLoad(() => {
   const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = mgnOf(F); if (u) { u.axP = 0; u.mgF = 0; } return F; };
   KITS.arMargin.arCard = 'low'; KITS.arMargin.arDef = def => { def.arRow = true; };
   arFights('arMargin', 'arpages');
-  sfkGloss([{ id: 'mgnFr', name: 'Her Frame', icon: 'mgnFr', short: 'Get through a whole attack clean and one side of it breaks.', full: 'Block or dodge every hit of an attack clean and one of the three sides of the frame round Margin breaks. When all three are broken her hand\'s stuck in the page and she\'s open until her next turn.' }]);
+  sfkGloss([{ id: 'mgnFr', name: 'Her Frame', icon: 'mgnFr', short: 'Block or dodge a whole attack clean to break one side.', full: 'Blocking or dodging every hit of an attack clean breaks one of the three sides of the frame round Margin. With all three broken, her hand is stuck in the page and she is Open until her next turn.' }]);
 });

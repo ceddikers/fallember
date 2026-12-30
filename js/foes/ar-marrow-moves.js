@@ -51,7 +51,7 @@ axmLoad(() => {
   MOVES.mwrHalf = axmBare('arMarrow', 'THE LID COMES OFF', MWR_HALF.end, 'half');
   arEnemy('arMarrow', {
     name: 'Marrow, Who Carries a Giant', hp: 80000, str: 137, spd: 38, def: 32, res: 26, stagger: 98, weak: ['light'], resist: ['earth'], x: MWR_X, row: true, half: 'mwrHalf', big: 'mwrLast', bigAt: 0.22, late: ['mwrTwo', 'mwrHead', 'mwrThrow', 'mwrLast'],
-    moves: ALL, drill: ALL, say: 'Count the knocks. The coffin knocks as many times as it\'s going to hit, and the hits come in the same rhythm, one breath after the last knock. Each knock leaves a dent in the lid that glows, so you can look at it too. Every whole attack you get through clean cracks the giant. With three cracks it comes apart, and she\'s open while she puts it back together.',
+    moves: ALL, drill: ALL, say: 'Count the knocks. The coffin knocks once for each hit, and the hits come in the same rhythm, one breath after the last knock. Each knock also leaves a glowing dent in the lid. Every whole attack blocked or dodged clean cracks the giant. With three cracks it comes apart, and she is Open while she puts it back together.',
     ai: mwrNext, set: (F, u) => { u.mem.mwN = 2; }, setHalf: (F, u, quick) => { if (quick) u.axP = 1; },
     hit: (F, u, a, b) => { if (a.id === 'mwrLast') axmLost(F, a, b, 'mwZ', [MWR_ULT.pull - 0.1]); if (b.def.mwZ && !a.sf.st.gone) { a.sf.st.gone = true; u.axP = 2; } },
     end: (F, u, a, r) => { if (!/^mwr/.test(a.id)) return; if (a.id === 'mwrHalf') { u.axP = 1; return; } if (r.n && r.all && !u.down) axmCount(F, u, 'mwC', 3, 'mwrCrack', 'crack'); },
@@ -63,5 +63,5 @@ axmLoad(() => {
   const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = mwrOf(F); if (u) { u.axP = 0; u.mwC = 0; } return F; };
   KITS.arMarrow.arCard = 'low'; KITS.arMarrow.arDef = def => { def.arRow = true; };
   arFights('arMarrow', 'arcoffin');
-  sfkGloss([{ id: 'mwrBone', name: 'Cracked Bones', icon: 'mwrBone', short: 'Get through a whole attack clean and the giant cracks.', full: 'Block or dodge every hit of an attack clean and the giant cracks. With three cracks it comes apart, and she\'s open until her next turn while she puts it back together.' }]);
+  sfkGloss([{ id: 'mwrBone', name: 'Cracked Bones', icon: 'mwrBone', short: 'Block or dodge a whole attack clean to crack a bone.', full: 'Blocking or dodging every hit of an attack clean cracks the giant. With three cracks it comes apart, and she is Open until her next turn while she puts it back together.' }]);
 });

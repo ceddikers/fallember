@@ -154,8 +154,8 @@ KITS.mrtstar = { name: 'Her Star', art: 'mrtstar', thing: true, passive: true, n
   SFK_DMG.push((F, u) => (mrtIs(u) && u.mrtOut ? MRT_OPEN : 1)); SFK_AUTO.push((F, u, id, m, t) => (mrtIs(t) && t.mrtOut ? 20 : 0));
   SFK_STAT.push((F, u, add) => { if (!mrtIs(u)) return; const st = mrtStar(F, u); add(u.mrtOut ? 'mrtNo' : 'mrtSt'); if (st && st.mrtBent) add('mrtBent'); });
   sfkGloss([
-    { id: 'mrtSt', name: 'It Comes Back', icon: 'mrtSt', short: 'When she throws her star, it gets its own turns. Hits on her do a third more damage until she has it back.', full: 'Once Marit throws her star it has its own place in the turn order. While it\'s out, hits on her do a third more damage. Block the star clean when it comes round, and next time it hits her.' },
-    { id: 'mrtNo', name: 'Star Thrown', icon: 'mrtNo', short: 'She doesn\'t have her star. Hits on her do a third more damage.', full: 'Marit doesn\'t have her star, so hits on her do a third more damage. The star has its own turns. Block it clean when it comes round, and next time it hits her.' },
-    { id: 'mrtBent', name: 'Off Its Line', icon: 'mrtBent', short: 'You knocked the star off its line. On its next turn it hits her.', full: 'You blocked the star clean and knocked it off its line. On its next turn it hits Marit instead of you.' },
+    { id: 'mrtSt', name: 'It Comes Back', icon: 'mrtSt', short: 'When she throws her star, it gets its own turns. Hits on her do a third more damage until she has it back.', full: 'Once Marit throws her star, it has its own place in the turn order. While it is out, hits on her do a third more damage. Blocking the star CLEAN makes it hit her on its next turn.' },
+    { id: 'mrtNo', name: 'Star Thrown', icon: 'mrtNo', short: 'Does not have her star. Hits on her do a third more damage.', full: 'Marit does not have her star, so hits on her do a third more damage. The star has its own turns. Blocking it CLEAN makes it hit her on its next turn.' },
+    { id: 'mrtBent', name: 'Off Its Line', icon: 'mrtBent', short: 'The star is off its line. On its next turn it hits her.', full: 'A CLEAN block knocked the star off its line. On its next turn it hits Marit instead of the party.' },
   ]);
 }; if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

@@ -98,7 +98,7 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   },
   get CHOICES() { return this.phase2 ? this.kinds.filter(k => k !== 'haru').sort((a, b) => GT_WHO.indexOf(a) - GT_WHO.indexOf(b)).map(k => ({ label: `${k === 'hero' ? heroName() : KITS[k].name}'s ${gateThing(k)}`, go: 'edge', k })) : this.CH1; },
   CH1: [
-    { label: 'Ask for a match', sub: 'A hard fight. You keep going whether you win or lose', go: 'fight' },
+    { label: 'Ask for a match', sub: 'A hard fight. The run goes on after a win or a loss', go: 'fight' },
     { label: 'Read him his letter', sub: 'No fight. He sharpens one weapon: 12% more damage for the next 3 fights', go: 'letter' },
     { label: 'Go round the gate', sub: 'Nothing gained, nothing lost', go: 'pass' },
   ],

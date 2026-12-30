@@ -98,7 +98,7 @@ const CraftTabs = {
     const tx = x + P.length * 24 + 4;
     turnMark(who, tx, y - 1, hot);
     uiText(KITS[who].name.toUpperCase(), tx + 15, y + 8, { color: hot[1], track: 1 });
-    if (clears) uiText('Empties strap', x + w, y + 8, { color: HY.gold, align: 'right' });
+    if (clears) uiText('Empties Spare Strap', x + w, y + 8, { color: HY.gold, align: 'right' });
     uiText(was ? 'Replaces ' + gearName(was) : 'Empty ' + slotName(GEAR[id], who).toLowerCase() + ' slot', tx, y + 20, { color: HY.body });
     y += 33;
     if (!D.length) { uiText('No stat change.', x, y, { color: HY.dim }); return; }

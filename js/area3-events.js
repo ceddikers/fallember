@@ -243,7 +243,7 @@
         { name: 'THE PEDDLER', friends: { mage: 'laugh' }, cueWord: "likes", text: 'No, she likes it! I had to throw her lunch up!' },
       ],
       choices: [
-        { label: 'Pull her down', sub: '{hero} loses 40 HP. +50 gold, +1 Honey: a rare item that heals 20% of max HP and gives 2 Focus', fx: s => { RE.hurt(s, 'hero', 40); RE.gold(s, 50); RE.bottle('honey'); },
+        { label: 'Pull her down', sub: '{hero} loses 40 HP. +50 gold, +1 Honey each fight: restores 20% of max HP and 2 Focus', fx: s => { RE.hurt(s, 'hero', 40); RE.gold(s, 50); RE.bottle('honey'); },
           after: [
             { who: 'hero', mood: 'hurt', react: 'alert', friends: { mage: 'recoil' }, cueWord: 'bit', text: "She bit me!" },
             { who: 'mage', mood: 'worried', get text() { return Run.s?.roadMet?.includes('mule') && typeof picked === 'function' && picked('mule', 0) ? "You told us she only did that when she was scared!" : "Did we scare her?"; } },
@@ -251,7 +251,7 @@
             { name: 'THE PEDDLER', text: 'Well, you spoiled it for her.' },
             { say: 'They fill her saddlebags with rocks until all four feet stay on the ground. He pays them, and gives Sophie a jar of honey.' },
           ], gain: '+50 gold  ·  +1 Honey  ·  {hero} -40 HP' },
-        { label: 'Buy some honey', sub: '-30 gold. +2 Honey: a rare item that heals 20% of max HP and gives 2 Focus', need: s => s.gold >= 30, blocked: () => RE.room('honey', 2) ? '' : 'Need room for 2 Honey', fx: s => { RE.gold(s, -30); RE.bottle('honey', 2); },
+        { label: 'Buy some honey', sub: '-30 gold. +2 Honey each fight: restores 20% of max HP and 2 Focus', need: s => s.gold >= 30, blocked: () => RE.room('honey', 2) ? '' : 'Need room for 2 Honey', fx: s => { RE.gold(s, -30); RE.bottle('honey', 2); },
           after: [
             { name: 'THE PEDDLER', text: 'Now? You want to buy honey now?' },
             { who: 'mage', mood: 'neutral', friends: { hero: 'tilt' }, cueWord: 'jars', text: "Two jars, please. I can hold the rope while you get them." },
@@ -282,7 +282,7 @@
         { who: 'mage', mood: 'giggle', friends: { archer: 'lean' }, cueWord: 'sleeve', text: "Oh! It's going straight up my sleeve!" },
       ],
       choices: [
-        { label: 'Hold the canteens upside down', sub: '+2 Rainwater: puts out Burn and burning places for the whole party', fx: s => RE.bottle('rain', 2),
+        { label: 'Hold the canteens upside down', sub: '+2 Rainwater each fight: puts out Burn and burning places for the whole party', fx: s => RE.bottle('rain', 2),
           after: [
             { say: 'It works. They stand in a row with their canteens over the puddles, open end down.' },
             { who: 'archer', mood: 'neutral', friends: { duelist: 'soft' }, cueWord: 'tell', text: "Nobody tell the folks back home how long it took us to think of that." },

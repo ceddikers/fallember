@@ -56,7 +56,7 @@ const giaM = (id, name, o) => Object.assign({ name, who: 'arGiant', ranged: true
     arEnemy('arGiant', {
       name: 'The Giant', hp: 100000, str: 92, spd: 38, def: 30, res: 24, stagger: 100, weak: ['storm'], resist: ['earth', 'water'], x: GIA_X, y: 0, half: 'giaHalf', big: 'giaRun', bigAt: 0.2,
       moves: ['giaOne', 'giaShake', 'giaFlick', 'giaPour', 'giaStorm', 'giaShip', 'giaFist', 'giaShrug', 'giaOver', 'giaCaught', 'giaRun'], drill: ['giaOne', 'giaShake', 'giaFlick', 'giaPour', 'giaStorm', 'giaShip', 'giaFist', 'giaShrug', 'giaOver', 'giaCaught', 'giaRun'], late: ['giaShrug', 'giaOver', 'giaCaught'],
-      kit: { arCard: 'low' }, say: 'Block or dodge a whole attack clean and it adds a finger. At five it makes a fist. Block that clean and it\'s open.',
+      kit: { arCard: 'low' }, say: 'Block or dodge a whole attack clean to make it raise one more finger. At five fingers it makes a fist. Block or dodge the fist clean to make it Open.',
       ai: (F, u) => {
         const m = u.mem, N = u.giaN || 1; if (N >= 5) return sfkSay(u, 'giaFist'); if (!m.n) return sfkSay(u, 'giaOne');          // (it puts the first one down next to you)
         const L = (u.arHalf ? GIA_UP : GIA_PALM).filter(id => GIA_LV[id] <= N); return sfkPick(F, u, L.map(id => [id, (GIA_LV[id] === N ? 3 : GIA_LV[id] === N - 1 ? 2 : 1.3) * (u.arHalf && !GIA_PALM.includes(id) ? 1.5 : 1)]));

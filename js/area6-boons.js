@@ -22,18 +22,18 @@ if (typeof BOONS !== 'undefined') {
   const B6 = {
     twoCalls:     { party: true, tier: 2, name: 'Everybody Knows Somebody', text: 'Call for company twice per fight, once from each boat.', mod: { twoCalls: 1 }, ashNeeds: act(16) },
     allTogether:  { party: true, tier: 1, name: 'All Together', text: 'When a boat comes alongside, everyone recovers 10% HP.', mod: { allTogether: 0.1 }, ashNeeds: act(16) },
-    wellTrodden:  { party: true, tier: 1, name: 'Well-Trodden', text: 'Following your footprints can bring your next turn up to 40% sooner.', mod: { trod: 2 }, ashNeeds: act(17) },
-    inSteps:      { party: true, tier: 2, name: 'In Your Footsteps', text: "You can follow an ally's footprints as if they were yours.", mod: { inSteps: 1 }, ashNeeds: act(17) },
+    wellTrodden:  { party: true, tier: 1, name: 'Well-Trodden', text: 'Following their own footprints can bring a fighter\'s next turn up to 40% sooner.', mod: { trod: 2 }, ashNeeds: act(17) },
+    inSteps:      { party: true, tier: 2, name: 'In Your Footsteps', text: "Fighters can follow each other's footprints as well as their own.", mod: { inSteps: 1 }, ashNeeds: act(17) },
     noBench:      { party: true, tier: 1, name: 'No Bench', text: 'While everyone is standing, the party deals 8% more damage.', mod: { noBench: 0.08 } },
     halfStep:     { party: true, tier: 1, name: 'Half a Step Behind', text: 'Each time every active ally has had a turn, the bench recovers 4% HP.', mod: { halfStep: 0.04 } },
-    nearlyThere:  { party: true, tier: 1, name: 'Nearly There', text: "Each win this act adds 2% to the party's damage, up to 20%. Wins from before count.", mod: { nearlyThere: 0.02 } },
-    firstTwice:   { party: true, tier: 3, change: true, name: 'Up First', text: 'Whoever acts first in your party takes a second turn right away.', mod: { firstTwice: 1 } },
-    nothingTwice: { party: true, tier: 2, name: 'Nothing Twice', text: 'Use a different move from your last turn to deal 10% more damage.', mod: { nothingTwice: 0.1 } },
+    nearlyThere:  { party: true, tier: 1, name: 'Nearly There', text: "Each win this act adds 2% to the party's damage, up to 20%. Earlier wins this act count.", mod: { nearlyThere: 0.02 } },
+    firstTwice:   { party: true, tier: 3, change: true, name: 'Up First', text: 'In each fight, the first fighter to act takes a second turn right away.', mod: { firstTwice: 1 } },
+    nothingTwice: { party: true, tier: 2, name: 'Nothing Twice', text: 'A fighter who uses a different move than last turn deals 10% more damage.', mod: { nothingTwice: 0.1 } },
   };
   for (const id in B6) BOONS[id] = Object.assign({ area: 6, set: true }, B6[id]);
   const K6 = {
     kSmallBoat:   { name: 'The Small Boat', text: 'The first ally to fall this run gets back up with half their HP.', mod: { smallBoat: 0.5 } },
-    kFalseBottom: { name: 'The False Bottom', text: 'When this run ends, your three best boons are hidden away. Start the next run with one of them.' },
+    kFalseBottom: { name: 'The False Bottom', text: 'When this run ends, its three best boons are saved. The next run starts with a choice of one of them.' },
   };
   for (const id in K6) BOONS[id] = Object.assign({ party: true, keep: true, set: true, tier: 2 }, K6[id]);
 }
@@ -80,7 +80,7 @@ if (typeof Run !== 'undefined' && Run.afterFight && typeof RunUI !== 'undefined'
   const op0 = RunUI.open; RunUI.open = function (mode) {
     const s = Run.s; if (mode === 'map' && s && !s.result && (due || s.a6Hid)) {
       const on = k => !k || k === 'hero' || (s.party || []).some(p => p.kind === k), L = (due || s.a6Hid).filter(e => BOONS[boonId(e)] && on(boonWho(e))); due = null; s.a6Hid = null; delete Bank.story.falseBottom;
-      if (L.length) { this.reward = { gold: 0, boons: L, title: 'UNDER THE BOARDS', drops: [], embers: 0, plain: 'Choose one boon to bring back from your last run' }; op0.call(this, 'reward'); Sfx.play('a6Shut'); return; }
+      if (L.length) { this.reward = { gold: 0, boons: L, title: 'UNDER THE BOARDS', drops: [], embers: 0, plain: 'Choose one boon to bring back from the last run' }; op0.call(this, 'reward'); Sfx.play('a6Shut'); return; }
     }
     return op0.apply(this, arguments);
   };

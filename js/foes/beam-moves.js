@@ -52,7 +52,7 @@ function bmAuto(F, u, id, m, t) { if (!bmOn(F) || !t || t.side !== 'enemy' || bm
   const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (bmLit(F, u) && !u.down) add('bmLight'); };
 }; if (typeof clbAuto === 'function') late(); else globalThis.BM_LATE = late; }          // (called at the end of trade-moves.js)
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'bmLight', name: 'In the Light', icon: 'bmLight', short: 'Everything they do this turn does 50% more.', full: 'One place in the turn order is lit. Whoever\'s turn comes up there does 50% more with everything they do that turn, hits and heals. It works for enemies too. After that the light moves on to another place. Quick moves, pushes, breaking an enemy and swapping can all change who is standing there when it comes.' },
+  { id: 'bmLight', name: 'In the Light', icon: 'bmLight', short: 'Everything they do this turn does 50% more.', full: 'One place in the turn order is lit. Hits and heals made on that turn are 50% stronger. It works for enemies too. After that the light moves on to another place. Quick moves, pushes, breaking an enemy and swapping can all change who is standing there when it comes.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 // to try the rule on its own: tools/film.html?fight=a5Beam
 if (typeof FIGHTS !== 'undefined') FIGHTS.a5Beam = { name: 'The light goes round', beam: true, bmAt: 1, field: 'towerstair', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'quiet', x: 452, y: FIGHT_Y }] };

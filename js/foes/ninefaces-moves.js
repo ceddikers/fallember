@@ -111,5 +111,5 @@ KITS.ninefaces = { name: 'Nine Faces', art: 'ninefaces', elite: true, hp: 3300, 
 { const load = () => {
   RFE_KINDS.add('ninefaces'); sfkFights('ninefaces', 'Nine Faces', { low: 0.29, x: 492 }); for (const e of ['', 'Act', 'Low', 'One']) if (FIGHTS['ninefaces' + e]) FIGHTS['ninefaces' + e] = Object.assign({}, FIGHTS['ninefaces' + e], { field: 'lastbeachlate' });
   SFK_STAT.push((F, u, add) => { if (nfaIs(u)) add('nfaMask', nfaLeft(u)); });
-  sfkGloss([{ id: 'nfaMask', name: 'Masks', icon: 'nfaMask', short: 'How many it has left. Block the last hit of a move clean and that mask breaks.', full: 'Each mask is another fighter, with a move of its own. Block the last hit of that move clean and the mask breaks for good. Breaking its guard breaks the one it has on. It uses all the ones it has left at the end.' }]);
+  sfkGloss([{ id: 'nfaMask', name: 'Masks', icon: 'nfaMask', short: 'Masks left. Blocking the last hit of a move CLEAN breaks its mask.', full: 'Each mask is another fighter, with a move of its own. Blocking the last hit of that move CLEAN breaks the mask for the rest of the fight. Filling its stagger bar breaks the mask it has on. Near the end it uses every mask it has left.' }]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

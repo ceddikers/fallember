@@ -24,7 +24,7 @@
 
 const DL_SUITS = {          // fly: how long it is in the air. say: how it flies, for the notes
   blade: { name: 'Blade', fly: 0.26, say: 'flat and fast' },
-  cup: { name: 'Cup', fly: 1.05, say: 'high and slow, and drops on your head' },
+  cup: { name: 'Cup', fly: 1.05, say: 'high and slow, and drops from above' },
   leaf: { name: 'Leaf', fly: 0.8, say: 'out wide, and in from the side' },
   stone: { name: 'Stone', fly: 0.66, skip: 0.36, say: 'low, skips off the floor once, then hits' },
 };

@@ -13,65 +13,65 @@
 const SIG_BOONS = {
   // ---- the hero
   burningGround: { for: 'hero', move: 'Three cuts', kind: 'fire', name: 'Burning Ground', mod: { sigGround: 1 }, lv: [
-    'The last hit of Three cuts ignites the ground. The foe gains Burn each turn for 2 turns.',
-    'The last hit of Three cuts ignites the ground. The foe gains Burn each turn for 3 turns.',
-    'The last hit of Three cuts ignites the ground. The foe gains Burn each turn for 4 turns.'] },
+    'The last hit of Three cuts ignites the ground. The enemy gains Burn each turn for 2 turns.',
+    'The last hit of Three cuts ignites the ground. The enemy gains Burn each turn for 3 turns.',
+    'The last hit of Three cuts ignites the ground. The enemy gains Burn each turn for 4 turns.'] },
   returnCut: { for: 'hero', move: 'Counter', kind: 'blade', name: 'Return Cut', mod: { sigReturn: 1 }, lv: [
     "Follow each counter with a free cut for 50% of its damage.",
     "Follow each counter with a free cut for 75% of its damage.",
     "Follow each counter with a free cut for the same damage."] },
   flare: { for: 'hero', move: 'Three cuts', kind: 'fire', name: 'Flare', mod: { sigFlare: 1 }, lv: [
-    'Land every hit of Three cuts CLEAN. The final hit bursts and strikes all other foes for half of its damage.',
-    'Land every hit of Three cuts CLEAN. The final hit bursts and strikes all other foes for three quarters of its damage.',
-    'Land every hit of Three cuts CLEAN. The final hit bursts and strikes all other foes just as hard.'] },
+    'Land every hit of Three cuts CLEAN. The final hit bursts and strikes all other enemies for half of its damage.',
+    'Land every hit of Three cuts CLEAN. The final hit bursts and strikes all other enemies for three quarters of its damage.',
+    'Land every hit of Three cuts CLEAN. The final hit bursts and strikes all other enemies for its full damage.'] },
   // ---- the mage
   overflow: { for: 'mage', move: 'Attack spells', kind: 'spell', name: 'Overflow', mod: { sigOverflow: 1 }, lv: [
-    "Cast a spell with all CLEAN presses. A copy hits another foe for 40% of the spell's damage. A lone foe takes both hits.",
-    "Cast a spell with all CLEAN presses. A copy hits another foe for 60% of the spell's damage. A lone foe takes both hits.",
-    "Cast a spell with all CLEAN presses. A copy hits another foe for 80% of the spell's damage. A lone foe takes both hits."] },
+    "Cast a spell with all CLEAN presses. A copy hits another enemy for 40% of the spell's damage. A lone enemy takes both hits.",
+    "Cast a spell with all CLEAN presses. A copy hits another enemy for 60% of the spell's damage. A lone enemy takes both hits.",
+    "Cast a spell with all CLEAN presses. A copy hits another enemy for 80% of the spell's damage. A lone enemy takes both hits."] },
   brittle: { for: 'mage', move: 'Frost spells', kind: 'frost', name: 'Brittle', mod: { sigBrittle: 1 }, lv: [
     'Frost spells inflict Chill. The next physical hit shatters Chill and deals 80% more.',
     'Frost spells inflict Chill. The next physical hit shatters Chill and deals 120% more.',
     'Frost spells inflict Chill. The next physical hit shatters Chill and deals 160% more.'] },
   springRain: { for: 'mage', move: 'Water spells', kind: 'water', name: 'Spring Rain', mod: { sigRain: 1 }, lv: [
-    'Her water spells also heal the fighter with the lowest HP, for 8% of their max HP.',
-    'Her water spells also heal the fighter with the lowest HP, for 12% of their max HP.',
-    'Her water spells also heal the fighter with the lowest HP, for 16% of their max HP.'] },
+    'Sophie\'s water spells also heal the fighter with the lowest HP, for 8% of their max HP.',
+    'Sophie\'s water spells also heal the fighter with the lowest HP, for 12% of their max HP.',
+    'Sophie\'s water spells also heal the fighter with the lowest HP, for 16% of their max HP.'] },
   // ---- the duelist
   riposteStep: { for: 'duelist', move: 'Dodge', kind: 'marks', name: 'Riposte Step', mod: { sigStep: 1 }, lv: [
     "A successful dodge leaves 1 Mark on the attacker.",
     "A successful dodge leaves 2 Marks on the attacker.",
     "A successful dodge leaves 3 Marks on the attacker."] },
   encore: { for: 'duelist', move: 'Finishers', kind: 'marks', name: 'Encore', mod: { sigEncore: 1 }, lv: [
-    'If his finisher knocks an enemy out, half the Marks it used (rounded up) jump to the next enemy.',
-    'If his finisher knocks an enemy out, all the Marks it used jump to the next enemy, gold ones too.',
-    'If his finisher knocks an enemy out, all the Marks it used jump to the next enemy, gold ones too, and 1 more.'] },
+    'If Simon\'s finisher knocks out an enemy, half the Marks it used (rounded up) jump to the next enemy.',
+    'If Simon\'s finisher knocks out an enemy, all the Marks it used jump to the next enemy, golden Marks included.',
+    'If Simon\'s finisher knocks out an enemy, all the Marks it used jump to the next enemy, golden Marks included, plus 1 more.'] },
   afterimage: { for: 'duelist', move: 'Passata', kind: 'marks', name: 'Afterimage', mod: { sigEcho: 1 }, lv: [
     'Simon\'s double repeats the last cut of Passata for 80% of its damage.',
     'Simon\'s double repeats the last cut of Passata for 110% of its damage.',
     'Simon\'s double repeats the last cut of Passata for 140% of its damage.'] },
   // ---- the archer
   ricochet: { for: 'archer', move: 'Shots', kind: 'arrow', name: 'Ricochet', mod: { sigRicochet: 1 }, lv: [
-    "A CLEAN release ricochets to another foe for 40% of the shot's damage. A lone foe takes both hits.",
-    "A CLEAN release ricochets to another foe for 60% of the shot's damage. A lone foe takes both hits.",
-    "A CLEAN release ricochets to another foe for 80% of the shot's damage. A lone foe takes both hits."] },
+    "A CLEAN release ricochets to another enemy for 40% of the shot's damage. A lone enemy takes both hits.",
+    "A CLEAN release ricochets to another enemy for 60% of the shot's damage. A lone enemy takes both hits.",
+    "A CLEAN release ricochets to another enemy for 80% of the shot's damage. A lone enemy takes both hits."] },
   pinned: { for: 'archer', move: 'Pinning Shot', kind: 'arrow', name: 'Pinned', mod: { sigPin: 1 }, lv: [
-    "A CLEAN Pinning Shot delays that foe by an extra 30% of a turn.",
-    "A CLEAN Pinning Shot delays that foe by an extra 50% of a turn.",
-    "A CLEAN Pinning Shot delays that foe by an extra 70% of a turn."] },
+    "A CLEAN Pinning Shot delays the enemy by an extra 30% of a turn.",
+    "A CLEAN Pinning Shot delays the enemy by an extra 50% of a turn.",
+    "A CLEAN Pinning Shot delays the enemy by an extra 70% of a turn."] },
   fireArrows: { for: 'archer', move: 'Shots', kind: 'arrow', name: 'Fire Arrows', mod: { sigFireArrow: 1 }, lv: [
-    'Her shots set Burn on an enemy {hero} hit on his last turn.',
-    'Her shots set 2 Burn on an enemy {hero} hit on his last turn.',
-    'Her shots set 3 Burn (the most) on an enemy {hero} hit on his last turn.'] },
+    'Tess\'s shots set Burn on an enemy {hero} hit on his last turn.',
+    'Tess\'s shots set 2 Burn on an enemy {hero} hit on his last turn.',
+    'Tess\'s shots set 3 Burn (the maximum) on an enemy {hero} hit on his last turn.'] },
   // ---- the healer
   ringingNote: { for: 'healer', move: 'Songs', kind: 'song', name: 'Ringing Note', mod: { sigRing: 1 }, lv: [
-    'Get every answer CLEAN. The last note also hits the front enemy, as hard as her Lantern Song.',
-    'Get every answer CLEAN. The last note also hits the front enemy, one and a half times as hard as her Lantern Song.',
-    'Get every answer CLEAN. The last note also hits the front enemy, twice as hard as her Lantern Song.'] },
+    'Time every note CLEAN. The last note also hits the front enemy, as hard as Lantern Song.',
+    'Time every note CLEAN. The last note also hits the front enemy, one and a half times as hard as Lantern Song.',
+    'Time every note CLEAN. The last note also hits the front enemy, twice as hard as Lantern Song.'] },
   overflowingCup: { for: 'healer', move: 'Heals', kind: 'song', name: 'Overflowing Cup', mod: { sigCup: 1 }, lv: [
-    'When her heal is more than someone needs, half of the extra becomes a ward on them (up to 30% of their max HP).',
-    'When her heal is more than someone needs, 75% of the extra becomes a ward on them (up to 30% of their max HP).',
-    'When her heal is more than someone needs, all of the extra becomes a ward on them (up to 30% of their max HP).'] },
+    'When Celestia heals an ally past full HP, half of the extra becomes a ward on that ally (up to 30% of max HP).',
+    'When Celestia heals an ally past full HP, 75% of the extra becomes a ward on that ally (up to 30% of max HP).',
+    'When Celestia heals an ally past full HP, all of the extra becomes a ward on that ally (up to 30% of max HP).'] },
   bellToll: { for: 'healer', move: 'Songs', kind: 'song', name: 'Bell Toll', mod: { sigToll: 1 }, lv: [
     'Celestia\'s third song each fight gives everyone 1 Focus.',
     'Celestia\'s third song each fight gives everyone 2 Focus.',
@@ -82,11 +82,11 @@ for (const id in SIG_BOONS) Object.assign(SIG_BOONS[id], { sig: true, tier: 2, t
 // The pair boons: pair, the two it is for; needs, for each, the signature boons that count
 const PAIR_BOONS = {
   steam: { party: true, pair: ['hero', 'mage'], needs: { hero: ['burningGround', 'flare'], mage: ['springRain'] }, move: 'Water spells', name: 'Steam', mod: { pairSteam: 1 },
-    text: "When she casts a water spell while an enemy has Burn, steam bursts out and hits every enemy." },
+    text: "When Sophie casts a water spell while an enemy has Burn, steam bursts out and hits every enemy." },
   huntingMark: { party: true, pair: ['duelist', 'archer'], needs: { duelist: ['riposteStep', 'encore', 'afterimage'], archer: ['ricochet', 'pinned', 'fireArrows'] }, move: 'Shots', name: 'Hunting Mark', mod: { pairHunt: 1 },
-    text: "Her shots that land on an enemy he has Marked add 1 more Mark." },
+    text: "Tess's shots add 1 Mark to an enemy that already has Simon's Marks." },
   lanternFire: { party: true, pair: ['hero', 'healer'], needs: { hero: ['burningGround', 'returnCut', 'flare'], healer: ['ringingNote', 'overflowingCup', 'bellToll'] }, move: 'Heals', name: 'Lantern Fire', mod: { pairLantern: 1 },
-    text: "Her heals also give {hero} an ember of Heat." },
+    text: "Celestia's heals also give {hero} 1 ember of Heat." },
 };
 for (const id in PAIR_BOONS) Object.assign(PAIR_BOONS[id], { tier: 2, set: true });
 Object.assign(BOONS, SIG_BOONS, PAIR_BOONS);
@@ -98,7 +98,7 @@ const BOON_LV2 = {
   dressing: 'Everyone heals 100 HP after each won fight.',
   deepBreath: 'Bracing heals 16% of max HP.',
   hammerWrist: 'Counters fill stagger 125% more.',
-  firstLight: 'Deal double damage on your first turn in each fight.',
+  firstLight: 'Double damage on the first turn of each fight.',
   reapersDue: 'Knocking out an enemy gives 2 Focus and heals 10% of max HP.',
   bloodPrice: 'A critical hit heals 6% of max HP, once per turn.',
   barbs: 'Blocking a hit in time hurts the attacker for 150% of its damage.',

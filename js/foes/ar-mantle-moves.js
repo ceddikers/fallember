@@ -60,7 +60,7 @@ axmLoad(() => {
   MOVES.mtlHalf = axmBare('arMantle', 'IT OPENS ITS EYES', MTL_HALF.end, 'half');
   arEnemy('arMantle', {
     name: 'Mantle, In the Last Dragon\'s Skin', hp: 90000, str: 140, spd: 90, def: 28, res: 28, stagger: 110, weak: ['frost'], resist: ['fire'], x: MTL_X, row: true, half: 'mtlHalf', big: 'mtlLast', bigAt: 0.22, late: ['mtlFour', 'mtlTwo', 'mtlJaws', 'mtlBurn', 'mtlLast'],
-    moves: ALL, drill: ALL, say: 'However long she breathes in, that\'s how long it takes to come out again. Count while the blue light on the floor runs from you to her, and count the same again while it runs back. It hits when it reaches your feet. Every whole attack you get through clean tears a strip off the skin. After three of those it can\'t breathe, and she\'s open.',
+    moves: ALL, drill: ALL, say: 'Her breath takes as long to come out as to go in. Count while the blue light on the floor runs from the target to her, then count the same again while it runs back. It hits when it is back at the target\'s feet. Every whole attack blocked or dodged clean tears a strip off the skin. After three strips it cannot breathe, and she is Open.',
     ai: mtlNext, set: (F, u) => { u.mem.mtN = 2; }, setHalf: (F, u, quick) => { if (quick) u.axP = 1; },
     hit: (F, u, a, b) => { if (a.id === 'mtlLast') axmLost(F, a, b, 'mtZ', MTL_ULT.T.map(t => t + 0.55)); if (b.def.mtZ && !a.sf.st.gone) { a.sf.st.gone = true; u.axP = 2; } },
     end: (F, u, a, r) => { if (!/^mtl/.test(a.id)) return; if (a.id === 'mtlHalf') { u.axP = 1; return; } if (r.n && r.all && !u.down) axmCount(F, u, 'mtS', 3, 'mtlTear', 'skin'); },
@@ -72,5 +72,5 @@ axmLoad(() => {
   const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = mtlOf(F); if (u) { u.axP = 0; u.mtS = 0; } return F; };
   KITS.arMantle.arCard = 'low'; KITS.arMantle.arDef = def => { def.arRow = true; };
   arFights('arMantle', 'ardragon');
-  sfkGloss([{ id: 'mtlSkin', name: 'The Skin', icon: 'mtlSkin', short: 'Get through a whole attack clean and a strip of the skin tears off.', full: 'Block or dodge every hit of an attack clean and a strip of the dragon\'s skin tears off. After three it can\'t breathe, and she\'s open until her next turn.' }]);
+  sfkGloss([{ id: 'mtlSkin', name: 'The Skin', icon: 'mtlSkin', short: 'Block or dodge a whole attack clean to tear off a strip of skin.', full: 'Blocking or dodging every hit of an attack clean tears off a strip of the dragon\'s skin. After three strips it cannot breathe, and she is Open until her next turn.' }]);
 });

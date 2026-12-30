@@ -83,7 +83,7 @@ Object.assign(MOVES, {
   tlrHem: Object.assign({ name: 'Hem', who: 'tailor', delay: 1.15, prep: tlrHemPlan, lead: [], blows: tlrBare(4), tail: tlrTail('heHf'), end: 1.5, camTall: 112 }, TLR_ROW),
   tlrHole: { name: 'Pattern Cutting', who: 'tailor', ranged: true, delay: 1.2, prep: tlrHolePlan, lead: [], blows: tlrBare(2), tail: tlrTail('hoN', 0.34), end: 1.5, camTall: 140 },
   tlrWear: { name: 'Wear It', who: 'tailor', hint: 'Uses the last piece they took', ranged: true, bare: true, delay: 0.7, prep: tlrWearPlan, lead: [], blows: [], tail: [], end: 1.7 },
-  tlrAdmire: { name: 'Finished', who: 'tailor', hint: "They're looking at the skirt, not at you", ranged: true, bare: true, delay: 1.0, prep: tlrAdmirePlan, lead: [], blows: [], tail: [], end: 2.7 },
+  tlrAdmire: { name: 'Finished', who: 'tailor', hint: "They look at the skirt and do not attack", ranged: true, bare: true, delay: 1.0, prep: tlrAdmirePlan, lead: [], blows: [], tail: [], end: 2.7 },
   tlrFold: { name: 'Fold', who: 'tailor', ranged: true, spread: 'row', mix: true, delay: 1.25, prep: tlrFoldPlan, lead: [], blows: tlrBare(3), tail: [[0.7, 'foD', 0], [0.94, 'foU', 0.2], [1.12, 'runB', 0.16], [1.56, 'runB', 0], [1.8, 'idle', 0.24]], end: 1.9, camTall: 140 },
   tlrTwo: Object.assign({ name: 'Two Hands', who: 'tailor', delay: 1.2, prep: tlrTwoPlan, lead: [], blows: tlrBare(6), tail: tlrTail('twXf', 0.4), end: 1.56, camTall: 116 }, TLR_ROW),
   tlrSecond: Object.assign({ name: 'Second Fitting', who: 'tailor', delay: 1.25, prep: tlrSecondPlan, lead: [], blows: tlrBare(2), tail: [[0.34, 'ftCf', 0], [0.52, 'ftBk', 0.18], [0.7, 'run', 0.18], [1.2, 'run', 0], [1.44, 'idle', 0.24]], end: 1.46, camTall: 116 }, TLR_ROW),

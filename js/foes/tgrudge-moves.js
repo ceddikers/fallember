@@ -106,8 +106,8 @@ function tkStatuses(F, u, add) {
   add('grudge', u.mem.rage || 0);
 }
 if (typeof GLOSSARY !== 'undefined') {
-  const e = { id: 'grudge', name: 'Grudge', icon: 'grudge', unit: 'rage', short: 'It goes for whoever hurt it most. At 3 rage it rampages. Swap them out to lose it.',
-    full: 'A Tusker remembers who hurt it most since its last turn and goes for them. Each turn it keeps the same grudge, its rage grows. At three it rampages: it runs right through them twice. Swap that fighter out and it loses them.' };
+  const e = { id: 'grudge', name: 'Grudge', icon: 'grudge', unit: 'rage', short: 'Attacks whoever hurt it most. At 3 rage it rampages. A swap ends the grudge.',
+    full: 'A Tusker remembers who hurt it most since its last turn and attacks them. Each turn it keeps the same grudge, its rage grows. At three it rampages: it runs right through them twice. Swapping that fighter out ends the grudge.' };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 function tkIcons() {

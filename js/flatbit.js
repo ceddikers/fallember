@@ -37,7 +37,7 @@ const FLB_ACT = 18, flbPast = () => a5Past('flatbit'), flbDone = () => !!(flbPas
   A5_AFTER_AT.flatbit = 'flatbit';
 }
 // ---------------------------------------------------------------- on the map: two rings of flames on a flat bit of sand, two swords crossed over them, and the sun just coming over
-a5Secret('flatbit', { kind: 'lastsis', acts: [FLB_ACT], row: 3, name: 'HIS SISTER', tag: 'THE FLAT BIT', col: '#ffb878', her: true, say: '{hsis} has her own stop on the map from your next run on.' }, P => {
+a5Secret('flatbit', { kind: 'lastsis', acts: [FLB_ACT], row: 3, name: 'HIS SISTER', tag: 'THE FLAT BIT', col: '#ffb878', her: true, say: '{hsis} has her own stop on the map from the next run on.' }, P => {
   P.box(0, 3, 26, 9, '#5a86c8'); P.box(0, 3, 26, 3, '#3c5ca4'); P.disc(20, 8, 4, '#ffe08c'); P.disc(20, 8, 2.6, '#fffbe0'); P.box(0, 11, 26, 9, '#d8a86c'); P.box(0, 11, 26, 1, '#5c8c58'); P.box(0, 12, 26, 1, '#f0cc90'); P.box(0, 18, 26, 2, '#a8784c');
   for (const [x, y, a, b] of [[2, 15, '#ff8c30', '#fff0c0'], [6, 17, '#ff8c30', '#fff0c0'], [9, 14, '#ff8c30', '#fff0c0'], [16, 14, '#e8487c', '#ffe8c8'], [19, 17, '#e8487c', '#ffe8c8'], [23, 15, '#e8487c', '#ffe8c8']]) { P.box(x, y - 1, 2, 3, a); P.px(x, y - 2, a); P.px(x, y + 1, b); P.px(x + 1, y, b); }
   P.line(5, 2, 17, 15, '#1c1024', 3); P.line(20, 2, 8, 15, '#1c1024', 3); P.line(5, 2, 17, 15, '#d4d8ec', 1.6); P.line(20, 2, 8, 15, '#ff9a4c', 1.6); P.line(5, 1, 16, 13, '#ffffff', 0.8); P.line(19, 2, 9, 13, '#ffe0a0', 0.8); P.line(14, 15, 19, 12, '#8a5cc8', 1.6); P.line(6, 12, 11, 15, '#a82c2c', 1.6); P.line(17, 15, 19, 17, '#5a3592', 1.8); P.line(8, 15, 6, 17, '#3a2018', 1.8);

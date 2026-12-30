@@ -46,7 +46,7 @@ if (typeof View !== 'undefined') {
 const ftpUi = () => {
   const M = Menu, aim = () => { const F = App.F; if (!F || !ftpOn(F) || M.mode !== 'target' || !F.turn) return 0; const m = M.previewMove(), v = m && F.units[M.targetId()]; return m && v && v.side === 'enemy' && !m.all && !m.ally && !m.party ? ftpSooner(F, F.turn, v) : 0; };
   const pd0 = M.previewDelay; M.previewDelay = function () { const d = pd0.apply(this, arguments), k = d === undefined ? 0 : aim(); return k ? d * (1 - k) : d; };
-  const dr = M.draw; M.draw = function (t) { const r = dr.call(this, t), k = aim(); if (k) { const F = App.F, v = F.units[M.targetId()], w = View.of(v), P = View.toUI(w.x, w.y + 14); if (P) uiText('YOUR FOOTPRINTS: NEXT TURN ' + Math.round(k * 100) + '% SOONER', P.x, P.y, { color: HY.gold, align: 'center', edge: 'line' }); } return r; };
+  const dr = M.draw; M.draw = function (t) { const r = dr.call(this, t), k = aim(); if (k) { const F = App.F, v = F.units[M.targetId()], w = View.of(v), P = View.toUI(w.x, w.y + 14); if (P) uiText('FOOTPRINTS: NEXT TURN ' + Math.round(k * 100) + '% SOONER', P.x, P.y, { color: HY.gold, align: 'center', edge: 'line' }); } return r; };
 };
 if (typeof Menu !== 'undefined') ftpUi(); else document.addEventListener('DOMContentLoaded', () => { if (typeof Menu !== 'undefined') ftpUi(); });
 if (typeof COACH !== 'undefined') {

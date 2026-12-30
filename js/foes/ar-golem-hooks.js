@@ -3,7 +3,7 @@
 // Loads after everything else of its: js/fields-arena-quarry.js, js/foes/ar-golem-moves.js, ar-golem.js, ar-golem-fx.js
 if (typeof FOE_WORD !== 'undefined') FOE_WORD.arGolem = 'It'; if (typeof FOE_PROPER !== 'undefined') FOE_PROPER.add('arGolem');
 if (typeof clbIcons === 'function') clbIcons(A => { A.gmAOff = { pal: { k: '#0c0a0e', a: '#605850', b: '#a29886', c: '#e8e0cc', o: '#ff9a2c', y: '#ffe0a0' }, rows: ['.bcc...', 'bbbck..', 'abbk.o.', '.ak.oyo', '....bo.', '.k.bcc.', '..kabbk'] }; });
-if (typeof sfkGloss === 'function') sfkGloss([{ id: 'gmAOff', name: 'Stones Off', icon: 'gmAOff', short: 'When three are off, it has to stop and pull new ones out.', full: 'Block a whole attack clean and the stone that hit you drops off it. When three are off, it has to stop and pull new ones out, and everything does 50% more damage to it until its next turn.' }]);
+if (typeof sfkGloss === 'function') sfkGloss([{ id: 'gmAOff', name: 'Stones Off', icon: 'gmAOff', short: 'With three stones off, it stops to pull new ones out.', full: 'Blocking or dodging a whole attack clean knocks off the stone that hit. With three stones off, it has to stop and pull new ones out, and it takes 50% more damage until its next turn.' }]);
 if (typeof sfkHook === 'function') {
   const w = o => (o.b.tgt && gmAV() && gmAV().u.arHalf ? GMA_W5 : GMA_T5);
   sfkHook('arGolem', {

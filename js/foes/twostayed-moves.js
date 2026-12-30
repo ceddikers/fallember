@@ -94,7 +94,7 @@ function twsTie(F, u, why) { const L = twsPair(F); if (!L) return; F.twsL = L; f
   const fu0 = fightUpdate; fightUpdate = function (F) { if (F.twsL && !twsLive(F)) { const L = F.twsL; F.twsL = null; fightEmit(F, 'twsCut', { a: L[0], b: L[1] }); } return fu0(F); };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'twsTied', name: 'Tied', icon: 'twsTied', short: 'When the Two hurt one of you, the other feels part of it. Swap one out to break it.', full: 'The Two Who Stayed have tied your two closest fighters together. When they hurt one, the other loses 45% as much health. Swap either of them out and the thread breaks, until the Two tie another.' },
+  { id: 'twsTied', name: 'Tied', icon: 'twsTied', short: 'When the Two hurt one, the other also loses HP. Swap one out to break the thread.', full: 'The Two Who Stayed have tied together the two fighters with the strongest bond. When they hurt one, the other loses 45% as much HP. Swapping either of them out breaks the thread, until the Two tie another.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function twsStatuses(F, u, add) { const L = twsLive(F); if (L && L.includes(u)) add('twsTied'); }
 function twsAuto() { return 0; }

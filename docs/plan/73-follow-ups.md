@@ -71,7 +71,7 @@ Cut In or Cover Fire. That way none of them is ever a wasted pick.
 | **Charge Up** | Common | Follow-ups fill the ultimate ring a little. |
 | **Cheap Shot** | Rare | Follow-ups make the enemy Weakened for 1 turn. |
 | **Easy Target** | Rare | Follow-ups on broken enemies are always critical hits. |
-| **Pile On** | Rare | When two fighters follow up on the same move, the second one deals double damage. |
+| **Pile On** | Rare | Two fighters can follow up on the same attack. (Changed 2026-12-30, section 13. Before: the second one dealt double damage.) |
 | **Double Up** | Rare | The first follow-up after each enemy's turn happens twice. |
 | **Everyone In** | Epic | When an enemy breaks, everyone else on the field follows up on it. |
 | **Better Together** | Has a cost | Follow-ups deal double damage. The cost: all other attacks deal 15% less. |
@@ -226,3 +226,56 @@ In elite and boss fights it goes from 13% to 49%, and with 90% clean presses fro
 **How strong:** by itself about 11% more damage, over two common fights and the Black Sun. The other level 30 upgrades tried the same way gave 0 to 6%, so it
 is the strongest of them for damage. A 10% bonus for the party instead of 15% made no difference that could be measured, so that stays: most of it is Ash's own
 Heat, which makes his hits stronger and Burn more often.
+
+## 13. One follow-up per attack (2026-12-30)
+
+The user: "i think followups might get too much can we figure out a good limit", then "Build it".
+
+**The rule.** One fighter follows each attack. If several are ready, the one whose last follow-up is longest ago goes. Everyone who is ready goes, the bench
+too, when the attack broke an enemy. On Stopwatch's free attack everyone on the field goes. Pile On makes it two. An enemy attack that Sentry's Coat answers
+is an attack too: one of them hits back.
+
+Hitting back (Sentry's Coat, Far Light) doesn't cost anyone their turn. A break by an enemy's own rules during an ally's attack, like the Porter losing his last bag,
+brings everyone too. Cut In and Everyone In still only answer a full stagger bar. When Tess's own CRIT calls her and it is someone else's turn, her luck isn't used up.
+
+**Why not a cooldown for each fighter:** it halves a single follow-up boon, and three fighters could still follow one attack. **Why not two per attack:** it
+barely changed anything.
+
+57 fights from all six areas, the bot at 75% clean, before and after:
+
+| Build | Follow-ups per attack | Attacks with 3 or more | Share of damage | Seconds a fight |
+|---|---|---|---|---|
+| One boon | 0.26, same | none | 5%, same | 56, same |
+| Two boons and the Warm-Up Jacket | 0.62, now 0.52 | 1%, now 0% | 10%, now 8% | 54, same |
+| Four boons, two boosts, two pieces, Cut In | 1.07, now 0.78 | 7%, now 1% | 29%, now 25% | 44, now 46 |
+| Nearly everything, without Pile On | 1.66, now 1.05 | 27%, now 3% | 38%, now 33% | 33, now 35 |
+| Nearly everything, with Pile On | 1.62, now 1.34 | 24%, now 4% | 42%, now 35% | 30, now 34 |
+
+**To watch:** the biggest builds still win in a little over half the time of ten usual boons (about 60 seconds). If that is too easy, lower the damage first.
+
+**Where it is:** fuRoom, fuWaited and fuQueue in js/engine.js. u.fuAt is when a fighter last followed up, kept by followHit. fuShotAt asks the same queue, so
+Tess only draws early when the arrow is hers. Rules check: tools/follow-up-check.js.
+
+## 14. Seeing it coming (2026-12-30)
+
+The user: "Should we have 'how followup occurs/followup condition' written on their profile? If a character were to trigger a followup, should it be reflected
+in the turn selection?", then "yeah i think that's good just make sure it's not so like in your face". The numbers of section 13 stay as they are.
+
+**While aiming:** small faces left of the NOW card (13 px, 85% opaque, a thin line under each, no sound, no movement but a short fade). They show who follows if every
+press is clean. Tess has a percentage when she needs a critical hit, and then so does whoever goes when she doesn't. Nothing shows before the aiming starts, when
+nobody would follow, or when the attack wins the fight.
+
+**On their page of the party menu:** a FOLLOW-UP line above EQUIPPED, only for fighters who have one. Signal Lamp and Stopwatch call others, so they are only on the item itself.
+
+**How it knows:** fuNext in js/followup-next.js works out how the enemies would stand after the attack (js/foresee.js) and asks the game's own rules, fuJobs and fuQueue.
+A new follow-up that goes through fuJobs shows up by itself. It needs a line in fuWhen for the party menu. A new rule that makes a critical hit certain
+has to be added to `sure` in fuNextOf as well.
+
+**How right it is** (bot fights with four builds, tools/audit/followup-next.js): with every press clean, someone named without a percentage came 97% of the time. The rest is mostly a lucky
+critical hit that felled the enemy early. Tess: 68% said, 69% came. Asking changes nothing in a fight (108 fights played with and without it).
+A missed press can change who comes. The hover text says "if your presses are clean".
+
+**Fixed on the way:** the Warm-Up Jacket counted 1 instead of 2 for attacks whose keys all come first (pair moves, film ultimates), against its own text. The damage number shown while aiming now counts
+the stagger from Weak Points, Breaker and Crater, so it sees a break those cause halfway through a move.
+
+**Left out on purpose:** Sore Spot's and Glass Shard's stagger, and a few enemies' own rules (a rider's horse leaving, an enemy that opens by itself).

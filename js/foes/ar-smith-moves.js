@@ -81,7 +81,7 @@ function smiNext(F, u) {
     arEnemy('arSmith', {
       name: 'The Ember Smith', hp: 60000, str: 120, spd: 34, def: 24, res: 18, stagger: 110, weak: ['frost'], resist: ['fire'], x: SMI_X, y: 0, row: true, half: 'smiLift', big: 'smiTop', ai: smiNext,
       moves: ['smiWork', 'smiQuench', 'smiTurn', 'smiSparks', 'smiRivet', 'smiLong', 'smiNail', 'smiFlat', 'smiEdge', 'smiTop', 'smiBoth', 'smiLeft'], late: ['smiLong', 'smiNail', 'smiFlat', 'smiEdge', 'smiTop', 'smiBoth', 'smiLeft'],
-      say: 'Tap, tap, STRIKE. Press on the third one, never on the taps.',
+      say: 'Tap, tap, STRIKE. Press on the strike, never on the taps.',
       set: (F, u, id) => { u.mem.smiMet = u.mem.smiGo = true; if (id === 'smiBoth' || id === 'smiLeft') smiLast(F, u, true); }, setHalf: (F, u, quick) => { if (quick) smiPlace(F, u, 1, true); },
       start: (F, u, a) => { u.smiTie = null; if (a.id === 'smiLift') { u.smiAt = 1; } },
       // (the third clean block is as good as the first: the notch goes where you were standing, the second one there a bit to the side of it)
@@ -92,7 +92,7 @@ function smiNext(F, u) {
       stat: (F, u, add) => { const n = (u.smiN || []).length; if (n && !u.smiEnd) add('smiNotch', n); },
     });
     arFights('arSmith', 'arhall');
-    sfkGloss([{ id: 'smiNotch', name: 'Notches', icon: 'smiNotch', short: 'Notches in his sword. It misses whoever stands where one is.', full: 'Block a strike of The Work clean (a dodge doesn\'t count) and it leaves a notch in the sword where you stood, three at most. Once he swings the sword, each notch makes it miss you there once. And the sword breaks at every one of them in his big move, which makes the last blow a sixth weaker each time.' }]);
+    sfkGloss([{ id: 'smiNotch', name: 'Notches', icon: 'smiNotch', short: 'Notches in his sword. It misses anyone standing at a notch.', full: 'Blocking a strike of The Work clean leaves a notch in the sword where the fighter stood, three at most. A dodge does not count. Once he swings the sword, each notch makes it miss that spot once. In his big move the sword breaks at every notch, and each notch makes the last blow a sixth weaker.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

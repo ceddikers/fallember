@@ -102,8 +102,8 @@ KITS.shadowplayer = { name: 'The Shadow Player', art: 'shadowplayer', elite: tru
   sfkFights('shadowplayer', 'The Shadow Player', { low: 0.29, x: 474 }); for (const k of ['shadowplayer', 'shadowplayerAct', 'shadowplayerLow', 'shadowplayerOne']) if (FIGHTS[k]) FIGHTS[k].field = 'towerstair'; if (FIGHTS.shadowplayerAct) { FIGHTS.shadowplayerLit = Object.assign({}, FIGHTS.shadowplayerAct, { bmAt: 1 }); FIGHTS.shadowplayerHalf = Object.assign({}, FIGHTS.shadowplayerAct, { sfkLow: 0.45 }); }
   SFK_STAT.push((F, u, add) => { if (!shpIs(u)) return; if (u.mem.shpTiny) add('shpTiny'); if (u.hp <= u.hpMax * SHP_HALF) add('shpBoth'); });
   sfkGloss([
-    { id: 'shpTiny', name: 'Tiny Animals', icon: 'shpTiny', short: 'Her next animals are tiny and do half the damage.', full: 'The Shadow Player\'s animals are twice the size in the light. If it was going to be her turn in the light, and you move it or move her before it comes, the next animals she makes are tiny and do half the damage.' },
-    { id: 'shpBoth', name: 'Both Hands', icon: 'shpBoth', short: 'She can make two animals at once now.', full: 'From half health the Shadow Player can make an animal with each hand. They take turns, and they don\'t go for the same fighter.' },
+    { id: 'shpTiny', name: 'Tiny Animals', icon: 'shpTiny', short: 'Her next animals are tiny and do half the damage.', full: 'The Shadow Player\'s animals are twice the size in the light. If her turn was going to be in the light, and the party moves the light or her before it comes, the next animals she makes are tiny and do half the damage.' },
+    { id: 'shpBoth', name: 'Both Hands', icon: 'shpBoth', short: 'She can make two animals at once now.', full: 'From half HP the Shadow Player can make an animal with each hand. They take turns, and they do not attack the same fighter.' },
   ]);
 }
 

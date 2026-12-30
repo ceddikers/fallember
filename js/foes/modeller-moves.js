@@ -125,7 +125,7 @@ Object.assign(MOVES, {
   mdlFleet: { name: 'Line of Battle', who: 'modeller', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, camTall: 130, prep: mdlFleetPlan, lead: [], blows: mdlBare(6), tail: [[0.4, 'flC', 0], [0.9, 'idle', 0.3]], end: 1.2 },
   mdlLook: { name: 'A Closer Look', who: 'modeller', el: 'fire', ranged: true, delay: 1.2, camTall: 140, prep: mdlLookPlan, lead: [], blows: MDL_ONE, tail: [[0.3, 'mdlHold', 0], [0.9, 'mdlBack', 0.3]], end: 1.45 },
   mdlShake: { noCounter: true, name: 'A Little Shake', who: 'modeller', ranged: true, delay: 0.7, prep: mdlShakePlan, lead: [], blows: mdlBare(2), tail: [[0.5, 'idle', 0]], end: 0.9 },
-  mdlBottle: { name: 'THE BOTTLE', who: 'modeller', ranged: true, bare: true, hint: "She's putting everybody somewhere safe", delay: 0.6, prep: mdlBottlePlan, lead: [], blows: [], tail: [], end: 8 },
+  mdlBottle: { name: 'THE BOTTLE', who: 'modeller', ranged: true, bare: true, hint: "She puts the whole party in the bottle", delay: 0.6, prep: mdlBottlePlan, lead: [], blows: [], tail: [], end: 8 },
   mdlPinch: { name: 'Tweezers, Bigger', who: 'modeller', ranged: true, delay: 1.1, camTall: 200, prep: mdlPinchPlan, lead: [], blows: MDL_ONE, tail: [[0.12, 'gTwC', 0], [1.06, 'gTwC', 0], [1.4, 'gTwO', 0.2], [1.8, 'gTw', 0.24]], end: 2.0 },
   mdlBlock: { name: 'Coarse Sandpaper', who: 'modeller', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.15, camTall: 170, prep: mdlBlockPlan, lead: [], blows: mdlBare(4), tail: [[0.4, 'gSa', 0.2], [1.0, 'gTw', 0.2]], end: 1.15 },
   mdlDab: { name: 'Touching Up', who: 'modeller', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.15, camTall: 200, prep: mdlDabPlan, lead: [], blows: mdlBare(3), tail: [[0.44, 'gBr', 0.24], [1.0, 'gTw', 0.2]], end: 1.15 },
@@ -189,9 +189,9 @@ function mdlOut(F, h, how) { if (!h || !h.mdlIn) return; h.mdlIn = 0; fightEmit(
 SFK_STAT.push((F, u, add) => { if (u.mdlIn) add('mdlIn', F.mdlCork); if (u.mdlGl > 0) add('mdlGl', u.mdlGl); if (mdlIs(u) && u.mdlWl) add('mdlWl'); });
 SFK_AUTO.push((F, u, id, m, t) => (mdlIs(t) && u.mdlIn ? 16 : 0));
 sfkGloss([
-  { id: 'mdlIn', name: 'In the Bottle', icon: 'mdlIn', short: "This fighter is an inch tall, in a bottle on her bench. Attack the cork to get out.", full: "The Model Maker has put this fighter in a bottle. They can't hurt her, and only A Little Shake can hurt them. Any attack they make hits the cork, and one that ends CLEAN counts twice. After 3 the cork comes out, hits her in the glasses for a tenth of her health, and Blinds her. Block her tweezers CLEAN and she can't pick you up." },
-  { id: 'mdlGl', name: 'Glued', icon: 'mdlGl', short: "This fighter's boots are stuck. They can't be swapped out.", full: "Standing in the Model Maker's glue. This fighter can't be swapped out until they've had two turns." },
-  { id: 'mdlWl', name: 'Fog', icon: 'mdlWl', short: 'Every hit does a third less, yours and hers, until her next turn.', full: "There's fog in the bottle. Hits on her and hits on you all do a third less until her next turn." },
+  { id: 'mdlIn', name: 'In the Bottle', icon: 'mdlIn', short: "This fighter is an inch tall, in a bottle on her bench. Attack the cork to get out.", full: "The Model Maker has put this fighter in a bottle. They cannot hurt her, and only A Little Shake can hurt them. Any attack they make hits the cork, and one that ends CLEAN counts twice. After 3 the cork comes out, hits her in the glasses for a tenth of her HP, and Blinds her. Blocking her tweezers CLEAN stops her from picking a fighter up." },
+  { id: 'mdlGl', name: 'Glued', icon: 'mdlGl', short: "This fighter's boots are stuck. Cannot be swapped out.", full: "Standing in the Model Maker's glue. This fighter cannot be swapped out until they have had two turns." },
+  { id: 'mdlWl', name: 'Fog', icon: 'mdlWl', short: 'All hits do a third less damage until her next turn.', full: "There is fog in the bottle. Hits on her and hits on the party do a third less damage until her next turn." },
 ]);
 
 // THE WHOLE FLEET gathers: she sets them down herself. One, and it folds itself flat; another; two more, quicker; and then every one she has ever made, all over the floor. All that's left is to pull the thread

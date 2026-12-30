@@ -4,17 +4,17 @@
 // Not on the very first run (the story map teaches the game first).
 
 const START_SMALL = [
-  { id: 'gold', label: 'Take 75 gold', sub: 'Gold for the shops on the way', go: s => { s.gold += 75; Sfx.play('coin'); RunUI.open('map'); } },
-  { id: 'boon', label: 'Take a boon', sub: 'Pick one, as after a fight', go: s => startPickReward(Run.pick(false)) },
-  { id: 'hp', label: 'Grow stronger', sub: 'Everyone gets 8% more max HP for this run', go: s => { for (const p of runParty(s)) p.grow(Math.round(p.hpMax * 0.08)); Sfx.play('mend'); RunUI.open('map'); } },
-  { id: 'ult', label: 'Start ready', sub: "Everyone's ultimate starts full in the first fight", go: s => { s.od = OD_MAX; for (const p of s.party || []) p.od = OD_MAX; Sfx.play('flare'); RunUI.open('map'); } },
+  { id: 'gold', label: 'Take 75 gold', sub: 'For shops on this run', go: s => { s.gold += 75; Sfx.play('coin'); RunUI.open('map'); } },
+  { id: 'boon', label: 'Take a boon', sub: 'Choose one boon, as after a fight', go: s => startPickReward(Run.pick(false)) },
+  { id: 'hp', label: 'Raise max HP', sub: 'Everyone gets 8% more max HP for this run', go: s => { for (const p of runParty(s)) p.grow(Math.round(p.hpMax * 0.08)); Sfx.play('mend'); RunUI.open('map'); } },
+  { id: 'ult', label: 'Fill all ultimates', sub: "Everyone's ultimate starts full in the first fight", go: s => { s.od = OD_MAX; for (const p of s.party || []) p.od = OD_MAX; Sfx.play('flare'); RunUI.open('map'); } },
 ];
 const START_BIG = [
-  { id: 'strong', label: 'Take a strong boon', sub: 'Pick one, as after an elite. Everyone loses 10% max HP for this run', go: s => { startCut(s, 0.1); startPickReward(Run.pick(true)); } },
+  { id: 'strong', label: 'Take a rare boon', sub: 'Choose one rare boon. Everyone loses 10% max HP for this run', go: s => { startCut(s, 0.1); startPickReward(Run.pick(true)); } },
   // (2026-12-15) The user: "the starting bonus to get a full item is a bit too strong, we need to remove that or make it 'get
   // the item for this run but you dont keep it'". It was a relic to keep, plus 60 gold. Now it is lent: whoever can wear it
   // has it on for this run (in place of what they wear in its slot), and it is gone when the run ends.
-  { id: 'relic', label: 'Borrow a relic', sub: 'Someone wears a relic for this run only. Everyone starts at 70% HP', ok: s => startRelics(s).length > 0, go: s => {
+  { id: 'relic', label: 'Borrow a relic', sub: 'Equip a random relic for this run only. Everyone starts at 70% HP', ok: s => startRelics(s).length > 0, go: s => {
     const id = relicRoll(makeRng((s.seed * 5281) >>> 0)(), startRelics(s));
     if (id) startLend(s, id);
     for (const p of runParty(s)) p.set(Math.max(1, Math.min(p.hp, Math.round(p.hpMax * 0.7))));
@@ -41,14 +41,14 @@ function startLend(s, id) {
 function startCut(s, k) { for (const p of runParty(s)) { const cut = Math.max(1, Math.round(p.hpMax * k)); p.grow(-cut); p.set(Math.max(1, p.hp - cut)); } }
 function startPickReward(boons) {
   Run.kind37 = null;
-  RunUI.reward = { gold: 0, boons, title: 'FOR THE ROAD', drops: [], embers: 0, plain: 'Choose a boon' };
+  RunUI.reward = { gold: 0, boons, title: 'STARTING BOON', drops: [], embers: 0, plain: 'Choose a boon' };
   RunUI.open('reward'); Sfx.play('flare');
 }
 function startEvent(s) {
   const r = makeRng((s.seed * 9311 + 17) >>> 0), small = START_SMALL.slice(), C = [];
   for (let i = 0; i < 2; i++) C.push(small.splice(Math.floor(r() * small.length), 1)[0]);
   const big = START_BIG.filter(b => !b.ok || b.ok(s)); C.push(big[Math.floor(r() * big.length)]);
-  return { title: 'BEFORE THE ROAD', start: true, lines: [`The ember warms in ${KITS.hero.name}'s hand. It has one thing to give before the road.`, 'Take one.'],
+  return { title: 'BEFORE THE ROAD', start: true, lines: [`The ember warms in ${KITS.hero.name}'s hand. It has one thing to give before the road.`, 'Choose one.'],
     choices: C.map(c => ({ label: c.label, sub: c.sub, id: c.id, act: s => { s.startTook = c.id; c.go(s); } })) };
 }
 let startWant = 0;

@@ -242,7 +242,7 @@ const Arena = {
     if (F.over !== 'won') { this.last = { lost: true, T: O.T, R: O.R, i: O.i, name: G.name, run: G.run, by: this.fell(F), near: HowClose.get(F) }; ArenaBook.put(d => { d.going = null; d.fell = d.fell || {}; d.fell[O.T.id] = (d.fell[O.T.id] || 0) + 1; }); G.over = true; RunUI.open('arenaLost'); return; }
     const at = k => mine.find(u => u.kind === k); s.od = (at('hero') || {}).od || 0; if (typeof upKeepHeat === 'function') upKeepHeat(F, s); for (const p of s.party) p.od = (at(p.kind) || {}).od || 0;
     s.party.sort((a, b) => { const i = mine.findIndex(q => q.kind === a.kind), j = mine.findIndex(q => q.kind === b.kind); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
-    if (F.emberUsed) s.emberUsed = true; if (F.pouch) Object.assign(G.pouch, F.pouch);
+    if (F.emberUsed) s.emberUsed = true; if (F.recipe != null) s.recipe = F.recipe;
     for (const k of new Set(F.units.filter(u => u.side === 'enemy').map(u => u.kind))) ArenaBook.put(d => { const B = d.beat = d.beat || {}; B[k] = (B[k] || 0) + 1; });
     const L = arRounds(O.T); if (O.i + 1 < L.length) { G.round = O.i + 1; for (const m of [s].concat(s.party)) m.hp = m.hpMax; this.on = { kind: 'row', T: O.T, G, i: G.round, R: L[G.round] }; this.note(O.T, G.round); this.save(G); RunUI.open('arena'); Sfx.play('coin'); return; }
     this.win(O);
@@ -268,7 +268,7 @@ const Arena = {
   known() { const out = []; for (const T of this.list()) arRounds(T).slice(0, this.reached(T)).forEach((R, i) => out.push({ T, R, i })); return out; },
   // its attacks, each to be practiced by itself
   moves(R) { const out = []; for (const k of this.enc(R).kinds) for (const id of KITS[k].arDrill || KITS[k].moves || []) if (MOVES[id] && MOVES[id].name && MOVES[id].blows && MOVES[id].blows.some(b => b.input === 'guard') && !(typeof YardDrill !== 'undefined' && !KITS[k].arDrill && !YardDrill.moves(k).includes(id))) out.push({ kind: k, id }); return out; },
-  parts(R) { const K = KITS[this.enc(R).kinds[0]], P = [{ part: 'whole', label: 'The whole fight' }]; if (K.arHalf) P.push({ part: 'half', label: 'From its second half' }); if (K.arBig) P.push({ part: 'big', label: 'Only its big move' }); return P; },
+  parts(R) { const K = KITS[this.enc(R).kinds[0]], P = [{ part: 'whole', label: 'Whole fight' }]; if (K.arHalf) P.push({ part: 'half', label: 'Second half' }); if (K.arBig) P.push({ part: 'big', label: 'Big move only' }); return P; },
   practice(T, R, run, part = 'whole', move = null) {
     this.off(); const seed = (Date.now() % 1000000) + 1, s = this.seat(run, T, seed); s.od = OD_MAX; for (const p of s.party) p.od = OD_MAX;
     const G = { T: T.id, seed, run: run.id, s, arts: arCopy(run.arts) || {}, lore: arCopy(run.lore) || [], odPick: arCopy(run.odPick) || null, pouch: Object.assign({}, Bank.pouch), tries: 0 };
@@ -279,7 +279,7 @@ const Arena = {
     const O = this.on, G = O.G, s = G.s; if (!O || O.kind === 'row') return; for (const m of [s].concat(s.party)) { m.hp = m.hpMax; m.od = OD_MAX; } delete s.emberUsed; delete s.rtpUsed; if (s.boat) { delete s.boat.ring; delete s.boat.ult; } G.tries++; G.pouch = Bank.pouch = Object.assign({}, this.own.pouch);
     if (O.kind === 'move') return this.drill();
     FIGHTS.arena = this.def(O); App.fight = 'arena'; App.runKind = null; App.yardKind = 'boss'; beginFight(Run.dress(FIGHTS.arena), this.seedOf(G, 0), Run.mods());
-    const F = this.tough(App.F), u = F.units.find(q => q.side === 'enemy'), K = KITS[u.kind]; F.pouch = G.pouch; if (O.kind === 'half') K.arHalf(F, u); if (O.kind === 'big') K.arBig(F, u);
+    const F = this.tough(App.F), u = F.units.find(q => q.side === 'enemy'), K = KITS[u.kind]; F.pouch = pouchFill(F.mods); if (O.kind === 'half') K.arHalf(F, u); if (O.kind === 'big') K.arBig(F, u);
   },
   // one attack, over and over (the Yard's own way of doing it: js/yarddrill.js, YardDrill.update)
   drill() {
@@ -383,5 +383,5 @@ function arRow(def) { const H = def.heroes; H.forEach((h, i) => { h.x = H.length
   // a slot wiped or deleted takes its runs along
   const su = Slots.use, sr = Slots.remove; Slots.use = function (n, fresh) { if (Arena.own) Arena.off(); if (fresh) ArenaBook.clear(n); return su.apply(this, arguments); }; Slots.remove = function (n) { ArenaBook.clear(n); return sr.apply(this, arguments); };
   // in a tournament the way out is in Options, and it asks
-  Options.rows.splice(Options.rows.findIndex(r => r.label === 'Back to town') + 1, 0, { label: 'Leave the tournament', tab: null, only: () => App.screen === 'fight' && live() && Arena.on.kind === 'row' && !App.F.over, get: () => '', step() { Options.open = false; Confirm.ask('Leave? The tournament ends here, the same as losing it.', () => { Sfx.play('uiBack'); Arena.quit(); }); }, hint: 'Leaving in the middle of a fight counts as losing.' });
+  Options.rows.splice(Options.rows.findIndex(r => r.label === 'Back to town') + 1, 0, { label: 'Leave the tournament', tab: null, only: () => App.screen === 'fight' && live() && Arena.on.kind === 'row' && !App.F.over, get: () => '', step() { Options.open = false; Confirm.ask('Leave the tournament? The next attempt starts from round 1.', () => { Sfx.play('uiBack'); Arena.quit(); }); }, hint: 'Leaving during a fight counts as a loss.' });
 }

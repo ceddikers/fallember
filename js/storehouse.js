@@ -56,7 +56,7 @@ const Store2 = {
   draw(open) {
     const g = UI.g, L = this.layout(), px = this.X + this.W - 192, pw = 166;
     g.save(); g.translate(0, Math.round((1 - ease(open - 0.04, 0.24)) * 30)); TK.card(this.X, this.Y, this.W, this.H);
-    if (!L.cells.length) { uiWrap('Nothing yet. Enemies on the road drop materials, and what you bring home is kept here.', this.X + 30, this.Y + 30, 300, { color: HY.faint }); g.restore(); return; }
+    if (!L.cells.length) { uiWrap('No items yet. Materials and gear brought home from runs are kept here.', this.X + 30, this.Y + 30, 300, { color: HY.faint }); g.restore(); return; }
     g.save(); g.beginPath(); g.rect(this.X, this.Y + 6, this.W - 200, this.H - 14); g.clip();
     for (const [label, y] of L.labels) uiText(label, this.X + 82, y, { color: HY.dim, track: 1, align: 'right' });
     L.cells.forEach((c, i) => {

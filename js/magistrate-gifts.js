@@ -67,7 +67,7 @@ Object.assign(BOONS, {
   standing:  { party: true, tier: 2, set: true, own: 'THE MAGISTRATE', name: 'Good Standing', text: 'A fighter deals 20% more damage until they miss a block or dodge in that fight.', mod: { standing: 0.2 } },
   letter:    { party: true, tier: 2, set: true, own: 'THE MAGISTRATE', name: 'Letter of the Law', text: "When a fighter uses three different moves in a row, the third deals 60% more damage.", mod: { letter: 0.6 } },
   overruled: { party: true, tier: 2, set: true, own: 'THE MAGISTRATE', name: 'Overruled', text: 'In each fight, the first bad effect an enemy gives each fighter goes back onto that enemy.', mod: { overruled: 1 } },
-  kBlankTab: { party: true, keep: true, set: true, tier: 2, name: 'The Blank Tablet', text: "When a boss fight starts, you can pick a law for it. Both sides have to follow it. The Magistrate won't let you use it on him.", mod: { blankTab: 1 } },
+  kBlankTab: { party: true, keep: true, set: true, tier: 2, name: 'The Blank Tablet', text: "At the start of a boss fight, pick a law. Both sides have to follow it. Does not work on the Magistrate.", mod: { blankTab: 1 } },
 });
 const COURT_BOONS = ['standing', 'letter', 'overruled'];
 if (typeof BOON_ICONS !== 'undefined') {
@@ -86,7 +86,7 @@ if (typeof BOON_ICONS !== 'undefined') {
 if (typeof GLOSSARY !== 'undefined') for (const g of [
   { id: 'standing', name: 'Good Standing', icon: 'standing', short: '20% more damage until they miss a block or dodge.', full: 'Comes from the Good Standing boon. This fighter deals 20% more damage until they miss a block or a dodge in this fight.' },
   { id: 'letter', name: 'Letter of the Law', icon: 'letter', short: 'Different moves in a row. The third deals 60% more damage.', full: 'Comes from the Letter of the Law boon. It counts how many different moves this fighter has used in a row. The third deals 60% more damage, and the count starts again. Using one of them twice starts it over.' },
-].concat(BT_IDS.map(id => ({ id: btIcon(id), name: 'Your Law: ' + BT_LAWS[id].name, icon: btIcon(id), short: BT_LAWS[id].short, full: BT_LAWS[id].full })))) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
+].concat(BT_IDS.map(id => ({ id: btIcon(id), name: 'Law: ' + BT_LAWS[id].name, icon: btIcon(id), short: BT_LAWS[id].short, full: BT_LAWS[id].full })))) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 if (typeof STATUS_ART !== 'undefined') {
   const pal = { g: '#dcbe72', G: '#f0dca0', s: '#b8afa2', S: '#e2d6ba', r: '#e8503a', R: '#ffb07a', i: '#5a9a6a', p: '#a06ad0', w: '#f6f1e6', b: '#7a6a5a' }, put = (id, rows) => { STATUS_ART[id] = { pal, rows }; };
   put('standing', ['sssssss', 's....gs', 's...ggs', 'sg.gg.s', 'sggg..s', '.sg..s.', '..sss..']); put('letter', ['wwwwww.', 'wbbbww.', 'wwwwww.', 'wbbbbw.', 'wwwwww.', 'ggggggg', 'wwwwww.']);

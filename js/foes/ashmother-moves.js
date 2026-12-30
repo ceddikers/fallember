@@ -279,9 +279,9 @@ function amAuto(F, u, id, m, t) {
 function amStatuses(F, u, add) { if (u.amBury && !u.down) add('amBury'); if (!u.down && (amIs(u) || amCp(u)) && amUp(F).length) add('amThree'); }
 if (typeof GLOSSARY !== 'undefined') {
   const e = { id: 'amThree', name: 'Copies', icon: 'amThree', short: 'Only one of them is real: the one with lit eyes, a shadow and a torn ear. Any hit bursts a copy.',
-    full: 'The Ash Mother has made copies of herself out of ash. The real one has lit eyes, a shadow and a torn ear. From half health the copies\' eyes glow a little too. Hitting a copy bursts it and does no damage to her. A copy\'s own attack is weak, and blocking it CLEAN bursts the copy. She has three tails, and each copy that is out uses one up.' };
-  const b = { id: 'amBury', name: 'Buried', icon: 'amBury', short: 'Can\'t be swapped out until their next turn.',
-    full: 'Buried in ash up to the waist. A buried fighter can\'t be swapped out until their next turn starts. Block Ash Burial in time and it won\'t happen.' };
+    full: 'The Ash Mother has made copies of herself out of ash. The real one has lit eyes, a shadow and a torn ear. From half HP on, the copies\' eyes glow faintly too. Hitting a copy bursts it and does no damage to her. A copy\'s own attack is weak, and blocking it CLEAN bursts the copy. She has three tails, and each copy that is out uses one up.' };
+  const b = { id: 'amBury', name: 'Buried', icon: 'amBury', short: 'Cannot be swapped out until next turn.',
+    full: 'Buried in ash up to the waist. A buried fighter cannot be swapped out until their next turn starts. Blocking Ash Burial in time prevents this.' };
   for (const x of [e, b]) { GLOSSARY.push(x); if (typeof GLOSS !== 'undefined') GLOSS[x.id] = x; }
 }
 

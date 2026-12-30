@@ -98,7 +98,7 @@ const ikpOf = id => { let q = /^ikpW([a-z]+)_([a-z]+)$/.exec(id); if (q) return 
     const one = IKP_KEYS.map(k => 'ikp' + ikpCap(k)), own = ['ikpBroad', 'ikpSplash', 'ikpDry'], red = IKP_KEYS.map(IKP_LONE), two = [['tiger', 'carp'], ['carp', 'crane'], ['crane', 'snake'], ['snake', 'sun'], ['sun', 'tiger']].map(q => IKP_PAIR(q[0], q[1])), late = Object.keys(MOVES).filter(id => /^ikp[WR][a-z]+(_[a-z]+)?$/.test(id) && ikpOf(id)).concat('ikpRoll');
     arEnemy('arInk', {
       name: 'The Ink Master', hp: 82000, str: 138, spd: 40, def: 28, res: 28, stagger: 92, weak: ['water'], resist: ['wind'], x: IKP_X, half: 'ikpTurn', big: 'ikpRoll', late, moves: one.concat(own, two, red, 'ikpRoll'), drill: one.concat(own, two, 'ikpRoll'),
-      say: "Whatever's half painted behind her gets up on her next turn. Spoil it while it's wet, or block all of it clean and it runs back over her.",
+      say: "The unfinished painting behind her attacks on her next turn. Destroy it while it is wet, or block its whole attack clean to make her Open.",
       stat: (F, u, add) => { const P = u.ikpP; if (!P) return; if (P.w && !P.spoiled) add(P.thick ? 'ikThick' : 'ikWet'); if (P.r) add('ikRed'); },
       ai: ikpMind, set: (F, u, id) => { u.mem.ikMet = true; const q = ikpOf(id); u.ikpP = q ? Object.assign({ thick: false, spoiled: false, t0: F.now }, q) : null; },
       start: (F, u, a) => { if (a.id === 'ikpTurn') arSecond(F, u); const w = ikpWet(F); if (w) w.down = true; if (!u.ikpN && a.id !== 'ikpRoll') u.ikpN = ikpChoose(F, u); if (a.id === 'ikpRoll') { u.ikpP = null; u.ikpN = ikpChoose(F, u); } u.ikpThick = false; const S = a.sf && a.sf.st; if (S) { S.next = u.ikpN; } },
@@ -112,9 +112,9 @@ const ikpOf = id => { let q = /^ikpW([a-z]+)_([a-z]+)$/.exec(id); if (q) return 
       end: (F, u, a) => { u.ikpP = u.ikpN; u.ikpN = null; if (u.ikpP) { u.ikpP.t0 = F.now; ikpLay(F, u); fightEmit(F, 'ikpLaid', { unit: u, P: u.ikpP }); } },
     });
     KITS.arInk.arCard = 'low';
-    if (typeof sfkGloss === 'function') sfkGloss([{ id: 'ikWet', name: 'Wet Paint', icon: 'ikWet', short: 'What she just painted. It gets up on her next turn.', full: "What she just painted. It gets up on her next turn, unless you spoil it first. It can be aimed at like an enemy, and water does three times as much to it." },
-      { id: 'ikThick', name: 'Thick Paint', icon: 'ikThick', short: "It gets up on her next turn, and it can't be spoiled.", full: "It gets up on her next turn, and it can't be spoiled. Block all of it clean and it runs back over her, and she's open." },
-      { id: 'ikRed', name: 'Red Paint', icon: 'ikRed', short: "It gets up after the white one, and it can't be spoiled.", full: "It gets up after the white one's last hit. It hits harder, and it can't be spoiled." }]);
+    if (typeof sfkGloss === 'function') sfkGloss([{ id: 'ikWet', name: 'Wet Paint', icon: 'ikWet', short: 'Her new painting. It attacks on her next turn.', full: "Her new painting. It attacks on her next turn unless it is destroyed first. It can be targeted like an enemy, and water does three times as much damage to it." },
+      { id: 'ikThick', name: 'Thick Paint', icon: 'ikThick', short: "Attacks on her next turn and cannot be destroyed.", full: "It attacks on her next turn and cannot be destroyed. Blocking its whole attack clean makes it run back over her, and she is Open." },
+      { id: 'ikRed', name: 'Red Paint', icon: 'ikRed', short: "Attacks after the white painting. Cannot be destroyed.", full: "It attacks after the white painting's last hit. It hits harder and cannot be destroyed." }]);
     KITS.arInkWet = { name: IKP_NAME.tiger, art: 'arInkWet', thing: true, hp: 6000, stats: Object.assign({}, KITS.arInk.stats, { def: 28, res: 28 }), stagger: 0, passive: true, noScale: true, weak: ['water'], resist: [], immune: Object.keys(FX).concat(['slow', 'bleed', 'exposed']), pulNo: true, trNo: true, hvNo: true, moves: [], ai: () => null };
     const mf0 = makeFight; makeFight = function (def, o) {
       let d = def; if ((def.enemies || []).some(e => e.kind === 'arInk') && !def.enemies.some(e => e.kind === 'arInkWet')) d = Object.assign({}, def, { enemies: def.enemies.concat({ kind: 'arInkWet', x: IKP_AT.tiger[0], y: IKP_AT.tiger[1] }) });

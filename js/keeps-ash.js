@@ -19,14 +19,14 @@ const KEEP_LIT = 2, KEEP_GOLD = 2, KEEP_GOLD_MAX = 16, KEEP_BREATHS = 3, KEEP_ST
 Object.assign(FIGHT_MODS, { litEyes: 0, paintLine: 0, tailWind: 0, eelSkin: 0, countThree: 0, treatBag: 0, finders: 0, threeBreaths: 0 });
 const KB = (name, text, mod, o) => Object.assign({ party: true, keep: true, set: true, tier: 2, name, text, mod }, o);
 Object.assign(BOONS, {
-  kLitEyes:      KB('Lit Eyes', 'In each fight, the first 2 times you block or dodge too early, it doesn\'t count. You can press again.', { litEyes: KEEP_LIT }),
+  kLitEyes:      KB('Lit Eyes', 'In each fight, the first 2 blocks or dodges pressed too early do not count. Press again.', { litEyes: KEEP_LIT }),
   kPaintedLine:  KB('Painted Line', 'In each fight, the two fighters with the least HP are joined by a line of paint. When one is healed, the other gets a third as much.', { paintLine: 1 / 3 }),
   kTailWind:     KB('Tail Wind', "While no one in the party has Static, everyone's turns come 8% sooner.", { tailWind: 0.08 }),
   kEelSkin:      KB('Eel Skin', 'A fighter deals 12% more damage for each Static on them.', { eelSkin: 0.12 }),
   kCountThree:   KB('Count of Three', 'Every third counter in a fight Stuns the enemy it hits.', { countThree: KEEP_STUN }, { count: true }),
-  kTreatBag:     KB('Treat Bag', 'Good effects on your fighters, like Haste and Regen, last 1 turn longer.', { treatBag: 1, hasteMore: 1 }),
+  kTreatBag:     KB('Treat Bag', 'Good effects on the party, like Haste and Regen, last 1 turn longer.', { treatBag: 1, hasteMore: 1 }),
   kFinders:      KB('Finders Keepers', 'Each clean block pays 2 gold, up to 16 in one fight.', { finders: KEEP_GOLD }),
-  kThreeBreaths: KB('Three Breaths', "When a fighter hasn't been hurt for 3 turns, their next skill costs no Focus.", { threeBreaths: KEEP_BREATHS }),
+  kThreeBreaths: KB('Three Breaths', "After 3 turns without taking damage, a fighter's next skill costs no Focus.", { threeBreaths: KEEP_BREATHS }),
 });
 if (typeof BOON_COUNTERS !== 'undefined') BOON_COUNTERS.push(['countThree', 0]);
 const keepM = (u, k) => (u && u.mods && u.mods[k]) || 0;

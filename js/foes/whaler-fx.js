@@ -385,7 +385,7 @@ SE5_POS.push((v, t, o) => {
   const on0 = View.on; View.on = function (e) {
     const r = on0.apply(this, arguments); if (!e.type || !e.type.startsWith('whl') || !e.unit) return r; const V = this, u = e.unit, v = V.of(u), F = V.F, t = e.t != null ? e.t : F.t; if (!v) return r;
     if (e.type === 'whlHook') { V.num(u, null, 0, 'ON THE LINE', 'bad', t + 0.34); Sfx.play('whlCinch', 0.12, { g: 0.7 }); }
-    if (e.type === 'whlStuck' && leanOn(F)) { const L = Math.max(t, e.at || t); F.lnL = { t0: L + 0.2, a: F.lnNx != null ? F.lnNx : F.rollNext, b: F.rollNext }; F.lnNx = F.rollNext; if (!F.whlUp) { V.num(null, AW / 2, 158, 'NEXT ROUND LEANS YOUR WAY', 'haste', L + 0.34); Sfx.play('se5Creak', L - t + 0.2, { L: 0.5, g: 1.3, k: 0.8 }); } }
+    if (e.type === 'whlStuck' && leanOn(F)) { const L = Math.max(t, e.at || t); F.lnL = { t0: L + 0.2, a: F.lnNx != null ? F.lnNx : F.rollNext, b: F.rollNext }; F.lnNx = F.rollNext; if (!F.whlUp) { V.num(null, AW / 2, 158, 'NEXT ROUND: DOWNHILL', 'haste', L + 0.34); Sfx.play('se5Creak', L - t + 0.2, { L: 0.5, g: 1.3, k: 0.8 }); } }
     if (e.type === 'whlLast') V.num(u, null, 0, 'LAST IN TURN ORDER', 'slow', t + 0.36); if (e.type === 'whlFree') V.num(u, null, 0, 'OFF THE LINE', 'haste', t + (e.let ? 0.05 : 0.3)); if (e.type === 'whlSore') V.num(u, null, 0, 'NEXT HIT IS STRONGER', 'bad', t + 0.2);
     return r;
   };

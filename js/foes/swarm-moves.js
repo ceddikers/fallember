@@ -187,11 +187,11 @@ if (typeof GLOSSARY !== 'undefined') for (const e of [
   { id: 'flkHold', name: 'Holding a Shape', icon: 'flkHold', short: 'The bats are packed tight. The next move that hits them does full damage, even one big hit.',
     full: 'After the Hand or the Jaw the bats stay packed together. The next move that hits them does full damage, even if it only hits once. After that they are a cloud again.' },
   { id: 'flkLost', name: 'Scattered', icon: 'flkLost', short: 'It loses its next turn. Every hit does full damage until it attacks again.',
-    full: 'Block every hit of one of its attacks CLEAN and the bats scatter. They spend their next turn finding each other, and every hit does full damage until they attack again.' },
+    full: 'Blocking every hit of one of its attacks CLEAN scatters the bats. They spend their next turn finding each other, and every hit does full damage until they attack again.' },
   { id: 'flkDark', name: 'Lights Out', icon: 'flkDark', short: 'Bats are covering the lamp. Its next attack comes in the dark and hits a third less hard. Watch its eyes.',
-    full: 'The bats have covered the lamp. Their next attack comes in the dark, and it hits a third less hard. Their red eyes show you what shape they are in. The light comes back after that attack.' },
+    full: 'The bats have covered the lamp. Their next attack comes in the dark, and it does a third less damage. Their red eyes show what shape they are in. The light comes back after that attack.' },
   { id: 'flkRing', name: 'Ring of Bats', icon: 'flkRing', short: 'Attacks aimed at it hit the Swarm instead. Hurt the Swarm to break the ring.',
-    full: 'Bats are flying circles around it. An attack aimed at it hits the Swarm instead. The ring breaks once the Swarm has lost a tenth of its health, or when it is scattered or Broken. Moves that hit every enemy still hit both.' },
+    full: 'Bats are flying circles around it. An attack aimed at it hits the Swarm instead. The ring breaks once the Swarm has lost a tenth of its HP, or when it is scattered or broken. Moves that hit every enemy still hit both.' },
 ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 function flkIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.flkCloud) return;

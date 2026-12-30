@@ -1114,7 +1114,7 @@ const View = {
     }
     // (v0.87.3) a push the rules took some or all of (a boss resists; no one can be pushed more than a turn between its turns)
     if (e.kind === 'push' && typeof glossMet === 'function' && GLOSS.pushFull) glossMet('pushFull');          // the push rules join the glossary
-    const pw = e.kind === 'push' && e.n != null && e.n <= 1e-9 ? "CAN'T PUSH IT FURTHER" : e.kind === 'push' && e.less ? 'PUSHED BACK A LITTLE' : 'TURN PUSHED BACK';
+    const pw = e.kind === 'push' && e.n != null && e.n <= 1e-9 ? 'PUSH LIMIT REACHED' : e.kind === 'push' && e.less ? 'PUSHED BACK A LITTLE' : 'TURN PUSHED BACK';
     this.num(u, null, top, haste ? 'HASTE' : e.kind === 'slow' ? 'SLOWED' : pw, haste ? 'haste' : 'slow', t + 0.12);
     Sfx.play(haste ? 'haste' : 'slowed', 0.1);
     Fx.ring({ x: u.x, y: u.y, t0: t + 0.08, r0: haste ? 30 : 6, r1: haste ? 6 : 30, life: 0.36, tones: haste ? ['#ffffff', '#fff2cc', '#ffd27a'] : ['#c8b8d8', '#8a7aa0', '#4a3e5a'] });

@@ -31,9 +31,9 @@ const HowClose = {
   ends() { const s = Run.s; return !!s && !s.duel && !s.roadAfter; },
   offer() { const F = App.F; return !!F && F.over === 'lost' && !!App.runKind && App.runKind !== 'lesson' && this.ends() && this.F === F && ((Bank.story && Bank.story.lostRow) || 0) >= 2 && !!this.EASIER[Settings.windows] && !this.took; },
   easier() { if (!this.offer()) return false; Settings.windows = this.EASIER[Settings.windows]; Store.save(); this.took = App.wall; Sfx.play('ui'); return true; },
-  tookLine() { return this.took && this.F === App.F ? 'Timing windows: ' + Settings.windows[0].toUpperCase() + Settings.windows.slice(1) + '. You can change this in Options.' : ''; },
+  tookLine() { return this.took && this.F === App.F ? 'Timing windows: ' + Settings.windows[0].toUpperCase() + Settings.windows.slice(1) + '. Change this setting in Options.' : ''; },
   // the line on the end screen (js/runend.js)
-  line(P) { return P ? (/standing$/.test(P.name) ? P.name.replace(/^(\d+) of (\d+)/, (m, a, b) => a + ' of ' + b + ' enemies were') + '.' : P.name + ' had ' + P.pct + '% health left.') : ''; },
+  line(P) { return P ? (/standing$/.test(P.name) ? P.name.replace(/^(\d+) of (\d+)/, (m, a, b) => a + ' of ' + b + ' enemies were') + '.' : P.name + ' had ' + P.pct + '% HP left.') : ''; },
   draw(F, age) {
     const P = this.get(F); if (!P) return; const g = UI.g, still = !uiMotion(), q = still ? 9 : age - 0.3; if (q <= 0) return;
     const S = 36, x = 22, y = 97, k = clamp(q / 0.2, 0, 1), col = P.top === 3 ? '#ffc04a' : P.top === 2 ? HY.hot[2] : '#a08a92', tx = x + S + 10, W = 112;
@@ -57,7 +57,7 @@ const HowClose = {
       uiText('At the Yard, choose Attack practice to retry ' + P.hurt[0] + '.', AW / 2, 174, { color: HY.gold, edge: 'line', align: 'center' });
     }
     // what hurt the most
-    const h = clamp((q - 0.25) / 0.2, 0, 1); if (P.hurt && h > 0) { const rx = AW - 22 + Math.round((1 - easeOut(h)) * 14); g.save(); g.globalAlpha *= h; uiText('HURT MOST BY', rx, y + 9, { color: HY.dim, edge: 'line', track: 1, align: 'right' }); uiText(P.hurt[0], rx, y + 22, { color: '#ffb08a', edge: 'line', align: 'right' }); uiText(P.hurt[1] + ' damage in one go', rx, y + 35, { color: HY.body, edge: 'line', align: 'right' }); g.restore(); }
+    const h = clamp((q - 0.25) / 0.2, 0, 1); if (P.hurt && h > 0) { const rx = AW - 22 + Math.round((1 - easeOut(h)) * 14); g.save(); g.globalAlpha *= h; uiText('HARDEST ENEMY ATTACK', rx, y + 9, { color: HY.dim, edge: 'line', track: 1, align: 'right' }); uiText(P.hurt[0], rx, y + 22, { color: '#ffb08a', edge: 'line', align: 'right' }); uiText(P.hurt[1] + ' damage in one attack', rx, y + 35, { color: HY.body, edge: 'line', align: 'right' }); g.restore(); }
   },
 };
 { const af = Run.afterFight; Run.afterFight = function (F, kind) { const P = HowClose.get(F); if (P && this.s) this.s.fellTo = HowClose.line(P); if (F.over === 'won' && kind === 'boss' && Bank.story) Bank.story.lostRow = 0; return af.apply(this, arguments); }; }

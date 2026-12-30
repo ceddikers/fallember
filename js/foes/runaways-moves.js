@@ -117,13 +117,13 @@ if (typeof GLOSSARY !== 'undefined') {
     { id: 'rwFar', name: 'Keeps Its Distance', short: 'It moves closer every turn. The closer it is, the easier it is to hit.' },
     { id: 'rwNear', name: 'Closer', short: 'It moves closer every turn. The closer it is, the easier it is to hit. The number is how many steps it has taken.' },
     { id: 'rwUp', name: 'In the Wind', short: 'Only ranged attacks can reach it up there. It comes down on its next turn.' },
-    { id: 'rwDown', name: 'On the Ground', short: 'It\'s easy to hit until its next turn.' },
+    { id: 'rwDown', name: 'On the Ground', short: 'Easy to hit until its next turn.' },
     { id: 'rwEyes', name: 'Two Eyes', short: 'It watches the last two allies who attacked it. While both eyes are busy, anyone else is much more likely to hit it. It looks away from one of them each turn.' },
   ];
   for (const e of L) { e.icon = e.id; e.full = e.short; GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
   // (one page in the Glossary for the colors, and a note over its head for each)
-  const hue = { id: 'rwHue', name: 'Its Color', icon: 'rwHue_storm', short: 'Its color is an element. Attacks of that element always hit it.', full: 'A Huefin changes color every turn. Each color is an element, and an attack of that element always hits it if you time it right.' };
-  GLOSSARY.push(hue); if (typeof GLOSS !== 'undefined') { GLOSS.rwHue = hue; for (const e of RW_HUES) GLOSS['rwHue_' + e] = { id: 'rwHue_' + e, icon: 'rwHue_' + e, name: RW_HUE_NAME[e], short: 'It\'s the color of ' + RW_HUE_NAME[e] + '. ' + RW_HUE_NAME[e] + ' attacks always hit it. The color changes on its next turn.' }; }
+  const hue = { id: 'rwHue', name: 'Its Color', icon: 'rwHue_storm', short: 'Its color is an element. Attacks of that element always hit it.', full: 'A Huefin changes color every turn. Each color is an element, and an attack of that element always hits it if it is timed right.' };
+  GLOSSARY.push(hue); if (typeof GLOSS !== 'undefined') { GLOSS.rwHue = hue; for (const e of RW_HUES) GLOSS['rwHue_' + e] = { id: 'rwHue_' + e, icon: 'rwHue_' + e, name: RW_HUE_NAME[e], short: 'The color of ' + RW_HUE_NAME[e] + '. ' + RW_HUE_NAME[e] + ' attacks always hit it. The color changes on its next turn.' }; }
 }
 function rwIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.rwHops) return; const P = { w: '#ffffff', b: '#c8d4e4', c: '#7a8aa4', d: '#3a4458', o: '#ff9a3c', y: '#ffe08c', k: '#14161f' };

@@ -21,7 +21,7 @@ const TownReady = {
     }
     return this.L = L;
   },
-  says(id) { const L = this.look()[id]; return !L || !L.length ? '' : L.length === 1 ? 'You can make ' + gearName({ id: L[0], lv: 0 }) + ' now.' : 'You can make ' + L.length + ' new ' + (id === 'stall' ? 'charms' : 'pieces') + ' now.'; },
+  says(id) { const L = this.look()[id]; return !L || !L.length ? '' : L.length === 1 ? gearName({ id: L[0], lv: 0 }) + ' can be crafted.' : L.length + ' new ' + (id === 'stall' ? 'charms' : 'pieces') + ' can be crafted.'; },
   tag(label, m) { const L = this.look(), n = label === 'Craft' ? (L[m] || []).length : label === 'Temper' ? L.temper : 0; return n ? n + ' READY' : ''; },
   // the tag over a door, swinging a little on its string
   hang(P, cam, i) {

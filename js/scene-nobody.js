@@ -71,9 +71,9 @@ const NobodyScene = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'run', who: 'mage', mood: 'flustered', text: 'Sorry! Go back to sleep!' },
   ],
   get CHOICES() {
-    const P = nobPast() || {}, out = [{ label: 'Wake him up', sub: 'The hardest fight there is, but you keep going whether you win or lose', go: 'fight' }];
+    const P = nobPast() || {}, out = [{ label: 'Wake him up', sub: 'The hardest fight in the game. The run goes on after a win or a loss', go: 'fight' }];
     if ((P.seen || 0) >= 2) out.push({ label: '"Take your hands out of your pockets."', sub: 'Skips his first form. You get nothing for that one', go: 'hands' });
-    if ((Bank.pouch && Bank.pouch.potion) > 0 && !(typeof secFaced === 'function' && secFaced('nobody'))) out.push({ label: 'Leave him a potion', sub: 'Costs 1 Potion. He will be easier to find on your next run', go: 'food' });
+    if ((Bank.pouch && Bank.pouch.potion) > 0 && !(typeof secFaced === 'function' && secFaced('nobody'))) out.push({ label: 'Leave him a potion', sub: '-1 Potion each fight. He will be easier to find on the next run', go: 'food' });
     out.push({ label: 'Tiptoe past', sub: 'Nothing gained, nothing lost', go: 'back' }); return out;
   },
 

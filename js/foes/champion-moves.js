@@ -140,11 +140,11 @@ const chmClean = (a, b) => { if (!b) return true; if (b.input !== 'auto') return
   SFK_STAT.push((F, u, add) => { if (!F.chm || !chmIs(u) || u.down) return; add('chm' + CHM_YEARS[F.chm.age]); if (F.chm.open) add('chmOpen'); });
   SFK_AUTO.push((F, u, id, m, t) => { if (!F.chm || !chmIs(t) || !m) return 0; const c = m.cost || 0; return F.chm.open ? 5 + 5 * c + (m.ult ? 24 : 0) : 0; });
   sfkGloss([
-    { id: 'chm91', name: 'Ninety-One', icon: 'chm91', short: "A hit that isn't clean does half damage. She turns it aside.", full: "She's ninety-one, and she turns aside any hit of yours that isn't clean, so it does half damage. Every quarter of her health takes thirty years off her." },
-    { id: 'chm60', name: 'Sixty', icon: 'chm60', short: 'She cuts twice, and hard.', full: "She's sixty. She cuts twice, with both hands, and hits hard. Every quarter of her health takes thirty years off her." },
-    { id: 'chm35', name: 'Thirty-Five', icon: 'chm35', short: 'She cuts three times, one straight after another.', full: "She's thirty-five, and the best there's ever been. She cuts three times, one straight after another." },
-    { id: 'chm19', name: 'Nineteen', icon: 'chm19', short: 'Fast, and showing off. When she slips, hit her.', full: "She's nineteen, twice as fast, and showing off. Block all of her cuts clean, or wait for her to miss, and she's open until her next turn." },
-    { id: 'chmOpen', name: 'Wide Open', icon: 'chmOpen', short: 'She slipped. She takes half as much again.', full: 'She was showing off and it went wrong. She takes 50% more damage until her next turn.' },
+    { id: 'chm91', name: 'Ninety-One', icon: 'chm91', short: "Hits that are not clean do half damage.", full: "She is ninety-one. She turns aside any hit that is not clean, so it does half damage. Every quarter of her HP lost makes her younger." },
+    { id: 'chm60', name: 'Sixty', icon: 'chm60', short: 'She cuts twice, and hard.', full: "She is sixty. She cuts twice, with both hands, and hits hard. Every quarter of her HP lost makes her younger." },
+    { id: 'chm35', name: 'Thirty-Five', icon: 'chm35', short: 'She cuts three times, one straight after another.', full: "She is thirty-five, at her best. She cuts three times, one straight after another." },
+    { id: 'chm19', name: 'Nineteen', icon: 'chm19', short: 'Fast, and showing off. When she slips, hit her.', full: "She is nineteen, twice as fast, and showing off. When she misses, or when all of her cuts are blocked clean, she takes 50% more damage until her next turn." },
+    { id: 'chmOpen', name: 'Wide Open', icon: 'chmOpen', short: 'She slipped. Takes 50% more damage.', full: 'She was showing off and it went wrong. She takes 50% more damage until her next turn.' },
   ]);
 });
 

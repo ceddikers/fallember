@@ -81,5 +81,5 @@ KITS.walrus = { name: 'Walrus', art: 'walrus', hp: 1900, stats: { str: 74, mag: 
 { const load = () => {
   sfkFights('walrus', 'The Walrus', { x: 452 }); for (const e of ['', 'Act']) if (FIGHTS['walrus' + e]) FIGHTS['walrus' + e] = Object.assign({}, FIGHTS['walrus' + e], { field: 'opensea' });
   SFK_STAT.push((F, u, add) => { if (wlrIs(u) && F.ln && F.ln.on) add('wlrLow'); });
-  sfkGloss([{ id: 'wlrLow', name: 'Heavy', icon: 'wlrLow', short: 'The deck leans toward the end he is lying at.', full: 'He weighs more than the rest of you put together. While he lies at his own end, the deck leans that way and your blows go downhill. After two turns he slides to your end and it leans the other way. Block that slide clean and he goes back.' }]);
+  sfkGloss([{ id: 'wlrLow', name: 'Heavy', icon: 'wlrLow', short: 'The deck leans toward the end he is lying at.', full: 'He is heavier than the whole party. While he lies at his own end, the deck leans that way and the party hits downhill. After two turns he slides to the party\'s end and the deck leans the other way. Blocking that slide CLEAN sends him back.' }]);
 }; if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

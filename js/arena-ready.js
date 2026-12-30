@@ -14,7 +14,7 @@
 // Health is what they'd have in that gear at the level they are now: nothing on the road gives more except tempering, and that's in the gear.
 const AR_READY = {
   stone: {
-    name: 'Counters', plays: 'Block a whole attack clean and you hit back, hard. Everyone else gets Focus for it too.',
+    name: 'Counters', plays: 'Blocking a whole attack clean starts a strong counter. Each counter gives the other fighters 1 Focus.',
     boons: ['riposte@hero', 'riposte@duelist', 'riposte@mage', 'copycat@hero', 'copycat@duelist', 'rattle@hero', 'barbs@mage', 'barbs@hero', 'primer@duelist', 'stoneGuard@mage', 'coverCall', 'drumbeat'],
     by: { id: 'fgForm', n: 4, kind: 'bearer' },
     who: {
@@ -25,7 +25,7 @@ const AR_READY = {
     },
   },
   fire: {
-    name: 'Marks and Burn', plays: 'Simon puts Marks on an enemy and Ash burns it. Then they both join in when anyone else attacks it.',
+    name: 'Marks and Burn', plays: 'Simon adds Marks and Ash applies Burn. Both follow up when an ally attacks that enemy.',
     boons: ['fanFlames@hero', 'secondBlade@duelist', 'flourish@duelist', 'hedge@duelist', 'allIn@duelist', 'executioner@duelist', 'conductor@duelist', 'teamSpirit'],
     by: { id: 'blkSwords', n: 4, kind: 'blackSun' },
     who: {
@@ -37,7 +37,7 @@ const AR_READY = {
     },
   },
   sky: {
-    name: 'Follow-Ups', plays: 'One attack sets off the next. Critical hits bring in Tess, and skills bring in Sophie.',
+    name: 'Follow-Ups', plays: "Critical hits trigger Tess's follow-up. Skills trigger Sophie's follow-up.",
     boons: ['openShot@archer', 'looseMagic@mage', 'gambit@hero', 'gambit@mage', 'gambit@archer', 'teamSpirit', 'pileOn', 'doubleUp', 'everyoneIn', 'easyTarget'],
     by: { id: 'hndDrum', n: 4, kind: 'handR' },
     who: {
@@ -49,7 +49,7 @@ const AR_READY = {
     },
   },
   salt: {
-    name: 'Always Swapping', plays: 'Swap as often as you can. A clean swap attack shields whoever comes in, and whoever goes out heals.',
+    name: 'Always Swapping', plays: 'Swap often. A clean swap attack shields the incoming fighter. The outgoing fighter heals.',
     boons: ['passingTorch', 'safeLanding', 'openSeam', 'freshLegs', 'glare@duelist', 'glare@archer', 'tagOut@duelist', 'tagOut@archer', 'tagOut@mage', 'tagOut@healer'],
     by: { id: 'hstSilver', n: 5, kind: 'host' },
     who: {
@@ -61,7 +61,7 @@ const AR_READY = {
     },
   },
   glass: {
-    name: 'Never the Same Skill', plays: "Don't use a skill twice in a row. The next one hits harder, and three different ones give Focus back.",
+    name: 'Never the Same Skill', plays: 'Use a different skill each turn. The next skill deals more damage, and three different skills restore Focus.',
     boons: ['changingTides', 'improvisation', 'kindling', 'kindling', 'handToHand', 'pennyPinch@hero', 'pennyPinch@mage', 'pennyPinch@healer', 'luckyCharm@hero', 'luckyCharm@mage'],
     by: { id: 'kprTen', n: 4, kind: 'keeper' },
     who: {
@@ -73,7 +73,7 @@ const AR_READY = {
     },
   },
   iron: {
-    name: 'Good Medicine', plays: "Celestia and Sophie keep everyone full. What's too much for one of them turns into a shield.",
+    name: 'Good Medicine', plays: 'Celestia and Sophie heal the party. Healing above full HP becomes a ward.',
     boons: ['overflowingCup@healer', 'warmLantern@healer', 'lanternFire', 'coolHands@healer', 'springRain@mage', 'kMoonSheaf', 'kPaintedLine', 'kBoatCat', 'rhythm', 'untouched@hero'],
     by: { id: 'kprTen', n: 4, kind: 'keeper' },
     who: {
@@ -85,7 +85,7 @@ const AR_READY = {
     },
   },
   light: {
-    name: 'Out of the Way', plays: 'Dodge as much as you block. A dodge in time gives Focus, speed and a Mark, and it can start a counter.',
+    name: 'Out of the Way', plays: 'A dodge in time gives Focus, Haste and a Mark. A dodge can also start a counter.',
     boons: ['lightStep@hero', 'lightStep@duelist', 'lightStep@archer', 'slipstream@hero', 'mirrorStep', 'riposteStep@duelist', 'copyStep@duelist', 'kKiteString', 'riposte@hero', 'copycat@hero', 'untouched@archer'],
     by: { id: 'ygtFour', n: 4, kind: 'gatethorn' },
     who: {
@@ -97,7 +97,7 @@ const AR_READY = {
     },
   },
   last: {
-    name: 'Ultimates', plays: "Everyone's ultimate is more than half full when a fight starts. Use it early, because it fills up fast.",
+    name: 'Ultimates', plays: 'Ultimate rings start each fight at least 60% full and refill quickly. Use ultimates early.',
     boons: ['burningPact', 'kPierLamp', 'chargeUp', 'twoByTwo', 'longKindle', 'brightProud', 'lastLight@hero', 'lastLight@mage', 'afterglow@mage', 'afterglow@duelist', 'openShot@archer'],
     by: { id: 'ygtFour', n: 4, kind: 'gatethorn' },
     who: {

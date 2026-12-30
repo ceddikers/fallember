@@ -6,9 +6,9 @@ Online since 2026-12-30. No verdict yet on how they look or play. Pictures: [in-
 | --- | --- | --- | --- |
 | Warm-Up Jacket | armor, Epic | area 2 | After every 4 attacks by allies, the wearer follows up, even from the bench |
 | Dominoes | charm, Epic | area 2 | Follows up when an attack leaves an enemy below 30% HP; each knockout sends them on to the next low enemy |
-| Copybook | Sophie's weapon, Legendary | area 3 | A skill puts 2 copies of its element in the book; one is used after each ally attack |
-| Signal Lamp | Celestia's weapon, Legendary | area 4 | After she sings, another ally follows up on the next ally attack |
-| Sentry's Coat | armor, Legendary | area 4 | After Brace: follows up on every ally attack and hits back after every enemy attack |
+| Copybook | Sophie's weapon, Legendary | area 3 | A skill puts 2 copies of its element in the book; one can be used after each ally attack |
+| Signal Lamp | Celestia's weapon, Legendary | area 4 | After she sings, another ally can follow up on one ally attack |
+| Sentry's Coat | armor, Legendary | area 4 | After Brace: can follow up on any ally attack and hits back after enemy attacks |
 | Stopwatch | charm, Mythic | area 5 bosses | The first basic attack doesn't end the turn, and everybody follows up on it |
 | Skewer | Simon's weapon, Legendary | area 6 | After an ally's skill, he follows up on every marked enemy it hit |
 
@@ -34,5 +34,8 @@ Online since 2026-12-30. No verdict yet on how they look or play. Pictures: [in-
 
 One piece at a time makes elite fights 5.4% shorter (the best pieces before: 3.8%). A whole party full of them at +5: 16 to 24% shorter
 with four boons, up to 35% with every follow-up boon and three copies of some pieces (the best gear before: about 6%). No limit per party.
+
+**Since 2026-12-30 there is a limit:** one follow-up per attack, and they take turns (docs/plan/73-follow-ups.md, section 13). The numbers above are from before it.
+The lamp hangs over whoever has waited longest. With two coats, one of them hits back.
 
 Exceptions on purpose: a boon tied to one enemy (Burn, Marks, a crit, a break) keeps its target over Dominoes; Loose Magic saves the copy.

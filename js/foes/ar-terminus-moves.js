@@ -57,7 +57,7 @@ axmLoad(() => {
   MOVES.tmlHalf = axmBare('arTerminus', 'THE ENGINE COMES IN', TML_HALF.end, 'half');
   arEnemy('arTerminus', {
     name: 'Terminus, On the Last Train', hp: 82000, str: 138, spd: 44, def: 28, res: 26, stagger: 96, weak: ['water'], resist: ['fire'], x: TML_X, row: true, half: 'tmlHalf', big: 'tmlLast', bigAt: 0.22, late: ['tmlRound', 'tmlFast', 'tmlLoose', 'tmlLast'],
-    moves: ALL, drill: ALL, say: 'Count the cars. They go past one at a time, and the hit comes with the last one. The last car has a red lamp. The next trains wait on the far track, so you can see how long they are before they come. Get through three whole attacks clean and his ticket is no good. Then he\'s open.',
+    moves: ALL, drill: ALL, say: 'Count the cars. They pass one at a time, and the hit comes with the last car, which has a red lamp. The next trains wait on the far track, so their length shows before they come. After three whole attacks blocked or dodged clean, his ticket is full of holes and he is Open.',
     ai: tmlNext, set: (F, u) => { u.mem.tmN = 2; u.tmlQ = null; }, setHalf: (F, u, quick) => { if (quick) u.axP = 1; u.tmlQ = null; },
     hit: (F, u, a, b) => { if (a.id === 'tmlLast') axmLost(F, a, b, 'tmZ', [TML_ULT.strike - 0.05]); if (b.def.tmZ && !a.sf.st.gone) { a.sf.st.gone = true; u.axP = 2; } },
     end: (F, u, a, r) => { if (!/^tml/.test(a.id)) return; if (a.id === 'tmlHalf') { u.axP = 1; tmlDeal2(F, u); return; } if (r.n && r.all && !u.down) axmCount(F, u, 'tmlT', 3, 'tmlPunch', 'ticket'); if (!u.down) tmlDeal2(F, u); },
@@ -69,5 +69,5 @@ axmLoad(() => {
   const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = tmlOf(F); if (u) { u.axP = 0; u.tmlT = 0; u.tmlQ = null; if (!u.arHalf) tmlDeal2(F, u); } return F; };
   KITS.arTerminus.arCard = 'low'; KITS.arTerminus.arDef = def => { def.arRow = true; };
   arFights('arTerminus', 'arrail');
-  sfkGloss([{ id: 'tmlTick', name: 'His Ticket', icon: 'tmlTick', short: 'Get through a whole attack clean and it gets a hole in it.', full: 'Block or dodge every hit of an attack clean and his ticket gets a hole in it. With three holes it\'s no good any more. The train leaves without him, and he\'s open.' }]);
+  sfkGloss([{ id: 'tmlTick', name: 'His Ticket', icon: 'tmlTick', short: 'Block or dodge a whole attack clean to put a hole in it.', full: 'Blocking or dodging every hit of an attack clean puts a hole in his ticket. With three holes it is no longer valid. The train leaves without him, and he is Open.' }]);
 });

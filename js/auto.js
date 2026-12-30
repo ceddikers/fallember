@@ -402,13 +402,13 @@ function autoOptions(F) {
   const heroes = F.living('hero'), before = autoBefore(F, u, MOVES.brace ? F.delayOf(MOVES.brace, u) : 1);
   const inc = before.reduce((n, e) => n + autoHit(F, e, u), 0) / Math.max(1, heroes.length) * 1.4;
   out.push({ cmd: 'brace', v: Math.max(inc >= u.hp * 0.7 ? inc * 0.6 + 60 : -1, typeof dlBraceV === 'function' ? dlBraceV(F, u) : -1) });          // (plan 56: folding out of the Dealer's pot)
-  // (v0.48.0) the pouch, spent sparingly: Rising Ash on the fallen, a Potion on one about to drop, Clearwater on one
+  // (v0.48.0) the pouch. (plan 106) It fills up again every fight, so nothing is saved: Rising Ash on the fallen, a Potion weighed as any other heal, Clearwater on one
   // carrying bad statuses, a Focus Draught only when this one has none
   const P = typeof fightPouch === 'function' ? fightPouch(F) : null;
   if (P) for (const id of POUCH_ORDER) if (P[id] > 0) for (const t of F.units) {
     if (t.side !== 'hero' || !pouchFits(id, t)) continue;
     const I = POUCH[id], bad = Object.keys(t.fx || {}).filter(k => FX[k] && FX[k].bad).length + (t.slow ? 1 : 0);
-    const v = I.raise ? 260 : I.heal ? (t.hp < t.hpMax * 0.3 ? Math.ceil(t.hpMax * I.heal) * 1.2 : -1) : I.focus ? (t === u && u.focus === 0 ? 50 : -1) : I.unburn ? (t === u ? F.living('hero').reduce((n, h) => n + (h.fx && h.fx.burn ? h.fx.burn.dmg * Math.min(2, h.fx.burn.n) * 0.8 : 0) + (h.place ? 60 : 0), -60) : -1) : I.unstatic ? (t.static >= 2 ? 75 * t.static : -1) : bad ? 70 * bad + (typeof lrAutoItem === 'function' ? lrAutoItem(F, t, id) : 0) : -1;          // (plan 30) Clearwater on a sleeper before the moth's drop
+    const low = 1 - t.hp / t.hpMax, v = I.raise ? Math.max(260, autoBasic(F, u, foe) * 1.5) : I.heal ? (low > 0.35 ? Math.min(t.hpMax - t.hp, Math.ceil(t.hpMax * I.heal)) * (0.35 + 1.3 * low) * (before.reduce((n, e) => n + autoHit(F, e, t), 0) / Math.max(1, heroes.length) * 1.4 >= t.hp ? 2.2 : 1) : -1) : I.focus ? (t === u && u.focus === 0 ? 50 : -1) : I.unburn ? (t === u ? F.living('hero').reduce((n, h) => n + (h.fx && h.fx.burn ? h.fx.burn.dmg * Math.min(2, h.fx.burn.n) * 0.8 : 0) + (h.place ? 60 : 0), -60) : -1) : I.unstatic ? (t.static >= 2 ? 75 * t.static : -1) : bad ? 70 * bad + (typeof lrAutoItem === 'function' ? lrAutoItem(F, t, id) : 0) : -1;          // (plan 30) Clearwater on a sleeper before the moth's drop
     if (v > 0) out.push({ cmd: 'item', item: id, target: t.id, v });
   }
   // (v0.77.0, plan 27) a pair move: saved for an elite, a boss, or a field with enough health left to use it all; it
@@ -428,6 +428,17 @@ function autoOptions(F) {
     const ultV = (out.find(o => o.cmd === 'ult') || { v: 0 }).v;
     const v = big || left > est * 0.8 ? ultV + est + heal - autoBasic(F, p, foe) * 1.2 - autoUltWorth(F, p, foe) - autoUltWorth(F, u, foe) : -1;
     if (v > 0) out.push({ cmd: 'skill', move: id, target: foe.id, v });
+  }
+  // (plan 106) damage grows far faster over the road than HP does, so what only an item can do is weighed against this turn's best
+  // attack: a fallen ally back on their feet, and a Potion for one the next blows would drop. Not when the fight is nearly won.
+  // (200 boss fights at 45%: 165 won, 137 without this)
+  if (P) {
+    const A = Math.max(1, ...out.filter(o => o.cmd === 'attack').map(o => o.v)), left = foes.reduce((n, e) => n + e.hp, 0), up = F.living('hero').length, soon = autoBefore(F, u, F.delayOf(MOVES[kitBasic(u)], u));
+    for (const o of out) if (o.cmd === 'item') {
+      const I = POUCH[o.item], t = F.units.find(q => q.id === o.target);
+      if (I.raise && left > A * 3) o.v = Math.max(o.v, A * 1.3);
+      if (I.heal && t.hp < t.hpMax * 0.4 && left > A * 2 && soon.reduce((n, e) => n + autoHit(F, e, t), 0) / Math.max(1, up) * 1.4 >= t.hp) o.v = Math.max(o.v, A * 1.2);
+    }
   }
   out.sort((a, b) => b.v - a.v || (a.target || 0) - (b.target || 0));
   return out;

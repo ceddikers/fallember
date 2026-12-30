@@ -86,7 +86,7 @@ const ouCatches = (a, b) => (a.id === 'ouLong' ? b.def.ou === 'last' : a.id === 
 }
 for (const g of [
   { id: 'ouAfoot', name: 'On Foot', icon: 'ouAfoot', short: 'Knocked off her horse. She takes 50% more damage until she gets back on.', full: 'She takes 50% more damage from everything. The horse runs loose and attacks on its own turns. On her second turn she whistles for it and gets back on. Empty the horse\'s Wind and it runs off, so she stays on foot one turn longer.' },
-  { id: 'ouLoose', name: 'Loose', icon: 'ouLoose', short: 'The horse attacks on its own. Empty its Wind and it runs off.', full: 'With nobody riding it, the horse kicks and tramples on turns of its own. It can\'t be beaten. Empty its Wind and it runs off, and she stays on foot one turn longer.' },
+  { id: 'ouLoose', name: 'Loose', icon: 'ouLoose', short: 'The horse attacks on its own. Empty its Wind and it runs off.', full: 'With no rider, the horse kicks and tramples on turns of its own. It cannot be beaten. Emptying its Wind makes it run off, and the Outrider stays on foot one turn longer.' },
 ]) if (typeof GLOSSARY !== 'undefined') { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function ouIcons9() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.ouAfoot) return; const pal = { i: '#c8d0d8', I: '#ffffff', b: '#58a0d2', r: '#e8503a', l: '#8a5a3a', L: '#c48a5a' };

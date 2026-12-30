@@ -96,5 +96,5 @@ function gulLetGo(F, u, to) {
   };
   sfkFights('gull', 'Gull', { x: 462 }); FIGHTS.gullTwo = Object.assign({}, FIGHTS.gullAct, { name: 'Gull and friend', enemies: [{ kind: 'gull', x: 500, y: FIGHT_Y - 16 }, { kind: 'flatfoot', x: 430, y: FIGHT_Y + 12 }] });
   SFK_STAT.push((F, u, add) => { if (gulIs(u) && u.gulHas) add('gulHas', Math.max(1, Math.ceil(u.gulHas.n))); }); SFK_AUTO.push((F, u, id, m, t) => (gulIs(t) && t.gulHas ? 40 : 0));
-  sfkGloss([{ id: 'gulHas', name: 'Finders Keepers', icon: 'gulHas', short: 'It has something of yours, and it uses it on its next turn. Do this much damage first and it lets go.', full: 'The Gull took something from you, and it uses it on itself on its next turn. The number is how much damage makes it let go. What it took then works for whoever hit it, or goes back in the pouch if they don\'t need it.' }]);
+  sfkGloss([{ id: 'gulHas', name: 'Finders Keepers', icon: 'gulHas', short: 'It stole something and uses it on its next turn. This much damage before then makes it let go.', full: 'The Gull stole something and uses it on itself on its next turn. The number is how much damage makes it let go. What it stole then works for the fighter who hit it, or goes back in the pouch if they do not need it.' }]);
 }

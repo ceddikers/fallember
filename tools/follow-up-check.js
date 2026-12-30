@@ -100,5 +100,56 @@ function check() {
     assert.equal(simon.next, next);
     assert.equal(simon.focus, focus);
   }
-  console.log('Swap and fallen entries, Double Up, Cut In paths, lethal hits and bench shots passed.');
+  // One follow-up a move, and they take turns: the longest wait goes first. Tess draws early only when the arrow is hers.
+  function turns(mods, moves, each) {
+    const { F, ash, simon, sophie, tess, target } = setup();
+    F.fuFirst = false; Object.assign(F.mods, { fuTwice: 0 }, mods); target.hp = target.hpMax = 1e6; target.marks = 3;
+    ash.mods.fuFan = 1.5; simon.mods.fuBlade = 2; target.fx = { burn: { n: 3 } };
+    const went = [];
+    for (let i = 0; i < moves; i++) {
+      F.events.length = 0; target.fx.burn.n = 3;
+      const a = F.lastAct = { actor: sophie, target, move: {}, upHit: new Set([target]), upCrit: new Set([target]) };
+      if (each) each(F, a, { ash, simon, tess, target, i });
+      const shot = fuShotAt(F, a), waits = u => u.fuAt || 0, before = [ash, simon, tess].map(waits); upActEnd(F);
+      const L = hits(F).map(e => e.from), arrow = hits(F).find(e => e.from === tess);
+      assert.equal(!!shot, !!arrow); if (shot) assert.equal(arrow.at, shot.at);
+      assert.equal(new Set(L).size, L.length);
+      const least = Math.min(...before); assert(L.some(u => before[[ash, simon, tess].indexOf(u)] === least));
+      went.push(L.map(u => u.kind).sort().join('+'));
+    }
+    return { F, went };
+  }
+  const three = ['archer', 'duelist', 'hero'], all = three.join('+');
+  const one = turns({}, 9).went;
+  assert(one.every(w => three.includes(w)));
+  for (let i = 0; i < 9; i += 3) assert.equal(one.slice(i, i + 3).sort().join('+'), all);
+  // Pile On makes room for two, and nobody waits more than one move.
+  const two = turns({ fuPile: 2 }, 9).went;
+  assert(two.every(w => w.split('+').length === 2));
+  for (const k of three) for (let i = 1; i < 9; i++) assert(two[i - 1].includes(k) || two[i].includes(k));
+  // A break: everyone who is ready. Stopwatch's attack: everyone on the field (Tess is on the bench). One a move again right after it.
+  const big = turns({}, 6, (F, a, q) => { if (q.i === 4) q.tess.fuAt = 99; if (q.i === 2) { q.target.broken = true; upBroke(F, q.target, a.actor); } if (q.i === 4) a.upFree = 'fuWatch'; }).went;
+  assert.equal(big[2], all); assert.equal(big[4], 'duelist+hero');
+  for (const i of [0, 1, 3, 5]) assert(three.includes(big[i]));
+  // Everyone In still calls everyone on the field, with a follow-up of their own or without.
+  const every = turns({ fuAll: 1 }, 2, (F, a, q) => { q.ash.mods.fuFan = 0; if (q.i === 1) { q.target.broken = true; upBroke(F, q.target, a.actor); } }).went;
+  assert.equal(every[1], all);
+  // Whoever can't go doesn't hold the others up.
+  const down = turns({}, 4, (F, a, q) => { q.ash.down = true; q.ash.fuAt = 99; }).went;
+  assert.deepEqual(down.slice(0, 2).sort(), ['archer', 'duelist']); assert.deepEqual(down.slice(2).sort(), ['archer', 'duelist']);
+
+  // Hitting back at an enemy's attack (Far Light, Sentry's Coat) isn't a turn.
+  { const { F, tess, target } = setup(), was = tess.fuAt; followHit(F, 'openShot', tess, target, { str: 0.1 }, 0, { back: true }); assert.equal(tess.fuAt, was); followHit(F, 'openShot', tess, target, { str: 0.1 }, 0); assert(tess.fuAt > (was || 0)); }
+  // An enemy opened by its own rules during an ally's attack is a break as well. One that was open before it isn't.
+  const own = turns({}, 3, (F, a, q) => { a.upWere = F.units.filter(o => o.broken); if (q.i === 1) q.target.broken = true; }).went;
+  assert.equal(own[1], all); for (const i of [0, 2]) assert(three.includes(own[i]));
+  // Tess's own CRIT called her and it was someone else's turn: her luck is as it was.
+  for (const mine of [true, false]) {
+    const { F, ash, sophie, tess, target } = setup(); F.fuFirst = false; ash.mods.fuFan = 1.5; target.hp = target.hpMax = 1e6; target.fx = { burn: { n: 3 } };
+    F.fuGone = 5; tess.fuAt = mine ? 1 : 5; ash.fuAt = mine ? 5 : 1; tess.eyeLuck = -0.4; F.events.length = 0;
+    F.lastAct = { actor: sophie, target, move: {}, upHit: new Set([target]), fuEye: true }; upActEnd(F);
+    assert.equal(hits(F).length, 1); assert.equal(hits(F)[0].from, mine ? tess : ash); assert(Math.abs(tess.eyeLuck - (mine ? -0.4 : 0.6)) < 1e-9);
+  }
+
+  console.log('Swap and fallen entries, Double Up, Cut In paths, lethal hits, bench shots, one follow-up a move, turns, hitting back, Pile On and breaks passed.');
 }

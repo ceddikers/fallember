@@ -6,8 +6,10 @@ MOD_COUNTS.add('fuNth'); MOD_COUNTS.add('fuWatch');
 // How hard: a share of that fighter's own follow-up (FU_OWN), or for copy and row, of MAG and STR. hold: copies the book has room for
 const FU_GEAR = { topple: 1.5, copy: 1.2, hold: 4, guard: 1.5, call: 1.2, row: 2, nth: 0.8, watch: 1, both: 0.5, link: 0.34 };
 const fuUp = o => !!o && !o.down && !o.off;
-const fuAllClean = a => { const P = fightPresses(a); return P.length > 0 && P.every(q => q.grade === 'clean'); };
+const fuAllClean = a => finClean(a);          // (js/engine.js: a move whose keys all come first counts too)
 function fuOwn(F, q, t, k) { const O = FU_OWN[q.kind], v = O[2] * k; return q.kind === 'mage' ? { mag: v, el: fuDef(F, q, t, 'fuEcho', 1).el } : q.kind === 'healer' ? { mag: v } : q.kind === 'hero' ? { str: v, el: 'fire' } : { str: v }; }
+// (Signal Lamp) who answers the call first (js/plus/followup-gear-fx.js hangs the lamp over them)
+const fuCallNext = (x, y) => fuWaited(x, y) || y.next - x.next || x.id - y.id;
 // Whose follow-up goes to another enemy that the attack hit, when its own is down; the others stay with the one that called them
 const FU_ANY = ['fuAll', 'fuEcho', 'fuLight', 'fuCopy', 'fuCall', 'fuNth', 'fuGuard', 'fuWatch'];
 {
@@ -45,8 +47,8 @@ const FU_ANY = ['fuAll', 'fuEcho', 'fuLight', 'fuCopy', 'fuCall', 'fuNth', 'fuGu
     for (const h of field) if (wears(h, 'fuGuard') && h.brace && !h.braceFell && can(h)) say(h, { key: 'fuGuard', d: own(h, FU_GEAR.guard) });
     // (Warm-Up Jacket) every so many ally attacks, from the bench too
     for (const h of field.concat(F.bench || [])) if (wears(h, 'fuNth') && can(h) && (h.fuCount || 0) + (fuAllClean(a) ? 2 : 1) >= h.mods.fuNth) say(h, { key: 'fuNth', d: own(h, FU_GEAR.nth), done() { h.fuPaid = true; } });
-    // (Signal Lamp) she has sung: whoever isn't attacking and isn't her, one with nothing to do yet if there is one
-    const S = F.fuCalling; if (S && a.actor !== S.by) { const h = field.filter(o => o !== S.by && can(o)).sort((x, y) => !!of(x) - !!of(y) || y.next - x.next || x.id - y.id)[0]; if (h) say(h, { key: 'fuCall', d: own(h, FU_GEAR.call), sure: S.sure, done() { F.fuCalling = null; } }); }
+    // (Signal Lamp) she has sung: whoever isn't attacking and isn't her, the one who has waited longest. With room for one more, one with nothing to do yet
+    const S = F.fuCalling; if (S && a.actor !== S.by) { const all = fuRoom(F, a, broke) > J.length, h = field.filter(o => o !== S.by && can(o)).sort((x, y) => (all ? !!of(x) - !!of(y) : 0) || fuCallNext(x, y))[0]; if (h) say(h, { key: 'fuCall', d: own(h, FU_GEAR.call), sure: S.sure, done() { F.fuCalling = null; } }); }
     // (Dominoes) one the attack left nearly down. Whoever is on their way for a reason that any enemy will do for goes to that one;
     // what a boon calls them to (Burn, Marks, a crit, a break) comes first
     for (const h of field) if (wears(h, 'fuTopple') && can(h)) {
@@ -80,34 +82,35 @@ function fuGearDone(j, t) { if (j.now) for (const w of j.now) if (w.done) w.done
 // (js/engine.js, fuShotAt) this one can take longer than usual, so when Tess's shot after it goes is not known yet: she draws for it then
 function fuGearLate(j, twice) { return !!(j.u.mods && j.u.mods.fuTopple || twice && j.again); }
 const fuGuardWeak = (F, h, o) => { if (h.mods.fuGuardWeak && fuUp(o)) fightAfflict(F, o, 'weak', { n: 1, by: h }); };
-// (Sentry's Coat) an enemy has attacked while they Brace. Before Double Up is ready, and never doubled. Returns how long it takes
+// (Sentry's Coat) an enemy has attacked while they Brace. One of them, as after any move. Before Double Up is ready, and never doubled. Returns how long it takes
 function fuGuarded(F, a, broke) {
   let at = 0; if (!a || a.actor.side !== 'enemy' || !(a.blows || []).some(b => b.def && (b.def.str || b.def.mag))) return 0;
   // (it broke in its own attack: whoever Cut In or Everyone In sends goes once, for that)
   const cut = broke && F.living('hero').find(q => q.mods && q.mods.upCut), busy = broke && broke.length ? fuJobs(F, a, broke).map(j => j.u).concat(cut && fuAble(cut) && broke.some(q => q.by !== cut && !q.u.down) ? [cut] : []) : [];
-  for (const h of F.living('hero')) if (fuUp(a.actor) && h.brace && !h.braceFell && h.mods && h.mods.fuGuard && fuAble(h)) {
+  let room = fuRoom(F, a, broke);
+  for (const h of F.living('hero').sort((x, y) => (x.backAt || 0) - (y.backAt || 0))) if (room > 0 && fuUp(a.actor) && h.brace && !h.braceFell && h.mods && h.mods.fuGuard && fuAble(h)) {
     if (busy.includes(h)) { if (h === cut && broke.some(q => q.u === a.actor)) fuGuardWeak(F, h, a.actor); continue; }
-    followHit(F, FU_OWN[h.kind][0], h, a.actor, fuOwn(F, h, a.actor, FU_GEAR.guard), at); fightBoon(F, h, 'fuGuard');
+    room--; followHit(F, FU_OWN[h.kind][0], h, a.actor, fuOwn(F, h, a.actor, FU_GEAR.guard), at, { back: true }); h.backAt = F.fuBacks = (F.fuBacks || 0) + 1; fightBoon(F, h, 'fuGuard');
     fuGuardWeak(F, h, a.actor);
     at += FOLLOW[FU_OWN[h.kind][0]].len;
   }
   return at;
 }
 // (Skewer) the others in the row, at the same moment; at its best, a lone enemy twice. One follow-up, however many it hits
-function fuGearRow(F, j, t, at, mul) {
+function fuGearRow(F, j, t, at) {
   if (j.key !== 'fuRow') return false;
-  const d = { str: j.d.str / 2 }, o2 = k => ({ mul, quiet: true, sure: j.sure, more: () => ({ [k]: true }) }); let killed = false;
+  const d = { str: j.d.str / 2 }, o2 = k => ({ quiet: true, sure: j.sure, more: () => ({ [k]: true }) }); let killed = false;
   for (const o of j.row) if (fuUp(o)) killed = followHit(F, j.id, j.u, o, d, at, o2('row')).killed || killed;
   if (j.again && fuUp(t)) killed = followHit(F, j.id, j.u, t, d, at + FU_TWICE_GAP, o2('again')).killed || killed;
   return killed;
 }
 // (Dominoes) each knockout by a follow-up of theirs, whatever called it, sends them on to the next one that is nearly down.
 // Returns how long that takes
-function fuGearChain(F, j, killed, at, mul) {
+function fuGearChain(F, j, killed, at) {
   const T = j.u.mods && j.u.mods.fuTopple; let more = 0;
   while (T && killed && more < 6 * FU_GEAR.link) {
     const o = F.living('enemy').filter(e => fuUp(e) && e.hp < e.hpMax * T).sort((x, y) => x.hp - y.hp)[0]; if (!o) break;
-    more += FU_GEAR.link; killed = followHit(F, FU_OWN[j.u.kind][0], j.u, o, fuOwn(F, j.u, o, FU_GEAR.topple), at + more, { mul, sure: j.sure }).killed;
+    more += FU_GEAR.link; killed = followHit(F, FU_OWN[j.u.kind][0], j.u, o, fuOwn(F, j.u, o, FU_GEAR.topple), at + more, { sure: j.sure }).killed;
   }
   return more;
 }
@@ -119,6 +122,7 @@ function fuGearCount(F, a) {
   }
 }
 // (Signal Lamp) she has sung. It waits for the next ally attack, whether she stays on the field or not
+const FU_WORN = ['fuTopple', 'fuCopy', 'fuGuard', 'fuCall', 'fuRow', 'fuNth', 'fuWatch'];          // (the pieces that give a follow-up)
 function fuGearCall(F, a, b, c, u, m) { if (m.song && b.i === a.blows.length - 1) F.fuCalling = { by: u, sure: !!modsOf(F, u).fuCallCrit }; }
 {
   // (Copybook) a skill she casts leaves copies of its element
@@ -137,11 +141,14 @@ function fuGearCall(F, a, b, c, u, m) { if (m.song && b.i === a.blows.length - 1
   // the auto fighter: what the coat adds to Brace
   if (typeof autoOptions === 'function') { const O0 = autoOptions; autoOptions = function (F) {
     const L = O0.apply(this, arguments), u = F.turn, b = u && u.side === 'hero' && u.mods && u.mods.fuGuard && L.find(o => o.cmd === 'brace');
-    if (b) { const L2 = F.forecast(12, MOVES.brace ? F.delayOf(MOVES.brace, u) : 1), foe = F.living('enemy')[0]; let n = 0; for (let i = 1; i < L2.length && L2[i] !== u; i++) n += fightDamage(u, L2[i].side === 'enemy' ? L2[i] : foe, fuOwn(F, u, foe, FU_GEAR.guard), null, (F.mods.fuMore || 0) + (F.mods.fuMul || 1), F.K); b.v = Math.max(0, b.v) + n; const basic = L.filter(o => o.cmd === 'attack').sort((x, y) => y.v - x.v)[0]; if (basic && u.focus < 2 && n > basic.v * 0.5) b.v = Math.max(b.v, basic.v + 1); L.sort((x, y) => y.v - x.v); }
+    if (b) { const L2 = F.forecast(12, MOVES.brace ? F.delayOf(MOVES.brace, u) : 1), foe = F.living('enemy')[0]; let n = 0;
+      // (they take turns: the more of the others can follow up, or hit back, the less often it is this one)
+      const o2 = F.units.concat(F.bench || []).filter(h => h !== u && fuAble(h) && h.mods && (fuBenched(F, h) ? h.mods.fuNth || h === fuTess(F) : FU_KEYS.concat(FU_WORN).some(k => h.mods[k]))).length, ally = Math.min(1, (F.mods.fuPile || 1) / (1 + o2 / 2)), back = 1 / (1 + F.living('hero').filter(h => h !== u && h.brace && !h.braceFell && h.mods && h.mods.fuGuard).length);
+      for (let i = 1; i < L2.length && L2[i] !== u; i++) n += (L2[i].side === 'enemy' ? back : ally) * fightDamage(u, L2[i].side === 'enemy' ? L2[i] : foe, fuOwn(F, u, foe, FU_GEAR.guard), null, (F.mods.fuMore || 0) + (F.mods.fuMul || 1), F.K); b.v = Math.max(0, b.v) + n; const basic = L.filter(o => o.cmd === 'attack').sort((x, y) => y.v - x.v)[0]; if (basic && u.focus < 2 && n > basic.v * 0.5) b.v = Math.max(b.v, basic.v + 1); L.sort((x, y) => y.v - x.v); }
     return L;
   }; }
   // a piece that follows up opens the boosting boons, as a boon does
-  if (typeof fuOpenIn === 'function') { const S = ['fuTopple', 'fuCopy', 'fuGuard', 'fuCall', 'fuRow', 'fuNth', 'fuWatch'], F0 = fuOpenIn; fuOpenIn = function (s) {
+  if (typeof fuOpenIn === 'function') { const S = FU_WORN, F0 = fuOpenIn; fuOpenIn = function (s) {
     if (F0.apply(this, arguments)) return true; if (!s || !(s.party || []).length) return false;
     return [s.gear].concat(s.party.map(p => p.gear)).some(L => (L || []).some(p => { const fx = p && GEAR[p.id] && gearFx(GEAR[p.id], p.lv) || {}; return S.some(k => fx[k]); }));
   }; }
@@ -149,9 +156,9 @@ function fuGearCall(F, a, b, c, u, m) { if (m.song && b.i === a.blows.length - 1
 Object.assign(GEAR, {
   warmupJacket: { name: 'Warm-Up Jacket', slot: 'armor', rar: 3, stat: { hp: 140, def: 11, res: 12, spd: 2 }, fx: { fuNth: 4 }, fx5: { fuNth: 3 }, text: 'After every 4 attacks by allies, the wearer follows up, even from the bench. An attack with every press CLEAN counts as 2.', text5: 'After every 3 attacks by allies, the wearer follows up, even from the bench. An attack with every press CLEAN counts as 2.', needs: [['chargedWool', 5], ['kiteSkin', 2]], embers: 200 },
   dominoes: { name: 'Dominoes', slot: 'charm', rar: 3, stat: { str: 7, mag: 7, crit: 3 }, fx: { fuTopple: 0.3 }, fx5: { fuTopple: 0.45 }, text: "When an ally's attack leaves an enemy below 30% HP, the wearer follows up on it. Each knockout sends them on to the next enemy below 30% HP.", text5: "When an ally's attack leaves an enemy below 45% HP, the wearer follows up on it. Each knockout sends them on to the next enemy below 45% HP.", needs: [['milkFang', 3], ['coalTooth', 2]], embers: 180 },
-  copybook: { name: 'Copybook', slot: 'weapon', who: 'mage', rar: 4, stat: { mag: 33, res: 6 }, fx: { fuCopy: 2 }, fx5: { fuCopy: 2, fuCopyKeep: 1 }, text: 'Each skill Sophie casts puts 2 copies of its element in the book, up to 4. After each ally attack, she uses 1 to follow up.', text5: "Each skill Sophie casts puts 2 copies of its element in the book, up to 4. After each ally attack, she uses 1 to follow up. A copy that hits a weakness isn't used up.", needs: [['floatStone', 5], ['coldEmber', 4], ['skyPiece', 1]], embers: 320 },
-  signalLamp: { name: 'Signal Lamp', slot: 'weapon', who: 'healer', rar: 4, stat: { mag: 36, hp: 70, spd: 2 }, fx: { fuCall: 1 }, fx5: { fuCall: 1, fuCallCrit: 1 }, text: 'After Celestia sings, another ally follows up on the next ally attack.', text5: 'After Celestia sings, another ally follows up on the next ally attack. That follow-up is always a critical hit.', needs: [['lampOil', 5], ['brassButton', 4], ['fogGlass', 3]], embers: 420 },
-  sentryCoat: { name: "Sentry's Coat", slot: 'armor', rar: 4, stat: { hp: 240, def: 24, res: 18 }, fx: { fuGuard: 1 }, fx5: { fuGuard: 1, fuGuardWeak: 1 }, text: 'After the wearer uses Brace, they follow up on every ally attack and hit back after every enemy attack until their next turn.', text5: 'After the wearer uses Brace, they follow up on every ally attack and hit back after every enemy attack until their next turn. Each enemy they hit back gets Weak for 1 turn.', needs: [['brassButton', 5], ['lampOil', 4], ['saltIron', 3]], embers: 400 },
+  copybook: { name: 'Copybook', slot: 'weapon', who: 'mage', rar: 4, stat: { mag: 33, res: 6 }, fx: { fuCopy: 2 }, fx5: { fuCopy: 2, fuCopyKeep: 1 }, text: 'Each skill Sophie casts puts 2 copies of its element in the book, up to 4. After an ally attacks, she can use 1 to follow up.', text5: "Each skill Sophie casts puts 2 copies of its element in the book, up to 4. After an ally attacks, she can use 1 to follow up. A copy that hits a weakness isn't used up.", needs: [['floatStone', 5], ['coldEmber', 4], ['skyPiece', 1]], embers: 320 },
+  signalLamp: { name: 'Signal Lamp', slot: 'weapon', who: 'healer', rar: 4, stat: { mag: 36, hp: 70, spd: 2 }, fx: { fuCall: 1 }, fx5: { fuCall: 1, fuCallCrit: 1 }, text: 'After Celestia sings, another ally can follow up on one ally attack.', text5: 'After Celestia sings, another ally can follow up on one ally attack. That follow-up is always a critical hit.', needs: [['lampOil', 5], ['brassButton', 4], ['fogGlass', 3]], embers: 420 },
+  sentryCoat: { name: "Sentry's Coat", slot: 'armor', rar: 4, stat: { hp: 240, def: 24, res: 18 }, fx: { fuGuard: 1 }, fx5: { fuGuard: 1, fuGuardWeak: 1 }, text: 'After the wearer uses Brace, they can follow up on any ally attack and hit back after enemy attacks until their next turn.', text5: 'After the wearer uses Brace, they can follow up on any ally attack and hit back after enemy attacks until their next turn. Each enemy they hit back gets Weak for 1 turn.', needs: [['brassButton', 5], ['lampOil', 4], ['saltIron', 3]], embers: 400 },
   stopwatch: { name: 'Stopwatch', slot: 'charm', rar: 5, stat: { str: 20, mag: 20, spd: 6 }, fx: { fuWatch: 4, fuWatchMax: 2 }, fx5: { fuWatch: 3, fuWatchMax: 3 }, text: "The wearer's first basic attack each fight doesn't end their turn, and all other active allies follow up on it. It recharges after 4 follow-ups by the party, up to 2 times.", text5: "The wearer's first basic attack each fight doesn't end their turn, and all other active allies follow up on it. It recharges after 3 follow-ups by the party, up to 3 times.", needs: [['clockSpring', 5], ['lampBrass', 2], ['lensChip', 4], ['heartstone', 1]], embers: 1150 },
   skewer: { name: 'Skewer', slot: 'weapon', who: 'duelist', rar: 4, stat: { str: 48, crit: 6, spd: 2 }, fx: { fuRow: 1 }, fx5: { fuRow: 1, fuRowTwice: 1 }, text: "After an ally's skill, Simon follows up on every marked enemy it hit. The first takes full damage, the others half.", text5: "After an ally's skill, Simon follows up on every marked enemy it hit. The first takes full damage, the others half. If only one was marked, he hits it again for half.", needs: [['netCork', 5], ['lightningGlass', 3], ['beachAmber', 1]], embers: 560 },
 });

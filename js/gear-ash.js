@@ -25,10 +25,10 @@ const ASH_GEAR = {
     fx: { burnLess: 0.5 }, text: 'The wearer takes 50% less damage from Burn.', fx5: { burnLess: 0.75 }, text5: 'The wearer takes 75% less damage from Burn.',
     needs: [['burntCloth', 4], ['singedPelt', 3], ['maskShard', 1]], embers: 200 },
   waxCoat:   { name: 'Wax Coat', slot: 'armor', rar: 3, stat: { hp: 130, def: 10, res: 18 },
-    fx: { grounded: 1 }, text: "Static caps at 2 stacks and can't Stun the wearer.", fx5: { grounded: 2 }, text5: "Static caps at 1 stack and can't Stun the wearer.",
+    fx: { grounded: 1 }, text: "Static caps at 2 stacks and cannot Stun the wearer.", fx5: { grounded: 2 }, text5: "Static caps at 1 stack and cannot Stun the wearer.",
     needs: [['chargedWool', 4], ['glassEye', 1], ['wireTail', 2]], embers: 200 },
   scaleVest: { name: 'Scale Vest', slot: 'armor', rar: 3, stat: { hp: 160, def: 24 },
-    fx: { placeLess: 1 }, text: 'Fire under the wearer goes out after 1 turn.', fx5: { placeLess: 2 }, text5: "The ground under the wearer can't catch fire.",
+    fx: { placeLess: 1 }, text: 'Fire under the wearer goes out after 1 turn.', fx5: { placeLess: 2 }, text5: "The ground under the wearer cannot catch fire.",
     needs: [['softScale', 4], ['stovePlate', 3], ['milkFang', 1]], embers: 200 },
   clayMask:  { name: 'Clay Mask', slot: 'charm', rar: 3, stat: { res: 12, hp: 50 },
     fx: { noBlind: 1 }, text: 'The wearer is immune to Blind.', fx5: { noBlind: 2 }, text5: 'The wearer is immune to Blind and Silence.',
@@ -141,7 +141,7 @@ const gaM = (u, k) => (u && u.side === 'hero' && u.mods && u.mods[k]) || 0;
 }
 // the mark, with the enemy's other effects
 if (typeof GLOSSARY !== 'undefined') {
-  const e = { id: 'glassMark', name: 'Glass Mark', icon: 'glassMark', short: "Sophie's next spell on it deals more damage.", full: "The Glass Folio's storm spells leave this on an enemy. Sophie's next spell on that enemy deals 25% more damage (40% at +5) and uses the mark up." };
+  const e = { id: 'glassMark', name: 'Glass Mark', icon: 'glassMark', short: "Sophie's next spell on this enemy deals more damage.", full: "The Glass Folio's storm spells leave this mark on an enemy. Sophie's next spell on that enemy deals 25% more damage (40% at +5) and uses the mark up." };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 if (typeof STATUS_ART !== 'undefined') STATUS_ART.glassMark = { pal: { a: '#ffffff', b: '#c8dcff', c: '#7a9ae8', d: '#34488a' }, rows: ['...bb...', '..bab...', '.bacb...', 'baacbbb.', '.bbbacb.', '...bcb..', '...bd...', '...d....'] };

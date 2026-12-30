@@ -24,7 +24,7 @@
 const BOONS = {
   steady:      { tier: 1, name: 'Steady Stance',  text: 'A good block lets through 25% of the damage instead of 50%.', mod: { goodBlock: 0.25 }, set: true },
   changingTides: { party: true, tier: 1, set: true, name: 'Changing Tides', text: 'When a fighter uses two different skills in a row, the second deals 15% more damage.', mod: { tideMul: 0.15 } },
-  improvisation: { party: true, tier: 2, set: true, name: 'Improvisation', text: 'Use 3 different skills in a row with one fighter to regain 2 Focus. Then start a new set.', mod: { improvFocus: 2 } },
+  improvisation: { party: true, tier: 2, set: true, name: 'Improvisation', text: 'Use 3 different skills in a row with one fighter to regain 2 Focus. The count then restarts.', mod: { improvFocus: 2 } },
   repeatPerformance: { party: true, tier: 2, set: true, name: 'Repeat Performance', text: 'Repeat a skill on consecutive turns with one fighter for 10% more damage per repeat, up to 30%.', mod: { repeatMul: 0.1 } },
   passingTorch: { party: true, tier: 1, bench: true, set: true, name: 'Passing the Torch', text: 'The incoming fighter saves 1 Focus on their next paid skill. Swap discounts do not stack.', mod: { passTorch: 1 } },
   safeLanding: { party: true, tier: 1, bench: true, set: true, name: 'Safe Landing', text: 'A swap attack shields the incoming fighter for 10% of max HP. Shields do not stack.', mod: { entryWard: 0.1 } },
@@ -55,17 +55,17 @@ const BOONS = {
   // (v0.27.0) boons about how you play, ideas taken from Expedition 33's Pictos, Dead Cells, Slay the Spire and
   // Darkest Dungeon (the user: "more universal boons are good! gameplay based ones are good, too"). Our own
   // names and numbers; each one leans on the presses.
-  rhythm:      { party: true, tier: 2, name: 'Unbroken Rhythm', text: 'Each clean press in a row, by anyone, makes the party hit 2% harder (up to 20%). A miss, or a hit you fail to block, resets it.', mod: { streakMul: 0.02 }, set: true },
+  rhythm:      { party: true, tier: 2, name: 'Unbroken Rhythm', text: 'Each clean press in a row, by anyone, makes the party hit 2% harder (up to 20%). A miss or any damage taken resets the bonus.', mod: { streakMul: 0.02 }, set: true },
   secondWind:  { party: true, tier: 2, name: 'Second Wind',    text: 'Once per fight, each fighter survives a hit that would knock them out, with 1 HP.', mod: { lastStand: 1 }, set: true },
   shellWill:   { tier: 1, name: 'Shell of Will',  text: 'Bracing also gives a ward worth 10% of max HP until the next turn.', mod: { braceWard: 0.1 }, set: true },
   primer:      { tier: 2, name: 'Riposte Primer', text: 'After a counter, the next attack deals 30% more damage.', mod: { primed: 0.3 }, set: true },
-  glassEdge:   { party: true, tier: 2, name: 'Glass Edge',     text: 'Risky: the party deals 30% more damage, but every timing window is 20% smaller.', mod: { glassMul: 1.3, glassTight: 0.8 }, set: true },
+  glassEdge:   { party: true, tier: 2, name: 'Glass Edge',     text: 'Risky: attacks and skills deal 30% more damage, but every timing window is 20% smaller.', mod: { glassMul: 1.3, glassTight: 0.8 }, set: true },
   // (2026-12-15, the user: "why does ash have shatterpoint, a boon for marks?": Simon's alone now)
   shatter:     { tier: 2, name: 'Shatterpoint',   text: 'When Simon breaks an enemy, he gets 2 Focus and the Marks on it double.', mod: { breakFocus: 2, breakMarks: 1 }, set: true, for: 'duelist' },
-  firstLight:  { tier: 1, name: 'Opening Bell',   text: "Deal 50% more damage on your first turn in each fight.", mod: { firstMul: 0.5 } },
+  firstLight:  { tier: 1, name: 'Opening Bell',   text: "The fighter's first turn in each fight deals 50% more damage.", mod: { firstMul: 0.5 } },
   reapersDue:  { tier: 1, name: "Reaper's Due",   text: 'Knocking out an enemy gives 1 Focus and heals 5% of max HP.', mod: { killFocus: 1, killHeal: 0.05 } },
-  wallBack:    { tier: 2, name: 'Back to the Wall', text: "Deal 35% more damage while below a third of your max HP.", mod: { lowMul: 0.35 }, set: true },
-  coverCall:   { tier: 1, name: 'Covering Call',  text: 'When one hero counters, everyone else gains 1 Focus.', mod: { coverFocus: 1 }, set: true, party: true },
+  wallBack:    { tier: 2, name: 'Back to the Wall', text: "Deal 35% more damage while below a third of max HP.", mod: { lowMul: 0.35 }, set: true },
+  coverCall:   { tier: 1, name: 'Covering Call',  text: 'When a fighter counters, everyone else gains 1 Focus.', mod: { coverFocus: 1 }, set: true, party: true },
   // one each for the hero and the three newest (the duelist's about his string's gamble)
   bankedFire:  { tier: 1, name: 'Banked Fire',    text: 'Starts each fight with 2 embers of Heat.', mod: { heatStart: 4 }, set: true, for: 'hero' },
   hedge:       { tier: 1, name: 'Gilded Edge',    text: "Simon has a 50% wider window to land golden Marks.", mod: { perfectMore: 0.2 }, set: true, for: 'duelist' },
@@ -78,8 +78,8 @@ const BOONS = {
   barbs:       { tier: 1, name: 'Barbed Guard',   text: 'Blocking a hit in time hurts the attacker for 75% of its damage.', mod: { thorn: 0.75 } },
   tailwind:    { tier: 1, name: 'Tailwind',       text: 'Haste lasts 1 turn longer.', mod: { hasteMore: 1 }, set: true },
   mercy:       { tier: 2, name: 'Mercy Stroke',   text: 'Hits on an enemy below 25% HP deal 40% more damage.', mod: { lowFoeMul: 0.4 }, set: true },
-  layered:     { tier: 1, name: 'Layered Wards',  text: 'Wards she makes are 33% stronger.', mod: { wardMul: 1.33 }, set: true, for: ['mage', 'healer', 'archer'] },
-  loadedDice:  { party: true, tier: 2, name: 'Loaded Dice',    text: "Risky: everyone gets CRIT +30%, but hits that don't crit deal 10% less.", all: { crit: 30 }, mod: { nonCritMul: 0.9 }, set: true },
+  layered:     { tier: 1, name: 'Layered Wards',  text: "This fighter's wards are 33% stronger.", mod: { wardMul: 1.33 }, set: true, for: ['mage', 'healer', 'archer'] },
+  loadedDice:  { party: true, tier: 2, name: 'Loaded Dice',    text: "Risky: everyone gets CRIT +30%, but non-critical hits deal 10% less.", all: { crit: 30 }, mod: { nonCritMul: 0.9 }, set: true },
   patience:    { tier: 1, name: 'Patient Blade',  text: 'After bracing, the next attack deals 40% more damage.', mod: { braceNext: 0.4 }, set: true },
   tithe:       { party: true, tier: 1, name: 'Ember Tithe',    text: '25% more gold from every fight and chest.', run: { goldMore: 0.25 }, set: true },
   purse:       { party: true, tier: 1, name: "Pilgrim's Purse", text: 'Boons in shops cost 20% less.', run: { priceOff: 0.2 }, set: true },
@@ -293,7 +293,7 @@ const EVENTS = {
     title: 'A SHRINE ON THE ROAD', cut: 'shrine', scene: 'shrineMeet',     // (cut: a cutscene before the choice, js/cutscene.js)
     lines: ['Duskwings are diving at a shrine by the road. Someone is inside.', 'A girl is holding them off with an open book. Frost comes off the pages.', 'There are too many for her.'],
     choices: [
-      { label: 'Step in beside her', sub: 'Fight them together. She joins you', act: s => { Run.join('mage'); s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'], field: 'shrine' }, 'fight'); } },
+      { label: 'Step in beside her', sub: 'Fight them together. She joins the party', act: s => { Run.join('mage'); s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'], field: 'shrine' }, 'fight'); } },
       { label: 'Draw them off her', sub: 'Fight them alone. She follows after', act: s => { s.joinAfter = 'mage'; s.afterCut = 'shrineAfter'; Run.fight({ name: 'At the shrine', kinds: ['duskwing', 'duskwing'], field: 'shrine' }, 'fight'); } },
     ],
   },
@@ -431,6 +431,7 @@ const Run = {
   // A new run from a seed. gear: the pieces he sets out in ([{ id, lv }], what is worn at the Gate);
   // Camp gear changes affect only the current run.
   start(seed, gear = wornNowOf('hero')) {
+    pouchReset();          // (plan 106) two of each again: what the last run found is gone
     const r = makeRng((seed * 2654435761) >>> 0), hp = heroWith(gear).hp;
     // party: who walks the road with him (v0.13.0: the mage, once she has come to town), each with health
     // carried from fight to fight like his
@@ -598,6 +599,7 @@ const Run = {
   // Fallen: the embers, and FALL_KEEPS items of the player's choice, picked on the last screen.
   endRun() {
     const s = this.s, won = s.result === 'won', home = s.result === 'home', all = won || home;
+    pouchReset();          // (plan 106)
     // (home as it was, so the town can say what is new when he walks back in: town.js, Town.home)
     s.before = { open: { stall: townOpen('stall'), archive: townOpen('archive') }, prints: Object.assign({}, Bank.prints), relics: Bank.gear.filter(p => GEAR[p.id].relic).map(p => p.id), kinds: Object.keys(Bank.seen).filter(k => Bank.seen[k].met) };
     // what was learned comes home whether he won or fell
@@ -690,7 +692,7 @@ const Run = {
       return;
     }
     // (v0.63.0) a road stop: which event it is, drawn now (js/roadevents.js); none left that fit, a chest instead
-    if (n.type === 'event' && n.road && typeof RoadEv !== 'undefined') { if (!n.event) n.event = roadPick(s) || 'none'; if (ROAD_EVENTS[n.event]) { card(ROAD_EVENTS[n.event].title.toUpperCase(), 'Something on the road'); RoadEv.begin(n.event); return; } n.type = 'treasure'; }
+    if (n.type === 'event' && n.road && typeof RoadEv !== 'undefined') { if (!n.event) n.event = roadPick(s) || 'none'; if (ROAD_EVENTS[n.event]) { card(ROAD_EVENTS[n.event].title.toUpperCase(), 'Road event'); RoadEv.begin(n.event); return; } n.type = 'treasure'; }
     if (n.type === 'moon' && ROAD_EVENTS.twonight) { RoadEv.begin('twonight'); return; }          // (plan 50) both of them, together
     // (plan 41) an event played as an animated scene, its choice taken inside it (js/scene-duelist.js): the choice's own act then
     if (n.type === 'event' && EVENTS[n.event] && EVENTS[n.event].scene && typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES[EVENTS[n.event].scene]) {
@@ -698,12 +700,12 @@ const Run = {
       Cutscene.playAnim(E.scene, E, i => { const c = E.choices[i == null ? E.choices.length - 1 : i]; App.screen = 'run'; RunUI.mode = 'event'; c.act(s); });
       return;
     }
-    if (n.type === 'event') { const E = EVENTS[n.event], go = () => { RunUI.event = E; RunUI.open('event'); }; if (E.cut) Cutscene.play(E.cut, go); else { card(String(E.title || 'EVENT').toUpperCase(), 'Something on the road'); go(); } return; }
+    if (n.type === 'event') { const E = EVENTS[n.event], go = () => { RunUI.event = E; RunUI.open('event'); }; if (E.cut) Cutscene.play(E.cut, go); else { card(String(E.title || 'EVENT').toUpperCase(), 'Road event'); go(); } return; }
     if (n.type === 'well') { card('EMBER WELL', 'Embers rise from a stone well'); RunUI.open('well'); Sfx.play('flare', STOP_CARD.hold + 0.3); return; }          // (v0.84.0)
     if (n.type === 'smith') { card('THE SMITH', 'A forge by the road'); RunUI.smith = this.smithOffer(); RunUI.open('smith'); return; }
-    if (n.type === 'rest') card('REST', 'A quiet fire for the night');
+    if (n.type === 'rest') card('REST', 'A campfire by the road');
     else if (n.type === 'shop') card('SHOP', 'A trader on the road');
-    else if (n.type === 'treasure') card('TREASURE', 'Something shines in the grass');
+    else if (n.type === 'treasure') card('TREASURE', 'A chest by the road');
     if (n.type === 'rest') { RunUI.open('rest'); if (typeof CampTalk !== 'undefined') CampTalk.arrive(s); }          // (v0.45.0) a scene at the fire first, if one is due (js/camptalk.js)
     else if (n.type === 'shop') { RunUI.shop = this.offer(2, false).concat(this.offer(1, true)); RunUI.open('shop'); }
     else if (n.type === 'treasure') {
@@ -829,7 +831,7 @@ const Run = {
 // ---------------------------------------------------------------- the screens between fights
 
 const boonPrice = id => Math.round(PRICE[boonOf(id).tier] * (1 - Run.runMod('priceOff')));
-const PRICE = { 1: 35, 2: 60 }, MEND = { hp: 130, gold: 20 }, REST_HEAL = 0.35, PARTY_UP = 0.1;
+const PRICE = { 1: 35, 2: 60 }, POUCH_PRICE = 30, MEND = { hp: 130, gold: 20 }, REST_HEAL = 0.35, PARTY_UP = 0.1;
 // (plan 35) a boon's levels, name and words by entry ('id@kind'), from js/sigboons.js (one level without it)
 const boonMaxOf = e => (typeof boonMax === 'function' ? boonMax(boonId(e)) : 1);
 const boonNameOf = (e, n) => (typeof boonNameAt === 'function' ? boonNameAt(boonId(e), n) : boonOf(e).name);
@@ -926,14 +928,14 @@ const RunUI = {
       .concat([{ label: 'Take nothing', act: () => {
         const go = () => this.open('map');
         if (this.reward.boons.length && !this.reward.sure && App.live && !App.auto) {
-          Confirm.ask(this.reward.boons.length > 1 ? 'Leave all of these behind?' : 'Leave this behind?', go);
+          Confirm.ask(this.reward.boons.length > 1 ? 'Skip these boons? This cannot be undone.' : 'Skip this boon? This cannot be undone.', go);
         } else go();
       } }]);
     if (this.mode === 'shop') return this.shop.map(id => ({ boon: id, price: boonPrice(id), ok: Run.owns(id) < boonMaxOf(id),
-      act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); Sfx.play('buy'); this.shop = this.shop.filter(b => b !== id); this.sel = clamp(this.sel, 0, Math.max(0, this.shop.length - 1)); this.msg = { text: boonNameOf(id, Run.owns(id)) + ' is yours', t0: App.wall }; } }))
+      act: () => { const p = boonPrice(id); if (s.gold < p) return this.no('Not enough gold'); s.gold -= p; Run.gain(id); Sfx.play('buy'); this.shop = this.shop.filter(b => b !== id); this.sel = clamp(this.sel, 0, Math.max(0, this.shop.length - 1)); this.msg = { text: 'Bought ' + boonNameOf(id, Run.owns(id)), t0: App.wall }; } }))
       .concat([{ label: `Heal ${MEND.hp} HP` + ((s.party || []).length ? ' each' : ''), price: MEND.gold, act: () => { const P = runParty(s); if (s.gold < MEND.gold) return this.no('Not enough gold'); if (P.every(p => p.hp >= p.hpMax)) return this.no('Already at full HP'); s.gold -= MEND.gold; for (const p of P) p.set(Math.min(p.hpMax, p.hp + MEND.hp)); Sfx.play('buy'); } }])
-        // (plan 27) on the steppe the ash trader also sells bottles for the pouch, 15 gold each (they stay in the pouch, home too)
-        .concat(typeof areaOf === 'function' && areaOf(s) >= 2 ? ['potion', 'clear', actNo(s) === 2 ? 'pin' : 'rain'].map(id => ({ label: 'Bottle: ' + POUCH[id].name, sub: POUCH[id].hint, price: (typeof shopPrice === 'function' ? shopPrice(15) : 15), act: () => { const pr = typeof shopPrice === 'function' ? shopPrice(15) : 15; if (s.gold < pr) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= pouchMax()) return this.no('The pouch holds ' + pouchMax()); s.gold -= pr; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('buy'); } })) : [])
+        // (plan 27) from the steppe on the ash trader also sells items: (plan 106) one more of it in every fight of this run
+        .concat(typeof areaOf === 'function' && areaOf(s) >= 2 ? ['potion', 'clear', actNo(s) === 2 ? 'pin' : 'rain'].map(id => ({ label: '+1 ' + POUCH[id].name + ' each fight', sub: POUCH[id].hint, price: (typeof shopPrice === 'function' ? shopPrice(POUCH_PRICE) : POUCH_PRICE), act: () => { const pr = typeof shopPrice === 'function' ? shopPrice(POUCH_PRICE) : POUCH_PRICE; if (s.gold < pr) return this.no('Not enough gold'); if ((Bank.pouch[id] || 0) >= pouchMax()) return this.no('Limit reached: ' + pouchMax() + ' of each item'); s.gold -= pr; Bank.pouch[id] = (Bank.pouch[id] || 0) + 1; Bank.save(); Sfx.play('buy'); } })) : [])
         .concat([{ label: 'Leave', act: () => this.open('map') }]);
     // (v0.84.0) the Ember Well: one of its gifts, then on
     if (this.mode === 'well') {
@@ -951,15 +953,15 @@ const RunUI = {
       const out = (this.smith || []).map(o => { const G = GEAR[o.p.id], cost = smithCost(o.p); return {
         label: `Temper ${KITS[o.kind].name}'s ${G.name} to +${o.p.lv + 1}`, price: cost,
         act: () => { if (s.gold < cost) return this.no('Not enough gold'); s.gold -= cost; Run.temper(o.kind, o.p); this.smith = this.smith.filter(q => q !== o); this.sel = 0; if (typeof ForgeShow === 'undefined' || !ForgeShow.start({ id: o.p.id, lv: o.p.lv, temper: true })) Sfx.play('temper'); this.msg = { text: G.name + ' is now +' + o.p.lv, t0: App.wall }; } }; });
-      if (!this.smithEdge) out.push({ label: "Sharpen everyone's weapons", sub: 'Free. Skills and ultimates deal 15% more in the next fight', act: () => { this.smithEdge = true; RE.next(s, 'all', { skillMul: 1.15 }); this.sel = 0; if (typeof StopFX === 'undefined' || !StopFX.start({ kind: 'whet', L: Run.field().map(k => ((k === 'hero' ? s.gear : (s.party.find(p => p.kind === k) || {}).gear) || []).map(p => p.id).find(id => GEAR[id] && GEAR[id].slot === 'weapon')).filter(Boolean) })) Sfx.play('brace'); this.msg = { text: 'Sharpened for the next fight', t0: App.wall }; } });
+      if (!this.smithEdge) out.push({ label: "Sharpen everyone's weapons", sub: 'Free. Skills and ultimates deal 15% more in the next fight', act: () => { this.smithEdge = true; RE.next(s, 'all', { skillMul: 1.15 }); this.sel = 0; if (typeof StopFX === 'undefined' || !StopFX.start({ kind: 'whet', L: Run.field().map(k => ((k === 'hero' ? s.gear : (s.party.find(p => p.kind === k) || {}).gear) || []).map(p => p.id).find(id => GEAR[id] && GEAR[id].slot === 'weapon')).filter(Boolean) })) Sfx.play('brace'); this.msg = { text: 'Weapons sharpened for the next fight', t0: App.wall }; } });
       return out.concat([{ label: 'Leave', act: () => { this.smithEdge = false; this.open('map'); } }]);
     }
     const prep = [{ label: 'Gear', act: () => CampSkills.open(true) }];
     if (this.mode === 'rest' && (s.party || []).length > PARTY_MAX) prep.unshift({ label: 'Lineup', act: () => CampLineup.open() });
     if (this.mode === 'rest' && s.actCamp) {
       // (v0.47.0) the camp between acts: a night's sleep heals everyone in full
-      const talk = typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [], arts = runArtsChoice(s) ? [{ label: 'Skills', act: () => CampSkills.open() }] : [];
-      return [{ label: 'Sleep: everyone heals in full', heal: 1, sub: 'Then on to Act ' + actNo(s) + ': ' + actOf(s).name, act: () => RestScene.start('sleep', 1, () => { s.actCamp = false; }) }].concat(prep, arts, talk);          // (2026-12-15: Sleep and Rest are played at the fire, js/restscene.js)
+      const talk = typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Talk to the party', act: () => CampTalk.talk() }] : [], arts = runArtsChoice(s) ? [{ label: 'Skills', act: () => CampSkills.open() }] : [];
+      return [{ label: 'Sleep: everyone heals in full', heal: 1, sub: 'Next: Act ' + actNo(s) + ', ' + actOf(s).name, act: () => RestScene.start('sleep', 1, () => { s.actCamp = false; }) }].concat(prep, arts, talk);          // (2026-12-15: Sleep and Rest are played at the fire, js/restscene.js)
     }
     if (this.mode === 'rest') {
       const rk = typeof restShare === 'function' ? restShare(s, REST_HEAL + (s.restMore || 0)) : REST_HEAL + (s.restMore || 0);          // (plan 37: Burning Pact, nothing)
@@ -968,13 +970,13 @@ const RunUI = {
       // Rest still plays its own settle animation. Training resolves before the story.
       const nightfall = next => Run.lastCamp ? Run.lastCamp(next) : next();
       return [{ label: party ? `Rest: everyone heals ${Math.round(rk * 100)}% of max HP` : `Rest: heal ${heal} HP`, heal: rk, act: () => nightfall(() => RestScene.start('rest', rk)) },          // (2026-12-15: played at the fire, js/restscene.js)
-        { label: 'Train: learn a boon', sub: 'One at random', act: () => { const o = Run.offer(1, false), learn = () => { let got = null; if (o.length) { Run.gain(o[0]); got = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } nightfall(() => { this.open('map'); this.msg = got && { ...got, t0: App.wall }; }); };
+        { label: 'Train: learn a boon', sub: 'One random boon', act: () => { const o = Run.offer(1, false), learn = () => { let got = null; if (o.length) { Run.gain(o[0]); got = { text: 'Learned ' + boonNameOf(o[0], Run.owns(o[0])) + (boonWho(o[0]) ? ' (' + KITS[boonWho(o[0])].name + ')' : ' (party)'), t0: App.wall }; } nightfall(() => { this.open('map'); this.msg = got && { ...got, t0: App.wall }; }); };
           if (!(o.length && typeof TrainReel !== 'undefined' && TrainReel.start(o[0], () => { BoonFly.at = { x: 195, y: 222, w: 400, h: 44 }; learn(); BoonFly.at = null; }))) learn(); } }]
         // (2026-12-13) the skills each fighter carries, free as well
         .concat(prep)
         .concat(runArtsChoice(s) ? [{ label: 'Skills', act: () => CampSkills.open() }] : [])
         // (v0.45.0) a word from everyone at the fire: free, and the rest goes on after it
-        .concat(typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Hear what the others have to say', act: () => CampTalk.talk() }] : [])
+        .concat(typeof CampTalk !== 'undefined' && CampTalk.canTalk(s) ? [{ label: 'Talk', sub: 'Talk to the party', act: () => CampTalk.talk() }] : [])
         .concat([{ label: 'Go home', sub: 'End the run here and keep everything in the pack', act: () => this.askHome() }]);          // (v0.60.0)
     }
     if (this.mode === 'over') {
@@ -995,19 +997,19 @@ const RunUI = {
   // over the choices on each screen with a limit
   rule() {
     const s = Run.s, m = this.mode;
-    if (m === 'reward' && this.reward.copyFor) return 'Pick the boon to copy for ' + KITS[this.reward.copyFor].name;
+    if (m === 'reward' && this.reward.copyFor) return 'Choose a boon to copy for ' + KITS[this.reward.copyFor].name;
     if (m === 'reward' && this.reward.whoFor) return 'Pick who gets ' + BOONS[this.reward.whoFor].name + '. Each fighter can hold it once';
     if (m === 'reward') {
       if (!this.reward.boons.length) return 'Continue to the map';
-      if (this.reward.again) return 'Choose your first boon';
+      if (this.reward.again) return 'Choose the first of 2 boons';
       if (this.reward.backTo === 'shop') return 'Choose a boon to return to the shop';
       if (this.reward.duelHeal > 0) return 'Recovered ' + this.reward.duelHeal + ' HP. Pick one boon or skip';
       if (!this.reward.plain && s.story && s.act === 1 && s.fights === 1 && !Bank.seen.tusker?.felled) return 'Pick one boon or skip. Boons and gold last for this run';
-      return this.reward.plain ? 'Pick one boon or skip' : 'Loot is yours. Pick one boon or skip';
+      return this.reward.plain ? 'Pick one boon or skip' : 'Loot collected. Pick one boon or skip';
     }
-    if (m === 'rest') return s.actCamp ? 'Prepare for free. Sleep to start the next act' : 'Prepare for free. Rest or train to move on';
-    if (m === 'well') return 'Choose one gift. Then you move on';
-    if (m === 'shop') return 'Buy as many as you can pay for. Leave when done';
+    if (m === 'rest') return s.actCamp ? 'Gear and skill changes are free. Sleep to start the next act' : 'Gear and skill changes are free. Rest or train to leave camp';
+    if (m === 'well') return 'Choose one gift, then return to the map';
+    if (m === 'shop') return 'No purchase limit. Leaving closes this shop';
     if (m === 'smith') return this.smithEdge ? 'Weapons sharpened for the next fight' : 'Temper for gold or sharpen once for free';
     return null;
   },
@@ -1037,7 +1039,7 @@ const RunUI = {
     }
     return row.keep ? 'keep' : this.mode === 'event' ? 'choose' : 'take';
   },
-  askHome() { Sfx.play('ui'); Confirm.ask('Go home now? The run ends, but you keep everything in the pack.', () => Run.goHome()); },
+  askHome() { Sfx.play('ui'); Confirm.ask('Go home? The run ends, and everything in the pack is kept.', () => Run.goHome()); },
   no(text) { this.msg = { text, t0: App.wall }; this.denyT = UIA.now(); Sfx.play('deny'); },
 
   // (v0.83.0) whose stats the side panel shows (and whose gear the pack shows): the hero, then the party in order.
@@ -1412,7 +1414,7 @@ const RunUI = {
       const small = x0 + widths.reduce((a, b) => a + b, 0) > 412;
       amounts.forEach(([n, w, col], i) => {
         const width = small ? Math.floor((408 - x0) / amounts.length) : widths[i];
-        r2Note(x - 3, 46, width, 34, i === 2 ? 'PACK' : w, i === 0 ? R2_GOLD : i === 1 ? R2_EMBERS : 'Materials found on this run. Tab opens the menu, where you can look through them.');
+        r2Note(x - 3, 46, width, 34, i === 2 ? 'PACK' : w, i === 0 ? R2_GOLD : i === 1 ? R2_EMBERS : 'Materials found on this run. They are listed under Pack in the menu (Tab).');
         uiText(w, x, 54, { color: HY.dim }); txt(g, String(n), x, small ? 64 : 60, small ? 1 : 2, col, { outline: INK }); x += width;
       });
     }
@@ -1440,13 +1442,13 @@ const RunUI = {
       if (S.pic) {          // (2026-12-15) an optional boss fought before: who, and how it has gone
         const Q = SECRET[S.pic], bust = typeof destBust === 'function' ? destBust(Q.kind, 70, 60) : null, rec = secRecord(S.pic), him = Q.them ? 'them' : Q.her ? 'her' : 'him';
         slab(g, x + 22, y + 46, 76, 66, 6, '#1e1516'); if (bust) g.drawImage(bust, x + 25, y + 49);
-        const below = uiWrap(rec || `You have fought ${him} before.`, x + 108, y + 55, cw - 120, { color: HOT[1] }, 10);
-        uiWrap(`Fight ${him}, or go past.`, x + 108, Math.max(y + 81, below + 4), cw - 120, { color: HY.body }, 10);
+        const below = uiWrap(rec || 'Fought before.', x + 108, y + 55, cw - 120, { color: HOT[1] }, 10);
+        uiWrap('This fight is optional.', x + 108, Math.max(y + 81, below + 4), cw - 120, { color: HY.body }, 10);
         uiText('LOSING DOES NOT END THE RUN', x + 24, y + 128, { color: HY.faint, track: 1 });
       } else
       if (type === 'fight' || type === 'elite' || type === 'burn' || type === 'boss') {          // (2026-12-15: burn, a burning elite, js/newstops.js)
         const kinds2 = this.mayMeet(cur).slice(0, 3);
-        uiText(cur.enc ? 'YOU WILL MEET' : 'YOU MAY MEET', x + 24, y + 78, { color: HY.faint, track: 1 });
+        uiText(cur.enc ? 'ENEMIES' : 'POSSIBLE ENEMIES', x + 24, y + 78, { color: HY.faint, track: 1 });
         kinds2.forEach((kd, i) => {
           const bust = typeof destBust === 'function' ? destBust(kd, 56, 46) : null, bx = x + 22 + i * 62, by = y + 84, kk2 = r2In(age - 0.08 - i * 0.05, 0.24), oy = (1 - kk2) * 24;
           slab(g, bx, by + oy, 58, 50, 6, '#1e1516'); if (bust) g.drawImage(bust, bx + 3, by + 2 + oy);
@@ -1456,7 +1458,7 @@ const RunUI = {
           const name = uiTextW(nm) > 50 ? (sh && uiTextW(sh) <= 50 ? sh : nm.split(' ').pop()) : nm;
           uiText(r2Fit(name, 50), bx + 4, by + 49 + oy, { color: INK });
         });
-      } else uiText(type === 'unknown' ? 'IT TURNS OVER WHEN YOU GO' : type === 'moon' ? 'A HARD FIGHT, IF YOU WANT IT' : type === 'trader' ? 'BUY WHAT YOU CAN PAY FOR' : type === 'event' ? 'IT MAY COME TO A FIGHT' : 'NO FIGHT HERE', x + 24, y + 96, { color: HY.faint, track: 1 });
+      } else uiText(type === 'unknown' ? 'MAY LEAD TO A FIGHT' : type === 'moon' ? 'OPTIONAL HARD FIGHT' : type === 'trader' ? 'RELICS, MATERIALS AND BOONS' : type === 'event' ? 'MAY LEAD TO A FIGHT' : 'NO FIGHT HERE', x + 24, y + 96, { color: HY.faint, track: 1 });
       const after = [...new Set((M.edges[cur.id] || []).map(id => (RUN_STOP[this.shownType(M.nodes[id])] || RUN_STOP.fight).k))];
       { // (2026-12-23) three or four kinds ahead ran off the card's edge: closer together, and the last ones on a line of their own when they still don't fit
         const J = q => q.join(' / '), room = cw - 42; let L = after.length ? ['THEN  ' + J(after)] : ['THE END OF THE ACT'];
@@ -1482,7 +1484,7 @@ const RunUI = {
       if (this.whoHover) uiText('Click portrait for gear', x + 88, y + 80, { color: HY.gold, edge: 'line', align: 'center' });
     }
     const nx = Run.next(), fork = nx.length > 1 && s.story && M.nodes[s.at]?.event === 'shrine';
-    const say = this.footSay(T ? 'On the road.' : fork ? 'Compare both routes to camp.' : nx.length ? 'Choose the next stop.' : '');
+    const say = this.footSay(T ? 'On the way to the next stop.' : fork ? 'Compare both routes to camp.' : nx.length ? 'Choose the next stop.' : '');
     if (fork && !T && !say.col) say.col = HY.gold;
     r2Foot(say.say, [['ARROWS', 'choose'], ['SPACE', 'go'], ['TAB', 'menu'], ['H', 'go home']].concat(mapScroll(M) > 0 ? [['WHEEL', 'look']] : [], [['ESC', 'options']]), say);
   },
@@ -1491,12 +1493,12 @@ const RunUI = {
   menuItems() {
     const F = this.fighters(), who = i => F[i % F.length];
     return [
-      { k: 'PARTY', who: this.whoKind(), pose: 2, say: F.length > 1 ? 'Everyone’s health, level and gear.' : 'Your health, level and gear.', page: 'party' },
-      { k: 'BOONS', who: who(1), pose: 0, say: 'The boons picked up on this run, and what each one does.', page: 'boons' },
-      { k: 'PACK', who: who(2), pose: 0, say: 'Loot from this run and bottles for battle.', page: 'pack' },
-      { k: 'OPTIONS', who: who(3), pose: 1, say: 'Sound, timing and how the game looks.', act: () => { Options.open = true; Sfx.play('ui'); } },
+      { k: 'PARTY', who: this.whoKind(), pose: 2, say: F.length > 1 ? 'HP, level and gear of each fighter.' : 'HP, level and gear.', page: 'party' },
+      { k: 'BOONS', who: who(1), pose: 0, say: 'Boons from this run and their effects.', page: 'boons' },
+      { k: 'PACK', who: who(2), pose: 0, say: 'Loot from this run and items for battle.', page: 'pack' },
+      { k: 'OPTIONS', who: who(3), pose: 1, say: 'Sound, timing and display settings.', act: () => { Options.open = true; Sfx.play('ui'); } },
       { k: 'GO HOME', who: who(4), pose: 1, say: 'End the run here and keep everything in the pack.', act: () => this.askHome() },
-      { k: 'MAP', who: who(5), pose: 3, say: 'Back to the road.', act: () => { Sfx.play('uiBack'); this.open('map'); } },
+      { k: 'MAP', who: who(5), pose: 3, say: 'Back to the map.', act: () => { Sfx.play('uiBack'); this.open('map'); } },
     ];
   },
   // (2026-12-12) a page's own title, and the way into it: the word chosen in the list slides up and becomes the title
@@ -1635,8 +1637,7 @@ const RunUI = {
       uiText(`HP ${P.hp} / ${P.hpMax}`, 350, 112, { color: P.hp / P.hpMax < 0.3 ? '#ff8a7a' : CREAM }); bar(g, 350, 116, 130, 4, P.hp / P.hpMax, HY.hp);
       if (wk !== 'hero' && typeof bondRank === 'function' && Bank.story.bonds) { const r = bondRank(bondKey('hero', wk)); uiText('BOND', 500, 112, { color: HY.dim }); for (let j = 0; j < 5; j++) uiBox(530 + j * 7, 106, 5, 5, j < r ? HY.gold : '#3a2a26'); }
       r2Panel(g, 284, 126, 344, 58, { lean: 8 });
-      r2Stats(wk, 300, 142, 82, { lh: 12 });
-      uiText('BOONS RAISE THE GOLD ONES', 620, 178, { color: HY.faint, align: 'right' });
+      if (r2Stats(wk, 300, 142, 82, { lh: 12 })) uiText('GOLD: RAISED BY BOONS', 620, 178, { color: HY.faint, align: 'right' });
       // what they have equipped
       const wp = wk === 'hero' ? null : (s.party || []).find(p => p.kind === wk), gear = wp ? wp.gear || [] : s.gear;
       // (js/followup-next.js) when they follow up, if they do: a quiet line or two above it
@@ -1649,7 +1650,7 @@ const RunUI = {
         hit(435, 188 + low, 66, 18, () => {}, { id: 'equipPage', click: () => this.menuKey('ArrowDown') });
       }
       uiText(this.who > PARTY_MAX ? 'BENCH' : 'FRONT LINE', 618, 202 + low, { align: 'right', color: HY.body, track: 1 });
-      if (!gear.length) uiWrap('Nothing. The Forge in town makes gear from what you bring home.', 290, 216 + low, 330, { color: HY.faint });
+      if (!gear.length) uiWrap('Nothing equipped. The Forge in town crafts gear from materials.', 290, 216 + low, 330, { color: HY.faint });
       for (const { p, lines, fx, y, step } of pages[page]) {
         const G = GEAR[p.id];
         r2Slab(g, 284, y - 4, 344, step - 3, { lean: 6 });
@@ -1664,7 +1665,7 @@ const RunUI = {
       backdrop(1, 'BOONS', age, 250);
       r2Title('BOONS', age, { flow: true });
       uiText(B.length ? `${B.length} ON THIS RUN` : '', 620, 30, { color: HY.dim, align: 'right' });
-      if (!B.length) uiWrap('No boons yet. After each won fight you choose one.', 40, 100, 400, { color: HY.body });
+      if (!B.length) uiWrap('No boons yet. Each won fight gives a choice of boons.', 40, 100, 400, { color: HY.body });
       const fu = B.findIndex(id => boonOf(id).follow), HEAD = 17, per = fu < 0 ? 6 : 5;
       // Only scroll when the selection leaves the visible rows. Hovering never moves the list.
       const top = this.bTop = clamp(this.bTop || 0, Math.max(0, sel - per + 1), Math.min(sel, Math.max(0, B.length - per)));
@@ -1677,9 +1678,9 @@ const RunUI = {
         uiText((who ? 'FOR ' + KITS[who].name.toUpperCase() : Bn.pair ? Bn.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (boonMaxOf(id) > 1 ? '  ·  LEVEL ' + n + ' OF ' + boonMaxOf(id) : n > 1 ? '  ·  x' + n : ''), x + w - 12, y + at(x + w - 60) + 12, { color: who ? HY.gold : HY.dim, align: 'right' });
         boonWords(bt, x + 44, ty + 23, w - 60, on);
       });
-      if (cut >= 0 && cut < rows.length) { const hy = L.ys[cut] - 5; uiText('FOLLOW-UPS', 44, hy, { color: FU_COL, track: 1 }); uiText('AN ALLY STEPS IN AND HITS TOO', 118, hy, { color: HY.dim }); uiBox(44, hy + 3, 552, 1, 'rgba(127,216,255,0.35)'); }
+      if (cut >= 0 && cut < rows.length) { const hy = L.ys[cut] - 5; uiText('FOLLOW-UPS', 44, hy, { color: FU_COL, track: 1 }); uiText('FREE EXTRA HIT FROM AN ALLY. ' + (Run.owns('pileOn') ? 'UP TO TWO' : 'ONE') + ' PER ATTACK', 118, hy, { color: HY.dim }); uiBox(44, hy + 3, 552, 1, 'rgba(127,216,255,0.35)'); }
       if (B.length > per) uiText(`${top + 1}-${top + rows.length} OF ${B.length}`, 600, 330 - 8, { color: HY.faint, align: 'right' });
-      r2Foot('What each boon does, at the level you hold.', [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']]);
+      r2Foot('Effects of each boon at its current level.', [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']]);
     } else {
       backdrop(1, 'PACK', age, 250);
       r2Title('PACK', age, { flow: true });
@@ -1774,7 +1775,7 @@ const RunUI = {
   },
   drawChoices(t) {
     const s = Run.s, rows = this.rows(), L = this.layout(), g = UI.g, w = UIA.now(), m = this.mode, CX = L.X + L.W / 2;
-    const title = m === 'event' ? this.event.title : m === 'reward' ? (this.reward.copyFor ? 'COPY WHICH?' : this.reward.whoFor ? 'WHO GETS IT?' : this.reward.title === 'VICTORY' && this.reward.boons.length ? 'CHOOSE A BOON' : this.reward.title) : m === 'shop' ? 'SHOP' : m === 'well' ? 'EMBER WELL' : m === 'smith' ? 'THE SMITH' : m === 'rest' ? (s.actCamp ? 'CAMP' : 'REST') : s.result === 'won' ? 'AREA CLEARED' : s.result === 'home' ? 'HOME AGAIN' : 'THE RUN ENDS';
+    const title = m === 'event' ? this.event.title : m === 'reward' ? (this.reward.copyFor ? 'COPY A BOON' : this.reward.whoFor ? 'CHOOSE A FIGHTER' : this.reward.title === 'VICTORY' && this.reward.boons.length ? 'CHOOSE A BOON' : this.reward.title) : m === 'shop' ? 'SHOP' : m === 'well' ? 'EMBER WELL' : m === 'smith' ? 'THE SMITH' : m === 'rest' ? (s.actCamp ? 'CAMP' : 'REST') : s.result === 'won' ? 'AREA CLEARED' : s.result === 'home' ? 'HOME AGAIN' : 'THE RUN ENDS';
     const open = UIA.since('run.screen', this.n), ps = UIA.since('run.sel', this.n + ':' + this.sel), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
     // the campfire is seen as it is; everywhere else the road darkens under the kit's ground
     if (m !== 'rest') r2Ground(String(title).toUpperCase().replace(/^THE /, ''), open, { wordX: 230, wordY: 70 });
@@ -1798,9 +1799,9 @@ const RunUI = {
       // Measure the final payout first so counting up never moves the rows.
       if (!R.plain && !R.whoFor && !R.copyFor) {
         const payout = k => {
-          const parts = [R.gold || !R.road ? '+' + Math.round((R.gold || 0) * k) + ' gold' : 'A thank-you from the road'];
+          const parts = [R.gold || !R.road ? '+' + Math.round((R.gold || 0) * k) + ' gold' : 'Road event reward'];
           if (R.embers) parts.push('+' + Math.round(R.embers * k) + ' embers');
-          for (const id of R.bottles || []) parts.push(POUCH[id].name);
+          for (const id of R.bottles || []) parts.push('+1 ' + POUCH[id].name + ' each fight');
           return parts.join('  ·  ');
         };
         const parts = payout(uiMotion() ? uiEase(open - 0.1, 0.32) : 1);
@@ -1851,10 +1852,10 @@ const RunUI = {
           if (item) uiBox(item.x, item.y + item.h - 1, item.w, 1, HY.gold);
         }
       }
-    } else if (m === 'shop') { if (!(this.hubOn && this.hubOn() && this.sub)) line(`You have ${s.gold} gold`, 88, HY.gold); }
-    else if (m === 'well') { if (typeof WellView !== 'undefined') WellView.draw(g, open, L.ys[L.ys.length - 1] + 20); line('Embers rise from a stone well. Take one gift from it.', 88); }          // (v0.84.0)
-    else if (m === 'smith') { line('A smith at a roadside forge. Tempers last for this run.', 88); line(`You have ${s.gold} gold`, 100, HY.gold); }
-    else if (m === 'rest' && !(this.hubOn && this.hubOn())) line(s.actCamp ? 'The act is done. Sleep, and set out at first light.' : 'A quiet fire. Rest a while, or train.', 88, CREAM);
+    } else if (m === 'shop') { if (!(this.hubOn && this.hubOn() && this.sub)) line(`Gold: ${s.gold}`, 88, HY.gold); }
+    else if (m === 'well') { if (typeof WellView !== 'undefined') WellView.draw(g, open, L.ys[L.ys.length - 1] + 20); line('Choose one gift from the well.', 88); }          // (v0.84.0)
+    else if (m === 'smith') { line('Tempering lasts for this run only.', 88); line(`Gold: ${s.gold}`, 100, HY.gold); }
+    else if (m === 'rest' && !(this.hubOn && this.hubOn())) line(s.actCamp ? 'The act is complete. Sleep to start the next act.' : 'Rest to heal, or train for a random boon.', 88, CREAM);
     else if (m === 'event' && this.event.road) RoadEv.draw(open);
     else if (m === 'event') {
       const E = this.event;
@@ -1911,7 +1912,7 @@ const RunUI = {
       if (RewardLoot.rows.length > 1) controls.push(['ARROWS', 'item']);
       if (RewardLoot.rows[RewardLoot.index].uses.length > 1) controls.push(['Q E', 'recipe']);
       controls.push(['TAB', 'back']);
-      r2Foot('Includes the pack if you bring it home.', controls);
+      r2Foot('Totals count materials at home and in the pack.', controls);
       return;
     }
     if (loot) keys.splice(keys.length - 1, 0, ['TAB', 'loot']);
@@ -1943,7 +1944,7 @@ const RunUI = {
       if (mx > 1) boonPips(x + 16, iy + 30, mx, own, on, UIA.now());
       const name = boonNameOf(r.boon, own + 1) + (own && mx <= 1 ? '  ·  owned' : '');
       // (v0.58.0) whose it is: their name, or the party's; a rare one says so after it; (plan 35) the move it changes
-      const tag = (who === 'any' ? 'YOU PICK WHO' : who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.follow ? ' · FOLLOW-UP' + (B.tier === 2 ? ' · RARE' : '') : B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.own ? ' · ' + B.own : B.pact ? ' · WITH A COST' : B.tier === 2 ? ' · RARE' : '');
+      const tag = (who === 'any' ? 'CHOOSE A FIGHTER' : who ? 'FOR ' + KITS[who].name.toUpperCase() : B.pair ? B.pair.map(k => KITS[k].name.toUpperCase()).join(' + ') : 'WHOLE PARTY') + (B.follow ? ' · FOLLOW-UP' + (B.tier === 2 ? ' · RARE' : '') : B.move ? ' · ' + B.move.toUpperCase() : B.sable ? ' · SABLE' : B.own ? ' · ' + B.own : B.pact ? ' · WITH A COST' : B.tier === 2 ? ' · RARE' : '');
       // (2026-12-11, polish) a long text that would run past two lines beside the faces takes their room instead (the
       // tag already says whose it is), so it never spills out of its row
       const fX = x + w - (r.price ? 74 : 12) - fx0;

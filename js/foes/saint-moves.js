@@ -170,10 +170,10 @@ function saiHome(F, how) { const H = F.saiHalo; if (!H) return; F.saiHalo = null
 const SAI_EYES_SONG = 4.45;          // (into Eyes Open: her second song starts here, and nothing plays before that: js/music.js)
 function saiStatuses(F, u, add) { const H = F.saiHalo; if (!H || u !== H.w) return; if (H.n >= SAI_FULL) add('saiHaloF'); else add('saiHalo', SAI_FULL - H.n); }
 if (typeof GLOSSARY !== 'undefined') for (const e of [
-  { id: 'saiHalo', name: 'Halo', icon: 'saiHalo', unit: 'turn', short: 'Deals 50% more damage and heals a little each turn. When it\'s full, the Saint takes it back with her hardest attack.',
-    full: 'The Saint\'s light. Whoever wears it deals 50% more damage and heals 5% of their max HP at the end of each turn. Each of those turns also fills it. After 4 turns it\'s full, and on her next turn she takes it back with her hardest attack. Brace to give it to whoever goes next, or swap the wearer out and the new fighter gets it. It doesn\'t empty when it moves. While one of you has it, the Saint takes 25% more damage.' },
+  { id: 'saiHalo', name: 'Halo', icon: 'saiHalo', unit: 'turn', short: 'Deals 50% more damage and heals a little each turn. When it fills, the Saint takes it back with her hardest attack.',
+    full: 'The Saint\'s light. Whoever wears it deals 50% more damage and heals 5% of their max HP at the end of each turn. Each of those turns also fills it. After 4 turns it is full, and on her next turn she takes it back with her hardest attack. Brace gives it to the next fighter to act. Swapping the wearer out gives it to the new fighter. It does not empty when it moves. While a fighter has it, the Saint takes 25% more damage.' },
   { id: 'saiHaloF', name: 'Full Halo', icon: 'saiHaloF', short: 'The halo is full. On her next turn, the Saint takes it back with her hardest attack.',
-    full: 'The halo is full, so on her next turn the Saint takes it back through whoever is wearing it. That\'s her hardest attack. Until then the wearer still deals 50% more damage. Brace to give it to whoever goes next, or swap the wearer out and the new fighter gets it.' },
+    full: 'The halo is full, so on her next turn the Saint takes it back through whoever is wearing it. That is her hardest attack. Until then the wearer still deals 50% more damage. Brace gives it to the next fighter to act. Swapping the wearer out gives it to the new fighter.' },
 ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 
 // ---------------------------------------------------------------- the auto-battle: the wearer hits, she is hit while her light is out, and a full

@@ -56,7 +56,7 @@ const YardDrill = {
   },
   draw(F) {
     const d = F.drill, s = F.stats, presses = fightPresses(d.attack), last = presses.filter(b => b.grade).pop();
-    const timing = !last ? 'Space block / Shift dodge' : last.d == null ? 'Missed' :
+    const timing = !last ? 'Space: block  ·  Shift: dodge' : last.d == null ? 'Missed' :
       Math.abs(last.d) < 0.0005 ? 'On time' : Math.round(Math.abs(last.d) * 1000) + (last.d < 0 ? ' ms early' : ' ms late');
     uiSlab(184, 3, 445, 21);
     uiText('TRY ' + d.round + '   ' + (d.next ? 'AGAIN IN ' + Math.ceil(d.next - F.t) : 'BEST ' + this.best), 195, 16, { color: HY.hot[2] });

@@ -401,10 +401,10 @@ function sixOn(V, e) {
 // gold ring round it fills as the party hurts him (full: no free cut). After a spin, where he is in it isn't shown.
 const SIX_ROUND = {
   lead:  { name: 'Straight shot', say: 'One fast shot.', pal: { a: '#b8c2d4', b: '#727c90', c: '#424a5a', d: '#1e2430' }, rows: ['..aab..', '.aabbc.', 'aabbbcc', 'abbdbbc', 'bbbbbcc', '.bbccd.', '..ccd..'] },
-  bank:  { name: 'Bank shot', say: 'He shoots a coin, and the shot drops on you from above a moment later.', pal: { a: '#fff6c8', b: '#f0bc48', c: '#a06c1c', d: '#5c3a0c' }, rows: ['..aab..', '.abbbc.', 'abdddbc', 'abdbdbc', 'abdddbc', '.bbbcc.', '..ccd..'] },
+  bank:  { name: 'Bank shot', say: 'He shoots a coin, and the shot drops from above a moment later.', pal: { a: '#fff6c8', b: '#f0bc48', c: '#a06c1c', d: '#5c3a0c' }, rows: ['..aab..', '.abbbc.', 'abdddbc', 'abdbdbc', 'abdddbc', '.bbbcc.', '..ccd..'] },
   smoke: { name: 'Smoke', say: 'No damage, but his sabre comes out of it next.', pal: { a: '#ffffff', b: '#ded8e8', c: '#a094b4', d: '#5e5274' }, rows: ['..aaa..', '.aaaab.', 'aaddaab', 'adaadab', 'aaadbdb', '.ddbbb.', '..bbc..'] },
-  big:   { name: 'Big shot', say: 'One heavy shot. Block it CLEAN or dodge it, or you get Vulnerable.', pal: { a: '#ffc0a0', b: '#e83a28', c: '#9a1a18', d: '#ffffff' }, rows: ['..aab..', '.abdbc.', 'abbdbbc', 'bddddbc', 'bbbdbcc', '.bbdcc.', '..ccc..'] },
-  blank: { name: 'Blank', say: 'The pistol only clicks. Then he cuts you with the sabre.', pal: { a: '#c8b48c', b: '#8a744c', c: '#4a3c26', d: '#14100c' }, rows: ['..aab..', '.adddb.', 'adddddc', 'bdddddc', 'bdddddc', '.bdddc.', '..bcc..'] },
+  big:   { name: 'Big shot', say: 'One heavy shot. Causes Vulnerable unless blocked CLEAN or dodged.', pal: { a: '#ffc0a0', b: '#e83a28', c: '#9a1a18', d: '#ffffff' }, rows: ['..aab..', '.abdbc.', 'abbdbbc', 'bddddbc', 'bbbdbcc', '.bbdcc.', '..ccc..'] },
+  blank: { name: 'Blank', say: 'The pistol only clicks. Then he attacks with the sabre.', pal: { a: '#c8b48c', b: '#8a744c', c: '#4a3c26', d: '#14100c' }, rows: ['..aab..', '.adddb.', 'adddddc', 'bdddddc', 'bdddddc', '.bdddc.', '..bcc..'] },
 };
 // how many have gone off as far as the player has seen: a turn's rounds are counted out as each one fires
 function sixShown(F, u, t) {
@@ -430,7 +430,7 @@ function sixCylDraw(F, u, v, cx, cy, t) {
     const k = clamp(C.hurt / C.need, 0, 1), m = 90, on = k >= 1 && Math.floor(t * 6) % 2 === 0;
     for (const q of [R + 6, R + 7]) for (let i = 0; i < m; i++) { const a = (-90 + i * 360 / m) * D2R; uiPx(Math.round(cx + Math.cos(a) * q), Math.round(cy + Math.sin(a) * q), i / m < k ? (on ? '#fff6dc' : q > R + 6 ? '#ffce5a' : '#d8962c') : '#3a2c1c'); }
   } else for (let i = 0; i < 90; i++) { const a = i * 4 * D2R; uiPx(Math.round(cx + Math.cos(a) * (R + 6)), Math.round(cy + Math.sin(a) * (R + 6)), i > 48 && i < 80 ? '#b8862e' : '#6a4a1a'); }
-  Tips.add(cx - 5, cy - 5, 11, 11, C.open ? 'Reloading' : 'Cylinder', C.open ? `He takes 50% more damage, and his stagger bar fills twice as fast. ${C.hurt >= C.need ? 'You hurt him enough, so he gets no free sabre attack.' : `Do ${C.need} damage before his next turn, or he gets a free sabre attack. Done so far: ${C.hurt}.`}` : C.hid ? 'He spun the cylinder. You will see where it starts when the first round goes off.' : 'He fires these in order, starting from the top. When they run out, he has to reload.', C.open ? 'sxOpen' : 'cylinder');
+  Tips.add(cx - 5, cy - 5, 11, 11, C.open ? 'Reloading' : 'Cylinder', C.open ? `He takes 50% more damage, and his stagger bar fills twice as fast. ${C.hurt >= C.need ? 'Enough damage done: he gets no free sabre attack.' : `Do ${C.need} damage before his next turn, or he gets a free sabre attack. Done so far: ${C.hurt}.`}` : C.hid ? 'He spun the cylinder. The first shot shows where it starts.' : 'He fires these in order, starting from the top. When they run out, he has to reload.', C.open ? 'sxOpen' : 'cylinder');
   uiBox(cx - 1, cy - 1, 3, 3, '#0a0607'); uiPx(cx, cy, '#8a6a3a');
   for (let k = 5; k >= 0; k--) {
     const a = (-90 + 60 * (C.hid ? k : k - W.at) + sp) * D2R, x = Math.round(cx + Math.cos(a) * R), y = Math.round(cy + Math.sin(a) * R), id = C.hid ? C.r[k] : sxAt(C, k), gone = !C.hid && k < n, in0 = C.open ? t - (C.loadT + SX_LOAD.at + SX_LOAD.gap * k) : 9;
@@ -438,18 +438,18 @@ function sixCylDraw(F, u, v, cx, cy, t) {
     if (gone || !id || k >= have) { uiBox(x - 1, y + 3, 3, 1, '#4a4450'); if (gone && kick && k === n - 1) uiBox(x - 2, y - 2, 5, 5, '#fff6c0'); continue; }
     const S = SIX_ROUND[id], lift = in0 < 0.12 ? Math.round(4 * (1 - in0 / 0.12)) : 0;
     S.rows.forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] !== '.') uiPx(x - 3 + i, y - 3 + j - lift, in0 < 0.08 ? '#ffffff' : S.pal[r[i]]); });
-    Tips.add(x - 4, y - 4, 9, 9, S.name, (C.hid ? '' : k === n ? 'This one is next. ' : '') + S.say, 'cylinder');
+    Tips.add(x - 4, y - 4, 9, 9, S.name, (C.hid ? '' : k === n ? 'Fired next. ' : '') + S.say, 'cylinder');
   }
   // under it: his coins on the ground, and what he has in his pocket
   const coins = (u.coins || []).filter(c => t >= c.at).length, by = cy + R + 12, has = u.took; let bx = cx - (coins && has ? 13 : 5);
   if (coins) {
     uiBox(bx - 2, by - 2, 16, 9, '#0a0607'); uiBox(bx, by + 1, 6, 3, '#dca83c'); uiBox(bx + 1, by, 4, 1, '#ffe69c'); uiBox(bx + 1, by + 4, 4, 1, '#a0701c'); uiText(String(coins), bx + 9, by + 6, { color: '#ffe69c' });
-    Tips.add(bx - 2, by - 2, 16, 9, 'Coins on the ground', `He can kick ${coins > 1 ? `all ${coins}` : 'it'} up and shoot ${coins > 1 ? 'them' : 'it'} again, one hit for each coin. Block a coin shot CLEAN and its coin rolls away.`, 'cylinder'); bx += 18;
+    Tips.add(bx - 2, by - 2, 16, 9, 'Coins on the ground', `He can kick ${coins > 1 ? `all ${coins}` : 'it'} up and shoot ${coins > 1 ? 'them' : 'it'} again, one hit for each coin. Blocking a coin shot CLEAN makes its coin roll away.`, 'cylinder'); bx += 18;
   }
   if (has) {
     uiBox(bx - 2, by - 2, 11, 13, '#0a0607');
     if (has.id) bottleIcon(bx, by - 1, POUCH[has.id].tones); else { uiBox(bx + 2, by + 1, 4, 5, '#f2a24a'); uiBox(bx + 3, by - 1, 2, 2, '#ffe0a0'); }
-    Tips.add(bx - 2, by - 2, 11, 13, 'Stolen', has.id ? `He has your ${POUCH[has.id].name}, and he drinks it when he reloads. Fill his stagger bar first and you get it back.` : `He has ${has.focus} Focus of yours. Fill his stagger bar and you get it back.`, 'cylinder');
+    Tips.add(bx - 2, by - 2, 11, 13, 'Stolen', has.id ? `${POUCH[has.id].name}. He drinks it when he reloads. Filling his stagger bar first gets it back.` : `He has ${has.focus} stolen Focus. Filling his stagger bar gets it back.`, 'cylinder');
   }
   // the hammer: over the next one
   if (!C.open && !C.hid && n < full) { const b = Math.floor(t * 3) % 2; for (let i = 0; i < 3; i++) uiBox(cx - 2 + i, cy - R - 11 + i + b, 5 - 2 * i, 1, i ? '#f2c860' : '#fff6dc'); }

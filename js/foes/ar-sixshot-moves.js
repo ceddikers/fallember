@@ -89,7 +89,7 @@ function stcNext(F, u) {
     arEnemy('arSixshot', {
       name: 'Six-Shot, Under the Stars', hp: 60000, str: 95, spd: 38, def: 20, res: 18, stagger: 92, weak: ['frost'], resist: [], row: true, x: STC_X, y: STC_Y - FIGHT_Y, half: 'stcMoon', big: 'stcUlt', late: ['stcRound', 'stcUlt'],
       moves: ['stcOne', 'stcTwo', 'stcWalk', 'stcShave', 'stcStars', 'stcRound', 'stcUlt'], drill: ['stcOne', 'stcTwo', 'stcWalk', 'stcShave', 'stcStars', 'stcRound', 'stcUlt'],
-      say: 'Count the stars. The bullet goes from one to the next, and one ping after the last one it gets to you. Block it clean and it goes back the same way.',
+      say: 'Count the stars. The bullet goes from star to star, and it hits one ping after the last star. Blocking it clean sends it back the same way.',
       ai: stcNext, set: (F, u, id) => { u.mem.stMet = true; if (id !== 'stcReload') u.stcR = 6; }, setHalf: (F, u) => { if (u.stcMoon == null) u.stcMoon = 1; },
       hit: (F, u, a, b) => { if (arBlock(b)) stcHome(F, u, a, b); },
       end: (F, u, a) => {
@@ -102,7 +102,7 @@ function stcNext(F, u) {
     arFights('arSixshot', 'arstars');
     sfkGloss([{ id: 'stcR', name: 'Rounds', icon: 'stcR', short: 'Rounds left in his pistol. At 0 he has to reload, and that leaves him Open.', full: 'How many rounds are left in his pistol. When there are none, his next turn is a Reload, and he is Open until the turn after that.' },
       { id: 'stcSilver', name: 'Silver Side', icon: 'stcSilver', short: 'The stars wink in the order the bullet goes round them.', full: 'The moon has its silver side up. The stars wink in the order the bullet goes round them. It turns over after each of his turns.' },
-      { id: 'stcBlack', name: 'Black Side', icon: 'stcBlack', short: 'The stars all wink at once. Count the pings.', full: 'The moon has its black side up. The stars all wink at the same time, so you only know how many there are. It turns over after each of his turns.' }]);
+      { id: 'stcBlack', name: 'Black Side', icon: 'stcBlack', short: 'The stars all wink at once. Count the pings.', full: 'The moon has its black side up. The stars all wink at the same time and only show how many there are. The moon turns over after each of his turns.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

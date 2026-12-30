@@ -6,36 +6,35 @@ async (S, N, A) => {
   if (!window.__errs) throw Error('Use disposable audit tabs');
   const check = (ok, why) => { if (!ok) throw Error(why); };
   const results = [];
-  // Bank loads before RunSave resumes. Keep extra stock through both steps,
-  // then lose the allowance on return home without deleting owned bottles.
+  // What every fight of the run starts with (docs/plan/106-items-every-fight.md) survives a reload and goes back to 2 of each at home.
   if (S === 0) {
     Store.canWrite = true;
     App.area = 5;
-    const s = AU.run({ area: 5, act: 1, boons: ['roomInBoat'] });
+    const s = AU.run({ area: 5, act: 1, boons: [] });
     s.gold = 250; s.map = actMap(s); s.at = null;
     RunUI.mode = 'shop'; RunUI.shop = []; RunUI.sub = 'supplies';
-    Bank.pouch = { potion: 5 };
-    const potion = RunUI.rows().find(o => o.label === 'Bottle: ' + POUCH.potion.name);
+    Bank.pouch = { potion: 3 };
+    const potion = RunUI.rows().find(o => o.label === '+1 ' + POUCH.potion.name + ' each fight');
     for (let i = 0; i < 3; i++) potion.act();
-    check(pouchMax() === 7 && Bank.pouch.potion === 7 && s.gold === 250 - 2 * potion.price, 'Extra purchase slots');
+    check(pouchMax() === 5 && Bank.pouch.potion === 5 && s.gold === 250 - 2 * potion.price, 'Purchase limit');
     Bank.save(); RunSave.write({ kind: 'map' });
     Run.s = null; Bank.pouch = {}; RunSave.bankBack(); Bank.load(); RunSave.resume();
-    check(pouchMax() === 7 && Bank.pouch.potion === 7, 'Extra slots after reload');
+    check(Bank.pouch.potion === 5, 'Bought items after reload');
     Run.s.result = 'home'; Run.endRun();
-    check(pouchMax() === 5, 'Temporary allowance after returning');
+    check(Bank.pouch.potion === POUCH_START.potion, 'Back to the starting items at home');
     Run.s = null; Bank.pouch = {}; Bank.load();
     RE.bottle('potion', 1);
-    check(pouchMax() === 5 && Bank.pouch.potion === 7, 'Reward removed carried extras');
+    check(Bank.pouch.potion === POUCH_START.potion + 1, 'A reward adds one');
     AU.run({ area: 5, act: 1 });
-    RE.bottle('potion', -3); RE.bottle('potion', 2);
-    check(Bank.pouch.potion === 5, 'Next area normal cap');
+    RE.bottle('potion', 9);
+    check(Bank.pouch.potion === 5, 'Limit of 5');
     const fullPrice = boonPrice('tithe'), baseHeal = MEND.gold;
     Run.gain('purse'); Run.gain('goldTooth');
     RunUI.mode = 'shop'; RunUI.shop = ['tithe']; RunUI.sub = 'supplies';
     const shelf = RunUI.rawRows();
     const boon = shelf.find(o => o.boon === 'tithe');
     const heal = shelf.find(o => o.label?.startsWith('Heal '));
-    const double = shelf.find(o => o.label === 'Bottle: ' + POUCH.potion.name);
+    const double = shelf.find(o => o.label === '+1 ' + POUCH.potion.name + ' each fight');
     check(boon.price === Math.round(0.8 * fullPrice) && heal.price === 2 * baseHeal && double.price === potion.price * 2, 'Price modifiers');
     const next = Run.s;
     next.hp -= 1;
@@ -114,7 +113,7 @@ async (S, N, A) => {
               row.shops++;
               const offers = () => RunUI.rawRows().filter(o => o.boon && o.ok !== false);
               if (offers().some(o => o.price <= s.gold)) row.affordable++;
-              const potion = RunUI.rawRows().find(o => o.label === 'Bottle: ' + POUCH.potion.name);
+              const potion = RunUI.rawRows().find(o => o.label === '+1 ' + POUCH.potion.name + ' each fight');
               if (potion) while ((Bank.pouch.potion || 0) < Math.min(pouchMax(), demand === 1 ? 5 : 3) && s.gold >= potion.price) {
                 spend(potion, 'potionGold'); row.potions++;
               }

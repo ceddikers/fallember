@@ -516,7 +516,7 @@ const FIGHT_MODS = {
   fuRing: 0,          // Charge Up: each fills this share of that fighter's ultimate ring
   fuWeak: 0,          // Cheap Shot: a critical one leaves the enemy Weakened for this many turns
   fuSure: 0,          // Easy Target: always critical on a broken enemy
-  fuPile: 1,          // Pile On: the second fighter to follow the same move deals this many times the damage
+  fuPile: 1,          // how many fighters can follow the same move. Pile On: 2
   fuTwice: 0,         // Double Up: the first after each enemy's turn happens twice
   fuAll: 0,           // Everyone In: an enemy breaks, and everyone else on the field follows up on it
   // equipment that follows up (js/followup-gear.js)
@@ -672,7 +672,7 @@ function makeFight(def, o = {}) {
     // (v0.48.0) Item: a bottle from the pouch to one of the party (Rising Ash only to the fallen). Spent as it is chosen.
     if (c.cmd === 'item') {
       const P = fightPouch(F), I = POUCH[c.item], tgt = F.units[c.target];
-      if (!I || !P || !(P[c.item] > 0) || !tgt || tgt.side !== u.side || !pouchFits(c.item, tgt)) return false;
+      if (!I || !P || !(P[c.item] > 0) || !tgt || (tgt.side !== u.side ? !(typeof itemFoeOk === 'function' && itemFoeOk(F, c.item, tgt)) : !pouchFits(c.item, tgt))) return false;
       P[c.item]--; (F.used = F.used || {})[c.item] = (F.used[c.item] || 0) + 1;
       F.inputs.push([F.t, 'item', c.item, tgt.id]);
       u.skillRun = null;
@@ -1145,8 +1145,8 @@ function fightPress(F, p) {
   if (b.grade === 'clean' && a.move.sweep && b.def.mark) b.perfect = Math.abs(b.d) <= F.win.clean * (b.def.tight || 1) * F.mods.glassTight * ((a.move.perfectK || PERFECT_K) + modsOf(F, a.actor).perfectMore);
 }
 
-// (v0.48.0) The pouch a fight uses: its own (tests), or the one kept in the Bank.
-const fightPouch = F => F.pouch || (typeof Bank !== 'undefined' ? Bank.pouch : null);
+// (v0.48.0) The pouch a fight uses. (plan 106) Its own, filled the first time anything asks for it: nothing carries over to the next.
+const fightPouch = F => F.pouch || (F.pouch = typeof pouchFill === 'function' ? pouchFill(F.mods) : null);
 // An item lands on the one it was thrown to. Returns what it did, for the 'land' event.
 function fightItem(F, a) {
   const I = POUCH[a.item], u = a.target, out = { id: a.item, unit: u };
@@ -1522,17 +1522,17 @@ const fightGain = (u, n) => { if (u.side === 'hero') u.focus = Math.min(FOCUS_MA
 // here. The gauge carries over from fight to fight in a run (Run keeps it), as FFX's does.
 const OD_MAX = 100;
 const OD_MODES = {
-  warrior:   { name: 'Warrior',   short: 'Fills as they land hits. Clean hits fill it most.' },
-  slayer:    { name: 'Slayer',    short: 'Fills when they finish off an enemy.' },
-  ally:      { name: 'Ally',      short: 'Fills a little every turn they get.' },
-  echo:      { name: 'Echo',      short: 'Fills when she uses an Echo, and when she casts with every key in time.' },
-  tactician: { name: 'Tactician', short: 'Fills when they put a bad effect on an enemy, push its turn back, or break its plates.' },
-  dancer:    { name: 'Dancer',    short: 'Fills when they dodge an attack in time (Shift).' },
-  finisher:  { name: 'Finisher',  short: 'Fills for every Mark a finisher uses up. Golden Marks fill it twice as much.' },
-  daredevil: { name: 'Daredevil', short: 'Fills a lot on each turn they start under half HP.' },
-  marksman:  { name: 'Marksman',  short: 'Fills on critical hits, and when they finish off an enemy.' },
-  healer:    { name: 'Healer',    short: 'Fills by how much they heal the party.' },
-  comrade:   { name: 'Comrade',   short: 'Fills when the others in the party take damage.' },
+  warrior:   { name: 'Warrior',   short: 'Fills on each hit landed. Clean hits fill the most.' },
+  slayer:    { name: 'Slayer',    short: 'Fills on each enemy this fighter defeats.' },
+  ally:      { name: 'Ally',      short: 'Fills slightly on each turn taken.' },
+  echo:      { name: 'Echo',      short: 'Fills when an Echo is used, and when a spell is cast with every key in time.' },
+  tactician: { name: 'Tactician', short: 'Fills when this fighter gives an enemy a bad effect, pushes its turn back, or breaks its plates.' },
+  dancer:    { name: 'Dancer',    short: 'Fills on each dodge in time (Shift).' },
+  finisher:  { name: 'Finisher',  short: 'Fills for each Mark a finisher spends. Golden Marks fill twice as much.' },
+  daredevil: { name: 'Daredevil', short: 'Fills by a large amount on each turn started under half HP.' },
+  marksman:  { name: 'Marksman',  short: 'Fills on critical hits, and on each enemy this fighter defeats.' },
+  healer:    { name: 'Healer',    short: 'Fills with the amount of HP healed.' },
+  comrade:   { name: 'Comrade',   short: 'Fills when allies take damage.' },
   victor:    { name: 'Victor',    short: 'Fills when the party wins a fight.' },
 };
 // each fighter's modes: the first they know from the start; the others are learned
@@ -1624,10 +1624,10 @@ const KINDLE = {
   duelist: { mark: 1, tones: ['#ffffff', '#e2ccff', '#9a58f0'], says: 'Ah. There it is.' },
   healer:  { party: true, tones: ['#ffffff', '#ffe9a8', '#e89a28'], says: 'Everyone, behind me.' },
 };
-const KINDLE_SAYS = { hero: 'he hits 30% harder and his clean hits Burn', mage: 'she hits 25% harder and her spells cost no Focus', archer: 'her arrows also hit every other enemy for half, or hit an enemy on its own 30% harder,', duelist: 'he leaves 1 extra Mark', healer: 'Mending Light heals everyone' };
+const KINDLE_SAYS = { hero: '30% more damage, and clean hits Burn', mage: '25% more damage, and spells cost no Focus', archer: 'arrows also hit every other enemy for half damage, or deal 30% more to a lone enemy', duelist: 'each clean cut leaves 1 more Mark', healer: 'Mending Light heals everyone' };
 // the same in a few words, for the moment it happens
-const KINDLE_DOES = { hero: '30% more damage, and clean hits Burn', mage: '25% more damage, and spells cost no Focus', archer: 'her arrows hit every enemy, or one alone 30% harder', duelist: 'each clean cut leaves 1 more Mark', healer: 'Mending Light heals everyone' };
-const kindleSays = k => 'Fills as they get hurt, block clean, or see an ally fall. When it is full, ' + (KINDLE_SAYS[k] || 'they get stronger') + ' for three turns.';
+const KINDLE_DOES = { hero: '30% more damage, and clean hits Burn', mage: '25% more damage, and spells cost no Focus', archer: 'arrows hit every enemy, or deal 30% more to a lone enemy', duelist: 'each clean cut leaves 1 more Mark', healer: 'Mending Light heals everyone' };
+const kindleSays = k => 'Fills on damage taken, clean blocks and fallen allies. When full, for three turns: ' + (KINDLE_SAYS[k] || 'more damage') + '.';
 const fightKin = u => (u.kindled && KINDLE[u.kind]) || null;
 // (2026-12-23) how much harder a kindled fighter hits. The archer's arrows went on to every other enemy, which did nothing against a boss on its own
 const fightKinMul = (F, u) => { const k = fightKin(u); return !k ? 1 : (k.mul || 1) * (k.lone && F.living('enemy').length === 1 ? k.lone : 1); };
@@ -3564,7 +3564,7 @@ function upHurt(F, u, hp0) {
 }
 // ---- follow-ups (docs/plan/73-follow-ups.md): an ally steps in by themselves as someone's move ends. Nothing to press, no
 // turn used, nothing on the stagger bar. They can't miss, they can crit (as a clean hit does), and one never starts another.
-// Each fighter follows a move once at most. The event is sent as the move ends (js/followfx.js plays it). hit: seconds from
+// One fighter follows a move, once, and they take turns (fuRoom, fuQueue). The event is sent as the move ends (js/followfx.js plays it). hit: seconds from
 // there to the strike. wait: what it adds to the pause before the next turn. len: when the next one of a row may start.
 // link: from one enemy to the next, when Simon cuts in on several.
 const FOLLOW = {
@@ -3586,12 +3586,13 @@ const fuAble = q => !!q && q.side === 'hero' && !q.down && !q.off && !fxHelpless
 // not on the field ... so people could realistically build her into a crit machine from the back")
 const fuTess = F => F.units.concat(F.bench || []).find(q => q.side === 'hero' && q.mods && (q.mods.upVolley || q.mods.fuOpen)) || null;
 const fuBenched = (F, u) => !!(F.bench && F.bench.includes(u));
-// (Team Spirit, Better Together and Pile On add up, they don't multiply each other: a full set stays near a full set of any others)
-// u strikes t for d (str or mag, el) of theirs, at seconds after the move's end. o: mul, more(r) what else its event says
+// (Team Spirit and Better Together add up, they don't multiply each other: a full set stays near a full set of any others)
+// u strikes t for d (str or mag, el) of theirs, at seconds after the move's end. o: more(r) what else its event says
 function followHit(F, id, u, t, d, at, o = {}) {
+  if (!o.back) u.fuAt = F.fuGone = (F.fuGone || 0) + 1;          // (whose turn it is to follow: fuQueue. back: they hit back at an enemy's attack, which isn't their turn)
   const M = modsOf(F, u), P = F.mods, crit = o.sure || (P.fuSure && t.broken) || fightCrit(F, u, true);
   const k = (t.broken ? M.breakMult : 1) * upTeam(F, u) * upOn(F, u, t) * (u.steadyMax ? 1 + (STEADY_STEP + (M.steadyMore || 0)) * u.steady : 1)
-    * (1 + (P.fuMore || 0) + (P.fuMul || 1) - 1 + (o.mul || 1) - 1) * (crit ? critMul(u) : M.nonCritMul || 1);
+    * (1 + (P.fuMore || 0) + (P.fuMul || 1) - 1) * (crit ? critMul(u) : M.nonCritMul || 1);
   const r = sigHit(F, t, fightDamage(u, t, Object.assign({ arrow: !!u.steadyMax }, d), null, k, F.K));
   const e = Object.assign({ id, unit: t, from: u, dmg: r.dmg, killed: r.killed, crit: !!crit, at, el: d.el || null, bench: fuBenched(F, u) }, o.more && o.more(r));
   if (r.killed && !F.finaleSent && !F.units.some(q => q.side === 'enemy' && !q.down)) { e.finale = F.finaleSent = true; F.fuWon = at + FOLLOW[id].hit; }          // (the blow that wins the fight: js/followfx.js freezes on it)
@@ -3617,11 +3618,12 @@ function fuAfter(F, u, t, r, crit) {
   if (M.upLight && !t.down) t.upLit = u;
   if (P.fuWeak && crit && !t.down && !fxHas(t, 'weak') && fightAfflict(F, t, 'weak', { n: P.fuWeak, by: u })) fightBoonOnce(F, a, u, 'fuWeak');
 }
-// (Cut In) someone broke it: Simon goes in at the end of the move. (Everyone In) and so does everyone else
+// (Cut In) someone broke it: Simon goes in at the end of the move. (Everyone In) and so does everyone else. And for any break,
+// everyone who has a follow-up ready goes (fuRoom)
 function upBroke(F, foe, by) {
   if (typeof GearPassives !== 'undefined') GearPassives.broke(F, foe, by);
   if (foe.side === 'enemy' && by && by.mods && by.mods.upThrough) by.upGo = true;          // (plan 91, Break Through)
-  if (foe.side === 'enemy' && (upParty(F, 'upCut') || F.mods.fuAll)) (F.upBroken = F.upBroken || []).push({ u: foe, by });
+  if (foe.side === 'enemy') (F.upBroken = F.upBroken || []).push({ u: foe, by });
 }
 // who follows this move, and how: { id, u, t, d, key (whose boon's name shows), done() }, in the order they go in
 function fuJobs(F, a, broke) {
@@ -3645,6 +3647,17 @@ function fuJobs(F, a, broke) {
   for (const q of B) if (free(q)) all(q);
   return J;
 }
+// How many of them go (2026-12-30; the user: "i think followups might get too much can we figure out a good limit", then "Build it"):
+// one after each move, two with Pile On. Everyone who is ready goes when the move broke an enemy, and everyone on the field when it is Stopwatch's.
+// They take turns: the one whose last follow-up is longest ago goes first (u.fuAt, kept by followHit)
+// (an enemy that its own rules opened during an ally's attack is a break too: the Porter without his bags, the Coal Toad choking. upWere: who was open before it)
+const fuBroke = (F, a, broke) => !!(broke && broke.length) || !!(a && a.upWere && a.actor.side === 'hero') && F.units.some(o => o.side === 'enemy' && o.broken && !o.down && !a.upWere.includes(o));
+const fuRoom = (F, a, broke) => (fuBroke(F, a, broke) || a && a.upFree === 'fuWatch' ? Infinity : Math.max(1, F.mods.fuPile || 1));
+const fuWaited = (p, q) => (p.fuAt || 0) - (q.fuAt || 0);
+function fuQueue(F, a, broke, J) {
+  const n = fuRoom(F, a, broke), called = j => +!!(j.why && j.why.some(w => w.key === 'fuCall')); if (n === Infinity && !fuBroke(F, a, broke)) return J.filter(j => !fuBenched(F, j.u));
+  return n < J.length ? J.slice().sort((p, q) => fuWaited(p.u, q.u) || called(q) - called(p)) : J;          // (the same wait: whoever the Signal Lamp hangs over)
+}
 // what a follow-up of q's is made of: hers goes out in the element of one of her Echoes, one it is weak to if she has it
 function fuDef(F, q, t, key, v) {
   if (key === 'fuLight') return { mag: v };
@@ -3660,8 +3673,10 @@ const fuCutTime = (n, twice) => n ? (n - 1) * FOLLOW.cutIn.link + FOLLOW.cutIn.l
 function fuShotAt(F, a) {
   const L = F.upBroken, s = L && F.living('hero').find(q => q.mods && q.mods.upCut), n = s && fuAble(s) ? L.filter(q => q.by !== s && !q.u.down).length : 0;
   let at = fuCutTime(n, F.fuFirst), first = !!F.fuFirst && !n; if (n && fuGearLate({ u: s })) return null;
-  for (const j of fuJobs(F, a, L)) {
+  let room = fuRoom(F, a, L);
+  for (const j of fuQueue(F, a, L, fuJobs(F, a, L))) {
     if (n && j.u === s) continue;
+    if (room-- <= 0) return null;          // (it is someone else's turn)
     if (j.id === 'openShot' || j.id === 'coverFire') return { w: j.u, t: j.t, at };
     if (fuGearLate(j, first)) return null;
     at += FOLLOW[j.id].len + (first ? FU_TWICE_GAP : 0); first = false;
@@ -3675,14 +3690,13 @@ function upActEnd(F) {
   let at = fuGuarded(F, a, L), n = at ? 1 : 0;          // (Sentry's Coat, js/followup-gear.js)
   const s = L && F.living('hero').find(q => q.mods && q.mods.upCut), cut = s && fuAble(s) ? L.filter(q => q.by !== s && !q.u.down) : [];
   const J = fuJobs(F, a, L).filter(j => !cut.length || j.u !== s);
-  const mul = u => (n > 0 && P.fuPile > 1 ? P.fuPile : 1), said = () => { if (n > 0 && P.fuPile > 1) fightBoonOnce(F, a || {}, null, 'fuPile'); };
   // Double Up belongs to the first hit, even if it finishes the target. Repeat
   // the damage, not the Mark, the Burn extension or the rest of a Cut In path.
   function repeat(id, u, t, d, start, sure) {
     if (!F.fuFirst) return null;
     F.fuFirst = false;
     if (t.down || t.off) return null;
-    const r = followHit(F, id, u, t, d, start + FU_TWICE_GAP, { mul: mul(u), sure, more: () => ({ again: true }) });
+    const r = followHit(F, id, u, t, d, start + FU_TWICE_GAP, { sure, more: () => ({ again: true }) });
     fightBoon(F, u, 'fuTwice');
     return r;
   }
@@ -3694,18 +3708,21 @@ function upActEnd(F) {
       down = followHit(F, 'cutIn', s, t, d, c0 + i * C.link, { more: r => Object.assign({ link: i, path, end }, r.killed || s.bare && !s.mods.upFaces ? {} : upCutMark(F, s, t, c0 + i * C.link, end)) }).killed || down;
       if (!i) repeat('cutIn', s, t, d, c0);
     });
-    fightBoon(F, s, 'upCut'); n++; at += fuGearChain(F, { u: s }, down, at, 1);
+    fightBoon(F, s, 'upCut'); n++; at += fuGearChain(F, { u: s }, down, at);
   }
-  for (const j of J) {
+  let room = fuRoom(F, a, L), shot = false;
+  for (const j of fuQueue(F, a, L, J)) {
+    if (room <= 0) break;
     let t = j.t; if (t.down) { if (!(t = fuGearAim(F, a, j))) continue; }          // (js/followup-gear.js)
-    const C = FOLLOW[j.id]; said();
-    fuGearSet(j, t); let dead = followHit(F, j.id, j.u, t, j.d, at, { mul: mul(j.u), sure: j.sure, more: j.row && (() => ({ pierce: j.row.filter(q => !q.down && !q.off) })) }).killed; fuGearDone(j, t); dead = fuGearRow(F, j, t, at, mul(j.u)) || dead;
+    const C = FOLLOW[j.id]; if (n && room < Infinity) fightBoonOnce(F, a || {}, null, 'fuPile'); room--; shot = shot || j.id === 'openShot' || j.id === 'coverFire';
+    fuGearSet(j, t); let dead = followHit(F, j.id, j.u, t, j.d, at, { sure: j.sure, more: j.row && (() => ({ pierce: j.row.filter(q => !q.down && !q.off) })) }).killed; fuGearDone(j, t); dead = fuGearRow(F, j, t, at) || dead;
     if (j.fan && !t.down && t.fx && t.fx.burn) t.fx.burn.n = Math.min(Math.max(FU_BURN_MAX, t.fx.burn.n), t.fx.burn.n + 1);          // (Fan the Flames: and its Burn lasts a turn longer)
     if (j.lit) { j.lit.fuLit = null; }
     fightBoon(F, j.party ? null : j.u, j.key);
     if (F.fuFirst) { if (j.key === 'fuRow' && j.again) at += FU_TWICE_GAP; const r = repeat(j.id, j.u, t, j.d, at, j.sure); dead = !!r && r.killed || dead; at += FU_TWICE_GAP; }
-    at += C.len + fuGearChain(F, j, dead, at, mul(j.u)); n++;
+    at += C.len + fuGearChain(F, j, dead, at); n++;
   }
+  if (a && a.fuEye && !shot) { const w = fuTess(F); if (w) w.eyeLuck += 1; }          // (her own CRIT called her and it was someone else's turn: that luck isn't used up, fuEyes)
   if (P.fuMul > 1 && n) upFirst(F, 'fuMul');
   fuGearCount(F, a);
 }
@@ -3910,6 +3927,7 @@ function upLockHeat(F, u) {
 function upBehind(F, pool) { const w = pool.find(q => q.mods && q.mods.upBehind && !q.off && !fxHelpless(q)); return w && F.living('hero').some(h => h !== w && !h.off && h.hp < h.hpMax * w.mods.upBehind) ? w : null; }
 // a move of theirs begins (upStart)
 function upBegin(F, a, u, m, M) {
+  a.upWere = F.units.filter(o => o.broken);          // (fuBroke)
   const hits = !m.ally && (m.blows || []).some(b => b.str || b.mag), el = m.kind === 'cast' && m.cost > 0 && !m.ult && !m.pair && u.echoMax ? m.echo || m.el : null, go = upGoesOn(F, u, m);
   if (M.upWhite && m === MOVES.heartfire && u.heat >= u.heatMax) a.upWhite = true;
   if (u.steadyMax) a.upAim0 = upSteadyFull(u);

@@ -70,7 +70,7 @@ const a5Spoils = (s, id, title, L) => { const got = { heartstone: a5Past(id).won
 const a5GainText = (s, one) => { const G = s.a5Got || { h: 1 }; return (G.g ? GEAR[G.g].name + '  ·  ' : '') + '+' + G.h + ' Heartstone' + (G.h > 1 ? 's' : '') + '  ·  one of ' + one; };
 const A5_AFTER_AT = {};          // event: the field its last talk is held in
 if (typeof Stage !== 'undefined' && Stage.use) { const us0 = Stage.use; Stage.use = function (id) { const at = typeof RoadEv !== 'undefined' && RoadEv.E && RoadEv.phase !== 'scene' && typeof App !== 'undefined' && App.screen === 'run' && RunUI.mode === 'event' && A5_AFTER_AT[RoadEv.id]; return us0.call(this, at && FIELDS[at] ? at : id); }; }
-const A5_HARD = 'A hard fight. You keep going whether you win or lose';
+const A5_HARD = 'A hard fight. The run goes on after a win or a loss';
 
 // ================================================================ THE WEATHER HOUSE
 const WHS_ACT = 13, WHS_CUP = 60, WHS_AT = [506, 178];
@@ -187,7 +187,7 @@ a5Road('fairfoul', {
 }
 // ---------------------------------------------------------------- on the map, once they have been fought (js/secretbosses.js is already loaded: the entry goes straight in)
 const a5Secret = (id, S, draw) => { if (typeof SECRET === 'undefined') return; SECRET[id] = S; if (typeof SEC_DRAW !== 'undefined') SEC_DRAW[id] = draw; if (typeof RUN_STOP !== 'undefined') RUN_STOP['sec_' + id] = { k: S.name, say: '', col: S.col, pic: id, tag: S.tag }; };
-a5Secret('fairfoul', { kind: 'fair', acts: [WHS_ACT], row: 3, name: 'FAIR AND FOUL', tag: 'THE HOUSE', col: '#f4c04c', them: true, say: 'Fair and Foul have their own stop on the map from your next run on.' }, P => {
+a5Secret('fairfoul', { kind: 'fair', acts: [WHS_ACT], row: 3, name: 'FAIR AND FOUL', tag: 'THE HOUSE', col: '#f4c04c', them: true, say: 'Fair and Foul have their own stop on the map from the next run on.' }, P => {
   // the little house: one door gold, one door blue
   P.line(10, 1, 1, 9, '#141828', 3); P.line(10, 1, 19, 9, '#141828', 3); P.box(3, 8, 14, 10, '#141828'); P.box(4, 8, 12, 9, '#7c5038'); for (let y = 3; y < 9; y++) P.box(10 - (y - 2), y, (y - 2) * 2, 1, '#7c5038'); P.line(10, 1, 1, 9, '#d85c50', 1.4); P.line(10, 1, 19, 9, '#4c80b8', 1.4); P.box(5, 10, 4, 7, '#ffd45a'); P.box(11, 10, 4, 7, '#2c5ca0'); P.disc(10, 6.4, 1.5, '#fff0c0'); P.px(12, 12, '#a8d8ff'); P.px(13, 14, '#a8d8ff'); P.box(0, 17, 20, 2, '#141828'); P.box(1, 17, 18, 1, '#c08850'); P.px(6, 12, '#ffffff');
 });

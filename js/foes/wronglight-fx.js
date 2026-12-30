@@ -83,7 +83,7 @@ if (typeof drawStrip === 'function') {
     for (const [o, c] of [[2, '#4c2408'], [1, '#f8a820']]) { for (let j = -o; j < s + o; j++) { const l = Math.round(lean * (1 - j / s)); uiBox(x + l - o, yy + j, 1, 1, c); uiBox(x + l + s + o - 1, yy + j, 1, 1, c); } uiBox(x + lean - o, yy - o, s + 2 * o, 1, c); uiBox(x - o, yy + s + o - 1, s + 2 * o, 1, c); }
     for (let i = 0; i < 9; i++) { const u = (((-now * 0.55 + i * 0.016) % 1) + 1) % 1 * 4, k = u % 1, m = Math.floor(u), l = j => Math.round(lean * (1 - j / s)), q = m === 0 ? [x + lean + k * s, yy - 1] : m === 1 ? [x + l(k * s) + s, yy + k * s] : m === 2 ? [x + (1 - k) * s, yy + s] : [x + l((1 - k) * s) - 1, yy + (1 - k) * s]; uiBox(Math.round(q[0]) - 1, Math.round(q[1]) - 1, i < 4 ? 3 : 2, i < 4 ? 3 : 2, i < 3 ? '#ffffff' : '#ffe898'); }
     const wu = wrlWho(F); if (wu && wu.side === 'hero') uiText('-' + Math.round(WRL_HIT * 100) + '%', x + s / 2 + lean / 2, yy + s + 11, { color: '#ff9c5c', align: 'center' });
-    Tips.add(x, yy + s, s + 8, 12, 'THE WRONG LIGHT', 'This one is not the lighthouse. Attack in this place and the Wrong Light hits you first.', 'wrlTwo'); return r;
+    Tips.add(x, yy + s, s + 8, 12, 'THE WRONG LIGHT', 'Not the lighthouse. A fighter who attacks in this place is hit first by the Wrong Light.', 'wrlTwo'); return r;
   };
 }
 clbIcons(A => { A.wrlTwo = { pal: { a: '#fff8d8', b: '#ffa818', c: '#4c2408', d: '#8c9ca8' }, rows: ['.d...c.', 'aaa.bbb', 'aaa.bbb', 'aaa.bbb', '.a...b.', '.d...c.', 'ddd.ccc'] }; A.wrlIn = { pal: { a: '#ffa818', b: '#ffe898', c: '#1c2834', d: '#ffffff' }, rows: ['..aaa..', '.abbba.', '.abdba.', '.abbba.', 'c.aaa.c', 'cc.c.cc', '.ccccc.'] }; });

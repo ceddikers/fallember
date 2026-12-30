@@ -60,7 +60,7 @@ function pltWalkPlan(F, a) {
 }
 
 Object.assign(MOVES, {
-  pltFogIn: { name: 'Fog', who: 'pilot', hint: 'Her light has gone out, and now she has a wreck to throw at you', ranged: true, bare: true, delay: 0.5, prep: pltFogPlan, lead: [], blows: [], tail: [], end: 4.2 },
+  pltFogIn: { name: 'Fog', who: 'pilot', hint: 'Her light goes out, and now she attacks with a wreck', ranged: true, bare: true, delay: 0.5, prep: pltFogPlan, lead: [], blows: [], tail: [], end: 4.2 },
   pltWhich: { name: 'Which Light?', who: 'pilot', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, prep: pltWhichPlan, lead: [], blows: pltBare(4), tail: [[0.8, 'runH', 0.2], [1.1, 'runH', 0], [1.36, 'idle', 0.26]], end: 1.4, camTall: 120 },
   pltHaul: { name: 'Haul Away', who: 'pilot', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.2, prep: pltHaulPlan, lead: [], blows: pltBare(2), tail: [[0.4, 'haD', 0], [0.7, 'haC', 0.24], [1.0, 'haC', 0], [1.3, 'idle', 0.26]], end: 1.36, camTall: 190 },
   pltAlong: { name: 'Along the Top', who: 'pilot', ranged: true, spread: 'row', mix: true, wild: true, delay: 1.25, prep: pltAlongPlan, lead: [], blows: pltBare(4), tail: pltTail('twBf'), end: 1.5, camTall: 190 },

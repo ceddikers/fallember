@@ -11,43 +11,43 @@ const ANY_CHANCE = 0.35;
 const ANY_BOONS = {
   luckyCharm: { tier: 1, name: 'Lucky Charm',     text: '+15% chance of a critical hit.', stat: { crit: 15 } },          // Darkest Dungeon's crit trinkets
   headStart:  { tier: 1, name: 'Head Start',      text: "Act half a turn sooner at the start of each fight.", mod: { firstSoon: 0.5 } },          // FFX's First Strike
-  payback:    { tier: 1, name: 'Payback',         text: "After a foe hurts you, your next attack deals 30% more damage.", mod: { payback: 0.3 } },          // Hades' Bad Blood, revenge boons
-  pennyPinch: { tier: 1, name: 'Penny Pincher',   text: "Recover the Focus spent on every 3rd paid skill.", mod: { thrifty: 3 } },          // Slay the Spire's Ink Bottle, a count
-  phoenix:    { tier: 1, name: 'Phoenix Feather', text: "Once per fight, revive a fallen ally with 25% HP. Cannot revive the wearer.", mod: { phoenix: 0.25 } },          // FFX's Auto-Phoenix
-  tightSpot:  { tier: 1, name: 'Tight Spot',      text: "Once per fight, gain Protect and Shell for 2 turns when you drop below half HP.", mod: { tightSpot: 2 } },          // FFX's SOS Protect and SOS Shell
-  jumpSpark:  { tier: 1, name: 'Jumping Spark',   text: "Every 4th hit sparks for 50% damage against another foe. If only one remains, it hits twice.", mod: { jumpSpark: 4 } },          // Risk of Rain's Ukulele
-  oilFlask:   { tier: 1, name: 'Oil Flask',       text: "Knock out a foe to inflict Burn on all remaining foes.", mod: { oilKill: 1 } },          // Risk of Rain's Gasoline
+  payback:    { tier: 1, name: 'Payback',         text: "After taking damage, the fighter's next attack deals 30% more damage.", mod: { payback: 0.3 } },          // Hades' Bad Blood, revenge boons
+  pennyPinch: { tier: 1, name: 'Penny Pincher',   text: "Every 3rd skill that costs Focus refunds its cost.", mod: { thrifty: 3 } },          // Slay the Spire's Ink Bottle, a count
+  phoenix:    { tier: 1, name: 'Phoenix Feather', text: "Once per fight, revive a fallen ally with 25% HP. Cannot revive this boon's holder.", mod: { phoenix: 0.25 } },          // FFX's Auto-Phoenix
+  tightSpot:  { tier: 1, name: 'Tight Spot',      text: "Once per fight, dropping below half HP gives Protect and Shell for 2 turns.", mod: { tightSpot: 2 } },          // FFX's SOS Protect and SOS Shell
+  jumpSpark:  { tier: 1, name: 'Jumping Spark',   text: "Every 4th hit sends a spark to another enemy for 50% damage. A lone enemy takes both hits.", mod: { jumpSpark: 4 } },          // Risk of Rain's Ukulele
+  oilFlask:   { tier: 1, name: 'Oil Flask',       text: "Knocking out an enemy inflicts Burn on all remaining enemies.", mod: { oilKill: 1 } },          // Risk of Rain's Gasoline
   marbles:    { tier: 1, name: 'Bag of Marbles',  text: 'At the start of each fight, a random enemy is Vulnerable for 2 turns.', mod: { startVuln: 2 } },          // Slay the Spire's Bag of Marbles
-  rustyNail:  { tier: 1, name: 'Rusty Nail',      text: "CLEAN hits poison foes for 2 turns. Hitting a poisoned foe won't refresh the effect.", mod: { poisonClean: 2 } },          // Slay the Spire's Snecko Skull, Risk of Rain's Tri-Tip Dagger
-  wakeUp:     { tier: 1, name: 'Wake-Up Call',    text: "Gain 2 Focus the first time you take damage in each fight.", mod: { wakeFocus: 2 } },          // Slay the Spire's Centennial Puzzle
-  slowFuse:   { tier: 1, name: 'Slow Fuse',       text: "Deal double damage on your 4th turn in each fight.", mod: { fuseTurn: 4 } },          // Slay the Spire's Stone Calendar
+  rustyNail:  { tier: 1, name: 'Rusty Nail',      text: "CLEAN hits apply Poison for 2 turns. Existing Poison keeps its duration.", mod: { poisonClean: 2 } },          // Slay the Spire's Snecko Skull, Risk of Rain's Tri-Tip Dagger
+  wakeUp:     { tier: 1, name: 'Wake-Up Call',    text: "The first damage taken in each fight gives 2 Focus.", mod: { wakeFocus: 2 } },          // Slay the Spire's Centennial Puzzle
+  slowFuse:   { tier: 1, name: 'Slow Fuse',       text: "Deal double damage on the fighter's 4th turn in each fight.", mod: { fuseTurn: 4 } },          // Slay the Spire's Stone Calendar
   mercyKnife: { tier: 1, name: 'Mercy Knife',     text: "Critical hits finish off non-boss enemies left below 20% HP.", mod: { mercyCrit: 0.2 } },          // Darkest Dungeon 2's Murder Weapon
   untouched:  { tier: 1, name: 'Untouched',       text: "Gain 6% damage per turn without taking damage, up to 24%. Taking damage resets the bonus.", mod: { calmMul: 0.06 } },          // Balatro's Ride the Bus
-  copyStep:   { tier: 1, name: 'Copy Step',       text: "A CLEAN dodge leaves a copy that dodges the next hit for you. One copy per enemy attack.", mod: { copyStep: 1 } },          // Hades' perfect-dash boons
-  afterglow:  { tier: 1, name: 'Afterglow',       text: "Using your ultimate restores 20% of each ally's max HP.", mod: { ultHeal: 0.2 } },          // FF's limit breaks that heal
+  copyStep:   { tier: 1, name: 'Copy Step',       text: "A CLEAN dodge leaves a copy to take the next hit. Limit 1 copy per enemy attack.", mod: { copyStep: 1 } },          // Hades' perfect-dash boons
+  afterglow:  { tier: 1, name: 'Afterglow',       text: "Using an ultimate restores 20% of each ally's max HP.", mod: { ultHeal: 0.2 } },          // FF's limit breaks that heal
 };
 // (2026-12-15) the rest of the boon study's highlights (docs/reference/boon-study.md, part 3). The user: "yeah now go make the rest of
 // them too". Some take a new name here: the study's were other games' names or ones Fallember already uses
 Object.assign(ANY_BOONS, {
   grandFinish: { tier: 1, name: 'Grand Finish',    text: "Get every press CLEAN to land an extra hit for 30% of the attack's damage.", mod: { grandFinish: 0.3 } },          // Hi-Fi Rush
-  oneMore:     { tier: 1, name: 'One More!',       text: "Take another turn as soon as you break a foe.", mod: { oneMore: 1 } },          // Persona
-  tagOut:      { tier: 1, bench: true, name: 'Tag Out',         text: "Recover 15% of max HP when you swap out.", mod: { tagHeal: 0.15 } },          // Pokemon's Regenerator
-  glare:       { tier: 1, bench: true, name: 'Glare',           text: "Weaken the nearest foe for 2 turns when you swap in.", mod: { glare: 2 } },          // Pokemon's Intimidate
-  finalAct:    { tier: 1, name: 'Final Act',       text: "When a foe knocks you out, strike back once for the damage of a counter.", mod: { finalAct: 1 } },          // FF7's Final Attack
-  copycat:     { tier: 1, name: 'Copycat Counter', text: 'After they counter, they hit again for half the damage of their last attack.', mod: { copyCounter: 0.5 } },          // FF7's Counter + Mime
+  oneMore:     { tier: 1, name: 'One More!',       text: "Break an enemy to act again immediately.", mod: { oneMore: 1 } },          // Persona
+  tagOut:      { tier: 1, bench: true, name: 'Tag Out',         text: "Swapping out restores 15% of max HP.", mod: { tagHeal: 0.15 } },          // Pokemon's Regenerator
+  glare:       { tier: 1, bench: true, name: 'Glare',           text: "Swapping in makes the nearest enemy Weakened for 2 turns.", mod: { glare: 2 } },          // Pokemon's Intimidate
+  finalAct:    { tier: 1, name: 'Final Act',       text: "When knocked out by an enemy, strike back once for the damage of a counter.", mod: { finalAct: 1 } },          // FF7's Final Attack
+  copycat:     { tier: 1, name: 'Copycat Counter', text: 'After a counter, the fighter hits again for half the damage of their last attack.', mod: { copyCounter: 0.5 } },          // FF7's Counter + Mime
   stickyCharge:{ tier: 1, name: 'Sticky Charge',   text: 'A clean hit sticks a charge on the enemy. It goes off when the enemy\'s next turn starts, for 60% of that hit.', mod: { sticky: 0.6 } },          // Risk of Rain's Sticky Bomb
-  longCurse:   { tier: 1, name: 'Long Curse',      text: 'Bad effects they put on enemies last 1 turn longer.', mod: { fxLonger: 1 } },          // Noita
-  aftershock:  { tier: 1, name: 'Aftershock',      text: "Your first CLEAN hit starts an aftershock. After 2 of that foe's turns, it takes 50% of the damage dealt since that hit again.", mod: { aftershock: 0.5 } },          // Hades' Doom
-  spareChange: { tier: 1, name: 'Spare Change',    text: "Earn 1 gold for every 25 damage beyond a foe's last HP, up to 25 gold per fight.", mod: { overGold: 1 } },          // Balatro
-  blueprint:   { tier: 1, name: 'Blueprint',       text: 'Pick a fighter, then give them a copy of a boon you picked for someone else.' },          // Balatro's Blueprint
+  longCurse:   { tier: 1, name: 'Long Curse',      text: 'Bad effects inflicted on enemies last 1 turn longer.', mod: { fxLonger: 1 } },          // Noita
+  aftershock:  { tier: 1, name: 'Aftershock',      text: "A CLEAN hit starts an aftershock on the enemy. After 2 of the enemy's turns, the aftershock deals 50% of the damage dealt since that hit.", mod: { aftershock: 0.5 } },          // Hades' Doom
+  spareChange: { tier: 1, name: 'Spare Change',    text: "Knocking out an enemy gives 1 gold per 25 damage beyond its remaining HP, up to 25 gold per fight.", mod: { overGold: 1 } },          // Balatro
+  blueprint:   { tier: 1, name: 'Blueprint',       text: 'The chosen fighter gets a copy of a boon marked CHOOSE A FIGHTER that another fighter holds.' },          // Balatro's Blueprint
 });
 for (const id in ANY_BOONS) BOONS[id] = Object.assign({ any: true, set: true }, ANY_BOONS[id]);
 // and four for the whole party: they change the run more than the fight. Three are run-changers (js/boons37.js),
 // the party's card after an elite or a treasure
 const ANY_PARTY = {
   openHand:    { party: true, tier: 3, change: true, set: true, name: 'Open Hand',    text: 'Every boon pick after a fight shows one more choice.' },          // Hades' Exclusive Access
-  emptyBowl:   { party: true, tier: 1, set: true, name: 'Empty Bowl',   text: 'Taking nothing after a fight heals everyone 10% of max HP.' },          // Slay the Spire's Singing Bowl
-  twinBond:    { party: true, tier: 3, change: true, set: true, name: 'Twin Bond',    text: 'When two fighters hold the same boon, it gets stronger for both. Works on boons where you pick who.' },          // Hades' Duo boons
+  emptyBowl:   { party: true, tier: 1, set: true, name: 'Empty Bowl',   text: 'Skipping the boon after a fight heals everyone 10% of max HP.' },          // Slay the Spire's Singing Bowl
+  twinBond:    { party: true, tier: 3, change: true, set: true, name: 'Twin Bond',    text: 'When two fighters hold the same boon, it gets stronger for both. Works on most boons marked CHOOSE A FIGHTER.' },          // Hades' Duo boons
   darkBargain: { party: true, tier: 3, change: true, set: true, name: 'Dark Bargain', text: 'For the next 2 fights, everyone takes 25% more damage. After that, everyone deals 20% more damage for the rest of the run.' },          // Hades' Chaos
 };
 for (const id in ANY_PARTY) BOONS[id] = ANY_PARTY[id];
@@ -55,20 +55,20 @@ for (const id in ANY_PARTY) BOONS[id] = ANY_PARTY[id];
 const ANY_TWIN = {
   luckyCharm: { stat: { crit: 10 }, text: '+10% more.' }, headStart: { mod: { firstSoon: 0.25 }, text: 'three quarters of a turn sooner.' },
   payback: { mod: { payback: 0.15 }, text: '45% more.' }, pennyPinch: { mod: { thrifty: -1 }, text: 'every 2nd skill.' },
-  phoenix: { mod: { phoenix: 0.15 }, text: 'up with 40% HP.' }, tightSpot: { mod: { tightSpot: 1 }, text: 'for 3 turns.' },
+  phoenix: { mod: { phoenix: 0.15 }, text: 'revive with 40% HP.' }, tightSpot: { mod: { tightSpot: 1 }, text: 'for 3 turns.' },
   jumpSpark: { mod: { jumpSpark: -1 }, text: 'every 3rd hit.' }, oilFlask: { mod: { oilKill: 1 }, text: '2 Burn each.' },
   marbles: { mod: { startVuln: 1 }, text: 'for 3 turns.' }, rustyNail: { mod: { poisonClean: 1 }, text: 'for 3 turns.' },
-  wakeUp: { mod: { wakeFocus: 1 }, text: '3 Focus.' }, slowFuse: { mod: { fuseTurn: -1 }, text: 'on their 3rd turn.' },
+  wakeUp: { mod: { wakeFocus: 1 }, text: '3 Focus.' }, slowFuse: { mod: { fuseTurn: -1 }, text: 'on the 3rd turn.' },
   mercyKnife: { mod: { mercyCrit: 0.05 }, text: 'below 25% HP.' }, untouched: { mod: { calmMul: 0.02 }, text: '8% a turn, up to 32%.' },
   afterglow: { mod: { ultHeal: 0.1 }, text: 'heals 30%.' }, grandFinish: { mod: { grandFinish: 0.15 }, text: '45% of its damage.' },
   tagOut: { mod: { tagHeal: 0.1 }, text: 'heals 25%.' }, glare: { mod: { glare: 1 }, text: 'for 3 turns.' },
-  finalAct: { mod: { finalAct: 0.5 }, text: '50% harder.' }, copycat: { mod: { copyCounter: 0.25 }, text: '75% of it.' },
-  stickyCharge: { mod: { sticky: 0.3 }, text: '90% of that hit.' }, aftershock: { mod: { aftershock: 0.25 }, text: '75% of it.' },
+  finalAct: { mod: { finalAct: 0.5 }, text: '50% harder.' }, copycat: { mod: { copyCounter: 0.25 }, text: '75% of the damage.' },
+  stickyCharge: { mod: { sticky: 0.3 }, text: '90% of that hit.' }, aftershock: { mod: { aftershock: 0.25 }, text: '75% of the damage.' },
 };
 const anyTwinOn = (s, id) => !!s && s.boons.includes('twinBond') && anyWho(s).filter(k => s.boons.includes(id + '@' + k)).length >= 2;
 // card texts that change with the run: Twin Bond's extra, Dark Bargain's fights left
 for (const id in ANY_TWIN) { const base = BOONS[id].text; Object.defineProperty(BOONS[id], 'text', { get() { const s = typeof Run !== 'undefined' && Run.s; return base + (s && s.boons && s.boons.includes('twinBond') ? ' Held by two: ' + ANY_TWIN[id].text : ''); } }); }
-{ const base = BOONS.darkBargain.text; Object.defineProperty(BOONS.darkBargain, 'text', { get() { const s = typeof Run !== 'undefined' && Run.s; if (!s || !s.boons || !s.boons.includes('darkBargain')) return base; const left = 2 - (s.fights - (s.bargainAt || 0)); return base + (left > 0 ? ` ${left} fight${left > 1 ? 's' : ''} left to pay.` : ' Paid: the power is yours.'); } }); }
+{ const base = BOONS.darkBargain.text; Object.defineProperty(BOONS.darkBargain, 'text', { get() { const s = typeof Run !== 'undefined' && Run.s; if (!s || !s.boons || !s.boons.includes('darkBargain')) return base; const left = 2 - (s.fights - (s.bargainAt || 0)); return base + (left > 0 ? ` ${left} fight${left > 1 ? 's' : ''} left until the damage bonus.` : ' The damage bonus is active.'); } }); }
 
 // ---------------------------------------------------------------- the run
 // everyone who has joined (the field and the bench)
@@ -79,11 +79,11 @@ const anyWorn = (s, id, k) => { const m = (ANY_BOONS[id] || {}).mod || {}, x = m
 // Leave already owned cards alone, so an older run can still trade them in at the shop.
 function anyBlocked(s, id, k) {
   if (ANY_BOONS[id].bench) {
-    if (k === 'hero') return KITS.hero.name + ' always stays in';
+    if (k === 'hero') return KITS.hero.name + ' cannot swap out';
     if ((s.party || []).length <= PARTY_MAX) return 'No one on the bench';
   }
-  if (anyWorn(s, id, k)) return 'Their gear does this already';
-  return s.boons.includes(id + '@' + k) ? 'Has it already' : '';
+  if (anyWorn(s, id, k)) return 'Equipped gear already does this';
+  return s.boons.includes(id + '@' + k) ? 'Already has this boon' : '';
 }
 const anyFree = (s, id) => anyWho(s).filter(k => !anyBlocked(s, id, k));
 {
@@ -151,7 +151,7 @@ const anyFree = (s, id) => anyWho(s).filter(k => !anyBlocked(s, id, k));
     const R = rw.apply(this, arguments), s = Run.s, R0 = this.reward;
     if (this.mode === 'reward' && s && s.boons.includes('emptyBowl') && !this.reward.whoFor && !this.reward.copyFor) {
       const i = R.findIndex(r => r.label === 'Take nothing');
-      if (i >= 0) { const a0 = R[i].act; R[i] = Object.assign({}, R[i], { sub: 'Everyone heals 10%', heal: 0.1, act: () => { R0.sure = true; for (const p of runParty(s)) if (p.hp > 0) p.set(Math.min(p.hpMax, p.hp + Math.ceil(p.hpMax * 0.1))); Sfx.play('mend'); a0(); } }); }
+      if (i >= 0) { const a0 = R[i].act; R[i] = Object.assign({}, R[i], { sub: 'Everyone heals 10% of max HP', heal: 0.1, act: () => { R0.sure = true; for (const p of runParty(s)) if (p.hp > 0) p.set(Math.min(p.hpMax, p.hp + Math.ceil(p.hpMax * 0.1))); Sfx.play('mend'); a0(); } }); }
     }
     return R;
   };
@@ -171,7 +171,7 @@ function anyRows(UI) {
   if (R.copyFor) { const k = R.copyFor; return bpCands(s, k).map(id => ({ boon: id + '@' + k, act: () => { R.copyFor = R.whoFor = null; R.taken(id + '@' + k); } })).concat([back(() => { R.copyFor = null; })]); }
   const id = R.whoFor, bp = id === 'blueprint';
   return anyWho(s).map((k, i) => {
-    const nc = bp ? bpCands(s, k).length : 0, why = bp ? (nc ? '' : 'Nothing to copy') : anyBlocked(s, id, k);
+    const nc = bp ? bpCands(s, k).length : 0, why = bp ? (nc ? '' : 'No boon to copy') : anyBlocked(s, id, k);
     const holds = s.boons.filter((e, j) => (boonWho(e) === k || BOONS[boonId(e)] && BOONS[boonId(e)].who === k) && s.boons.indexOf(e) === j);
     return { label: KITS[k].name, face: k, ok: !why, holds, sub: why || (bp ? `Can copy ${nc} boon${nc > 1 ? 's' : ''}` : [anySub(s, id, k, P[i]), typeof BoonFit !== 'undefined' ? BoonFit.sub(id, k, holds) : ''].filter(Boolean).join('   ')),
       act: () => { if (why) return UI.no(why); if (bp) { R.copyFor = k; UI.sel = 0; Sfx.play('ui'); return; } R.whoFor = null; R.taken(id + '@' + k); } };
@@ -370,7 +370,7 @@ function anyFoeTurn(F, u) {
         Fx.kind('sgShards', { x, y: p.y - 22, floorY: p.y + 2, n: 14, speed: 90, tones: ANY_COPY_T, life: 0.7, t0: t, seed: sd });
         Fx.ring({ x, y: p.y - 22, t0: t, r0: 4, r1: 24, life: 0.3, tones: ANY_COPY_T.slice(2) });
         this.light(V, x, p.y - 22, 44, [170, 210, 255], 0.4, t, 0.25);
-        Sfx.play('frost', d(0)); V.num(u, null, 0, 'COPY TOOK IT', 'word', t + 0.08);
+        Sfx.play('frost', d(0)); V.num(u, null, 0, 'COPY TOOK THE HIT', 'word', t + 0.08);
         return;
       }
       case 'anyFinish': {          // Grand Finish: a gold cross cut, the free hit

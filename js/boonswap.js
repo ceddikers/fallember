@@ -26,7 +26,7 @@ function svcOpen(kind) {
   const s = Run.s, p = svcPrice(s, kind);
   if (s.gold < p) return RunUI.no('Not enough gold');
   if (!s.boons.some(e => !boonOf(e).keep)) return RunUI.no('No boons to ' + kind);
-  RunUI.reward = { gold: 0, boons: [], title: kind === 'remove' ? 'REMOVE A BOON' : 'SWAP A BOON', drops: [], embers: 0, svc: { kind, who: undefined, price: p }, backTo: 'shop', plain: kind === 'remove' ? 'It takes one level of the boon off' : 'Give one up, then pick a new one' };
+  RunUI.reward = { gold: 0, boons: [], title: kind === 'remove' ? 'REMOVE A BOON' : 'SWAP A BOON', drops: [], embers: 0, svc: { kind, who: undefined, price: p }, backTo: 'shop', plain: kind === 'remove' ? 'Remove one level of a boon' : 'Trade one level for a new boon' };
   RunUI.open('reward'); RunUI.sel = 0; Sfx.play('ui');
 }
 function svcRows(UI) {
@@ -45,7 +45,7 @@ function svcRows(UI) {
     // the swap: three new ones for the same holder (not the one just given up)
     const out = [];
     for (let i = 0; i < 9 && out.length < 3; i++) { const n = Run.draw(V.who, strong, out.concat([e])); if (n && n !== e && !out.includes(n)) out.push(n); }
-    R.svc = null; R.title = 'PICK ITS REPLACEMENT'; R.boons = out; R.noSkip = true; R.plain = 'In place of ' + boonOf(e).name; UI.sel = 0;
+    R.svc = null; R.title = 'CHOOSE A NEW BOON'; R.boons = out; R.noSkip = true; R.plain = 'Replaces ' + boonOf(e).name; UI.sel = 0;
   } })).concat([back(() => { V.who = undefined; })]);
 }
 {
@@ -75,8 +75,8 @@ function svcRows(UI) {
   const rule0 = RunUI.rule;
   RunUI.rule = function () {
     const R = this.reward;
-    if (this.mode === 'reward' && R && R.svc) return R.svc.who === undefined ? `Whose boon? It costs ${R.svc.price} gold` : 'Pay ' + R.svc.price + ' gold to ' + R.svc.kind + ' one level';
-    if (this.mode === 'reward' && R && R.noSkip) return 'Pick one';
+    if (this.mode === 'reward' && R && R.svc) return R.svc.who === undefined ? `Choose whose boon to ${R.svc.kind}. Cost: ${R.svc.price} gold` : 'Pay ' + R.svc.price + ' gold to ' + R.svc.kind + ' one level';
+    if (this.mode === 'reward' && R && R.noSkip) return 'Choose one boon';
     return rule0.call(this);
   };
 }

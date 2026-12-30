@@ -53,7 +53,7 @@ Object.assign(MOVES, {
     tail: [[0.82, 'hlProper', 0.4], [1.1, 'hlSalute', 0.28], [1.46, 'hlSalute', 0], [1.64, 'hlLoose', 0.18, 'in'], [1.94, 'hlTurn', 0.28], [2.94, 'hlHome', 1.0, 'lin'], [3.24, 'idle', 0.3]], end: 3.26,
   },
   hmailFetch: {
-    name: 'Fetch', who: 'hollowmail', hint: 'You knocked a piece off. It has to go and get it', ranged: true, delay: 0.75, blows: [], bare: true, fetch: true,
+    name: 'Fetch', who: 'hollowmail', hint: 'It spends this turn picking up the lost piece', ranged: true, delay: 0.75, blows: [], bare: true, fetch: true,
     lead: [[0.3, 'hlGrope', 0.28], [0.72, 'hlReach', 0.36], [0.84, 'hlGrab', 0.1, 'in'], [1.2, 'hlReelIn', 0.34, 'in'], [1.32, 'hlSnapB', 0.1, 'out'], [1.65, 'idle', 0.3]],
     tail: [], end: 1.7,
   },

@@ -57,7 +57,7 @@ function shLands(F, u, quick) { if (u.shLow) return; u.shFall = false; u.shLow =
     arEnemy('arShaft', {
       name: 'The Thing in the Shaft', hp: 32000, str: 58, spd: 34, def: 13, res: 13, stagger: 90, weak: ['storm', 'light'], resist: ['earth', 'dark'], x: SH_X, y: 0, row: true, half: 'shTear', big: 'shUlt', late: ['shAll', 'shEach', 'shRun'],
       moves: ['shHand', 'shDrip', 'shUnder', 'shRibs', 'shPast', 'shAll', 'shUlt', 'shEach', 'shRun'], drill: ['shHand', 'shDrip', 'shUnder', 'shRibs', 'shPast', 'shAll', 'shUlt', 'shEach', 'shRun'],
-      say: 'It hits you as a lamp gets to you. Look at the lamps, and block when one is level with the striped rail.',
+      say: 'Each hit lands as a lamp comes down. Watch the lamps, and block when one is level with the striped rail.',
       ai: (F, u) => { const m = u.mem; if (!m.shSeen && !u.shFall && !u.shLow) return sfkSay(u, 'shHand'); return sfkPick(F, u, u.shLow ? LOW : u.shFall ? DOWN : UP); },
       set: (F, u, id) => { if (id === 'shEach' || id === 'shRun') shLands(F, u, true); }, setHalf: (F, u, quick) => { if (quick) shFalls(F, u); },
       start: (F, u, a) => { if (u.shGrip == null) u.shGrip = SH_GRIP; if (!u.shLow) { if (u.shGrip <= 0) u.shGrip = SH_GRIP; u.arHigh = true; } if (a.id === 'shTear') se5Due(F, a.t0 + SH_TEAR.snap, () => shFalls(F, u)); if (a.id === 'shUlt') se5Due(F, a.t0 + SH_ULT.T[7] + 0.03, () => shLands(F, u)); },
@@ -69,7 +69,7 @@ function shLands(F, u, quick) { if (u.shLow) return; u.shFall = false; u.shLow =
       auto: (F, u, id, m) => (m && m.ult && u.arHigh && !u.arOpen && (u.shGrip ?? 3) < 2 ? -5 : 0),
     });
     KITS.arShaft.arCard = 'low'; arFights('arShaft', 'arshaft');
-    sfkGloss([{ id: 'shGrip', name: 'Grip', icon: 'shGrip', short: 'How many pairs of hands it is still holding on with.', full: 'How many pairs of hands it is still holding on with. Block a whole attack clean and one pair slips. When none are left it drops, everybody can reach it, and it is open.' }]);
+    sfkGloss([{ id: 'shGrip', name: 'Grip', icon: 'shGrip', short: 'How many pairs of hands it is still holding on with.', full: 'How many pairs of hands it is still holding on with. Blocking or dodging a whole attack clean makes one pair slip. With none left it drops, every fighter can reach it, and it is Open.' }]);
     // up there from the start, before anybody has had a turn
     const ms0 = makeFight; makeFight = function () { const F = ms0.apply(this, arguments), u = shOf(F); if (u && !u.shLow) { u.shGrip = SH_GRIP; u.arHigh = true; } return F; };
   };

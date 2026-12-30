@@ -105,7 +105,7 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
   get CHOICES() {
     const w = this.past && this.past.how === 'won';
     return [
-      { label: w ? 'Help her get to sleep' : 'Wake everyone up', sub: 'This will be a hard fight, but you keep going whether you win or lose', go: 'fight' },
+      { label: w ? 'Help her get to sleep' : 'Wake everyone up', sub: 'A hard fight. The run goes on after a win or a loss', go: 'fight' },
       { label: 'Sit down for a minute', sub: 'Stay awake to win a prize. Fall asleep, and the enemies go first in your next fight', go: 'rest' },
       { label: 'Keep walking', sub: 'Nothing gained, nothing lost', go: 'back' },
     ];

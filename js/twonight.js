@@ -49,8 +49,8 @@ if (typeof RunUI !== 'undefined') {
 // ---------------------------------------------------------------- their boons (only beating them offers them)
 Object.assign(BOONS, {
   twBack: { party: true, tier: 2, set: true, own: 'THE TWO AS ONE', name: 'Back to Back', text: 'When two fighters attack the same enemy one after the other, with no enemy turn in between, the second deals 35% more damage.', mod: { nextHit: 0.35 } },
-  twHalf: { party: true, tier: 2, set: true, own: 'THE TWO AS ONE', name: 'Half Each', text: "When a hit would take more than 20% of a fighter's max HP, whoever else has the most HP takes half of it for them.", mod: { takeHalf: 0.2 } },
-  twSay:  { party: true, tier: 2, set: true, own: 'THE TWO AS ONE', name: 'Finish My Sentence', text: 'Pair moves only use up half of each ultimate ring.', mod: { pairKeep: 0.5 } },
+  twHalf: { party: true, tier: 2, set: true, own: 'THE TWO AS ONE', name: 'Half Each', text: "When a hit would take more than 20% of a fighter's max HP, the ally with the most HP takes half of it.", mod: { takeHalf: 0.2 } },
+  twSay:  { party: true, tier: 2, set: true, own: 'THE TWO AS ONE', name: 'Finish My Sentence', text: 'Pair moves use only half of each ultimate ring.', mod: { pairKeep: 0.5 } },
 });
 const TWO_BOONS = ['twBack', 'twHalf', 'twSay'];
 if (typeof BOON_ICONS !== 'undefined') {
@@ -67,8 +67,8 @@ if (typeof BOON_ICONS !== 'undefined') {
 
 // ---------------------------------------------------------------- Half a Moon: a charm, for anyone
 GEAR.halfMoon = { name: 'Half a Moon', slot: 'charm', rar: 4, relic: true, own: 'THE TWO AS ONE', stat: { spd: 3, crit: 5 },
-  fx: { ringShare: 0.2 }, text: "The wearer's ultimate fills 20% of each ally's ultimate ring, including reserves.",
-  fx5: { ringShare: 0.3 }, text5: "The wearer's ultimate fills 30% of each ally's ultimate ring, including reserves.", embers: 200 };
+  fx: { ringShare: 0.2 }, text: "The wearer's ultimate fills 20% of each ally's ultimate ring, on the bench too.",
+  fx5: { ringShare: 0.3 }, text5: "The wearer's ultimate fills 30% of each ally's ultimate ring, on the bench too.", embers: 200 };
 if (typeof ITEMS !== 'undefined') ITEMS.relic_halfMoon = { name: 'Relic: Half a Moon', rar: 4, kind: 'relic', gear: 'halfMoon' };
 if (typeof IT_ART !== 'undefined') { IT_ART.halfmoon = '.....oo..../....o..o.../.....oo..../...yywS..../..yywyS..../.yywyyS..../.yyyywS..../.yywyyS..../.yyyywS..../..yywyS..../...yyyS..../.....yS....'; IT_SPECIAL.halfMoon = 'halfmoon'; }
 

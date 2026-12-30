@@ -242,7 +242,7 @@ const RewardLoot = {
     return true;
   },
   costHint(use) {
-    if (!use.missing) return 'Ready on return';
+    if (!use.missing) return 'All costs covered';
     const short = use.lines.filter(([, have, need]) => have < need);
     const embers = short.find(([name]) => name === 'Embers');
     const parts = short.length - (embers ? 1 : 0);
@@ -288,8 +288,8 @@ const RewardLoot = {
       uiWrap(stats, 13, 148, 148, { color: CREAM }, 10);
     } else uiText('Home  ' + (Bank.items[id] || 0) + '    Pack  ' + (Run.s.pack[id] || 0), 13, 148, { color: HY.body });
     if (use) {
-      uiText(r2Fit(gear ? 'FORGE COST' : use.name, 148), 13, 175, { color: HY.gold });
-      uiText(!use.missing ? 'Ready on return' : 'On return / Needed', 13, 189, { color: use.missing ? HY.dim : green });
+      uiText(r2Fit(gear ? 'CRAFTING COST' : use.name, 148), 13, 175, { color: HY.gold });
+      uiText(!use.missing ? 'All costs covered' : 'Home + pack / Needed', 13, 189, { color: use.missing ? HY.dim : green });
       use.lines.forEach(([name, count, need, own], i) => {
         const y = 205 + i * 13, amount = count + ' / ' + need;
         uiText(r2Fit(name, 143 - uiTextW(amount)), 13, y, { color: own ? HY.gold : HY.body });
@@ -305,7 +305,7 @@ const RewardLoot = {
       uiWrap(note, 13, 177, 146, { color: HY.body }, 11);
     }
     uiBox(12, 288, 150, 1, HOT[4]);
-    uiText(fallKeepsAll(id) ? 'Always kept' : 'At risk if you fall', 13, 305, { color: fallKeepsAll(id) ? green : HY.gold });
+    uiText(fallKeepsAll(id) ? 'Always kept' : 'At risk on a loss', 13, 305, { color: fallKeepsAll(id) ? green : HY.gold });
     if (U.fullLoot) uiText((this.index + 1) + '/' + this.rows.length, 161, 305, { color: HY.cream, align: 'right' });
     return true;
   },
@@ -329,16 +329,18 @@ function r2NotesDraw() {
   const g = UI.g, lines = uiWrapLines(q.text, 186, {}), W = Math.min(206, Math.max(uiTextW(q.title), ...lines.map(l => uiTextW(l))) + 20), H = 21 + lines.length * 10, x = clamp(q.x, 4, UW - W - 8), below = q.y + q.h + 3, y = below + H < 322 ? below : q.y - H - 3;
   r2Panel(g, x, y, W, H, { lean: 6, col: '#120d0e' }); uiText(q.title, x + 10, y + 12, { color: HY.gold }); lines.forEach((l, i) => uiText(l, x + 10, y + 24 + i * 10, { color: HY.body }));
 }
-const R2_GOLD = 'Pays for boons, healing and the smith on this run. What is left at the end is lost.', R2_EMBERS = 'For the Forge in town. They come home even if you fall.';
+const R2_GOLD = 'Spent on boons, healing and tempering during this run. Leftover gold is lost when the run ends.', R2_EMBERS = 'Used at the Forge in town. Embers are kept even on a loss.';
 // a fighter's stats in this run, two to a line, ones a boon raised in gold
 function r2Stats(kind, x, y, colW = 70, o = {}) {
-  const st = kind === 'hero' ? Run.stats() : Run.statsOf(kind), base = KITS[kind].stats;
+  // (2026-12-30) gold: a boon of this run raised it. It was gold for anything above level 1, so nearly always. Returns whether any is
+  const st = kind === 'hero' ? Run.stats() : Run.statsOf(kind), P = kind === 'hero' ? Run.s : (Run.s.party || []).find(p => p.kind === kind), base = fighterWith(kind, P && P.gear || []).st; let any = false;
   R2_STATS.filter(r => lvUses(kind, r[1])).forEach(([name, k, unit], n) => {
     const i = k === 'cdmg' ? 6 : n;          // (its long name has a line of its own)
-    const cx = x + (i % 2) * colW, cy = y + Math.floor(i / 2) * (o.lh || 11), up = st[k] > (base[k] || 0), fresh = UIA.since('run.stat.' + kind + k, st[k]);
+    const cx = x + (i % 2) * colW, cy = y + Math.floor(i / 2) * (o.lh || 11), up = st[k] > (base[k] || 0), fresh = UIA.since('run.stat.' + kind + k, st[k]); any = any || up;
     uiText(name, cx, cy, { color: HY.dim });
     uiText(k === 'cdmg' ? 'x' + (CRIT_BASE + st[k] / 100).toFixed(2) : st[k] + (unit || ''), k === 'cdmg' ? x + colW + colW - 14 : cx + colW - 14, cy, { color: up && fresh < 0.3 && Math.floor(fresh * 16) % 2 ? '#ffffff' : up ? HY.gold : CREAM, align: 'right' });
   });
+  return any;
 }
 // (polish) a fighter's letter on a boon: Sophie and Simon both start with S, so names that share a letter show two
 function r2Initial(k) { const n = KITS[k].name, all = ['hero', 'mage', 'duelist', 'archer', 'healer'].filter(q => q !== k && KITS[q] && KITS[q].name.charAt(0) === n.charAt(0)); return n.slice(0, all.length ? 2 : 1); }
@@ -356,7 +358,7 @@ function r2Boons(x, y, perRow, maxRows) {
     if (boonWho(id)) uiText(r2Initial(boonWho(id)), bx + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[boonWho(id)] ? IT_WHO[boonWho(id)][1] : '#ffffff', edge: 'line' });
     RunUI.icons.push({ id, x: bx, y: by });
   });
-  if (show.length < seen.length) { const i = show.length, bx = x + (i % perRow) * 24, by = y + Math.floor(i / perRow) * 25; uiText('+' + (seen.length - show.length), bx + 11, by + 15, { color: HY.dim, align: 'center' }); const more = seen.slice(0, seen.length - show.length); r2Note(bx, by, 23, 23, 'You also have', more.map(id => boonNameOf(id, Run.owns(id)) + (boonWho(id) ? ' (' + KITS[boonWho(id)].name + ')' : '')).join(', ') + '.'); }
+  if (show.length < seen.length) { const i = show.length, bx = x + (i % perRow) * 24, by = y + Math.floor(i / perRow) * 25; uiText('+' + (seen.length - show.length), bx + 11, by + 15, { color: HY.dim, align: 'center' }); const more = seen.slice(0, seen.length - show.length); r2Note(bx, by, 23, 23, 'Other boons', more.map(id => boonNameOf(id, Run.owns(id)) + (boonWho(id) ? ' (' + KITS[boonWho(id)].name + ')' : '')).join(', ') + '.'); }
   return seen.length;
 }
 
@@ -369,7 +371,7 @@ const RunPack = {
     this.indices = [0, 0];
   },
   bottles() {
-    return POUCH_ORDER.filter(id => Bank.pouch[id] > 0).map(id => [id, Bank.pouch[id]]);
+    const P = pouchFill(Run.mods()); return POUCH_ORDER.filter(id => P[id] > 0).map(id => [id, P[id]]);
   },
   choose(tab, index = this.indices[tab]) {
     if (tab === this.tab && index === this.indices[tab]) return;
@@ -400,7 +402,7 @@ const RunPack = {
     const age = UIA.since('pack.item', tab + ':' + i);
     uiText('EMBERS', 612, 24, { color: HY.dim, track: 1, align: 'right' });
     txt(g, String(s.embers), 612, 29, 2, HY.gold, { align: 'right', outline: INK });
-    ['LOOT', 'BOTTLES'].forEach((title, j) => {
+    ['LOOT', 'ITEMS'].forEach((title, j) => {
       const x = 16 + j * 146, on = j === tab, count = (j ? bottles : loot).reduce((a, q) => a + q[1], 0);
       if (on) r2Blade(g, x, 76, 140, 23, age, { mark: false, lean: 7, tip: 4 });
       else r2Slab(g, x, 76, 140, 23);
@@ -420,17 +422,17 @@ const RunPack = {
       hit(16, y - 1, 294, 23, select, { id: 'pack.row.' + tab + '.' + at, click: select });
     });
     if (n) this.detail(g, ...rows[i]);
-    else uiWrap(tab ? 'No bottles left. Shops sell refills for the Item command.' : 'No loot yet. Look for materials after a fight or in treasure chests.', 32, 132, 256, { color: HY.body }, 12);
+    else uiWrap(tab ? 'No items.' : 'No loot yet. Materials come from fights and treasure chests.', 32, 132, 256, { color: HY.body }, 12);
     if (pages > 1) {
       uiText('< PREV', 29, 315, { color: HY.gold });
       uiText((page + 1) + ' / ' + pages, 160, 315, { color: HY.dim, align: 'center' });
       uiText('NEXT >', 294, 315, { color: HY.gold, align: 'right' });
       for (const [x, code] of [[16, 'PageUp'], [232, 'PageDown']]) hit(x, 300, 74, 22, () => {}, { id: 'pack.' + code, click: () => this.key(code) });
     }
-    r2Foot(tab ? 'Use bottles in battle with Item.' : 'Go home or clear the area to keep all your loot.', [['ARROWS', 'inspect'], ['Q E', 'tab'], ['SHIFT', 'back'], ['ESC', 'options']]);
+    r2Foot(tab ? 'Every fight starts with these items.' : 'Go home or clear the area to keep all loot.', [['ARROWS', 'inspect'], ['Q E', 'tab'], ['SHIFT', 'back'], ['ESC', 'options']]);
   },
   detail(g, id, count) {
-    const bottle = this.tab === 1, entry = (bottle ? POUCH : ITEMS)[id], f = bottle ? { text: 'Use in battle', col: HY.gold } : itemFor(id);
+    const bottle = this.tab === 1, entry = (bottle ? POUCH : ITEMS)[id], f = bottle ? { text: 'Each fight starts with ' + count, col: HY.gold } : itemFor(id);
     const name = entry.name.replace(/^(Blueprint|Relic): /, ''), gear = entry.gear && GEAR[entry.gear];
     const tier = !bottle && RARITY[entry.rar], title = name.toUpperCase();
     r2Panel(g, 326, 76, 290, 237, { lean: 10 });
@@ -438,7 +440,7 @@ const RunPack = {
       slab(g, 353, 90, 45, 45, 0, '#281a20');
       g.save(); g.translate(364, 97); g.scale(3, 3); bottleIcon(0, 0, entry.tones); g.restore();
     } else g.drawImage(itemArt(id, true, 3), 353, 90);
-    uiText(bottle ? 'BOTTLE' : tier.name.toUpperCase(), 410, 101, { track: 1, color: bottle ? HY.gold : tier.col });
+    uiText(bottle ? 'ITEM' : tier.name.toUpperCase(), 410, 101, { track: 1, color: bottle ? HY.gold : tier.col });
     uiText('x' + count, 601, 101, { color: CREAM, align: 'right' });
     const scale = bigText(title, 2, CREAM).tw <= 192 ? 2 : 1;
     txt(g, title, 408, scale === 2 ? 108 : 114, scale, HOT[0], { outline: INK });
@@ -452,7 +454,7 @@ const RunPack = {
     if (print) {
       // Count the materials here and at home. Keep undiscovered ingredients hidden.
       const s = Run.s, needs = gear.needs || [];
-      uiText('IF YOU BRING THIS HOME', 351, 194, { color: HY.gold, track: 1 });
+      uiText('CRAFTING COST (HOME + PACK)', 351, 194, { color: HY.gold, track: 1 });
       const line = (label, have, need, i) => {
         const y = 211 + i * Math.min(14, Math.floor(48 / Math.max(1, needs.length)));
         uiText(label, 352, y, { color: HY.body });
@@ -466,9 +468,9 @@ const RunPack = {
     }
     const safe = bottle || fallKeepsAll(id);
     uiBox(345, 270, 256, 1, HOT[4]);
-    uiText(safe ? 'ALWAYS KEPT' : 'AT RISK IF YOU FALL', 348, 285, { color: safe ? '#a8e08a' : HY.gold, track: 1 });
-    const note = bottle ? 'Bottles stay in your pouch until used.' : relic ? 'Equip at camp or bring it home to the Gate.' :
-      safe ? 'This material comes home even on a loss.' : 'On a loss, you can save ' + (FALL_KEEPS === 1 ? 'one extra item.' : FALL_KEEPS + ' extra items.');
+    uiText(bottle ? 'EVERY FIGHT' : safe ? 'ALWAYS KEPT' : 'AT RISK ON A LOSS', 348, 285, { color: safe ? '#a8e08a' : HY.gold, track: 1 });
+    const note = bottle ? 'Refilled at the start of every fight.' : relic ? 'Equip at camp, or at the Gate after the run.' :
+      safe ? 'This material comes home even on a loss.' : 'On a loss, ' + (FALL_KEEPS === 1 ? 'one at-risk item can be kept.' : FALL_KEEPS + ' at-risk items can be kept.');
     uiText(note, 348, 300, { color: HY.body });
   },
 };

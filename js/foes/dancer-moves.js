@@ -356,14 +356,14 @@ function dcAuto(F, u, id, m, t) {
 // ---------------------------------------------------------------- her icons and words (plain, for the status row)
 if (typeof GLOSSARY !== 'undefined') {
   const dc = [
-    { id: 'dcHead', name: 'Headwind', icon: 'dcHead', short: 'The wind blows at the Storm Dancer. What she throws reaches you later.',
-      full: 'The Storm Dancer fights with the wind. In a headwind (blowing at her) her fans, needles and the kite all reach you later than in a tailwind. Watch the streamers at the back: they point the way it blows. Turn the Wind flips it, and so does any wind spell of Sophie\'s.' },
-    { id: 'dcTail', name: 'Tailwind', icon: 'dcTail', short: 'The wind blows at you. What she throws reaches you sooner.',
-      full: 'In a tailwind (blowing at the party) the Storm Dancer\'s fans, needles and the kite all reach you sooner than in a headwind. Her moves that don\'t fly don\'t change. Turn the Wind flips it, and so does any wind spell of Sophie\'s.' },
+    { id: 'dcHead', name: 'Headwind', icon: 'dcHead', short: 'The wind blows at the Storm Dancer. What she throws arrives later.',
+      full: 'The Storm Dancer fights with the wind. In a headwind (blowing at her) her fans, needles and the kite all arrive later than in a tailwind. The streamers at the back point the way the wind blows. Turn the Wind flips it, and so does any wind spell of Sophie\'s.' },
+    { id: 'dcTail', name: 'Tailwind', icon: 'dcTail', short: 'Wind blows at the party. What she throws arrives sooner.',
+      full: 'In a tailwind (blowing at the party) the Storm Dancer\'s fans, needles and the kite all arrive sooner than in a headwind. Moves that do not fly stay the same. Turn the Wind flips it, and so does any wind spell of Sophie\'s.' },
     { id: 'dcLeafFx', name: 'Leaf on the Wind', icon: 'dcLeafFx', short: 'Weapons miss her far more often until her next turn, and she slaps back at a miss. Spells and arrows hit as usual.',
       full: 'Leaf on the Wind: until her next turn the Storm Dancer drifts with the wind. Swords miss her far more often (Evasion +40), and each miss is answered at once with a slap of her fan. Spells and arrows hit her as usual.' },
-    { id: 'dcKiteFx', name: 'Kite Open', icon: 'dcKiteFx', short: 'Below half HP she flies on her kite. She falls on you from above (Stoop).',
-      full: 'Below half HP the Storm Dancer opens the kite on her back and stays in the air. Instead of Opening Step she now drops on you from above (Stoop).' },
+    { id: 'dcKiteFx', name: 'Kite Open', icon: 'dcKiteFx', short: 'Below half HP she flies on her kite and drops from above (Stoop).',
+      full: 'Below half HP the Storm Dancer opens the kite on her back and stays in the air. Instead of Opening Step she now drops on a fighter from above (Stoop).' },
   ];
   for (const e of dc) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 }

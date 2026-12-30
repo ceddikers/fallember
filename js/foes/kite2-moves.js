@@ -199,7 +199,7 @@ if (typeof GLOSSARY !== 'undefined') {
       full: 'A Storm Kite draws the path of its next Wind Glide on the floor, a line of static through the party. When its turn comes it flies that line and hits whoever stands on it. Swap them out: the one coming in stands beside the line.' },
     { id: 'galeLine', name: 'Gale Line', icon: 'glideLine', short: 'Its next move is Gale, along the line of static on the floor. Whoever stands on it is hit.',
       full: 'A Storm Kite draws the path of its next Gale on the floor, a line of static through two of the party. The gusts hit whoever stands on it. Swap them out: the one coming in stands beside the line.' },
-    { id: 'onLine', name: 'On the Line', icon: 'onLine', short: 'You stand on a Storm Kite\'s line: its next move hits you. Swap out to dodge it.',
+    { id: 'onLine', name: 'On the Line', icon: 'onLine', short: 'On a Storm Kite\'s line. Its next move hits this fighter. Swap out to dodge it.',
       full: 'This fighter stands on the line of static a Storm Kite has drawn for its next move. A swap takes them out of it: the one coming in stands beside the line.' },
   ];
   for (const e of es) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }

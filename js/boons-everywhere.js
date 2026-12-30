@@ -85,7 +85,7 @@ function bwList(s, taken = []) {
 
 // Now that a keepsake can be in hand before its own event or elite comes round, that one pays gold instead, and says so
 let bwHad = null;
-const bwHadSay = () => 'You already have ' + BOONS[bwHad.id].name + ', so ' + BW_PAID + ' gold instead';
+const bwHadSay = () => BOONS[bwHad.id].name + ' is already owned: ' + BW_PAID + ' gold instead';
 {
   const kp0 = RE.keep;
   RE.keep = function (s, id) { if (!Run.owns(id)) return kp0.apply(this, arguments); RE.gold(s, BW_PAID); bwHad = { id, t: App.wall }; };
@@ -106,8 +106,8 @@ if (typeof RunUI !== 'undefined') {
   const rl0 = RunUI.rule;
   RunUI.rule = function () {
     const R = this.mode === 'reward' && this.reward;
-    if (R && R.boons && R.boons.length && !R.whoFor && !R.copyFor && !R.svc && !R.again && !R.dlHow && R.boons.every(e => (BOONS[boonId(e)] || {}).own || (BOONS[boonId(e)] || {}).sable)) return 'Pick one boon or skip. These can now show up in any area';
+    if (R && R.boons && R.boons.length && !R.whoFor && !R.copyFor && !R.svc && !R.again && !R.dlHow && R.boons.every(e => (BOONS[boonId(e)] || {}).own || (BOONS[boonId(e)] || {}).sable)) return 'Pick one boon or skip. These boons can now appear in any area';
     return rl0.apply(this, arguments);
   };
 }
-if (typeof GLOSSARY !== 'undefined') { const G = (Array.isArray(GLOSSARY) ? GLOSSARY : Object.values(GLOSSARY)).find(q => q && q.id === 'boons'); if (G && G.full) G.full += ' Once you reach an area, its boons can show up in every other area too. The same goes for a secret boss\'s boons after you beat it, and for most keepsakes after you have had them once.'; }
+if (typeof GLOSSARY !== 'undefined') { const G = (Array.isArray(GLOSSARY) ? GLOSSARY : Object.values(GLOSSARY)).find(q => q && q.id === 'boons'); if (G && G.full) G.full += ' After an area is reached, its boons can appear in every other area. A secret boss\'s boons can appear in every area after the boss is beaten, and most keepsakes after they are owned once.'; }

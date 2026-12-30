@@ -5,7 +5,7 @@
   const learn = (id, lv, m) => { MOVES[id] = Object.assign({ who: 'duelist', noCut: true, reach: 46 }, m); (m.ult ? ARTS.duelist.ults : ARTS.duelist.skills).push(id); LEARN.duelist[id] = { lv }; };
   learn('tripleAxel', 33, {
     name: 'Triple Axel', cost: 4, delay: 1.25, power: 0.72, kind: 'press', sweep: true, markBuild: true,
-    hint: 'Carry one enemy up into the air, then drop onto it with your sword.',
+    hint: 'Carry one enemy up into the air, then drop onto it with the sword.',
     note: 'Each Clean turn adds 1 Mark. A Clean drop adds 2.',
     lead: [[0.14, 'ready', 0.12]],
     blows: [
@@ -31,7 +31,7 @@
   });
   learn('partyOfOne', 43, {
     name: 'Party of One', cost: 5, delay: 1.3, kind: 'press', string: true, blink: 0.5,
-    hint: 'Spend all Marks. A copy of you joins the attack for every key.',
+    hint: 'Spend all Marks. Each key adds a copy of Simon to the attack.',
     note: 'The last hit gains 50% damage per Mark.',
     lead: [[0.08, 'ready', 0.07], [0.42, 'ulBow', 0.26]],
     blows: [

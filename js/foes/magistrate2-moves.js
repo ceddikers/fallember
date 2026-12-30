@@ -18,11 +18,11 @@
 //                 whoever has broken the most laws.
 
 const MJ_WRITS = {
-  half: { name: 'He Hits for Half', short: 'His attacks do half damage for his next two turns.', full: 'You wrote this law. The Magistrate\'s attacks do half damage for his next two turns.', n: 2 },
-  double: { name: 'He Takes Double', short: 'He takes double damage for two rounds.', full: 'You wrote this law. The Magistrate takes double damage for two rounds.', n: 2 },
-  rest: { name: 'He Loses a Turn', short: 'He loses his next turn. His laws come down until he gets up.', full: 'You wrote this law. The Magistrate loses his next turn. His laws come down, and he can\'t sentence anyone until he gets up.', n: 1 },
-  nolaw: { name: 'No New Laws', short: 'His laws come down. He can\'t put one up on his next turn.', full: 'You wrote this law. All his laws come down, and he can\'t put up a new one on his next turn.', n: 1 },
-  pardon: { name: 'No Sentences', short: 'You can break any law for two rounds. He can\'t sentence you.', full: 'You wrote this law. For two rounds you can break any law, and he can\'t sentence anyone for it.', n: 2 },
+  half: { name: 'He Hits for Half', short: 'His attacks do half damage for his next two turns.', full: 'The party wrote this law. The Magistrate\'s attacks do half damage for his next two turns.', n: 2 },
+  double: { name: 'He Takes Double', short: 'He takes double damage for two rounds.', full: 'The party wrote this law. The Magistrate takes double damage for two rounds.', n: 2 },
+  rest: { name: 'He Loses a Turn', short: 'He loses his next turn. His laws come down until he gets up.', full: 'The party wrote this law. The Magistrate loses his next turn. His laws come down, and he cannot sentence anyone until he gets up.', n: 1 },
+  nolaw: { name: 'No New Laws', short: 'His laws come down. His next turn adds no new law.', full: 'The party wrote this law. Every one of his laws comes down, and he cannot put up a new one on his next turn.', n: 1 },
+  pardon: { name: 'No Sentences', short: 'For two rounds, breaking a law brings no sentence.', full: 'The party wrote this law. For two rounds the party can break any law, and he cannot sentence anyone for it.', n: 2 },
 };
 const MJ_WRIT_IDS = Object.keys(MJ_WRITS);
 const mjWrit = (F, id) => (F && F.mjWrits && F.mjWrits.find(W => W.writ === id)) || null;
@@ -63,7 +63,7 @@ function mjRulingPlan(F, a) {
 }
 Object.assign(MOVES, {
   mjObject: {
-    name: 'Objection', who: 'magistrate', hint: 'You write the next law, and only he has to obey it', ranged: true, bare: true, blows: [], delay: 1, stance: 'mjObj', noName: true,
+    name: 'Objection', who: 'magistrate', hint: 'Write the next law. Only he must obey it', ranged: true, bare: true, blows: [], delay: 1, stance: 'mjObj', noName: true,
     prep(F, a) {
       const m = a.actor.mem, sat = !!(m.mjRest || m.mjSat); m.mjRest = null; m.mjSat = true; a.mjFromSeat = sat;
       if (sat) a.move = Object.assign({}, a.move, { lead: [[0.14, 'aGrip', 0.12, 'out'], [0.4, 'aGrip', 0], [0.75, 'mjObj', 0.35]], end: 0.95 });
@@ -181,7 +181,7 @@ function mjWritBest(F) {
 }
 
 // ---------------------------------------------------------------- icons and notes
-if (typeof GLOSSARY !== 'undefined') for (const id of MJ_WRIT_IDS) { const g = { id: 'mjWrit_' + id, name: 'You Wrote: ' + MJ_WRITS[id].name, icon: 'mjWrit_' + id, short: MJ_WRITS[id].short, full: MJ_WRITS[id].full }; GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
+if (typeof GLOSSARY !== 'undefined') for (const id of MJ_WRIT_IDS) { const g = { id: 'mjWrit_' + id, name: 'Party Law: ' + MJ_WRITS[id].name, icon: 'mjWrit_' + id, short: MJ_WRITS[id].short, full: MJ_WRITS[id].full }; GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 if (typeof clbStatuses === 'function') { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (mjIs(u) && !u.down) for (const W of F.mjWrits || []) add('mjWrit_' + W.writ, W.writ === 'rest' ? 0 : W.n); }; }
 function mjWritIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.mjWrit_half) return;

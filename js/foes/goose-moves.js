@@ -101,9 +101,9 @@ KITS.goose = { name: 'Goose', art: 'goose', hp: 1100, stats: { str: 88, mag: 20,
   SFK_STAT.push((F, u, add) => { if (u.side === 'hero' && F.living('enemy').some(e => gooIs(e) && e.gooWho === u.id)) add('gooYou'); if (u.gooEdge) add('gooEdge'); if (gooIs(u) && u.gooShy) add('gooShy'); if (gooIs(u) && u.gooSt) add('gooSt'); });
   SFK_AUTO.push((F, u, id, m, t) => (!gooIs(t) ? 0 : t.gooSt ? -16 : t.gooWho === u.id && !m.ranged && u.hp < u.hpMax * 0.6 ? 12 : 0));
   sfkGloss([
-    { id: 'gooYou', name: "It's You", icon: 'gooYou', short: 'The Goose has picked this fighter. It only goes for them.', full: 'The Goose has picked this fighter and attacks nobody else. If they run up and hit it, it picks somebody else. Shooting it from a distance does not count.' },
-    { id: 'gooEdge', name: 'On Edge', icon: 'gooEdge', short: 'The next press is harder to time, because the window is smaller.', full: 'The Goose hissed at this fighter. The window for the next press they make, to attack or to block, is 20% smaller. Trade can hand this to a friend.' },
-    { id: 'gooShy', name: 'Not So Sure', icon: 'gooShy', short: 'You ran straight at it. Its next attack does a quarter less.', full: 'You ran straight at the Goose and it has nobody else to pick on. Its next attack does 25% less damage.' },
+    { id: 'gooYou', name: "It's You", icon: 'gooYou', short: 'The Goose attacks only this fighter.', full: 'The Goose has picked this fighter and attacks nobody else. If they run up and hit it, it picks somebody else. Shooting it from a distance does not count.' },
+    { id: 'gooEdge', name: 'On Edge', icon: 'gooEdge', short: 'The next press is harder to time, because the window is smaller.', full: 'The Goose hissed at this fighter. The window for the next press they make, to attack or to block, is 20% smaller. Trade can pass this to an ally.' },
+    { id: 'gooShy', name: 'Not So Sure', icon: 'gooShy', short: 'Attacked up close. Its next attack does 25% less damage.', full: 'A fighter ran straight at the Goose, and it has nobody else to attack. Its next attack does 25% less damage.' },
     { id: 'gooSt', name: 'Staring', icon: 'gooSt', short: 'It is staring at the cat. Hits on it do half until it stops.', full: 'The Goose and the cat are staring at each other, and neither does anything else for a round. Nobody likes to interrupt, so hits on the Goose do half damage until it stops.' },
   ]);
 }; if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

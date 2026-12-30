@@ -89,7 +89,7 @@ function nadNext(F, u) {
     const ALL = ['nadUp', 'nadAt', 'nadStones', 'nadSwing', 'nadHeavy', 'nadSide', 'nadDrop', 'nadTwo', 'nadMoon'];
     arEnemy('arNadir', {
       name: 'Nadir, Who Chained the Moon', hp: 88000, str: 130, spd: 40, def: 26, res: 28, stagger: 92, weak: ['light'], resist: ['earth'], x: NAD_X, row: true, half: 'nadHalf', big: 'nadMoon', bigAt: 0.2, late: ['nadSide', 'nadDrop', 'nadTwo', 'nadMoon'],
-      moves: ALL, drill: ALL, say: 'The weight shows which way is down. When it swings, everything falls that way 0.9 seconds later, and so do you. Press when you land. The closer your piece of floor is, the sooner that is. Land a whole attack clean and a link of the chain breaks. Break all four and Nadir is open.',
+      moves: ALL, drill: ALL, say: 'The weight shows which way is down. When it swings, everything falls that way 0.9 seconds later, the fighters too. Press when the fighter lands. The closer the floor, the sooner the landing. Each whole attack blocked or dodged clean breaks a link of the chain. With all four broken, Nadir is Open.',
       ai: nadNext, set: (F, u) => { u.mem.naN = 2; }, setHalf: (F, u, quick) => { if (quick) nadPlace(F, u, 1, true); },
       hit: (F, u, a, b) => {
         // (the moon's in pieces, whoever's still standing. If it's Nadir who isn't, nothing's called at the end of the move)
@@ -113,7 +113,7 @@ function nadNext(F, u) {
     KITS.arNadir.arCard = 'low'; KITS.arNadir.arDef = def => { def.arRow = true; };
     arFights('arNadir', 'armoon');
     sfkGloss([
-      { id: 'nadLinks', name: 'The Chain', icon: 'nadLinks', short: 'Links left between Nadir and the moon. Land a whole attack clean and one breaks.', full: 'How many links are left between Nadir and the moon. Block or dodge every hit of an attack clean and one breaks. When the last one breaks, Nadir is open, and then there are four again.' }]);
+      { id: 'nadLinks', name: 'The Chain', icon: 'nadLinks', short: 'Links left in the chain. Block or dodge a whole attack clean to break one.', full: 'How many links are left between Nadir and the moon. Blocking or dodging every hit of an attack clean breaks a link. When the last link breaks, Nadir is Open, and then there are four again.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

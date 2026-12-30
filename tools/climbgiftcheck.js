@@ -16,8 +16,8 @@ const play = (F, B, until) => { while (!F.over && F.t < 1500 && !(until && until
   const G = make({ packedLunch: 0.15 }, {}), u = G.units[0]; u.turnN = 2; u.hp = 10; const f = u.focus; G.turn = null; let n = 0; while (!u.plDone && n++ < 9000) { const b = G.tb = G.tb || botMake(G, { seed: 1, skill: 1, auto: true }); botStep(b); G.step(); G.events.length = 0; } ok(u.plDone, 'and it happens in a fight as played');
 }
 { // Travel Light
-  const spd = (P, m) => make(m, P).units.filter(u => u.side === 'hero').map(u => u.spd), a = spd({ potion: 9 }, {}), b = spd({ potion: 2, ash: 1 }, { travelLight: 0.12 }), c = spd({ potion: 2, ash: 2 }, { travelLight: 0.12 }), d = spd({}, { travelLight: 0.12 });
-  ok(b.every((v, i) => v === Math.round(a[i] * 1.12)), 'Travel Light: three items, 12% more Speed: ' + a + ' -> ' + b); ok(c.join() === a.join(), 'four items, nothing'); ok(d.join() === b.join(), 'none at all counts too');
+  const spd = (P, m) => make(m, P).units.filter(u => u.side === 'hero').map(u => u.spd), a = spd({ potion: 9 }, {}), b = spd({ potion: 2, ash: 1 }, { travelLight: 0.12 }), c = spd({ potion: 5, ash: 2 }, { travelLight: 0.12 });
+  ok(b.every((v, i) => v === Math.round(a[i] * 1.12)), 'Travel Light: 12% more Speed: ' + a + ' -> ' + b); ok(c.join() === b.join(), 'however many items'); Bank.pouch = Object.assign({}, POUCH_START); { const q = pouchFill(BOONS.travelLight.mod); ok(q.potion === 1 && q.ash === 1 && !q.honey, 'and a fight starts with 1 of each item'); }
 }
 { // what they borrowed
   const v = k => { const F = make({}, { potion: 9 }, k ? { clLent: { id: 'x', name: 'Sharp Eye', k } } : {}, ['mage', 'duelist'], ['climber']), u = F.units.find(q => q.kind === 'climber'); return { hp: u.hpMax, str: u.st.str, F: u.clF, spd: u.spd }; }, z = v();

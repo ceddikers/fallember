@@ -300,10 +300,10 @@ const CampLineup = {
       }
     });
     const name = i => KITS[P[i].kind].name;
-    center(a.held === null ? 'Pick two companions to trade places.' : a.held === a.cursor ? 'Select ' + name(a.held) + ' again to cancel.' :
+    center(a.held === null ? 'Choose two fighters to swap.' : a.held === a.cursor ? 'Select ' + name(a.held) + ' again to cancel.' :
       'Swap ' + name(a.held) + ' and ' + name(a.cursor) + '?', 320, 285, HY.gold);
     if (typeof COMEIN !== 'undefined') {
-      const time = COMEIN.every + ' party turns' + (a.haste ? ' (' + (COMEIN.every - 1) + ' with your gear)' : '');
+      const time = COMEIN.every + ' party turns' + (a.haste ? ' (' + (COMEIN.every - 1) + ' with equipped gear)' : '');
       const guard = a.ward ? '   /   Each fighter\'s first exit gives ' + Math.round(a.ward * 100) + '% shield for allies who stay' : '';
       center('Free attack on first swap, then every ' + time + guard, 320, 304, CREAM);
     }
@@ -341,7 +341,7 @@ const CampLineup = {
       if (!this.hubOn()) return base.rule.call(this);
       if (this.sub === 'boons') return 'Purchased boons last for this run';
       if (this.sub === 'supplies') return 'Healing applies now. Boon changes cost gold';
-      if (this.mode === 'shop') return 'Browse freely. Leaving closes this shop';
+      if (this.mode === 'shop') return 'Leaving closes this shop';
       return base.rule.call(this);
     },
     subOpen(id) { this.sub = id; this.hubSel = this.sel; this.sel = 0; Sfx.play('ui'); UIA.v['run.screen'] = this.n = (this.n || 0) + 1; UIA.t['run.screen'] = UIA.now(); },
@@ -496,26 +496,26 @@ const CampLineup = {
     // a line or two on what the lit tile does
     tileWords(tile) {
       const s = Run.s, r = tile.rows[0] || {};
-      if (tile.id === 'boons') return tile.rows.length ? uiWrapLines('Boons for sale: ' + tile.rows.map(q => boonNameOf(q.boon, Run.owns(q.boon) + 1)).join(', '), 380, {}).map(text => ({ text })) : [{ text: 'Every boon here is bought' }];
-      if (tile.id === 'supplies') return uiWrapLines(tile.rows.map(q => q.label.replace(/^Bottle: /, '')).join(', '), 380, {}).map(text => ({ text }));
-      if (tile.id === 'leave') return [{ text: 'Back to the map. You can’t come back to this shop' }];
+      if (tile.id === 'boons') return tile.rows.length ? uiWrapLines('Boons for sale: ' + tile.rows.map(q => boonNameOf(q.boon, Run.owns(q.boon) + 1)).join(', '), 380, {}).map(text => ({ text })) : [{ text: 'No boons left for sale' }];
+      if (tile.id === 'supplies') return uiWrapLines(tile.rows.map(q => q.label.replace(/^\+1 (.+) each fight$/, '$1')).join(', '), 380, {}).map(text => ({ text }));
+      if (tile.id === 'leave') return [{ text: 'Back to the map. Leaving closes this shop' }];
       if (tile.id === 'rest' || tile.id === 'sleep') {
         // (2026-12-13) how much is shown on the HP bars at the left (RunUI.healShown), so the words only say what happens
         const full = runParty(s).every(p => p.hp >= p.hpMax);
-        let then = tile.id === 'sleep' ? r.sub : 'Then you move on';
-        if (tile.id === 'rest' && s.act === 1 && !Bank.story.beatShell) then = 'Or train for a random boon instead of healing.';
+        let then = tile.id === 'sleep' ? r.sub : 'Resting ends this stop.';
+        if (tile.id === 'rest' && s.act === 1 && !Bank.story.beatShell) then = 'Training gives a random boon instead of healing.';
         if (tile.id === 'sleep' && s.act === 2 && Bank.story.beenAct?.[2] === 1 &&
             artsKnown('hero', 'twinEmbers') && artsOf('hero').ult !== 'twinEmbers') {
-          then = 'Before Act 2, you can equip Twin Embers in Skills.';
+          then = 'Twin Embers can be equipped in Skills before Act 2.';
         }
-        return [{ text: full ? 'Everyone is already at full HP' : !r.heal ? 'Resting heals nothing while you hold Burning Pact' : tile.id === 'sleep' ? 'Everyone heals in full' : 'Each fighter recovers ' + Math.round(r.heal * 100) + '% of max HP' }, { text: then, col: HY.dim }];
+        return [{ text: full ? 'Everyone is already at full HP' : !r.heal ? 'Resting heals nothing with Burning Pact' : tile.id === 'sleep' ? 'Everyone heals in full' : 'Each fighter recovers ' + Math.round(r.heal * 100) + '% of max HP' }, { text: then, col: HY.dim }];
       }
       if (tile.id === 'train') return [{ text: 'Gain one random boon for this run instead of healing.' }];
-      if (tile.id === 'talk') return [{ text: 'Talk to your companions before leaving camp.' }];
+      if (tile.id === 'talk') return [{ text: 'Talk to the party before leaving camp.' }];
       if (tile.id === 'lineup') return [{ text: 'Choose who starts the next fight and who waits on the bench.' }];
       if (tile.id === 'gear') return [{ text: 'Equip gear and found relics for this run only.' }];
-      if (tile.id === 'skills') return [{ text: 'Change equipped skills. Your choices carry over to town.' }];
-      if (tile.id === 'home') return [{ text: 'End the run and keep the whole pack. You can confirm or cancel.' }];
+      if (tile.id === 'skills') return [{ text: 'Change equipped skills. Changes stay after the run.' }];
+      if (tile.id === 'home') return [{ text: 'End the run here and keep everything in the pack.' }];
       return [{ text: r.label || '' }];
     },
   });

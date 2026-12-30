@@ -865,10 +865,10 @@ Object.assign(SOUNDS, {
 // ---------------------------------------------------------------- his duel 2 rules, shown as icons
 if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.practised) {
   const add = e => { const i = GLOSSARY.findIndex(q => q.id === 'onGuard'); e.tab = GLOSS.onGuard ? GLOSS.onGuard.tab : undefined; GLOSSARY.splice(i < 0 ? GLOSSARY.length : i + 1, 0, e); GLOSS[e.id] = e; };
-  add({ id: 'practised', name: 'Practised', icon: 'practised', short: 'He blocks one of your skills, even in time. The number: how many more times.',
-    full: 'The rival remembers the skill you used most on him last time. He blocks it every time, in time or not, until he has blocked it three times. Then it works on him again.' });
+  add({ id: 'practised', name: 'Practised', icon: 'practised', short: 'Blocks one skill, even if pressed in time. The number: how many more times.',
+    full: 'The rival remembers the skill used most on him last time. He blocks it every time, in time or not, until he has blocked it three times. Then it works on him again.' });
   add({ id: 'emberLit', name: 'His ember', icon: 'emberLit', short: 'A second blade fights for him. It has its own turns.',
-    full: 'Below half HP his ember fights beside him: a blade of light behind you. It takes its own turns and joins some of his moves. Fill his stagger bar and it goes out until he gets up.' });
+    full: 'Below half HP his ember fights beside him: a blade of light behind {hero}. It takes its own turns and joins some of his moves. Fill his stagger bar and it goes out until he gets up.' });
 }
 if (typeof document !== 'undefined') {
   const late = () => {

@@ -4,6 +4,52 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="items-every-fight-2026-12-31"></a>
+## Items every fight, twenty new boons, plainer menu text (online 2026-12-31)
+
+The user: "make it so that items refresh each combat but its like 2 of each - boons and equipment could improve?", "I want more fun and unique but fitting to the game boons", and "can we get menu text to sound more matter of fact and less like its you talking". Details: docs/plan/106-items-every-fight.md.
+
+- **Items:** every fight starts with 2 Potions, 2 Focus Draughts, 2 Clearwaters and 2 Rising Ash. What is left over is gone after the fight. An item found or bought is one more of it in every fight until the run ends, up to 5. Common fights drop none any more, the trader's cost 30 gold.
+- **Boons for items:** Deep Pockets, Last Drop, One for Me, Home Recipe, Bad Medicine (items on enemies), Empties (every 2nd item, both bottles are thrown). Open Pouch, Room in the Boat and Travel Light do something new, since what they did no longer fits.
+- **Equipment for items:** Hip Flask, Medicine Bag, Bandolier, Medic Coat.
+- **Fourteen more boons:**
+  - **Don't Stop:** After an attack or skill with every press CLEAN, up to 12 extra presses follow, each sooner than the last. Each one in time hits for 6% of that damage. A miss ends them.
+  - **Show Off:** While aiming a skill, turn Show Off on with a key: the press windows of the skill are half as wide. With every press CLEAN, it deals 50% more damage and refunds its cost.
+  - **Standoff:** Most fights open with a standoff: wait for the flash, then press. In time, all enemies lose 40% of a turn and are Vulnerable for 1 turn. Too early, and the enemies act sooner.
+  - **Sheathe:** When Ash uses Brace, every enemy is damaged again for 30% of what his last 3 attacks dealt to it.
+  - **Held Note:** The last press of a healing song can be held. Each beat heals 3% of max HP more, up to 15%. Held too long, the note breaks and the extra is lost.
+  - **Formal Duel:** The first enemy Simon attacks on his turn each fight aims its single-target attacks at him. Both deal 30% more damage to each other until one of them falls.
+  - **Pincushion:** Arrows from Tess stay in enemies, up to 8. The next skill by Ash or Simon that hits drives them in: 12% of her basic attack's damage each, or 24% each with 8.
+  - **Bubble:** A water spell with every press CLEAN gives the ally with the lowest HP a bubble. It stops one hit, deals water damage to the attacker and delays its turn by 15%.
+  - **Knocked Flying:** Normal and elite enemies knocked out by an attack or skill fly into the next enemy, deal 25% of their own max HP and delay its turn by 30%. Bosses take less.
+  - **Campfire:** A campfire heals each ally by 1% to 5% of max HP at the start of their turn. It grows with every 3 CLEAN presses and shrinks with every unblocked hit.
+  - **Wanted Poster:** Each normal or elite fight names one enemy and one way to defeat it. Doing so gives 25 gold (35 in the last area).
+  - **One Good Turn:** Once per fight, a normal enemy below 20% HP can be let go (More menu). In a later fight, it takes an attack that would knock out an ally.
+  - **Blackout:** Attacks and skills deal 35% more damage. The cost: the stage goes dark during enemy attacks.
+  - **Climbing Rope:** Once per act, travel to a stop on the next row that no path leads to.
+- **Menu text:** about 1,850 lines all over the game say what something is or does, in labels and facts. HP instead of health, equip instead of wear, enemy instead of foe, no "you" where a name does it. Rules: docs/plan/14-writing-style.md, section 13.
+- **GOLD on the Party page** only for stats that this run's boons raise. The label says so: "GOLD: RAISED BY BOONS".
+- **Auto-battle** uses its items now. It revives a fallen ally and gives a Potion to one the next blows would knock out, unless the fight is nearly won. At a low skill it won 165 of 200 boss fights, 137 without this.
+- **How hard it is:** with the same auto-battle, 32 of 48 areas cleared with the new items and 31 with the old ones, and 165 and 158 of 200 boss fights. With the fourteen boons in as well, 36 of 48 areas.
+
+<a id="follow-up-limit-2026-12-30"></a>
+## One follow-up per attack (built 2026-12-30, online 2026-12-31)
+
+The user: "i think followups might get too much can we figure out a good limit", then "Build it". Details and numbers: docs/plan/73-follow-ups.md, section 13.
+
+- **One follow-up per attack, and fighters take turns.** If several are ready, whoever has waited longest goes.
+- **When an attack breaks an enemy, everyone who is ready goes.** On Stopwatch's free attack, everyone on the field does.
+- **Pile On** is new: "Two fighters can follow up on the same attack." It used to double the damage of the second one.
+- **What is saved up waits:** Warm-Up Jacket, Signal Lamp, Answering Light and Copybook keep theirs for a later attack. The lamp hangs over whoever has waited longest.
+- **Words:** the Glossary, the heading in the boon list, Sentry's Coat, Copybook, Signal Lamp, Answering Light, the Arena's Marks and Burn party and the hover texts say so. The Black Glove no longer says "follows up", since it isn't one.
+- **Fixed on the way:** two boon names that pop up at the same spot covered each other. The later one goes below now.
+- **Auto-battle** counts on fewer follow-ups from Brace with Sentry's Coat when others can follow up too.
+- **Who will follow up, while you aim.** Small faces left of the NOW card show who follows this attack if your presses are clean. Tess gets a percentage when she needs a critical hit. No face when nobody would. The user: "just make sure it's not so like in your face", so they are 13 pixels, slightly see-through and silent.
+- **When they follow up, on their page.** A FOLLOW-UP line above EQUIPPED on a fighter's page of the party menu, only for fighters who have a follow-up.
+- **Warm-Up Jacket:** attacks where you press all the keys at the start count as 2 when every press is CLEAN, as its text says. They counted as 1.
+
+**To check:** does a big follow-up build still feel strong and lively? Do breaks feel like the big moment? Is it clear why someone didn't follow up? Are the faces quiet enough, and do you notice them when you want to?
+
 <a id="loading-2026-12-30"></a>
 ## One lost file no longer stops the game (2026-12-30, online)
 

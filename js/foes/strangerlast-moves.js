@@ -145,6 +145,6 @@ KITS.strangerlast = { name: 'The Stranger', art: 'strangerlast', boss: true, hp:
     sfkFights('strangerlast', 'The Stranger', { low: 0.625, x: 468 }); for (const k of ['strangerlast', 'strangerlastAct', 'strangerlastLow', 'strangerlastOne']) if (FIGHTS[k]) FIGHTS[k] = Object.assign({}, FIGHTS[k], { field: 'dunelast', act: 3, area: 6 });
     const A = FIGHTS.strangerlastAct || FIGHTS.strangerlast; Object.assign(FIGHTS, { strangerlastSix: Object.assign({}, A, { slzP: 2, sfkLow: 0.62 }), ...Object.fromEntries([1, 2, 3, 4, 5].map(n => ['strangerlastSix' + n, Object.assign({}, A, { slzP: 2, slzI: n, sfkLow: 0.62 })])), strangerlastLamp: Object.assign({}, A, { slzP: 3, sfkLow: 0.62 }), strangerlastRun: Object.assign({}, A, { slzP: 4, sfkLow: 0.1 }), strangerlastMid: Object.assign({}, A, { sfkLow: 0.8 }) });
     SFK_STAT.push((F, u, add) => { if (slzIs(u) && (F.slzP || 1) === 1) add('slzFront'); });
-    sfkGloss([{ id: 'slzFront', name: 'In Front of It', icon: 'slzFront', short: 'He takes half again as much from moves that hit every enemy.', full: "The lamp is on the ground behind him. If a move would hit every enemy, he steps in front of the lamp and takes half again as much damage." }]);
+    sfkGloss([{ id: 'slzFront', name: 'In Front of It', icon: 'slzFront', short: 'Takes 50% more damage from moves that hit every enemy.', full: "The lamp is on the ground behind him. If a move would hit every enemy, he steps in front of the lamp and takes 50% more damage." }]);
   });
 }

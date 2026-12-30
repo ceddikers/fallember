@@ -226,7 +226,7 @@ function shrSync(F) {
 function shrStatuses(F, u, add) { if (shrIs(u) && !u.down && u.shrOpen != null) add('shrOpen', u.shrOpen); }
 if (typeof GLOSSARY !== 'undefined') for (const e of [
   { id: 'shrOpen', name: 'Open Sword', icon: 'shrOpen', short: 'Pieces of his sword still open. Attacks and items shut 1, skills 2, ultimates and pair moves 3. When none are open he attacks whoever shut the last one.',
-    full: 'The Shrouded Man doesn\'t take turns like everyone else. His sword is open in five pieces, and what your party does shuts them: an attack, an item or a Brace shuts 1, a skill that costs Focus shuts 2, an ultimate or a pair move shuts 3. When the last piece shuts, he moves right away, and he goes for whoever shut it. If you shut more than were open, a piece flies at that fighter first. Then the sword opens again. A move that pushes turns back shuts one piece fewer. Slow him and he opens one more. Stagger him and the whole sword opens.' },
+    full: 'The Shrouded Man does not take turns like everyone else. His sword is open in five pieces, and the party\'s actions shut them: an attack, an item or a Brace shuts 1, a skill that costs Focus shuts 2, an ultimate or a pair move shuts 3. When the last piece shuts, he moves right away and attacks whoever shut it. If an action shuts more than were open, a piece flies at that fighter first. Then the sword opens again. A move that pushes turns back shuts one piece fewer. Slowing him opens one more. Filling his stagger bar opens the whole sword.' },
 ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 
 // ---------------------------------------------------------------- the auto-battle (js/auto.js asks shrAuto): what each piece shut is worth, and

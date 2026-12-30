@@ -133,7 +133,7 @@
             { say: 'It takes him four tries, but the fourth one lands.' },
             { who: 'rival', mood: 'impressed', text: 'Okay, that was a good one. Eighty. It still doesn\'t count for the score.' },
           ], gain: '+80 gold  ·  {hero} -80 HP' },
-        { label: '"I don\'t bet."', sub: '+1 potion anyway', fx: s => RE.bottle('potion', 1),
+        { label: '"I don\'t bet."', sub: '+1 Potion each fight anyway', fx: s => RE.bottle('potion', 1),
           after: [
             { who: 'hero', mood: 'half', text: "I did want the apple, though." },
             { say: "The rival looks down at the core in his hand.", friends: { hero: 'duck' }, cueWord: 'core' },
@@ -174,7 +174,7 @@
             { say: "Celestia rubs Sophie's fingers between her palms." },
             { who: 'mage', mood: 'worried', friends: { healer: 'soft' }, cueWord: 'other', text: "A little. Could you do the other hand too?" },
           ], gain: '+40 gold  ·  +1 Storm Glass  ·  Cold hands next fight' },
-        { label: 'Let Simon carry her', sub: '+1 Honey', fx: s => RE.bottle('honey', 1),
+        { label: 'Let Simon carry her', sub: '+1 Honey each fight', fx: s => RE.bottle('honey', 1),
           after: [
             { who: 'duelist', mood: 'bow', friends: { mage: 'soft' }, cueWord: 'carriage', text: 'Your carriage, madam.' },
             { name: 'THE GLASSMAKER', text: "Love, if you can lift me, you can lift that end of the cart." },
@@ -485,7 +485,7 @@
             { who: 'mage', mood: 'worried', text: "Only on the way down?" },
             { who: 'archer', mood: 'neutral', friends: { mage: 'tilt' }, cueWord: 'empty', text: "Yeah. I thought it was the weight of the basket, but it's empty by then." },
           ] },
-        { label: 'Leave a jar of honey at the edge', sub: '-1 Honey. +2 materials in the morning', need: s => Bank.pouch && Bank.pouch.honey > 0, needSay: 'No honey in the pouch',
+        { label: 'Leave a jar of honey at the edge', sub: '-1 Honey each fight. +2 materials in the morning', need: s => Bank.pouch && Bank.pouch.honey > 0, needSay: 'No Honey',
           fx: s => { RE.bottle('honey', -1); RE.parts(s, 2); },
           after: [
             { say: "Celestia and Sophie leave the jar on a flat rock and back away." },
@@ -908,7 +908,7 @@
             { say: "She waits while he works the stopper out of her water bottle." },
             { who: 'mage', mood: 'neutral', friends: { hero: 'soft' }, text: "Good. Now have a drink." },
           ], gain: "{hero} and Sophie: bond +1  ·  {hero} heals 15% of max HP" },
-        { label: "Make a joke of it", sub: "+1 Honey", fx: s => RE.bottle('honey', 1),
+        { label: "Make a joke of it", sub: "+1 Honey each fight", fx: s => RE.bottle('honey', 1),
           after: [
             { who: 'hero', mood: 'smirk', text: "Saves on firewood." },
             { who: 'mage', mood: 'worried', text: "If you'd stopped to eat, you'd know we didn't light a fire." },

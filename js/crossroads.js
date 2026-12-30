@@ -119,7 +119,7 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     { who: 'archer', or: 'mage', need: 'duelist', mood: 'neutral', text: "Simon, keep running!" },
   ],
   CHOICES: [
-    { label: 'Confront her', sub: 'This will be a hard fight, but you keep going whether you win or lose', go: 'confront' },
+    { label: 'Confront her', sub: 'A hard fight. The run goes on after a win or a loss', go: 'confront' },
     { label: 'Go around', sub: 'Nothing gained, nothing lost', go: 'around' },
   ],
 

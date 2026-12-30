@@ -7,9 +7,9 @@ const GoodLoot = {
     if (!Run.s || !App.runKind || App.runKind === 'lesson' || Run.s.duel || F.qsAwayEnd || F.nobFake || (typeof YardBoss !== 'undefined' && YardBoss.on)) return [];
     const E = F.units.filter(u => u.side === 'enemy' && u.kind && (DROPS_OF[u.kind] || []).length); if (!E.length) return [];
     const L = [];
-    if (F.stats && !F.stats.taken) L.push('Double drops for taking no damage');
-    if (E.some(u => u.fellBroken)) L.push('Break doubles rare chance');
-    if (E.some(u => u.countered)) L.push('Counters improve rare chance');
+    if (F.stats && !F.stats.taken) L.push('No damage taken: double drops');
+    if (E.some(u => u.fellBroken)) L.push('Broken enemy: double rare drop chance');
+    if (E.some(u => u.countered)) L.push('Counter: higher rare drop chance');
     return L;
   },
   get(F) {
@@ -26,5 +26,5 @@ const GoodLoot = {
   },
 };
 // (in the Glossary once the first one is earned)
-{ const at = GLOSSARY.findIndex(e => e.id === 'pack'), e = { id: 'goodloot', name: 'Better drops', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.goodloot, short: 'Fight well and enemies drop more.',
-  full: 'Three things make enemies drop more. Win without anyone losing HP, and every enemy drops twice. Beat an enemy while its stagger bar is broken, and its chance to drop rare materials doubles. Each counter you land on an enemy adds a little to that chance too.' }; if (at >= 0) { GLOSSARY.splice(at + 1, 0, e); GLOSS.goodloot = e; } }
+{ const at = GLOSSARY.findIndex(e => e.id === 'pack'), e = { id: 'goodloot', name: 'Better drops', when: () => typeof Bank !== 'undefined' && Bank.story && Bank.story.goodloot, short: 'Ways to get more drops from enemies.',
+  full: 'Three things raise enemy drops. If nobody loses HP in a fight, every enemy drops twice. Defeating a broken enemy doubles its chance to drop rare materials. Each counter against an enemy also raises that chance slightly.' }; if (at >= 0) { GLOSSARY.splice(at + 1, 0, e); GLOSS.goodloot = e; } }

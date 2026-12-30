@@ -24,7 +24,7 @@ async () => {
     check(Menu.cur()?.u === F.bench[slot] && !F.stats.swaps, 'Cancel changed the lineup');
     Menu.back();
     F.swapLock = F.stats.turns;
-    check(!Menu.can(Menu.cur()) && Menu.prompt().includes('already swapped'), 'Swap lock hidden');
+    check(!Menu.can(Menu.cur()) && Menu.prompt().includes('lready swapped'), 'Swap lock hidden');
     F.swapLock = null; F.ciAt = F.ciN;
     check(Menu.can(Menu.cur()) && Menu.prompt().includes('3 party turns'), 'Cooldown incorrectly blocks swapping');
     for (const u of F.bench) u.down = true;

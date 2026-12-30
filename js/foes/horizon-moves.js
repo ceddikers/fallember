@@ -94,5 +94,5 @@ KITS.horizon = { name: 'The Horizon', art: 'horizon', elite: true, hp: 3300, sta
   RFE_KINDS.add('horizon'); sfkFights('horizon', 'The Horizon', { low: 0.29, x: 482 }); for (const e of ['', 'Act', 'Low', 'One']) if (FIGHTS['horizon' + e]) FIGHTS['horizon' + e] = Object.assign({}, FIGHTS['horizon' + e], { field: 'fleetlate' });
   SFK_STAT.push((F, u, add) => { if (hrzIs(u) && u.hrzOn) add('hrzHeld', u.hrzN || 0); });
   SFK_AUTO.push((F, u, id, m, t) => (hrzIs(t) && t.hrzOn ? Math.min(9, (m && m.cost || 0) * 2) : 0));          // (one heavy turn and he drops it)
-  sfkGloss([{ id: 'hrzHeld', name: 'Holding the Horizon', icon: 'hrzHeld', short: 'He hits 10% harder each turn he keeps it. Break him or hit him very hard and he drops it.', full: 'Each turn he keeps it he hits 10% harder, up to 30%. Break him, or take 6% of his health in one turn, and he drops it.' }]);
+  sfkGloss([{ id: 'hrzHeld', name: 'Holding the Horizon', icon: 'hrzHeld', short: 'Hits 10% harder each turn he holds it. A break or a very heavy hit makes him drop it.', full: 'Each turn he holds the horizon he hits 10% harder, up to 30%. Breaking him, or taking 6% of his HP in one turn, makes him drop it.' }]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

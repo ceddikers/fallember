@@ -539,7 +539,7 @@ function render(t) {
   HeroFx.drawUI(t);
   if (!App.noHud && !Options.open && !Glossary.open && !Confirm.open && !(typeof Coach !== 'undefined' && Coach.on) && !LevelShow.on && !App.F.over && !App.F.act) Tips.draw();
   // (2026-12-13) another window is in front and an attack wants a press: the fight waits, and says so
-  if (!App.noHud && typeof Away !== 'undefined' && Away.holds()) uiText('Waiting for you. Click here to go on.', AW / 2, 190, { font: 'M', n: 1, color: HY.cream, edge: 'line', align: 'center' });
+  if (!App.noHud && typeof Away !== 'undefined' && Away.holds()) uiText('Paused. Click here to continue.', AW / 2, 190, { font: 'M', n: 1, color: HY.cream, edge: 'line', align: 'center' });
   finishScene(App.ctx, App.F, t);
 }
 
@@ -697,7 +697,7 @@ function drawHud(t) {
         if (u.aso && typeof asoBars === 'function') asoBars(bx, by, BW, u, v, t); else uiBar(bx, by, BW, 5, foeHpShown(v, t) / u.hpMax, HY.scarf, v.hpLag / u.hpMax);          // (plan 50) two lives, two bars
         if (!u.aso) uiBox(bx + Math.round(BW / 2), by - 1, 1, 7, '#0a0607');          // the half mark: where it changes
         if (!u.aso && typeof fuNotch === 'function') fuNotch(F, u, bx, by, BW, 5);
-        if (u.stagMax) { uiBar(bx, by + 7, Math.round(BW * 0.6), 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]); Tips.add(bx - 2, by + 5, Math.round(BW * 0.6) + 4, 6, u.broken ? 'BROKEN' : 'STAGGER ' + Math.floor(100 * u.stag / u.stagMax) + '%', u.broken ? 'It takes more damage and can\'t dodge.' : 'Fill it to break the enemy. Clean presses, clean blocks and counters fill it.', 'stagger'); }
+        if (u.stagMax) { uiBar(bx, by + 7, Math.round(BW * 0.6), 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]); Tips.add(bx - 2, by + 5, Math.round(BW * 0.6) + 4, 6, u.broken ? 'BROKEN' : 'STAGGER ' + Math.floor(100 * u.stag / u.stagMax) + '%', u.broken ? 'Takes more damage and cannot dodge.' : 'A full bar breaks the enemy. Clean presses, clean blocks and counters fill it.', 'stagger'); }
         if (KITS[u.kind].bar2) KITS[u.kind].bar2(bx, by, BW, u, v, t);          // (plan 64) a boss's own gauge in the stagger's place (the Master's Guard)
         if (u.broken) uiText('BROKEN', hb ? bx : bx + BW - (hp ? uiTextW(hp) + 10 : 0), by + (hb ? 20 : -4), { color: blink ? '#ffe08c' : '#ffb060', edge: 'line', align: hb ? 'left' : 'right' });
         // (v0.30.1) the Marks on it and its status icons, under the stagger gauge
@@ -735,7 +735,7 @@ function drawHud(t) {
         if (u.stagMax) {
           const blink = Math.floor(t * 8) % 2;
           uiBar(x, top + 7, 44, 2, u.broken ? 1 : u.stag / u.stagMax, u.broken ? (blink ? '#fff6dc' : '#ffc860') : HY.hot[2]);
-          Tips.add(x - 2, top + 5, 47, 6, u.broken ? 'BROKEN' : 'STAGGER ' + Math.floor(100 * u.stag / u.stagMax) + '%', u.broken ? 'It takes more damage and can\'t dodge.' : 'Fill it to break the enemy. Clean presses, clean blocks and counters fill it.', 'stagger');
+          Tips.add(x - 2, top + 5, 47, 6, u.broken ? 'BROKEN' : 'STAGGER ' + Math.floor(100 * u.stag / u.stagMax) + '%', u.broken ? 'Takes more damage and cannot dodge.' : 'A full bar breaks the enemy. Clean presses, clean blocks and counters fill it.', 'stagger');
           if (u.broken) uiText('BROKEN', cx, top - 15, { color: blink ? '#ffe08c' : '#ffb060', edge: 'line', align: 'center', track: 1 });
         }
         // Plate (v0.8.3): a small plate and its number beside the gauge; dark and at 0 while broken
@@ -787,7 +787,7 @@ function drawHud(t) {
         focusPop(u, i, 50 + i * 10, AH - 29 - hh);
       }
       if (hh) { uiText('HEAT', 12, AH - 22, { color: HY.dim }); heatPips(u, 50, AH - 29, 10, t); }
-      if (hh) Tips.add(10, AH - 31 + up, 100, 12, 'Heat ' + Math.floor((u.heat || 0) / 2) + '/' + u.heatMax / 2, GLOSS.heat.short, 'heat', burnChance(u) ? Math.round(burnChance(u) * 100) + '% Burn chance a hit' : '');          // (v0.31.2)
+      if (hh) Tips.add(10, AH - 31 + up, 100, 12, 'Heat ' + Math.floor((u.heat || 0) / 2) + '/' + u.heatMax / 2, GLOSS.heat.short, 'heat', burnChance(u) ? Math.round(burnChance(u) * 100) + '% Burn chance per hit' : '');          // (v0.31.2)
       if (u.brace) uiText('BRACED', 150, AH - 22, { color: '#ffd27a', edge: 'line', align: 'right' });
       // Haste or Slow, with the actions left, on a tab over the slab
       // (v0.30.2) buffs and debuffs as icons in a small slab over the panel (hover for each)
@@ -817,7 +817,7 @@ function drawHud(t) {
     // Keep enemy speech beside the action once the speaker reaches the party.
     // Stick to that spot for the rest of the line so it never flickers between positions.
     let x = Math.max(Menu.mode && !F.over && sy > 140 ? 196 + hw : hw, Math.min(AW - hw, p.x));
-    let y = offCard(x, hw, Math.min(AH - 40, (side ? foot - 14 : sy) - up * 11 + (typeof BoonPop !== 'undefined' ? BoonPop.clear(p.x, sy - up * 11, hw, t) : 0)));
+    let y = offCard(x, hw, Math.min(AH - 40, (side ? foot - 14 : sy) - up * 11 + (typeof BoonPop !== 'undefined' ? BoonPop.clear(x, sy - up * 11, hw, t) : 0)));
     if (!s.plain && !s.free && s.u.side === 'enemy') {
       if (!s.caption) s.caption = F.units.some(u => {
         const v = View.of(u);
@@ -860,7 +860,7 @@ function drawHud(t) {
       if (won && VictoryXP.live(F)) VictoryXP.draw(F, age);
     } else
     uiText(F.qsAwayEnd ? 'IT GOT AWAY' : won ? 'VICTORY' : 'DEFEATED', AW / 2, 120, { font: 'M', n: 3, color: F.qsAwayEnd ? '#c8d4e4' : won ? '#ffc062' : '#e8503a', edge: 'line', align: 'center', track: 3, cut: true });
-    uiKeys([['SPACE', VictoryXP.auto(F) ? 'skip ahead' : App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || Run.s.arena || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'the run is over') : App.backTo === 'town' ? 'back to the Yard' : 'back to the map']].concat(!App.runKind && !F.qsAwayEnd ? [['R', won ? 'fight it again' : 'try again']] : [], !won && typeof HowClose !== 'undefined' && HowClose.offer() ? [['R', 'easier timing']] : []), AW / 2, typeof UI2 === 'undefined' ? 144 : won && F.loreNew && F.loreNew.length ? 294 : won && typeof GoodLoot !== 'undefined' && GoodLoot.get(F).length ? 171 : 156);
+    uiKeys([['SPACE', VictoryXP.auto(F) ? 'skip ahead' : App.runKind === 'lesson' ? 'done' : App.runKind ? (won || (Run.s && (Run.s.duel || Run.s.arena || (Run.s.roadAfter && Run.s.roadAfter.lost))) ? 'continue' : 'results') : App.backTo === 'town' ? 'back to the Yard' : 'back to the map']].concat(!App.runKind && !F.qsAwayEnd ? [['R', won ? 'fight again' : 'try again']] : [], !won && typeof HowClose !== 'undefined' && HowClose.offer() ? [['R', 'easier timing']] : []), AW / 2, typeof UI2 === 'undefined' ? 144 : won && F.loreNew && F.loreNew.length ? 294 : won && typeof GoodLoot !== 'undefined' && GoodLoot.get(F).length ? 171 : 156);
     if (!won && typeof HowClose !== 'undefined' && HowClose.tookLine()) uiText(HowClose.tookLine(), AW / 2, 174, { color: HY.gold, edge: 'line', align: 'center' });
     // (v0.44.0) lore the archer learned in this fight: its name in her green, and what she makes of it
     if (won && F.loreNew && F.loreNew.length) LoreShow.draw(F);          // (2026-12-23: js/loreshow.js)
@@ -872,8 +872,8 @@ function drawHud(t) {
   let line = F.over ? '' : Menu.mode ? (Menu.mode === 'target' || Menu.mode === 'analyze' ? Menu.prompt() : '')
     : !a && View.kinSay && View.kinSay.u.kindled && t >= View.kinSay.t0 && t < View.kinSay.t0 + 2.2 ? `Kindled for ${KINDLE_TURNS} turns: ${KINDLE_DOES[View.kinSay.u.kind] || 'stronger'}`          // (2026-12-23) only a quote said it, never what it does
     : a && !enemyTurn && typeof a.move.prompt === 'function' ? a.move.prompt(a, F)          // (plan 17, Ricochet) a move's own words for its presses
-    : kind === 'hold' || kind === 'press' && !a.move.pair && a.blows[0].input === 'hold' ? (KITS[a.actor.kind].steady ? 'Hold Space or the left button as she draws · let go as the arrowhead flares' : 'Hold Space or the left button · let go as the blade flares')
-    : a && a.call ? (F.t < a.answer0 - 0.3 ? 'Listen to the bell, then answer it' : 'Ring it back from memory: Space or the left button on each note')
+    : kind === 'hold' || kind === 'press' && !a.move.pair && a.blows[0].input === 'hold' ? (KITS[a.actor.kind].steady ? 'Hold Space or the left button to draw · let go as the arrowhead flares' : 'Hold Space or the left button · let go as the blade flares')
+    : a && a.call ? (F.t < a.answer0 - 0.3 ? 'Listen to the bell, then repeat the rhythm' : 'Repeat the rhythm: Space or the left button on each note')
     : a && typeof AE !== 'undefined' && AE.of(a) ? (AE.nextPress(a) ? 'Press Space as the ring closes' : '')
     : kind === 'toll' ? 'Press as each toll rings'
     : kind === 'ult' ? ''
@@ -888,7 +888,7 @@ function drawHud(t) {
     : enemyTurn && !a.blows.length && !(a.move.blows || []).length && !a.move.item ? a.move.hint || ''          // (plan 46, the Cairn) a turn with no attack in it: what it does instead
     : enemyTurn && a.move.calm ? ''          // (plan 30, Quickscale) a turn with no blow in it
     : enemyTurn && a.blows.length && a.bi >= a.blows.length ? ''          // (2026-12-27) the last hit has landed: there's nothing left to block
-    : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} ${typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind] === 'They' ? 'go' : 'goes'} for ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'all of you at once' : (a.target.kind === 'hero' ? KITS.hero.name : a.target.name) + (a.blows.some((b, i) => i > a.bi && (b.def.crash || b.tgt && b.tgt !== a.target)) ? ' next' : '')}  ·  Space: block  ·  Shift: dodge`
+    : enemyTurn && party ? `${(typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind]) || 'It'} ${typeof FOE_WORD !== 'undefined' && FOE_WORD[a.actor.kind] === 'They' ? 'attack' : 'attacks'} ${a.blows[a.bi] && a.blows[a.bi].def.crash ? 'the whole party' : (a.target.kind === 'hero' ? KITS.hero.name : a.target.name) + (a.blows.some((b, i) => i > a.bi && (b.def.crash || b.tgt && b.tgt !== a.target)) ? ' next' : '')}  ·  Space: block  ·  Shift: dodge`
     : enemyTurn && a.move.hint ? a.move.hint          // (plan 46) a move whose perfect block does something else
     : enemyTurn && a.move.noCounter ? 'Space: block  ·  Shift: dodge'          // (2026-12-24) it promised a counter on moves that can't be countered
     : enemyTurn ? 'Space: block  ·  block every hit clean to counter  ·  Shift: dodge' : '';
@@ -1008,7 +1008,7 @@ function drawParty(t, offBot) {
     if (u.chimeMax) for (let k = 0; k < u.chimeMax; k++) gaugeDiamond(100 + k * 9, y + 12, k < u.chime ? PFX.healer : null, u.chime >= u.chimeMax && Math.floor(t * 6) % 3 === 0);
     // (v0.30.4) each gauge has a hover note, and G over it opens its page under Characters
     const gt = (n, max, id, left) => Tips.add(95, y + 7 + up, max * 9, 10, GLOSS[id].name + ' ' + n + '/' + max, GLOSS[id].short, id, left);
-    if (u.heatMax) gt(Math.floor((u.heat || 0) / 2), u.heatMax / 2, 'heat', burnChance(u) ? Math.round(burnChance(u) * 100) + '% Burn chance a hit' : '');          // (v0.31.2)
+    if (u.heatMax) gt(Math.floor((u.heat || 0) / 2), u.heatMax / 2, 'heat', burnChance(u) ? Math.round(burnChance(u) * 100) + '% Burn chance per hit' : '');          // (v0.31.2)
     if (u.echoMax) gt((u.echoes || []).length, u.echoMax, 'echoes');
     if (u.steadyMax) gt(u.steady || 0, u.steadyMax, 'steady');
     if (u.chimeMax) gt(u.chime || 0, u.chimeMax, 'resonance');
@@ -1016,7 +1016,7 @@ function drawParty(t, offBot) {
     if (u.markMax) {
       const mt = F.living('enemy').reduce((b, e) => (e.marks || 0) > (b ? b.marks || 0 : 0) ? e : b, null), mk = mt ? mt.marks : 0, gd = mt ? Math.min(mk, mt.gold || 0) : 0;
       for (let k = 0; k < u.markMax; k++) gaugeDiamond(100 + k * 9, y + 12, k < mk ? (k < gd ? GOLD_TONES : PFX.duelist) : null, mk >= u.markMax && Math.floor(t * 6) % 3 === 0);
-      Tips.add(95, y + 8 + up, u.markMax * 9, 9, mt ? marksTitle(mt) : 'Marks', mt ? marksNote(F, mt) : 'None yet.', 'marks');
+      Tips.add(95, y + 8 + up, u.markMax * 9, 9, mt ? marksTitle(mt) : 'Marks', mt ? marksNote(F, mt) : 'No enemy has Marks.', 'marks');
     }
   });
   g.restore();
@@ -1331,7 +1331,7 @@ function unitStatuses(F, u) {
   if (u.slow > 0) add('slow', u.slow);
   if (u.haste > 0) add('haste', u.haste);
   // (v0.87.5, the user: "the uncurable ones have that tag") on the party, a harm no cure takes off is marked so, and says it
-  if (u.side === 'hero') for (const S of L) if (FX[S.id] && FX[S.id].noCure) { S.noCure = true; S.desc += " Can't be cured."; glossMet('noCure'); }
+  if (u.side === 'hero') for (const S of L) if (FX[S.id] && FX[S.id].noCure) { S.noCure = true; S.desc += ' Cannot be cured.'; glossMet('noCure'); }
   return L;
 }
 // How many are left, in words: "3 turns left"
@@ -1356,7 +1356,7 @@ function statusRow(F, u, x, y, dy = 0, maxW = 96) {          // (dy: how far the
   const rest = L.slice(shown.length);
   if (rest.length) {
     uiText('+' + rest.length, x, y + 3, { color: HY.cream, edge: 'line' });
-    Tips.add(x - 1, y - 4 + dy, 12, 9, rest.length + ' more', rest.map(S => S.name + (S.n ? ' ' + S.n : '')).join(', ') + '. Analyze shows all.', null);
+    Tips.add(x - 1, y - 4 + dy, 12, 9, rest.length + ' more', rest.map(S => S.name + (S.n ? ' ' + S.n : '')).join(', ') + '. Analyze shows every effect.', null);
     x += 14;
   }
   return x;
@@ -1542,7 +1542,7 @@ function drawStrip(t) {
     g.save(); g.beginPath(); g.moveTo(x + lean, yy); g.lineTo(x + lean + s, yy); g.lineTo(x + s, yy + s); g.lineTo(x, yy + s); g.closePath(); g.clip();
     uiBox(x, yy, s + lean, s, hero ? '#2a1418' : '#453642');          // (polish: a lighter ground under an enemy's face; dark ones could not be told apart)
     const skip = early && FirstFeedback.skipped(F, list, i);
-    Tips.add(x, yy, s + lean, s, u.name, skip ? 'Broken. This turn is lost.' : early && mine ? 'Your next turn after ' + Menu.previewMove().name : i === 0 ? 'Their turn now' : hero ? 'Party. ' + u.hp + ' / ' + u.hpMax + ' HP' : u.broken ? 'Enemy. Broken: it takes more damage' : 'Enemy. HP ' + Math.ceil(100 * u.hp / u.hpMax) + '%');
+    Tips.add(x, yy, s + lean, s, u.name, skip ? 'Broken. This turn is lost.' : early && mine ? 'Your next turn after ' + Menu.previewMove().name : i === 0 ? 'Current turn' : hero ? 'Party. ' + u.hp + ' / ' + u.hpMax + ' HP' : u.broken ? 'Enemy. Broken: takes more damage' : 'Enemy. HP ' + Math.ceil(100 * u.hp / u.hpMax) + '%');
     if (u.dlStrip) dlStripDraw(x + Math.round(lean / 2), yy, s); else Portraits.draw(u, x + Math.round(lean / 2), yy, s);          // (plan 56, the Dealer) the Showdown's own card
     // the flash on landing: the card goes white twice, then keeps a slow glow
     if (mine && fq >= 0 && fq < 0.34 && Math.floor(fq * 12) % 2 === 0) { g.globalAlpha = 0.8; uiBox(x, yy, s + lean, s, '#fff6dc'); g.globalAlpha = 1; }
@@ -1597,7 +1597,7 @@ function drawStrip(t) {
   const sc = speedClass(pv), gave = later ? list.filter((u, i) => u.side !== 'hero' && i > 0 && i >= baseI && (far || i < nextI) && !(early && FirstFeedback.skipped(F, list, i))).length : 0;
   // (v0.57.10) plain sentences (a tester: "it's just talking in code")
   const pushedW = pushedN > 0 ? (pushedN === 1 && pushSet.size === 1 ? `${[...pushSet][0].name}'s turn moves behind yours` : `${pushedN === 1 ? 'An enemy turn moves' : pushedN + ' enemy turns move'} behind yours`) : '';
-  const words = pushedW || (later ? (gave ? `Enemies get ${gave} more turn${gave === 1 ? '' : 's'} before yours` : 'Your next turn comes later') : sooner ? 'Your next turn comes sooner' : sc.n < 3 ? 'Next turn stays put. The one after comes sooner' : sc.n > 3 ? 'Next turn stays put. The one after comes later' : 'Your next turn stays where it is');
+  const words = pushedW || (later ? (gave ? `Enemies get ${gave} more turn${gave === 1 ? '' : 's'} before yours` : 'Your next turn comes later') : sooner ? 'Your next turn comes sooner' : sc.n < 3 ? 'Next turn unchanged. The turn after it comes sooner' : sc.n > 3 ? 'Next turn unchanged. The turn after it comes later' : 'Your next turn is unchanged');
   // (v0.83.0) on a small slab of its own, like every other line of the interface (it floated on the sky, outlined)
   // (v0.87.3, the user: "we dont need that HEAVY thing - its obvious from just seeing it") just the sentence, centred under the strip
   const bars = F.units.filter(u => u.side === 'enemy' && !u.down && (KITS[u.kind].boss || KITS[u.kind].topBar || u.aso));
@@ -1605,7 +1605,7 @@ function drawStrip(t) {
   const wy = Math.max(ay + (pushSet.size ? 10 : 4), bars.length ? (pushSet.size ? 11 : 0) + (bars.some(u => KITS[u.kind].halfBar && (Settings.foeHp || u.broken)) ? 88 : 76) : 0);
   uiSlab(sx, wy, sw, 14, { lean: 6, hot: 'dull' });
   uiText(words, sx + Math.round(sw / 2), wy + 10, { color: HY.cream, align: 'center' });          // (2026-12-23: a long one ran in under the party's panel)
-  if (pushSet.size) uiText('a miss leaves it here', x0 + B + gap - 2, y + 35, { color: HY.dim, edge: 'line', align: 'right' });
+  if (pushSet.size) uiText('position on a miss', x0 + B + gap - 2, y + 35, { color: HY.dim, edge: 'line', align: 'right' });
 }
 
 // ---------------------------------------------------------------- the command menu
@@ -1653,27 +1653,31 @@ const Menu = {
   subRow: 0, swapIn: null, itemRow: 0, moreRow: 0,
   pouchLeft() { const P = fightPouch(App.F) || {}; return POUCH_ORDER.reduce((n, id) => n + (P[id] || 0), 0); },
   // (v0.48.0) can this bottle be used now: one left, and someone it can go to
-  itemOk(id) { const P = fightPouch(App.F) || {}; return (P[id] || 0) > 0 && App.F.units.some(u => u.side === 'hero' && this.itemHelps(id, u)); },
+  itemOk(id) { const P = fightPouch(App.F) || {}; return (P[id] || 0) > 0 && App.F.units.some(u => this.itemHelps(id, u)); },
   // (2026-12-23) would it do anything for u: a Potion thrown to someone at full HP was spent, and the turn with it, though the card had said so
   itemHelps(id, u) {
-    const I = POUCH[id]; if (!pouchFits(id, u)) return false; if (I.raise) return true;
+    const I = POUCH[id]; if (u.side !== 'hero') return itemFoeOk(App.F, id, u);          // (Bad Medicine, js/item-boons.js)
+    if (!pouchFits(id, u)) return false; if (I.raise) return true;
     const live = App.F.living('hero');
     return !!((I.heal && u.hp < u.hpMax) || (I.focus && u.focus < FOCUS_MAX) || (I.cleanse && (Object.keys(u.fx || {}).some(fxCurable) || u.slow || u.bleed)) || (I.unburn && live.some(h => h.place || (h.fx && h.fx.burn))) || (I.unstatic && u.static > 0));
   },
   // who needs it most, for where the aim starts
   itemFor(id, L) {
-    const I = POUCH[id], want = u => (this.itemHelps(id, u) ? 10 : 0) + (I.heal ? 1 - u.hp / u.hpMax : I.focus ? 1 - u.focus / FOCUS_MAX : I.unstatic ? (u.static || 0) / 10 : 0);
+    const I = POUCH[id], want = u => (u.side !== 'hero' ? 5 : 0) + (u.side === 'hero' && this.itemHelps(id, u) ? 10 : 0) + (u.side !== 'hero' ? 0 : I.heal ? 1 - u.hp / u.hpMax : I.focus ? 1 - u.focus / FOCUS_MAX : I.unstatic ? (u.static || 0) / 10 : 0);
     return L.reduce((b, u, j) => (want(u) > want(L[b]) ? j : b), 0);
   },
   // what a bottle would do to u, for the aiming slab
   itemSays(id, u) {
-    const I = POUCH[id];
-    if (I.raise) return 'back up with ' + Math.max(1, Math.round(u.hpMax * I.raise)) + ' HP';
+    if (u.side !== 'hero') return ITEM_FOE[id].says;
+    return itemWith(App.F, this.hero(), id, itemIsLast(App.F, id), I => this.itemWords(I, u));          // (as strong as it is in these hands)
+  },
+  itemWords(I, u) {
+    if (I.raise) return 'revives with ' + Math.max(1, Math.round(u.hpMax * I.raise)) + ' HP';
     if (I.heal) { const n = Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal)); const fo = I.focus ? Math.min(FOCUS_MAX - u.focus, I.focus) : 0; return [n ? 'heals ' + n : '', fo > 0 ? '+' + fo + ' Focus' : ''].filter(Boolean).join(', ') || 'Already at full HP'; }
     if (I.focus) { const n = Math.min(FOCUS_MAX - u.focus, I.focus); return n ? '+' + n + ' Focus' : 'Focus already full'; }
-    if (I.unburn) return App.F.living('hero').some(h => h.place || (h.fx && h.fx.burn)) ? 'puts the fire out for everyone' : 'nothing is burning';
-    if (I.unstatic) return u.static ? '-' + u.static + ' Static, +' + Math.min(FOCUS_MAX - u.focus, u.static) + ' Focus' : 'no Static on them';
-    return Object.keys(u.fx || {}).some(fxCurable) || u.slow || u.bleed ? 'cures their curable effects' : 'nothing to cure';
+    if (I.unburn) return App.F.living('hero').some(h => h.place || (h.fx && h.fx.burn)) ? 'ends Burn and fires for all allies' : 'nothing is burning';
+    if (I.unstatic) return u.static ? '-' + u.static + ' Static, +' + Math.min(FOCUS_MAX - u.focus, u.static) + ' Focus' : 'no Static';
+    return Object.keys(u.fx || {}).some(fxCurable) || u.slow || u.bleed ? 'cures all curable effects' : 'nothing to cure';
   },
   sel(mode = this.mode) { return mode === 'more' ? this.moreRow : mode === 'items' ? this.itemRow : mode === 'lore' ? this.loreRow : mode === 'skills' ? this.skillRow : mode === 'swap' || mode === 'swapOut' ? this.subRow : this.row; },
   cur() { const r = this.rows(); return r[this.sel()]; },
@@ -1689,7 +1693,7 @@ const Menu = {
     const m = this.mode === 'target' && this.previewMove(), F = App.F, u = F.turn, t = m && F.units[this.targetId()]; if (!m || !m.blows || !u || !t) return undefined;
     const out = [], I = m.pouch && POUCH[m.pouch];
     if (I && I.raise && t.down) out.push([t, { raise: true }]);          // the pouch: Rising Ash, Clearwater
-    if (I && I.cleanse) out.push([t, { clear: true }]);
+    if (I && I.cleanse && t.side === 'hero') out.push([t, { clear: true }]);
     for (const b of m.blows) {
       if (b.raise && !modsOf(F, u).upNoon) for (const h of F.units) if (h.side === 'hero' && h.down) out.push([h, { raise: true }]);
       if (b.cleanse) for (const h of b.healParty ? F.living('hero') : [t]) out.push([h, b.cleanse === 'last' ? { clearLast: true } : { clear: true }]);
@@ -1725,7 +1729,7 @@ const Menu = {
     const F = App.F, pick = this.mode === 'target' && this.pick, m = pick && pick.move;
     if (m?.self) return [this.hero()];
     const units = pick && pick.item
-      ? F.units.filter(u => u.side === 'hero' && pouchFits(pick.item, u))
+      ? F.units.filter(u => (u.side === 'hero' ? pouchFits(pick.item, u) : itemFoeOk(F, pick.item, u)))
       : F.living(m?.ally ? 'hero' : 'enemy').filter(h =>
         !(m?.resCost && F.turn && h.side === 'hero' && !m.party && F.turn.chime < F.resOf(m, F.turn, h)));
     return units.sort((a, b) => a.x - b.x || a.y - b.y);
@@ -1749,6 +1753,8 @@ const Menu = {
     if (m.self) return 'self'; // Mist Veil also has the party flag.
     if (m.all) return 'all';
     if (m.party && m.blows?.some(b => b.raise)) return 'fallen';
+    // (Room in the Boat: the first item goes to all of them)
+    if (m.pouch && App.F.mods.itemAll && !App.F.itemAllUsed && App.F.units[this.targetId()]?.side === 'hero') return POUCH[m.pouch].raise ? 'fallen' : 'party';
     if (m.party || (m.pouch && POUCH[m.pouch].unburn) ||
         (m.ally && fightKin(this.hero())?.party && m.blows?.some(b => b.heal))) return 'party';
     return 'one';
@@ -1811,20 +1817,20 @@ const Menu = {
         const F = App.F;
         if (!F.bench?.length) return 'No one is on the bench.';
         if (!F.bench.some(q => !q.down)) return 'Everyone on the bench is down.';
-        return F.swapLock != null && F.stats.turns <= F.swapLock ? 'You already swapped this turn.' : "You can't swap right now.";
+        return F.swapLock != null && F.stats.turns <= F.swapLock ? 'Already swapped this turn.' : 'Swapping is not possible right now.';
       }
       if (c.id === 'whistle') return 'Whistle: already used this fight';
-      if (c.id === 'items') return this.pouchLeft() ? 'Item: none of them would help anyone right now' : 'Item: the pouch is empty. Fights drop more';
-      if (c.id === 'item') return c.n ? (POUCH[c.item].raise ? 'No one has fallen' : 'No one it can help right now') : 'None left. Fights drop more';
+      if (c.id === 'items') return this.pouchLeft() ? 'Items: no item has an effect right now' : 'Items: none left in this fight';
+      if (c.id === 'item') return c.n ? (POUCH[c.item].raise ? 'No one has fallen' : 'No effect on anyone right now') : 'None left in this fight';
     }
     if (!m || !u || this.can(c)) return null;
     if (upNoMarks(u, m)) return 'Unmasked: no new Marks right now';
     if (c.id !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return 'Silenced: no spells or songs right now';
     if (c.id !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return 'Smothered: no fire skills right now';
-    if (m.resCost && u.chime < App.F.resOf(m, u)) return `Needs ${App.F.resOf(m, u)} Resonance (you have ${u.chime}). Her attack and songs build it`;
-    if (m.ult && App.F.odOn) return 'Not ready: its ring is at ' + Math.floor(u.od) + '%. ' + OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short;          // (v0.62.0)
+    if (m.resCost && u.chime < App.F.resOf(m, u)) return `Needs ${App.F.resOf(m, u)} Resonance (current: ${u.chime}). Celestia's attack and songs build Resonance`;
+    if (m.ult && App.F.odOn) return 'Not ready: the ring is at ' + Math.floor(u.od) + '%. ' + OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short;          // (v0.62.0)
     const cost = App.F.costOf(m);
-    if (cost > u.focus) return `Needs ${cost} Focus (you have ${u.focus}). Clean presses in Attack and clean blocks earn it`;
+    if (cost > u.focus) return `Needs ${cost} Focus (current: ${u.focus}). Clean presses in Attack and clean blocks earn Focus`;
     return null;
   },
   // (v0.85.1) the row just chosen: a white flash over it, pushed a few pixels forward, its frame opening out, gone in 0.16 s
@@ -2008,26 +2014,26 @@ const Menu = {
     const c = this.cur();
     // (v0.45.0) the Lore menu: where each move came from, or how to learn the ones still locked
     const source = this.mode === 'lore' && c.from ? (c.from === 'sable' ? '' : 'the ') + LORE[c.from].name.replace(/^The /, '') : '';
-    if (this.mode === 'lore' && c.locked) { const met = Bank.seen[c.from] && Bank.seen[c.from].met; return met ? 'Study ' + source + ', watch the move, then win the fight.' : "You haven't met the enemy that teaches this move yet."; }
+    if (this.mode === 'lore' && c.locked) { const met = Bank.seen[c.from] && Bank.seen[c.from].met; return met ? 'Study ' + source + ', watch the move, then win the fight.' : 'The enemy that teaches this move has not been met yet.'; }
     const why = this.whyNot(c);
     if (why) return why;
     if (this.mode === 'lore' && c.move) return 'From ' + source + '. ' + c.move.hint;
-    if (this.mode === 'items') return c.id === 'back' ? 'Back to the commands' : POUCH[c.item].name + ': ' + POUCH[c.item].hint + ' No press. Quick';
-    if (c.id === 'items') return 'Items: use something from the pouch on one of the party. No press';
+    if (this.mode === 'items') return c.id === 'back' ? 'Back to the commands' : POUCH[c.item].name + ': ' + POUCH[c.item].hint + ' No press needed. A quick move.';
+    if (c.id === 'items') return (itemFreeBy(App.F, this.hero()) ? 'Items: this one does not end the turn' : 'Items: refilled every fight. Using one takes a turn') + '. No press needed';
     if (c.id === 'whistle') return c.move.hint;
     if (c.id === 'more') { const F = App.F, L = (F.bench && F.bench.length ? ['Swap'] : []).concat(F.mods.whistle ? ['Whistle'] : [], ['Brace', 'Analyze'], autoOpen() ? ['Auto'] : []); return 'More: ' + L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1]; }
     if (this.mode === 'more' && c.id === 'back') return 'Back to the commands';
-    if (this.mode === 'swap') return c.id === 'back' ? 'Back to the commands' : c.u.down ? 'Down: they can\'t fight right now' : 'Swap: ' + c.u.name + ' comes in from the bench';
-    if (this.mode === 'swapOut') return c.id === 'back' ? 'Back' : c.u === App.F.turn ? 'Swap them out. ' + this.swapIn.name + ' takes this turn' : 'Swap them out. It costs no turn';
-    if (c.id === 'swap') return 'Swap: bring someone in from the bench, once a turn. Swapping the one whose turn it is hands them the turn';
-    if (this.mode === 'skills' && c.id === 'lore') return 'Lore: moves she learned by watching monsters. Study one, then watch what it does';
-    if (this.mode === 'skills' || this.mode === 'lore') return c.move ? c.move.hint : c.id === 'back' && this.mode === 'lore' ? 'Back to her skills' : 'Back to the commands';
-    if (c.id === 'lore') return 'Lore: moves she learned by watching monsters. Study one, then watch what it does';
+    if (this.mode === 'swap') return c.id === 'back' ? 'Back to the commands' : c.u.down ? 'Down: this fighter cannot be swapped in' : 'Swap: ' + c.u.name + ' comes in from the bench';
+    if (this.mode === 'swapOut') return c.id === 'back' ? 'Back' : c.u === App.F.turn ? 'Swap out this fighter. ' + this.swapIn.name + ' takes this turn' : 'Swap out this fighter. Costs no turn';
+    if (c.id === 'swap') return 'Swap: bring in a fighter from the bench, once per turn. If the current fighter is swapped out, the new fighter takes the turn';
+    if (this.mode === 'skills' && c.id === 'lore') return 'Lore: moves Tess learned from enemies. Study an enemy, see its special move, then win the fight';
+    if (this.mode === 'skills' || this.mode === 'lore') return c.move ? c.move.hint : c.id === 'back' && this.mode === 'lore' ? 'Back to Skills' : 'Back to the commands';
+    if (c.id === 'lore') return 'Lore: moves Tess learned from enemies. Study an enemy, see its special move, then win the fight';
     if (c.id === 'attack' && c.move.hint) return 'Attack: ' + c.move.hint;
-    if (c.id === 'ult') return this.can(c) ? 'Ultimate: ' + c.move.hint : (App.F.odOn ? 'Ultimate: ' + this.whyNot(c) : `Ultimate: needs ${c.move.cost} Focus. Clean presses in Attack and clean blocks earn it`);
-    if (c.id === 'analyze') return 'Analyze: look an enemy over (its stats, good and bad effects). It costs no turn';
-    if (c.id === 'auto') return 'Auto: the party picks its own moves. You still press. Tab stops it';
-    return c.id === 'brace' ? 'Brace: take less damage until your next turn, and gain Focus' : c.id === 'skills' ? 'Skills spend Focus. Clean presses in Attack and clean blocks earn it'
+    if (c.id === 'ult') return this.can(c) ? 'Ultimate: ' + c.move.hint : (App.F.odOn ? 'Ultimate: ' + this.whyNot(c) : `Ultimate: needs ${c.move.cost} Focus. Clean presses in Attack and clean blocks earn Focus`);
+    if (c.id === 'analyze') return 'Analyze: shows an enemy\'s HP, stats and effects. Costs no turn';
+    if (c.id === 'auto') return 'Auto: the party picks its own moves. Presses are still manual. Tab turns Auto off';
+    return c.id === 'brace' ? 'Brace: take less damage until your next turn, and gain Focus' : c.id === 'skills' ? 'Skills cost Focus. Clean presses in Attack and clean blocks earn Focus'
       : 'Attack: hits one enemy 3 times, 4 if every press is clean. Clean presses earn Focus';
   },
   // What the chosen move would do to the aimed enemy with every press clean and no crits: the least and
@@ -2053,13 +2059,13 @@ const Menu = {
     else if (nb && !m.ult) groups.push({ s: nb + (m.kind === 'cast' ? ' keys' : ' presses') + ' to charge, then', n: 1 });
     for (const b of (m.blows || []).filter(b => !b.beat)) { const s = of(b), g = groups[groups.length - 1]; if (g && g.s === s) g.n++; else groups.push({ s, n: 1 }); }
     const scale = groups.map(g => g.s + (g.n > 1 ? ' x' + g.n : '')).join(', then ').replace('then, then', 'then');
-    const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.self ? 'SELF' : m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'EVERY ENEMY' : '', m.el ? m.el.toUpperCase() : ''].filter(Boolean).join('  ·  ');
+    const tags = [(m.blows || []).length ? '' : 'NO ATTACK', m.self ? 'SELF' : m.party ? 'WHOLE PARTY' : m.ally ? 'ALLY' : '', m.all ? 'ALL ENEMIES' : '', m.el ? m.el.toUpperCase() : ''].filter(Boolean).join('  ·  ');
     // (2026-12-12) her Echoes get a line each under the note (magefx.js echoLines), lit when she holds the one it consumes
     const u = App.F && App.F.turn;
-    let note = m === MOVES.brace ? `Take half damage until your next turn. Gain ${BRACE_FOCUS} Focus.${u && u.bare && u.mods?.upMask ? ' Put your mask back on and keep your Marks.' : ''}` : m.note || '';
+    let note = m === MOVES.brace ? `Take half damage until your next turn. Gain ${BRACE_FOCUS} Focus.${u && u.bare && u.mods?.upMask ? ' Put the mask back on and keep the Marks.' : ''}` : m.note || '';
     // In the full swap battle, partners can run in from the bench. A swap attack alone doesn't lift the restriction.
     if (m.pair && App.F && (App.F.five || App.F.comeIn && !App.F.swapOnly)) {
-      note = note.replace(' Both must be in the front three.', App.F.five ? '' : ' Your partner can join from the bench.');
+      note = note.replace(' Both must be in the front three.', App.F.five ? '' : ' The partner can join from the bench.');
     }
     return { scale, tags, up: u && typeof upLines === 'function' ? upLines(u.kind, m) : [], note, echo: echoLines(m, (u && u.echoes) || [], !!(u && u.mods && u.mods.upAny)) };
   },
@@ -2103,7 +2109,7 @@ const Menu = {
       const ly = AH - 80 - this.lift();
       uiSlab(this.X + dx, ly, 160, 20);
       uiText(m.name, this.X + 8 + dx, ly + 14, { color: HY.cream });
-      uiText(m.self ? (this.hero() && ['hero', 'duelist'].includes(this.hero().kind) ? 'Himself' : 'Herself') : m.party ? 'The whole party' : m.all ? 'Every enemy' : m.ally ? 'Choose who' : 'Choose a target', this.X + 148 + dx, ly + 14, { color: HY.dim, align: 'right' });
+      uiText(m.self ? (this.hero() && ['hero', 'duelist'].includes(this.hero().kind) ? 'Himself' : 'Herself') : m.party ? 'The whole party' : m.all ? 'All enemies' : m.ally ? 'Choose an ally' : 'Choose a target', this.X + 148 + dx, ly + 14, { color: HY.dim, align: 'right' });
       if (u) this.drawTarget(u, m, t);
       return;
     }
@@ -2139,7 +2145,7 @@ const Menu = {
       if (rc) {
         const cx = b.x + b.w - 60 - (rc > 4 ? (rc - 4) * 9 : 0) + dx;
         for (let k = 0; k < rc; k++) focusPip(cx + k * 9, y + 3, ok ? (lit && Math.floor(t * 8 - k) % 8 === 0 ? '#fff6dc' : '#ffd27a') : '#5a5060');
-        Tips.add(cx - 3, y + 1, rc * 9 + 2, 12, 'FOCUS: ' + rc, ok ? 'What it costs. ' + GLOSS.focus.short : 'Not enough Focus yet. Clean presses in Attack earn it.', 'focus');
+        Tips.add(cx - 3, y + 1, rc * 9 + 2, 12, 'FOCUS: ' + rc, ok ? 'Focus cost of this move.' : 'Not enough Focus. Clean presses in Attack earn Focus.', 'focus');
         // the kind of press, or what is missing when it can't be afforded (in red: red means "can't")
         const tag = r.move.string ? 'KEYS' : r.move.sweep ? 'SWEEP' : r.move.kind.toUpperCase();
         uiText(ok ? tag : `NEED ${rc}`, cx - 6, y + 10, { color: ok ? '#c8a080' : '#e8503a', align: 'right' });
@@ -2179,7 +2185,7 @@ const Menu = {
         } else {
         const rc = App.F.costOf(r.move), x0 = cx + cw - 8 - (rc - 1) * 8;
         for (let q = 0; q < rc; q++) focusPip(x0 + q * 8, cy + 5, ok ? (lit && Math.floor(t * 8 - q) % 8 === 0 ? '#fff6dc' : '#ffd27a') : q < (u ? u.focus : 0) ? '#a88a5a' : '#5a5060');
-        Tips.add(x0 - 3, cy + 2, rc * 8 + 2, 12, 'FOCUS: ' + rc, ok ? 'What it costs. ' + GLOSS.focus.short : 'Not enough Focus yet. Clean presses in Attack earn it.', 'focus');
+        Tips.add(x0 - 3, cy + 2, rc * 8 + 2, 12, 'FOCUS: ' + rc, ok ? 'Focus cost of this move.' : 'Not enough Focus. Clean presses in Attack earn Focus.', 'focus');
         }
       }
       if (r.id === 'attack' && r.move) { const sc = speedClass(r.move.delay); uiSpeed(cx + cw - 14, cy + 5, sc.n); Tips.add(cx + cw - 18, cy + 2, 16, 12, 'SPEED: ' + sc.name, GLOSS.speed.short, 'speed'); }
@@ -2195,7 +2201,7 @@ const Menu = {
     const eva = early ? Math.round(fightEva(F, u) * 10) / 10 : u.st.eva;
     const stat = [['STR', u.st.str], ['DEF', u.st.def], ['RES', u.st.res], ['SPD', u.spd]].concat(u.st.eva || eva ? [['EVA', eva + '%']] : []).concat(fightPlate(u) ? [['PLATE', fightPlate(u)]] : []);
     const els = ARCHIVE_ELS.map(([el, name]) => [name, early ? FirstFeedback.affinity(F, u, el) : Bank.affOf(u.kind, el, F)]), weak = els.filter(e => e[1] === 'weak').map(e => e[0]), res = els.filter(e => e[1] === 'resist').map(e => e[0]);
-    const elLine = early && FirstFeedback.captive(F, u) ? 'Fire or magic melts the ice.' : u.studied && u.upWeakAll ? 'Weak: every element' : weak.length || res.length ? [weak.length ? 'Weak: ' + weak.join(', ') : '', res.length ? 'Resists: ' + res.join(', ') : ''].filter(Boolean).join('  ·  ') : 'Elements: try spells on it to learn';
+    const elLine = early && FirstFeedback.captive(F, u) ? 'Fire or magic melts the ice.' : u.studied && u.upWeakAll ? 'Weak: every element' : weak.length || res.length ? [weak.length ? 'Weak: ' + weak.join(', ') : '', res.length ? 'Resists: ' + res.join(', ') : ''].filter(Boolean).join('  ·  ') : 'Elements: spells reveal weaknesses';
     const rows = S.map(q => ({ q, L: uiWrapLines(q.desc, IW - 14, o) }));
     if (u.marks > 0) rows.unshift({ marks: true, L: uiWrapLines(marksNote(F, u), IW - 14, o) });
     const Y = 90, fits = rs => 76 + rs.reduce((n, r) => n + 13 + r.L.length * 10, 0) + (rs.length ? 4 : 12) <= AH - 42 - Y;
@@ -2247,7 +2253,7 @@ const Menu = {
     const friend = u.side === 'hero', blows = m.blows || [], heals = blows.some(q => q.heal || q.healParty);
     uiBar(X + 18, Y + 22, 102, 4, u.hp / u.hpMax, friend ? HY.hp : HY.scarf);
     const item = m.pouch && POUCH[m.pouch];
-    const gain = item?.raise ? Math.max(1, Math.round(u.hpMax * item.raise)) : item?.heal ? Math.ceil(u.hpMax * item.heal) : heals ? dmg : 0;
+    const gain = item ? itemWith(F, Menu.hero(), m.pouch, itemIsLast(F, m.pouch), I => I.raise ? Math.max(1, Math.round(u.hpMax * I.raise)) : I.heal ? Math.ceil(u.hpMax * I.heal) : 0) : heals ? dmg : 0;
     // The Bearer's ice takes fixed damage. Don't apply the normal random spread.
     const delta = friend ? gain : captive ? -Math.round((dmg + most) / 2) : -dmg;
     if (delta && (friend || Math.floor(t * 4) % 2 === 0)) {
@@ -2270,7 +2276,7 @@ const Menu = {
     const fin = blows[blows.length - 1] || {};
     const range = dmg === most ? String(dmg) : dmg + '-' + most;
     const each = m.all || this.targetScope() === 'party' || blows.some(q => q.healParty || q.ward) ? ' each' : '';
-    uiText(m.pouch ? this.itemSays(m.pouch, u) : fin.ward ? `wards ${range} each` : m.ally || m.party ? (heals ? (dmg ? `heals ${range}` + each : 'Already at full HP') : foreseeGift(m, u)) : dmg ? (u.side === 'enemy' && u.minHp > 0 && u.hp <= u.minHp ? 'It can\'t fall yet' : u.side === 'enemy' && dmg >= u.hp && (!(u.minHp > 0) || (KITS[u.kind].yields && !KITS[u.kind].holds)) ? 'beats it if clean' : `clean ${range}` + each) : '', R, Y + 41, { color: HY.gold, align: 'right' });
+    uiText(m.pouch ? this.itemSays(m.pouch, u).replace(/^(heals|\+).*/, w => w + each) : fin.ward ? `wards ${range} each` : m.ally || m.party ? (heals ? (dmg ? `heals ${range}` + each : 'Already at full HP') : foreseeGift(m, u)) : dmg ? (u.side === 'enemy' && u.minHp > 0 && u.hp <= u.minHp ? 'Cannot fall yet' : u.side === 'enemy' && dmg >= u.hp && (!(u.minHp > 0) || (KITS[u.kind].yields && !KITS[u.kind].holds)) ? 'defeated if clean' : `clean ${range}` + each) : '', R, Y + 41, { color: HY.gold, align: 'right' });
     // a spell's element against it: learned by trying, '?' until then
     if (marks || rescue) uiText(marks || rescue, X + 16, Y + (plate ? 65 : 53) + elRow, { color: rescue ? HY.gold : '#d4baff' });
     if (elRow) {
@@ -2284,7 +2290,7 @@ const Menu = {
       uiText('PLATE', X + 16, Y + 53, { color: HY.dim });
       plateMark(X + 52, Y + 46, plate, !u.broken);
       const note = early && !u.broken && FirstFeedback.plate(u, m);
-      uiText(u.broken ? 'plate broken off' : note || 'off each physical blow', R, Y + 53, { color: u.broken ? HY.hot[1] : note ? HY.gold : HY.dim, align: 'right' });
+      uiText(u.broken ? 'plate broken off' : note || 'less per physical hit', R, Y + 53, { color: u.broken ? HY.hot[1] : note ? HY.gold : HY.dim, align: 'right' });
     }
   },
 };
@@ -2299,30 +2305,30 @@ const Options = {
   open: false, row: 0, tab: 'battle',
   rows: [
     { label: 'Stop the lesson', tab: null, only: () => App.screen === 'fight' && App.runKind === 'lesson' && typeof Tutorial !== 'undefined' && Tutorial.course && Tutorial.leavable(), get: () => '', step() { Options.open = false; Sfx.play('uiBack'); Tutorial.done(); }, hint: 'Leave this lesson and go back to the Yard.' },          // (2026-12-10: Escape no longer stops it)
-    { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: you can press much earlier or later and it still counts. A CLEAN press is as hard as on Generous.' : 'How exact your presses have to be.' },
-    { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise it if well-timed presses are judged late.' },
+    { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count much earlier or later. CLEAN timing is the same as on Generous.' : 'How precise presses must be.' },
+    { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise the offset if well-timed presses are judged late.' },
     { label: 'Time to read keys', tab: 'battle', get: () => ({ off: 'Off', short: 'Short' })[Settings.prep] || 'Normal', step(d) { const L = ['off', 'short', 'normal'], i = Math.max(0, L.indexOf(Settings.prep || 'normal')); Settings.prep = L[(i + d + 3) % 3]; }, hint: 'Extra time to read the keys of spells and ultimates.' },          // (2026-12-13: F.readT, engine.js readRoom)
-    { label: 'Battle speed', tab: 'battle', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play out. Slower gives you more time to press.' },          // (v0.56.0)
+    { label: 'Battle speed', tab: 'battle', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play. Slower speeds give more time to press.' },          // (v0.56.0)
     { label: 'Enemy HP', tab: 'battle', get: () => (Settings.foeHp ? 'Numbers' : 'Bar only'), step() { Settings.foeHp = !Settings.foeHp; }, hint: 'Show the exact HP of each enemy next to its bar.' },          // (v0.86.0)
-    { label: 'Enemy moves', tab: 'battle', get: () => (Settings.foeTells === false ? 'Name only' : 'Name and words'), step() { Settings.foeTells = Settings.foeTells === false; }, hint: 'When an enemy starts a move, a line says what it is doing and what to watch for.' },          // (2026-12-10, js/foetells.js)
+    { label: 'Enemy moves', tab: 'battle', get: () => (Settings.foeTells === false ? 'Name only' : 'Name and tip'), step() { Settings.foeTells = Settings.foeTells === false; }, hint: 'What shows when an enemy starts a move. The tip says what to watch for.' },          // (2026-12-10, js/foetells.js)
     { label: 'Text speed', tab: 'display', get: () => ({ slow: 'Slow', normal: 'Normal', fast: 'Fast', instant: 'Instant' })[Settings.textSpeed] || 'Normal', step(d) { const L = ['slow', 'normal', 'fast', 'instant'], i = L.indexOf(Settings.textSpeed); Settings.textSpeed = L[clamp((i < 0 ? 1 : i) + d, 0, 3)]; }, hint: 'How fast words appear in scenes and talk. Hold Space to skip ahead.' },          // (v0.56.0)
-    { label: 'In town', tab: 'display', get: () => (Settings.townRun === false ? 'Walk' : 'Run'), step() { Settings.townRun = Settings.townRun === false; }, hint: 'How he moves along the town street. Shift switches it there too.' },          // (v0.85.0)
-    { label: 'Auto text', tab: 'display', get: () => (Settings.autoText ? 'On' : 'Off'), step() { Settings.autoText = !Settings.autoText; }, hint: 'Scenes and talk move on by themselves after each line.' },          // (v0.56.0)
+    { label: 'In town', tab: 'display', get: () => (Settings.townRun === false ? 'Walk' : 'Run'), step() { Settings.townRun = Settings.townRun === false; }, hint: 'Movement on the town street. Shift also switches between walking and running.' },          // (v0.85.0)
+    { label: 'Auto text', tab: 'display', get: () => (Settings.autoText ? 'On' : 'Off'), step() { Settings.autoText = !Settings.autoText; }, hint: 'Scenes and talk advance automatically after each line.' },          // (v0.56.0)
     { label: 'Press timings', tab: 'battle', get: () => (Settings.practice ? 'On' : 'Off'), step() { Settings.practice = !Settings.practice; }, hint: 'Shows how early or late each press was (P).' },          // (v0.56.0: the ring itself is always shown)
     // (v0.32.0) volume in tenths: Off, 10% ... 100% (M and N still mute and unmute)
-    { label: 'Sound', tab: 'sound', get: () => (Settings.sound && Settings.sfxVol ? Settings.sfxVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.sound ? Settings.sfxVol : 0) + d, 0, 10); Settings.sfxVol = v || Settings.sfxVol; Settings.sound = v > 0; if (v) Settings.sfxVol = v; }, hint: 'Each move has its own wind-up and landing sound.' },
-    { label: 'Music', tab: 'sound', get: () => (Settings.music && Settings.musicVol ? Settings.musicVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.music ? Settings.musicVol : 0) + d, 0, 10); Settings.music = v > 0; if (v) Settings.musicVol = v; }, hint: 'Songs played on recorded instruments (N).' },
-    { label: 'Hero\'s name', tab: 'display', only: () => App.screen !== 'title' && typeof Naming !== 'undefined', get: () => heroName(), step() { Options.open = false; Naming.ask(() => { Options.open = true; }, () => { Options.open = true; }); }, hint: 'Change what he is called in this save.' },          // (2026-12-13: js/names.js)
+    { label: 'Sound', tab: 'sound', get: () => (Settings.sound && Settings.sfxVol ? Settings.sfxVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.sound ? Settings.sfxVol : 0) + d, 0, 10); Settings.sfxVol = v || Settings.sfxVol; Settings.sound = v > 0; if (v) Settings.sfxVol = v; }, hint: 'Volume of sound effects (M).' },
+    { label: 'Music', tab: 'sound', get: () => (Settings.music && Settings.musicVol ? Settings.musicVol * 10 + '%' : 'Off'), step(d) { const v = clamp((Settings.music ? Settings.musicVol : 0) + d, 0, 10); Settings.music = v > 0; if (v) Settings.musicVol = v; }, hint: 'Volume of music (N).' },
+    { label: 'Hero\'s name', tab: 'display', only: () => App.screen !== 'title' && typeof Naming !== 'undefined', get: () => heroName(), step() { Options.open = false; Naming.ask(() => { Options.open = true; }, () => { Options.open = true; }); }, hint: 'Change the hero\'s name in this save.' },          // (2026-12-13: js/names.js)
     { label: 'Depth blur', tab: 'display', get: () => (Settings.blur ? 'On' : 'Off'), step() { Settings.blur = !Settings.blur; }, hint: 'Softens the top and bottom of the stage.' },
     // (v0.83.0) the practice fight's R and T, here rather than on the crowded key bar (2026-12-15: on every tab, the Practice tab gone)
     { label: 'Restart this fight', tab: null, only: () => App.screen === 'fight' && !App.runKind, get: () => '', step() { Options.open = false; App.overAt = 0; newFight(); }, hint: 'Start this fight again (R).' },
-    { label: 'Back to town', tab: null, only: () => App.screen === 'fight' && !App.runKind, get: () => '', step() { Options.open = false; Sfx.play('uiBack'); leavePractice(); }, hint: 'Leave this fight for town (T).' },
+    { label: 'Back to town', tab: null, only: () => App.screen === 'fight' && !App.runKind, get: () => '', step() { Options.open = false; Sfx.play('uiBack'); leavePractice(); }, hint: 'End this fight and return to town (T).' },
     { label: 'Motion', tab: 'display', get: () => (Settings.motion === 'reduced' ? 'Reduced' : 'Full'), step() { Settings.motion = Settings.motion === 'reduced' ? 'full' : 'reduced'; }, hint: 'Reduced: menus appear at once, and the camera shakes less.' },
-    { label: 'Controls', tab: 'help', get: () => '', step() { Controls.open = true; Controls.row = 0; Controls.wait = false; }, hint: 'Choose your own keys.' },
-    { label: 'Mute in background', tab: 'sound', get: () => (Settings.bgQuiet ? 'On' : 'Off'), step() { Settings.bgQuiet = !Settings.bgQuiet; }, hint: 'Silence the game while you are in another tab.' },
+    { label: 'Controls', tab: 'help', get: () => '', step() { Controls.open = true; Controls.row = 0; Controls.wait = false; }, hint: 'Change the key for each action.' },
+    { label: 'Mute in background', tab: 'sound', get: () => (Settings.bgQuiet ? 'On' : 'Off'), step() { Settings.bgQuiet = !Settings.bgQuiet; }, hint: 'Mute the game while it is in a background tab.' },
     { label: 'Fullscreen', tab: 'display', get: () => (document.fullscreenElement ? 'On' : 'Off'), step() { toggleFullscreen(); }, hint: 'Fill the screen (F). Esc stays in the game; hold Esc to leave.' },
-    { label: 'Glossary', tab: 'help', get: () => '', step() { Glossary.show(); }, hint: 'Review effects, battle rules and lessons you have discovered.' },
-    { label: 'Back to title', tab: null, only: () => App.screen === 'town', get: () => '', step() { Options.open = false; Bank.save(); Title.open(); }, hint: 'Go back to the title screen to change save slot. Everything is saved.' },          // (2026-12-10: save slots)
+    { label: 'Glossary', tab: 'help', get: () => '', step() { Glossary.show(); }, hint: 'Discovered effects, battle rules and lessons.' },
+    { label: 'Back to title', tab: null, only: () => App.screen === 'town', get: () => '', step() { Options.open = false; Bank.save(); Title.open(); }, hint: 'Return to the title screen to change save slot. Progress is saved.' },          // (2026-12-10: save slots)
     { label: 'Close', tab: null, get: () => '', step() { Options.open = false; }, hint: '' },
 
   ],
@@ -2487,7 +2493,7 @@ function shownKey(k) {
 const keyWords = s => (s && (App.padUsed || Object.keys(Settings.keys || {}).length) ? s.replace(/\b(Space|Shift)\b/g, w => { const n = shownKey(w.toUpperCase()); return n === 'SPACE' ? 'Space' : n === 'SHIFT' ? 'Shift' : n; }) : s);
 const Controls = {
   open: false, row: 0, wait: false, X: 150, Y: 22, W: 340, H: 314, RH: 16,
-  rows() { return KEY_ACTIONS.concat([['reset', 'Put every key back', ''], ['close', 'Back', '']]); },
+  rows() { return KEY_ACTIONS.concat([['reset', 'Reset all keys', ''], ['close', 'Back', '']]); },
   set(a, code) {
     const K = Settings.keys = Object.assign({}, Settings.keys || {});
     for (const k in K) if (K[k] === code && k !== a) delete K[k];          // (a key does one thing)
@@ -2649,7 +2655,7 @@ const Glossary = {
     const back = shownKey('ESC') + (Options.open ? ' back to Help' : ' close');
     if (!e) {
       uiText('No entries yet', X + W / 2, Y + 136, { color: HY.gold, align: 'center', track: 1 });
-      uiText('Effects and lessons appear here as you discover them.', X + W / 2, Y + 155, { color: HY.body, align: 'center' });
+      uiText('Effects and lessons appear here once discovered.', X + W / 2, Y + 155, { color: HY.body, align: 'center' });
       uiText(shownKey('SPACE') + ' or click to go back', X + W / 2, Y + H - 16, { color: HY.faint, align: 'center' });
       return;
     }
@@ -2931,8 +2937,8 @@ function boot() {
     else if (QWER_KEYS[e.code] && keyedNow()) gamePress(QWER_KEYS[e.code], e.timeStamp);
     else if (e.code === 'KeyR' && App.runKind && typeof HowClose !== 'undefined' && HowClose.easier()) { /* (2026-12-23) a step easier, from the DEFEATED screen */ }
     // (v0.56.0) asked first, unless the fight is already over
-    else if (e.code === 'KeyR' && !App.runKind) { const go = () => { App.overAt = 0; newFight(); }; if (App.F.over) go(); else Confirm.ask('Start this fight again?', go); }
-    else if (e.code === 'KeyT' && !App.runKind) { const go = () => { Sfx.play('uiBack'); leavePractice(); }; if (App.F.over) go(); else Confirm.ask('Leave this fight for town?', go); }
+    else if (e.code === 'KeyR' && !App.runKind) { const go = () => { App.overAt = 0; newFight(); }; if (App.F.over) go(); else Confirm.ask('Restart this fight? Progress in this fight is lost.', go); }
+    else if (e.code === 'KeyT' && !App.runKind) { const go = () => { Sfx.play('uiBack'); leavePractice(); }; if (App.F.over) go(); else Confirm.ask('Return to town? Progress in this fight is lost.', go); }
     else if (ACT_KEYS.has(e.code)) pressAction(actionSource(e0), e);
     else if (DODGE_KEYS.has(e.code)) gamePress('dodge', e.timeStamp);
   });

@@ -248,10 +248,10 @@ if (typeof GLOSSARY !== 'undefined') {
     full: 'The sea covers the court. At the start of each of its turns, one broken plate grows back. {hero}\'s fire skills, landing in time, lower the tide one step.' });
   add({ id: 'tideMid', name: 'Mid tide', icon: 'tideMid', short: 'It can call the sea higher. Hit it with fire to lower the tide.',
     full: 'The sea covers half the court. It can call the tide higher, and then its broken plates grow back. {hero}\'s fire skills, landing in time, lower the tide one step.' });
-  add({ id: 'tideLow', name: 'Low tide', icon: 'tideLow', short: 'Dry plates: each Sunder breaks 1 more. It can\'t grow plates back.',
-    full: 'The sea is out and its shell is dry. Each Sunder that breaks a plate breaks one more, and it can\'t grow plates back. It will try to call the sea in again.' });
+  add({ id: 'tideLow', name: 'Low tide', icon: 'tideLow', short: 'Dry plates: each Sunder breaks 1 more. Cannot grow plates back.',
+    full: 'The sea is out and its shell is dry. Each Sunder that breaks a plate breaks one more, and it cannot grow plates back. It will try to call the sea in again.' });
   add({ id: 'capsized', name: 'On its back', icon: 'capsized', short: 'No plates until it gets up on its next turn.',
-    full: 'The hit that took it below half its health knocked it over. Its plates are under it, so every hit lands on its belly, until it heaves itself back up on its next turn.' });
+    full: 'The hit that took it below half HP knocked it over. Its plates are under it, so every hit lands on its belly, until it gets back up on its next turn.' });
 }
 // (main.js may load before or after this file: the game loads it after, the filming pages before)
 function sb2Icons() {

@@ -12,7 +12,7 @@ const Trophies = {
     const L = bookSorted().filter(k => foeRank(k) > 0).map(k => ({ k, n: felled(k), rank: foeRank(k) - 1 })).filter(q => q.n > 0);
     this.key = key; this.for = Bank.seen; return (this.L = L.filter(q => q.rank).concat(L.filter(q => !q.rank)));
   },
-  recs() { const R = (Bank.story && Bank.story.records) || {}, out = []; if (R.hit) out.push(['Hardest hit', R.hit, R.by && R.by[0] === 'party' ? 'the whole party, counter' : R.by && KITS[R.by[0]] ? KITS[R.by[0]].name + (MOVES[R.by[1]] ? ', ' + MOVES[R.by[1]].name : R.by[1] === 'counter' ? ', counter' : '') : '']); if ((Bank.story || {}).bestRow >= 5) out.push(['Most clean in a row', Bank.story.bestRow, '']); if (R.blocks) out.push(['Most clean blocks in a fight', R.blocks, '']); return out; },
+  recs() { const R = (Bank.story && Bank.story.records) || {}, out = []; if (R.hit) out.push(['Hardest hit', R.hit, R.by && R.by[0] === 'party' ? 'party counter' : R.by && KITS[R.by[0]] ? KITS[R.by[0]].name + (MOVES[R.by[1]] ? ', ' + MOVES[R.by[1]].name : R.by[1] === 'counter' ? ', counter' : '') : '']); if ((Bank.story || {}).bestRow >= 5) out.push(['Most clean presses in a row', Bank.story.bestRow, '']); if (R.blocks) out.push(['Most clean blocks in a fight', R.blocks, '']); return out; },
   any() { return this.list().length > 0 || this.recs().length > 0; },
   // (2026-12-23) by keys too: the arrows walk the faces (moving the mouse hands it back to the pointer)
   look: null, cols: 1,

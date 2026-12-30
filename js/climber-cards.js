@@ -16,7 +16,7 @@
       const back = () => { this.reward = R.keep; this.open('reward'); }; R.taken = e => { Run.gain(e); back(); };
       L = L.filter(r => r.label !== 'Take nothing').map(r => (r.boon && boonWho(r.boon) !== 'any' ? Object.assign({}, r, { act: () => { Run.gain(r.boon); back(); } }) : r)); return L.length ? L : [{ label: 'Go on', act: back }];
     }
-    if (R.trade && !R.svc && !R.whoFor && !R.copyFor && Run.s && svcWho(Run.s).some(k => svcHeld(Run.s, k).length)) { const i = L.findIndex(r => r.label === 'Take nothing'); L = L.slice(); L.splice(i < 0 ? L.length : i, 0, { label: "Climbers' Rule: trade a boon", sub: 'Give one up and pick a new one. You still get your pick from these', act: () => { R.trade = false; const keep = R; this.reward = { gold: 0, boons: [], title: "CLIMBERS' RULE", drops: [], embers: 0, svc: { kind: 'swap', who: undefined, price: 0 }, backTo: 'keep', keep, plain: 'Give one up, then pick a new one' }; this.open('reward'); this.sel = 0; } }); }
+    if (R.trade && !R.svc && !R.whoFor && !R.copyFor && Run.s && svcWho(Run.s).some(k => svcHeld(Run.s, k).length)) { const i = L.findIndex(r => r.label === 'Take nothing'); L = L.slice(); L.splice(i < 0 ? L.length : i, 0, { label: "Climbers' Rule: trade a boon", sub: 'Give one up and pick a new one. The pick from these stays', act: () => { R.trade = false; const keep = R; this.reward = { gold: 0, boons: [], title: "CLIMBERS' RULE", drops: [], embers: 0, svc: { kind: 'swap', who: undefined, price: 0 }, backTo: 'keep', keep, plain: 'Give one up, then pick a new one' }; this.open('reward'); this.sel = 0; } }); }
     return L;
   };
   const sv0 = svcRows; svcRows = function (UI2) {

@@ -53,7 +53,7 @@ const sg3M = (name, plan, o) => Object.assign({ name, who: 'arStag', ranged: tru
     arEnemy('arStag', {
       name: 'The White Stag in Winter', hp: 54000, str: 58, spd: 32, def: 12, res: 10, stagger: 84, weak: ['fire'], resist: ['frost'], x: SG3_X, y: 0, half: 'sg3Half', big: 'sg3Herd', late: ['sg3Trees'],
       moves: ['sg3Curtain', 'sg3Hoof', 'sg3Toss', 'sg3Back', 'sg3Trees', 'sg3Herd'], drill: ['sg3Curtain', 'sg3Hoof', 'sg3Toss', 'sg3Back', 'sg3Trees', 'sg3Herd'],
-      say: "Count the lit points on its antlers. That's how many hits are coming. Lights you block clean fall in the snow, and your next attack picks them up.",
+      say: "Count the lit points on its antlers: one point is one hit. Lights blocked clean fall in the snow, and the next attack picks them up for more damage.",
       ai: (F, u) => { const m = u.mem; if (!m.sgMet) { m.sgMet = true; if (!u.arHalf) return sfkSay(u, 'sg3First'); } if (u.arHalf && !m.sgIn) { m.sgIn = true; return sfkSay(u, 'sg3Trees'); } return sfkPick(F, u, (u.arHalf ? SECOND : FIRST)(u)); },
       set: (F, u, id) => { u.mem.sgMet = true; u.sgN = Math.max(sg3Lo(u), sg3N(u)); if (id === 'sg3Toss') u.sgN = Math.min(4, u.sgN); }, setHalf: (F, u) => { if (sg3N(u)) u.sgN = Math.max(3, u.sgN); },
       hit: (F, u, a, b) => { if (b.def.sgL != null && arBlock(b) && (u.sgSnow || 0) < 5) { u.sgSnow = (u.sgSnow || 0) + 1; fightEmit(F, 'sgDrop', { unit: u, to: b.tgt || a.target, n: u.sgSnow, i: b.def.sgL }); } },
@@ -62,8 +62,8 @@ const sg3M = (name, plan, o) => Object.assign({ name, who: 'arStag', ranged: tru
       auto: (F, u, id, m, t) => { const c = (m && m.cost) || 0; return (t.sgSnow || 0) * (0.8 + 1.2 * c + (m && m.ult ? 5 : 0)) + (sg3N(t) > 3 && t.stag != null && t.stagMax && t.stag / t.stagMax > 0.6 ? 2 * c : 0); },
     });
     arFights('arStag', 'arwinter');
-    sfkGloss([{ id: 'sgLit', name: 'Lit Points', icon: 'sgLit', short: 'How many times its next attack hits.', full: 'How many points of its antlers are lit. Its next attack hits that many times. Break its stance and it starts from the bottom again.' },
-      { id: 'sgSnow', name: 'Lights in the Snow', icon: 'sgSnow', short: 'The next of you to attack picks them up: 20% more damage for each.', full: 'Lights you blocked clean. The next of you to attack picks up all of them and does 20% more damage for each, with all of that move.' }]);
+    sfkGloss([{ id: 'sgLit', name: 'Lit Points', icon: 'sgLit', short: 'How many times its next attack hits.', full: 'How many points of its antlers are lit. Its next attack hits that many times. Breaking the stag starts the count from the bottom again.' },
+      { id: 'sgSnow', name: 'Lights in the Snow', icon: 'sgSnow', short: 'The next fighter to attack does 20% more damage for each light.', full: 'Lights that were blocked clean. The next fighter to attack picks up all of them, and that whole move does 20% more damage for each light.' }]);
     // its stance breaks: back to the bottom, there and then
     const ub0 = upBroke; upBroke = function (F, foe) { if (foe && foe.kind === 'arStag' && sg3N(foe)) { foe.sgN = sg3Lo(foe); fightEmit(F, 'sgLit', { unit: foe, n: foe.sgN, broke: true }); } return ub0.apply(this, arguments); };
     // whoever attacks next (on their own turn: a counter or a follow-up leaves them where they are) takes all of what's in the snow

@@ -161,10 +161,10 @@ function ntStatuses(F, u, add) {
   else if (u.side === 'hero') { const o = ntOf(F, u); if (o) add(o.ntRope.stone ? 'ntStone' : 'ntTied'); }
 }
 if (typeof GLOSSARY !== 'undefined') for (const e of [
-  { id: 'ntHolds', name: 'Holding the Rope', icon: 'ntHolds', short: 'She has two of you tied together. Any hit that gets past one also hurts the other.',
-    full: 'The Eel-Netter has tied two of your fighters together. When an enemy\'s hit gets past one of them, the other takes half the damage too. Block any hit CLEAN with either fighter and the rope is cut. Swapping one out or filling her stagger bar also works. Cut the rope while she is pulling on it and she falls over, so her next turn comes later.' },
-  { id: 'ntTied', name: 'Tied', icon: 'ntTied', short: 'Tied to another fighter. A hit that gets past one of you also does half its damage to the other.', full: 'This fighter is tied to another one. If an enemy\'s hit gets past either of them, the other takes half the damage. A clean block by either fighter cuts the rope. So does swapping one of them out, or filling the Eel-Netter\'s stagger bar.' },
-  { id: 'ntStone', name: 'Tied to a Stone', icon: 'ntStone', short: 'A hit that gets past you makes your next turn come later. Block CLEAN to cut the rope.', full: 'This fighter is tied to a heavy stone. If an enemy\'s hit gets past them, their next turn comes later. A clean block cuts the rope. So does filling the Eel-Netter\'s stagger bar.' },
+  { id: 'ntHolds', name: 'Holding the Rope', icon: 'ntHolds', short: 'Two fighters are tied together. Any hit that gets past one also hurts the other.',
+    full: 'The Eel-Netter has tied two fighters together. When an enemy\'s hit gets past one of them, the other takes half the damage too. Blocking any hit CLEAN with either fighter cuts the rope. Swapping one out or filling her stagger bar also works. If the rope is cut while she is pulling on it, she falls over and her next turn comes later.' },
+  { id: 'ntTied', name: 'Tied', icon: 'ntTied', short: 'Tied to another fighter. A hit that gets past one also does half its damage to the other.', full: 'This fighter is tied to another one. If an enemy\'s hit gets past either of them, the other takes half the damage. A clean block by either fighter cuts the rope. So does swapping one of them out, or filling the Eel-Netter\'s stagger bar.' },
+  { id: 'ntStone', name: 'Tied to a Stone', icon: 'ntStone', short: 'A hit that gets through delays their next turn. Block CLEAN to cut the rope.', full: 'This fighter is tied to a heavy stone. If an enemy\'s hit gets past them, their next turn comes later. A clean block cuts the rope. So does filling the Eel-Netter\'s stagger bar.' },
 ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 function ntIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.ntTied) return;

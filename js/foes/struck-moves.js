@@ -77,5 +77,5 @@ KITS.struck = { name: 'The Struck', art: 'struck', hp: 1700, stats: { str: 74, m
 { const load = () => {
   RFE_KINDS.add('struck'); sfkFights('struck', 'The Struck', { low: 0.45, enemies: [{ kind: 'struck', x: 494, y: FIGHT_Y }] }); for (const e of ['', 'Act', 'Low', 'One']) if (FIGHTS['struck' + e]) FIGHTS['struck' + e] = Object.assign({}, FIGHTS['struck' + e], { field: 'lastbeach' });
   SFK_STAT.push((F, u, add) => { if (skkIs(u) && skkCount(u)) add('skkTree', skkCount(u)); });
-  sfkGloss([{ id: 'skkTree', name: 'Glass Trees', icon: 'skkTree', short: 'Each one adds a hit to its next move.', full: 'Its lightning leaves a glass tree where it lands, three at most. Every tree adds a hit to its next move. Block the last hit clean and the tree it came from breaks.' }]);
+  sfkGloss([{ id: 'skkTree', name: 'Glass Trees', icon: 'skkTree', short: 'Each one adds a hit to its next move.', full: 'Its lightning leaves a glass tree where it lands, three at most. Every tree adds a hit to its next move. Blocking the last hit CLEAN breaks the tree it came from.' }]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

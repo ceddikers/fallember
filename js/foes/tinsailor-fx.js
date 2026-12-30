@@ -91,7 +91,7 @@ ART.tinsailor.cineCam = function (V, a, t, c) {
 {
   const on0 = View.on; View.on = function (e) {
     const r = on0.apply(this, arguments); if (typeof e.type !== 'string' || !e.type.startsWith('tns') || !e.unit) return r; const V = this, u = e.unit, v = V.of(u), t = e.t != null ? e.t : V.F.t; if (!v) return r;
-    if (e.type === 'tnsKey') { v.tnsHit = t; Sfx.play('tnsClang', 0, { k: 1.3, g: 0.8 }); Sfx.play('tnsWhirr', 0.05, { L: 0.9, g: 1.2 }); tnsBits(u.x + 20, u.y - 28, u.y + 3, t, 8, { seed: 14, dx: 40 }); tnsGlint(() => ({ x: u.x + 20, y: u.y - 29 }), t, 16); V.num(u, null, 0, e.turn ? 'TURNED ROUND' : 'KEY HIT', 'haste', t + 0.1); }
+    if (e.type === 'tnsKey') { v.tnsHit = t; Sfx.play('tnsClang', 0, { k: 1.3, g: 0.8 }); Sfx.play('tnsWhirr', 0.05, { L: 0.9, g: 1.2 }); tnsBits(u.x + 20, u.y - 28, u.y + 3, t, 8, { seed: 14, dx: 40 }); tnsGlint(() => ({ x: u.x + 20, y: u.y - 29 }), t, 16); V.num(u, null, 0, e.turn ? 'TURNED AROUND' : 'KEY HIT', 'haste', t + 0.1); }
     if (e.type === 'tnsStop') { Sfx.play('tnsGroan', 0.1, { L: 0.5 }); Sfx.play('tnsTick', 0.7, { k: 0.8 }); Sfx.play('tnsTick', 1.0, { k: 0.7 }); V.num(u, null, 0, 'RUN DOWN', 'haste', t + 0.5); }
     if (e.type === 'tnsWound') { V.num(u, null, 0, 'WOUND UP', 'slow', t + 0.1); if (e.by) { Sfx.play('tnsClang', 0, { k: 1.4, g: 0.6 }); tnsGlint(() => ({ x: u.x + 20, y: u.y - 29 }), t, 16); } }
     if (e.type === 'tnsBump') { const own = u === e.by; V.num(u, own ? 604 : null, own ? u.y - 56 : 0, String(e.dmg), 'hit', t); Sfx.play('tnsKick', 0, { k: 0.8, g: 1.2 }); Sfx.play('tnsClatter', 0.02, { g: own ? 1.1 : 0.7 }); V.shake = { t0: t, amp: own ? 12 : 9, dir: 1, len: 0.28 }; const w = V.of(e.by);

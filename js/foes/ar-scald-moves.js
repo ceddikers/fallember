@@ -81,7 +81,7 @@ function sclNext(F, u) {
     const ALL = ['sclThrow', 'sclBreath', 'sclFlint', 'sclCandle', 'sclBoil', 'sclComet', 'sclFive', 'sclHand', 'sclStop'];
     arEnemy('arScald', {
       name: 'Scald, Locked in Ice', hp: 76000, str: 132, spd: 42, def: 26, res: 26, stagger: 92, weak: ['storm'], resist: ['fire', 'frost'], x: SCL_X, half: 'sclHalf', big: 'sclStop', bigAt: 0.2, late: ['sclBoil', 'sclComet', 'sclFive', 'sclHand', 'sclStop'],
-      moves: ALL, drill: ALL, say: 'What she throws freezes with a light in it. The light always climbs at the same speed, and when it gets to the top, it goes off. Each one you block clean melts a plate off her. With all eight gone she\'s open.',
+      moves: ALL, drill: ALL, say: 'What she throws freezes with a light in it. The light always climbs at the same speed, and the ice goes off when it reaches the top. Each clean block melts one of her eight plates. With none left she is Open.',
       ai: sclNext, set: (F, u) => { u.mem.scN = 3; u.mem.scUp = true; }, setHalf: (F, u, quick) => { if (quick) { u.sclN = SCL_N; sclPlace(F, u, 1, true); } },
       hit: (F, u, a, b) => { if (arBlock(b)) sclHome(F, u, a, b); },
       end: (F, u, a) => {
@@ -99,7 +99,7 @@ function sclNext(F, u) {
     const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = sclOf(F); if (u) { u.sclP = 0; u.sclN = SCL_N; u.sclAgain = false; } return F; };
     KITS.arScald.arCard = 'low';
     arFights('arScald', 'arember');
-    sfkGloss([{ id: 'sclIce', name: 'Clean Blocks Left', icon: 'sclIce', short: 'Block this many more clean and she\'s open. A dodge doesn\'t count.', full: 'What she throws freezes with an ember in it. Block it clean and the ember flies back into her and melts one of her eight plates. With none left she\'s open, and on her next turn the ice closes over her again. Once her plates are gone for good it still takes eight clean blocks to open her.' }]);
+    sfkGloss([{ id: 'sclIce', name: 'Clean Blocks Left', icon: 'sclIce', short: 'Clean blocks needed until she is Open. A dodge does not count.', full: 'What she throws freezes with an ember in it. Blocking it clean sends the ember back into her and melts one of her eight plates. With none left she is Open, and on her next turn the ice closes over her again. In the second half the plates are gone, but it still takes eight clean blocks to make her Open.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

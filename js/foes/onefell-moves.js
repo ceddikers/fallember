@@ -91,7 +91,7 @@ KITS.onefell = { name: 'The One Who Fell', art: 'onefell', elite: true, hp: 2650
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
   { id: 'oflHim', name: 'Your Own Moves', icon: 'oflHim', short: 'It uses the skills Ash has on. Block one CLEAN twice and it starts skipping cuts.', full: 'The One Who Fell fights with the skills Ash has equipped right now, with the same timing. Once you\'ve blocked the same move CLEAN twice, it starts leaving out one of the cuts. Its sword goes dark on the one it\'s going to skip, so don\'t press for that one. It has more health the more runs you\'ve lost.' },
-  { id: 'oflUp', name: 'Not Yet', icon: 'oflUp', short: 'It won\'t stay down the first time.', full: 'The first time the One Who Fell runs out of health, it gets back up with a quarter of it.' },
+  { id: 'oflUp', name: 'Not Yet', icon: 'oflUp', short: 'Gets back up once after falling.', full: 'The first time the One Who Fell runs out of HP, it gets back up with a quarter of its HP.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function oflStatuses(F, u, add) { if (!oflIs(u) || u.down) return; add('oflHim'); if (!u.oflUsed) add('oflUp'); }
 function oflAuto(F, u, id, m, t) { return oflIs(t) && m.ult && !t.oflUsed && t.hp < t.hpMax * 0.2 ? -50 : 0; }

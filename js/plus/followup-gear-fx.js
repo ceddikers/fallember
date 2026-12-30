@@ -75,7 +75,7 @@ if (typeof document !== 'undefined' && typeof FollowFx !== 'undefined' && typeof
   // ---------------------------------------------------------------- the call: who will answer it, as js/followup-gear.js picks them
   function answers(F) {
     const S = F && F.fuCalling; if (!S || F.over) return null; const L = F.living('hero').filter(o => o !== S.by && fuAble(o)), a = F.act && F.act.actor.side === 'hero' ? F.act.actor : F.turn && F.turn.side === 'hero' ? F.turn : null;
-    const by = a && a !== S.by ? a : L.slice().sort((x, y) => x.next - y.next || x.id - y.id)[0]; return L.filter(o => o !== by && !(F.act && F.act.partner === o)).sort((x, y) => y.next - x.next || x.id - y.id)[0] || null;
+    const by = a && a !== S.by ? a : L.slice().sort((x, y) => x.next - y.next || x.id - y.id)[0]; return L.filter(o => o !== by && !(F.act && F.act.partner === o)).sort(fuCallNext)[0] || null;
   }
   const LAMP = ['...h...', '..h.h..', '..bbb..', '.bBBBb.', '.byyyb.', '.bywyb.', '.byyyb.', '.bBBBb.', '..bbb..'], LC = { h: '#9a6a20', b: '#5e3a10', B: '#dca844', y: '#ffc030', w: '#ffffff' };
   let lampOn = null;
@@ -107,16 +107,16 @@ if (typeof document !== 'undefined' && typeof FollowFx !== 'undefined' && typeof
   const EL = Object.fromEntries((typeof ARCHIVE_ELS !== 'undefined' ? ARCHIVE_ELS : []).map(q => [q[0], q[1]])), many = (n, one, more) => n + ' ' + (n > 1 ? more : one);
   const us0 = unitStatuses; unitStatuses = function (F, u) {
     const L = us0.apply(this, arguments); if (!F || !F.units || !u || u.down) return L; const add = (id, name, n, desc) => L.push({ id, icon: id, n, name, desc });
-    const one = alone(F); if (u.side === 'enemy') { const W = one ? [] : F.living('hero').filter(h => wears(h, 'fuTopple') && u.hp < u.hpMax * h.mods.fuTopple); if (W.length) add('fgLow', 'Dominoes', 0, `Below ${Math.round(100 * least(F))}% HP. When an ally's attack hits this enemy, ${W.map(nameOf).join(' and ')} will follow up.`); return L; }
+    const one = alone(F); if (u.side === 'enemy') { const W = one ? [] : F.living('hero').filter(h => wears(h, 'fuTopple') && u.hp < u.hpMax * h.mods.fuTopple); if (W.length) add('fgLow', 'Dominoes', 0, `Below ${Math.round(100 * least(F))}% HP. When an ally's attack hits this enemy, ${W.map(nameOf).join(' or ')} can follow up.`); return L; }
     if (u.side !== 'hero' || !u.mods) return L;
-    if (answers(F) === u) add('fgCalled', 'Signal Lamp', 0, `${nameOf(u)} follows up on the next ally attack.`);
-    if (wears(u, 'fuNth') && F.units.includes(u) && !one) { const n = Math.max(1, u.mods.fuNth - (u.fuCount || 0)); add('fgWarm', 'Warm-Up Jacket', n, `${nameOf(u)} follows up ${n > 1 ? `after ${n} more ally attacks` : 'on the next ally attack'}.${n > 1 ? ' An attack with every press CLEAN counts as 2.' : ''}`); }
+    if (answers(F) === u) add('fgCalled', 'Signal Lamp', 0, `${nameOf(u)} can follow up on the next ally attack.`);
+    if (wears(u, 'fuNth') && F.units.includes(u) && !one) { const n = Math.max(1, u.mods.fuNth - (u.fuCount || 0)); add('fgWarm', 'Warm-Up Jacket', n, `${nameOf(u)} can follow up ${n > 1 ? `after ${n} more ally attacks` : 'on the next ally attack'}.${n > 1 ? ' An attack with every press CLEAN counts as 2.' : ''}`); }
     if (wears(u, 'fuWatch')) { const used2 = u.watchUsed || 0; if (u.watchReady || !used2) add('fgWatch', 'Stopwatch', 0, `The next basic attack doesn't end ${nameOf(u)}'s turn${one ? '' : ', and all other active allies follow up on it'}.`); else if (!one && used2 <= u.mods.fuWatchMax) { const n = Math.max(1, u.mods.fuWatch - (u.watchN || 0)); add('fgWatch', 'Stopwatch', n, `Ready again after ${many(n, 'more follow-up', 'more follow-ups')} by the party.`); } }
-    if (wears(u, 'fuCopy') && u.fuCopies && u.fuCopies.length) { const c = {}; for (const el of u.fuCopies) c[el] = (c[el] || 0) + 1; add('fgCopies', 'Copybook', u.fuCopies.length, `Copies: ${Object.keys(c).map(el => (EL[el] || el) + (c[el] > 1 ? ' x' + c[el] : '')).join(', ')}. After each ally attack, ${nameOf(u)} uses 1 to follow up.`); }
-    if (wears(u, 'fuGuard') && u.brace && !u.braceFell) add('fgGuard', "Sentry's Coat", 0, `Until ${nameOf(u)}'s next turn: ${one ? '' : 'follows up on every ally attack, and '}hits back after every enemy attack.`);
+    if (wears(u, 'fuCopy') && u.fuCopies && u.fuCopies.length) { const c = {}; for (const el of u.fuCopies) c[el] = (c[el] || 0) + 1; add('fgCopies', 'Copybook', u.fuCopies.length, `Copies: ${Object.keys(c).map(el => (EL[el] || el) + (c[el] > 1 ? ' x' + c[el] : '')).join(', ')}. After an ally attacks, ${nameOf(u)} can use 1 to follow up.`); }
+    if (wears(u, 'fuGuard') && u.brace && !u.braceFell) add('fgGuard', "Sentry's Coat", 0, `Until ${nameOf(u)}'s next turn: ${one ? '' : 'can follow up on any ally attack, and '}hits back after enemy attacks.`);
     return L;
   };
   // on the bench there's no panel to put it on: with the other counts, top left
-  const fc0 = fightCounters; fightCounters = function (F) { const L = fc0.apply(this, arguments); for (const h of F.bench || []) if (wears(h, 'fuNth') && !h.down && !alone(F)) { const left = Math.max(1, h.mods.fuNth - (h.fuCount || 0)); L.push({ key: 'fuNth', unit: h, n: h.fuCount || 0, max: h.mods.fuNth, left, who: h.kind, note: `${nameOf(h)} follows up from the bench ${left > 1 ? `after ${left} more ally attacks` : 'on the next ally attack'}.` }); } return L; };
+  const fc0 = fightCounters; fightCounters = function (F) { const L = fc0.apply(this, arguments); for (const h of F.bench || []) if (wears(h, 'fuNth') && !h.down && !alone(F)) { const left = Math.max(1, h.mods.fuNth - (h.fuCount || 0)); L.push({ key: 'fuNth', unit: h, n: h.fuCount || 0, max: h.mods.fuNth, left, who: h.kind, note: `${nameOf(h)} can follow up from the bench ${left > 1 ? `after ${left} more ally attacks` : 'on the next ally attack'}.` }); } return L; };
   FollowFx.gear = { guests, answers, pages, least };
 })();

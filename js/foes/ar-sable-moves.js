@@ -64,15 +64,15 @@ function ckNext(F, u) {
     });
     arEnemy('arSable', {
       name: 'Sable, and Sable', hp: 46000, str: 62, spd: 36, def: 14, res: 12, stagger: 90, x: CK_X, row: true, moves: ['ckWalk', 'ckMoons', 'ckFall', 'ckPin', 'ckQuarter', 'ckWeight', 'ckHour', 'ckMidnight'], late: ['ckHour', 'ckMidnight'], half: 'ckOver', big: 'ckMidnight', ai: ckNext,
-      say: "Every cut comes twice, and the second one's from the other side. Get all of them clean and they run into each other.",
+      say: "Every cut comes twice, the second time from the other side. Block or dodge a whole attack clean to make her Open.",
       setHalf: (F, u) => { u.ckOver = true; }, start: (F, u, a) => { if (a.id !== 'ckPin') u.ckStay = null; }, end: (F, u, a, r) => { if (r.all && r.n > 1) arOpen(F, u, 'pair'); },
       stat: (F, u, add) => { if (u.ckOver && !u.down) add('ckBack'); }, kit: { immune: ['slow'], arCard: 'low' },
     });
     // whoever's shadow has a sword in it stays where they are until she moves again
     const sw0 = fightSwap; fightSwap = function (F, out, inn) { const u = ckBoss(F); if (u && !u.down && u.ckStay && out === u.ckStay) { if (F.phase === 'menu') fightEmit(F, 'ckHeld', { unit: out }); return false; } return sw0.apply(this, arguments); };
     SFK_STAT.push((F, u, add) => { if (u.side !== 'hero') return; const b = ckBoss(F); if (b && !b.down && b.ckStay === u) add('ckHeld'); });
-    sfkGloss([{ id: 'ckHeld', name: 'Pinned Shadow', icon: 'ckHeld', short: "There's a sword through their shadow. They can't be swapped out until Sable's next turn.", full: "There's a sword through their shadow. They can't be swapped out until Sable's next turn." },
-      { id: 'ckBack', name: 'Running Backward', icon: 'ckBack', short: 'The clock runs backward. The one in white cuts first now, and Sable is the second.', full: 'The clock runs backward. The one in white cuts first now, and Sable is the second.' }]);
+    sfkGloss([{ id: 'ckHeld', name: 'Pinned Shadow', icon: 'ckHeld', short: "A sword pins their shadow. Cannot be swapped out until Sable's next turn.", full: "A sword pins this fighter's shadow. They cannot be swapped out until Sable's next turn." },
+      { id: 'ckBack', name: 'Running Backward', icon: 'ckBack', short: 'The clock runs backward. The white reflection cuts first now, and Sable second.', full: 'The clock runs backward. The white reflection cuts first now, and Sable cuts second.' }]);
     arFights('arSable', 'arclock');
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);

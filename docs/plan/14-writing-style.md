@@ -9,7 +9,7 @@ built, and how to check one. It comes from the scripts studied in plan 12, secti
 Fantasy X script you gave me. Methods only: no lines are taken from any game.
 
 It covers story text: cutscenes, camp scenes, remarks, the ember's voice, events and lines in fights. Menus, move
-cards and the glossary keep their own plain-words rule.
+cards and the glossary have their own rules in section 13.
 
 Every example line here is a draft. Nobody is named, because the names are yours.
 
@@ -271,3 +271,33 @@ questions get plain answers.
 - **A dark or odd ending just stops.** "Have a good death." No reflection after it.
 Use this for the looking-back narrator (first person), event descriptions and camp scenes. Use the camp sample above
 for back-and-forth between the party.
+
+## 13. Menu text (2026-12-30, after "less like its you talking")
+
+You, about BOONS RAISE THE GOLD ONES on the Party page: "it feels less like a game menu and more like its talking to you.
+can we get menu text to sound more matter of fact and less like its you talking". This covers everything that isn't story:
+buttons, headings, hints, footers, boons, gear, skills, the glossary, status notes, tips and results.
+
+1. **A menu line is a label, a fact or an instruction.** GOLD: RAISED BY BOONS. Boons last until the run ends. Choose a boon.
+   Anything else is somebody talking.
+2. **It makes sense alone.** Name the thing: no "ones", "that", "it all", "in there".
+3. **Leave out "you" and "your"** where a noun or an instruction does the job.
+4. **No contractions.** Cannot, do not, it is.
+5. **No spoken phrasing:** if you want it, for good, a bit, a lot, what's left, see for yourself, nothing is at stake.
+6. **Questions only to confirm something**, short, with what is lost: Delete this run? This cannot be undone.
+7. **Whole short sentences** for hints, in the present tense. Not telegram style, and not chains of fragments.
+8. **Same facts, numbers and conditions as the code.** If a line is wrong, correct it.
+9. **One word per thing.** HP, equip and unequip, enemy, ally, fighter, front line, bench, materials, embers, gold, ward,
+   Storehouse, tournament.
+
+Left as they are: anything a character says or thinks, scenes, road events and their choices, town news, flavor text, the
+short scene under an enemy's move name, and names.
+
+| before | after |
+|---|---|
+| BOONS RAISE THE GOLD ONES | GOLD: RAISED BY BOONS |
+| A HARD FIGHT, IF YOU WANT IT | OPTIONAL HARD FIGHT |
+| BUY WHAT YOU CAN PAY FOR | BOONS AND HEALING FOR GOLD |
+| Throw this one away? You can't get it back. | Delete this run? This cannot be undone. |
+| Five fights in a row. Lose and you're back at the first. | Five fights in a row. A loss restarts from the first fight. |
+| Everything you have brought home. | Materials and gear brought home from runs. |

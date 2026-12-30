@@ -61,6 +61,6 @@
   const fs0 = fightStart; fightStart = function (F, u, id, t) { tidy(F); return fs0.apply(this, arguments); };
   sfkFights('emptyboat', 'The Empty Boat', { low: 0.5, x: 470 }); SFK_STAT.push((F, u, add) => { if (u.side === 'hero' && u.ebB) add('ebtIn', 1); if (is(u) && u.ebWho) add('ebtFull', 1); });
   SFK_AUTO.push((F, u, id, m, t) => (is(t) && u.ebB === t ? 16 : 0));
-  sfkGloss([{ id: 'ebtIn', name: 'On Board', icon: 'ebtIn', short: "You're in the boat. Everything you do to it counts double.", full: "The Empty Boat has picked you up. You can still act, and your hits on the boat do double damage. It puts you back after its next turn." }, { id: 'ebtFull', name: 'Passenger', icon: 'ebtIn', short: 'Someone is in it. Their hits on it do double.', full: "One of your fighters is in the boat. Their hits on it do double damage until it puts them back." }]);
+  sfkGloss([{ id: 'ebtIn', name: 'On Board', icon: 'ebtIn', short: "In the boat. Hits on the boat do double damage.", full: "The Empty Boat has picked this fighter up. They can still act, and their hits on the boat do double damage. It puts them back after its next turn." }, { id: 'ebtFull', name: 'Passenger', icon: 'ebtIn', short: 'Hits on it by the fighter inside do double.', full: "A fighter is in the boat. Their hits on it do double damage until it puts them back." }]);
 };
 if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

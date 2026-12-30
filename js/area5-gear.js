@@ -73,7 +73,7 @@ const A5_MADE = {
     fx: { medals: 0.08 }, text: "The wearer deals 8% more damage per elite or boss beaten this run, up to 24%.", fx5: { medals: 0.12 }, text5: "The wearer deals 12% more damage per elite or boss beaten this run, up to 36%.",
     needs: [['tinMedal', 5], ['patchedSail', 4], ['seaSilver', 2]], embers: 500 },
   corkVest: { name: 'Cork Vest', slot: 'armor', rar: 4, stat: { hp: 380, def: 30, res: 14 },
-    fx: { floats: 0.3 }, text: "Once per fight, the wearer spends 3 turns knocked out, then floats back up with 30% HP.", fx5: { floats: 0.55 }, text5: "Once per fight, the wearer spends 3 turns knocked out, then floats back up with 55% HP.",
+    fx: { floats: 0.3 }, text: "Once per fight, the wearer spends 3 turns knocked out, then revives with 30% HP.", fx5: { floats: 0.55 }, text5: "Once per fight, the wearer spends 3 turns knocked out, then revives with 55% HP.",
     needs: [['whaleRope', 5], ['hullOak', 2], ['starScale', 4]], embers: 520 },
   tideTable: { name: 'Tide Table', slot: 'charm', rar: 4, stat: { mag: 12, str: 12, spd: 3 },
     fx: { lowTide: 2 }, text: "Every 3rd turn, the wearer's skills cost 2 less Focus, minimum cost 1.", fx5: { lowTide: 3 }, text5: "Every 3rd turn, the wearer's skills cost 3 less Focus, minimum cost 1.",
@@ -101,7 +101,7 @@ const A5_GIVEN = {
   telescope: { of: 'admiralred', name: 'The Telescope', slot: 'weapon', who: 'duelist', rar: 4, relic: true, own: 'THE ADMIRAL OF THE RED', stat: { str: 45, crit: 8 },
     fx: { longerYet: 0.1 }, text: "Each hit Simon lands adds 10% damage to later hits in that attack.", fx5: { longerYet: 0.15 }, text5: "Each hit Simon lands adds 15% damage to later hits in that attack.", embers: 380 },
   speakTrumpet: { of: 'admiralblue', name: 'The Speaking Trumpet', slot: 'weapon', who: 'healer', rar: 4, relic: true, own: 'THE ADMIRAL OF THE BLUE', stat: { mag: 46, res: 14, hp: 100 },
-    fx: { toBench: 0.5 }, text: "Even the bench can hear Celestia. Her heals reach them at 50% strength.", fx5: { toBench: 0.8 }, text5: "Even the bench can hear Celestia. Her heals reach them at 80% strength.", embers: 380 },
+    fx: { toBench: 0.5 }, text: "Celestia's heals reach the bench at 50% strength.", fx5: { toBench: 0.8 }, text5: "Celestia's heals reach the bench at 80% strength.", embers: 380 },
   theCrank: { of: 'keeper', name: 'The Crank', slot: 'weapon', who: 'mage', rar: 4, relic: true, own: 'THE KEEPER', stat: { mag: 49, res: 12 },
     fx: { crankUp: 3 }, text: "After Sophie's 3rd spell each fight, the next ally to act takes 2 turns in a row.", fx5: { crankUp: 2 }, text5: "After Sophie's 2nd spell each fight, the next ally to act takes 2 turns in a row.", embers: 380 },
   // ---- from the secret bosses (js/weatherhouse.js, js/modelshop.js, js/cellar.js, js/rooftops.js give them)
@@ -114,7 +114,7 @@ const A5_GIVEN = {
   chequerCoat: { of: 'lodger', name: 'The Chequered Coat', slot: 'armor', rar: 5, relic: true, own: 'THE LODGER', stat: { hp: 400, def: 36, res: 36 },
     fx: { chequer: 0.35 }, text: "White turns cut incoming damage by 35% until the wearer acts again. Black turns boost damage dealt by 35%. White first.", fx5: { chequer: 0.5 }, text5: "White turns cut incoming damage by 50% until the wearer acts again. Black turns boost damage dealt by 50%. White first.", embers: 800 },
   ashWhetstone: { of: 'rival', name: "Ash's Whetstone", slot: 'charm', who: 'hero', rar: 4, relic: true, own: 'THE RIVAL', stat: { str: 24, crit: 6 },
-    fx: { honed: 0.25 }, text: "After a basic attack, the next skill deals 25% more damage. There's still a bit of lake weed in the case.", fx5: { honed: 0.4 }, text5: "After a basic attack, the next skill deals 40% more damage. There's still a bit of lake weed in the case.", embers: 460 },
+    fx: { honed: 0.25 }, text: "After a basic attack, the next skill deals 25% more damage.", fx5: { honed: 0.4 }, text5: "After a basic attack, the next skill deals 40% more damage.", embers: 460 },
 };
 Object.assign(GEAR, A5_MADE, A5_GIVEN);
 if (typeof NEW_WEAPONS !== 'undefined') for (const id in A5_GIVEN) NEW_WEAPONS[id] = A5_GIVEN[id];
@@ -146,15 +146,15 @@ for (const id in A5_GIVEN) if (['whaler', 'admiralred', 'admiralblue', 'keeper']
   const act = (...n) => () => typeof Run !== 'undefined' && !!Run.s && n.includes(Run.s.act), her = () => typeof sisWith === 'function' && sisWith();
   const B5 = {
     seaLegs:    { party: true, tier: 1, name: 'Sea Legs', text: "The party deals full damage even when fighting uphill.", mod: { seaLegs: 1 }, ashNeeds: act(13) },
-    hardBargain:{ party: true, tier: 1, name: 'Hard Bargain', text: 'You can Trade twice a round.', mod: { twoTrades: 1 }, ashNeeds: act(13, 14) },
+    hardBargain:{ party: true, tier: 1, name: 'Hard Bargain', text: 'Trade can be used twice per round.', mod: { twoTrades: 1 }, ashNeeds: act(13, 14) },
     nightVision:{ party: true, tier: 1, name: 'Night Vision', text: "On the Raft and in the lighthouse, everyone's critical hits deal 30% more.", mod: { nightEyes: 0.3 }, ashNeeds: act(14, 15) },
     manPumps:   { party: true, tier: 1, name: 'Man the Pumps', text: 'When an ally falls below a third of max HP and stays up, the others gain 1 Focus.', mod: { pumps: 1 } },
     allHands5:  { party: true, tier: 1, name: 'All Hands', text: 'Each swap adds 5% to party damage for the rest of the fight, up to 20%.', mod: { allHands: 0.05 } },
     followLight:{ party: true, tier: 1, name: 'Follow That Light', text: 'Act right after someone in the light to deal 25% more damage.', mod: { halfLight: 0.25 }, ashNeeds: act(15) },
     nineYears:  { party: true, tier: 3, change: true, name: "Nine Years' Practice", text: "Every 9th attack by the party deals double damage. Attack spells count too.", mod: { ninth: 9 } },
-    roomInBoat: { party: true, tier: 1, name: 'Room in the Boat', text: 'The pouch holds 2 more of each consumable.' },
+    roomInBoat: { party: true, tier: 1, name: 'Room in the Boat', text: 'The first item used in each fight works on every active ally.', mod: { itemAll: 1 } },
     sisTwo:     { party: true, tier: 3, change: true, name: 'One More Go', text: '{hsis} can step in twice per boss fight.', mod: { sisTwice: 1 }, ashNeeds: her },
-    sisGuard:   { party: true, tier: 1, name: 'Not on My Watch', text: "When {hsis} steps in, the party can't be knocked out until the next ally's turn.", mod: { sisHold: 1 }, ashNeeds: her },
+    sisGuard:   { party: true, tier: 1, name: 'Not on My Watch', text: "When {hsis} steps in, the party cannot be knocked out until the next ally's turn.", mod: { sisHold: 1 }, ashNeeds: her },
     bothHalf:   { party: true, tier: 1, name: 'In Step', text: "Both of Us leaves {hero}'s ultimate ring half full.", mod: { bothCheap: 0.5 }, ashNeeds: () => her() && !!Bank.story.bothOfUs },
   };
   for (const id in B5) BOONS[id] = Object.assign({ area: 5, set: true }, B5[id]);
@@ -322,11 +322,11 @@ if (typeof View !== 'undefined' && View.on && typeof FX_KINDS !== 'undefined') {
     if (e.type === 'a5Prism') { const a = P(e.from, 30); for (const o of e.units) { const b = P(o, 30); Fx.list.push({ type: 'a5Split', x0: a.x, y0: a.y, x1: b.x, y1: b.y, t0: T, life: 0.4, front: true }); this.num(o, e.n, 0.1, null, null, T + 0.1); } Sfx.play('ting'); }
     if (e.type === 'a5Back' && v) { const b = P(e.unit, 30); Fx.list.push({ type: 'a5Home', x: b.x, y: b.y, n: Math.min(5, e.k), t0: T, life: 1.2, front: true }); this.num(e.unit, e.n, 0.3, null, null, T + 0.3); this.shake = { t0: T + 0.27, amp: 2.6, dir: -1, len: 0.2 }; Sfx.play('whoosh'); Sfx.play('edgHeavy', 0.26); }
     if (e.type === 'a5Shrunk' && v) this.num(e.unit, null, 0, 'SMALLER: -' + Math.round(e.k * 100) + '%', 'slow', T + 0.25);
-    if (e.type === 'a5Sent' && v) { this.num(e.unit, null, 0, 'YOU KEEP IT', 'bad', T + 0.1); Sfx.play('trToss'); }
+    if (e.type === 'a5Sent' && v) { this.num(e.unit, null, 0, 'REFLECTED', 'bad', T + 0.1); Sfx.play('trToss'); }
     if (e.type === 'a5Course') this.num(e.unit, null, 0, 'COURSE SET: ' + String(e.el).toUpperCase(), 'haste', T + 0.2);
     if (e.type === 'a5Wound') { this.num(e.unit, null, 0, 'WOUND UP', 'haste', T + 0.1); Sfx.play('bmSwing'); }
     if (e.type === 'a5Again') this.num(e.unit, null, 0, 'GO AGAIN', 'haste', T + 0.1);
-    if (e.type === 'a5Bench') this.num(e.from, null, 0, 'THE BENCH: +' + e.n + ' HP', 'heal', T + 0.3);
+    if (e.type === 'a5Bench') this.num(e.from, null, 0, 'BENCH: +' + e.n + ' HP', 'heal', T + 0.3);
     if (e.type === 'a5Float' && v) { this.num(e.unit, null, 0, 'AFLOAT', 'haste', T + 0.2); Sfx.play('lnWave'); }
     return r;
   };

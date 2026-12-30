@@ -18,7 +18,7 @@ const NEW_WEAPONS = {
     fx: { heatPay: 2 }, text: "Once per fight, use Heat to cover a skill's full cost. Spend 2 Heat per Focus.",
     needs: [['emberShard', 3], ['hookedTusk', 1], ['runedStone', 1]], embers: 220 },
   prismCodex: { name: 'Prism Codex', slot: 'weapon', who: 'mage', rar: 3, stat: { mag: 21, res: 4 },
-    fx: { prism: 0.5 }, text: 'After Sophie casts 3 different elements, her next attack spell deals 50% more damage. Then start over.',
+    fx: { prism: 0.5 }, text: 'After Sophie casts 3 different elements, her next attack spell deals 50% more damage. Then the count resets.',
     needs: [['stormGlass', 2], ['frostBloom', 2], ['emberShard', 1]], embers: 220 },
   curtainCall: { name: 'Curtain Call', slot: 'weapon', who: 'duelist', rar: 3, bench: true, stat: { str: 19, spd: 2 },
     fx: { arrivalMarks: 2 }, text: 'When Simon swaps in, he adds 2 Marks to his target even if his swap attack is recharging.',
@@ -27,7 +27,7 @@ const NEW_WEAPONS = {
     fx: { arrivalAim: 1 }, text: 'When Tess swaps in, she gains 1 Steady before her swap attack.',
     needs: [['hookedTalon', 2], ['duskFeather', 3], ['stormGlass', 1]], embers: 220 },
   hearthsong: { name: 'Hearthsong', slot: 'weapon', who: 'healer', rar: 3, bench: true, stat: { mag: 20, hp: 45 },
-    fx: { benchMend: 0.4 }, text: "Celestia's heals also restore HP to the weakest reserve ally for 40% of the largest heal.",
+    fx: { benchMend: 0.4 }, text: "Celestia's heals also restore HP to the weakest ally on the bench for 40% of the largest heal.",
     needs: [['brineHeart', 1], ['emberShard', 2], ['shellScale', 2]], embers: 220 },
   // ---- the hero's swords: two more (he has eight and a relic)
   rimefang:    { name: 'Rimefang', slot: 'weapon', rar: 2, stat: { str: 11, mag: 6 },

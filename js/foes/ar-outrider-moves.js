@@ -73,7 +73,7 @@ const galBare = (name, plan) => ({ name, who: 'arOutrider', ranged: true, delay:
     arEnemy('arOutrider', {
       name: 'The Outrider, at Full Gallop', hp: 54000, str: 112, spd: 38, def: 20, res: 17, stagger: 92, weak: ['frost'], resist: ['fire'], x: GAL_X, y: 0, row: true, half: 'galHalf', big: 'galUlt',
       moves: ['galLevel', 'galOver', 'galBrand', 'galRope', 'galWheel', 'galDraw', 'galCanvas', 'galUlt'], drill: ['galLevel', 'galOver', 'galBrand', 'galRope', 'galWheel', 'galDraw', 'galCanvas', 'galUlt'],
-      say: 'Every blow lands on a hoofbeat, so listen to how fast she\'s riding. Block a whole attack clean and she speeds up. Do it at a gallop and she comes off onto the wagon with you.',
+      say: 'Every hit lands on a hoofbeat, so listen to the speed of her horse. Blocking a whole attack clean makes her speed up. At a gallop it knocks her onto the wagon, and she is Open.',
       ai: (F, u) => { const m = u.mem; if (!m.galMet) { m.galMet = true; if (!u.arHalf) return sfkSay(u, 'galFirst'); } if (u.galOn) { const id = m.galSb === 'galDraw' ? 'galCanvas' : m.galSb ? 'galDraw' : F.rng() < 0.5 ? 'galDraw' : 'galCanvas'; m.galSb = id; return sfkSay(u, id); } return sfkPick(F, u, RIDE[u.galP || 1]); },
       set: (F, u, id) => { u.mem.galMet = true; if (id === 'galDraw' || id === 'galCanvas') { if (!u.galOn) { u.galOn = true; u.x = GAL_ON; u.arOpen = true; galPace(F, u, 2); fightEmit(F, 'galOff', { unit: u, quick: true }); } } }, setHalf: (F, u, quick) => { if (quick && (u.galP || 1) < 2) galPace(F, u, 2); },
       hit: (F, u, a, b) => { if (b.def.galR === 1 && arThrough(b)) { const z = a.blows.find(q => q.def.galR === 2); if (z) z.def.str = 0.5; } if (b.def.galR !== 2 || !arThrough(b)) return; const one = a.blows.find(q => q.def.galR === 1), h = b.tgt || a.target; if (one && arThrough(one) && h && !h.down) { h.galTow = true; h.slow = Math.max(h.slow || 0, 1); fightEmit(F, 'galTow', { unit: h, from: u }); } },
@@ -89,10 +89,10 @@ const galBare = (name, plan) => ({ name, who: 'arOutrider', ranged: true, delay:
       auto: (F, u, id, m, t) => { const c = (m && m.cost) || 0; return !t.galOn && !t.arBig && (t.galP || 1) === 3 ? -(m && m.ult ? 12 : c > 1 ? 2.5 * c : 0) : 0; },
     });
     arFights('arOutrider', 'arwagon');
-    sfkGloss([{ id: 'galWalk', name: 'Walk', icon: 'galWalk', short: 'Her horse is walking. Her blows land on slow hoofbeats.', full: 'Her horse is walking, and every blow of hers lands on a hoofbeat. Block a whole attack clean and she goes up to a canter.' },
-      { id: 'galCanter', name: 'Canter', icon: 'galCanter', short: 'Her horse is cantering. The hoofbeats come a little quicker.', full: 'Her horse is cantering, and every blow of hers lands on a hoofbeat. Block a whole attack clean and she goes up to a gallop.' },
-      { id: 'galGallop', name: 'Gallop', icon: 'galGallop', short: 'Flat out. Block a whole attack clean and she comes off the horse.', full: 'Her horse is going flat out, and every blow of hers lands on a hoofbeat. Block a whole attack clean and she comes off onto the wagon with you, open.' },
-      { id: 'galTow', name: 'Towed', icon: 'galTow', short: 'Dragged along behind the wagon until their next turn, which comes later.', full: 'Dragged along behind the wagon on a rope. It ends on their next turn, and that comes later than it would have.' }]);
+    sfkGloss([{ id: 'galWalk', name: 'Walk', icon: 'galWalk', short: 'Her horse is walking. Her blows land on slow hoofbeats.', full: 'Her horse is walking, and every blow of hers lands on a hoofbeat. Blocking a whole attack clean makes her speed up to a canter.' },
+      { id: 'galCanter', name: 'Canter', icon: 'galCanter', short: 'Her horse is cantering. The hoofbeats come a little quicker.', full: 'Her horse is cantering, and every blow of hers lands on a hoofbeat. Blocking a whole attack clean makes her speed up to a gallop.' },
+      { id: 'galGallop', name: 'Gallop', icon: 'galGallop', short: 'Flat out. Block a whole attack clean to knock her off the horse.', full: 'Her horse is at a gallop, and every blow of hers lands on a hoofbeat. Blocking a whole attack clean knocks her onto the wagon, and she is Open.' },
+      { id: 'galTow', name: 'Towed', icon: 'galTow', short: 'Dragged along behind the wagon until their next turn, which comes later.', full: 'Dragged along behind the wagon on a rope. It ends on their next turn, which comes later than usual.' }]);
     SFK_STAT.push((F, u, add) => { if (u.galTow) add('galTow'); });
     // their turn's come: back up the rope and onto the wagon
     const fn0 = fightNextTurn; fightNextTurn = function (F) { const r = fn0.apply(this, arguments), u = F.turn; if (u && u.galTow) galLoose(F, u); return r; };

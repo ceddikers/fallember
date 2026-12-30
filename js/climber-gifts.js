@@ -10,14 +10,14 @@
 Object.assign(FIGHT_MODS, {
   climbRule: 0,       // Climbers' Rule: works on the reward screen, not in a fight (js/climber-cards.js)
   packedLunch: 0,     // Packed Lunch: this much of their max HP back as each fighter's third turn starts, and PL_FOCUS Focus
-  travelLight: 0,     // Travel Light: this much more Speed for everyone, in a fight that starts with TL_MAX items or fewer in the pouch
+  travelLight: 0,     // Travel Light: this much more Speed for everyone. (plan 106) What it costs: 1 less of each item (bagMore)
 });
-const PL_TURN = 3, PL_FOCUS = 2, TL_MAX = 3;
+const PL_TURN = 3, PL_FOCUS = 2;
 const CLIMBER_BOONS = ['climbRule', 'packedLunch', 'travelLight'];
 if (typeof BOONS !== 'undefined') Object.assign(BOONS, {
-  climbRule:   { party: true, tier: 2, set: true, own: 'THE CLIMBER', name: "Climbers' Rule", text: 'After beating an elite or a boss, you can give up one boon and pick one of three new ones in its place.', mod: { climbRule: 1 } },
+  climbRule:   { party: true, tier: 2, set: true, own: 'THE CLIMBER', name: "Climbers' Rule", text: 'After an elite or a boss, one boon can be traded for one of three new ones.', mod: { climbRule: 1 } },
   packedLunch: { party: true, tier: 2, set: true, own: 'THE CLIMBER', name: 'Packed Lunch', text: "At the start of each fighter's third turn in a fight, they heal 15% of their max HP and gain 2 Focus.", mod: { packedLunch: 0.15 } },
-  travelLight: { party: true, tier: 2, set: true, own: 'THE CLIMBER', name: 'Travel Light', text: 'If you have 3 items or fewer when a fight starts, everyone gets 12% more Speed for that fight.', mod: { travelLight: 0.12 } },
+  travelLight: { party: true, tier: 2, set: true, own: 'THE CLIMBER', name: 'Travel Light', text: 'Every fight starts with 1 less of each item. The party has 12% more Speed.', mod: { travelLight: 0.12, bagMore: -1 } },
 });
 if (typeof BOON_ICONS !== 'undefined') {
   const I = {
@@ -32,7 +32,7 @@ if (typeof BOON_ICONS !== 'undefined') {
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
   { id: 'packedLunch', name: 'Packed Lunch', icon: 'packedLunch', short: 'Eats at the start of their third turn: 15% HP and 2 Focus.', full: "Comes from the Packed Lunch boon. At the start of this fighter's third turn in the fight, they heal 15% of their max HP and gain 2 Focus. It happens once each fight." },
-  { id: 'clLent', name: 'Borrowed Boon', icon: 'clLent', short: 'They borrowed this from you.', full: 'The Climber borrowed one of your boons for this fight. You still have it too.' },
+  { id: 'clLent', name: 'Borrowed Boon', icon: 'clLent', short: 'Borrowed from the party.', full: 'The Climber has a copy of a boon of the party for this fight. The party keeps its own.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 if (typeof STATUS_ART !== 'undefined') {
   STATUS_ART.packedLunch = { pal: { r: '#e8485c', w: '#f6f1e6', y: '#ffd27a', g: '#8cc85a' }, rows: ['.r...r.', '..r.r..', '..rrr..', '.rwrwr.', 'rrrrrrr', 'rywgwyr', '.rrrrr.'] };
@@ -41,11 +41,10 @@ if (typeof STATUS_ART !== 'undefined') {
 if (typeof giftStatuses === 'function') { const gs0 = giftStatuses; giftStatuses = function (F, u, add) { gs0(F, u, add); if (F.mods.packedLunch && !u.down && u.side === 'hero' && !u.plDone) add('packedLunch', Math.max(1, PL_TURN - (u.turnN || 0))); }; }
 
 // ---------------------------------------------------------------- the rules
-const tlCount = P => { let n = 0; for (const k in P || {}) n += Math.max(0, P[k] || 0); return n; };
 {
   // Travel Light: read once, as the fight starts. The turns they have coming up are brought nearer by as much
   const mf0 = makeFight; makeFight = function (def, o) {
-    const F = mf0(def, o), k = F.mods && F.mods.travelLight; if (!k || tlCount(fightPouch(F)) > TL_MAX) return F;
+    const F = mf0(def, o), k = F.mods && F.mods.travelLight; if (!k) return F;
     for (const u of F.units.concat(F.bench || [])) if (u.side === 'hero') { const was = u.spd; u.spd = Math.round(was * (1 + k)); if (u.next > F.now) u.next = F.now + (u.next - F.now) * was / u.spd; } F.tlOn = true; return F;
   };
   // Packed Lunch: as their third turn comes up
@@ -64,7 +63,7 @@ function clLentKind(e) { const B = typeof boonOf === 'function' ? boonOf(e) : BO
     const F = mf0(def, o), L = def.clLent, u = F.units.find(q => q.kind === 'climber'); if (!u || !L || !L.k) return F; u.clLent = L;
     if (L.k === 'hit') { u.st = Object.assign({}, u.st, { str: Math.round(u.st.str * 1.1), mag: Math.round((u.st.mag || 0) * 1.1) }); } else if (L.k === 'tough') { const k = u.hp / u.hpMax; u.hpMax = Math.round(u.hpMax * 1.1); u.hp = Math.round(u.hpMax * k); }
     else if (L.k === 'focus') u.clF = Math.min(CL_FMAX, u.clF + 2); else if (L.k === 'quick') { const was = u.spd; u.spd = Math.round(was * 1.12); if (u.next > F.now) u.next = F.now + (u.next - F.now) * was / u.spd; }
-    if (typeof GLOSS !== 'undefined' && GLOSS.clLent) Object.assign(GLOSS.clLent, { name: L.name, short: `Borrowed from you. ${CL_LENT[L.k]}`, full: `The Climber borrowed ${L.name} from you after the last fight. ${CL_LENT[L.k]} You still have yours.` }); return F;
+    if (typeof GLOSS !== 'undefined' && GLOSS.clLent) Object.assign(GLOSS.clLent, { name: L.name, short: `Borrowed from the party. ${CL_LENT[L.k]}`, full: `The Climber borrowed ${L.name} after the last fight. ${CL_LENT[L.k]} The party keeps its own.` }); return F;
   };
   if (typeof clbStatuses === 'function') { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (u.clLent && !u.down) add('clLent'); }; }
 }

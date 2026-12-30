@@ -95,7 +95,7 @@ function pltTidePlan(F, a) {
 
 const PLT_ONE = [Object.assign({ at: 1.5, input: 'guard', keys: [] }, PLT_HV)], pltBare = n => Array.from({ length: n }, (_, i) => Object.assign({ at: 1.5 + i * 0.5, input: 'guard', keys: [] }, i === n - 1 ? PLT_HV : PLT_MD)), pltTail = (n, t = 0.36) => [[t, n, 0], [t + 0.22, 'runH', 0.2], [t + 0.82, 'runH', 0], [t + 1.08, 'idle', 0.26]];
 Object.assign(MOVES, {
-  pltPost: { name: 'This Way', who: 'pilot', hint: 'Whoever stands by the lantern can\'t sink, and the tide goes round them', ranged: true, bare: true, delay: 0.3, prep: pltPostPlan, lead: [], blows: [], tail: [], end: 1.5 },
+  pltPost: { name: 'This Way', who: 'pilot', hint: 'The fighter by the lantern cannot sink, and the tide goes around them', ranged: true, bare: true, delay: 0.3, prep: pltPostPlan, lead: [], blows: [], tail: [], end: 1.5 },
   pltSound: { name: 'Sounding', who: 'pilot', ranged: true, delay: 1, prep: pltSoundPlan, lead: [], blows: PLT_ONE, tail: pltTail('sdF'), end: 1.5, camTall: 100 },
   pltTwain: { name: 'Mark Twain', who: 'pilot', ranged: true, delay: 1.05, prep: pltTwainPlan, lead: [], blows: pltBare(2), tail: pltTail('twBf'), end: 1.5, camTall: 110 },
   pltVault: { name: 'Vault', who: 'pilot', ranged: true, delay: 1.1, prep: pltVaultPlan, lead: [], blows: pltBare(2), tail: [[0.44, 'vaSf', 0], [0.6, 'hoA', 0.14], [0.8, 'hoB', 0.18], [1.0, 'hoC', 0.18], [1.01, 'hoD', 0], [1.14, 'runH', 0.12], [1.62, 'runH', 0], [1.86, 'idle', 0.24]], end: 1.9, camTall: 130 },
@@ -131,7 +131,7 @@ KITS.pilot = { name: 'The Pilot', art: 'pilot', boss: true, hp: 30000, stats: { 
   const en0 = fightEndAction; fightEndAction = function (F) { const a = F.act; if (a && a.id === 'pltTide' && F.plt) { F.plt = null; fightEmit(F, 'pltOut', { unit: a.actor }); } return en0.apply(this, arguments); };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'pltSafe', name: 'By the Lantern', icon: 'pltSafe', short: 'Can\'t sink, and High Water Mark can\'t reach them.', full: 'The Pilot plants a lantern at one of your places. Whoever stands there can\'t sink into the sand, and High Water Mark goes round them. Swap somebody else in and it covers them instead. The lantern goes out after High Water Mark, and she plants it somewhere else.' },
+  { id: 'pltSafe', name: 'By the Lantern', icon: 'pltSafe', short: 'Cannot sink. High Water Mark cannot reach them.', full: 'The Pilot plants a lantern at one fighter\'s place. Whoever stands there cannot sink into the sand, and High Water Mark goes around them. If another fighter swaps in there, the lantern covers that fighter instead. The lantern goes out after High Water Mark, and she plants it somewhere else.' },
   { id: 'pltTide', name: 'Tide Coming In', icon: 'pltTide', short: 'How many more moves before High Water Mark.', full: 'After this many more moves the Pilot uses High Water Mark. It hits everyone except whoever stands by her lantern.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (u.down) return; if (pltSafe(F, u)) add('pltSafe'); if (pltIs(u) && F.plt && u.mem.pltW != null) add('pltTide', u.mem.pltW + 1); }; }

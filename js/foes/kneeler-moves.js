@@ -50,8 +50,8 @@ function knlKneelPlan(F, a) { const u = a.actor; u.knlN = u.knlHit ? 0 : (u.knlN
 function knlStandPlan(F, a) { const u = a.actor; u.knlN = 0; u.knlHit = false; a.sf = knlSf({ k: 'up', x: u.x, K: [], at: 1.05 }); fightEmit(F, 'knlUp', { unit: u }); }
 const knlM = (name, plan, o) => Object.assign({ name, who: 'kneeler', ranged: true, delay: 1, camTall: 150, prep: (F, a) => { plan(F, a); knlAfter(a); }, lead: [], blows: RFE_B1, tail: [], end: 1.0 }, o), KNL_ROW = { spread: 'row', mix: true, wild: true, carryAll: true };
 Object.assign(MOVES, {
-  knlKneel: knlM('Kneels', knlKneelPlan, { bare: true, blows: [], hint: "She does nothing. She won't, unless somebody hits her", lead: [[0.5, 'kA', 0.5], [0.95, 'idle', 0.45]], end: 1.0 }),
-  knlStand: knlM('Stands Up', knlStandPlan, { bare: true, blows: [], delay: 0.8, camTall: 170, hint: 'Nobody has hit her for two rounds. Now she takes half as much damage again', lead: [[0.42, 'rA', 0.42], [0.86, 'rB', 0.44], [1.3, 'sA', 0.4], [1.6, 'sA', 0]], end: 1.7 }),
+  knlKneel: knlM('Kneels', knlKneelPlan, { bare: true, blows: [], hint: "She does nothing unless she is hit", lead: [[0.5, 'kA', 0.5], [0.95, 'idle', 0.45]], end: 1.0 }),
+  knlStand: knlM('Stands Up', knlStandPlan, { bare: true, blows: [], delay: 0.8, camTall: 170, hint: 'Nobody has hit her for two rounds. Now she takes 50% more damage', lead: [[0.42, 'rA', 0.42], [0.86, 'rB', 0.44], [1.3, 'sA', 0.4], [1.6, 'sA', 0]], end: 1.7 }),
   knlAnswer: knlM('Answer', knlAnswerPlan, { carryAll: true, end: 0.96 }), knlTwo: knlM('Two Answers', knlTwoPlan, Object.assign({ end: 0.96 }, KNL_ROW)),
   knlFive: knlM('FIVE', knlFivePlan, Object.assign({ delay: 1.2, end: 2.7, camTall: 176 }, KNL_ROW)),
 });
@@ -90,6 +90,6 @@ const knlCan = (F, u) => !u.down && !u.off && !u.broken && !u.knlUp && !fxHelple
   SFK_DMG.push((F, u) => (knlIs(u) && u.knlUp ? KNL_OPEN : 1)); SFK_STAT.push((F, u, add) => { if (knlIs(u)) { if (u.knlUp) add('knlUp'); else add('knlDown', Math.max(1, KNL_WAIT - (u.knlN || 0))); } });
   // every move that hurts her costs one cut, so make it a good one. If somebody's nearly down, leave her be; and when she's standing, everything
   SFK_AUTO.push((F, u, id, m, t) => { if (!knlIs(t)) return 0; const c = (m && m.cost) || 0; if (t.knlUp || t.broken) return Math.min(16, 6 + c * 3); return Math.min(8, c * 2.5) - (u.hp < u.hpMax * 0.35 ? 14 : 3); });
-  sfkGloss([{ id: 'knlDown', name: 'Kneeling', icon: 'knlDown', short: 'Any move that hurts her gets a cut back. Leave her alone until this runs out and she stands up.', full: "She does nothing on her own turns, but any move that hurts her gets a cut back at whoever used it, straight away. The number is how many more of her turns nobody can hurt her before she stands up." },
-    { id: 'knlUp', name: 'Standing', icon: 'knlUp', short: "She takes half as much damage again and doesn't cut back. Her next turn is a big one.", full: "She takes 50% more damage and doesn't answer anything. On her next turn she cuts five times and kneels again. Break her stagger before that and she never gets to." }]);
+  sfkGloss([{ id: 'knlDown', name: 'Kneeling', icon: 'knlDown', short: 'Any move that hurts her gets a cut back. She stands up after this many turns unhurt.', full: "She does nothing on her own turns, but any move that hurts her gets a cut back at whoever used it, right away. The number is how many of her turns must pass without a hit before she stands up." },
+    { id: 'knlUp', name: 'Standing', icon: 'knlUp', short: "Takes 50% more damage and does not cut back. Her next turn is a strong attack.", full: "She takes 50% more damage and does not cut back. On her next turn she cuts five times and kneels again. Filling her stagger bar before then prevents that attack." }]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

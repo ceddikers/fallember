@@ -82,7 +82,7 @@ const Naming = {
     const dx = Math.round((1 - k) * -30), x = this.X + dx;
     slab(g, x - 34, 62, 372, 208, 26, '#05040a'); slab(g, x - 38, 58, 372, 208, 26, '#191213');
     if (this.o) this.o.pic(g, x - 4, 80); else uiPortrait('hero', 'neutral', x - 4, 80, 64, {});
-    uiText(this.o ? this.o.title : "WHAT'S HIS NAME?", x + 80, 92, { color: HOT[2], track: 2 });
+    uiText(this.o ? this.o.title : "HERO'S NAME", x + 80, 92, { color: HOT[2], track: 2 });
     // the name, large, over a blade; chosen whole until something is typed
     const sh = uiDeny(w - this.deny), nx = x + 80 + sh;
     const word = size => bigText(this.v, size, this.fresh ? HOT[1] : CREAM, { outline: INK, shear: -0.06 });
@@ -91,7 +91,7 @@ const Naming = {
     if (nm) drawT(g, nm, nx, 118 - Math.round(nm.th / 2));
     if (Math.floor(w * 2.4) % 2 === 0) uiBox(nx + (nm ? nm.tw + 4 : 0), 106, 2, 26, HOT[1]);
     uiBox(x + 80, 142, 220, 1, HY.hot[3]); uiText(this.v.length + ' / ' + (this.o ? this.o.max : NAME_MAX), x + 300, 155, { color: HY.dim, align: 'right' });
-    uiText('Type a name, or press Enter to keep this one.', x + 80, 168, { color: HY.body });
+    uiText('Type a name, or press Enter to keep the current name.', x + 80, 168, { color: HY.body });
     for (let r = 0; r < 3; r++) for (let c = 0; c < (r < 2 ? 13 : 2); c++) {
       const B = this.box(r, c), on = r === this.r && c === this.c, bx = B[0] + dx, by = B[1];
       slab(g, bx, by, B[2], B[3], 4, on ? '#c8502a' : r === 2 && c === 1 ? '#4a2a20' : '#2a1f20');

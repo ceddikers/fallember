@@ -80,7 +80,7 @@ KITS.climber.moves.push('clUlt');
 
 // ---------------------------------------------------------------- what the icons and notes say
 if (typeof clbStatuses === 'function') { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (F.clOn && !u.down && clIs(u) && u.clTrip) add('clTrip'); }; }
-if (typeof GLOSSARY !== 'undefined') { const g = { id: 'clTrip', name: 'On Their Back', icon: 'clTrip', short: 'Takes 50% more damage until their next turn.', full: 'You blocked all of The Short Way Up CLEAN, and the Climber fell over their own feet. They take 50% more damage until their next turn.' }; GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
+if (typeof GLOSSARY !== 'undefined') { const g = { id: 'clTrip', name: 'On Their Back', icon: 'clTrip', short: 'Takes 50% more damage until their next turn.', full: 'All of The Short Way Up was blocked CLEAN, and the Climber fell over. They take 50% more damage until their next turn.' }; GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 { const ic = () => { STATUS_ART.clTrip = { pal: { b: '#8a5c34', B: '#d8a468', y: '#d6a844', s: '#e6bea2', w: '#ffffff', d: '#4a4650' }, rows: ['w...w..', '..w...w', 'b.....b', 'bb...bb', 'yysBBBb', 'yysBBBb', 'ddddddd'] }; }; if (typeof STATUS_ART !== 'undefined') ic(); else if (typeof addEventListener === 'function') addEventListener('load', ic); }
 
 // ---------------------------------------------------------------- test fights

@@ -103,5 +103,5 @@ const bnrPts = m => !!m && !m.all && !m.ally && !m.party && !m.self;
   SFK_STAT.push((F, u, add) => { if (bnrIs(u)) add(bnrHid(u) ? 'bnrHid' : 'bnrOut'); });
   // (a big one's worth keeping for when the flag's down)
   SFK_AUTO.push((F, u, id, m, t) => (!bnrIs(t) ? 0 : bnrHid(t) ? (m && m.all ? -4 : 2) : Math.min(14, (m && m.cost || 0) * 3 + 3)));
-  sfkGloss([{ id: 'bnrHid', name: 'Behind the Flag', icon: 'bnrHid', short: 'Aim at her outline for half again as much damage. Hitting only cloth does a tenth.', full: 'Aim at her outline for half again as much damage. Hitting only cloth does a tenth.' }, { id: 'bnrOut', name: 'In the Open', icon: 'bnrOut', short: 'The flag is down, so you can hit her anywhere.', full: 'The flag is down, so you can hit her anywhere.' }]);
+  sfkGloss([{ id: 'bnrHid', name: 'Behind the Flag', icon: 'bnrHid', short: 'Aim at her outline for 50% more damage. Hitting only cloth does a tenth.', full: 'Aim at her outline for 50% more damage. Hitting only cloth does a tenth.' }, { id: 'bnrOut', name: 'In the Open', icon: 'bnrOut', short: 'The flag is down. She can be hit anywhere.', full: 'The flag is down. She can be hit anywhere.' }]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

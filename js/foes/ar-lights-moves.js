@@ -76,7 +76,7 @@ function luxPut(F, u, k, a) { if (u.luxDk[k]) return; u.luxDk[k] = true; fightEm
     arEnemy('arLights', {
       name: 'The Four Lights', hp: 118000, str: 190, spd: 77, def: 30, res: 28, stagger: 100, weak: [], resist: ['light'], x: LUX_X, half: 'luxHalf', big: 'luxUlt', bigAt: 0.2, late: SWORD,
       moves: LEGS.concat(['luxStep', 'luxHalf'], SWORD, ['luxTwist', 'luxUlt']), drill: LEGS.concat(SWORD, ['luxUlt']),
-      say: "Press when the leg reaches you, not when it's lit. Block or dodge a whole attack clean and that leg goes out. With two out it comes down next to you, open.",
+      say: "Press when the leg reaches the target, not when it lights up. A whole attack blocked or dodged clean puts that leg out. With two out it falls and is Open.",
       ai: (F, u) => {
         const m = u.mem; if (u.luxLow) return sfkSay(u, u.luxSw ? 'luxTwist' : 'luxStep'); m.luxN = (m.luxN || 0) + 1;
         if (u.luxSw) { m.luxS = (m.luxS || 0) + 1; return m.luxS === 1 ? sfkSay(u, 'luxLong') : m.luxS === 2 ? sfkSay(u, 'luxLoose') : sfkPick(F, u, W2); }

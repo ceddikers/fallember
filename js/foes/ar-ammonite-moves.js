@@ -87,7 +87,7 @@ const ammM = (name, plan, o) => Object.assign({ name, who: 'arAmmonite', ranged:
     const ALL = ['ammOne', 'ammTwo', 'ammThree', 'ammFive', 'ammHook', 'ammDrop', 'ammEdge', 'ammBoom', 'ammPoint', 'ammUlt'], RAYS = ['ammOne', 'ammTwo', 'ammThree', 'ammFive'];
     arEnemy('arAmmonite', {
       name: 'The Last Ammonite', hp: 112000, str: 117, spd: 40, pace: [1, 1, 2.2, 3.4], def: 28, res: 26, stagger: 100, weak: ['storm'], resist: ['water', 'light'], x: AMM_X, y: 0, bigAt: 0.2, half: 'ammHalf', big: 'ammUlt', late: ['ammBoom', 'ammPoint', 'ammUlt'], moves: ALL, drill: ALL,
-      say: 'Count the lights: one light is one hit. Block a ray clean and you get a glass wall. The next ray you block clean goes back at it.',
+      say: 'Count the lights: one light is one hit. A ray blocked clean makes a glass wall. The next ray blocked clean hits the shell.',
       ai: (F, u) => {
         const m = u.mem; if (!m.amMet) { m.amMet = true; if (!u.arHalf) return sfkSay(u, 'ammFirst'); } if (m.amMet !== 2) { m.amMet = 2; if (!u.arHalf) return sfkSay(u, F.rng() < 0.5 ? 'ammOne' : 'ammTwo'); } if (u.arHalf && !m.amLate) { m.amLate = true; return sfkSay(u, 'ammBoom'); }
         // (never more than two solid ones in a row: the rays are what the fight's about)
@@ -113,7 +113,7 @@ const ammM = (name, plan, o) => Object.assign({ name, who: 'arAmmonite', ranged:
       const w = h.ward, n = F.events.length; h.ward = { n: 1e9, max: 1e9, by: -9 }; const r = fr0.apply(this, arguments); h.ward = w; for (const e of F.events.slice(n)) if (e.blow === b && e.warded) { e.warded = 0; e.amTook = true; } if (b.grade !== 'clean') { b.amTook = true; ammBreak(F, a.actor, ammLane(h), 'took', h); } return r;
     };
     SFK_STAT.push((F, u, add) => { if (u.side === 'hero' && !u.down && ammHas(F, u)) add('ammWall'); });
-    sfkGloss([{ id: 'ammWall', name: 'Glass Wall', icon: 'ammWall', short: 'The next ray you block clean goes back at the shell. Dodge it clean and you keep the wall.', full: 'Block the next ray clean and the wall throws it back at the shell, which opens it up. Dodge it clean and you keep the wall. If you do neither, the wall takes the ray for you and breaks.' }]);
+    sfkGloss([{ id: 'ammWall', name: 'Glass Wall', icon: 'ammWall', short: 'The next ray blocked clean goes back at the shell. A clean dodge keeps the wall.', full: 'Blocking the next ray clean makes the wall throw it back at the shell, which becomes Open. Dodging it clean keeps the wall. Otherwise the wall takes the ray and breaks.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

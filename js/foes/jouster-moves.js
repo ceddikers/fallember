@@ -81,7 +81,7 @@ KITS.jouster = { name: 'Jouster', art: 'jouster', hp: 1520, stats: { str: 74, ma
   // up there with everybody cheering, and down here with his shoes full
   SFK_DMG.push((F, u) => (jstIs(u) && !u.jstOn ? JST_WET : 1));
   sfkGloss([
-    { id: 'jstNext', name: 'Next', icon: 'jstNext', short: "The Jouster's next tilt is at them. Trade can pass it to a friend.", full: 'The Jouster shows who his next tilt is for before he does it. Trade can pass it to a friend. Block it clean and he falls in the water.' },
+    { id: 'jstNext', name: 'Next', icon: 'jstNext', short: "The Jouster's next tilt is at them. Trade can pass it to an ally.", full: 'The Jouster shows the target of his next tilt before he does it. Trade can pass it to an ally. Blocking it clean makes him fall in the water.' },
     { id: 'jstFoot', name: 'On foot', icon: 'jstFoot', short: 'Takes 25% more damage and hits weakly until his boat comes back.', full: 'The Jouster has fallen in. On foot he takes 25% more damage and his blows are weak. His boat comes back for him a turn later.' },
     { id: 'jstHype', name: 'Cheered on', icon: 'jstHype', short: 'His next tilt does 25% more.', full: 'The crowd likes him. The next tilt does 25% more damage.' },
   ]);

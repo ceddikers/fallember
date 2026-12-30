@@ -101,8 +101,8 @@ const Flats = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'bread', who: 'archer', mood: 'surprised', friends: { duelist: 'soft' }, text: 'Hey! He took my bread!' },
   ],
   CHOICES: [
-    { label: 'Stand in the road', sub: 'Fight the Outrider. You keep going whether you win or lose', go: 'fight' },
-    { label: 'Race her to the stone', sub: 'Everyone loses 10% of max HP. +1 Rainwater, or 2 if you get close', go: 'race' },
+    { label: 'Stand in the road', sub: 'Fight the Outrider. The run goes on after a win or a loss', go: 'fight' },
+    { label: 'Race her to the stone', sub: 'Everyone loses 10% of max HP. +1 Rainwater each fight, or +2 for a close race', go: 'race' },
     { label: 'Step aside', sub: 'Nothing gained, nothing lost', go: 'walk' },
   ],
 

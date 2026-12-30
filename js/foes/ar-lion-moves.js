@@ -72,7 +72,7 @@ function lmnNext(F, u) {
     arEnemy('arLion', {
       name: 'The Lion and the Man', hp: 115000, str: 120, spd: 36, pace: [1, 1, 2.2, 3.4], def: 23, res: 20, stagger: 120, weak: ['frost'], resist: ['fire'], x: LMN_X, y: 0, half: 'lmnKnot', big: 'lmnOne', bigAt: 0.2, ai: lmnNext,
       moves: ['lmnPaw', 'lmnHalf', 'lmnOver', 'lmnRing', 'lmnBoth', 'lmnKnife', 'lmnSword', 'lmnFar', 'lmnMix', 'lmnOne'], late: ['lmnKnife', 'lmnSword', 'lmnFar', 'lmnMix', 'lmnOne'],
-      say: 'Look how long it is, first the braid and then his flame. Short is quick, and long is late.',
+      say: 'Watch the length of the braid, and later of the flame. A short one hits soon and a long one hits late.',
       set: (F, u) => { u.mem.lmMet = true; }, setHalf: (F, u) => { u.lmRings = 0; u.lmTie = null; },
       start: (F, u) => { if (!u.lmTie) return; const why = u.lmTie; u.lmTie = null; u.lmRings = 0; fightEmit(F, 'lmUp', { unit: u, why }); },
       end: (F, u, a, r) => {

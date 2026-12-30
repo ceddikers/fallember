@@ -109,7 +109,7 @@ KITS.surveyor = { name: 'The Surveyor', art: 'surveyor', elite: true, hp: 4640, 
   };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'svyX', name: 'Her Cross', icon: 'svyX', short: 'She picks who goes up next. A move of two or more clean presses on her puts the cross under her instead.', full: 'The Surveyor chalks a cross under whoever the wound will lift next. Hit her with a move of two or more presses, all clean, and the cross ends up under her. When she\'s lifted she takes 50% more damage from everything and wastes her turn.' },
+  { id: 'svyX', name: 'Her Cross', icon: 'svyX', short: 'She picks who goes up next. A move of two or more clean presses on her puts the cross under her instead.', full: 'The Surveyor chalks a cross under whoever the wound will lift next. A move of two or more presses on her, all clean, puts the cross under her. When she is lifted she takes 50% more damage from everything and wastes her turn.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function svyStatuses(F, u, add) { if (svyIs(u) && !u.down) add('svyX'); }
 function svyAuto(F, u, id, m, t) { if (!svyIs(t) || m.ally) return 0; return (pulUpNow(t) ? 35 : 0) + (pulOn(F) && F.pul.next !== t && !pulUpNow(t) && (m.blows || []).length > 1 ? 18 : 0); }

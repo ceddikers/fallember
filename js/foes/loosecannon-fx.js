@@ -77,7 +77,7 @@ ART.loosecannon.cineCam = function (V, a, t, c) {
   const on0 = View.on; View.on = function (e) {
     const r = on0.apply(this, arguments); if (!e.type || !e.type.startsWith('lcn') || !e.unit) return r; const V = this, u = e.unit, v = V.of(u), t = e.t != null ? e.t : V.F.t; if (!v) return r;
     if (e.type === 'lcnKnock') { V.num(u, null, 0, e.dmg, 'good', t); v.hit = { t0: t, amp: e.how === 'shot' ? 9 : 7, dir: 1, fl: 0.8, hold: 0.08 }; v.flashT = t; if (u.kind === 'walrus' && V.F) V.F.lcnBy = { id: e.by.id, t0: t, t1: t + 1.4 }; if (e.how === 'rail') V.num(u, null, 0, 'HIT THE RAIL', 'slow', t + 0.2); }
-    if (e.type === 'lcnTurn') V.num(u, null, 0, e.way < 0 ? 'TURNED ROUND' : 'POINTING AT YOU', 'slow', t + 0.34);
+    if (e.type === 'lcnTurn') V.num(u, null, 0, e.way < 0 ? 'TURNED AROUND' : 'AIMED AT PARTY', 'slow', t + 0.34);
     if (e.type === 'lcnLit') { v.lcnFz = 1; V.num(u, null, 0, 'LIT', 'slow', t + 0.3); }
     if (e.type === 'lcnOut') { V.num(u, null, 0, 'FUSE OUT', 'slow', t + 0.2); Sfx.play('lcnFizz', 0.1); const m = v.lcnV || { x: v.x, y: v.y - 60 }; sfkStand(t + 0.1, 1.1, () => v.y + 6, (q, s) => { const Q = []; for (let i = 0; i < 6; i++) { const h = j => hash2(i, j, 21); Q.push([m.x + (h(1) - 0.5) * 16 * (1 + s), m.y - 22 * s * (0.6 + h(2)), 2 + 5 * s * h(3) + 2, clamp((s - 0.2) / 0.8, 0, 1), i, true]); } se5Lobes(q, Q, LCN_SMK); }); }
     return r;

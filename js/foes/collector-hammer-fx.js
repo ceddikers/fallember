@@ -156,7 +156,7 @@ function cqHammerFx(V, a, t, due, dir, v) {
 // ---------------------------------------------------------------- its words
 if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.cqHammer) {
   const g = { id: 'cqHammer', name: 'Meteor Hammer', icon: 'cqHammer', short: 'The iron ball stays where it lands. Next turn he pulls it back, and it hits whoever is standing there.',
-    full: "After Long Reach and Skipping Stone, the iron ball stays on the ground behind the fighter it hit. At the start of the Collector's next turn he pulls it back, and it hits whoever is standing in that spot. You can swap that fighter out first, and the one who comes in takes the hit. Breaking him makes him drop it." };
+    full: "After Long Reach and Skipping Stone, the iron ball stays on the ground behind the fighter it hit. At the start of the Collector's next turn he pulls it back, and it hits whoever is standing in that spot. That fighter can be swapped out first, but the replacement takes the hit. Breaking him makes him drop it." };
   GLOSSARY.push(g); GLOSS[g.id] = g;
 }
 function chIcons() { if (typeof STATUS_ART === 'undefined' || STATUS_ART.cqHammer) return; STATUS_ART.cqHammer = { pal: { a: '#ffffff', b: '#8e9aac', c: '#48525f', d: '#4a86e0', e: '#c4ae80' }, rows: ['.....ee', '....e..', '.d.e...', '.bbbd..', 'babbc..', 'bbbcc..', '.bcc...'] }; }

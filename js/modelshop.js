@@ -57,7 +57,7 @@ a5Road('modeller', {
       add('too', 'modeller', 'x', 'They all say that, dear. Hold it up to the light, if you like. There\'s plenty of room in there.', { friends: { hero: 'tilt' }, pre: 0.5 });
     });
   },
-  CHOICES() { return [{ label: this.M === 'won' ? 'Get in and shake it about' : 'Pick up the one with your name on it', sub: A5_HARD, go: 'fight' }, { label: 'Ask her to mend something', sub: `-${MSP_COST} gold. Two pieces of your gear are tempered +1 for this run`, go: 'mend', need: q => q.gold >= MSP_COST }, { label: 'Tiptoe out', sub: 'Nothing gained, nothing lost', go: 'leave' }]; },
+  CHOICES() { return [{ label: this.M === 'won' ? 'Get in and shake it about' : 'Pick up the one with your name on it', sub: A5_HARD, go: 'fight' }, { label: 'Ask her to mend something', sub: `-${MSP_COST} gold. Two pieces of equipment are tempered +1 for this run`, go: 'mend', need: q => q.gold >= MSP_COST }, { label: 'Tiptoe out', sub: 'Nothing gained, nothing lost', go: 'leave' }]; },
   more(go, h, one) {
     const d = one('duelist', 'mage', 'healer', 'archer') || 'sister';
     if (go === 'fight') return this.M === 'won' ? a5Say(add => { add('w1', 'modeller', 'x', 'Knock on the glass when you\'ve had enough. I will hear you.'); }) : a5Say(add => { add('f1', 'hero', 'determined', 'I\'m going to open it.'); add('f2', 'modeller', 'x', 'Oh, please don\'t.', { friends: { hero: 'bow', mage: 'look' }, cueWord: "please", pre: 0.4 }); });

@@ -146,12 +146,12 @@ const RoomTwo = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
   },
   get CHOICES() { return this.phase2 ? this.CH2 : this.CH1; },
   CH1: [
-    { label: "Climbers' rule", sub: 'A hard fight. You keep going whether you win or lose', go: 'fight' },
+    { label: "Climbers' rule", sub: 'A hard fight. The run goes on after a win or a loss', go: 'fight' },
     { label: 'Share the soup', sub: "No fight. Everyone heals, and they mark the ? stops on your map", go: 'soup' },
     { label: 'Walk on', sub: 'Nothing gained, nothing lost', go: 'walk' },
   ],
   CH2: [
-    { label: "Climbers' rule", sub: 'A hard fight. You keep going whether you win or lose', go: 'fight2' },
+    { label: "Climbers' rule", sub: 'A hard fight. The run goes on after a win or a loss', go: 'fight2' },
     { label: 'Keep walking', sub: 'Nothing gained, nothing lost', go: 'pass2' },
   ],
 

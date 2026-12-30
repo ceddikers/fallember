@@ -7,7 +7,7 @@
 
 RUN_STOP.altar = { k: 'SHRINE', say: 'Give up something to get a strong boon.', col: '#ff7a9a' };
 RUN_STOP.trader = { k: 'TRADER', say: 'A cart with rare things for sale.', col: '#8ad0a0' };
-RUN_STOP.burn = { k: 'BURNING ELITE', say: 'A stronger elite. Double gold and a relic if you win.', col: '#ff8a2a' };
+RUN_STOP.burn = { k: 'BURNING ELITE', say: 'A stronger elite. A win gives double gold and a relic.', col: '#ff8a2a' };
 RUN_LEGEND.splice(RUN_LEGEND.indexOf('shop') + 1, 0, 'trader');
 RUN_LEGEND.splice(RUN_LEGEND.indexOf('smith') + 1, 0, 'altar');
 // (a burning elite isn't in the legend: the legend would run into the key bar; its card says what it is)
@@ -112,7 +112,7 @@ function traderWares(s) {
   if (id && ITEMS['relic_' + id]) W.push({ id: 'relic', price: TRADER.relic, item: 'relic_' + id, label: ITEMS['relic_' + id].name.replace(/^Relic: /, ''), sub: (GEAR[id].who ? 'For ' + KITS[GEAR[id].who].name + '. ' : 'For anyone. ') + gearText(GEAR[id]) });
   const E = typeof areaOf === 'function' && areaOf(s) >= 2 ? ESSENCES.concat(['emberShard', 'stormGlass']).filter(q => ITEMS[q]) : ESSENCES, m = E[Math.floor(r() * E.length)];
   W.push({ id: 'mats', price: TRADER.mats, item: m, n: 2, label: ITEMS[m].name + ' x2', sub: 'Materials for the Forge' });
-  W.push({ id: 'boon', price: TRADER.boon, label: 'A strong boon', sub: 'Pick one of three. Then you go on' });
+  W.push({ id: 'boon', price: TRADER.boon, label: 'A strong boon', sub: 'Pick one of three. Ends the stop' });
   return W;
 }
 function traderEvent(s) {

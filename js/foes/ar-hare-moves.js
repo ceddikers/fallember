@@ -53,7 +53,7 @@ function harSleep(F, u) { u.hrWake = 0; u.hrSoon = u.hrForce = false; u.hrN = 0;
     arEnemy('arHare', {
       name: 'The White Hare', hp: 150000, str: 110, spd: 38, def: 24, res: 24, stagger: 92, weak: ['fire'], resist: ['frost', 'earth'], x: HAR_X, y: 0, half: 'harHalf', big: 'harMoon',
       moves: HAR_ASLEEP.concat(HAR_AWAKE, 'harMoon'), drill: HAR_ASLEEP.concat(HAR_AWAKE, 'harMoon'),
-      say: "Every hit you don't block or dodge clean makes a noise, and its ear goes up a step. When the ear is all the way up, it wakes up.",
+      say: "Every hit not blocked or dodged clean makes a noise, and its ear goes up a step. When the ear is all the way up, it wakes up.",
       ai: (F, u) => {
         const m = u.mem; if (!u.hrWake) return sfkPick(F, u, [['harBreath', 2.6], ['harKick', 2.7], ['harFlop', 2.5], ['harDream', 3], ['harRoll', sfkAgo(u, 'harRoll') > 2 ? 2.2 : 0]]);
         // awake: three of its four, none of them twice. When it woke up by itself it keeps the drumming for later
@@ -72,9 +72,9 @@ function harSleep(F, u) { u.hrWake = 0; u.hrSoon = u.hrForce = false; u.hrN = 0;
       auto: (F, u, id, m, t) => { const c = (m && m.cost) || 0; return t.hrWake ? -(m && m.ult ? 9 : 0) - 1.2 * c : 0.4 + 1.3 * c + (m && m.ult ? 9 : 0); },
     });
     arFights('arHare', 'arsalt');
-    sfkGloss([{ id: 'hrZ', name: 'Asleep', icon: 'hrZ', short: 'It takes twice the damage. Too much noise wakes it up.', full: "It takes twice the damage. Every hit you don't block or dodge clean makes a noise, and its ear goes up a step. When the ear is all the way up, it wakes up." },
-      { id: 'hrEar', name: 'Its Ear', icon: 'hrEar', short: 'How many steps its ear is up. All the way up, it wakes up.', full: "How many steps its ear is up. Every hit that isn't blocked or dodged clean is one step up, every clean one is one step down. After three steps it wakes up. In the second half two are enough." },
-      { id: 'hrUp', name: 'Awake', icon: 'hrUp', short: 'It hits a lot harder. The number is how many turns until it lies down again.', full: "It takes normal damage and hits a lot harder. The number is how many more turns it's up. Then it lies down again and its ear goes flat." }]);
+    sfkGloss([{ id: 'hrZ', name: 'Asleep', icon: 'hrZ', short: 'Takes twice the damage. Too much noise wakes it up.', full: "Takes twice the damage. Every hit not blocked or dodged clean makes a noise, and its ear goes up a step. When the ear is all the way up, it wakes up." },
+      { id: 'hrEar', name: 'Its Ear', icon: 'hrEar', short: 'How many steps its ear is up. All the way up, it wakes up.', full: "How many steps its ear is up. Every hit not blocked or dodged clean raises it one step, and every clean one lowers it one step. After three steps it wakes up. In the second half, two steps are enough." },
+      { id: 'hrUp', name: 'Awake', icon: 'hrUp', short: 'Hits much harder. The number is how many turns until it lies down again.', full: "Takes normal damage and hits much harder. The number is how many more turns it stays awake. Then it lies down again and its ear goes flat." }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

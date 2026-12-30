@@ -105,8 +105,8 @@
   const learn = (id, lv, m) => { MOVES[id] = Object.assign({ who: 'hero', el: 'fire', noCut: true, reach: 50 }, m); (m.ult ? ARTS.hero.ults : ARTS.hero.skills).push(id); LEARN.hero[id] = { lv }; };
   learn('runawayBlade', 33, {
     name: 'Runaway Blade', cost: 4, delay: 1.2, power: 0.85, kind: 'press',
-    hint: 'Throw your sword at one enemy, then go and get it.',
-    note: 'Press as you throw it, kick it, catch it and land.',
+    hint: 'Throw the sword at one enemy, then go and get it.',
+    note: 'Press at the throw, the kick, the catch and the landing.',
     lead: [[0.26, 'rbWind', 0.2]],
     blows: [
       { at: 0.62, input: 'press', beat: true, wt: 0, wind: -0.2, keys: [[-0.1, 'rbWind2', 0.12], [0, 'rbThrow', 0.06, 'in']] },
@@ -121,7 +121,7 @@
   });
   learn('ashfall', 38, {
     name: 'Ashfall', cost: 5, delay: 1.4, power: 0.74, kind: 'press', all: true,
-    hint: 'Turn to ash, get in among every enemy, and come down on fire.',
+    hint: 'Turn to ash, move through every enemy, and come down on fire.',
     note: 'Hits every enemy. A clean landing Blinds them.',
     lead: [[0.3, 'afStand', 0.24]],
     blows: [

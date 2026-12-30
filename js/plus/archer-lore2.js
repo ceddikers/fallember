@@ -53,7 +53,7 @@ Object.assign(MOVES, {
   snatch: {
     name: 'Snatch', who: 'archer', lore: 'gleaner', ranged: true, cost: 2, delay: 1, kind: 'hold', noCut: true, nb: true,
     hint: 'Steal a buff with the second hit.',
-    note: "Take Haste, Protect, Shell, Regen or Revive. If there's nothing to steal, Tess gains 2 Focus.",
+    note: "Take Haste, Protect, Shell, Regen or Revive. With no buff to steal, Tess gains 2 Focus.",
     lead: [[0.14, 'nbHook', 0.14]],
     blows: [
       { at: 0.95, input: 'hold', wt: 5, str: 1.0, shaft: true, nb: 1, fly: 0.07, wind: -0.64, sfx: 'draw', notch: 0.5,
@@ -445,7 +445,7 @@ if (typeof document !== 'undefined' && typeof ARCH_POSES !== 'undefined') {
 // ---------------------------------------------------------------- the Copper Arrow as a status (the Glossary, its icon, the row)
 // and what the fight shows of these. (This file loads after view.js and the glossary, beside gear-ash.js.)
 if (typeof GLOSSARY !== 'undefined') {
-  const e = { id: 'rodArrow', name: 'Copper Arrow', icon: 'rodArrow', unit: 'turn', short: 'Storm moves hit it 30% harder.', full: "Tess's Rod Arrow is standing in the floor beside it. Storm moves from anyone in the party hit it 30% harder. It lasts for 3 of the enemy's turns." };
+  const e = { id: 'rodArrow', name: 'Copper Arrow', icon: 'rodArrow', unit: 'turn', short: 'Storm moves hit this enemy 40% harder.', full: "Tess's Rod Arrow stands in the floor beside this enemy. Storm moves from anyone in the party hit the enemy 40% harder. The arrow lasts for 3 of the enemy's turns." };
   GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e;
 }
 if (typeof STATUS_ART !== 'undefined') STATUS_ART.rodArrow = { pal: { a: '#ffffff', b: '#ffd8a0', c: '#e08a3a', d: '#7a3a14', e: '#a8c8ff' }, rows: ['.....bbd', '.e...cbb', 'ee..ccdb', '.ee.cd..', '..eccd..', '..cde...', 'dcd.ee..', 'dd...e..'] };

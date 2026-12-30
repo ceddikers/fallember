@@ -14,40 +14,40 @@ for (const id of ['tailwind', 'purse', 'layered', 'hammerWrist']) if (BOONS[id])
 // ---- changed: the same idea, now something you see
 const B37_CHANGE = {
   breaker:     { text: "Every 5th CLEAN hit fills an extra 25% of the target's stagger bar.", mod: { breakEvery: 5 }, set: true, mul: false },
-  emberHeart:  { text: "Your first skill in each fight costs no Focus.", mod: { freeSkill: 1 }, set: true, mul: false },
-  lastLight:   { text: "Once per fight, dropping below a third of your HP adds 50% to your ultimate ring.", mod: { lowRing: 0.5 }, set: true },
+  emberHeart:  { text: "The first skill in each fight costs no Focus.", mod: { freeSkill: 1 }, set: true, mul: false },
+  lastLight:   { text: "Once per fight, dropping below a third of max HP adds 50% to the ultimate ring.", mod: { lowRing: 0.5 }, set: true },
   deepBreath:  { text: 'Bracing heals 15% of max HP.', mod: { braceHeal: 0.15 } },
-  stoneGuard:  { text: "Every 3rd CLEAN block gives you a ward worth 15% of max HP.", mod: { shieldEvery: 3 }, set: true },
+  stoneGuard:  { text: "Every 3rd CLEAN block gives a ward worth 15% of max HP.", mod: { shieldEvery: 3 }, set: true },
   bloodPrice:  { text: 'A critical hit heals 8% of max HP, once per turn.', mod: { critHeal: 0.08 } },
-  trueFlight:  { text: "At full Steady, Tess's shots can't be dodged and her critical hits deal 50% more damage.", mod: { steadyPierce: 0.5 }, set: true },
+  trueFlight:  { text: "At full Steady, Tess's shots cannot be dodged and her critical hits deal 50% more damage.", mod: { steadyPierce: 0.5 }, set: true },
   rhythm:      { text: "Each CLEAN press adds 3% to party damage, up to 30%. A miss or an unblocked hit resets the bonus.", mod: { streakMul: 0.03 } },
   heavyFall:   { text: 'A broken enemy stays down 1 turn longer.', mod: { brokeMore: 1 } },
-  primer:      { text: "Counter to move your next turn forward by a third of a turn.", mod: { primeTurn: 0.33 } },
+  primer:      { text: "After a counter, the next turn comes a third of a turn sooner.", mod: { primeTurn: 0.33 } },
   hourLock:    { text: "Delay every enemy's first move by 60% of a turn." },
   bankedFire:  { text: '{hero} starts each fight with 2 embers of Heat.' },
-  shellWill:   { text: "Brace to gain a ward worth 10% of max HP until your next turn." },
+  shellWill:   { text: "Bracing gives a ward worth 10% of max HP until the next turn." },
 };
 for (const id in B37_CHANGE) if (BOONS[id]) Object.assign(BOONS[id], B37_CHANGE[id]);
 // (their level texts, js/sigboons.js, still said the numbers from before: 8% and 16% for a brace that heals 15% and 30%)
 BOONS.deepBreath.lv = [BOONS.deepBreath.text, 'Bracing heals 30% of max HP.'];
 BOONS.bloodPrice.lv = [BOONS.bloodPrice.text, 'A critical hit heals 16% of max HP, once per turn.'];
-if (BOONS.kTempered) BOONS.kTempered.text = "{hero}'s attacks hit 10% harder after each clean block, up to three times. Taking a hit resets it.", BOONS.kTempered.mod = { tempered: 0.1 };
+if (BOONS.kTempered) BOONS.kTempered.text = "{hero}'s attacks hit 10% harder after each clean block, up to three times. Taking a hit resets the bonus.", BOONS.kTempered.mod = { tempered: 0.1 };
 
 // ---- new: counters (a count you watch fill on the party panel, then something big happens)
 Object.assign(BOONS, {
-  tenthBlade:  { party: true, tier: 2, set: true, count: true, name: 'Tenth Blade', text: 'Every 10th hit your party lands deals double damage.', mod: { tenth: 10 } },
+  tenthBlade:  { party: true, tier: 2, set: true, count: true, name: 'Tenth Blade', text: 'Every 10th hit by the party deals double damage.', mod: { tenth: 10 } },
   drumbeat:    { party: true, tier: 1, set: true, count: true, name: 'Drumbeat',    text: 'Every 4th clean block in a fight gives everyone 1 Focus.', mod: { drum: 4 } },
-  thirdSpell:  { for: 'mage',    tier: 2, set: true, count: true, name: 'Third Spell', text: 'Every third paid attack spell hits twice. Free and refunded spells do not count.', mod: { thirdSpell: 3 } },
-  fullQuiver:  { for: 'archer',  tier: 2, set: true, count: true, name: 'Full Quiver', text: 'Every 4th shot Tess takes hits every enemy.', mod: { quiver: 4 } },
+  thirdSpell:  { for: 'mage',    tier: 2, set: true, count: true, name: 'Third Spell', text: 'Every 3rd paid attack spell hits twice. Free and refunded spells do not count.', mod: { thirdSpell: 3 } },
+  fullQuiver:  { for: 'archer',  tier: 2, set: true, count: true, name: 'Full Quiver', text: 'Every 4th single-target shot Tess fires hits all enemies.', mod: { quiver: 4 } },
   longSong:    { for: 'healer',  tier: 2, set: true, count: true, name: 'Long Song',   text: 'Every 3rd song Celestia sings brings back a fallen fighter with 40% of their HP (once a fight).', mod: { longSong: 3 } },
 });
 
 // ---- new: run-changers (tier 3): only after an elite or a boss, on a gold card. Each changes a rule.
 Object.assign(BOONS, {
-  oneFlame:    { party: true, tier: 3, set: true, change: true, name: 'One Flame',    text: 'All your fighters share one Focus bar. Focus anyone earns can be spent by anyone.', mod: { oneFlame: 1 } },
+  oneFlame:    { party: true, tier: 3, set: true, change: true, name: 'One Flame',    text: 'All fighters share one Focus bar. Focus earned by one fighter can be spent by any fighter.', mod: { oneFlame: 1 } },
   mirrorStep:  { party: true, tier: 3, set: true, change: true, name: 'Mirror Step',  text: 'Dodging in time counts as a clean block, so a dodge can start a counter too.', mod: { mirrorStep: 1 } },
-  openPouch:   { party: true, tier: 3, set: true, change: true, name: 'Open Pouch',   text: 'After you win a fight, your items refill so you have at least 2 of every item.', run: { pouchFill: 2 } },
-  handToHand:  { party: true, tier: 3, set: true, change: true, name: 'Hand to Hand', text: 'When a fighter ends their turn with Focus left over, the next fighter in your turn order gets 1 Focus.', mod: { passFocus: 1 } },
+  openPouch:   { party: true, tier: 3, set: true, change: true, name: 'Open Pouch',   text: "Using an item does not end a fighter's turn. Once per turn.", mod: { openPouch: 1 } },
+  handToHand:  { party: true, tier: 3, set: true, change: true, name: 'Hand to Hand', text: 'When a fighter ends their turn with Focus left over, the next fighter in the turn order gets 1 Focus.', mod: { passFocus: 1 } },
   emberTongue: { party: true, tier: 3, set: true, change: true, name: 'Ember Tongue', text: 'When a fire attack hits an enemy, every other enemy gets Burn too.', mod: { fireSpread: 1 } },
   cleanSlate:  { party: true, tier: 3, set: true, change: true, name: 'Clean Slate',  text: "Each turn, a fighter's first missed press counts as a good press instead.", mod: { slate: 1 } },
 });
@@ -59,7 +59,7 @@ Object.assign(BOONS, {
   ironWill:    { party: true, tier: 4, set: true, pact: true, name: 'Iron Will',    text: 'A missed block counts as a good block.', cost: 'Clean blocks no longer start counters.', mod: { ironWill: 1 } },
   glassHeart:  { party: true, tier: 4, set: true, pact: true, name: 'Glass Heart',  text: 'Every clean press heals that fighter 3% of their max HP.', cost: "Everyone's max HP is 30% lower.", mod: { cleanHeal: 0.03 }, run: { hpCut: 0.3 } },
   goldTooth:   { party: true, tier: 4, set: true, pact: true, name: 'Gold Tooth',   text: 'Double gold from everything.', cost: 'Heals and items in shops cost double.', run: { goldMore: 1, priceUp: 1 } },
-  notYet:      { party: true, tier: 4, set: true, pact: true, name: 'Not Yet',      text: 'Once this run, when your whole party would fall, everyone gets back up with half their HP.', cost: 'Boon picks show 2 choices from now on.', mod: { lastEmber: 1 }, run: { fewer: 1 } },
+  notYet:      { party: true, tier: 4, set: true, pact: true, name: 'Not Yet',      text: 'Once this run, when the whole party would fall, everyone gets back up with half their HP.', cost: 'Boon picks show 2 choices from now on.', mod: { lastEmber: 1 }, run: { fewer: 1 } },
 });
 // a boss boon's text ends with its cost, wherever it shows (its card, the Boons list, a tip)
 for (const id in BOONS) if (BOONS[id].pact && !BOONS[id].gain) { BOONS[id].gain = BOONS[id].text; BOONS[id].text = BOONS[id].gain + ' The cost: ' + BOONS[id].cost.charAt(0).toLowerCase() + BOONS[id].cost.slice(1); }
@@ -68,10 +68,10 @@ for (const id in BOONS) if (BOONS[id].pact && !BOONS[id].gain) { BOONS[id].gain 
 // so a run that kept one keeps its new version.)
 Object.assign(BOONS.kRoadStone,    { text: "Once per fight, stop a hit that would cost a fighter more than 25% of max HP.", mod: { stoneStop: 1 } });
 Object.assign(BOONS.kBottledEmber, { text: "In boss fights, everyone's ultimate ring starts full.", mod: {}, run: { bossRing: 1 } });
-Object.assign(BOONS.kStormGlass,   { name: 'Glass Shard', text: "Your first critical hit each fight fills the target's stagger bar to at least 50%.", mod: { glassCrit: 1 } });
-Object.assign(BOONS.kWhelpScale,   { name: 'Hatchling', text: 'When a foe attacks, your whelp has a 35% chance to spit a spark back for fire damage and Burn.', mod: { whelpSpark: 0.35 } });
+Object.assign(BOONS.kStormGlass,   { name: 'Glass Shard', text: "The party's first critical hit each fight fills the target's stagger bar to at least 50%.", mod: { glassCrit: 1 } });
+Object.assign(BOONS.kWhelpScale,   { name: 'Hatchling', text: 'When an enemy attacks, the whelp has a 35% chance to spit a spark back for fire damage and Burn.', mod: { whelpSpark: 0.35 } });
 Object.assign(BOONS, {
-  kCanary:      { party: true, keep: true, set: true, tier: 2, name: 'Canary',       text: 'In each fight, the bird sings before the first enemy attack. You get double the time to block it.', mod: { canary: 1 } },
+  kCanary:      { party: true, keep: true, set: true, tier: 2, name: 'Canary',       text: 'In each fight, the bird sings before the first enemy attack. The time to block that attack is doubled.', mod: { canary: 1 } },
   kHawkFeather: { party: true, keep: true, set: true, tier: 2, name: 'Hawk Feather', text: "Tess's timing windows when she draws are 50% wider.", mod: { tautMore: 0.5 } },
   kKiteString:  { party: true, keep: true, set: true, tier: 2, name: 'Kite String',  text: 'The first dodge in time each fight gives everyone Haste.', mod: { kiteHaste: 1 } },
   kMistLantern: { party: true, keep: true, set: true, tier: 2, name: 'Mist Lantern', text: 'Reveal all ? stops on the map.', run: { reveal: 1 } },
@@ -109,14 +109,12 @@ const b37Left = (s, f) => Object.keys(BOONS).filter(id => f(BOONS[id]) && !BOONS
     return out;
   };
 }
-// after a fight: which kind it was (for the pick), Not Yet spent, Open Pouch's refill
+// after a fight: which kind it was (for the pick), Not Yet spent
 {
   const after0 = Run.afterFight;
   Run.afterFight = function (F, kind) {
     this.kind37 = kind;
     if (F && F.emberUsed && this.s) this.s.emberUsed = true;
-    if (F && F.over === 'won' && this.s && this.runMod('pouchFill') && typeof Bank !== 'undefined' && Bank.pouch && typeof POUCH_ORDER !== 'undefined')
-      for (const id of POUCH_ORDER) Bank.pouch[id] = Math.max(Bank.pouch[id] || 0, this.runMod('pouchFill'));
     try {
       const r = after0.call(this, F, kind);
       // the boss boons' pick says what it is under the act's title

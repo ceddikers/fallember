@@ -24,17 +24,17 @@ const clPkOf = F => (F && F.units.find(u => u.kind === 'clpack')) || null, clPkU
 
 // ---------------------------------------------------------------- the cards. at: which of the two picks it can come up in (1, 2)
 const CL_CARDS = {
-  hotSoles: { name: 'Hot Soles', at: 3, text: 'Their running attacks set you on fire if you don\'t block CLEAN or dodge.' },
+  hotSoles: { name: 'Hot Soles', at: 3, text: 'Their running attacks cause Burn unless blocked CLEAN or dodged.' },
   longStraps: { name: 'Long Straps', at: 1, text: 'Strap hits a second fighter right after the first.' },
-  earlyStart: { name: 'Early Start', at: 3, text: 'They take the next two turns, one after the other. That is all it does.' },
+  earlyStart: { name: 'Early Start', at: 3, text: 'They take the next two turns, one after the other.' },
   thickSocks: { name: 'Thick Socks', at: 1, text: 'They can block three attacks a turn with the pack, not two.' },
-  looseCoins: { name: 'Loose Coins', at: 3, text: 'Each block of yours that isn\'t CLEAN costs you 1 Focus.' },
+  looseCoins: { name: 'Loose Coins', at: 3, text: 'Each block that is not CLEAN costs the fighter 1 Focus.' },
   bigBreakfast: { name: 'Big Breakfast', at: 3, text: 'Their potion heals twice as much, and Tea Break heals them too.' },
-  extraBounce: { name: 'Extra Bounce', at: 1, text: 'Carry Me drops them on you a fourth time.' },
+  extraBounce: { name: 'Extra Bounce', at: 1, text: 'Carry Me hits a fourth time.' },
   stubborn: { name: 'Stubborn', at: 3, text: 'The first time they should fall, they stay on their feet instead.' },
-  nightLight: { name: 'Night Light', at: 3, text: 'The first hit of each of their attacks can\'t be dodged. You can still block it.' },
-  badInfluence: { name: 'Bad Influence', at: 3, text: 'Each time you use an item, they use one too. Theirs costs them nothing.' },
-  heavyReading: { name: 'Heavy Reading', at: 3, text: 'Any hit from the pack pushes your next turn back, unless you block CLEAN or dodge.' },
+  nightLight: { name: 'Night Light', at: 3, text: 'The first hit of each of their attacks cannot be dodged, only blocked.' },
+  badInfluence: { name: 'Bad Influence', at: 3, text: 'Each time the party uses an item, they use one too, for free.' },
+  heavyReading: { name: 'Heavy Reading', at: 3, text: 'Hits from the pack push the next turn back unless blocked CLEAN or dodged.' },
   roomToGrow: { name: 'Room to Grow', at: 1, text: 'Nothing happens this time. Next time, they get two.' },
 };
 const CL_CARD_IDS = Object.keys(CL_CARDS);
@@ -110,7 +110,7 @@ const clRisePlan = (F, a) => { const how = a.clBy = clRiser(F, a.actor) || 'feat
 Object.assign(MOVES, {
   clDig: { name: 'Rummage', who: 'climber', hint: 'They get an item out of the pack. A heavy hit makes them drop it', ranged: true, bare: true, blows: [], delay: 0.8, lead: [[0.2, 'rmA', 0.18], [0.5, 'rmB', 0.2], [0.62, 'rmB', 0], [0.76, 'rmC', 0.12], [0.9, 'rmB', 0.12], [1.04, 'rmC', 0.12], [1.2, 'rmB', 0.14]], tail: [], end: 1.35 },
   clBomb: { name: 'Bottle Bomb', who: 'climber', ranged: true, delay: 1, kind: 'cast', prep: clBombPlan, lead: [], blows: clPlain({ cl: 'bomb', wt: 7, mag: 1.15, str: 0 }), tail: [[0.3, 'bbE', 0], [0.56, 'bbL', 0.2], [0.8, 'bbL', 0], [1.05, 'idle', 0.24]], end: 1.1 },
-  clDrink: { name: 'Drink Up', who: 'climber', hint: 'Heals them for 12% of their health', ranged: true, bare: true, blows: [], delay: 0.9, lead: [[0.24, 'dkA', 0.22], [0.42, 'dkA', 0], [0.66, 'dkB', 0.2], [1.4, 'dkB', 0], [1.62, 'dkC', 0.18], [1.8, 'dkC2', 0.14], [2.0, 'dkD', 0.18], [2.5, 'dkD', 0], [2.75, 'idle', 0.24]], tail: [], end: 2.8 },
+  clDrink: { name: 'Drink Up', who: 'climber', hint: 'Heals them for 12% of their max HP', ranged: true, bare: true, blows: [], delay: 0.9, lead: [[0.24, 'dkA', 0.22], [0.42, 'dkA', 0], [0.66, 'dkB', 0.2], [1.4, 'dkB', 0], [1.62, 'dkC', 0.18], [1.8, 'dkC2', 0.14], [2.0, 'dkD', 0.18], [2.5, 'dkD', 0], [2.75, 'idle', 0.24]], tail: [], end: 2.8 },
   clCards: { name: 'Pick a Card', who: 'climber', clFree: true, noName: true, ranged: true, bare: true, blows: [], delay: 1, lead: [[0.24, 'pkH', 0.2, 'out'], [0.62, 'pkH', 0], [0.82, 'teA', 0.2], [1.02, 'teB', 0.14, 'in'], [1.24, 'wait', 0.2], [1.4, 'wait', 0]], tail: [], end: 1.42 },
   clDrop: { name: 'Pack Off', who: 'climber', clFree: true, ranged: true, bare: true, blows: [], delay: 1, lead: [[0.26, 'ofA', 0.22], [0.56, 'ofA', 0], [0.7, 'ofB', 0.1], [0.86, 'ofB', 0], [0.98, 'ofC', 0.12, 'in'], [1.3, 'ofC', 0], [1.62, 'ofD', 0.26], [2.0, 'ofD', 0], [2.16, 'hopA', 0.12], [2.3, 'hopB', 0.1, 'out'], [2.46, 'hopA', 0.1, 'in'], [2.6, 'hopB', 0.1, 'out'], [2.76, 'hopA', 0.1, 'in'], [2.96, 'free', 0.18]], tail: [], end: 3.1 },
   clRise: { name: 'Up Again', who: 'climber', clFree: true, noName: true, ranged: true, bare: true, blows: [], delay: 1, prep: clRisePlan, lead: [], tail: [], end: 2.4 },
@@ -236,10 +236,10 @@ if (typeof clbAuto === 'function') { const a0 = clbAuto; clbAuto = function (F, 
 // ---------------------------------------------------------------- icons and notes
 if (typeof clbStatuses === 'function') { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (!F.clOn || u.down) return; if (clIs(u)) { if (u.clOff && !u.clLift) add('clLight'); if (u.clLift) add('clLift'); if (u.clArm) add('clArm'); if (!u.clOff) for (const id of u.clC || []) add('clc_' + id); } else if (u.kind === 'clpack' && !u.off) { add('clPk'); const c = clOf(F); if (c) for (const id of c.clC) if (clHas(c, id)) add('clc_' + id); } }; }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'clLight', name: 'Pack Off', icon: 'clLight', short: 'Does one thing after each of your turns. Can\'t block.', full: 'Without the pack, the Climber has no turns of their own. They do one thing after each turn of yours. They can\'t block and they don\'t sink. If a move pushes them back, they miss a go.' },
+  { id: 'clLight', name: 'Pack Off', icon: 'clLight', short: 'Acts after each of the party\'s turns. Cannot block.', full: 'Without the pack, the Climber has no turns of their own. They do one thing after each of the party\'s turns. They cannot block, and they do not sink. If a move pushes them back, they miss one of these actions.' },
   { id: 'clLift', name: 'Busy', icon: 'clLift', short: 'Standing the pack up. Takes 50% more damage.', full: 'The Climber is under the pack, trying to stand it up. They take 50% more damage and do nothing else until it is up.' },
-  { id: 'clArm', name: 'Rummaging', icon: 'clArm', short: 'Getting an item out. Can\'t block. A heavy hit makes them drop it.', full: 'The Climber has an arm in the pack. They can\'t block. Next turn they use whatever they find, unless a heavy hit makes them drop it first.' },
-  { id: 'clPk', name: 'The Pack', icon: 'clGuard', short: 'A heavy hit knocks a card off it. Empty its bar and it falls over.', full: 'Hitting the pack doesn\'t hurt the Climber. A heavy hit knocks off one of the cards you gave them, and that card stops working. Empty the bar and the pack falls over: every card stops, and they spend two of your turns standing it up.' },
+  { id: 'clArm', name: 'Rummaging', icon: 'clArm', short: 'Taking an item out. Cannot block. A heavy hit makes them drop it.', full: 'The Climber has an arm in the pack and cannot block. Next turn they use the item they find, unless a heavy hit makes them drop it first.' },
+  { id: 'clPk', name: 'The Pack', icon: 'clGuard', short: 'A heavy hit knocks a card off it. Empty its bar and it falls over.', full: 'Hitting the pack does not hurt the Climber. A heavy hit knocks off one of the cards chosen for them, and that card stops working. Emptying the bar makes the pack fall over: every card stops, and they spend two of the party\'s turns standing it up.' },
   ...CL_CARD_IDS.map(id => ({ id: 'clc_' + id, name: CL_CARDS[id].name, icon: 'clc_' + id, short: CL_CARDS[id].text, full: CL_CARDS[id].text })),
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 const clIcons2 = () => {

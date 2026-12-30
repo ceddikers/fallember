@@ -160,31 +160,31 @@ const TK = {
 const TK_CMD = { gate: 1, kit: 1, forge: 1, stall: 1 };
 // a short plain line for the footer: what the chosen row does
 function townSay(T, m, r) {
-  if (!r) return { town: 'Every place in town you can go into.', pick: 'Nothing to equip here yet.', craft: 'No blueprints yet. They drop from monsters on the road.', trade: 'No materials to trade yet.', archive: 'No monsters met yet.', temper: 'You own no gear yet. Craft a piece first.', break: Bank.gear.length ? 'Nothing here can be broken down. Base gear and relics are kept. Craft a piece first.' : 'You own no gear yet. Craft a piece first.' }[m] || '';
+  if (!r) return { town: 'Choose a place to enter.', pick: 'Nothing to equip here yet.', craft: 'No blueprints yet. Enemies drop blueprints.', trade: 'No materials to trade yet.', archive: 'No enemies met yet.', temper: 'No gear owned yet. Craft a piece first.', break: Bank.gear.length ? 'No gear to break down. Starter gear and relics cannot be broken down.' : 'No gear owned yet. Craft a piece first.' }[m] || '';
   if (m === 'town') return r.place.text;
   if (m === 'gate') {
-    if (r.party) { const k = T.figAt && T.figAt(); return k ? 'Click: open ' + KITS[k].name + "'s gear and skills." : partyOf().length ? 'Gear and skills for everyone. Tab there goes from one fighter to the next.' : 'His gear and skills.'; }
-    if (r.dest) return 'Choose an area. Every new run starts in Act 1.';
-    return 'New runs start in Act 1. Change gear at campfires.';
+    if (r.party) { const k = T.figAt && T.figAt(); return k ? 'Click: open ' + KITS[k].name + "'s gear and skills." : partyOf().length ? 'Space: open gear and skills for every fighter.' : 'Space: open gear and skills.'; }
+    if (r.dest) return 'Choose an area. Each new run starts in Act 1.';
+    return 'Each new run starts in Act 1. Gear can be changed at campfires.';
   }
   if (m === 'dest') return 'Start in Act 1. ' + r.text;
   if (m === 'kit') return r.slot ? (r.piece ? 'Space: choose another piece for this slot.' : 'Nothing equipped. Space: choose a piece.') : r.artsRow ? 'The skills and ultimate they take on a run.' : 'How their ultimate fills during a fight.';
   if (m === 'pick') return r.none ? 'Equip nothing in this slot.' : 'Equip it for future runs. Camp changes last one run.';
-  if (m === 'charge') return odModeOf(Bank.who) === r.odMode ? 'This is the one in use. More ways to fill it are learned by fighting.' : 'Space: fill the ultimate this way instead. More are learned by fighting.';
+  if (m === 'charge') return odModeOf(Bank.who) === r.odMode ? 'In use. More charge types are learned in fights.' : 'Space: fill the ultimate this way instead. More are learned by fighting.';
   if (m === 'art') return artsKnown(r.who, r.art) ? 'Space: equip or unequip. You can change it at campfires too.' : 'Not learned yet.';
   if (m === 'forge' || m === 'stall') return r.text;
-  if (m === 'craft') return r.known ? 'Space: craft it from its blueprint, materials and embers.' : 'No blueprint for this piece yet.';
+  if (m === 'craft') return r.known ? 'Space: craft this piece for materials and embers.' : 'No blueprint for this piece yet.';
   if (m === 'temper') {
     const a = nextAscension(r.piece), perk = GEAR[r.piece.id].fx5;
-    if (a) return a.locked ? 'Clear Area ' + a.rank + ' to unlock Ascension ' + a.name + '.' : 'Ascend for ' + a.embers + ' embers.' + (perk ? ' Keep the +5 effect.' : ' Raise stats.');
+    if (a) return a.locked ? 'Clear Area ' + a.rank + ' to unlock Ascension ' + a.name + '.' : 'Ascend for ' + a.embers + ' embers.' + (perk ? ' Raises stats and keeps the +5 effect.' : ' Raises stats.');
     if (r.piece.lv >= TEMPER_MAX) return 'Fully upgraded.';
-    return perk ? 'Temper to +5 to unlock the final effect.' : 'Temper to raise stats. Perks start at Rare.';
+    return perk ? 'Temper to +5 to unlock the final effect.' : 'Temper to raise stats. Effects start at Rare.';
   }
-  if (m === 'break') return T.isWorn(r.piece) ? 'It is equipped. Unequip it at the Gate first.' : T.arm === r.piece.uid ? 'Press again to break it down.' : r.piece.lv ? 'Half its materials come back. The tempering is lost with it.' : 'Half its materials come back. The embers are spent.';
+  if (m === 'break') return T.isWorn(r.piece) ? 'This piece is equipped. Unequip it at the Gate first.' : T.arm === r.piece.uid ? 'Press again to break down this piece.' : r.piece.lv ? 'Returns half of the crafting materials. Tempering is lost.' : 'Returns half of the crafting materials. Embers are not returned.';
   if (m === 'trade') return 'Space: trade ' + TRADE_N + ' for 1. A trade cannot be undone.';
-  if (m === 'archive') return Bank.seen[r.kind] && !(typeof qsIs === 'function' && qsIs(r.kind)) && dropsOfFoe(r.kind).some(id => Bank.seen[r.kind].drops[id] && dropChance(r.kind, id) < 1) ? 'Defeat it while it is broken to double its rare and epic drop chances. Win without losing HP and every drop gets a second try.' : 'Everything found out about it so far.';
-  if (r.drill) return r.move ? 'Space starts the loop. R retries, T returns to the list.' : 'Pick one attack to practice as many times as you like.';
-  if (m === 'yard') return r.course ? 'Space: start the lesson with the sparring master.' : r.rematch ? 'P shows how early or late you press, R restarts, T comes back.' : 'Practice: nothing is won or lost. P shows how early or late you press, R restarts, T comes back.';
+  if (m === 'archive') return Bank.seen[r.kind] && !(typeof qsIs === 'function' && qsIs(r.kind)) && dropsOfFoe(r.kind).some(id => Bank.seen[r.kind].drops[id] && dropChance(r.kind, id) < 1) ? 'Defeating an enemy while it is broken doubles its rare and epic drop chances. Winning without losing HP gives every material a second chance to drop.' : 'Stats, moves and drops found so far.';
+  if (r.drill) return r.move ? 'Space: practice this attack. R: retry. T: return to the list.' : 'Choose one attack to practice on repeat.';
+  if (m === 'yard') return r.course ? 'Space: start the lesson with the sparring master.' : r.rematch ? 'P shows how early or late each press is, R restarts, T returns to town.' : 'Practice gives no rewards and costs nothing. P shows how early or late each press is, R restarts, T returns to town.';
   return '';
 }
 
@@ -226,7 +226,7 @@ function townRow(T, m, r, x, y, w, h, on) {
     const G = GEAR[r.gear], own = Bank.gear.filter(p => p.id === r.gear).length;
     if (r.known) {
       const PW = T.pieceName(r.gear, 0, tx, y + 11, on, true), FR = itemFor(r.gear);
-      const can = !Forge.short(G.needs, G.embers), tag = own ? 'own ' + own : can ? 'can make' : '', fw = typeof CraftTabs !== 'undefined' && CraftTabs.shown(T) ? '' : FR.who ? KITS[FR.who].name : 'anyone';          // (2026-12-13: whose it is, in their colour; the tab says it when there are tabs)
+      const can = !Forge.short(G.needs, G.embers), tag = own ? 'owned: ' + own : can ? 'can craft' : '', fw = typeof CraftTabs !== 'undefined' && CraftTabs.shown(T) ? '' : FR.who ? KITS[FR.who].name : 'anyone';          // (2026-12-13: whose it is, in their colour; the tab says it when there are tabs)
       uiText(tag, R, y + 11, { color: own ? HY.dim : HY.gold, align: 'right' });
       uiText(fw, R - (tag ? uiTextW(tag) + 10 : 0), y + 11, { color: FR.who ? FR.col : HY.dim, align: 'right' });
       if (!G.known) { const fk = 'print.' + r.gear; if (Fresh.is(fk)) Fresh.draw(R - (tag ? uiTextW(tag) + 10 : 0) - (fw ? uiTextW(fw) + 10 : 0), y + 11); if (on) Fresh.look(fk); }
@@ -288,7 +288,7 @@ function gateGoCard(T, r, x, y, tw, bottom) {
   const id = 3 * (area - 1) + an, par = typeof lvPar === 'function' ? lvPar(an, area) : 0, hl = Levels.level('hero');
   // (2026-12-23) the very first time out there's nothing to compare yet: a level he can't have, nine question marks and a "None" were all it said
   const first = !Bank.runs;
-  if (first) { y = uiWrap('Fights and other stops along the road, and a boss at the end of it.', x, y, tw, { color: HY.body }) + 2; }
+  if (first) { y = uiWrap('Fights and other stops, with a boss at the end.', x, y, tw, { color: HY.body }) + 2; }
   else { uiText('Usual level ' + par, x, y, { color: HY.body }); uiText(KITS.hero.name + ', level ' + hl, x + 90, y, { color: hl < par - 1 ? '#ff9a6a' : hl > par + 2 ? HY.dim : HY.gold }); }
   y += 10;
   const met = typeof destKinds === 'function' ? destKinds(id).filter(metKind) : [], unmet = typeof destKinds === 'function' ? destKinds(id).length - met.length : 0;
@@ -306,7 +306,7 @@ function gateGoCard(T, r, x, y, tw, bottom) {
     });
     if (kinds.length > n) uiText('+' + (kinds.length - n), x + n * (bw + 4), y + 14, { color: HY.dim });
     y += bh + 4;
-    if (unmet) { uiText(unmet > 1 ? unmet + ' more you haven\'t met' : 'One more you haven\'t met', x, y + 7, { color: HY.dim }); y += 9; }
+    if (unmet) { uiText(unmet > 1 ? unmet + ' enemies not met yet' : '1 enemy not met yet', x, y + 7, { color: HY.dim }); y += 9; }
   }
   const fx = [];
   for (const kind of ['hero'].concat(partyOf())) for (const q of wornNowOf(kind)) { const s = gearText(GEAR[q.id], q.lv); if (s) fx.push(KITS[kind].name + ': ' + s); }

@@ -156,8 +156,8 @@ if (typeof View !== 'undefined' && typeof SigFx !== 'undefined') {
 // the menus (js/main.js, loaded after this): with Hands Full, the row of who goes next shows them still first, and the items say so
 function jgfMenu() {
   if (typeof Menu === 'undefined' || Menu.jgf) return; Menu.jgf = true;
-  const free = () => { const F = App.F, u = F && F.turn; return !!(u && F.mods.handsFull && !u.hfUsed); };
+  const free = () => { const F = App.F, u = F && F.turn; return !!(u && (typeof itemFreeBy === 'function' ? itemFreeBy(F, u) : F.mods.handsFull && !u.hfUsed)); };
   const pd = Menu.previewDelay; Menu.previewDelay = function () { return this.mode === 'target' && this.pick && this.pick.choice && this.pick.choice.cmd === 'item' && free() ? 0.001 : pd.apply(this, arguments); };
-  const ht = Menu.prompt; if (typeof ht === 'function') Menu.prompt = function () { const s = ht.apply(this, arguments), c = this.mode === 'items' && this.cur(); return c && c.item && typeof s === 'string' && free() ? s.replace(' No press. Quick', ' No press. It doesn\'t take a turn') : s; };
+  const ht = Menu.prompt; if (typeof ht === 'function') Menu.prompt = function () { const s = ht.apply(this, arguments), c = this.mode === 'items' && this.cur(); return c && c.item && typeof s === 'string' && free() ? s.replace(' No press needed. A quick move.', ' No press needed. Costs no turn.') : s; };
 }
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', jgfMenu);

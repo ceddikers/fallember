@@ -51,6 +51,7 @@ const RE = {
     const have = Bank.pouch[id] || 0;
     Bank.pouch[id] = n < 0 ? Math.max(0, have + n) : Math.min(have + n, Math.max(have, pouchMax()));
   },
+  // (plan 106: Bank.pouch is what every fight starts with, so a bottle is one more, or one less, in each until the run ends)
   // parts for the Forge, into the pack
   parts(s, n) {
     const dr = makeRng((s.seed * 389 + s.n * 53) >>> 0), got = {};
@@ -120,7 +121,7 @@ const ROAD_EVENTS = {
       { name: 'THE PEDDLER', friends: { hero: 'tilt' }, cueWord: "Forty", text: 'Honey. Forty jars. Pull, will you?' },
     ],
     choices: [
-      { label: 'Pull the mule up', sub: '{hero} loses 20 HP. +30 gold, +1 Honey: a rare item that heals 20% of max HP and gives 2 Focus', fx: s => { RE.hurt(s, 'hero', 20); RE.gold(s, 30); RE.bottle('honey'); },
+      { label: 'Pull the mule up', sub: '{hero} loses 20 HP. +30 gold, +1 Honey each fight: restores 20% of max HP and 2 Focus', fx: s => { RE.hurt(s, 'hero', 20); RE.gold(s, 30); RE.bottle('honey'); },
         after: [
           { who: 'hero', mood: 'hurt', text: 'She bit me.' },
           { who: 'mage', mood: 'neutral', text: "Really? She won't even let me near her." },
@@ -128,7 +129,7 @@ const ROAD_EVENTS = {
           { name: 'THE PEDDLER', text: "She bites when she's scared. Here. Thirty, like I said." },
           { say: 'He pays them, and gives Sophie a jar of honey as well.' },
         ], gain: '+30 gold  ·  +1 Honey' },
-      { label: 'Freeze the wheel to the road', sub: 'Sophie starts the next fight with no Focus. +30 gold, +1 Honey: a rare item that heals 20% of max HP and gives 2 Focus', fx: s => { RE.next(s, 'mage', { startFocus: -FOCUS_MAX * 2 }); RE.gold(s, 30); RE.bottle('honey'); },
+      { label: 'Freeze the wheel to the road', sub: 'Sophie starts the next fight with no Focus. +30 gold, +1 Honey each fight: restores 20% of max HP and 2 Focus', fx: s => { RE.next(s, 'mage', { startFocus: -FOCUS_MAX * 2 }); RE.gold(s, 30); RE.bottle('honey'); },
         after: [
           { who: 'mage', mood: 'casting', text: 'Wheel, stay. Stay. ...It stayed.' },
           { name: 'THE PEDDLER', friends: { mage: 'duck' }, text: "My boot's frozen to the road with it." },
@@ -339,7 +340,7 @@ const ROAD_EVENTS = {
       { who: 'mage', mood: 'neutral', text: "Stand over here with me. I need to be sure we're counting from the same end." },
     ],
     choices: [
-      { label: 'Let her read them out', sub: 'Watch the candles light, then press their keys in that order. +2 materials and a Focus Draught', game: 'candles',
+      { label: 'Let her read them out', sub: 'Watch the candles light, then press their keys in that order. +2 materials, +1 Focus Draught each fight', game: 'candles',
         win: { fx: s => { RE.parts(s, 2); RE.bottle('draught'); },
           after: [
             { who: 'mage', mood: 'surprised', friends: { hero: 'look' }, cueWord: 'open', text: "All four! It's open!" },
@@ -497,7 +498,7 @@ const ROAD_EVENTS = {
           { who: 'hero', mood: 'worried', text: 'Watch your fingers.' },
           { say: 'The frozen sap breaks off clean. She keeps the biggest lump of amber for the forge.' },
         ], gain: '+1 material for the Forge  ·  Cold hands next fight' },
-      { label: 'Wait for it to soften', sub: 'Everyone loses 10% of max HP to the cold. +1 Honey', need: () => RE.room('honey'), needSay: 'Honey pouch full', fx: s => { RE.all(s, -0.1); RE.bottle('honey'); },
+      { label: 'Wait for it to soften', sub: 'Everyone loses 10% of max HP to the cold. +1 Honey each fight', need: () => RE.room('honey'), needSay: 'Honey: limit reached', fx: s => { RE.all(s, -0.1); RE.bottle('honey'); },
         after: [
           { who: 'hero', mood: 'neutral', text: 'It goes soft when it warms up. We just wait.' },
           { who: 'mage', mood: 'worried', text: 'How long?' },
@@ -1085,7 +1086,7 @@ const ROAD_EVENTS = {
             { who: 'hero', mood: 'half', text: "How does he like his eggs?" },
             { name: 'THE OLD MINER', text: "Fried.", friends: { healer: 'look', mage: 'laugh' }, cueWord: 'Fried' },
           ], gain: '+40 gold  ·  +2 materials for the Forge' } },
-      { label: 'Walk him up to daylight', sub: '+1 Potion. Everyone starts the next fight with 1 less Focus', need: () => RE.room('potion'), needSay: 'Potion pouch full', fx: s => { RE.bottle('potion'); RE.next(s, 'all', { startFocus: -1 }); },
+      { label: 'Walk him up to daylight', sub: '+1 Potion each fight. Everyone starts the next fight with 1 less Focus', need: () => RE.room('potion'), needSay: 'Potions: limit reached', fx: s => { RE.bottle('potion'); RE.next(s, 'all', { startFocus: -1 }); },
         after: [
           { who: 'healer', mood: 'neutral', text: "If you can show us the way out, I can fix that arm in daylight." },
           { name: 'THE OLD MINER', text: "All right. Just till they're gone." },
@@ -1533,7 +1534,7 @@ Object.assign(ROAD_EVENTS, {
           { who: 'hero', mood: 'neutral', friends: { duelist: 'soft' }, cueWord: 'ready', text: "You were still saying \"ready\" when you went in." },
           { say: 'They race four more times and knock heads once. Neither of them will say who won the most.' },
         ], gain: '{hero} and Simon: bond +3  ·  Both -30 HP' },
-      { label: 'Fill bottles to take', sub: '+2 potions', fx: s => RE.bottle('potion', 2),
+      { label: 'Fill bottles to take', sub: '+2 Potions each fight', fx: s => RE.bottle('potion', 2),
         after: [
           { who: 'healer', mood: 'smile', text: "Bottle some up. It's good for cuts." },
           { who: 'archer', mood: 'neutral', text: "Give me one. Simon, sit down." },
@@ -1613,7 +1614,7 @@ Object.assign(ROAD_EVENTS, {
             { who: 'hero', mood: 'neutral', text: "The other two are still circling. Let's go.", friends: { archer: 'look' }, cueWord: 'circling' },
             { say: 'Something knocks from inside the shell. They leave before it hatches.' },
           ], gain: '+40 gold' } },
-      { label: 'Take the egg that knocks', sub: 'Simon loses 40 HP. A whelp joins you. It has a 35% chance to spit sparks at attacking foes', need: s => !Run.owns('kWhelpScale'), needSay: 'You already have one', fx: s => { RE.hurt(s, 'duelist', 40); RE.keep(s, 'kWhelpScale'); },
+      { label: 'Take the egg that knocks', sub: 'Simon loses 40 HP. A whelp joins the party. It has a 35% chance to spit sparks at attacking enemies', need: s => !Run.owns('kWhelpScale'), needSay: 'You already have one', fx: s => { RE.hurt(s, 'duelist', 40); RE.keep(s, 'kWhelpScale'); },
         after: [
           { who: 'duelist', mood: 'hurt', text: 'It hatched in my hands. Then it bit me.' },
           { who: 'archer', mood: 'neutral', friends: { duelist: 'recoil' }, cueWord: 'mother', text: "It thinks you're its mother." },

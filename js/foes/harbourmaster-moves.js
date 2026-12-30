@@ -82,9 +82,9 @@ function hbmMinePlan(F, a) {
 }
 const HBM_ROW = { ranged: true, spread: 'row', mix: true, wild: true };
 Object.assign(MOVES, {
-  hbmWHaul: { name: 'Whistle: Haul', who: 'harbourmaster', ranged: true, delay: 0.7, hint: 'Block it clean and the giant doesn\'t hear her', prep: hbmWPlan('haul'), lead: [], blows: hbmBare(1), tail: hbmTail('hkF'), end: 1.4, camTall: 104 },
-  hbmWLift: { name: 'Whistle: Lift', who: 'harbourmaster', ranged: true, delay: 0.7, hint: 'Block it clean and the giant doesn\'t hear her', prep: hbmWPlan('lift'), lead: [], blows: hbmBare(1), tail: hbmTail('hkUF'), end: 1.4, camTall: 104 },
-  hbmWHand: { name: 'Whistle: Hand', who: 'harbourmaster', ranged: true, delay: 0.7, hint: 'Block it clean and the giant doesn\'t hear her', prep: hbmWPlan('hand'), lead: [], blows: hbmBare(1), tail: hbmTail('hkF'), end: 1.4, camTall: 104 },
+  hbmWHaul: { name: 'Whistle: Haul', who: 'harbourmaster', ranged: true, delay: 0.7, hint: 'Block it clean to stop her order to the giant', prep: hbmWPlan('haul'), lead: [], blows: hbmBare(1), tail: hbmTail('hkF'), end: 1.4, camTall: 104 },
+  hbmWLift: { name: 'Whistle: Lift', who: 'harbourmaster', ranged: true, delay: 0.7, hint: 'Block it clean to stop her order to the giant', prep: hbmWPlan('lift'), lead: [], blows: hbmBare(1), tail: hbmTail('hkUF'), end: 1.4, camTall: 104 },
+  hbmWHand: { name: 'Whistle: Hand', who: 'harbourmaster', ranged: true, delay: 0.7, hint: 'Block it clean to stop her order to the giant', prep: hbmWPlan('hand'), lead: [], blows: hbmBare(1), tail: hbmTail('hkF'), end: 1.4, camTall: 104 },
   hbmLift: Object.assign({ name: 'Everything Rolls', who: 'harbourmaster', delay: 0, prep: hbmLiftPlan, lead: [], blows: hbmBare(3), tail: [[0.5, 'wsA', 0], [0.8, 'idle', 0.24]], end: 1.1, camTall: 130 }, HBM_ROW),
   hbmHand: Object.assign({ name: 'The Giant\'s Hand', who: 'harbourmaster', delay: 0, prep: hbmHandPlan, lead: [], blows: hbmBare(2), tail: [[0.5, 'wsA', 0], [0.8, 'idle', 0.24]], end: 1.1, camTall: 150 }, HBM_ROW),
   hbmCatch: Object.assign({ name: 'Hook and Chain', who: 'harbourmaster', delay: 1.1, prep: hbmCatchPlan, lead: [], blows: hbmBare(2), tail: [[0.56, 'ctK', 0], [0.78, 'run', 0.18], [1.04, 'run', 0], [1.24, 'idle', 0.2]], end: 1.28, camTall: 120 }, HBM_ROW),

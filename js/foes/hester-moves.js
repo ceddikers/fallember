@@ -153,6 +153,6 @@ KITS.hester = { name: 'Hester', art: 'hester', boss: true, hp: 44000, stats: { s
     sfkFights('hester', 'Hester', { low: 0.16, x: 468 }); for (const k of ['hester', 'hesterAct', 'hesterLow', 'hesterOne']) if (FIGHTS[k]) FIGHTS[k] = Object.assign({}, FIGHTS[k], { field: 'sixsea', act: 1, area: 6 }, /Low|One/.test(k) ? { hesHalf: true } : {});
     FIGHTS.hesterUp = Object.assign({}, FIGHTS.hesterAct || FIGHTS.hester, { hesHalf: true }); FIGHTS.hesterHalf = Object.assign({}, FIGHTS.hesterAct || FIGHTS.hester, { sfkLow: 0.505 });          // (for looking at: the second half; and just before it)
     SFK_STAT.push((F, u, add) => { if (u.side === 'hero' && F.hesL && F.hesL.some(k => k.startsWith(u.id + ':'))) add('hesSeen'); });
-    sfkGloss([{ id: 'hesSeen', name: 'Seen', icon: 'hesSeen', short: "Hester has seen this fighter's last moves. Use a different one.", full: "Hester remembers the last five moves used on her. If a fighter uses one of those again, she steps out of the way, takes a quarter of the damage, and often hits back right away. At half health she forgets them all." }]);
+    sfkGloss([{ id: 'hesSeen', name: 'Seen', icon: 'hesSeen', short: "Hester has seen this fighter's last moves. Use a different one.", full: "Hester remembers the last five moves used on her. If a fighter repeats one of those moves, she steps out of the way, takes a quarter of the damage, and often hits back right away. At half HP she forgets all five." }]);
   });
 }

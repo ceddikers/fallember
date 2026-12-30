@@ -180,14 +180,14 @@ const NobRise = (function () {
     drawStrip(g, s - T.strip, t); drawTitle(g, s - T.title);
   }
   // a word or two over the eyes as they open or shut: what did it
-  const WHY = { stop: 'STOPPED HIM', back: 'ALL BLOCKED', ate: 'HIT BY ALL OF IT', calm: 'NO ATTACKS', big: 'ULTIMATE', again: 'SAME MOVE', new: 'NEW MOVE', clean: 'ALL CLEAN', left: 'YOU SWAPPED THEM OUT' };
+  const WHY = { stop: 'STOPPED HIM', back: 'ALL BLOCKED', ate: 'HIT BY ALL OF IT', calm: 'NO ATTACKS', big: 'ULTIMATE', again: 'SAME MOVE', new: 'NEW MOVE', clean: 'ALL CLEAN', left: 'SWAPPED OUT' };
   // the eyes in the fight itself: top left, big, always in the same place (over his head, the party's health covered them half the time); under them what they are, or what just opened or shut one
   function tag(t) {
     const F = View.F; if (!F || F.over || App.noHud || !F.units) return; const u = nobOf(F), v = u && View.of(u); if (!v || u.down || v.alpha <= 0 || !v.tag || (F.intro && t < F.intro.end)) return;
     if (Math.max(HeroFx.cut(t), View.slowK(t), View.sceneHide ? View.sceneHide(F, t) : 0) > 0) return;
     const g = UI.g, N = F.nob, W = N && N.why, a = W ? t - W.t : -1, on = a >= 0 && a < 1.8, x = 10, y = 26; slab(g, x - 14, y - 10, EYW * 2 + 28, 32, 8, 'rgba(14,10,11,0.82)'); R(g, HY.hot[3], x - 6, y - 10, EYW * 2 + 20, 1);
     g.save(); g.translate(x, y); g.scale(2, 2); eyes(g, 0, 0, N, t); g.restore();
-    small(g, on ? W.L.map(k => WHY[k]).join(' + ') : 'INTEREST', x, y + 13, { color: !on ? '#8f8aa4' : W.n > 0 ? '#9cfad8' : '#f0a088', edge: 'line', track: 1 }); Tips.add(x - 6, y - 10, EYW * 2 + 20, 32, 'Interest', 'How interested he is in you.');
+    small(g, on ? W.L.map(k => WHY[k]).join(' + ') : 'INTEREST', x, y + 13, { color: !on ? '#8f8aa4' : W.n > 0 ? '#9cfad8' : '#f0a088', edge: 'line', track: 1 }); Tips.add(x - 6, y - 10, EYW * 2 + 20, 32, 'Interest', 'How interested he is in the party.');
   }
 
   if (typeof View !== 'undefined') {

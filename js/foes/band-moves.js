@@ -159,7 +159,7 @@ Object.assign(KITS, {
   };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'bndTime', name: 'In Time', icon: 'bndTime', short: 'All three are playing, so their whole side is faster. Stop one of them.', full: "While the fiddle, the cello and the drum are all playing, everyone on their side takes turns faster. A player stops when he's down, when he's Dazed, or when you block every hit of one of his moves clean." },
-  { id: 'bndOff', name: 'Lost the Beat', icon: 'bndOff', short: "He's stopped playing until his next turn.", full: "You blocked every hit of his move clean, so he's lost his place. He isn't playing again until his next turn, and until then nobody on their side is any faster." },
+  { id: 'bndTime', name: 'In Time', icon: 'bndTime', short: 'All three are playing, so their whole side is faster. Stop one of them.', full: "While the fiddle, the cello and the drum are all playing, everyone on their side takes turns faster. A player stops when he is down, when he is broken, or when every hit of one of his moves is blocked clean." },
+  { id: 'bndOff', name: 'Lost the Beat', icon: 'bndOff', short: "Not playing until his next turn.", full: "Every hit of his move was blocked clean, so he stopped playing. Until his next turn, nobody on their side is any faster." },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function bndStatuses(F, u, add) { if (!F.bnd || u.down || u.side !== 'enemy') return; if (F.bnd.fast) add('bndTime', 1); if (bndIs(u) && u.bndOff) add('bndOff', 1); }

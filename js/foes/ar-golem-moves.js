@@ -77,7 +77,7 @@ const gmAMv = (name, plan, o) => Object.assign({ name, who: 'arGolem', ranged: t
     arEnemy('arGolem', {
       name: 'The Golem, Awake', hp: 32000, str: 55, spd: 30, def: 26, res: 8, stagger: 90, weak: ['storm'], resist: [], x: 452, y: 0, half: 'gmAHalf', big: 'gmAUlt', bigAt: 0.3, late: ['gmATwo'],
       moves: [...GMA_SIX, 'gmATwo', 'gmAUlt'], drill: [...GMA_SIX, 'gmATwo', 'gmAUlt'],
-      say: "The first time, it shows you on a block. Block a whole attack clean and a stone drops off it. Three, and it's open.",
+      say: "It shows each new attack on a stone block first. A whole attack blocked or dodged clean knocks a stone off it. With three off it is Open.",
       ai: (F, u) => { if (u.arHalf) return sfkSay(u, 'gmATwo'); const S = gmASeen(u); return sfkPick(F, u, GMA_SIX.map(id => [id, S[id] ? 1 : 2.4])); },
       set: (F, u, id) => { u.gmADrill = true; if (id === 'gmATwo') u.gmABk = GMA_BLK.map(() => -1e3); },
       setHalf: (F, u, quick) => { if (!quick) return; for (const id of GMA_SIX) gmASeen(u)[id] = true; u.gmABk = GMA_BLK.map(() => -1e3); },

@@ -142,17 +142,17 @@ function mapRoadDraw(g, R, cx, look, k = 0) {
 // ---------------------------------------------------------------- the stops
 // Each kind: its word, what it gives in plain words, and its colour
 const RUN_STOP = {
-  fight:    { k: 'FIGHT',      say: 'Gold, and a boon.', col: '#f4e6cc' },
-  elite:    { k: 'ELITE',      say: 'A strong enemy. More gold, and a rare boon.', col: '#e8503a' },
-  event:    { k: 'EVENT',      say: 'Something happens, and you choose.', col: '#ffc062' },
+  fight:    { k: 'FIGHT',      say: 'Rewards: gold and a boon.', col: '#f4e6cc' },
+  elite:    { k: 'ELITE',      say: 'A strong enemy. Rewards: more gold and a rare boon.', col: '#e8503a' },
+  event:    { k: 'EVENT',      say: 'A road event with a choice.', col: '#ffc062' },
   rest:     { k: 'REST',       say: 'Change gear and lineup. Then heal or train for a random boon.', col: '#ff7a2a' },
   shop:     { k: 'SHOP',       say: 'Spend gold on boons, healing and boon swaps.', col: '#ffd27a' },
-  treasure: { k: 'TREASURE',   say: 'Gold, and a choice of rare boons.', col: '#ffd27a' },
-  unknown:  { k: 'UNKNOWN',    say: 'Anything. You find out when you get there.', col: '#b4a8d4' },
+  treasure: { k: 'TREASURE',   say: 'Rewards: gold, materials and a choice of rare boons.', col: '#ffd27a' },
+  unknown:  { k: 'UNKNOWN',    say: 'A random stop. Its type is shown on arrival.', col: '#b4a8d4' },
   well:     { k: 'EMBER WELL', say: 'Heal everyone, fill an ultimate ring, or take embers.', col: '#ff9a4a' },
-  smith:    { k: 'SMITH',      say: 'Make the gear you wear stronger, for this run.', col: '#c4ccd8' },
+  smith:    { k: 'SMITH',      say: 'Make equipped gear stronger for this run.', col: '#c4ccd8' },
   // (plan 50) only there once both of them have been met on this run (js/twonight.js): a full moon
-  moon:     { k: 'FULL MOON',  say: 'The Shrouded Man and the Saint, both at once.', col: '#ffe4b4' },
+  moon:     { k: 'FULL MOON',  say: 'Fight the Shrouded Man and the Saint at the same time.', col: '#ffe4b4' },
   boss:     { k: 'BOSS',       say: 'The act’s last fight.', col: '#e8503a' },
 };
 const RUN_LEGEND = ['fight', 'elite', 'event', 'unknown', 'rest', 'shop', 'treasure', 'well', 'smith', 'moon', 'boss'];

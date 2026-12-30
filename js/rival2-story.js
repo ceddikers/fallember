@@ -202,7 +202,7 @@ if (typeof Run !== 'undefined' && !Run.fight.rv2) {
     af0.call(this, F, kind);
     if (s.rv2Solo) {
       const extra = rv2SoloPrize(this, s);
-      if (RunUI.reward) { RunUI.reward.drops = (RunUI.reward.drops || []).concat(extra); RunUI.reward.title = 'YOU BEAT HIM ALONE'; }
+      if (RunUI.reward) { RunUI.reward.drops = (RunUI.reward.drops || []).concat(extra); RunUI.reward.title = 'THE RIVAL DEFEATED ALONE'; }
     }
     if (give) {
       const got = { relic_spareWhetstone: 1 };

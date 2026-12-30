@@ -144,7 +144,7 @@ function stiltStatuses(F, u, add) { if (u.down || !stiltIs(u)) return; const S =
 if (typeof GLOSSARY !== 'undefined') for (const e of [
   ['stiltTwo', 'Two Stilts', 'Swords and other close attacks do 60% less damage, but break the stilt. Arrows and spells do full damage.', 'Standing on two stilts. Swords and other close attacks only reach the wood, so they do 60% less damage, but they wear the stilt down. The number is how much of it is left. Arrows and spells do full damage.'],
   ['stiltOne', 'One Stilt', 'Hopping on the last one. Close attacks still do 60% less, and break it.', 'Hopping on one stilt. Close attacks still do 60% less damage and wear it down. When it breaks they fall, which hurts them, and then everything does full damage.'],
-  ['stiltNone', 'Hot Ground', 'No stilts left. Everything does full damage, but their turns come faster. The ground burns them each turn.', 'Both stilts are broken. Everything does full damage now. Their turns come faster, but the hot ground takes 3% of their health at the start of each one.'],
+  ['stiltNone', 'Hot Ground', 'No stilts left. Everything does full damage, but their turns come faster. The ground burns them each turn.', 'Both stilts are broken. Everything does full damage now. Their turns come faster, but the hot ground takes 3% of their max HP at the start of each one.'],
 ]) { const g = { id: e[0], name: e[1], icon: e[0], short: e[2], full: e[3] }; GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function stiltIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.stiltTwo) return;

@@ -27,14 +27,14 @@
 //                                takes double until he has picked it up; left alone, he heals and his stagger bar empties
 
 const MJ_LAWS = {
-  mend: { name: 'No Mending', say: 'Nobody may heal this round. Not even him', short: 'No heals and no healing items.', full: 'Heals and healing items are against the law this round. He can\'t sit down to rest either.', him: ['mjOrder', 'mjCross', 'mjCharges', 'mjDock'] },
+  mend: { name: 'No Mending', say: 'Nobody may heal this round. Not even him', short: 'No heals and no healing items.', full: 'Heals and healing items are against the law this round. He cannot sit down to rest either.', him: ['mjOrder', 'mjCross', 'mjCharges', 'mjDock'] },
   plain: { name: 'Plain Arms', say: 'Nobody may use a skill that costs Focus', short: 'No skills that cost Focus.', full: 'Skills that cost Focus are against the law this round. The basic attack, ultimates and songs are fine. He may only use plain swings of his maul.', him: ['mjOrder', 'mjCross'] },
-  stay: { name: 'Stay Where You Stand', say: 'Nobody may swap. He stays put too', short: 'No swaps.', full: 'Swapping is against the law this round. Whoever comes in is the one he sentences. He can\'t walk up to anyone either.', him: ['mjCharges', 'mjDock', 'mjRecess'] },
+  stay: { name: 'Stay Where You Stand', say: 'Nobody may swap. He stays put too', short: 'No swaps.', full: 'Swapping is against the law this round. He sentences whoever comes in. He cannot walk up to anyone either.', him: ['mjCharges', 'mjDock', 'mjRecess'] },
   wait: { name: 'Wait Your Turn', say: 'Nobody may push a turn back or use Haste', short: 'No moves that push turns back or give Haste.', full: 'Moves that push turns back or give Haste are against the law this round, for him too.', him: null },
-  voice: { name: 'One Voice', say: 'Only one of you may attack this round', short: 'Only one fighter may attack this round.', full: 'The first fighter to attack is the only one who may. The others can still heal, brace or use items. He may only hit one of you.', him: ['mjOrder', 'mjCross', 'mjDock', 'mjRecess'] },
-  twice: { name: 'Not Twice', say: 'Nobody may use the same move they used last turn', short: 'Nobody may use the move they used last turn.', full: 'Using the same move as on your last turn is against the law this round. Braces and items don\'t count. He can\'t repeat himself either.', him: null },
-  eye: { name: 'An Eye for an Eye', say: 'Whoever deals damage takes a tenth of it back', short: 'Whoever deals damage takes a tenth of it back.', full: 'After each attack, whoever made it takes a tenth of the damage they dealt. So does he. It can\'t bring anyone down, and nobody can break this law.', him: null },
-  small: { name: 'Let the Small Speak', say: 'Turns go from the least health to the most. He goes last', short: 'Turns go from the least health to the most. He goes last.', full: 'This round the fighter with the least health goes first, then the next. He goes after all of you. Nobody can break this law.', him: null },
+  voice: { name: 'One Voice', say: 'Only one fighter may attack this round', short: 'Only one fighter may attack this round.', full: 'Only the first fighter to attack may attack this round. The others can still heal, brace or use items. He may only hit one fighter.', him: ['mjOrder', 'mjCross', 'mjDock', 'mjRecess'] },
+  twice: { name: 'Not Twice', say: 'Nobody may use the same move they used last turn', short: 'Nobody may use the move they used last turn.', full: 'Using the same move as on that fighter\'s last turn is against the law this round. Braces and items do not count. He cannot repeat a move either.', him: null },
+  eye: { name: 'An Eye for an Eye', say: 'Whoever deals damage takes a tenth of it back', short: 'Whoever deals damage takes a tenth of it back.', full: 'After each attack, the attacker takes a tenth of the damage they dealt. So does he. It cannot knock anyone out, and nobody can break this law.', him: null },
+  small: { name: 'Let the Small Speak', say: 'Turns go from the lowest HP to the highest. He goes last', short: 'Turns go from the lowest HP to the highest. He goes last.', full: 'This round the fighter with the lowest HP goes first, then the next lowest. He goes after the whole party. Nobody can break this law.', him: null },
 };
 const MJ_LAW_IDS = Object.keys(MJ_LAWS);
 const MJ_DOCK_K = 1.5, MJ_OPEN_K = 2, MJ_REST = { hits: 3, heal: 0.06 }, MJ_EYE = 0.1, MJ_MOVES = ['mjOrder', 'mjCross', 'mjCharges', 'mjDock', 'mjRecess'];
@@ -140,7 +140,7 @@ function mjLawPrep(F, a) {
   if (N.up) { const R = mjGetUp(a, N.out, N.sat); K.push(...R.K); s = R.s; }
   a.mjAdd = N.add; a.mjKeep = N.keep; const n = N.add.length, W = N.add.map(id => MJ_LAWS[id]);
   if (n || F.mjLaws.some(L => !N.keep.includes(L.id))) { a.mjAt = s + MJ_LAW_AT; K.push(...MJ_LEAD.law(s)); s += MJ_LAW_LEN; } else a.mjAt = s + 0.1; if (N.sigh) { a.mjSigh = s; K.push(...MJ_LEAD.sigh(s)); s += 1.3; }
-  a.then = N.then; a.move = Object.assign({}, a.move, { name: n > 1 ? (n > 2 ? 'Three' : 'Two') + ' New Laws' : n ? W[0].name : 'No New Law', hint: n > 1 ? W.map(L => L.name).join(', ') : n ? W[0].say : 'You wrote that he can\'t put one up', lead: K, end: s }); u.stance = null; u.mem.mjNew = null; a.free = a.hasted = true;
+  a.then = N.then; a.move = Object.assign({}, a.move, { name: n > 1 ? (n > 2 ? 'Three' : 'Two') + ' New Laws' : n ? W[0].name : 'No New Law', hint: n > 1 ? W.map(L => L.name).join(', ') : n ? W[0].say : 'The party\'s law stops him', lead: K, end: s }); u.stance = null; u.mem.mjNew = null; a.free = a.hasted = true;
 }
 // a law broken while he sits: the recess is over, and he gets up for it
 function mjSentPlan(F, a) {
@@ -396,7 +396,7 @@ if (typeof GLOSSARY !== 'undefined') {
   const add = g => { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; };
   for (const id of MJ_LAW_IDS) add({ id: mjIcon(id), name: 'Law: ' + MJ_LAWS[id].name, icon: mjIcon(id), short: MJ_LAWS[id].short, full: MJ_LAWS[id].full });
   add({ id: 'mjHeld', name: 'Held', icon: 'mjHeld', short: 'Loses their next turn. They can still block.', full: 'The Magistrate\'s Sentence got through. This fighter loses their next turn. They can still block.' });
-  add({ id: 'mjDock', name: 'In the Dock', icon: 'mjDock', short: 'His next attack goes to them and hits 50% harder. Swap them out to break the chain.', full: 'The Magistrate has a chain round this fighter. His next attack goes to them and hits 50% harder, and then the chain lets go. Swapping them out breaks it.' });
+  add({ id: 'mjDock', name: 'In the Dock', icon: 'mjDock', short: 'His next attack goes to them and hits 50% harder. Swap them out to break the chain.', full: 'The Magistrate has a chain around this fighter. His next attack goes to them and hits 50% harder, and then the chain lets go. Swapping them out breaks it.' });
   add({ id: 'mjRest', name: 'Recess', icon: 'mjRest', short: 'Attack him this many more times before his next turn. If not, he heals and his stagger bar empties.', full: 'The Magistrate is sitting down to read. Attack him three times before his next turn and the book goes flying: he takes double damage until he picks it up. If not, he heals and his stagger bar empties.' });
   add({ id: 'mjOut', name: 'Lost His Book', icon: 'mjOut', short: 'Takes double damage until his next turn, when he picks it up.', full: 'His book was knocked out of his hands. He takes double damage until his next turn, when he picks it up.' });
 }

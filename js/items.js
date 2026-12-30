@@ -107,7 +107,7 @@ function itemInfo(id) {
     (typeof Run !== 'undefined' && Run.s && !Run.s.result && Run.s.pack?.['bp_' + id2]);
   const uses = typeof GEAR === 'undefined' ? [] : Object.keys(GEAR).filter(g => known(g) &&
     ((GEAR[g].needs || []).some(n => n[0] === id) || (GEAR[g].last && Object.values(GEAR[g].last).includes(id))));
-  return what + ' ' + (uses.length ? 'Used for ' + uses.slice(0, 4).map(g => GEAR[g].name).join(', ') + (uses.length > 4 ? ' and more' : '') + '.' : 'None of your current recipes use it.');
+  return what + ' ' + (uses.length ? 'Used for ' + uses.slice(0, 4).map(g => GEAR[g].name).join(', ') + (uses.length > 4 ? ' and more' : '') + '.' : 'Not used by any known recipe.');
 }
 
 // (2026-12-12) The chance of one of a foe's own materials on one roll, from the table above (0: it never drops that one:
@@ -274,7 +274,7 @@ const Bank = {
       for (const k in s.story || {}) { const v = s.story[k]; if (v) this.story[k] = typeof v === 'number' ? v : v && typeof v === 'object' ? Object.assign({}, v) : true; }
       // (2026-12-30) who is in the group drawing is a list, and came back as something else: the camps of area 5 couldn't be painted after coming back to the game. Mends saves that have it already.
       if (this.story.a5Draw && !Array.isArray(this.story.a5Draw)) this.story.a5Draw = Object.values(this.story.a5Draw).filter(k => typeof k === 'string');
-      if (s.pouch && typeof s.pouch === 'object' && typeof POUCH !== 'undefined') { this.pouch = {}; for (const id of POUCH_ORDER) this.pouch[id] = clamp(Math.floor(s.pouch[id] || 0), 0, POUCH_BOAT_MAX); }          // (v0.48.0)
+      if (s.pouch && typeof s.pouch === 'object' && typeof POUCH !== 'undefined') { this.pouch = {}; for (const id of POUCH_ORDER) this.pouch[id] = clamp(Math.floor(s.pouch[id] || 0), 0, POUCH_MAX); if (!s.pouchEach) pouchReset(); }          // (v0.48.0; plan 106: a save from before holds what was left, not what each fight starts with)
       for (const k in s.lore || {}) if (Array.isArray(s.lore[k])) this.lore[k] = s.lore[k].filter(id => typeof id === 'string' && (typeof MOVES === 'undefined' || MOVES[id]));
       if (s.arts && typeof s.arts === 'object') for (const k in s.arts) if (s.arts[k] && Array.isArray(s.arts[k].skills)) this.arts[k] = { skills: s.arts[k].skills.filter(x => typeof x === 'string'), left: Array.isArray(s.arts[k].left) ? s.arts[k].left.filter(x => typeof x === 'string') : [], ult: s.arts[k].ult, v: s.arts[k].v };
       // (v0.41.0) levels
@@ -308,7 +308,7 @@ const Bank = {
   // everything saved, as one object (2026-12-15: also kept with a run's save, js/runsave.js)
   data() {
     const gear = this.gear.map(p => { const by = this.wearer(p.uid); return by ? (this.wornAll[by].charm2 === p.uid ? { id: p.id, lv: p.lv, worn: 1, by, two: 1 } : { id: p.id, lv: p.lv, worn: 1, by }) : { id: p.id, lv: p.lv, worn: 0 }; });
-    return { at: Date.now(), items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, homes: this.homes, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, skillCurve: 1, lv: this.lv, lore: this.lore, pouch: this.pouch };
+    return { at: Date.now(), items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, homes: this.homes, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, skillCurve: 1, lv: this.lv, lore: this.lore, pouch: this.pouch, pouchEach: 1 };
   },
   // Something comes home. A blueprint is learned and a relic becomes a piece owned; the rest is stored.
   add(id, n = 1) {
@@ -339,14 +339,14 @@ const Bank = {
   wornPiece(slot) { return this.piece(this.worn[slot]); },
 };
 
-// (v0.48.0) Bottles for the pouch after a run's fight, on the run's own dice: a fight 35% for one, an elite one and
-// 35% for a second, a boss two. Potions come most. A full slot (POUCH_MAX) takes no more. Returns what was added.
-const POUCH_WEIGHT = { potion: 50, draught: 20, clear: 15, ash: 15, honey: 0, rain: 0, pin: 0 };
+// (plan 106) After a boss, and after half of the elites: one more of an item in every fight of this run, on the run's own dice.
+// Potions come most. At POUCH_MAX there is no room for more. Returns what was added.
+const POUCH_WEIGHT = { potion: 50, draught: 25, clear: 15, ash: 10, honey: 0, rain: 0, pin: 0 };
 // (2026-12-13, plan 27) on the steppe half of the Clearwater that would drop is one of its own two bottles: Copper Pins on
 // the Storm Ridge, Rain Water in the other acts
 const steppeBottle = id => (id === 'clear' && typeof Run !== 'undefined' && Run.s && typeof areaOf === 'function' && areaOf(Run.s) === 2 && (Run.s.n || 0) % 2 ? (actNo(Run.s) === 2 ? 'pin' : 'rain') : id);
 function pouchDrops(rng, kind) {
-  const n = kind === 'boss' ? 2 : kind === 'elite' ? 1 + (rng() < 0.35 ? 1 : 0) : rng() < 0.35 ? 1 : 0, got = [];
+  const n = kind === 'boss' ? 1 : kind === 'elite' ? (rng() < 0.5 ? 1 : 0) : 0, got = [];
   for (let i = 0; i < n; i++) {
     let r = rng() * 100, id = 'potion';
     for (const k of POUCH_ORDER) if ((r -= POUCH_WEIGHT[k]) < 0) { id = steppeBottle(k); break; }
@@ -370,7 +370,7 @@ function pouchDrops(rng, kind) {
 // archer and the healer are to join in later areas (plan 07); until those are built they come to town once
 // the first area is cleared. Bank.party: who was chosen (null: never chosen, so whoever came first goes).
 const ROSTER = ['mage', 'duelist', 'archer', 'healer'], PARTY_MAX = 2;
-const ROSTER_ROLE = { mage: 'Elemental caster. Presses build her spells.', duelist: 'Quick strings. Marks, then a finisher.', archer: 'Hold and release. Steady aim, sure crits.', healer: 'Bell tolls on the beat. Mends, blessings, raises the fallen.' };
+const ROSTER_ROLE = { mage: 'Casts elemental spells charged by key presses.', duelist: 'Attacks quickly, adds Marks, then spends Marks on a finisher.', archer: 'Holds and releases shots to build Steady for a guaranteed crit.', healer: 'Rings bells on the beat to heal, bless and revive allies.' };
 // (v0.47.0) each joins in their act of area 1 (js/acts.js): the duelist in act 2, the archer and the healer in act 3
 function rosterOpen(kind) { return kind === 'mage' ? !!Bank.story.metMage : !!KITS[kind] && (!!Bank.story['met' + kind.charAt(0).toUpperCase() + kind.slice(1)] || !!Bank.story.cleared1); }
 // (v0.33.0) Auto-battle opens once the whole roster has joined (the user: "auto battle can be unlocked later on once you

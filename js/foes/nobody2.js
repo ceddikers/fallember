@@ -103,7 +103,7 @@ ART.nobody.cineCam = function (V, a, t, c) {
     for (const v of this.vis) if (v.nobRun && t >= v.nobRun.t) { const d = v.nobRun.d; v.nobRun = null; if (!v.u.down) v.run = { t0: t + 0.06, dur: 0.95, from: d < 0 ? -(v.u.x + 60) : AW - v.u.x + 60, to: 0 }; } return r;
   };
   const ui0 = HeroFx.drawUI; HeroFx.drawUI = function (t) {
-    const r = ui0.apply(this, arguments), F = View.F, u = F && F.units && nobOf(F), y = u && form2(u) && !F.over && nobYou(F, u), v = y && View.of(y); if (!v || App.noHud) return r; const q = View.toUI(v.x, v.y); Tips.add(q.x - 26, q.y - 8, 52, 18, 'You', 'He picked this fighter. They do 50% more damage to him, and he goes for them next. Everyone else does half. Swap them out and one of his eyes shuts.'); return r;
+    const r = ui0.apply(this, arguments), F = View.F, u = F && F.units && nobOf(F), y = u && form2(u) && !F.over && nobYou(F, u), v = y && View.of(y); if (!v || App.noHud) return r; const q = View.toUI(v.x, v.y); Tips.add(q.x - 26, q.y - 8, 52, 18, 'Picked', 'He picked this fighter. They do 50% more damage to him, and he attacks them next. Everyone else does half. Swapping them out shuts one of his eyes.'); return r;
   };
 }
 const nobOilC = i => ['#58e8b4', '#f080c8', '#6a8cf8'][((i % 3) + 3) % 3];

@@ -386,7 +386,7 @@ const Table = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
 Object.defineProperty(Table, 'CHOICES', { configurable: true, get() {
   const s = Run.s, poor = !s || s.gold < TABLE_BET;
   return [
-    { label: 'Play him for real', sub: 'Fight the Dealer. You keep going whether you win or lose', go: 'fight' },
+    { label: 'Play him for real', sub: 'Fight the Dealer. The run goes on after a win or a loss', go: 'fight' },
     { label: 'Play one hand for coin', sub: poor ? `You need ${TABLE_BET} gold` : `${TABLE_BET} gold to play. Pick one of three cards`, go: 'hand', dim: poor },
   ].concat(typeof Cards !== 'undefined' ? [{ label: 'Play cards with him', sub: 'A game of Three Pots. Losing costs you nothing, and you can still fight him after', go: 'cards' }] : [], [
     { label: 'Walk on', sub: 'Nothing gained, nothing lost', go: 'walk' },

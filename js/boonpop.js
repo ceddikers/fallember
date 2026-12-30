@@ -56,7 +56,7 @@ const BoonPop = {
   // (plan 70) a close-up hides the pops: an upgrade that still has its name to show waits for it to end
   wait(t) { const n = new Map(); for (const p of this.pops) if (p.named && p.id.startsWith('up.')) { p.t0 = Math.max(p.t0, t + 0.05 + (n.get(p.u) || 0)); n.set(p.u, p.t0 - t - 0.05 + this.gap(p)); } },
   // a line of text at (x, y) that a boon's name would cover: how far down it goes to be clear of it (main.js, View.sayLines)
-  clear(x, y, hw, t) { let d = 0; for (const p of this.pops) if (p.at && p.at[3] === t && Math.abs(p.at[0] - x) < hw + 40 && y + d > p.at[1] - 1 && y + d - 9 < p.at[2]) d = p.at[2] + 10 - y; return d; },
+  clear(x, y, hw, t) { let d = 0; for (let i = 0; i < 3; i++) for (const p of this.pops) if (p.at && p.at[3] === t && Math.abs(p.at[0] - x) < hw + 40 && y + d > p.at[1] - 1 && y + d - 9 < p.at[2]) d = p.at[2] + 10 - y; return d; },
   // the row of boons keeps its corner, and so do the count of clean presses (cleanrow.js) and the card of the first follow-up ever (followfx.js): a pop
   // that would be on top of one goes just below
   under(x, y, h) {
@@ -65,14 +65,16 @@ const BoonPop = {
     for (const [top, low, w] of box) if (x < w && y + h > top && y - 12 < low) y = Math.round(low + 13);
     return y;
   },
+  // two names at the same spot (two fighters follow up, and the camera is close): the later one goes under the other
+  below(p, x, y, half, h, t) { for (let i = 0; i < 3; i++) for (const q of this.pops) if (q !== p && q.at && q.at[3] === t && Math.abs(q.at[0] - x) < half + q.at[4] && y + h > q.at[1] && y - 12 < q.at[2]) y = this.under(x - half, q.at[2] + 13, h); return y; },
   draw(t) {
     const V = View, F = V.F; if (!F) return;
     this.pops = this.pops.filter(p => t < p.t0 + 1.4);
     for (const p of this.pops) {
       const k = t - p.t0; if (k < 0 || this.pops.some(q => q !== p && q.u === p.u && q.t0 > p.t0 && t >= q.t0)) continue;          // (the next one is up)
-      const a = Math.min(uiEase(k, 0.12), 1 - clamp((k - 1.0) / 0.4, 0, 1)), at = this.spot(V, p.u), y1 = Math.max(60, Math.round(at.y - Math.min(k, 0.5) * 16)), half = p.named ? uiTextW(this.name(p.id).toUpperCase(), { track: 1 }) / 2 + 9 : 13, x = Math.round(clamp(at.x, Math.min(half, UW / 2), Math.max(UW - half, UW / 2))), y = this.under(x - half, y1, p.named ? 26 : 14);          // (the camera comes in for a follow-up: a name at the edge was cut off)
+      const a = Math.min(uiEase(k, 0.12), 1 - clamp((k - 1.0) / 0.4, 0, 1)), at = this.spot(V, p.u), y1 = Math.max(60, Math.round(at.y - Math.min(k, 0.5) * 16)), half = p.named ? uiTextW(this.name(p.id).toUpperCase(), { track: 1 }) / 2 + 9 : 13, x = Math.round(clamp(at.x, Math.min(half, UW / 2), Math.max(UW - half, UW / 2))), h = p.named ? 26 : 14, y0 = this.under(x - half, y1, h), low = y0 + (p.dy = this.below(p, x, y0 + (p.dy || 0), half, h, t) - y0); p.ey = p.ey == null ? p.dy : p.dy + (p.ey - p.dy) * Math.exp(-Math.max(0, t - p.et) / 0.04); p.et = t; const y = y0 + Math.round(p.ey);          // (the camera comes in for a follow-up: a name at the edge was cut off, or covered another one there)
       const g = UI.g; g.save(); g.globalAlpha = a;
-      const pop = k < 0.1 ? 1 + (0.1 - k) * 4 : 1; p.at = [x, y - 12, y + (p.named ? 26 : 14), t];
+      const pop = k < 0.1 ? 1 + (0.1 - k) * 4 : 1; p.at = [x, low - 12, low + h, t, half];
       boonIconDraw(p.id, x - 11, y - 11 - Math.round((pop - 1) * 6), { on: k < 0.25 });
       if (p.named) { const nm = this.name(p.id).toUpperCase(), nw = uiTextW(nm, { track: 1 }) + 14; slab(UI.g, Math.round(x - nw / 2), y + 13, nw, 12, 4, 'rgba(18,13,14,0.88)'); UI.g.fillStyle = HOT[3]; UI.g.fillRect(Math.round(x - nw / 2 + 4), y + 13, nw - 4, 1); uiText(nm, x, y + 22, { color: BOONS[p.id] && BOONS[p.id].tier >= 3 ? '#ffd27a' : HY.cream, edge: 'line', align: 'center', track: 1 }); }
       g.restore();
@@ -96,10 +98,11 @@ const BoonPop = {
     if (all.length > 8) { const keep = new Set(all.filter(e => cnt[e]).slice(-7)); for (let i = all.length - 1; i >= 0 && keep.size < 7; i--) keep.add(all[i]); show = all.filter(e => keep.has(e)); }
     show.forEach((e, i) => {
       const c = cnt[e], own = !e.startsWith('gear.') && !e.startsWith('up.'), hop = c ? c.hop : 9, x = 8 + (i % 4) * 24, y = 22 + (i >> 2) * 26, by = y - (hop < 0.2 ? Math.round(4 * Math.sin(Math.PI * hop / 0.2)) : 0);
+      const near = !!c && (c.left == null ? c.n === c.max - 1 : c.left <= 1);          // (the next one sets it off, or it is ready and waits for its turn)
       const n = own ? Run.owns(e) : 1, w = own ? boonWho(e) : c ? c.who : null;
-      boonIconDraw(boonId(e), x, by, { on: App.fightTip === e || hop < 0.5 || (c && c.n === c.max - 1) });
+      boonIconDraw(boonId(e), x, by, { on: App.fightTip === e || hop < 0.5 || near });
       if (w && KITS[w]) uiText(r2Initial(w), x + 1, by + 7, { color: typeof IT_WHO !== 'undefined' && IT_WHO[w] ? IT_WHO[w][1] : '#ffffff', edge: 'line' });
-      if (c) { const s = String(c.left == null ? c.n : c.left), sw = uiTextW(s) + 4; slab(UI.g, x + 22 - sw, by + 15, sw + 2, 9, 2, '#120d0e'); uiText(s, x + 21, by + 23, { color: c.n === c.max - 1 ? '#ffd27a' : HY.cream, align: 'right' }); }
+      if (c) { const s = String(c.left == null ? c.n : c.left), sw = uiTextW(s) + 4; slab(UI.g, x + 22 - sw, by + 15, sw + 2, 9, 2, '#120d0e'); uiText(s, x + 21, by + 23, { color: near ? '#ffd27a' : HY.cream, align: 'right' }); }
       else if (n > 1) uiText(boonMaxOf(e) > 1 ? BOON_ROMAN_OF(n) : 'x' + n, x + 23, by + 23, { color: HY.gold, edge: 'line', align: 'right' });
       if (own) App.fightBoonHits.push({ id: e, x, y: y + off });
       else Tips.add(x, y + off, 22, 22, this.name(e), c && c.note ? c.note : e.startsWith('gear.') ? gearText(GEAR[e.slice(5)]) : UPGRADES[e.slice(3)].text);
@@ -227,7 +230,7 @@ const BoonPop = {
         Fx.ring({ x: c.x, y: c.y, t0: t, r0: 4, r1: 46, life: 0.45, tones: [T[3], T[2], T[1]] });
         Fx.ring({ x: c.x, y: c.y, t0: t + 0.08, r0: 2, r1: 28, life: 0.4, tones: [T[3], T[1], T[0]] });
         V.lights.push({ x: c.x, y: c.y, r: 70, col: [255, 220, 130], a: 0.5, t0: t, life: 0.5 });
-        const B = (Run.s || BoonPop.own || {}).boonFired || {}; if ((B['up.notDoneYet'] || 0) >= 3) V.num(u, null, 0, 'STILL UP', 'word', t + 0.1);          // (while the upgrade still shows its name there, that says it)
+        const B = (Run.s || BoonPop.own || {}).boonFired || {}; if ((B['up.notDoneYet'] || 0) >= 3) V.num(u, null, 0, 'SURVIVED', 'word', t + 0.1);          // (while the upgrade still shows its name there, that says it)
         Sfx.play('bellHit', d(0));
       }
       return;

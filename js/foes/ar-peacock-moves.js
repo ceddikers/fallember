@@ -116,7 +116,7 @@ function pckNext(F, u) {
     const ALL = ['pckBeak', 'pckSpurs', 'pckTail', 'pckPlume', 'pckStare', 'pckWhole', 'pckBelow', 'pckEdges', 'pckMid', 'pckEvery'];
     arEnemy('arPeacock', {
       name: 'The Black Peacock', hp: 128000, str: 159, spd: 62, pace: [1, 1, 1.85, 2.8], def: 24, res: 24, stagger: 100, weak: ['fire'], resist: ['frost', 'light'], x: PCK_X, half: 'pckFan', big: 'pckEvery', bigAt: 0.2, late: ['pckWhole', 'pckBelow', 'pckEdges', 'pckMid', 'pckEvery'],
-      moves: ALL, drill: ALL, say: 'Every blue eye that opens is one hit, and the hit always comes the same time after the eye opens. Block one clean and that eye never opens again. Shut ' + PCK_TEN + ' of them and part of its tail drops off.',
+      moves: ALL, drill: ALL, say: 'Every blue eye that opens is one hit, and the hit always comes the same time after the eye opens. Blocking a hit clean shuts its eye for the rest of the fight. After ' + PCK_TEN + ' shut eyes, part of its tail drops off.',
       ai: pckNext, set: (F, u) => { u.mem.pcN = 2; u.mem.pcUp = true; }, setHalf: (F, u, quick) => { if (quick) pckOpenUp(F, u, true); },
       start: (F, u) => { if (!u.pckX) { u.pckX = {}; u.pckP = []; } },
       hit: (F, u, a, b) => { if (arBlock(b)) pckShutEye(F, u, a, b); },
@@ -128,7 +128,7 @@ function pckNext(F, u) {
     Object.defineProperty(KITS.arPeacock, 'arCard', { configurable: true, enumerable: false, get() { const a = now(); return a && !a.actor.pckUp && a.id !== 'pckFan' && !back(a) ? undefined : 'low'; } });
     const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = pckOf(F); if (u) { u.pckX = {}; u.pckP = []; u.pckN = 0; } return F; };
     arFights('arPeacock', 'arglass');
-    sfkGloss([{ id: 'pckEyes', name: 'Eyes to Go', icon: 'pckEyes', short: 'Shut this many more of its eyes and part of its tail drops off.', full: 'Every blue eye that opens on its tail is one hit. Block that hit clean and the eye shuts for good. A dodge keeps you safe, but the eye stays open. Each time you have shut ' + PCK_TEN + ' of them, part of its tail drops off, and it takes 50% more damage from everything until its next turn.' }]);
+    sfkGloss([{ id: 'pckEyes', name: 'Eyes to Go', icon: 'pckEyes', short: 'Shut this many more of its eyes and part of its tail drops off.', full: 'Every blue eye that opens on its tail is one hit. Blocking that hit clean shuts the eye for the rest of the fight. A dodge is safe, but the eye stays open. Every ' + PCK_TEN + ' shut eyes, part of its tail drops off, and it takes 50% more damage until its next turn.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

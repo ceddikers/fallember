@@ -419,7 +419,7 @@ const Toll = Object.assign(Object.create(Painter), {
 // (worked out each time it is asked for: what he would take, and whether they have asked about the sword before)
 Object.defineProperty(Toll, 'CHOICES', { configurable: true, get() {
   const P = collPast(), L = [
-    { label: 'Show him', sub: 'A hard fight with three weapons you pick. You keep going whether you win or lose', go: 'fight' },
+    { label: 'Show him', sub: 'A hard fight with three weapons you pick. The run goes on after a win or a loss', go: 'fight' },
     { label: 'Pay the toll', sub: Toll.piece ? `He takes your ${Toll.piece}. You get it back when you beat him` : "You have no spare gear, so he'll let you by for nothing", go: 'pay' },
   ];
   if (!(P && P.asked) && !Toll.askedFix) L.push({ label: 'Ask about the wooden sword', sub: 'It costs nothing to ask', go: 'wood' });

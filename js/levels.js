@@ -47,7 +47,7 @@ function scaleStat(m) {
 const LV_SAYS = {
   hp: '{n} can take more damage before falling.', str: "{n}'s attacks hit harder.", def: 'Physical attacks hurt {n} less.', res: 'Magic attacks hurt {n} less.',
   spd: "{n}'s turns come sooner.", crit: '{n} lands critical hits more often, and they hit harder.',
-  hero: { mag: "{n}'s fire skills hit a bit harder." }, mage: { mag: "{n}'s spells hit harder, heal more and block more." },
+  hero: { mag: "{n}'s fire skills hit slightly harder." }, mage: { mag: "{n}'s spells hit harder, heal more and block more." },
   archer: { mag: "{n}'s Shell Ward blocks more, and a few shots hit harder." }, healer: { mag: "{n}'s songs heal more and hit harder." },
 };
 const lvSays = (kind, k) => ((LV_SAYS[kind] || {})[k] || LV_SAYS[k] || '').replace('{n}', KITS[kind].name);
@@ -78,7 +78,7 @@ const lvPar = (act, area = 1) => area > 4 ? Math.min(LV_ROAD, 25 + Math.max(1, M
 // (plan 91) The last places, area 6 and the tournament built for its level, pay in full however high the level: there's nowhere further on to go.
 const lvXpK = (lv, par) => (lv < par ? Math.min(2.5, 1 + 0.35 * (par - lv)) : lv > par + 1 && par < LV_ROAD - 1 ? Math.max(0.1, 1 - 0.3 * (lv - par - 1)) : 1);
 // the same, said next to a place (js/town.js, js/area4.js, js/area5.js, js/area6.js)
-const lvXpSay = (lv, par) => { const k = lvXpK(lv, par); return lv >= LV_MAX ? KITS.hero.name + ' is at the highest level.' : k >= 1 ? (lv > par + 1 ? 'Full XP, even past level ' + LV_ROAD + '.' : 'Full XP for your level.') : k > 0.5 ? 'Less XP: you are past this act.' : 'Little XP: you are well past this act.'; };
+const lvXpSay = (lv, par) => { const k = lvXpK(lv, par); return lv >= LV_MAX ? KITS.hero.name + ' is at the highest level.' : k >= 1 ? (lv > par + 1 ? 'Full XP, even past level ' + LV_ROAD + '.' : 'Full XP.') : k > 0.5 ? 'Less XP: level too high.' : 'Little XP: level far too high.'; };
 // The bonus wheel: each slot is the points it adds to the stat picked (HP: ten times that), the 4 the bright one.
 // (v0.57.7) The user: "did not realize the bonus wheel had a +9 ... bonus +9 should be a +4 at most, and lots of 2s
 // and 1s with some 3s". It used to be counted in rises (a STR rise is 3), so its bright 3 was +9 STR.
@@ -766,7 +766,7 @@ const LevelShow = {
     if (P === 'wheel') return [this.risked ? 'Last spin for ' + stat + '. This result replaces the first, even on 0.' : 'Press early. The wheel keeps turning as it slows.', [['SPACE', 'brake']]];
     if (P === 'risk') {
       const prize = lvBonusLabel(k, this.had);
-      return [this.riskSel ? 'A harder spin replaces ' + prize + '. You could get 0.' : 'Keep ' + prize + ' for ' + name + ', or risk it on a harder wheel.', [['LEFT RIGHT', 'choose'], ['SPACE', this.riskSel ? 'spin again' : 'keep it']]];
+      return [this.riskSel ? 'A harder spin replaces ' + prize + '. The result can be 0.' : 'Keep ' + prize + ' for ' + name + ', or spin again on a harder wheel.', [['LEFT RIGHT', 'choose'], ['SPACE', this.riskSel ? 'spin again' : 'keep']]];
     }
     if (P === 'land' && !this.offers()) {
       const n = this.wheel[this.won].n;
@@ -780,7 +780,7 @@ const LevelShow = {
       const M = MOVES[E.learned[this.skillI]];
       if (!this.swap) {
         const old = M.ult && MOVES[artsOf(E.kind).ult];
-        const info = old && old !== M ? 'Equip ' + M.name + ' in place of ' + old.name + '. You keep both.' : 'Change skills later at camp or the Gate.';
+        const info = old && old !== M ? 'Equip ' + M.name + ' in place of ' + old.name + '. Both stay learned.' : 'Change skills later at a campfire or the Gate.';
         return [info, [['SPACE', M.ult ? 'keep current' : 'equip']]];
       }
       if (this.swap.out) return this.handoff(name + ' equipped ' + M.name + '.');
@@ -889,7 +889,7 @@ const LevelShow = {
     // their name on a blade, top left
     const T = bigText(KITS[E.kind].name.toUpperCase(), 3, CREAM, { outline: INK, ow: 2, shear: -0.06 });
     slab(g, dx - 4, 14, T.tw + 58, 42, 14, '#05040a', 14); blade(g, dx - 10, 10, T.tw + 58, 42, 14, 14, steel); drawT(g, T, dx + 18, 12);
-    const tag = E.introOnly ? 'NEW TECHNIQUE' : E.bench ? 'FROM THE BENCH' : 'LEVEL UP';
+    const tag = E.introOnly ? (MOVES[E.learned[0]]?.ult ? 'NEW ULTIMATE' : 'NEW SKILL') : E.bench ? 'FROM THE BENCH' : 'LEVEL UP';
     if (typeof turnMark === 'function') turnMark(E.kind, dx + 16, 58, HOT);
     uiText(tag + (this.q.length > 1 ? '   ' + (this.i + 1) + ' / ' + this.q.length : ''), dx + 32, 67, { color: HOT[1], track: 2, edge: 'line' });
     // the number, in their own lettering
@@ -1065,7 +1065,7 @@ const LevelShow = {
     g.save(); g.globalAlpha *= ease(a - 0.12, 0.2); r2Panel(g, X + 4, 149, W - 10, 10 + L.length * step, { lean: 8 });
     L.forEach(([s, c], i) => uiText(s, X + 20, 161 + i * step, { color: c })); g.restore();
     const sq = App.wall - this.swapT, done = !!S.out;
-    uiText(done ? M.name + ' is in. ' + MOVES[S.out].name + ' is out.' : KITS[this.E.kind].name + ' has no free slots. Replace a skill?', X + 18, 221, { color: done ? HOT[0] : HOT[1], edge: 'line' });
+    uiText(done ? M.name + ' equipped. ' + MOVES[S.out].name + ' unequipped.' : KITS[this.E.kind].name + ' has no free slots. Choose a skill to replace.', X + 18, 221, { color: done ? HOT[0] : HOT[1], edge: 'line' });
     this.swapBoxes().forEach((b, i) => {
       const q = uiMotion() ? back(a - 0.2 - i * 0.04, 0.24) : 1, x = b.x + dx + Math.round((1 - q) * 330), on = !done && S.sel === i, gone = done && S.out === b.id, now = gone && sq > 0.22, m = now ? M : b.id && MOVES[b.id];
       if (done && !b.id) return;

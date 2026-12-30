@@ -36,24 +36,24 @@ const AG_STONES = 5, AG_STROKES = 12, AG_COINS = 5, AG_LIGHTS = 5, AG_BOOK = 3, 
 const AG_GIFTS = {
   // ---- Stone (opens after area 1)
   roadbreaker: { name: 'Roadbreaker', slot: 'weapon', rar: 4, stat: { str: 26, crit: 8 }, embers: 200,
-    fx: { agStones: 0.05 }, text: "A CLEAN block adds a stone to the blade, up to 5. Your next damaging skill throws them. Each fills 5% of a stagger bar.",
-    fx5: { agStones: 0.08 }, text5: "A CLEAN block adds a stone to the blade, up to 5. Your next damaging skill throws them. Each fills 8% of a stagger bar." },
+    fx: { agStones: 0.05 }, text: "A CLEAN block adds a stone to the blade, up to 5. The next damaging skill throws all stones. Each stone fills 5% of a stagger bar.",
+    fx5: { agStones: 0.08 }, text5: "A CLEAN block adds a stone to the blade, up to 5. The next damaging skill throws all stones. Each stone fills 8% of a stagger bar." },
   quarryMail: { name: 'Quarry Mail', slot: 'armor', rar: 4, stat: { hp: 160, def: 18, res: 14 }, embers: 200,
-    fx: { agFirst: 0.3 }, text: "Each foe's first use of a move against you deals 30% less damage.",
-    fx5: { agFirst: 0.45 }, text5: "Each foe's first use of a move against you deals 45% less damage." },
+    fx: { agFirst: 0.3 }, text: "Each enemy's first use of a move against the wearer deals 30% less damage.",
+    fx5: { agFirst: 0.45 }, text5: "Each enemy's first use of a move against the wearer deals 45% less damage." },
   twelveStrokes: { name: 'Twelve Strokes', slot: 'charm', rar: 4, stat: { spd: 4, crit: 3 }, embers: 200,
-    fx: { agTwelve: 1 }, text: "After 12 CLEAN presses or blocks, the bell rings and you act next. A miss resets the count.",
-    fx5: { agTwelve: 1, agTwelveMore: 0.25 }, text5: "After 12 CLEAN presses or blocks, the bell rings and you act next. Your next attack deals 25% more damage. A miss resets the count." },
+    fx: { agTwelve: 1 }, text: "After 12 CLEAN presses or blocks, the bell rings and the wearer acts next. A miss resets the count.",
+    fx5: { agTwelve: 1, agTwelveMore: 0.25 }, text5: "After 12 CLEAN presses or blocks, the bell rings and the wearer acts next. The wearer's next attack deals 25% more damage. A miss resets the count." },
   // ---- Fire (after area 2)
   braidedBow: { name: 'Braided Bow', slot: 'weapon', who: 'archer', rar: 4, stat: { str: 36, crit: 8 }, embers: 260,
     fx: { agBraid: 0.2 }, text: "Tess's first shot each turn adds 20% of the previous ally's damage.",
     fx5: { agBraid: 0.28 }, text5: "Tess's first shot each turn adds 28% of the previous ally's damage." },
   notchedPlate: { name: 'Notched Plate', slot: 'armor', rar: 4, stat: { hp: 170, def: 24 }, embers: 260,
-    fx: { agNotch: 0.04, agNotchMax: 0.3 }, text: "Each CLEAN block reduces that foe's damage to you by 4%, up to 30%, until the fight ends.",
-    fx5: { agNotch: 0.05, agNotchMax: 0.4 }, text5: "Each CLEAN block reduces that foe's damage to you by 5%, up to 40%, until the fight ends." },
+    fx: { agNotch: 0.04, agNotchMax: 0.3 }, text: "Each CLEAN block reduces the attacker's damage to the wearer by 4%, up to 30%, until the fight ends.",
+    fx5: { agNotch: 0.05, agNotchMax: 0.4 }, text5: "Each CLEAN block reduces the attacker's damage to the wearer by 5%, up to 40%, until the fight ends." },
   shotCoin: { name: 'Shot Coin', slot: 'charm', rar: 4, stat: { crit: 7, cdmg: 10 }, embers: 260,
-    fx: { agCoin: 0.08 }, text: "Each critical hit tosses a coin in the air, up to 5. Your ultimate spends all the coins for 8% more power per coin.",
-    fx5: { agCoin: 0.11 }, text5: "Each critical hit tosses a coin in the air, up to 5. Your ultimate spends all the coins for 11% more power per coin." },
+    fx: { agCoin: 0.08 }, text: "Each critical hit tosses a coin in the air, up to 5. The wearer's ultimate spends all the coins for 8% more power per coin.",
+    fx5: { agCoin: 0.11 }, text5: "Each critical hit tosses a coin in the air, up to 5. The wearer's ultimate spends all the coins for 11% more power per coin." },
   // ---- Sky (after area 3)
   ironThread: { name: 'Iron Thread', slot: 'weapon', who: 'duelist', rar: 4, stat: { str: 37, crit: 8 }, embers: 300,
     fx: { agThread: 1 }, text: "If the previous ally got all CLEAN presses, Simon's first hit is a critical hit.",
@@ -62,28 +62,28 @@ const AG_GIFTS = {
     fx: { agLine: 0.2 }, text: "Immune to Slow and pushback. Block every hit CLEAN to act 20% of a turn sooner.",
     fx5: { agLine: 0.3 }, text5: "Immune to Slow and pushback. Block every hit CLEAN to act 30% of a turn sooner." },
   lateThunder: { name: 'Late Thunder', slot: 'charm', rar: 4, stat: { str: 12, mag: 12 }, embers: 300,
-    fx: { agLate: 4 }, text: "Every 4th CLEAN block calls down lightning on that foe at the start of its next turn. It hits as hard as a counter.",
-    fx5: { agLate: 3 }, text5: "Every 3rd CLEAN block calls down lightning on that foe at the start of its next turn. It hits as hard as a counter." },
+    fx: { agLate: 4 }, text: "Every 4th CLEAN block calls down lightning on the attacker at the start of its next turn. The lightning hits as hard as a counter.",
+    fx5: { agLate: 3 }, text5: "Every 3rd CLEAN block calls down lightning on the attacker at the start of its next turn. The lightning hits as hard as a counter." },
   // ---- Salt (after area 4)
   oneLight: { name: 'One Light at a Time', slot: 'weapon', who: 'healer', rar: 4, stat: { mag: 36, hp: 110 }, embers: 340,
     fx: { agLight: 0.06 }, text: "Gain a light each turn, up to 5. Each adds 6% to damage, healing and shields. Lose all lights on swap.",
     fx5: { agLight: 0.08 }, text5: "Gain a light each turn, up to 5. Each adds 8% to damage, healing and shields. Lose all lights on swap." },
   emptySuit: { name: 'The Empty Suit', slot: 'armor', rar: 4, stat: { hp: 320, def: 32 }, embers: 340,
-    fx: { agSuit: 3 }, text: "When you fall, the suit stays standing. It takes the next 3 hits for your allies.",
-    fx5: { agSuit: 5 }, text5: "When you fall, the suit stays standing. It takes the next 5 hits for your allies." },
+    fx: { agSuit: 3 }, text: "When the wearer falls, the suit stays standing. The suit takes the next 3 hits for the party.",
+    fx5: { agSuit: 5 }, text5: "When the wearer falls, the suit stays standing. The suit takes the next 5 hits for the party." },
   quietFeet: { name: 'Quiet Feet', slot: 'charm', rar: 4, stat: { str: 20, mag: 20 }, embers: 340,
-    fx: { agQuiet: 1 }, text: "Get all CLEAN presses on your turn. Foes targeting you aim at an ally instead until your next turn.",
-    fx5: { agQuiet: 2 }, text5: "Finish your turn without missing a press. Foes targeting you aim at an ally instead until your next turn." },
+    fx: { agQuiet: 1 }, text: "After a turn with every press CLEAN, attacks aimed at the wearer go to an ally instead until the wearer's next turn.",
+    fx5: { agQuiet: 2 }, text5: "After a turn without a missed press, attacks aimed at the wearer go to an ally instead until the wearer's next turn." },
   // ---- Glass (after area 5)
   bookOfEyes: { name: 'The Book of Eyes', slot: 'weapon', who: 'mage', rar: 4, stat: { mag: 46, res: 14 }, embers: 380,
-    fx: { agEyes: 0.25 }, text: "Every 4th spell repeats the previous 3 at 25% power. Wisp Bolts and ultimates don't count.",
-    fx5: { agEyes: 0.35 }, text5: "Every 4th spell repeats the previous 3 at 35% power. Wisp Bolts and ultimates don't count." },
+    fx: { agEyes: 0.25 }, text: "Every 4th spell repeats the previous 3 at 25% power. Wisp Bolts and ultimates do not count.",
+    fx5: { agEyes: 0.35 }, text5: "Every 4th spell repeats the previous 3 at 35% power. Wisp Bolts and ultimates do not count." },
   handMeDown: { name: 'Hand-Me-Down', slot: 'armor', rar: 4, stat: { hp: 380, def: 30, res: 14 }, embers: 380,
     fx: { agHand: 0.2 }, text: "Block every hit of an attack CLEAN. The next ally to act gains 20% power for that turn.",
     fx5: { agHand: 0.3 }, text5: "Block every hit of an attack CLEAN. The next ally to act gains 30% power for that turn." },
   secondShadow: { name: 'The Second Shadow', slot: 'charm', rar: 4, stat: { str: 20, mag: 20, hp: 140 }, embers: 380,
-    fx: { agShadow: 0.2 }, text: "Below half HP, your shadow repeats each attack at 20% power.",
-    fx5: { agShadow: 0.3 }, text5: "Below half HP, your shadow repeats each attack at 30% power." },
+    fx: { agShadow: 0.2 }, text: "Below half HP, the wearer's shadow repeats each attack at 20% power.",
+    fx5: { agShadow: 0.3 }, text5: "Below half HP, the wearer's shadow repeats each attack at 30% power." },
   // ---- The Last (after area 6)
   frontHalf: { name: 'The Front Half', slot: 'weapon', rar: 5, stat: { str: 54, crit: 12 }, embers: 700,
     fx: { agHalf: 0.4 }, text: "Alternate skills that hit once or twice with skills that hit 3 or more times. Each switch adds 40% damage.",
@@ -102,8 +102,8 @@ const AG_GIFTS = {
     fx5: { agPillar: 2 }, text5: "Songs give a pillar to the lowest-HP ally without one. It halves the damage from the next 2 hits." },
   // the last one of all: it isn't offered until the other five are theirs (last)
   oneFavor: { name: 'One Favor', slot: 'charm', rar: 5, stat: { str: 24, mag: 24, hp: 170 }, embers: 700, last: true,
-    fx: { agFavor: 1 }, text: "Once per run, call ??? on your turn. He hits all foes as hard as the party's best ultimate. They all miss their next turn.",
-    fx5: { agFavor: 1.4 }, text5: "Once per run, call ??? on your turn. He hits all foes for 140% of the party's best ultimate damage and makes each miss its next turn." },
+    fx: { agFavor: 1 }, text: "Once per run, call ??? on the wearer's turn. He hits all enemies as hard as the party's best ultimate. They all miss their next turn.",
+    fx5: { agFavor: 1.4 }, text5: "Once per run, call ??? on the wearer's turn. He hits all enemies for 140% of the party's best ultimate damage and makes each miss its next turn." },
 };
 for (const id in AG_GIFTS) {
   const G = Object.assign(AG_GIFTS[id], { relic: true, own: 'THE ARENA' }); GEAR[id] = G;
@@ -324,7 +324,7 @@ FOLLOW.farLight = { hit: 0.14, wait: 0.34, len: 0.3 };          // (Far Light: a
     }
     // Far Light: nobody missed anything, so she shoots, from wherever she is
     const w = allOf(F).find(q => M(q, 'agFar')); if (!w || !fuAble(w) || a.pc || !allClean(a) || !F.living('enemy').length) return;
-    const t = stand(F, e); if (t) { followHit(F, 'farLight', w, t, { str: LOOSE_STR * M(w, 'agFar') }, 0.32); fightBoon(F, w, 'agFar'); }
+    const t = stand(F, e); if (t) { followHit(F, 'farLight', w, t, { str: LOOSE_STR * M(w, 'agFar') }, 0.32, { back: true }); fightBoon(F, w, 'agFar'); }
   }
   function heroOver(F, a) {
     const u = a.actor, m = a.move, ok = allClean(a), D = a.agD || new Map(), H = a.agH || new Map(); F.agClean = { u, ok }; F.agDid = { u, n: a.agAll || 0 };
@@ -821,7 +821,7 @@ if (typeof View !== 'undefined' && typeof FX_KINDS !== 'undefined' && typeof Fx 
       hits.forEach((h, i) => { const c = body(V, h.unit), t1 = at + i * 0.06; if (far) kind('agDart', { x0: x0 + d * 16, y0: y0 - 28, x1: c.x, y1: c.y, t0: t1 - 0.13, life: 0.13 }); kind('agRake', { hitBehind: h.unit, x: c.x, y: c.y, dir: d, seed: 3 + i, t0: t1, life: 0.44 }); Fx.sparks({ x: c.x, y: c.y, dx: d, dy: -0.4, n: 12, speed: 190, t0: t1, tones: [NGT[4], NGT[3], NGT[2]] }); lit(V, c.x, c.y, 46, [150, 110, 250], 0.4, t1, 0.2); SigFx.struck(V, h, t1, u, 'taken', d); snd(V, 'hitGood', t1); }); V.shake = { t0: at, amp: 4, dir: d, len: 0.2 };
     },
     agHalf(V, e, T) { snd(V, 'agLock', T + 0.12); const p = along(V, e.unit, 0.05); Fx.sparks({ x: p.x, y: p.y, dx: V.dirOf(e.unit), dy: -0.5, n: 10, speed: 130, t0: T + 0.18, tones: ['#ffffff', BX_FIRE[4], BX_FIRE[3]] }); lit(V, p.x, p.y, 40, [255, 170, 90], 0.45, T + 0.18, 0.2); word(V, e.unit, 'DAMAGE +' + Math.round(M(e.unit, 'agHalf') * 100) + '%', 'word', T + 0.2); },
-    agWrite(V, e, T) { const v = V.of(e.unit), d = V.dirOf(e.unit); kind('agSheetK', { at: () => ({ x: v.x + d * 16, y: topOf(v) - 21 }), w: 9, h: 12, wr: 0.5, T: elTones(e.el), t0: T, life: 0.95 }); snd(V, 'agScratch', T + 0.1); word(V, e.unit, 'WRITTEN DOWN', 'word', T + 0.5); },
+    agWrite(V, e, T) { const v = V.of(e.unit), d = V.dirOf(e.unit); kind('agSheetK', { at: () => ({ x: v.x + d * 16, y: topOf(v) - 21 }), w: 9, h: 12, wr: 0.5, T: elTones(e.el), t0: T, life: 0.95 }); snd(V, 'agScratch', T + 0.1); word(V, e.unit, 'SPELL RECORDED', 'word', T + 0.5); },
     agPageOpen(V, e, T) { const v = V.of(e.unit), d = V.dirOf(e.unit); kind('agSheetK', { at: () => ({ x: v.x + d * 16, y: topOf(v) - 21 }), w: 9, h: 12, wr: 9, T: WHT, t0: T, life: 0.7 }); snd(V, 'agTurn', T); word(V, e.unit, 'NEW PAGE', 'word', T + 0.2); },
     agPage(V, e, T) {
       const u = e.unit, v = V.of(u), d = V.dirOf(u), T5 = elTones(e.el), X = v.x + d * 20, Y = topOf(v) - 31, at = T + 0.62; kind('agSheetK', { at: () => ({ x: X, y: Y }), w: 15, h: 19, wr: 0.01, turn: true, read: 0.38, T: T5, t0: T, life: 1.05 }); snd(V, 'agTurn', T); snd(V, 'agVerseS', at - 0.18); word(V, u, String(e.name || '').toUpperCase(), 'word', T + 0.15); lit(V, X, Y, 46, elLit(e.el), 0.3, T + 0.2, 0.45);
@@ -1012,7 +1012,7 @@ if (typeof Menu !== 'undefined' && Menu.rows && Menu.confirm) {
   const M = Menu, ro = M.rows, cf = M.confirm, ca = M.can, hi = M.prompt, wn = M.whyNot, here = () => typeof App !== 'undefined' && ArenaFavor.worn(App.F);
   M.rows = function () { const L = ro.apply(this, arguments); if (this.mode === 'more' && here() && !L.some(r => r.id === 'favor')) L.splice(L.findIndex(r => r.id === 'swap') + 1, 0, { id: 'favor', label: 'One Favor', note: ArenaFavor.spent(App.F) ? 'DONE' : 'ONCE A RUN' }); return L; };
   M.can = function (c) { return c && c.id === 'favor' ? ArenaFavor.can(App.F) : ca.apply(this, arguments); };
-  M.whyNot = function (c) { return c && c.id === 'favor' ? (this.can(c) ? null : ArenaFavor.spent(App.F) ? 'He has already come once this run' : ArenaFavor.him(App.F) ? "He's the one you're fighting" : "You can't call him right now") : wn.apply(this, arguments); };
+  M.whyNot = function (c) { return c && c.id === 'favor' ? (this.can(c) ? null : ArenaFavor.spent(App.F) ? 'Already used this run' : ArenaFavor.him(App.F) ? 'Cannot be used against ???' : 'Cannot be used right now') : wn.apply(this, arguments); };
   M.confirm = function () {
     const c = this.mode && this.mode !== 'target' && this.mode !== 'analyze' ? this.cur() : null; if (!c || c.id !== 'favor') return cf.apply(this, arguments); this.flashR = this.selRect ? { r: this.selRect.slice(), t: UIA.now() } : null;
     if (!this.can(c) || !App.F.choose({ cmd: 'favor' })) { Sfx.play('deny'); this.denyT = UIA.now(); return; } Sfx.play('ui'); this.mode = null;
@@ -1050,16 +1050,16 @@ if (typeof unitStatuses === 'function') {
       if (u.agBolt && u.agBolt.length) add('agStorm', 'Late Thunder', u.agBolt.length > 1 ? u.agBolt.length : 0, 'Lightning hits this enemy when its next turn starts.');
       return L;
     }
-    if (u.agHush) add('agUnseen', 'Quiet Feet', 0, `Until ${nameOf(u)}'s next turn, attacks aimed at ${nameOf(u)} go for one of the others instead.`);
+    if (u.agHush) add('agUnseen', 'Quiet Feet', 0, `Until ${nameOf(u)}'s next turn, attacks aimed at ${nameOf(u)} go to an ally instead.`);
     if (u.agPil > 0) add('agPillared', 'Standing Light', u.agPil > 1 ? u.agPil : 0, u.agPil > 1 ? `The next ${u.agPil} hits do half damage.` : 'The next hit does half damage.');
-    if (u.agPg && M(u, 'agPage')) { const n = AG_PAGE - (u.turnN || 0) % AG_PAGE; add('agPaged', 'The Black Page', n, `${u.agPg.name} plays again in ${n} turn${n > 1 ? 's' : ''}, ${pct(M(u, 'agPage'))} as strong.${u.agPgOpen ? ' Her next spell is written down instead.' : ''}`); }
+    if (u.agPg && M(u, 'agPage')) { const n = AG_PAGE - (u.turnN || 0) % AG_PAGE; add('agPaged', 'The Black Page', n, `${u.agPg.name} repeats in ${n} turn${n > 1 ? 's' : ''} at ${pct(M(u, 'agPage'))} power.${u.agPgOpen ? ' The next spell will be recorded instead.' : ''}`); }
     if (u.agLent) add('agCoated', 'Hand-Me-Down', 0, `${pct(u.agLent)} more damage and healing this turn.`);
     if (u.agCoins) add('agCoined', 'Shot Coin', u.agCoins, `The ultimate will be ${pct(u.agCoins * M(u, 'agCoin'))} stronger.`);
-    if (u.agLit) add('agLamps', 'One Light at a Time', u.agLit, `${pct(u.agLit * M(u, 'agLight'))} more damage, healing and shields until she leaves.`);
-    if (F.agSuit && F.agSuit.n > 0 && F.agSuit.u.down) add('agSuited', 'The Empty Suit', F.agSuit.n, `It takes the next ${F.agSuit.n > 1 ? F.agSuit.n + ' hits' : 'hit'} for the party.`);
+    if (u.agLit) add('agLamps', 'One Light at a Time', u.agLit, `${pct(u.agLit * M(u, 'agLight'))} more damage, healing and shields until Celestia swaps out.`);
+    if (F.agSuit && F.agSuit.n > 0 && F.agSuit.u.down) add('agSuited', 'The Empty Suit', F.agSuit.n, `The suit takes the next ${F.agSuit.n > 1 ? F.agSuit.n + ' hits' : 'hit'} for the party.`);
     if (F.turn === u && !F.act) {          // (what counts for the turn they have now)
-      if (M(u, 'agBraid') && F.agDid && F.agDid.u !== u && F.agDid.n > 0) add('agBraided', 'Braided Bow', 0, `Her first shot also does ${Math.round(F.agDid.n * M(u, 'agBraid'))} damage.`);
-      if (M(u, 'agThread') && F.agClean && F.agClean.ok && F.agClean.u !== u) add('agThreaded', 'Iron Thread', M(u, 'agThread') > 1 ? M(u, 'agThread') : 0, M(u, 'agThread') > 1 ? `His first ${M(u, 'agThread')} hits this turn are critical hits.` : 'His first hit this turn is a critical hit.');
+      if (M(u, 'agBraid') && F.agDid && F.agDid.u !== u && F.agDid.n > 0) add('agBraided', 'Braided Bow', 0, `Tess's first shot this turn also does ${Math.round(F.agDid.n * M(u, 'agBraid'))} damage.`);
+      if (M(u, 'agThread') && F.agClean && F.agClean.ok && F.agClean.u !== u) add('agThreaded', 'Iron Thread', M(u, 'agThread') > 1 ? M(u, 'agThread') : 0, M(u, 'agThread') > 1 ? `Simon's first ${M(u, 'agThread')} hits this turn are critical hits.` : "Simon's first hit this turn is a critical hit.");
       if (M(u, 'agHalf') && u.agKind) add('agHalved', 'The Front Half', 0, u.agKind === 'many' ? `A skill with 1 or 2 hits does ${pct(M(u, 'agHalf'))} more damage now.` : `A skill with 3 or more hits does ${pct(M(u, 'agHalf'))} more damage now.`);
     }
     return L;

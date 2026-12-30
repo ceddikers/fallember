@@ -57,7 +57,7 @@ const MM_LIFT = { down: 0.5, in: 1.3, crack: 1.9, up: 2.5, top: 4.3, end: 5.4 };
     arEnemy('arMammoth', {
       name: 'The Old Mammoth', hp: 84000, str: 62, spd: 30, def: 12, res: 10, stagger: 90, weak: ['fire'], resist: ['frost'], x: MM_X, y: 0, row: true, half: 'mmLift', big: 'mmUlt', late: ['mmBump', 'mmWhole', 'mmTipped'],
       moves: ['mmStep', 'mmTrunk', 'mmTwice', 'mmTusks', 'mmGravel', 'mmPine', 'mmBump', 'mmWhole', 'mmTipped', 'mmUlt'], drill: ['mmStep', 'mmTrunk', 'mmTwice', 'mmTusks', 'mmGravel', 'mmPine', 'mmBump', 'mmWhole', 'mmTipped', 'mmUlt'],
-      say: "Its foot never hits you. Block when the paving stone under you jumps. If nobody lets one through, it slips and it's open.",
+      say: "Its foot does no damage. Block when the paving stone under the target jumps. If no hit gets through, it slips and is Open.",
       ai: (F, u) => { const m = u.mem; if (!m.mmFar) { m.mmFar = true; if (!u.arHalf) return sfkSay(u, 'mmFar'); } if (m.last !== 'mmStep' && m.last !== 'mmFar') return sfkSay(u, 'mmStep'); if (m.last === 'mmStep' && F.rng() < 0.22 && (m.mmRow || 0) < 1) { m.mmRow = 1; return sfkSay(u, 'mmStep'); } m.mmRow = 0; return sfkPick(F, u, u.mmUp ? SECOND : FIRST); },
       setHalf: (F, u, quick) => { if (quick) mmRoad(F, u, true); },
       start: (F, u, a) => { if (a.id === 'mmLift') se5Due(F, a.t0 + MM_LIFT.up, () => mmRoad(F, u, true)); if (a.id === 'mmUlt') se5Due(F, a.t0 + MM_ULT.T[5] + 0.78, () => { u.mmGap = true; mmRoad(F, u, false); }); },

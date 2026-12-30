@@ -27,8 +27,8 @@ if (typeof lookSwordX === 'function') {
 }
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.ace = NEW_WEAPONS.ace = { name: 'The Ace', slot: 'weapon', rar: 4, relic: true, own: 'THE DEALER', stat: { str: 24, crit: 5 },
-    fx: { aceFirst: 1 }, text: 'The first hit each fight is always critical if you time it GOOD or CLEAN.',
-    fx5: { aceFirst: 2 }, text5: 'The first 2 hits each fight are always critical if you time them GOOD or CLEAN.', embers: 200 };
+    fx: { aceFirst: 1 }, text: 'The first GOOD or CLEAN hit of each fight is always critical.',
+    fx5: { aceFirst: 2 }, text5: 'The first 2 GOOD or CLEAN hits of each fight are always critical.', embers: 200 };
   // its picture in the bags: the black blade, the white spade at the guard
   if (typeof IT_ART !== 'undefined') { IT_ART.ace = '........www/.......wCCw/......wCCw./.....wCCw../....wCCw.../..w.wCw..../.wwwwC...../wwwwo....../.wwooo...../..C..o...../.C.........'; IT_SPECIAL.ace = 'ace'; }
   ITEMS.relic_ace = { name: 'Relic: The Ace', rar: 4, kind: 'relic', gear: 'ace' };

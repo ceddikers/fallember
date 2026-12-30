@@ -132,6 +132,6 @@ KITS.orcas = { name: 'The Orcas', art: 'orcas', hp: 1860, stats: { str: 74, mag:
   if (typeof autoChoose === 'function') { const ac0 = autoChoose; autoChoose = function (F) { if (orcCan(F, F.turn)) orcPull(F); return ac0.apply(this, arguments); }; }
   if (typeof botChoose === 'function') { const bc0 = botChoose; botChoose = function (B) { if (B && B.F && orcCan(B.F, B.F.turn)) orcPull(B.F); return bc0.apply(this, arguments); }; }
   sfkGloss([
-    { id: 'orcSea', name: 'Off the boat', icon: 'orcSea', short: 'In the water. They lose their next turn climbing back. A friend can pull them out first.', full: 'This fighter missed a block on a wave and is in the water. No one can aim at them there, and their next turn is spent climbing back. On any friend\'s turn, press C to pull them out. It doesn\'t use the turn up, and they keep theirs. Each friend can pull out one fighter a turn.' },
+    { id: 'orcSea', name: 'Off the boat', icon: 'orcSea', short: 'In the water. Loses the next turn climbing back. An ally can pull them out first.', full: 'This fighter missed a block on a wave and is in the water. No one can aim at them there, and their next turn is spent climbing back. On any ally\'s turn, press C to pull them out. This does not use the ally\'s turn, and the fighter keeps theirs. Each ally can pull out one fighter a turn.' },
   ]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

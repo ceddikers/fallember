@@ -165,8 +165,8 @@ function slzFour(F, u) {
   if (typeof autoValue === 'function') { const av0 = autoValue; autoValue = function (F, u, id, cmd, t) { const v = av0.apply(this, arguments); return F && F.slzP === 3 && t && slzIs(t) && v > 0 && F.slzL === 1 && MOVES[id] && !MOVES[id].comeIn ? v * 0.03 : v; }; }
   rfeReady(() => {
     SFK_STAT.push((F, u, add) => { if (slzIs(u) && F.slzP === 3) add(F.slzL ? 'slzLampF' : 'slzLampB'); });
-    sfkGloss([{ id: 'slzLampF', name: 'The Lamp, Toward You', icon: 'slzLampF', short: 'Nobody will swing at it. Swap someone in: they come from behind him.', full: "He's holding the lamp toward you. Attacks from the front stop by themselves and do nothing. Whoever swaps in comes from behind him and hits. It's warm on this side: each of you heals a little at the start of your turn." },
-      { id: 'slzLampB', name: 'The Lamp, Behind Him', icon: 'slzLampB', short: "He's open from the front.", full: "He's holding the lamp behind him, so you can hit him from the front. When he next moves he turns it toward whoever hit him last." }]);
+    sfkGloss([{ id: 'slzLampF', name: 'The Lamp, Toward You', icon: 'slzLampF', short: 'Attacks from the front do nothing. A swap puts a fighter behind him.', full: "He is holding the lamp toward the party. Attacks from the front stop by themselves and do nothing. Whoever swaps in comes from behind him and hits. This side is warm: each fighter heals a little at the start of their turn." },
+      { id: 'slzLampB', name: 'The Lamp, Behind Him', icon: 'slzLampB', short: "Open from the front.", full: "He is holding the lamp behind him, so attacks from the front hit him. When he next moves he turns it toward whoever hit him last." }]);
   });
 }
 function slzFace(F, s) { if (F.slzL === s) return; F.slzL = s; F.slzN = 0; F.ciEager = s === 1; F.slzLt = F.t; fightEmit(F, 'slzTurnL', { unit: slzHim(F), s }); }

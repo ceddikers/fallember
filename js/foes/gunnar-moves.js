@@ -146,8 +146,8 @@ const gnrPut = (F, n) => { const S = F.gnr, was = S.w; S.w = clamp(n, 0, GNR_FUL
   // (auto-battle: with his arms down, the big ones)
   SFK_AUTO.push((F, u, id, m, t) => { if (!F.gnr || !gnrIs(t) || !m || !F.gnr.on) return 0; return 2 * (m.cost || 0) + (m.ult ? 12 : 0) - (F.gnr.got > 2 && !m.cost ? 2 : 0); });
   sfkGloss([
-    { id: 'gnrWalls', name: 'The Walls', icon: 'gnrWalls', short: 'Miss a block and the sea comes closer. At 4 it falls on everyone.', full: "Every punch goes through and hits the sea behind you. Miss a block and it comes a step closer. Block clean and it goes a step back. At 4 it comes down on everybody, him too." },
-    { id: 'gnrCome', name: 'Come On', icon: 'gnrCome', short: 'He takes 25% more. His next punch gives it all back.', full: 'His arms are down, so he takes 25% more damage until his next turn. Then he hits whoever hit him last, and he hits harder for every time he was hit.' },
+    { id: 'gnrWalls', name: 'The Walls', icon: 'gnrWalls', short: 'A missed block brings the sea closer. At 4 it falls on everyone.', full: "Every punch goes through and hits the sea behind the party. A missed block brings the sea a step closer. A clean block pushes it a step back. At 4 it falls on everyone, Gunnar included." },
+    { id: 'gnrCome', name: 'Come On', icon: 'gnrCome', short: 'Takes 25% more damage. His next punch hits harder.', full: 'His arms are down, so he takes 25% more damage until his next turn. Then he hits whoever hit him last, and he hits harder for every time he was hit.' },
   ]);
 });
 

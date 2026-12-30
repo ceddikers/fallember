@@ -54,9 +54,9 @@ const plateSlot5 = k => (k < 3 ? { x: PLATE.x + k * 4, y: PLATE.y + k * PLATE.st
   const pr0 = Menu.prompt; Menu.prompt = function () {
     if (!on(this) || !['more', 'swap', 'swapOut', 'main'].includes(this.mode)) return pr0.apply(this, arguments);
     const c = this.cur(); if (!c) return pr0.apply(this, arguments);
-    if (c.id === 'in') return c.u.down ? "Down: they can't fight right now" : 'Change Places: ' + c.u.name + ' steps up. Next, pick who steps back';
-    if (c.id === 'out') return (c.u.kind === 'hero' ? KITS.hero.name : c.u.name) + ' steps back, ' + this.swapIn.name + ' steps up. It costs no turn';
-    if (c.id === 'swap') return this.whyNot(c) || 'Change Places: one from the front trades with one from behind. Free, once a turn';
+    if (c.id === 'in') return c.u.down ? 'Down: cannot fight right now' : 'Change Places: ' + c.u.name + ' steps up. Next: who steps back';
+    if (c.id === 'out') return (c.u.kind === 'hero' ? KITS.hero.name : c.u.name) + ' steps back, ' + this.swapIn.name + ' steps up. Costs no turn';
+    if (c.id === 'swap') return this.whyNot(c) || 'Change Places: an active fighter trades places with one on the bench. Costs no turn, once per turn';
     if (c.id === 'more') return pr0.apply(this, arguments).replace('More: ', 'More: Change Places, ');
     return pr0.apply(this, arguments);
   };

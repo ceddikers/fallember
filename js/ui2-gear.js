@@ -81,7 +81,7 @@ const CampGear = {
   wear(slot, piece) {
     const who = Bank.who, s = Run.s;
     if (!this.slots().includes(slot)) return 'Slot unavailable';
-    if (piece && (!this.owned(slot === 'charm2' ? 'charm' : slot).includes(piece) || !fitsWho(GEAR[piece.id], who))) return 'Cannot equip that';
+    if (piece && (!this.owned(slot === 'charm2' ? 'charm' : slot).includes(piece) || !fitsWho(GEAR[piece.id], who))) return 'This piece cannot be equipped here';
     if (piece && slot === 'charm2' && this.wornPiece('charm')?.id === piece.id) return 'Already in the charm slot';
     const kinds = runKinds(s), before = kinds.map(k => fighterWith(k, this.worn(k)).hp);
     // A transfer frees its old slot. The entire party shares one Spare Strap.
@@ -148,7 +148,7 @@ const G2 = {
     if (tab === 'charge') return (OD_KITS[who] || []).filter(id => odKnown(who, id)).map(id => ({ odMode: id, act: () => {
       if (odModeOf(who) === id) { T.say('Already in use.'); Sfx.play('uiMove'); return; }
       odSaved().pick[who] = id; Bank.save(); Sfx.play('brace'); this.flash('od:' + id); } }));
-    if (tab === 'outfit') return Fits.list(who).map(on => ({ fit: true, on, act: () => { if (Fits.now(who) === on) { T.say('Already wearing it.'); Sfx.play('uiMove'); return; } Fits.wear(who, on); snd2('equip', 'brace'); this.flash('fit:' + on); } }));
+    if (tab === 'outfit') return Fits.list(who).map(on => ({ fit: true, on, act: () => { if (Fits.now(who) === on) { T.say('Already equipped.'); Sfx.play('uiMove'); return; } Fits.wear(who, on); snd2('equip', 'brace'); this.flash('fit:' + on); } }));
     if (tab === 'upgrades') return UP_LEVELS.map(lv => ({ up: lv, act: () => this.pickUp(T, who, lv, T.col || 0) }));
     if (tab === 'skills') return this.cols(who)[T.col || 0].map(e => Object.assign({ act: () => this.actSkill(T, e) }, e));
     return [];
@@ -182,7 +182,7 @@ const G2 = {
     snd2(p ? 'equip' : 'unequip', p ? 'brace' : 'uiBack');
     this.flash(p ? 'gear:' + p.uid : 'off');
     if (!p) T.sel = 0;
-    T.say(p ? 'Equipped: ' + gearName(p) : 'Taken off: ' + gearName(was));
+    T.say(p ? 'Equipped: ' + gearName(p) : 'Unequipped: ' + gearName(was));
   },
   // the record artsToggle keeps (js/arts.js), written for any change at once
   setArts(T, who, skills, ult, landed) {
@@ -202,23 +202,23 @@ const G2 = {
     if (L.skills.length < A.max) return this.setArts(T, who, L.skills.concat([id]), L.ult, id);
     // full: hold it, and the right column asks which one it takes the place of
     T.hold = id; T.col = 1; T.sel = 0; Sfx.play('uiMove');
-    T.say('Skills are full. Choose one to swap out.');
+    T.say('Skill slots are full. Choose a skill to replace.');
   },
   place(T, id, slot) {
     const who = Bank.who, A = ARTS[who], L = artsOf(who), isUlt = A.ults.includes(id);
-    if (slot === 'ult') { if (!isUlt) return T.no('Only an ultimate goes in that slot.'); if (L.ult === id) return; return this.setArts(T, who, L.skills, id, id); }
-    if (isUlt) return T.no('An ultimate goes in the ultimate slot.');
+    if (slot === 'ult') { if (!isUlt) return T.no('Only ultimates go in the ultimate slot.'); if (L.ult === id) return; return this.setArts(T, who, L.skills, id, id); }
+    if (isUlt) return T.no('Ultimates only go in the ultimate slot.');
     if (L.skills.includes(id)) return;          // (already equipped: where it sits follows the fight's order)
     const out = L.skills[slot];
     let sk = L.skills.filter(x => x !== out);
     if (sk.length >= A.max) sk = sk.slice(0, A.max - 1);
     this.setArts(T, who, sk.concat([id]), L.ult, id);
-    if (out) T.say(MOVES[id].name + ' in, ' + MOVES[out].name + ' out.');
+    if (out) T.say(MOVES[id].name + ' replaced ' + MOVES[out].name + '.');
   },
   unequip(T, id) {
     const who = Bank.who, A = ARTS[who], L = artsOf(who);
-    if (A.ults.includes(id)) return T.no('One ultimate always stays equipped. Drag another onto it to swap.');
-    if (L.skills.length <= 1) return T.no('At least one skill stays equipped.');
+    if (A.ults.includes(id)) return T.no('One ultimate must stay equipped. Equip another ultimate to replace it.');
+    if (L.skills.length <= 1) return T.no('At least one skill must stay equipped.');
     this.setArts(T, who, L.skills.filter(x => x !== id), L.ult, null);
   },
   actSkill(T, e) {
@@ -538,7 +538,7 @@ const G2 = {
     if (T.sel < first) first = T.sel; else if (T.sel >= first + fit) first = T.sel - fit + 1;
     T.gfirst = first = clamp(first, 0, Math.max(0, n - fit));
     const lean = 6;
-    if (!n) { TK.card(x, y, W, 44, { lean: 8 }); uiWrap(T.tab === 'charge' ? 'Only one way known so far.' : 'Nothing for this slot yet. Pieces are made at the Forge.', x + 16, y + 18, W - 30, { color: HY.dim }); }
+    if (!n) { TK.card(x, y, W, 44, { lean: 8 }); uiWrap(T.tab === 'charge' ? 'Only one charge type learned so far.' : 'No gear for this slot yet. Gear is crafted in town.', x + 16, y + 18, W - 30, { color: HY.dim }); }
     for (let i = first; i < Math.min(n, first + fit); i++) {
       const r = rows[i], on = i === T.sel, ry = y + (i - first) * (rh + gap), k = back(open - 0.04 * (i - first), 0.22), rx = x + Math.round((1 - k) * -40);
       const key = r.piece ? 'gear:' + r.piece.uid : r.odMode ? 'od:' + r.odMode : r.fit ? 'fit:' + r.on : 'off', fl = UIA.now() - (this.flashes[key] || -9);
@@ -573,8 +573,8 @@ const G2 = {
       } else if (r.fit) {
         const use = Fits.now(who) === r.on;
         uiText(Fits.label(who, r.on), tx, ry + 12, { color: on ? '#ffffff' : use ? HY.gold : HY.body });
-        if (use) uiText('WEARING', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
-      } else uiText('Take it off', tx, ry + 12, { color: on ? '#ffffff' : HY.dim });
+        if (use) uiText('EQUIPPED', R, ry + 12, { color: on ? HOT[0] : HY.gold, align: 'right', track: 1 });
+      } else uiText('Unequip', tx, ry + 12, { color: on ? '#ffffff' : HY.dim });
       this.rect(rx, ry, W + 8, rh, { k: 'row', i, col: 0, key });
     }
     // more above or below: small arrows that scroll when pressed
@@ -622,23 +622,23 @@ const G2 = {
       const cur = fighterWith(who, this.current(who)), alt = this.preview(who, slot, r.piece);
       if (r.piece) {
         y = T.drawPiece(r.piece.id, r.piece.lv, x, y, tw, { who }) + 4;
-        if (!alt) y = uiWrap('Already in the charm slot. You can only wear one of these.', x, y, tw, { color: GEAR_DOWN }) + 3;
+        if (!alt) y = uiWrap('Already in the charm slot. A fighter can equip only one of each charm.', x, y, tw, { color: GEAR_DOWN }) + 3;
         else if (!same) {
           y = this.transfers(who, slot, r.piece, x, y, tw);
           if (slot === 'charm' && this.pieceAt(who, 'charm2')?.id === r.piece.id) {
-            y = uiWrap('The strap will be empty.', x, y, tw, { color: HY.body }) + 3;
+            y = uiWrap('The Spare Strap slot will be empty.', x, y, tw, { color: HY.body }) + 3;
           }
         }
-      } else y = uiWrap('Take off ' + gearName(was) + '.', x, y, tw, { color: HY.body }) + 4;
+      } else y = uiWrap('Unequip ' + gearName(was) + '.', x, y, tw, { color: HY.body }) + 4;
       uiBox(x, y - 6, tw, 1, HOT[4]);
       turnMark(who, x, y - 1, HOT);
-      uiText(same || !alt ? 'CURRENT STATS' : r.off ? 'IF REMOVED' : 'IF EQUIPPED', x + 15, y + 8, { color: HOT[1], track: 1 });
+      uiText(same || !alt ? 'CURRENT STATS' : r.off ? 'IF UNEQUIPPED' : 'IF EQUIPPED', x + 15, y + 8, { color: HOT[1], track: 1 });
       this.stats(x, y + 21, tw, cur, alt || cur, who, Y + H - 6);
     } else if (r && r.odMode) {
       TK.head(OD_MODES[r.odMode].name.toUpperCase(), x, y); y += 14;
       y = uiWrap(OD_MODES[r.odMode].short, x, y, tw, { color: HY.body }) + 8;
-      uiWrap(odModeOf(who) === r.odMode ? 'This is the one in use.' : 'Space or click: fill the ultimate this way instead.', x, y, tw, { color: HY.dim });
-      y = Y + H - 60; uiWrap('Their ultimate costs no Focus. Its ring keeps its charge on a run. Breaking an enemy, beating one and blocking clean fill it a little too. More ways to fill it are learned by fighting.', x, y, tw, { color: HY.faint });
+      uiWrap(odModeOf(who) === r.odMode ? 'In use.' : 'Space or click: use this charge type.', x, y, tw, { color: HY.dim });
+      y = Y + H - 60; uiWrap('Ultimates cost no Focus. The ring keeps its charge on a run. Breaks, defeated enemies and clean blocks also add a little charge. More charge types are learned in fights.', x, y, tw, { color: HY.faint });
     } else if (r && r.fit) Fits.card(who, r.on, X, Y, W, H, x, y, tw);
     else if (T.tab !== 'charge') {
       TK.head('STATS', x, y); y += 12;
@@ -717,7 +717,7 @@ const G2 = {
         if (!e.id) {          // an empty slot: an outline waiting for a skill
           g.fillStyle = on ? HOT[2] : '#3a2a2c';
           for (let q = 0; q < W; q += 4) { g.fillRect(rx + q, ry, 2, 1); g.fillRect(rx + q, ry + rh - 1, 2, 1); }
-          uiText(T.hold ? 'Space: put it here' : 'empty slot', rx + 12, ry + Math.round(rh / 2) + 4, { color: on ? CREAM : HY.faint });
+          uiText(T.hold ? 'Space: equip here' : 'empty slot', rx + 12, ry + Math.round(rh / 2) + 4, { color: on ? CREAM : HY.faint });
         } else {
           g.save(); if (lifted) g.globalAlpha = 0.3;
           if (on) { slab(g, rx + 2, ry + 2, W, rh, lean, '#05040a'); blade(g, rx, ry, W + 8, rh, lean, 8, steel); }
@@ -746,7 +746,7 @@ const G2 = {
         }
         this.rect(rx, ry, W + 8, rh, { k: 'row', i, col, id: e.id, ult: !!e.ult, key });
       });
-      if (!C.length && col === 0) uiWrap('Every skill they know is equipped. New skills come with levels.', cx + 4, top + 12, W - 8, { color: HY.faint });
+      if (!C.length && col === 0) uiWrap('Every learned skill is equipped. New skills unlock at higher levels.', cx + 4, top + 12, W - 8, { color: HY.faint });
     };
     drawCol(Lc, x, 0);
     drawCol(Rc, x + W + 20, 1);
@@ -778,7 +778,7 @@ const G2 = {
       const ex = x + 18 + bigText(M.name.toUpperCase(), 2, CREAM, { outline: INK }).tw + 16;
       for (const e of changes) ty = uiWrap(e.s, x + 18, ty + gapY, bw - 40, { color: HOT[1] }, lh);
       for (const e of echoLines(M)) if (e.s.startsWith('Leaves')) uiTextTint(e.s, ex, by + 22, { color: HY.cream }); else uiTextTint(e.s, x + 18, ty + 1, { color: HY.cream });
-    } else uiWrap('An empty slot. Equip a skill from the left to fill it.', x + 18, by + 20, bw - 40, { color: HY.dim });
+    } else uiWrap('Empty slot. Equip a skill from the left column.', x + 18, by + 20, bw - 40, { color: HY.dim });
   },
 
   // a dragged skill follows the cursor as a small steel blade
@@ -793,13 +793,13 @@ const G2 = {
   foot(T) {
     const tab = T.tab, sk = tab === 'skills', many = this.party().length > 1, rows = T.rows(), r = rows[T.sel];
     let say;
-    if (sk) say = T.hold ? 'Choose the skill it takes the place of. Shift cancels.' : T.col === 0 ? 'Space or drag right to equip.' : 'Space or drag left to take off.';
-    else if (tab === 'charge') say = 'How their ultimate ring fills. Space: use this one.';
-    else if (tab === 'outfit') say = 'Outfits change how they look and nothing else.';
-    else if (tab === 'upgrades') { const lv = UP_LEVELS[T.sel]; say = Levels.level(Bank.who) < lv ? 'Unlocks at level ' + lv + '.' : Ups.pick(Bank.who, lv) ? 'Changing is free in town.' : 'Pick one to keep in every run.'; }
+    if (sk) say = T.hold ? 'Choose a skill to replace. Shift cancels.' : T.col === 0 ? 'Space or drag right to equip.' : 'Space or drag left to unequip.';
+    else if (tab === 'charge') say = 'Space: choose how the ultimate ring fills.';
+    else if (tab === 'outfit') say = 'Outfits only change appearance.';
+    else if (tab === 'upgrades') { const lv = UP_LEVELS[T.sel]; say = Levels.level(Bank.who) < lv ? 'Unlocks at level ' + lv + '.' : Ups.pick(Bank.who, lv) ? 'Upgrades can be changed for free in town.' : 'Choose one upgrade to keep in every run.'; }
     else if (this.only === 'gear') say = 'Gear changes last for this run only.';
-    else say = r && r.off ? 'Take it off. The slot stays empty.' : 'Arrows show stat changes only.';
-    const verb = r && r.off ? 'take off' : sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'take off') : tab === 'charge' ? 'use it' : tab === 'outfit' ? 'wear it' : tab === 'upgrades' ? 'pick' : 'equip';
+    else say = r && r.off ? 'Unequip this piece and leave the slot empty.' : 'Green and red arrows compare stats, not effects.';
+    const verb = r && r.off ? 'unequip' : sk ? (T.hold ? 'swap' : T.col === 0 ? 'equip' : 'unequip') : tab === 'charge' ? 'use' : tab === 'outfit' ? 'equip' : tab === 'upgrades' ? 'pick' : 'equip';
     const pairs = [['ARROWS', 'choose'], ['SPACE', verb]].concat(this.only === 'skills' ? [] : [['Q', ''], ['E', 'tabs']], many ? [['TAB', 'fighter']] : [], [['SHIFT', T.hold ? 'cancel' : 'back']]);
     TK.foot(say, pairs, T.denyT, T.msg);
   },

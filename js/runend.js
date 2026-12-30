@@ -125,7 +125,7 @@ const RunLoot = {
     if (L.pages.length > 1) keys.push([App.padUsed ? 'LEFT RIGHT' : 'PGUP PGDN', 'page']);
     if (this.uses.length > 1) keys.push(['Q E', 'recipe']);
     keys.push(picking ? ['SPACE', 'keep one'] : ['SHIFT', 'back']);
-    r2Foot(picking ? 'Keep one copy. The rest of this list is lost.' : 'All of these came home.', keys);
+    r2Foot(picking ? 'Keep one copy. The rest of this list is lost.' : 'Loot brought home from this run.', keys);
   },
   detail(g, row) {
     const id = row.item, I = ITEMS[id], G = GEAR[I.gear], tier = RARITY[I.rar], f = itemFor(id), uses = this.current(row);
@@ -217,7 +217,7 @@ const RunEnd = {
     const right = { color: HY.cream, align: 'right' }, gold = { color: HOT[2], track: 1 };
     const total = r.clean + r.good + r.miss + r.wrong;
     uiText('TIMING', 32, 94, gold);
-    uiText(total + ' presses expected', 285, 94, right);
+    uiText(total + ' presses in total', 285, 94, right);
     let x = 32;
     for (const [n, col] of [[r.clean, '#80e7be'], [r.good, '#ffe08c'], [r.miss + r.wrong, '#ff8876']]) {
       const w = Math.round(252 * n / (total || 1));
@@ -251,7 +251,7 @@ const RunEnd = {
     uiText(String(r.hurt || 0), 601, 265, right);
   },
   draw(t) {
-    const s = Run.s, won = s.result === 'won', home = s.result === 'home', g = UI.g, open = uiMotion() ? this.age() : 99, w = uiMotion() ? UIA.now() : 0, title = won ? 'AREA CLEARED' : home ? 'HOME AGAIN' : 'THE RUN ENDS';
+    const s = Run.s, won = s.result === 'won', home = s.result === 'home', g = UI.g, open = uiMotion() ? this.age() : 99, w = uiMotion() ? UIA.now() : 0, title = won ? 'AREA CLEARED' : home ? 'RETURNED HOME' : 'RUN OVER';
     r2Ground(won ? 'CLEARED' : home ? 'HOME' : 'RUN', open, { wordX: 230, wordY: 70 });
     if (this.reporting()) return this.report(g, s.battleReport);
     if (won) this.light(g, w, uiEase(open - 0.2, 0.9));
@@ -260,7 +260,7 @@ const RunEnd = {
     const k = r2In(open - 0.1, 0.3), X = this.X, dx = -Math.round((1 - k) * 340); g.save(); g.translate(dx, 0);
     r2Panel(g, X, this.Y, this.W, 216, { lean: 12 });
     let y = this.Y + 18;
-    uiText(won ? `Area ${areaOf(s)} is cleared${s.firstClear ? ' for the first time!' : '.'}` : home ? 'They head home with everything they found.' : s.fellTo || ((s.party || []).length ? 'The party falls. The run is over.' : 'He falls. The run is over.'), X + 18, y, { color: won || home ? '#ffe08c' : '#ff8a7a' });
+    uiText(won ? `Area ${areaOf(s)} is cleared${s.firstClear ? ' for the first time.' : '.'}` : home ? 'Everything in the pack came home.' : s.fellTo || ((s.party || []).length ? 'The party was defeated. The run is over.' : KITS.hero.name + ' was defeated. The run is over.'), X + 18, y, { color: won || home ? '#ffe08c' : '#ff8a7a' });
     // Totals are readable as soon as the panel arrives.
     this.stats().forEach(([name, n], i) => {
       const x = X + 20 + i * 74;
@@ -275,7 +275,7 @@ const RunEnd = {
     const show = named.slice(0, 12), extra = named.length - show.length;
     if (this.cellsN !== RunUI.n) this.tip = null;
     this.cells = []; this.cellsN = RunUI.n;
-    uiText('COMES HOME', X + 18, y, { color: HOT[2], track: 2 }); uiText(L.length ? `${L.length} kind${L.length > 1 ? 's' : ''}` : s.home?.embers ? 'Only the embers' : 'No items', X + this.W - 22, y, { color: HY.dim, align: 'right' });
+    uiText('BROUGHT HOME', X + 18, y, { color: HOT[2], track: 2 }); uiText(L.length ? `${L.length} kind${L.length > 1 ? 's' : ''}` : s.home?.embers ? 'Embers only' : 'No items', X + this.W - 22, y, { color: HY.dim, align: 'right' });
     show.forEach(([id, n], i) => {
       const a = open - this.dealt(i); if (a <= 0) return; const x = X + 18 + (i % 2) * 146, yy = y + 6 + Math.floor(i / 2) * 17, R = ITEMS[id].rar || 1, dy = Math.round((1 - uiEase(a, 0.16)) * -10);
       if (i === 0 && R >= 4 && a < 0.15 && this.rareAt !== RunUI.n) { this.rareAt = RunUI.n; Sfx.play('flare'); }
@@ -338,11 +338,11 @@ const RunEnd = {
     if (Run.s.battleReport) keys.push([App.padUsed ? 'Q E' : 'B', RunEnd.reporting() ? 'results' : 'battle record']);
     keys.push(['SPACE', revealing ? 'show results' : 'to town']);
     const firstReturn = Bank.runs === 1 && Run.s.result !== 'won';
-    let note = firstReturn || Run.s.result === 'lost' ? 'You keep your XP and embers.' : 'All of it is in the Storehouse.';
+    let note = firstReturn || Run.s.result === 'lost' ? 'XP and embers are kept.' : 'All loot is in the Storehouse.';
     if (firstReturn && typeof TownReady !== 'undefined') {
       const ready = TownReady.look();
-      if (ready.forge.length) note += ' You can craft gear at the Forge.';
-      else if (ready.temper) note += ' You can temper gear at the Forge.';
+      if (ready.forge.length) note += ' New gear can be crafted at the Forge.';
+      else if (ready.temper) note += ' Gear can be tempered at the Forge.';
     }
     r2Foot(note, keys);
   };

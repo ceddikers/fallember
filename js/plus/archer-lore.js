@@ -15,7 +15,7 @@ Object.assign(MOVES, {
   tetherShot: {
     name: 'Tether Shot', who: 'archer', lore: 'sackhead', ranged: true, cost: 2, delay: 1.1, kind: 'hold', noCut: true, ts: true,
     hint: 'Slow one enemy with a pair of shots.',
-    note: "The second can't be dodged. Time both to Slow the enemy for 2 turns, or 1 on a boss.",
+    note: "The second shot cannot be dodged. Time both to Slow the enemy for 2 turns, or 1 on a boss.",
     lead: [[0.2, 'tsKnot', 0.14], [0.42, 'tsKnot2', 0.1]],
     blows: [
       { at: 1.24, input: 'hold', wt: 8, str: 1.0, shaft: true, ts: 1, fly: 0.09, wind: -0.8, sfx: 'draw', notch: 0.62,
@@ -33,7 +33,7 @@ Object.assign(MOVES, {
   // (Two blows: the shot into the floor is judged; the burst lands on its own as well as it went.)
   burrowShot: {
     name: 'Burrow Shot', who: 'archer', lore: 'rockjaw', ranged: true, cost: 2, delay: 1, power: 1.2, kind: 'hold', noCut: true, bs: true,
-    hint: "A shot from below that can't be dodged.",
+    hint: "A shot from below that cannot be dodged.",
     note: 'Medium damage. A clean shot Blinds the enemy for 3 turns.',
     lead: [[0.14, 'bsStep', 0.14]],
     blows: [
@@ -122,7 +122,7 @@ Object.assign(MOVES, {
   snareLine: {
     name: 'Snare Line', who: 'archer', lore: 'roof', ranged: true, cost: 2, delay: 1.1, power: 1.25, kind: 'hold', noCut: true, sn: true,
     hint: 'Pull one enemy down or delay its turn.',
-    note: "Medium damage. Ground a flying or climbing enemy for 2 turns. Delay it if it's already down.",
+    note: "Medium damage. Ground a flying or climbing enemy for 2 turns. Delay an enemy that is already on the ground.",
     lead: [[0.12, 'snWhirl', 0.12], [0.3, 'snWhirl2', 0.1], [0.46, 'snWhirl', 0.1], [0.62, 'snWhirl2', 0.1]],
     blows: [
       { at: 1.45, input: 'hold', wt: 10, str: 2.0, shaft: true, sn: 1, fly: 0.11, ground: 2, wind: -0.64, sfx: 'draw', notch: 0.52,
@@ -153,7 +153,7 @@ Object.assign(MOVES, {
   // hangs over their head. If they fall, the lantern burns up and brings them back.
   keptLight: {
     name: 'Kept Light', who: 'archer', lore: 'stranger', ranged: true, cost: 3, delay: 1.0, kind: 'hold', ally: true, noCut: true, kl: true,
-    hint: 'Give one ally a second chance.',
+    hint: 'Give one ally Revive.',
     note: 'Time the release to grant Revive. If they fall, they get back up once with 25% of max HP.',
     lead: [[0.12, 'klCup', 0.14], [0.36, 'klBlow', 0.1]],
     blows: [

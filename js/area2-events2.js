@@ -89,7 +89,7 @@
             { who: 'healer', mood: 'worried', text: "Here. Let me see." },
             { who: 'duelist', mood: 'flustered', friends: { healer: 'soft' }, text: "Could you tell the others I found the tools first?" },
           ], gain: '+2 materials  ·  Everyone -10% HP' },
-        { label: 'Open the cellar', sub: '50/50: +1 potion and +20 gold, or {hero} falls in and loses 40 HP', odds: 0.5,
+        { label: 'Open the cellar', sub: '50/50: +1 Potion each fight and +20 gold, or {hero} falls in and loses 40 HP', odds: 0.5,
           win: { fx: s => { RE.bottle('potion', 1); RE.gold(s, 20); },
             after: [
               { who: 'hero', mood: 'smirk', friends: { archer: 'soft' }, cueWord: 'Stairs', text: 'Told you. Stairs and everything.' },

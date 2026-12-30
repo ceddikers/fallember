@@ -118,7 +118,7 @@ function blxNext(F, u) {
     const all = BLX_IDS.map(k => BLX_MV[k]).concat(['blxTwo', 'blxThree', 'blxShade', 'blxFire', 'blxUnder', 'blxLight', 'blxFlare', 'blxPair', 'blxNoon']);
     arEnemy('arBlacksun', {
       name: 'The Black Sun at Noon', hp: 62000, str: 91, spd: 34, def: 22, res: 20, stagger: 76, weak: ['water', 'frost'], resist: ['fire'], x: BLX_X, y: 0, half: 'blxLie', big: 'blxNoon', bigAt: 0.2, late: ['blxThree', 'blxLight', 'blxFlare', 'blxNoon'], kit: { arCard: 'low' }, moves: all, drill: all.filter(k => k !== 'blxPair'),
-      say: 'Each of the seven swords has one cut, always with the same timing. Block all of it clean, and whoever carried that sword fights for you.',
+      say: 'Each of the seven swords has one attack with a fixed timing. Block or dodge all of it clean, and the sword\'s owner fights for the party.',
       ai: blxNext, set: (F, u) => { u.mem.blMet = true; u.mem.blNew = 1; }, setHalf: (F, u, quick) => { u.mem.blRun = 0; if (quick) blxSit(u, true); },
       hit: (F, u, a, b) => {
         const M = a.sf && a.sf.bx, i = b.def.bxP; if (M && i != null && M.S[i] && M.S[i].man) { const L = a.blows.filter(q => q.def.bxP === i), k = M.S[i].id; if (L.every(q => q.grade && arClean(q)) && !blxFreeOf(u).includes(k)) { u.blxFree.push(k); fightEmit(F, 'blxFree', { unit: u, who: k, i, n: u.blxFree.length }); } }
@@ -129,8 +129,8 @@ function blxNext(F, u) {
       auto: (F, u, id, m, t) => { const c = (m && m.cost) || 0, up = t.blxUp && t.stagMax ? t.stag / t.stagMax : 0; return up > 0.55 ? 2 * c : 0; },
     });
     arFights('arBlacksun', 'arnoon');
-    sfkGloss([{ id: 'blxLeft', name: 'The Seven', icon: 'blxLeft', short: 'How many of the seven he can still call.', full: 'How many of the seven he can still call. When there\'s nobody left, he does two of his own moves in one turn.' },
-      { id: 'blxFree', name: 'Freed', icon: 'blxFree', short: 'They fight for you. One of them cuts him after each of his turns.', full: 'The ones you\'ve freed. One of them cuts him after each of his turns, and two of them do once there are four. When he does NOON, each of them takes a tenth of the last hit.' }]);
+    sfkGloss([{ id: 'blxLeft', name: 'The Seven', icon: 'blxLeft', short: 'How many of the seven he can still call.', full: 'How many of the seven he can still call. When none are left, he uses two of his own moves in one turn.' },
+      { id: 'blxFree', name: 'Freed', icon: 'blxFree', short: 'Freed sword owners. One of them cuts him after each of his turns.', full: 'How many sword owners are free. One of them cuts him after each of his turns, or two of them once four are free. In NOON, each of them takes a tenth of the last hit.' }]);
     // knocked off the sun: he falls, he's open, and he's on the sand until his next turn
     const ub0 = upBroke; upBroke = function (F, foe) { const r = ub0.apply(this, arguments); if (blxIs(foe) && foe.blxUp && !foe.down) { blxSit(foe, false); fightEmit(F, 'blxDown', { unit: foe, how: 'fell' }); arOpen(F, foe, 'fell'); } return r; };
   };

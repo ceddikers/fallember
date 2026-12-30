@@ -158,7 +158,7 @@ if (typeof Run !== 'undefined' && !Run.fight.rv3) {
     if (sword && RunUI.reward) RunUI.reward.drops = [['relic_rivalSword', 1]].concat(RunUI.reward.drops || []);
     if (won && s.rv3Solo) {
       const extra = rv2SoloPrize(this, s);
-      if (RunUI.reward) { RunUI.reward.drops = (RunUI.reward.drops || []).concat(extra); RunUI.reward.title = 'YOU BEAT HIM ALONE'; }
+      if (RunUI.reward) { RunUI.reward.drops = (RunUI.reward.drops || []).concat(extra); RunUI.reward.title = 'THE RIVAL DEFEATED ALONE'; }
     }
   };
   Object.assign(Run.afterFight, af0);

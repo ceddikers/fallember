@@ -77,7 +77,7 @@ const aknDay = (F, u, quick) => { if (u.aknDay) return; u.aknDay = true; u.aknA 
     const N = ['aknFell', 'aknDown', 'aknPlow', 'aknTear', 'aknTurn', 'aknIn', 'aknWing', 'aknTwo', 'aknFours'];
     arEnemy('arKnight', {
       name: 'The Ash Knight', hp: 97000, str: 203, spd: 56, def: 30, res: 28, stagger: 100, weak: ['water'], resist: ['fire'], x: AKN_X, y: 0, half: 'aknHalf', big: 'aknFours', bigAt: 0.2, ai: aknNext, moves: N, drill: N, late: ['aknTwo', 'aknFours'],
-      say: 'Where his sword stops is where his next attack starts: high, low or behind him. Block the last hit of an attack clean and you knock it away. Do that three attacks in a row and it sticks in the ground.',
+      say: 'His next attack starts where his sword stopped: high, low or behind him. Blocking the last hit of an attack clean knocks the sword away. After three attacks in a row like that, he is Open.',
       set: (F, u, id) => { u.mem.aknMet = true; if (AKN_AT[id]) u.aknA = AKN_AT[id]; }, setHalf: (F, u) => aknSplit(F, u),
       start: (F, u, a) => { if (a.id === 'aknFirst') [[AKN_ONE.T[0], 'low'], [AKN_ONE.T[1], 'high'], [AKN_ONE.T[1] + 1.1, 'behind']].forEach(([t, p]) => se5Due(F, a.t0 + t, () => { u.aknA = p; })); },
       hit: (F, u, a, b) => {

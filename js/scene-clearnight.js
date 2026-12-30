@@ -95,7 +95,7 @@ const ClearNight = Object.assign(Object.create(Painter), {
     { id: 'just', who: 'shroud', text: 'You just got here.', pre: 0.5 },
   ],
   CHOICES: [
-    { label: 'Go through him', sub: 'This will be a hard fight, but you keep going whether you win or lose', go: 'fight' },
+    { label: 'Go through him', sub: 'A hard fight. The run goes on after a win or a loss', go: 'fight' },
     { label: 'Walk past him', sub: 'Block his sword in time to win a prize. If you miss, everyone loses 10% HP', go: 'walk' },
     { label: 'Turn back', sub: 'Nothing gained, nothing lost', go: 'back' },
   ],

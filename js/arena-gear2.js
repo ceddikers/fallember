@@ -15,24 +15,24 @@ const AG_BREATHS = 3, AG_KEYS = 3, AG_STAR = 2;
 const AG2_GIFTS = {
   // ---- Iron (after Glass)
   dragonTooth: { name: 'Dragon Tooth', slot: 'weapon', rar: 4, stat: { str: 50, crit: 9 }, embers: 420,
-    fx: { agBreath: 0.14 }, text: "Each basic attack draws in a breath, up to 3. Your next damaging skill breathes them out for 14% more damage per breath.",
-    fx5: { agBreath: 0.19 }, text5: "Each basic attack draws in a breath, up to 3. Your next damaging skill breathes them out for 19% more damage per breath." },
+    fx: { agBreath: 0.14 }, text: "Each basic attack draws in a breath, up to 3. The next damaging skill uses all breaths for 14% more damage per breath.",
+    fx5: { agBreath: 0.19 }, text5: "Each basic attack draws in a breath, up to 3. The next damaging skill uses all breaths for 19% more damage per breath." },
   enginePlate: { name: 'Engine Plate', slot: 'armor', rar: 4, stat: { hp: 420, def: 38, res: 10 }, embers: 420,
-    fx: { agFourth: 4 }, text: "Every 4th hit that gets through your guard does nothing.",
-    fx5: { agFourth: 3 }, text5: "Every 3rd hit that gets through your guard does nothing." },
+    fx: { agFourth: 4 }, text: "Every 4th hit that gets through the wearer's guard does nothing.",
+    fx5: { agFourth: 3 }, text5: "Every 3rd hit that gets through the wearer's guard does nothing." },
   lastKey: { name: 'The Last Key', slot: 'charm', rar: 4, stat: { str: 22, mag: 22, spd: 3 }, embers: 420,
-    fx: { agKey: 2 }, text: "Every 3rd turn you take, a door opens and gives you 2 Focus.",
-    fx5: { agKey: 3 }, text5: "Every 3rd turn you take, a door opens and gives you 3 Focus." },
+    fx: { agKey: 2 }, text: "Every 3rd turn the wearer takes, a door opens and gives them 2 Focus.",
+    fx5: { agKey: 3 }, text5: "Every 3rd turn the wearer takes, a door opens and gives them 3 Focus." },
   // ---- Light (after Iron)
   middlePane: { name: 'The Middle Pane', slot: 'weapon', who: 'duelist', rar: 4, stat: { str: 51, crit: 9 }, embers: 460,
-    fx: { agPane: 5 }, text: "Simon's CLEAN hits light a pane each. With all 5 lit, his next CLEAN hit deals double damage and they go dark.",
-    fx5: { agPane: 4 }, text5: "Simon's CLEAN hits light a pane each. With all 4 lit, his next CLEAN hit deals double damage and they go dark." },
+    fx: { agPane: 5 }, text: "Each CLEAN hit from Simon lights 1 pane. With all 5 lit, his next CLEAN hit deals double damage and the panes go dark.",
+    fx5: { agPane: 4 }, text5: "Each CLEAN hit from Simon lights 1 pane. With all 4 lit, his next CLEAN hit deals double damage and the panes go dark." },
   heldWater: { name: 'Held Water', slot: 'armor', rar: 4, stat: { hp: 440, def: 36, res: 18 }, embers: 460,
-    fx: { agWait: 0.35 }, text: "35% of each hit that gets through waits until your next turn. One CLEAN block before then washes it all away.",
-    fx5: { agWait: 0.5 }, text5: "50% of each hit that gets through waits until your next turn. One CLEAN block before then washes it all away." },
+    fx: { agWait: 0.35 }, text: "35% of the damage the wearer takes from each hit is held until their next turn. One CLEAN block before then removes all held damage.",
+    fx5: { agWait: 0.5 }, text5: "50% of the damage the wearer takes from each hit is held until their next turn. One CLEAN block before then removes all held damage." },
   slowLight: { name: 'Slow Light', slot: 'charm', rar: 4, stat: { str: 24, mag: 24, cdmg: 8 }, embers: 460,
-    fx: { agSlow: 0.25 }, text: "Two turns after your ultimate, its light gets here and deals 25% of its damage again.",
-    fx5: { agSlow: 0.35 }, text5: "Two turns after your ultimate, its light gets here and deals 35% of its damage again." },
+    fx: { agSlow: 0.25 }, text: "Two turns after the wearer's ultimate, its light lands and deals 25% of the ultimate's damage again.",
+    fx5: { agSlow: 0.35 }, text5: "Two turns after the wearer's ultimate, its light lands and deals 35% of the ultimate's damage again." },
 };
 for (const id in AG2_GIFTS) {
   const G = Object.assign(AG2_GIFTS[id], { relic: true, own: 'THE ARENA' }); GEAR[id] = AG_GIFTS[id] = G;
@@ -229,9 +229,9 @@ if (typeof unitStatuses === 'function') {
     if (u.agAir && M(u, 'agBreath')) add('agAired', 'Dragon Tooth', u.agAir, `The next damaging skill does ${Math.round(100 * M(u, 'agBreath') * u.agAir)}% more damage.`);
     if (u.agBeat && M(u, 'agFourth')) { const n = M(u, 'agFourth') - u.agBeat; add('agBeaten', 'Engine Plate', n, n > 1 ? `The ${n === 2 ? '2nd' : '3rd'} hit from now that gets through does nothing.` : 'The next hit that gets through does nothing.'); }
     if (M(u, 'agKey') && u.agTurn) { const n = AG_KEYS - u.agTurn; add('agKeyed', 'The Last Key', n, `${n > 1 ? 'In ' + n + ' turns' : 'Next turn'}, the door opens: ${M(u, 'agKey')} Focus.`); }
-    if (M(u, 'agPane') && u.agPn) { const n = M(u, 'agPane') - u.agPn; add('agPaned', 'The Middle Pane', u.agPn, n > 0 ? `${n} more CLEAN ${n > 1 ? 'hits' : 'hit'}, and the one after that deals double damage.` : 'The next CLEAN hit deals double damage.'); }
-    if (u.agWet > 0) add('agWetted', 'Held Water', u.agWet, `${u.agWet} damage comes down on your next turn, unless you block CLEAN first. It never takes your last HP.`);
-    if (u.agStar) add('agStarred', 'Slow Light', u.agStar.n, `The light of your ultimate gets here ${u.agStar.n > 1 ? 'in ' + u.agStar.n + ' turns' : 'next turn'}.`);
+    if (M(u, 'agPane') && u.agPn) { const n = M(u, 'agPane') - u.agPn; add('agPaned', 'The Middle Pane', u.agPn, n > 0 ? `After ${n} more CLEAN ${n > 1 ? 'hits' : 'hit'}, the next CLEAN hit deals double damage.` : 'The next CLEAN hit deals double damage.'); }
+    if (u.agWet > 0) add('agWetted', 'Held Water', u.agWet, `${u.agWet} held damage lands when ${KITS[u.kind].name}'s next turn starts. A CLEAN block before then removes it. Held damage always leaves at least 1 HP.`);
+    if (u.agStar) add('agStarred', 'Slow Light', u.agStar.n, `The light of the ultimate lands ${u.agStar.n > 1 ? 'in ' + u.agStar.n + ' turns' : 'next turn'}.`);
     return L;
   };
 }

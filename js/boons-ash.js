@@ -10,8 +10,8 @@
 
 const ASH_BOONS = {
   freshLegs:   { party: true, tier: 1, bench: true, set: true, name: 'Fresh Legs',      text: 'Start on the bench or rest there for a turn. On entry, gain 1 Focus and act sooner.', mod: { freshLegs: 1 } },
-  wetCloaks:   { party: true, tier: 1, set: true, name: 'Wet Cloaks',      text: 'Burn on your fighters lasts 1 turn less.', mod: { wetCloaks: 1 } },
-  goodCompany: { party: true, tier: 1, set: true, name: 'Good Company',    text: 'Fights you win count double toward bonds for the rest of this run.', run: { bondTwice: 1 } },
+  wetCloaks:   { party: true, tier: 1, set: true, name: 'Wet Cloaks',      text: 'Burn on the party lasts 1 turn less.', mod: { wetCloaks: 1 } },
+  goodCompany: { party: true, tier: 1, set: true, name: 'Good Company',    text: 'Won fights count double toward bonds for the rest of this run.', run: { bondTwice: 1 } },
   grounded:    { party: true, tier: 1, set: true, name: 'Grounded',        text: 'Party members can only build up 2 Static, preventing a Static stun.', mod: { grounded: 1 } },
   groundStake: { party: true, tier: 2, set: true, name: 'Ground Stake',    text: 'A CLEAN block that reflects Static adds twice as much stagger.', mod: { groundStake: 1 } },
   longKindle:  { party: true, tier: 2, set: true, name: 'Long Kindle',     text: 'Kindle lasts 1 more turn.', mod: { longKindle: 1 } },

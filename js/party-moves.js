@@ -200,7 +200,7 @@ Object.assign(MOVES, {
   // Expose: a beat on their blade, and the point into the gap it opens. The Marks become crits for his next attacks.
   expose: {
     name: 'Expose', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', string: true, noCut: true, blink: 0.4,
-    hint: "Spend all Marks. The target can't dodge for 2 turns.",
+    hint: "Spend all Marks. The target cannot dodge for 2 turns.",
     note: 'Finish the keys for +20% crit per Mark on 2 attacks. Gold boosts crit damage.',
     lead: [[0.08, 'ready', 0.07], [0.42, 'hfCoil', 0.26]],
     blows: [
@@ -333,7 +333,7 @@ Object.assign(MOVES, {
   heartseeker: {
     name: 'Heartseeker', who: 'archer', ranged: true, cost: 3, delay: 1.4, kind: 'hold',
     hint: "One heavy shot pierces a single enemy's armor.",
-    note: "Pierces half of Plate, or all if Studied. Clean inflicts Poison for 2 turns. No refresh.",
+    note: "Pierces half of Plate, or all if Studied. A clean shot inflicts Poison for 2 turns. Existing Poison keeps its duration.",
     lead: [[0.14, 'nock', 0.12], [0.36, 'knDraw', 0.2]],
     blows: [
       { at: 1.8, input: 'hold', wt: 18, str: 4.76, mag: 0.84, plateCut: 0.5, studiedCut: 1, cleanOnly: true, inflict: { id: 'poison', n: 2, primary: true, noRefresh: true }, wind: -1.3, sfx: 'draw', arrow: 3,
@@ -361,7 +361,7 @@ Object.assign(MOVES, {
   study: {
     name: 'Study', who: 'archer', ranged: true, cost: 1, delay: 0.8, kind: 'hold',
     hint: 'Land a clean shot to Study one enemy. Light damage.',
-    note: 'If Tess sees it use a Lore move, she learns the move when you win.',
+    note: 'If Tess sees the Studied enemy use a Lore move, she learns the move after a win.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.1, input: 'hold', wt: 4, str: 0.6, study: true, wind: -0.8, sfx: 'draw', arrow: 1,
@@ -375,7 +375,7 @@ Object.assign(MOVES, {
   goreShot: {
     name: 'Gore Shot', who: 'archer', lore: 'tusker', ranged: true, cost: 3, delay: 1.3, power: 1.2, kind: 'hold',
     hint: 'One shot deals medium damage and builds stagger quickly.',
-    note: 'A clean shot makes it Vulnerable for 2 turns. It takes 30% more damage.',
+    note: 'A clean shot makes the enemy Vulnerable for 2 turns. Vulnerable enemies take 30% more damage.',
     lead: [[0.14, 'nock', 0.12], [0.36, 'goreCr', 0.2]],
     blows: [
       { at: 1.7, input: 'hold', wt: 22, str: 2.4, wind: -1.2, sfx: 'draw', arrow: 3, gore: true, inflict: { id: 'vuln', n: 2 }, cleanOnly: true,
@@ -597,7 +597,7 @@ const SPAR_ORDER = ['duel', 'bow', 'heal'];
 // (v0.27.0) the unmasked string: the old Passata, with no Marks
 // (2026-12-16, the user: "i think his unmasked should still be the q qte like mask on") unmasked, his basic is the same
 // Q string on the needle bar as masked; it just leaves no Marks (so no gold band either)
-MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Strike one enemy up to 4 times. A miss ends the chain.', note: "Simon can't add Marks while Unmasked.", blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
+MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Strike one enemy up to 4 times. A miss ends the chain.', note: "Simon cannot add Marks while Unmasked.", blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
 MOVES.feint.markBuild = true; MOVES.waltz.markBuild = true;
 // (v0.89.1, plan 43) her songs' poses: she sways while the bell calls, and answers it on one side and then the other, riding
 // up off each toll. Only poses: every note is where it was.

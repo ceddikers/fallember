@@ -314,7 +314,7 @@ const TitleSlots = {
       headline = (erase ? 'Delete ' : 'Overwrite ') + info.name + ' in slot ' + n + '?';
       sub = 'This will permanently erase this save.';
     } else if (!info) {
-      headline = fresh ? 'Begin a new journey' : 'Empty slot';
+      headline = fresh ? 'Start a new game' : 'Empty slot';
       sub = fresh ? 'Slot ' + n : 'Choose a slot with a save.';
     } else {
       headline = info.runs + (info.runs === 1 ? ' run' : ' runs') + '   ·   ' + info.embers + (info.embers === 1 ? ' ember' : ' embers');

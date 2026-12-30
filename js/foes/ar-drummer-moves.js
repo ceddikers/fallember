@@ -84,7 +84,7 @@ function drmNext(F, u) {
     arEnemy('arDrummer', {
       name: 'The Storm Drummer', hp: 96000, str: 97, spd: 40, pace: [1, 1, 1.85, 2.8], def: 22, res: 22, stagger: 96, weak: ['earth'], resist: ['storm'], x: DRM_X, half: 'drmTurn', big: 'drmCount', late: ['drmFar', 'drmUnder', 'drmCount'],
       moves: ['drmDown', 'drmNear', 'drmFive', 'drmGuard', 'drmRoll', 'drmFar', 'drmUnder', 'drmCount'], drill: ['drmDown', 'drmNear', 'drmFive', 'drmGuard', 'drmRoll', 'drmFar', 'drmUnder', 'drmCount'],
-      say: 'The flash shows you who. The thunder is what hits you, and the farther away the drum, the longer it takes. A drum he just hit goes on ringing. Hit it, and its thunder goes back at him.',
+      say: 'The flash shows the target. The thunder is the hit, and it takes longer from a drum farther away. A drum he just hit keeps ringing. Attack that drum to send its thunder back at him.',
       ai: drmNext, set: (F, u, id) => { u.mem.drMet = true; if (id === 'drmUnder') u.drmBare = true; },
       start: (F, u) => { u.drmR = []; u.drmDone = false; drmQuiet(F); },
       end: (F, u, a) => { const M = a.sf && a.sf.st; if (a.id === 'drmCount') { u.drmBare = true; fightEmit(F, 'drmBare', { unit: u }); } if (M && /^drm/.test(a.id)) drmRing(F, u, M.Q.map(q => q.k)); },
@@ -115,7 +115,7 @@ function drmNext(F, u) {
     if (typeof dropsFor === 'function') { const df0 = dropsFor; dropsFor = function (r, units, ...rest) { return df0(r, units.filter(u => u.kind !== 'arDrum'), ...rest); }; }
     if (typeof Menu !== 'undefined') { const fo0 = Menu.foes; Menu.foes = function () { const L = fo0.apply(this, arguments), F = App.F, h = F && drmHim(F); if (!h || h.down || this.mode !== 'target' || !this.pick || !this.pick.move || this.pick.move.ally) return L; const D = drmSkins(F).filter(d => drmAble(F, this.pick.move, d)); return D.length ? L.concat(D).sort((p, q) => p.x - q.x || p.y - q.y) : L; }; }
     arFights('arDrummer', 'ardrums'); FIGHTS.arDrummerFar = Object.assign({}, FIGHTS.arDrummerAct, { drmTry: 4 });
-    sfkGloss([{ id: 'drmRing', name: 'Still Ringing', icon: 'drmRing', short: 'Aim at a ringing drum and its thunder goes back at him.', full: 'The drums he just hit go on ringing until his next turn. Aim at one of them instead of him, and what you do to it comes back at him as thunder. The nearest does 20% more and the farthest 80% more, but the farther away it is, the longer it takes. One drum a round. Swords only reach the two nearest.' }]);
+    sfkGloss([{ id: 'drmRing', name: 'Still Ringing', icon: 'drmRing', short: 'Attack a ringing drum to send its thunder back at him.', full: 'The drums he just hit keep ringing until his next turn. An attack aimed at a ringing drum comes back at him as thunder. The nearest drum does 20% more damage and the farthest 80% more, but thunder from a farther drum takes longer. Only one drum can be used each round. Swords only reach the two nearest drums.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

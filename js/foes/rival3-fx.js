@@ -1178,12 +1178,12 @@ function rv3Marks(t) {
 }
 if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.rvTrap) {
   const add = e => { const i = GLOSSARY.findIndex(q => q.id === 'practised'); e.tab = GLOSS.practised ? GLOSS.practised.tab : undefined; GLOSSARY.splice(i < 0 ? GLOSSARY.length : i + 1, 0, e); GLOSS[e.id] = e; };
-  add({ id: 'rvTrap', name: 'Trap', icon: 'rvTrap', short: 'His hand is on the scabbard. Your first cut has to be clean, or he catches it and hits back.',
-    full: 'The rival poses after an attack. If his free hand is on the scabbard, it\'s a trap. Make your first press clean and it breaks for big damage. Anything less and he catches your sword and hits back twice. Spells don\'t set it off.' });
-  add({ id: 'rvBridge', name: 'The bridge', icon: 'rvBridge', short: 'The lanterns at the top show how much bridge is behind you. Run out and you lose.',
-    full: 'Hits you don\'t block push you back along the bridge. Clean strings, won locks, broken traps and filling his stagger gauge push him back. Run out of lanterns behind you and the fight is lost. Push him to the last one and he can\'t set traps, and his stagger gauge fills faster.' });
-  add({ id: 'rvLock', name: 'Blade lock', icon: 'rvLock', short: 'Block his big last hit CLEAN and the swords lock. Win two of three presses.',
-    full: 'Block the last heavy hit of his attack CLEAN and your swords lock. Three presses come, each one sooner. Get two clean and you throw him back a lantern. Otherwise he pushes you back one.' });
+  add({ id: 'rvTrap', name: 'Trap', icon: 'rvTrap', short: 'His hand is on the scabbard. If the first cut is not clean, he catches it and hits back.',
+    full: 'The rival poses after an attack. If his free hand is on the scabbard, it is a trap. A clean first press breaks it for big damage. After anything less, he catches the sword and hits back twice. Spells do not set it off.' });
+  add({ id: 'rvBridge', name: 'The bridge', icon: 'rvBridge', short: 'The lanterns show how much bridge is behind {hero}. At 0, the fight is lost.',
+    full: 'Hits that are not blocked push {hero} back along the bridge. Clean strings, won locks, broken traps and filling his stagger bar push the rival back. With no lanterns left behind {hero}, the fight is lost. At the rival\'s last lantern he cannot set traps, and his stagger bar fills faster.' });
+  add({ id: 'rvLock', name: 'Blade lock', icon: 'rvLock', short: 'Blocking his big last hit CLEAN locks the swords. Win two of three presses.',
+    full: 'Blocking the last heavy hit of his attack CLEAN locks the swords. Three presses come, each one sooner. Two clean presses throw him back a lantern. Otherwise he pushes {hero} back one.' });
 }
 if (typeof document !== 'undefined') {
   const late = () => {

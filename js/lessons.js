@@ -21,13 +21,13 @@
 const LESSONS = [
   { id: 'cuts', mood: 'lesson', turn: 'hero',
     say: 'Choose Attack. Three cuts. Tap Space as each one lands.',
-    goal: 'Space on each cut. CLEAN earns Focus.',
+    goal: 'Press Space on each cut. CLEAN earns Focus.',
     again: 'Keep your eyes on the blade. Try again.',
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'hero' && e.act.id === KITS.hero.basic
       ? (!e.act.cut && e.act.blows.every(b => b.grade === 'clean' || b.grade === 'good') ? 'done' : 'fail') : null },
   { id: 'block', mood: 'lesson', turn: 'golem', move: 'slam',
     say: 'His turn. Wait till that fist gets to you, then tap Space.',
-    goal: 'Space at impact. CLEAN stops all damage.',
+    goal: 'Press Space at impact. CLEAN stops all damage.',
     again: 'You flinched. Wait for it.',
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
       ? (e.act.blows.every(b => b.key === 'act' && (b.grade === 'clean' || b.grade === 'good')) ? 'done' : 'fail') : null },
@@ -39,7 +39,7 @@ const LESSONS = [
       ? (e.act.blows.every(b => b.key === 'act' && b.grade === 'clean') ? 'done' : 'fail') : null },
   { id: 'dodge', mood: 'neutral', turn: 'golem', move: 'pound',
     say: 'See that wave? Tap Shift to dodge it. You avoid the damage, but you get no counter.',
-    goal: 'Tap Shift when the wave reaches you.',
+    goal: 'Press Shift as the wave arrives.',
     again: 'Shift, as the wave reaches you.',
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'enemy'
       ? (e.act.blows.every(b => b.key === 'dodge' && (b.grade === 'clean' || b.grade === 'good')) ? 'done' : 'fail') : null },
@@ -51,7 +51,7 @@ const LESSONS = [
     judge: (F, e) => e && e.type === 'actEnd' && e.act.actor.side === 'hero' ? (e.act.move.cost && !e.act.move.ult ? 'done' : 'fail') : null },
   { id: 'heat', mood: 'eyeopen', turn: null,
     say: 'Feel the hilt getting warm? Clean hits and blocks build Heat. It makes your cuts stronger. Get hit and it cools.',
-    goal: 'Build 4 Heat to light 2 embers.', turns: 8,
+    goal: 'Fill 2 Heat embers with CLEAN cuts and blocks.', turns: 8,
     judge: F => (lessonHero(F).heat >= 4 ? 'done' : null) },
   { id: 'break', mood: 'lesson', turn: null,
     say: 'Fill the stagger bar under his HP and he\'ll lose a turn. Hit him while he\'s down. It hurts more.',
@@ -79,15 +79,15 @@ const lessonById = id => LESSONS.find(l => l.id === id);
 // of it until a 'finish' lesson). end: his last word, with the reward.
 const LESSON_COURSES = [
   { id: 'basics', name: 'The first lesson', required: true, lessons: ['cuts', 'block'], hp: 1500,
-    teaches: 'Cutting on the beat, and blocking.' },
+    teaches: 'Attack timing and blocking.' },
   { id: 'counter', name: 'The counter', lessons: ['counter', 'dodge'], hp: 1500,
-    teaches: 'Blocking a whole string clean for a counter, and dodging.',
+    teaches: 'Blocking every hit clean for a counter, and dodging.',
     reward: { embers: 15, items: { runedStone: 2 } }, end: 'That\'s the answer. Make them pay for every string.' },
   { id: 'focus', name: 'Focus and Heat', lessons: ['focus', 'heat'], hp: 1500,
     teaches: 'Spending Focus on a skill, and building Heat.',
     reward: { embers: 15, items: { emberShard: 1 } }, end: 'Feel the blade? Keep it that warm.' },
   { id: 'break', name: 'Breaking', lessons: ['break', 'finish'], hp: 900,
-    teaches: 'Filling the stagger bar to break it, then finishing it.',
+    teaches: 'Filling the stagger bar to break the enemy, then defeating it.',
     reward: { embers: 25, items: { ironBand: 1 } }, end: 'Broken, then finished. That\'s the whole of it.' },
 ];
 const lessonCourse = id => LESSON_COURSES.find(c => c.id === id);
@@ -247,11 +247,11 @@ const Tutorial = {
     if (end && this.paid) {
       const R = c.reward, P = this.paid;
       const what = R ? [R.embers ? R.embers + ' embers' : ''].concat(Object.keys(R.items || {}).map(k => (R.items[k] > 1 ? R.items[k] + ' ' : '') + ITEMS[k].name)).filter(Boolean).join(', ') : '';
-      const words = !R ? (P.clean ? 'Learned.' : 'Done.') : P.got ? 'Reward: ' + what : P.clean ? 'Learned (the reward was given before).' : 'No reward: pass every lesson in it.';
+      const words = !R ? (P.clean ? 'Learned.' : 'Done.') : P.got ? 'Reward: ' + what : P.clean ? 'Learned. The reward was already given.' : 'No reward: every lesson must be passed.';
       uiText(words, tx, y + h - 8, { color: P.got ? HY.gold : HY.dim, edge: 'line' });
     }
     const typedAll = this.typed() >= L.line.length;
-    if ((held || (end && !F.over && F.phase === 'gap')) && typedAll) uiKeys([['SPACE', end ? 'leave' : 'go on']].concat(this.leavable() ? [['ESC', 'stop the lesson']] : []), x + w / 2 + 10, y + h + 12);
+    if ((held || (end && !F.over && F.phase === 'gap')) && typedAll) uiKeys([['SPACE', end ? 'leave' : 'next']].concat(this.leavable() ? [['ESC', 'stop the lesson']] : []), x + w / 2 + 10, y + h + 12);
   },
 };
 

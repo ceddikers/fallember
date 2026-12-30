@@ -7,8 +7,8 @@ const NewBest = {
   // before the new record is written down (Trophies.record): what it beats
   note(F, R) {
     const S = F.stats, by = S.bestBy, who = by && (by[0] === 'party' ? 'The whole party' : KITS[by[0]] && KITS[by[0]].name), mv = by && (by[1] === 'counter' ? 'counter' : MOVES[by[1]] && MOVES[by[1]].name);
-    F.newBest = R.hit >= 60 && S.best >= R.hit * 1.05 ? { name: 'HARDEST HIT YET', was: R.hit, now: S.best, by: [who, mv].filter(Boolean).join('  ·  ') }
-      : R.blocks >= 3 && S.perfect > R.blocks ? { name: 'MOST CLEAN BLOCKS YET', was: R.blocks, now: S.perfect, by: 'in one fight' } : null;
+    F.newBest = R.hit >= 60 && S.best >= R.hit * 1.05 ? { name: 'NEW RECORD: BIGGEST HIT', was: R.hit, now: S.best, by: [who, mv].filter(Boolean).join('  ·  ') }
+      : R.blocks >= 3 && S.perfect > R.blocks ? { name: 'NEW RECORD: CLEAN BLOCKS', was: R.blocks, now: S.perfect, by: 'in one fight' } : null;
   },
   get(F) { return F.over === 'won' && !(F.loreNew && F.loreNew.length) ? F.newBest || null : null; },          // (a learned move has that room to itself)
   draw(F, age, y) {

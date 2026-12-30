@@ -83,7 +83,7 @@ Object.assign(MOVES, {
   deathSpiral: {
     name: 'Death Spiral', who: 'duelist', reach: 44, cost: 3, delay: 1.2, kind: 'press', string: true, noCut: true, dashAt: -2, blink: 0.7,
     hint: 'Spend all Marks on one enemy. The last hit gains 50% damage per Mark.',
-    note: 'Finish the keys for Doom. The foe falls on its third turn. Immune foes get Vulnerable for 2 turns instead.',
+    note: 'Finish the keys for Doom. The enemy falls on its third turn. Immune enemies get Vulnerable for 2 turns instead.',
     lead: [[0.08, 'ready', 0.07], [0.44, 'dsGl', 0.3, 'out'], [0.66, 'dsIn', 0.16]],
     blows: [
       // the keys; the last one in, he spins up, faster and faster, arms out then pulled in, and stops dead

@@ -192,10 +192,10 @@ function pairPartner(F, u, m) {
 // why the pair move can't be used now (null: it can)
 function pairWhyNot(F, u, m) {
   const p = pairPartner(F, u, m), name = KITS[m.pair.who].name;
-  if (F.pairUsed && F.pairUsed[Object.keys(MOVES).find(k => MOVES[k] === m)]) return 'You already used ' + m.name + ' this fight.';
+  if (F.pairUsed && F.pairUsed[Object.keys(MOVES).find(k => MOVES[k] === m)]) return m.name + ' was already used this fight.';
   if (!p) return name + ' must be in the front three, standing';
   const busy = PAIR_BUSY.find(id => fxHas(p, id));
-  if (busy) return name + ' can\'t act right now';
+  if (busy) return name + ' cannot act right now';
   // (v0.78.0) the user, asked what a pair move should cost: both fighters' ultimate gauges, full, and both empty after.
   // So it is a choice: two ultimates, or one pair move. (The test pages, without gauges, keep it free.)
   if (F.odOn) {
@@ -222,7 +222,7 @@ if (typeof Menu !== 'undefined') {
     return mCan.call(this, c);
   };
   Menu.whyNot = function (c) {
-    if (c && c.pairRow) { const u = App.F.turn; if (!u) return null; const w = pairWhyNot(App.F, u, c.move); if (w) return w; const cost = App.F.costOf(c.move); return cost > u.focus ? `Needs ${cost} Focus (you have ${u.focus}). Clean presses and clean blocks earn it` : null; }
+    if (c && c.pairRow) { const u = App.F.turn; if (!u) return null; const w = pairWhyNot(App.F, u, c.move); if (w) return w; const cost = App.F.costOf(c.move); return cost > u.focus ? `Needs ${cost} Focus (current: ${u.focus}). Clean presses in Attack and clean blocks earn Focus` : null; }
     return mWhy.call(this, c);
   };
 }

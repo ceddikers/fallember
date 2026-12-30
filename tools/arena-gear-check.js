@@ -186,7 +186,7 @@ async function runs() {
   Store.canWrite = false; const ALL = ['hero', 'mage', 'duelist', 'archer', 'healer'], NAME = k => KITS[k].name;
   let bad = 0; const ok = (q, m) => { if (!q) bad++; LAB.log((q ? '  ok     ' : '  WRONG  ') + m); }, none = (L, m) => ok(!L.length, m + (L.length ? ': ' + L.join(', ') : ''));
   // boons that do nothing in here (docs/plan/86, section 9)
-  const DEAD = 'tithe purse kHatSimon kFinders spareChange kMistLantern openHand blueprint emptyBowl climbRule tlrSeams kDeck kRedBall goodCompany kReceipt dressing openPouch kHatSister sisTwo sisGuard goldTooth bothHalf mercyKnife kRoadStar seaLegs hardBargain followLight grounded groundStake kEelSkin nightVision'.split(' ');
+  const DEAD = 'tithe purse kHatSimon kFinders spareChange kMistLantern openHand blueprint emptyBowl climbRule tlrSeams kDeck kRedBall goodCompany kReceipt dressing kHatSister sisTwo sisGuard goldTooth bothHalf mercyKnife kRoadStar seaLegs hardBargain followLight grounded groundStake kEelSkin nightVision'.split(' ');
   // what a boon or a piece changes in a fight has to be on whoever holds it
   const has = (M, m) => Object.keys(m || {}).filter(k => { const v = (M || {})[k]; return !(typeof v === 'number' ? v !== FIGHT_MODS[k] : v); });
   // a save that has just finished this area: Ash at the level the tournament is meant for, the others one under

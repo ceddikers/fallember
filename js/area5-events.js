@@ -182,7 +182,7 @@
         sis("There's a tin! It's biscuits!", 'surprised'),
       ],
       choices: [
-        { label: 'Have the biscuits', sub: '+1 Honey and +1 Potion', fx: s => { RE.bottle('honey'); RE.bottle('potion', 1); },
+        { label: 'Have the biscuits', sub: '+1 Honey and +1 Potion each fight', fx: s => { RE.bottle('honey'); RE.bottle('potion', 1); },
           after: [{ ...sis("They've got JAM in.", 'happy'), friends: { duelist: 'look' }, cueWord: 'JAM' }, { who: 'duelist', mood: 'neutral', text: 'Row. Row, before he comes back.' }], gain: '+1 Honey  ·  +1 Potion' },
         { label: 'Take the note', sub: 'Everyone starts the next fight with 1 more Focus', fx: s => { tell('a5Note'); focus(s, 'all', 1); },
           after: [
@@ -298,7 +298,7 @@
       choices: [
         { label: 'Swap her three things from the bag', sub: "3 of this area's common materials for a Hull Oak and a Tin Medal", need: s => commons(s) >= 3, needSay: 'You need 3 common materials from this area', fx: s => { pay(s, 3); RE.mat(s, 'hullOak', 1); RE.mat(s, 'tinMedal', 1); },
           after: [{ who: 'archer', mood: 'neutral', text: "Don't you want to know what they are?" }, { name: 'A WOMAN ON A BARGE', friends: { archer: 'soft' }, cueWord: 'find', text: "I'll find out, won't I? It's a long evening." }], gain: '-3 materials  ·  +1 Hull Oak  ·  +1 Tin Medal' },
-        { label: "Swap her {hero}'s lunch", sub: '{hero} loses 15 HP. +2 Lantern Paper and +1 Focus Draught', fx: s => { RE.hurt(s, 'hero', 15); RE.mat(s, 'lanternPaper', 2); RE.bottle('draught', 1); },
+        { label: "Swap her {hero}'s lunch", sub: '{hero} loses 15 HP. +2 Lantern Paper. +1 Focus Draught each fight', fx: s => { RE.hurt(s, 'hero', 15); RE.mat(s, 'lanternPaper', 2); RE.bottle('draught', 1); },
           after: [{ name: 'A WOMAN ON A BARGE', text: 'Is that CHEESE?' }, { who: 'hero', mood: 'neutral', text: '...Yes.' }, { name: 'A WOMAN ON A BARGE', friends: { hero: 'bow' }, cueWord: 'since', text: "I haven't had cheese since the light went out!" }, { say: 'She has it right there, with her eyes shut. He can\'t really ask for any of it back.' }], gain: '{hero} loses 15 HP  ·  +2 Lantern Paper  ·  +1 Focus Draught' },
         { label: 'Swap her a story', sub: 'Everyone starts the next fight with 1 more Focus', fx: s => focus(s, 'all', 1),
           after: [{ who: 'duelist', mood: 'smirk', text: "Did I ever tell you about the time I was arrested by a goose?" }, { who: 'archer', mood: 'neutral', friends: { duelist: 'duck' }, cueWord: 'tell', text: "Simon, if you tell it, tell the bit about the trousers." }, { say: 'By the end of it there are six boats tied up alongside, listening. Somebody\'s passing round soup.' }], gain: 'Everyone: +1 Focus next fight' },
@@ -585,7 +585,7 @@
             { who: 'healer', mood: 'smile', text: "Lovely. Here, have a sip. I'll turn it round for you." },
             { say: "He takes a sip from the other side.", friends: { healer: 'soft', duelist: 'soft' }, cueWord: 'sip' },
           ], gain: 'Everyone: +2 Focus next fight' },
-        { label: 'Put it back where it was', sub: '+1 Honey and +1 Focus Draught', fx: s => { RE.bottle('honey'); RE.bottle('draught', 1); },
+        { label: 'Put it back where it was', sub: '+1 Honey and +1 Focus Draught each fight', fx: s => { RE.bottle('honey'); RE.bottle('draught', 1); },
           after: [
             { who: 'duelist', mood: 'neutral', text: "Here? Have I got it right?" },
             { name: 'THE KEEPER', text: "Just a little to the left, please." },

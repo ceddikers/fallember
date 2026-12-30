@@ -194,12 +194,12 @@ function krStatuses(F, u, add) {
   if (F.krPowder && krIs(u)) add('krPowder');
 }
 if (typeof GLOSSARY !== 'undefined') for (const e of [
-  { id: 'krKegs', name: 'Kegs Left', icon: 'krKegs', short: 'How many kegs he has on his back. Block his Serve CLEAN twice and they all go off on him.',
-    full: 'How many kegs he still has on his back. When he bats one at you, a clean block sends it back. He hits it again, faster. Block that one CLEAN too and it goes off on him, with every keg on his back, and leaves him Broken. The more he has left, the more it hurts. With none left he spends a turn getting more.' },
+  { id: 'krKegs', name: 'Kegs Left', icon: 'krKegs', short: 'Kegs left on his back. Blocking his Serve CLEAN twice sets them all off on him.',
+    full: 'How many kegs he still has on his back. When he bats a keg, a clean block sends it back. He hits it again, faster. Blocking that hit CLEAN too makes the keg go off on him, with every keg on his back, and leaves him Broken. More kegs do more damage. With none left he spends a turn getting more.' },
   { id: 'krPowder', name: 'Powder on the Floor', icon: 'krPowder', short: 'The next fire from anyone burns everyone, both sides. A water attack washes it away.',
-    full: 'There is black powder all over the floor. The next fire lights it, whether it is yours or his, and everyone standing in it loses 8% of their health. Enemies in the air are safe. A water attack washes it away.' },
-  { id: 'krFed', name: 'Ate a Keg', icon: 'krFed', short: 'Its next attack hits 50% harder and blows up. Knock it out first and it blows up beside its friends.',
-    full: 'This crawler has swallowed a lit keg. Its next attack hits 50% harder, and then the keg goes off. If you knock it out first, the keg goes off beside the other enemies instead.' },
+    full: 'There is black powder all over the floor. The next fire from either side lights it, and everyone standing in it loses 8% of their HP. Enemies in the air are safe. A water attack washes it away.' },
+  { id: 'krFed', name: 'Ate a Keg', icon: 'krFed', short: 'Its next attack hits 50% harder and blows up. If it falls first, it blows up by the other enemies.',
+    full: 'This crawler has swallowed a lit keg. Its next attack hits 50% harder, and then the keg goes off. If it is knocked out first, the keg goes off beside the other enemies instead.' },
 ]) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 function krIcons() {
   if (typeof STATUS_ART === 'undefined' || STATUS_ART.krKegs) return;

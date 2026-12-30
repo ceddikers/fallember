@@ -65,8 +65,8 @@ KITS.sandray = { name: 'Sand Ray', art: 'sandray', hp: 1320, stats: { str: 62, m
   const under = (F, u) => !u.ryaBk && !(F.act && F.act.actor === u && !F.act.done), near = m => m && !m.ranged && !m.ally;
   SFK_DMG.push((F, u) => (!ryaIs(u) ? 1 : u.ryaBk ? 1.5 : under(F, u) && F.act && F.act.actor.side === 'hero' && near(F.act.move) && F.act.move.el !== 'storm' ? 0.5 : 1)); SFK_STAT.push((F, u, add) => { if (ryaIs(u)) add(u.ryaBk ? 'ryaBack' : 'ryaUnd'); }); SFK_AUTO.push((F, u, id, m, t) => (ryaIs(t) ? (t.ryaBk ? 34 : near(m) ? -12 : 6) : 0));
   sfkGloss([
-    { id: 'ryaUnd', name: 'Underneath', icon: 'ryaUnd', short: 'It is under the sand. Close attacks on it do half damage.', full: 'Between its turns the Sand Ray is under the sand, and close attacks on it do half damage. Ranged attacks and spells are not affected. It goes for whoever has sunk deepest. Block the end of Breach clean and it lands on its back.' },
-    { id: 'ryaBack', name: 'On Its Back', icon: 'ryaBack', short: 'It is on top of the sand, upside down. Hits on it do half as much again until its next turn.', full: 'You blocked the end of Breach clean and it landed upside down on top of the sand. Hits on it do 50% more damage until its next turn, from close up as well.' },
+    { id: 'ryaUnd', name: 'Underneath', icon: 'ryaUnd', short: 'It is under the sand. Close attacks on it do half damage.', full: 'Between its turns the Sand Ray is under the sand, and close attacks on it do half damage. Ranged attacks and spells are not affected. It attacks whoever has sunk deepest. Blocking the end of Breach CLEAN makes it land on its back.' },
+    { id: 'ryaBack', name: 'On Its Back', icon: 'ryaBack', short: 'It is upside down on top of the sand. Takes 50% more damage until its next turn.', full: 'The end of Breach was blocked CLEAN, and it landed upside down on top of the sand. Hits on it do 50% more damage until its next turn, from close up as well.' },
   ]);
 }
 // (the statuses and the auto-battle notes of all eight, put where the game looks for them. Once)

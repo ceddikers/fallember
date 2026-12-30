@@ -84,7 +84,7 @@ const TwoNight = Object.create(LightsOut, Object.getOwnPropertyDescriptors({
   ],
   get CHOICES() {
     return [
-      { label: 'Stop them', sub: 'This will be a very hard fight, but you keep going whether you win or lose', go: 'fight' },
+      { label: 'Stop them', sub: 'A very hard fight. The run goes on after a win or a loss', go: 'fight' },
       { label: 'Walk on', sub: 'Nothing gained, nothing lost', go: 'back' },
     ];
   },

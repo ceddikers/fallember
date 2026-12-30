@@ -61,7 +61,7 @@ axmLoad(() => {
   MOVES.werHalf = axmBare('arWeir', 'THIRTY YEARS COME OFF', WER_HALF.end, 'half');
   arEnemy('arWeir', {
     name: 'Weir, Who Never Left the Waterfall', hp: 90000, str: 114, spd: 42, def: 28, res: 26, stagger: 98, weak: ['storm'], resist: ['water'], x: WER_X, row: true, half: 'werHalf', big: 'werLast', bigAt: 0.22, late: ['werFour', 'werTwo', 'werJaw', 'werRain', 'werLast'],
-    moves: ALL, drill: ALL, say: 'Watch the falling water, not him. A gap opens in it and comes down, always at the same speed. When it\'s level with his hand he hits through it, so block right then. If there\'s a waterfall over your own head it works the same way: the hit comes when the gap gets down to you. Every whole attack you get through clean makes one of his three carp jump out of his waterfall. When all three are out it runs dry and he\'s open.',
+    moves: ALL, drill: ALL, say: 'Watch the falling water, not him. A gap opens in the water and comes down, always at the same speed. When the gap is level with his hand he hits through it, so block then. A waterfall over a fighter\'s head works the same way: the hit comes when the gap reaches the fighter. Every whole attack blocked or dodged clean makes one of his three carp jump out. With all three out, the waterfall runs dry and he is Open.',
     ai: werNext, set: (F, u) => { u.mem.weN = 2; }, setHalf: (F, u, quick) => { if (quick) u.axP = 1; },
     hit: (F, u, a, b) => { if (a.id === 'werLast') axmLost(F, a, b, 'weZ', WER_ULT.T.map(t => t + 0.55)); if (b.def.weZ && !a.sf.st.gone) { a.sf.st.gone = true; u.axP = 2; } },
     end: (F, u, a, r) => { if (!/^wer/.test(a.id)) return; if (a.id === 'werHalf') { u.axP = 1; return; } if (r.n && r.all && !u.down) axmCount(F, u, 'weC', 3, 'werLeap', 'carp'); },
@@ -73,5 +73,5 @@ axmLoad(() => {
   const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = werOf(F); if (u) { u.axP = 0; u.weC = 0; } return F; };
   KITS.arWeir.arCard = 'low'; KITS.arWeir.arDef = def => { def.arRow = true; };
   arFights('arWeir', 'arfalls');
-  sfkGloss([{ id: 'werKoi', name: 'Three Carp', icon: 'werKoi', short: 'Get through a whole attack clean and one of the carp jumps out.', full: 'Block or dodge every hit of an attack clean and one of the three carp in Weir\'s waterfall jumps out to your side. When all three are out the waterfall runs dry and he\'s open until his next turn.' }]);
+  sfkGloss([{ id: 'werKoi', name: 'Three Carp', icon: 'werKoi', short: 'Block or dodge a whole attack clean to make a carp jump out.', full: 'Blocking or dodging every hit of an attack clean makes one of the three carp in Weir\'s waterfall jump out to the party\'s side. With all three out, the waterfall runs dry and he is Open until his next turn.' }]);
 });

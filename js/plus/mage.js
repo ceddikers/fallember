@@ -49,7 +49,7 @@ Object.assign(MOVES, {
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'ripple' },
     hint: 'A wave hits one enemy for heavy damage.',
     note: 'Hit every key to delay its turn. A clean cast breaks 1 shell plate.',
-    prompt: a => (!a.blows[3].grade ? 'Press each key as the light lands on it' : !a.blows[4].grade ? 'Now D to send the wave' : ''),
+    prompt: a => (!a.blows[3].grade ? 'Press each key as the light lands on it' : !a.blows[4].grade ? 'Press D to send the wave' : ''),
     lead: [[0.14, 'gather', 0.14], [0.5, 'rtHold', 0.3]],
     blows: [
       { at: 0.86, input: 'a', beat: true, wt: 0, wind: -0.1, sfx: 'rune', keys: [[-0.08, 'rtA', 0.07], [0, 'rtAh', 0.04, 'in']] },

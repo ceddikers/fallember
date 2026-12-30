@@ -39,7 +39,7 @@ const FirstFeedback = {
       if (!u.mem.held && u.mem.tide > 0 && typeof SB2_FIRE !== 'undefined' &&
           [...SB2_FIRE].some(id => MOVES[id] === m)) return 'Lowers tide on hit';
     }
-    return fxSpell(m) ? 'Magic goes through' : '';
+    return fxSpell(m) ? 'Magic ignores Plate' : '';
   },
   captive(F, u) {
     return u.kind === 'fbcoffin' && !u.down && u.mem.who != null && F.units.find(h => h.id === u.mem.who);

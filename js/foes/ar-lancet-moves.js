@@ -63,7 +63,7 @@ axmLoad(() => {
   const LATE = ['lncUnder', 'lncFour', 'lncTwo', 'lncDive', 'lncRings', 'lncLast']; MOVES.lncHalf = axmBare('arLancet', 'THE FLOOR IS THE WINDOW', LNC_HALF.end, 'half');
   arEnemy('arLancet', {
     name: 'Lancet, Out of the Window', hp: 106000, str: 114, spd: 54, def: 27, res: 31, stagger: 110, weak: ['frost'], resist: ['light'], x: LNC_X, row: true, half: 'lncHalf', big: 'lncLast', bigAt: 0.22, late: LATE,
-    moves: ALL, drill: ALL, say: 'She was in a church window until she broke it from the inside. The blue panes of one of her wings came off and turned into a bull. A light goes from pane to pane in the round window, in to the middle, and then it\'s under your feet. Every step takes the same time, and it hits on the last one. When a whole ring lights up, it\'s for all of you. Every whole attack you get through clean breaks feathers out of her red wing. With three gone she can\'t stay up.',
+    moves: ALL, drill: ALL, say: 'A light moves from pane to pane in the round window, in to the middle, and then under the target. Every step takes the same time, and the hit comes on the last step. When a whole ring lights up, the attack hits the whole party. Every whole attack blocked or dodged clean breaks feathers in her red wing. After three times she falls and is Open.',
     ai: lncNext, set: (F, u) => { u.mem.lnN = 4; }, setHalf: (F, u, quick) => { if (quick) u.axP = 1; },
     hit: (F, u, a, b) => { if (a.id === 'lncLast') axmLost(F, a, b, 'lnZ', LNC_ULT.T.map(t => t + 0.4)); if (b.def.lnZ && !a.sf.st.gone) { a.sf.st.gone = true; u.axP = 2; } },
     end: (F, u, a, r) => { if (!/^lnc/.test(a.id)) return; if (a.id === 'lncHalf') { u.axP = 1; return; } if (r.n && r.all && !u.down) axmCount(F, u, 'lnF', 3, 'lncCrack', 'grounded'); },
@@ -75,5 +75,5 @@ axmLoad(() => {
   const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = lncOf(F); if (u) { u.axP = 0; u.lnF = 0; } return F; };
   KITS.arLancet.arCard = 'low'; KITS.arLancet.arDef = def => { def.arRow = true; };
   arFights('arLancet', 'archurch');
-  sfkGloss([{ id: 'lncFeather', name: 'Broken Feathers', icon: 'lncFeather', short: 'Get through a whole attack clean and feathers break out of her wing.', full: 'Block or dodge every hit of an attack clean and some of the feathers in Lancet\'s red wing break. When it\'s happened three times she comes down, and she\'s open until her next turn.' }]);
+  sfkGloss([{ id: 'lncFeather', name: 'Broken Feathers', icon: 'lncFeather', short: 'Block or dodge a whole attack clean to break feathers in her wing.', full: 'Blocking or dodging every hit of an attack clean breaks some of the feathers in Lancet\'s red wing. After three times she falls and is Open until her next turn.' }]);
 });

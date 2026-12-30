@@ -5,18 +5,21 @@
 // blow, every press clean, with the same rules the engine uses (fightResolve). Lucky crits stay out: they are a surprise on top.
 // Checked against real fights by tools/audit/foresee.js and tools/audit/shared-preview.js.
 
-function foreseeDamage(F, me, u, m) {
+function foreseeDamage(F, me, u, m, aim) {          // (aim: the enemy the move is aimed at, when u is another one it hits)
   if (m === MOVES.allOfUs && typeof OFT !== 'undefined') {
     const crew = OFT.crew(F), W = OFU_LINE.filter(k => crew[k]);
     if (!crew.hero || W.length < 3) return 0;
-    return Math.max(...OFT.lineups(W).map(team => foreseeBlows(F, me, u, m, crew, team)));
+    return Math.max(...OFT.lineups(W).map(team => foreseeBlows(F, me, u, m, crew, team, aim)));
   }
-  return foreseeBlows(F, me, u, m);
+  return foreseeBlows(F, me, u, m, undefined, undefined, aim);
 }
-function foreseeBlows(F, me, u, m, crew, team) {
+// (Full Quiver) is this the shot that hits every enemy?
+const fuQuiver = (me, M, m) => !!M.quiver && me.kind === 'archer' && !m.ally && !m.all && ((me.cnt || {}).quiver || 0) + 1 >= M.quiver;
+let foreseeEnd = null;          // how the last enemy asked about would stand: { marks, gold, broken } (js/followup-next.js)
+function foreseeBlows(F, me, u, m, crew, team, aim = u) {
   const M = modsOf(F, me), id = Object.keys(MOVES).find(k => MOVES[k] === m), kin = fightKin(me) || {}, skill = m.cost ? M.skillMul : 1;
   if (!F.living('enemy').includes(u)) return 0;
-  const L = F.living('enemy'), at = Math.max(0, L.indexOf(u)), echoes = me.echoes || [], all = m.uses === 'all' ? echoes : [];
+  const L = F.living('enemy'), at = Math.max(0, L.indexOf(aim)), echoes = me.echoes || [], all = m.uses === 'all' ? echoes : [];
   // Resolve the same participants as fightStart and OFT.start. Never install a preview on MOVES.
   const partner = m.pair && typeof pairPartner === 'function' ? pairPartner(F, me, m) : null;
   const blows = (team ? team.blows : m.blows || []).slice();
@@ -38,17 +41,19 @@ function foreseeBlows(F, me, u, m, crew, team) {
   if (typeof SFK_DMG !== 'undefined' && SFK_DMG.length) { const G = Object.create(F, { act: { value: { actor: me, move: m, id, target: u, t0: F.t, done: false, asking: true } } }); for (const f of SFK_DMG) whole *= f(G, u) || 1; }
   let chill = u.chill ? u.chill.k : 0, volleySteady = 0;
   // (2026-12-29) and its Break: a long move can Break it halfway, and the rest of it hits harder
-  let stag = u.stag || 0, broken = !!u.broken, weak = fxHas(u, 'vuln'), rod = false;
+  let stag = u.stag || 0, broken = !!u.broken, weak = fxHas(u, 'vuln'), rod = false, breaker = (me.cnt || {}).breakEvery || 0;
+  const quiver = aim !== u && fuQuiver(me, M, m);          // (Full Quiver: this shot hits every enemy)
   for (const b of blows) {
     const auto = b.input === 'auto' || !!(m.scene && !m.scene.film || m.pair && m.pair.area);          // (a move whose keys all come first: nothing builds up while it plays. scene.film: pressed as it goes, js/plus/ash-end-kit.js)
     if (!auto) volleySteady = 0;
     if (b.beat || !(b.str || b.mag)) continue;
     const hitIndex = shared ? sharedHits++ : n;
-    const away = b.hop != null && L[(at + b.hop) % L.length] !== u;
+    const away = (b.hop != null ? L[(at + b.hop) % L.length] : aim) !== u;
     // A Kindled archer still hits the selected target on Night Hunt's jumps to other enemies.
-    if (away && !(shared && (b.all || kin.pierce))) continue;
+    if (away && !((shared || aim !== u) && (b.all || quiver || kin.pierce))) continue;
     let k = DMG_MULT.clean * whole * skill;
-    if (away && !b.all) k *= kin.pierce;
+    if (away && !b.all && !quiver) k *= kin.pierce;
+    let points = 0;          // what a rule adds to the stagger bar
     if (me.heatMax) k *= 1 + HEAT_STEP * heat;
     const spendHeat = b.emberCut && heat >= TWO_EMBERS;
     if (spendHeat) k *= 1 + b.emberCut;
@@ -64,6 +69,7 @@ function foreseeBlows(F, me, u, m, crew, team) {
     if (b.reap && marks) {
       const paid = spendableMarks(m, { marks, gold });
       k *= 1 + (b.reap + (M.reapMore || 0)) * (shared ? markWorth(F, paid) : paid.marks + paid.gold * (goldK - 1));
+      if (M.upPoints) points = u.stagMax * M.upPoints * paid.marks;          // (Weak Points)
       marks -= paid.marks; gold -= paid.gold;
     } else if ((b.rend || b.expose) && marks) marks = gold = 0;
     if (markTarget) { markTarget.marks = marks; k *= upOn(F, me, markTarget); }
@@ -85,8 +91,10 @@ function foreseeBlows(F, me, u, m, crew, team) {
       }
       else if (!auto) steady = Math.min(me.steadyMax, steady + 1);
     }
-    if (!broken && u.stagMax && b.wt) {
-      stag += b.wt * (fightElement(u, b, m) > 1 ? 2 : 1) * M.stagMul * STAG_TAKE;
+    if (M.breakEvery && ++breaker >= M.breakEvery) { breaker = 0; points += u.stagMax * 0.25; }          // (Breaker)
+    if (M.upCrater && id === 'fallingStar' && b === blows[blows.length - 1]) points += u.stagMax * M.upCrater * (fightBossy(u) ? UP_BOSS : 1);          // (Crater)
+    if (!broken && u.stagMax && (b.wt || points)) {
+      stag += (b.wt || 0) * (fightElement(u, b, m) > 1 ? 2 : 1) * M.stagMul * STAG_TAKE + points;
       if (stag >= u.stagMax) {
         broken = true; whole *= M.breakMult;
         // Later hits of a shared move ignore plate. Leave the actual enemy untouched.
@@ -108,6 +116,7 @@ function foreseeBlows(F, me, u, m, crew, team) {
       }
     }
   }
+  foreseeEnd = { marks, gold, broken };
   return sum;
 }
 // Clean Tidemend heals twice. Stone Ward's second shield replaces the first.
@@ -144,7 +153,7 @@ function foreseeGift(m, u) {
     if (modsOf(F, F.turn).upNoon) return 'Bright Noon prevents revival';
     const bench = F.comeIn && !F.swapOnly ? F.bench.filter(q => !q.amBury) : [];
     const n = F.units.concat(bench).filter(q => q.side === 'hero' && q.down).length;
-    return n ? 'brings back ' + n : 'nobody has fallen';
+    return n ? 'revives ' + n : 'no one to revive';
   }
   if (L.some(q => q.veil)) return 'hidden until her next turn';
   return '';

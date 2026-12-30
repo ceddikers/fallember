@@ -63,5 +63,5 @@ KITS.wake = { name: 'The Wake', art: 'wake', hp: 1500, stats: { str: 62, mag: 40
 { const load = () => {
   RFE_KINDS.add('wake'); sfkFights('wake', 'The Wake', { low: 0.5, enemies: [{ kind: 'wake', x: 500, y: FIGHT_Y }] }); for (const e of ['', 'Act', 'Low', 'One']) if (FIGHTS['wake' + e]) FIGHTS['wake' + e] = Object.assign({}, FIGHTS['wake' + e], { field: 'fleet' });
   SFK_STAT.push((F, u, add) => { if (wkeIs(u)) add('wkeShuts'); });
-  sfkGloss([{ id: 'wkeShuts', name: 'Not Yet', icon: 'wkeShuts', short: "Block when the water shuts, not when she walks by.", full: "The sea opens behind her and then slams shut. Block when it shuts. When she walks by it's still too early." }]);
+  sfkGloss([{ id: 'wkeShuts', name: 'Not Yet', icon: 'wkeShuts', short: "Block when the water shuts, not when she walks by.", full: "The sea opens behind her and then slams shut. Block when it shuts. A block when she walks by is too early." }]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

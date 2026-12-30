@@ -38,7 +38,7 @@ if (typeof OSEA !== 'undefined') {
       const to = Math.sign(e.roll), from = F.lnG ? F.lnG.to : 0; F.lnG = { t0: T + 0.25, from, to, big }; if (F.lnB && !F.lnB.t1 && Math.abs(e.next) < 2) F.lnB.t1 = T - 0.1;
       if (!moved) return r; const dir = Math.sign(e.roll - e.was) || 1, hard = e.how === 'wheel' && big; F.lnP = { t0: T + 0.2, dir, far: hard ? 34 : big ? 24 : 9 };
       V.shake = { t0: T + 0.15, amp: big ? 4 : 2 }; Sfx.play('lnGroan'); Sfx.play(big ? 'lnSwell' : 'lnTip', 0.15); if (big) { F.lnW = { t0: T + 0.5, d: to }; Sfx.play('lnWave', 0.55); }
-      const k = e.roll, w = k > 0 ? (big ? 'STEEPLY YOUR WAY' : 'LEANING YOUR WAY') : k < 0 ? (big ? 'STEEPLY THEIR WAY' : 'LEANING THEIR WAY') : 'LEVEL'; if (e.how !== 'start') V.num(null, AW / 2, 158, big && e.how === 'round' ? 'BIG SWELL! ' + w : w, k > 0 ? 'haste' : k < 0 ? 'bad' : 'slow', T + 0.25);
+      const k = e.roll, w = k > 0 ? (big ? 'STEEP DOWNHILL' : 'DOWNHILL') : k < 0 ? (big ? 'STEEP UPHILL' : 'UPHILL') : 'LEVEL'; if (e.how !== 'start') V.num(null, AW / 2, 158, big && e.how === 'round' ? 'BIG SWELL! ' + w : w, k > 0 ? 'haste' : k < 0 ? 'bad' : 'slow', T + 0.25);
       for (const u of F.units) if (!u.down && !(ART[artOf(u.kind)] || {}).floats) for (let i = 0; i < (big ? 2 : 1); i++) Fx.dust({ x: u.x - dir * 6, y: u.y, dir: -dir, n: big ? 6 : 3, t0: T + 0.3 + i * 0.1 });
     }
     if (e.type === 'lnHard') { F.lnH = { t0: T, who: e.who, u: e.unit }; Sfx.play('lnWheel'); const n = e.unit ? e.unit.name.toUpperCase() : 'THE RIVAL'; V.num(null, 88, 150, e.who === 'rival' ? 'THE RIVAL: "THAT WAS DELIBERATE."' : n + ' HAS THE WHEEL', 'haste', T + 0.1); if (e.who === 'mage') { F.lnW = { t0: T + 0.5, d: 1, all: true }; Sfx.play('lnWave', 0.5); } }
@@ -103,8 +103,8 @@ if (typeof drawStrip === 'function') {
   drawStrip = function (t) {
     const r = ds0.apply(this, arguments), F = App.F; if (!leanOn(F) || F.over) return r; const y = 6 - Math.round((1 - uiEase(UIA.since('fight', F) - 0.36, 0.15)) * 40), x = 442, ang = lnAt(F, F.t), v = F.roll, n = F.rollNext, hold = F.ln.hold;
     lnBoat(x, y + 14, ang, 22, false); uiText(lnWord(v), x + 20, y + 10, { color: LN_COL(v), edge: 'line' });
-    uiText('NEXT', x + 20, y + 22, { color: HY.dim, edge: 'line' }); if (hold > 0) uiText('HELD ' + hold, x + 46, y + 22, { color: '#a8c4e8', edge: 'line' }); else { lnBoat(x + 56, y + 18, lnAng(n), 13, true); uiText(n > 0 ? 'YOUR WAY' + (n > 1 ? ', BIG' : '') : n < 0 ? 'THEIR WAY' + (n < -1 ? ', BIG' : '') : 'LEVEL', x + 68, y + 22, { color: n > 0 ? '#d8b070' : n < 0 ? '#d07868' : HY.dim, edge: 'line' }); }
-    Tips.add(x - 16, y, 150, 26, 'THE LEAN', (v > 0 ? 'It leans your way: your hits do ' + Math.round((lnMul(v, F.mods.lnSail) - 1) * 100) + '% more, theirs do ' + Math.round((1 - lnMul(-v)) * 100) + '% less.' : v < 0 ? 'It leans their way: their hits do ' + Math.round((lnMul(-v) - 1) * 100) + '% more, yours do ' + Math.round((1 - lnMul(v)) * 100) + '% less.' : 'It is level: nobody gains anything.') + ' It changes once a round.', 'lnLean');
+    uiText('NEXT', x + 20, y + 22, { color: HY.dim, edge: 'line' }); if (hold > 0) uiText('HELD ' + hold, x + 46, y + 22, { color: '#a8c4e8', edge: 'line' }); else { lnBoat(x + 56, y + 18, lnAng(n), 13, true); uiText(n > 0 ? 'DOWNHILL' + (n > 1 ? ', BIG' : '') : n < 0 ? 'UPHILL' + (n < -1 ? ', BIG' : '') : 'LEVEL', x + 68, y + 22, { color: n > 0 ? '#d8b070' : n < 0 ? '#d07868' : HY.dim, edge: 'line' }); }
+    Tips.add(x - 16, y, 150, 26, 'THE LEAN', (v > 0 ? 'Downhill for the party: party hits do ' + Math.round((lnMul(v, F.mods.lnSail) - 1) * 100) + '% more, enemy hits do ' + Math.round((1 - lnMul(-v)) * 100) + '% less.' : v < 0 ? 'Uphill for the party: enemy hits do ' + Math.round((lnMul(-v) - 1) * 100) + '% more, party hits do ' + Math.round((1 - lnMul(v)) * 100) + '% less.' : 'Level: no change to any hits.') + ' It changes once a round.', 'lnLean');
     return r;
   };
 }
@@ -126,14 +126,14 @@ const a5Menu = () => {
   if (typeof MENU2 !== 'undefined') { const a0 = MENU2.at; MENU2.at = function (mode) { const r = a0.apply(this, arguments); if (mode === 'a5') r.selTag = true; return r; }; }
   // ---- the wheel's key
   const key = code => code === 'KeyC' || (App.padUsed && code === 'KeyA');
-  const open = F => { const L = lnHands(F); if (!L.length) { lnWheel(F, null); return; } const rows = []; for (const u of L) { const K = LN_WHEEL[u.kind]; if (K.pick) for (const [way, s] of [[1, 'YOUR WAY'], [0, 'FLAT']]) rows.push({ label: u.name, note: s, hint: u.name + '. The deck ' + (way ? 'leans your way' : 'goes flat') + ' for 2 rounds. Once per fight', go: () => lnWheel(F, u.kind, way) }); else rows.push({ label: u.name, note: K.short, hint: u.name + ' at the wheel. ' + K.text + '. Once per fight', go: () => lnWheel(F, u.kind) }); } a5List(rows); };
+  const open = F => { const L = lnHands(F); if (!L.length) { lnWheel(F, null); return; } const rows = []; for (const u of L) { const K = LN_WHEEL[u.kind]; if (K.pick) for (const [way, s] of [[1, 'DOWNHILL'], [0, 'FLAT']]) rows.push({ label: u.name, note: s, hint: u.name + '. The deck ' + (way ? 'tilts downhill' : 'goes flat') + ' for 2 rounds. Once per fight', go: () => lnWheel(F, u.kind, way) }); else rows.push({ label: u.name, note: K.short, hint: u.name + ' at the wheel. ' + K.text + '. Once per fight', go: () => lnWheel(F, u.kind) }); } a5List(rows); };
   M.lnOpen = open;
   const kk = M.key; M.key = function (code) { if (this.mode === 'main' && key(code) && lnCanWheel(App.F, App.F.turn)) { open(App.F); return true; } return kk.call(this, code); };
   const cl = M.click; M.click = function (x, y, b) { const R = this.lnR; if (this.mode === 'main' && b === 0 && R && x >= R[0] && x < R[0] + R[2] && y >= R[1] && y < R[1] + R[3] && lnCanWheel(App.F, App.F.turn)) { open(App.F); return; } return cl.call(this, x, y, b); };
   const dr = M.draw; M.draw = function (t) {
     const r = dr.call(this, t), F = App.F; this.lnR = null; if (this.mode !== 'main' || !lnCanWheel(F, F && F.turn)) return r;
     const L = lnHands(F), x = 590, y = 18; cueKey(x, y, 13, { letter: App.padUsed ? (typeof PAD_NAME !== 'undefined' ? PAD_NAME.KeyA : 'LT') : 'C', next: true }); uiText('WHEEL', x + 12, y + 4, { color: HY.gold, edge: 'line' });
-    this.lnR = [x - 10, y - 8, 54, 18]; Tips.add(...this.lnR, 'TAKE THE WHEEL', L.length ? 'Once a fight, someone on the bench goes hard over. ' + L.map(u => u.name + ': ' + LN_WHEEL[u.kind].text.toLowerCase() + '.').join(' ') : 'Nobody is on the bench, so the rival has it.', 'lnLean'); return r;
+    this.lnR = [x - 10, y - 8, 54, 18]; Tips.add(...this.lnR, 'TAKE THE WHEEL', L.length ? 'Once per fight, a fighter on the bench can take the wheel. ' + L.map(u => u.name + ': ' + LN_WHEEL[u.kind].text.toLowerCase() + '.').join(' ') : 'Nobody is on the bench, so the rival has it.', 'lnLean'); return r;
   };
 };
 if (typeof Menu !== 'undefined') a5Menu(); else document.addEventListener('DOMContentLoaded', () => { if (typeof Menu !== 'undefined') a5Menu(); });

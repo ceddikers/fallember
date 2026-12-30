@@ -44,8 +44,8 @@
 
   technique('halfMeasure', 28, {
     name: 'Half Measure', who: 'duelist', cost: 2, delay: 0.85, kind: 'press', reach: 44, string: true, noCut: true, markLimit: 2,
-    hint: 'Spend up to 2 Marks on one enemy, ordinary ones first.',
-    note: 'The second cut gains 40% damage per Mark spent. Keep the rest for another finisher.',
+    hint: 'Spend up to 2 Marks on one enemy, normal Marks first.',
+    note: 'The second cut gains 40% damage per Mark spent. Unspent Marks stay for another finisher.',
     lead: [[0.1, 'ready', 0.09], [0.39, 'hmWait', 0.24]],
     blows: [
       { at: 0.45, input: 'string', beat: true, wt: 0, keys: [[0, 'hmWait', 0.05]] },

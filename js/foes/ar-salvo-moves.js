@@ -60,7 +60,7 @@ axmLoad(() => {
   MOVES.slvHalf = axmBare('arSalvo', 'THE MASK COMES DOWN', SLV_HALF.end, 'half');
   arEnemy('arSalvo', {
     name: 'Salvo, Before the Bang', hp: 82000, str: 112, spd: 48, def: 26, res: 26, stagger: 98, weak: ['earth'], resist: ['fire'], x: SLV_X, row: true, half: 'slvHalf', big: 'slvLast', bigAt: 0.22, late: ['slvFour', 'slvBoth', 'slvBig', 'slvRow', 'slvLast'],
-    moves: ALL, drill: ALL, say: 'You see the flash first. The hit comes with the bang, and the farther away the flash was, the longer that takes. Watch the crest of dust that comes over the floor from it, and block when it\'s at your feet. It always goes at the same speed. Every whole attack you get through clean makes one of the shells on their belt a dud. With all three gone they\'re open. The braid is a fuse, and when it\'s burned down, look out.',
+    moves: ALL, drill: ALL, say: 'The flash comes first. The hit comes with the bang, which takes longer from farther away. Watch the crest of dust that crosses the floor from the flash, always at the same speed, and block when it reaches the target\'s feet. Every whole attack blocked or dodged clean makes a shell on Salvo\'s belt a dud. With all three gone, Salvo is Open. The braid is a fuse. When it burns down, the big move comes.',
     ai: slvNext, set: (F, u) => { u.mem.slN = 2; }, setHalf: (F, u, quick) => { if (quick) u.axP = 1; },
     hit: (F, u, a, b) => { if (a.id === 'slvLast') axmLost(F, a, b, 'slZ', SLV_ULT.T.map(t => t + 0.55)); if (b.def.slZ && !a.sf.st.gone) { a.sf.st.gone = true; u.axP = 2; } },
     end: (F, u, a, r) => { if (!/^slv/.test(a.id)) return; if (a.id === 'slvHalf') { u.axP = 1; return; } if (r.n && r.all && !u.down) axmCount(F, u, 'slS', 3, 'slvDud', 'shells'); },
@@ -72,5 +72,5 @@ axmLoad(() => {
   const mf0 = makeFight; makeFight = function () { const F = mf0.apply(this, arguments), u = slvOf(F); if (u) { u.axP = 0; u.slS = 0; } return F; };
   KITS.arSalvo.arCard = 'low'; KITS.arSalvo.arDef = def => { def.arRow = true; };
   arFights('arSalvo', 'arfuse');
-  sfkGloss([{ id: 'slvShell', name: 'Three Shells', icon: 'slvShell', short: 'Get through a whole attack clean and one of the shells is a dud.', full: 'Block or dodge every hit of an attack clean and one of the three shells on Salvo\'s belt goes out. When all three are out they\'re open until their next turn.' }]);
+  sfkGloss([{ id: 'slvShell', name: 'Three Shells', icon: 'slvShell', short: 'Block or dodge a whole attack clean to make one shell a dud.', full: 'Blocking or dodging every hit of an attack clean makes one of the three shells on Salvo\'s belt a dud. With all three gone, Salvo is Open until their next turn.' }]);
 });

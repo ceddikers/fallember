@@ -52,7 +52,7 @@ const rnkFar = h => { const m = MOVES[KITS[h.kind] && KITS[h.kind].basic]; retur
   SFK_DMG.push((F, u) => (rnkIs(u) && u.rnkUp && !u.broken && far(F) ? RNK_ROOF : 1)); SFK_STAT.push((F, u, add) => { if (rnkIs(u)) { add('rnkSp', { n: rnkNext(u) }); if (u.rnkUp) add('rnkRf'); } });
   SFK_AUTO.push((F, u, id, m, t) => (rnkIs(t) ? (t.rnkUp && m.ranged && !m.pair ? -60 : t.rnkAt >= 1 && (m.pair || (m.cost || 0) >= 3) ? 14 : 0) : 0));
   sfkGloss([
-    { id: 'rnkSp', name: 'Spears', icon: 'rnkSp', short: 'It takes a step every turn. The number is how many spears reach you next turn: 1, 3 or 5.', full: 'The Rank takes a step every turn. The closer it is, the more spears reach you: 1, then 3, then 5. A big hit, a pair move or filling its stagger bar pushes it back a step.' },
+    { id: 'rnkSp', name: 'Spears', icon: 'rnkSp', short: 'It takes a step every turn. The number is how many spears attack next turn: 1, 3 or 5.', full: 'The Rank takes a step every turn. The closer it is, the more spears attack: 1, then 3, then 5. A big hit, a pair move or filling its stagger bar pushes it back a step.' },
     { id: 'rnkRf', name: 'Shields Up', icon: 'rnkRf', short: 'Arrows and spells do almost nothing to it until its next turn.', full: 'The Rank has its shields up. Arrows and spells do almost nothing until its next turn. Swords still work.' },
   ]);
 }; if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

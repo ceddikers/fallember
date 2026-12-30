@@ -114,7 +114,7 @@ KITS.bathhand = { name: 'The Bath Attendant', art: 'bathhand', elite: true, hp: 
   };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'bthHot', name: 'Steaming', icon: 'bthHot', short: 'Hot from the bath. The Bath Attendant\'s cold water does more than twice as much, and pushes your turn back.', full: 'The Bath Attendant\'s hot attacks leave a fighter steaming if they aren\'t blocked. Cold water on somebody who is steaming does more than twice as much damage and pushes their next turn back. On anybody else it does very little. Block her hot attacks and you never start steaming; any cold water, blocked or not, cools you down again.' },
+  { id: 'bthHot', name: 'Steaming', icon: 'bthHot', short: 'The Bath Attendant\'s cold water does more than twice the damage and pushes this fighter\'s next turn back.', full: 'The Bath Attendant\'s hot attacks leave a fighter steaming if they are not blocked. Cold water on a steaming fighter does more than twice as much damage, and it pushes their next turn back if it is not blocked. On anyone else it does very little. Blocking her hot attacks prevents steaming. Any cold water, blocked or not, cools a steaming fighter down.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function bthStatuses(F, u, add) { if (u.side === 'hero' && !u.down && u.bthHot) add('bthHot', u.bthHot); }
 

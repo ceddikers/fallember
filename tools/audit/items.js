@@ -13,6 +13,12 @@ const use = (F, item, t) => { const u = F.turn, ev = F.events.length = 0, r = F.
 const at = (F, k) => F.units.find(u => u.kind === k), foes = F => F.units.filter(u => u.side === 'enemy'), P = F => fightPouch(F), counts = p => K4.map(k => p[k]).join('');
 const T = async (name, fn) => { try { await fn(); } catch (e) { ok(false, name + ' ERROR ' + String(e.stack).slice(0, 300)); } };
 
+await T('the flask at the start of a turn', () => {
+  run(['empties'], [['hero', 'hipFlask']]); const F = go(), h = at(F, 'hero'); let n = 0; while (F.turn !== h && !F.over && n++ < 40) { F.choose({ cmd: 'brace' }); while (F.act && !F.over) F.step(); if (!F.over) menu(F); }
+  F.choose({ cmd: 'brace' }); while (F.act && !F.over) F.step(); F.itemN = 1; h.hp = Math.ceil(h.hpMax * 0.31); fightAfflict(F, h, 'poison', { by: foes(F)[0] }); const n0 = P(F).potion;
+  n = 0; while (!F.over && P(F).potion === n0 && n++ < 60) { for (const e of foes(F)) if (!e.down) e.hp = 1; if (F.phase === 'menu' && F.turn && F.turn.side === 'hero') F.choose({ cmd: 'brace' }); let k = 0; do F.step(); while (!F.over && P(F).potion === n0 && !(F.phase === 'menu' && F.turn && F.turn.side === 'hero') && k++ < 40000); }
+  const act = !!F.act; for (let i = 0; i < 600 && !F.over; i++) F.step(); ok(P(F).potion === n0 - 1 && !foes(F).some(e => !e.down) && F.over === 'won', 'Hip Flask and Empties at the start of a turn: the last enemy falls and the fight is won', { potion: P(F).potion, was: n0, left: foes(F).filter(e => !e.down).length, over: F.over, act, phase: F.phase });
+});
 await T('two of each', () => {
   run(); let F = go(); ok(counts(P(F)) === '2222' && !P(F).honey, 'a fight starts with 2 of each', P(F)); at(F, 'hero').hp = 50; use(F, 'potion', at(F, 'hero')); ok(P(F).potion === 1, 'one Potion used: 1 left', P(F).potion);
   ok(counts(Bank.pouch) === '2222', 'the run still starts fights with 2', Bank.pouch); F = go(); ok(counts(P(F)) === '2222', 'the next fight has 2 again', P(F));

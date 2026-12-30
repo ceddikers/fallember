@@ -9,7 +9,12 @@
 // smooth value noise (0..1) on whole-number cells
 function flbNoise(x, y, s) {
   const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
-  const a = hash2(xi, yi, s), b = hash2(xi + 1, yi, s), c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
+  // (2026-12-30: hash2 (js/core.js) of the four corners, written out: they only differ in what is added at the start)
+  const h0 = (Math.imul(xi | 0, 374761393) + Math.imul(yi | 0, 668265263) + Math.imul(s | 0, 1013904223)) | 0;
+  let q = h0; q = Math.imul(q ^ (q >>> 13), 1274126177); const a = ((q ^ (q >>> 16)) >>> 0) / 4294967296;
+  q = (h0 + 374761393) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); const b = ((q ^ (q >>> 16)) >>> 0) / 4294967296;
+  q = (h0 + 668265263) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); const c = ((q ^ (q >>> 16)) >>> 0) / 4294967296;
+  q = (h0 + 1043026656) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); const d = ((q ^ (q >>> 16)) >>> 0) / 4294967296;
   const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
   return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
 }

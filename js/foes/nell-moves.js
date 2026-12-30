@@ -96,10 +96,9 @@ KITS.nell = { name: 'Nell', art: 'nell', boss: true, hp: 45000, stats: { str: 11
   bmHit(F, u) { if (!F.kprHalf || F.kprOut || F.kprLeft <= 0 || F.kprTk === F.bm.n) return; F.kprTk = F.bm.n; F.kprLeft--; fightEmit(F, 'kprBurn', { unit: u, left: F.kprLeft }); } };
 if (typeof BM_KINDS !== 'undefined') BM_KINDS.add('nell');
 {
-  const put = (F, h, w, by) => { const was = h.nllW || 0; if (w === 2) w = was > 0 ? -1 : 1; if (w === was) return; h.nllW = w; if (h !== F.turn) h.next += (100 / h.spd) * NLL_LATE * (w - was); fightEmit(F, 'nllW', { unit: h, w, by }); };
+  const put = (F, h, w, by) => { const was = h.nllW || 0; if (w === 2) w = was > 0 ? -1 : 1; if (w === was) return; h.nllW = w; fightShiftPending(F, h, NLL_LATE * (w - was)); fightEmit(F, 'nllW', { unit: h, w, by }); };
   globalThis.nllPut = put;
   const fu0 = fightUpdate; fightUpdate = function (F) { const a = F.act; if (a && a.id === 'nllIn' && !F.nllHalf && F.t >= a.t0 + NLL_TD.inn) { F.nllHalf = true; kprLight(F, a.actor); } return fu0.apply(this, arguments); };
-  const en0 = fightEndAction; fightEndAction = function (F) { const a = F.act, u = a && a.actor, r = en0.apply(this, arguments); if (u && u.side === 'hero' && !u.down && u.nllW && !a.free && !F.over) u.next += (100 / u.spd) * NLL_LATE * u.nllW; return r; };
   const fd0 = fightDamage; fightDamage = function (from, to) { const n = fd0.apply(this, arguments); return from && from.nllW && to && from.side !== to.side ? Math.max(1, Math.round(n * (from.nllW > 0 ? NLL_STRONG : NLL_WEAK))) : n; };
   const fr0 = fightResolve; fightResolve = function (F, a, b) { const his = nllIs(a.actor) && b.grade && !b.nllSeen, h = b.tgt || a.target; if (his) b.nllSeen = true; const r = fr0.apply(this, arguments); if (his && h && b.grade !== 'clean' && b.def.nllS && !rfeOut(b) && !h.down) put(F, h, b.def.nllS, a.actor); return r; };
   const mf0 = makeFight; makeFight = function (def) { const F = mf0.apply(this, arguments), u = nllHer(F); if (!u) return F; F.nllHalf = false; if (def.nllHalf) { u.mem.inn = true; F.nllHalf = true; F.kprTk = -1; const E = F.events.slice(); kprLight(F, u); F.events = E; if (def.kprLeft != null) F.kprLeft = def.kprLeft; } return F; };

@@ -12,7 +12,7 @@ const BO_T = { h1: 2.55, h2: 3.1, h3: 4.15, h4: 5.0, h5: 6.0, h6: 6.5, go: 7.72,
 const BO_R = ['#2a0610', '#8c1820', '#e8482a', '#ffab48', '#fff2c4'], BO_W = ['#3a2a5c', '#9a7cc8', '#f0c4dc', '#ffeed4', '#ffffff'], BO_WS = ['#2a1a50', '#7450ac', '#c078c4', '#f0b0cc', '#fff4e0'];          // (WS: the body of her cuts, which the light in the place would burn out flat if it was white)
 MOVES.bothOfUs = {
   name: 'Both of Us', who: 'hero', both: true, el: 'fire', ranged: true, noCut: true, all: true, reach: 58, delay: 1, kind: 'press',
-  hint: '{hero} and {sis} hit all enemies. Time 6 cuts and they finish together. Uses his ultimate and her one turn this fight.', lead: [],
+  hint: '{hero} and {sis} hit all enemies. Press on each of the 6 cuts, then they finish together. Uses his ultimate and her one turn this fight.', lead: [],
   blows: [['h1', 6, 'windA'], ['h2', 6, 'windB'], ['h3', 8, 'windA'], ['h4', 8, 'windB'], ['h5', 6, 'windA'], ['h6', 6, 'windB']].map(([k, wt, sfx], i) => ({ at: BO_T[k], input: 'press', wt, str: BO_STR[i], el: 'fire', wind: -0.22, sfx, noEvade: true, sis: i % 2 === 1, keys: [] }))
     .concat([{ at: BO_T.h7, input: 'auto', from: 5, wt: 18, str: BO_STR[6], el: 'fire', wind: -0.05, noEvade: true, keys: [] }]),
   tail: [], end: BO_T.end - BO_T.h7,

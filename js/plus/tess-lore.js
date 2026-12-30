@@ -156,7 +156,7 @@ if (typeof PtK !== 'undefined' && typeof TeM !== 'undefined' && typeof LORE !== 
 
   // ---------------------------------------------------------------- RIME COFFIN, the Bearer: it breathes on the ice, and there's more of it (not a blow, so the ice holds)
   learnt('rimeCoffin', {
-    k: 'bearer', gap: 1.36, def: { str: 0, mag: 4, wt: 12 }, from: -0.86, gone: 0.66, blow: -100, w: 20, h: 26, z: 2, note: 'Make the shot Clean for one more hit. It doesn\'t break the ice.',
+    k: 'bearer', gap: 1.36, def: { str: 0, mag: 4, wt: 12 }, from: -0.86, gone: 0.66, blow: -100, w: 20, h: 26, z: 2, note: 'Make the shot Clean for one more hit. It does not break the ice.',
     keys: [[-0.5, 'lcIn', 0.3], [-0.14, 'lcIn', 0.2], [-0.02, 'lcBlow', 0.12, 'in'], [0.42, 'lcBlow', 0.2]],
     pose: [[-0.86, 'cfLook', 0.1], [-0.6, 'cfBow63', 0.18], [-0.34, 'cfInhale63', 0.22], [-0.12, 'cfInhaleH63', 0.14], [0, 'cfBreathe63', 0.08, 'in'], [0.2, 'cfBreatheL63', 0.12], [0.44, 'cfBreatheE', 0.16], [0.7, 'cfLook62b_fgCoffin63lo', 0.2]],
     at: S => ({ x: tx(S) - S.d * (hw(S) + 74), y: ty(S) + 2, sc: 1.35 }),
@@ -278,4 +278,6 @@ if (typeof PtK !== 'undefined' && typeof TeM !== 'undefined' && typeof LORE !== 
     K.mid = S => (L(S, N.mid) || []).concat(O.mid(S)); for (const n of ['back', 'floor', 'front']) if (O[n]) { const f = N[n]; K[n] = f ? (q, T, S) => { f(q, T, S); O[n](q, T, S); } : O[n]; }
     delete PtK.K[id]; PtK.add(id, K);
   };
+  // (the monsters of areas 3 to 6 are in js/plus/tess-lore-f.js)
+  Object.assign(TeM, { learnt, camNear: near, camWide: wide, midOf: mid, rope, bolt });
 })();

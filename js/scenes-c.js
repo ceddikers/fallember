@@ -499,12 +499,13 @@ const MineDoorScene = Object.assign(Object.create(SceneC), {
       [0, { x: 420, y: 206, z: 2.5 }],
       [T.cRing - 0.6, { x: 412, y: 208, z: 2.4 }],
       [T.enter + 1.0, { x: 400, y: 212, z: 2.2 }],
-      [T.arrive - 2.0, { x: 310, y: 208, z: 1.45 }],
-      [this.S_('help') - 0.3, { x: 300, y: 210, z: 1.5 }],
-      [T.eyes + 0.6, { x: 330, y: 204, z: 1.55 }],
+      // (from here on wide enough that Sophie and Simon stand clear of the face on the left)
+      [T.arrive - 2.0, { x: 270, y: 202, z: 1.24 }],
+      [this.S_('help') - 0.3, { x: 266, y: 202, z: 1.25 }],
+      [T.eyes + 0.6, { x: 268, y: 200, z: 1.27 }],
     ].filter(k => isFinite(k[0])).sort((a, b) => a[0] - b[0]);
-    if (this.go === 0) K.push([T.b + 0.3, { x: 330, y: 204, z: 1.55 }], [T.cut + 0.2, { x: 330, y: 214, z: 1.8 }]);
-    if (this.go === 1) K.push([T.b + 0.3, { x: 330, y: 204, z: 1.55 }], [T.ram, { x: 300, y: 204, z: 2.0 }], [T.dBack + 1.5, { x: 330, y: 210, z: 1.7 }]);
+    if (this.go === 0) K.push([T.b + 0.3, { x: 268, y: 200, z: 1.27 }], [T.cut + 0.2, { x: 296, y: 205, z: 1.45 }]);
+    if (this.go === 1) K.push([T.b + 0.3, { x: 268, y: 200, z: 1.27 }], [T.ram, { x: 290, y: 204, z: 1.75 }], [T.dBack + 1.5, { x: 330, y: 210, z: 1.7 }]);
     let i = K.length - 1; while (i > 0 && t < K[i][0]) i--;
     const a = K[i], b = K[Math.min(i + 1, K.length - 1)], k = b === a ? 1 : smooth((t - a[0]) / Math.max(0.01, b[0] - a[0]));
     return { x: lerp(a[1].x, b[1].x, k), y: lerp(a[1].y, b[1].y, k), z: lerp(a[1].z, b[1].z, k) };
@@ -587,8 +588,8 @@ const MineAfter = Object.assign(Object.create(SceneC), {
         this.walk(t, T.wait, [[356, 235], [375, 242]], 19);
       return this.at0([w.x, w.y], t < T.lead + 1.28 ? -1 : 1, w);
     }
-    const w = t < T.lead ? this.walk(t, 0.06, [[370, 250], [320, 250]], 29) :
-      this.walk(t, T.lead, [[320, 250], [356, 264], [399, 255]], 32);
+    const w = t < T.lead ? this.walk(t, 0.06, [[370, 250], [321, 250]], 29) :
+      this.walk(t, T.lead, [[321, 250], [356, 264], [399, 255]], 32);
     return this.at0([w.x, w.y], t < T.turn || t > T.call + 0.25 ? -1 : 1, w);
   },
   pose(k, t, C) {
@@ -602,7 +603,7 @@ const MineAfter = Object.assign(Object.create(SceneC), {
       if (!this.held) {
         const dip = ev(t, T.pick - 0.65, T.pick + 0.05, 0.55, 0.6);
         p.tip += 18 * dip; p.drop += 9 * dip; p.lean += 5 * dip; p.wa -= 32 * dip;
-        this.reach(p, 'r', dip, C, 311, 249);
+        this.reach(p, 'r', dip, C, 306, 252);
       }
       p.tip += 12 * ev(t, this.S_('without') + 0.24, this.E_('sorry'), 0.56, 0.65);
       p.drop += 1.7 * ev(t, T.call + 0.05, T.call + 0.25, 0.19, 0.32);
@@ -616,7 +617,7 @@ const MineAfter = Object.assign(Object.create(SceneC), {
     return p;
   },
   heroAt(t) {
-    const w = this.held ? this.at0([280, 249], 1) : this.walk(t, this.T.step, [[305, 249], [280, 249]], 25);
+    const w = this.held ? this.at0([280, 249], 1) : this.walk(t, this.T.step, [[295, 249], [280, 249]], 18);
     const S = this.heroStride(w.gone, w.on);
     const p = this.flat(S.st, this.SIDE, this.SIDE_L, 0.05);
     p.stt += 0.3 * Math.sin(1.9 * t);
@@ -631,12 +632,15 @@ const MineAfter = Object.assign(Object.create(SceneC), {
     const st = this.heroSprite(t);
     return [{ k: 'hero', at: this.P.hero, st, a: 1 }, ...this.kinds.map(k => this.castSprite(k, t))];
   },
-  drawFx(q, t) {
+  // her arrow: on the ground till her hand is on it (its tail under his boot, its point out in front of her), then in her hand
+  drawFloor(q, t) { if (t < this.T.pick) this.arrow(q, t); },
+  drawFx(q, t) { if (t >= this.T.pick) this.arrow(q, t); },
+  arrow(q, t) {
     const age = t - this.T.pick;
     if (this.held || age > 0.72) return;
-    const hand = age < 0 ? { x: 311, y: 249 } : this.onStage(this.P.archer, archRig(this.P.archerP).hand);
+    const hand = age < 0 ? { x: 306, y: 252 } : this.onStage(this.P.archer, archRig(this.P.archerP).hand);
     q.save(); q.translate(Math.round(hand.x), Math.round(hand.y));
-    q.rotate(1.26 * this.up(age, 0.02, 0.58));
+    q.rotate(lerp(0.32, 1.26, this.up(age, 0.02, 0.58)));
     q.globalAlpha = 1 - this.up(age, 0.47, 0.24);
     q.fillStyle = '#ba8152'; q.fillRect(-10, 0, 18, 1);
     q.fillStyle = '#d2e0f5'; q.fillRect(-11, -1, 3, 2); q.fillRect(5, -1, 4, 2);

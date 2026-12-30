@@ -16,13 +16,13 @@ const dgMixP = (A, B, k) => A.map((a, i) => a.map((v, j) => lerp(v, B[i][j], k))
 // how lit a surface turned (nx, ny) is, 0..1
 const dgLit = (nx, ny) => { const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)); return clamp((nx * PLX + ny * PLY + nz * PLZ + 0.25) / 1.25, 0, 1); };
 // one part, pixel by pixel: inside(x, y) gives a packed colour or 0. A dark line is left where it crosses another part
+let DG_C = new Uint32Array(4096);          // (the part being filled, kept from one to the next)
 function dgFill(x0, y0, x1, y1, at, sep = PK('#080507'), J = null) {
-  const [a, b, c, d] = prBox(x0 - 2, y0 - 2, x1 + 2, y1 + 2), w = c - a + 1, h = d - b + 1; if (w < 1 || h < 1) return;
-  const C = new Uint32Array(w * h); prPart();
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) C[y * w + x] = y + b + PR.oy > DG_FLOOR ? 0 : at(x + a + PR.ox + 0.5, y + b + PR.oy + 0.5) || 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const k = y * w + x, i = (y + b) * PR.SW + x + a;
-    if (C[k]) { PR.col[i] = C[k]; PR.id[i] = PR.cur; } else if (sep && !(J && Math.hypot(x + a + PR.ox - J.x, y + b + PR.oy - J.y) < J.r + 1) && PR.col[i] && PR.id[i] !== PR.cur && ((x && C[k - 1]) || (x < w - 1 && C[k + 1]) || (y && C[k - w]) || (y < h - 1 && C[k + w]))) PR.col[i] = sep;
+  const [a, b, c, d] = prBox(x0 - 2, y0 - 2, x1 + 2, y1 + 2), w = c - a + 1, h = d - b + 1; if (w < 1 || h < 1) return; if (DG_C.length < w * h) DG_C = new Uint32Array(w * h * 2);
+  const C = DG_C, SW = PR.SW, col = PR.col, id = PR.id, X0 = a + PR.ox, Y0 = b + PR.oy; prPart(); const cur = PR.cur;
+  for (let y = 0, k = 0; y < h; y++) if (y + Y0 > DG_FLOOR) for (let x = 0; x < w; x++) C[k++] = 0; else for (let x = 0; x < w; x++) C[k++] = at(x + X0 + 0.5, y + Y0 + 0.5) || 0;
+  for (let y = 0, k = 0; y < h; y++) for (let x = 0, i = (y + b) * SW + a; x < w; x++, k++, i++) {
+    if (C[k]) { col[i] = C[k]; id[i] = cur; } else if (sep && col[i] && id[i] !== cur && ((x && C[k - 1]) || (x < w - 1 && C[k + 1]) || (y && C[k - w]) || (y < h - 1 && C[k + w])) && !(J && Math.hypot(x + X0 - J.x, y + Y0 - J.y) < J.r + 1)) col[i] = sep;
   }
 }
 // a smooth run of points through P ([x, y, r]), with the distance along it
@@ -44,11 +44,18 @@ function dgTube(D, paint) {
   const Z = dgTube.d, I = dgTube.i, K = dgTube.t; Z.fill(1.0001, 0, N); I.fill(-1, 0, N);
   for (let i = 0; i < D.length - 1; i++) {
     const a = D[i], b = D[i + 1], dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy || 1e-6, R = Math.max(a.r, b.r) + 1, xa = Math.max(0, Math.floor(Math.min(a.x, b.x) - R) - X0), xb = Math.min(W - 1, Math.ceil(Math.max(a.x, b.x) + R) - X0), ya = Math.max(0, Math.floor(Math.min(a.y, b.y) - R) - Y0), yb = Math.min(H - 1, Math.ceil(Math.max(a.y, b.y) + R) - Y0);
-    for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) { const X = x + X0 + 0.5 - a.x, Y = y + Y0 + 0.5 - a.y, t = clamp((X * dx + Y * dy) / L2, 0, 1), r = a.r + (b.r - a.r) * t, ex = X - dx * t, ey = Y - dy * t, d = Math.sqrt(ex * ex + ey * ey) / r, k = y * W + x; if (d < Z[k]) { Z[k] = d; I[k] = i; K[k] = t; } }
+    const m = R - 0.8, ax = X0 + 0.5 - a.x, dr = b.r - a.r;
+    for (let y = ya; y <= yb; y++) {          // (only along the stretch of the row it can reach)
+      const Y = y + Y0 + 0.5 - a.y, Yd = Y * dy; let s0 = 0, s1 = 1; if (dy > 0.001 || dy < -0.001) { const p = (Y - m) / dy, q = (Y + m) / dy; s0 = Math.max(0, Math.min(p, q)); s1 = Math.min(1, Math.max(p, q)); if (s0 > s1) continue; }
+      const e0 = dx * s0, e1 = dx * s1, xc = Math.max(xa, Math.floor(Math.min(e0, e1) - m - ax)), xd = Math.min(xb, Math.ceil(Math.max(e0, e1) + m - ax));
+      for (let x = xc, k = y * W + xc; x <= xd; x++, k++) { const X = x + X0 + 0.5 - a.x; let t = (X * dx + Yd) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; const r = a.r + dr * t, ex = X - dx * t, ey = Y - dy * t, d = Math.sqrt(ex * ex + ey * ey) / r; if (d < Z[k]) { Z[k] = d; I[k] = i; K[k] = t; } }
+    }
   }
+  let li = -1, a = null, dx = 0, dy = 0, L = 1, dr = 0, ds = 0;
   dgFill(x0, y0, x1, y1, (x, y) => {
     const k = (Math.floor(y) - Y0) * W + Math.floor(x) - X0, i = k < 0 || k >= N ? -1 : I[k]; if (i < 0) return 0;
-    const a = D[i], b = D[i + 1], t = K[k], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, r = a.r + (b.r - a.r) * t, ex = x - a.x - dx * t, ey = y - a.y - dy * t; return paint(lerp(a.s, b.s, t), (ex * -dy + ey * dx) / L / r, r, dgLit(ex / r, ey / r), x, y);
+    if (i !== li) { li = i; a = D[i]; const b = D[i + 1]; dx = b.x - a.x; dy = b.y - a.y; L = Math.hypot(dx, dy) || 1; dr = b.r - a.r; ds = b.s - a.s; }
+    const t = K[k], r = a.r + dr * t, ex = x - a.x - dx * t, ey = y - a.y - dy * t; return paint(a.s + ds * t, (ex * -dy + ey * dx) / L / r, r, dgLit(ex / r, ey / r), x, y);
   });
 }
 function dgEll(c, rx, ry, rot, paint) {
@@ -57,11 +64,13 @@ function dgEll(c, rx, ry, rot, paint) {
 }
 function dgPoly(pts, paint, round = 0.75) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, cx = 0, cy = 0; for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); cx += p.x / pts.length; cy += p.y / pts.length; }
+  // (where a row crosses the outline is worked out once for the row; how deep a dot is in, only if anybody asks)
+  const n = pts.length, X = new Float64Array(n), deep = paint.length !== 2 && paint.length !== 3, hx = (x1 - x0) / 2 || 1, hy = (y1 - y0) / 2 || 1; let ry = NaN, nc = 0;
   dgFill(x0, y0, x1, y1, (x, y) => {
-    let on = false, md = 1e9; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) on = !on; }
-    if (!on) return 0;
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j], ex = b.x - a.x, ey = b.y - a.y, t = clamp(((x - a.x) * ex + (y - a.y) * ey) / (ex * ex + ey * ey || 1), 0, 1); md = Math.min(md, Math.hypot(x - a.x - ex * t, y - a.y - ey * t)); }
-    const hx = (x1 - x0) / 2 || 1, hy = (y1 - y0) / 2 || 1; return paint(x, y, dgLit(clamp((x - cx) / hx, -1, 1) * round, clamp((y - cy) / hy, -1, 1) * round), md);
+    if (y !== ry) { ry = y; nc = 0; for (let i = 0, j = n - 1; i < n; j = i++) { const a = pts[i], b = pts[j]; if ((a.y > y) !== (b.y > y)) X[nc++] = (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x; } }
+    let on = false; for (let k = 0; k < nc; k++) if (x < X[k]) on = !on; if (!on) return 0;
+    let md = 1e18; if (deep) for (let i = 0, j = n - 1; i < n; j = i++) { const a = pts[i], b = pts[j], ex = b.x - a.x, ey = b.y - a.y; let t = ((x - a.x) * ex + (y - a.y) * ey) / (ex * ex + ey * ey || 1); t = t < 0 ? 0 : t > 1 ? 1 : t; const qx = x - a.x - ex * t, qy = y - a.y - ey * t, d = qx * qx + qy * qy; if (d < md) md = d; }
+    return paint(x, y, dgLit(clamp((x - cx) / hx, -1, 1) * round, clamp((y - cy) / hy, -1, 1) * round), Math.sqrt(md));
   });
 }
 // a shape of straight lines softened into a curve through its corners

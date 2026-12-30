@@ -108,20 +108,21 @@ const FONT_M = makeFont(9, 4, {
 
 // Enlarges a black and white picture two or three times, rounding its diagonals (Scale2x, Scale3x).
 function scaleMask(p, n) {
-  const { w, h, m } = p, out = new Uint8Array(w * n * h * n), at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : m[y * w + x]);
+  // (2026-12-30: the same picture, worked out without a list for every dot. A new title took 20 to 60 ms the first time it was shown)
+  const { w, h, m } = p, W = w * n, out = new Uint8Array(W * h * n), S = w + 2, a = new Uint8Array(S * (h + 2));
+  for (let y = 0; y < h; y++) a.set(m.subarray(y * w, y * w + w), (y + 1) * S + 1);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const E = at(x, y), A = at(x - 1, y - 1), B = at(x, y - 1), C = at(x + 1, y - 1), D = at(x - 1, y), F = at(x + 1, y), G = at(x - 1, y + 1), H = at(x, y + 1), I = at(x + 1, y + 1);
-    let e;
-    if (B === H || D === F) e = new Array(n * n).fill(E);
-    else if (n === 2) e = [D === B ? D : E, B === F ? F : E, D === H ? D : E, H === F ? F : E];
-    else e = [
-      D === B ? D : E, (D === B && E !== C) || (B === F && E !== A) ? B : E, B === F ? F : E,
-      (D === B && E !== G) || (D === H && E !== A) ? D : E, E, (B === F && E !== I) || (H === F && E !== C) ? F : E,
-      D === H ? D : E, (D === H && E !== I) || (H === F && E !== G) ? H : E, H === F ? F : E,
-    ];
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out[(y * n + j) * w * n + x * n + i] = e[j * n + i];
+    const i = (y + 1) * S + x + 1, E = a[i], B = a[i - S], D = a[i - 1], F = a[i + 1], H = a[i + S]; let o = y * n * W + x * n;
+    if (B === H || D === F) { if (E) for (let j = 0; j < n; j++, o += W) for (let k = 0; k < n; k++) out[o + k] = E; }
+    else if (n === 2) { out[o] = D === B ? D : E; out[o + 1] = B === F ? F : E; out[o + W] = D === H ? D : E; out[o + W + 1] = H === F ? F : E; }
+    else {
+      const A = a[i - S - 1], C = a[i - S + 1], G = a[i + S - 1], I = a[i + S + 1];
+      out[o] = D === B ? D : E; out[o + 1] = (D === B && E !== C) || (B === F && E !== A) ? B : E; out[o + 2] = B === F ? F : E; o += W;
+      out[o] = (D === B && E !== G) || (D === H && E !== A) ? D : E; out[o + 1] = E; out[o + 2] = (B === F && E !== I) || (H === F && E !== C) ? F : E; o += W;
+      out[o] = D === H ? D : E; out[o + 1] = (D === H && E !== I) || (H === F && E !== G) ? H : E; out[o + 2] = H === F ? F : E;
+    }
   }
-  return { w: w * n, h: h * n, m: out };
+  return { w: W, h: h * n, m: out };
 }
 
 // Layout and drawing use the same advances. Measuring a wrap candidate doesn't
@@ -175,40 +176,41 @@ function textArt(s, F, n, track, color, edge, cut) {
   }
 
   const pad = n > 1 ? 5 : 2, padX = pad + (cut ? 6 * n : 0), w = p.w + padX * 2, h = p.h + pad * 2, img = new ImageData(w, h), px = new Uint32Array(img.data.buffer);
-  const on = (x, y) => { x -= padX; y -= pad; return x >= 0 && y >= 0 && x < p.w && y < p.h && p.m[y * p.w + x] === 1; };
-  // (v0.83.0) each space between words: from its middle out over every empty column of the finished letters
-  const S = n > 1 ? n : 1, empty = i => { for (let j = 0; j < p.h; j++) if (p.m[j * p.w + i]) return false; return true; };
-  const spans = L.gaps.map(([a, b]) => { let lo = Math.round((P0 + (a + b) / 2) * S), hi = lo; while (lo > 0 && empty(lo - 1)) lo--; while (hi < p.w - 1 && empty(hi + 1)) hi++; return [lo + S, hi - S + 1]; });
-  const inGap = i => spans.some(([a, b]) => i >= a && i < b);
-  const near = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1 && on(x + i, y + j)) return true; return false; };
   const [cr, cg, cb, ca] = cssRGB(color), dark = a => packRGB(20, 7, 8, a), halo = edge && edge !== 'line' ? cssRGB(edge) : null;
   const top = pad + P0 * n, tall = F.cap * n;
   // large letters are warm from below, like metal held over the fire: pale at the top, their own colour
   // lower down, and deeper at the foot (no hard line across the middle)
   const mix = (to, k) => [cr + (to[0] - cr) * k, cg + (to[1] - cg) * k, cb + (to[2] - cb) * k];
   const R = [mix([255, 250, 240], 0.85), mix([255, 248, 232], 0.6), mix([255, 244, 224], 0.35), [cr, cg, cb], mix([200, 70, 20], 0.3), mix([90, 20, 10], 0.25)].map(c => packRGB(...c));
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let c = 0;
-    if (on(x, y)) {
-      if (n === 1) c = packRGB(cr, cg, cb, ca * 255);
-      else {
-        const t = clamp((y - top) / tall, 0, 0.999);
-        c = !on(x, y - 1) ? R[0] : R[Math.min(5, 1 + Math.floor(t * 4.6 + bayer(x, y) * 0.8))];
-      }
-    } else if (n > 1) {
-      if (near(x, y, 1)) c = dark(255);
-      else if (near(x, y - 2, 1)) c = dark(200);
-      else if (halo && near(x, y, 3)) c = packRGB(halo[0], halo[1], halo[2], 170);
-      else if (halo && near(x, y, 4) && bayer(x, y) < 0.5) c = packRGB(halo[0], halo[1], halo[2], 110);
-    } else if (edge) { if (near(x, y, 1) || on(x - 1, y - 2) || on(x, y - 2)) c = dark(235); }
-    else if (on(x - 1, y - 1) || on(x, y - 1)) c = dark(Math.round(170 * Math.max(0.5, ca)));
-    if (!c && cutY && y - pad === cutY(x - padX) && !on(x, y) && !inGap(x - padX)) {
+  // (2026-12-30: from the letters outward, not asking for every dot of the picture whether a letter is near. The first that reaches a dot has it)
+  const pw = p.w, ph = p.h, M = p.m, ink = new Uint8Array(w * h), rim = [], plain = n === 1 ? packRGB(cr, cg, cb, ca * 255) : 0;
+  for (let y = 0, k = 0; y < ph; y++) for (let x = 0; x < pw; x++, k++) {
+    if (M[k] !== 1) continue; const o = (y + pad) * w + x + padX; ink[o] = 1;
+    if (n === 1) { px[o] = plain; rim.push(o); continue; }
+    const Y = y + pad, up = y > 0 && M[k - pw] === 1;
+    px[o] = !up ? R[0] : R[Math.min(5, 1 + Math.floor(clamp((Y - top) / tall, 0, 0.999) * 4.6 + bayer(x + padX, Y) * 0.8))];
+    if (!up || y === ph - 1 || M[k + pw] !== 1 || x === 0 || M[k - 1] !== 1 || x === pw - 1 || M[k + 1] !== 1) rim.push(o);          // (only a letter's edge can be the nearest to anything outside it)
+  }
+  const near = (r, dy, c, half) => {
+    const D = []; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1) D.push((j + dy) * w + i);
+    for (const o of rim) for (const d of D) { const q = o + d; if (!px[q] && !ink[q] && (!half || bayer(q % w, Math.floor(q / w)) < 0.5)) px[q] = c; }
+  };
+  if (n > 1) { near(1, 0, dark(255)); near(1, 2, dark(200)); if (halo) { near(3, 0, packRGB(halo[0], halo[1], halo[2], 170)); near(4, 0, packRGB(halo[0], halo[1], halo[2], 110), true); } }
+  else {
+    const D = edge ? [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1, w * 2, w * 2 + 1] : [w, w + 1], c = edge ? dark(235) : dark(Math.round(170 * Math.max(0.5, ca)));
+    for (const o of rim) for (const d of D) if (!px[o + d] && !ink[o + d]) px[o + d] = c;
+  }
+  if (cutY) {
+    // (v0.83.0) each space between words: from its middle out over every empty column of the finished letters
+    const S = n > 1 ? n : 1, empty = i => { for (let j = 0; j < ph; j++) if (M[j * pw + i]) return false; return true; };
+    const spans = L.gaps.map(([a, b]) => { let lo = Math.round((P0 + (a + b) / 2) * S), hi = lo; while (lo > 0 && empty(lo - 1)) lo--; while (hi < pw - 1 && empty(hi + 1)) hi++; return [lo + S, hi - S + 1]; });
+    const inGap = i => spans.some(([a, b]) => i >= a && i < b);
+    for (let x = 0; x < w; x++) {
       // the cut: a hot hairline through the word, running out a little past both ends (v0.83.0: not across the
       // space between two words, where it read as an underscore: "THE_GATE")
-      const i = x - padX, out = i < 0 ? -i : i - p.w;
-      if (out < 6 * n * hash2(x, 3, 7)) c = out > 0 ? packRGB(255, 138, 58, 255) : packRGB(255, 208, 138, 255);
+      const i = x - padX, y = cutY(i) + pad, out = i < 0 ? -i : i - pw;
+      if (y >= 0 && y < h && !px[y * w + x] && !ink[y * w + x] && !inGap(i) && out < 6 * n * hash2(x, 3, 7)) px[y * w + x] = out > 0 ? packRGB(255, 138, 58, 255) : packRGB(255, 208, 138, 255);
     }
-    px[y * w + x] = c;
   }
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   cv.getContext('2d').putImageData(img, 0, 0);
@@ -482,7 +484,7 @@ const UI_KEY_CODE = { SPACE: 'Space', ESC: 'Escape', SHIFT: 'ShiftLeft', TAB: 'T
 const uiKeyCode = k => UI_KEY_CODE[k] || (/^[A-Z]$/.test(k) ? 'Key' + k : null);
 function uiKeys(pairs, x, y, align = 'center') {
   // (v0.56.0) the label as this player has it (their own key, or the pad's button: main.js shownKey); the click still sends the usual key
-  const parts = pairs.map(([k0, what]) => { const k = typeof shownKey === 'function' ? shownKey(k0) : k0; return { k, k0, what, kw: uiTextW(k) + 6, ww: uiTextW(what) }; });
+  const parts = pairs.map(([k0, what, literal]) => { const k = !literal && typeof shownKey === 'function' ? shownKey(k0) : k0; return { k, k0, what, kw: uiTextW(k) + 6, ww: uiTextW(what) }; });
   const W = parts.reduce((n, p) => n + p.kw + p.ww + 18, 0) - 14;
   let X = Math.round(align === 'left' ? x : align === 'right' ? x - W : x - W / 2);
   const m = typeof App !== 'undefined' ? App.mouse : null, tr = UI.g && UI.g.getTransform ? UI.g.getTransform() : null;

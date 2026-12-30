@@ -29,7 +29,7 @@ Object.assign(MOVES, {
   lullaby: {
     name: 'Lullaby', who: 'healer', ranged: true, cost: 2, delay: 1, kind: 'song', noCut: true, all: true,
     hint: 'Hit every note to put one enemy to Sleep for 2 turns.',
-    note: 'All clean notes put every enemy to Sleep. Each clean note adds 1 Resonance.',
+    note: 'All clean notes put every enemy to Sleep. Bosses are immune. Each clean note adds 1 Resonance.',
     song: { start: 0.5, rest: 0.7, pats: [[0, 0.6, 1.2], [0, 0.4, 1.2], [0, 0.8, 1.2]], notes: [[69, 66, 62], [62, 66, 69], [66, 69, 62]], callKeys: HPL_LULL_CALL },
     lead: [[0.14, 'lulReady', 0.12]],
     blows: [
@@ -62,7 +62,7 @@ Object.assign(MOVES, {
   lanternComet: {
     name: 'Lantern Comet', who: 'healer', ranged: true, cost: 2, delay: 1, kind: 'song', noCut: true,
     hint: 'Hurl light at one enemy for medium damage.',
-    note: 'Each clean note adds 1 Resonance. Hit every note clean to Blind the enemy for 3 turns.',
+    note: 'Each clean note adds 1 Resonance. Hit every note clean to Blind the enemy for 3 turns, or 2 on a boss.',
     song: { start: 0.4, rest: 0.5, pats: [[0, 0.2, 0.4], [0, 0.25, 0.45], [0, 0.2, 0.45]], notes: [[81, 86, 90], [78, 83, 90], [86, 83, 90]], callKeys: HPL_COMET_CALL },
     lead: [[0.14, 'ready', 0.12]],
     blows: [

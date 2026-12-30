@@ -25,7 +25,8 @@ const RE = {
   // (2026-12-23) a set amount is what it costs in area 1. The party has half as much HP again in area 2 and twice as much in area 3, where 40 HP
   // for 40 gold was no price at all: it grows with them, and what the choice says grows with it (costText)
   cost(s, n) { const a = typeof areaOf === 'function' && s ? areaOf(s) : 1; return a <= 1 ? n : Math.round(n * (a === 2 ? 1.5 : 2) / 5) * 5; },
-  costText(t, s) { return typeof t !== 'string' ? t : t.replace(/(\bloses? |\blose |-)(\d+)( HP\b)/g, (m, a, n, b) => a + RE.cost(s, +n) + b); },
+  costText(t, s) { return typeof t !== 'string' ? t : t.replace(/(\bloses? |\blose |-)(\d+)( HP\b)/g, (m, a, n, b) => a + RE.cost(s, +n) + b)
+    .replace(/\+(\d+) gold\b/g, (m, n) => '+' + Run.bonusGold(+n) + ' gold'); },
   // a set amount off one of them (never below 1)
   hurt(s, k, n0) {
     const n = this.cost(s, n0);
@@ -45,7 +46,7 @@ const RE = {
     return all ? 'All active ultimates are ready' : 'Ultimate already ready';
   },
   room(id, count = 1) { return (Bank.pouch?.[id] || 0) + count <= pouchMax(); },
-  gold(s, n) { s.gold = Math.max(0, s.gold + n); },
+  gold(s, n) { s.gold = Math.max(0, s.gold + Run.bonusGold(n)); },
   bottle(id, n = 1) {
     if (typeof Bank === 'undefined' || !Bank.pouch) return;
     const have = Bank.pouch[id] || 0;
@@ -94,7 +95,15 @@ const RE = {
   },
   // the Unknown stops on this act's map turned over: they show what they are
   reveal(s) { for (const n of Object.values(s.map.nodes)) if (n.type === 'unknown') { Run.reveal(n); n.shown = true; } },
-  unknowns: s => Object.values(s.map.nodes).some(n => n.type === 'unknown' && !s.path.includes(n.id)),
+  // Only a stop the player can still reach is worth spending a choice on.
+  ahead(s) {
+    const { nodes, edges } = s.map;
+    if (!s.at) return Object.values(nodes);
+    const ids = new Set(edges[s.at] || []);
+    for (const id of ids) for (const next of edges[id] || []) ids.add(next);
+    return Array.from(ids, id => nodes[id]);
+  },
+  unknowns: s => RE.ahead(s).some(n => n.type === 'unknown'),
   // bond points for a pair (from area 2's first campfire on)
   bond(s, a, b, n) { if (typeof bondGain !== 'function' || !Bank.story.bonds) return; const ups = bondGain([a, b], n); if (ups.length && typeof bondTell === 'function') bondTell(ups); Bank.save(); },
   all5: s => ['mage', 'duelist', 'archer', 'healer'].every(k => RE.has(s, k)),
@@ -1556,7 +1565,7 @@ Object.assign(ROAD_EVENTS, {
       { who: 'mage', mood: 'worried', text: "It's probably some kid's." },
     ],
     choices: [
-      { label: 'Shoot the string free', sub: 'Tess and Sophie: bond +3. Tess loses 30 HP. A keepsake: the first dodge in time each fight gives everyone Haste', fx: s => { RE.hurt(s, 'archer', 30); RE.bond(s, 'archer', 'mage', 3); RE.keep(s, 'kKiteString'); },
+      { label: 'Shoot the string free', sub: 'Tess and Sophie: bond +3. Tess loses 30 HP. A keepsake: the first dodge in time each fight gives everyone Haste for 1 turn', fx: s => { RE.hurt(s, 'archer', 30); RE.bond(s, 'archer', 'mage', 3); RE.keep(s, 'kKiteString'); },
         after: [
           { who: 'archer', mood: 'aiming', text: 'I only need one arrow.' },
           { who: 'mage', mood: 'determined', text: "I'll catch it!" },
@@ -1741,14 +1750,16 @@ const RoadEv = {
     const reason = this.lockedReason(c, s);
     if (reason) { RunUI.no(reason); return; }
     if (c.game) { this.game = { c, seq: [], at: 0, t0: App.wall + 0.6, n: 0, miss: false }; const r = makeRng((s.seed * 211 + s.n * 7) >>> 0), q = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } this.game.seq = q; this.phase = 'game'; return; }
-    if (c.fight) {
-      // the lines before it, then the fight; what comes after it waits in s.roadAfter
-      s.roadAfter = { id: this.id, won: c.won, lost: c.lost };
-      this.out = { onDone: () => Run.fight(c.fight, c.fight.kind || 'fight') };
-      this.play(c.after, 'done'); return;
-    }
     const res = c.odds ? (s.r() < c.odds ? c.win : c.lose) : c;
-    if (res.fight) { s.roadAfter = { id: this.id, won: res.won, lost: res.lost }; this.out = { onDone: () => Run.fight(res.fight, res.fight.kind || 'fight') }; this.play(res.after, 'done'); return; }          // (2026-12-12) a gamble can end in a fight (Loose gold)
+    // A storm draws its elite on access. The same encounter must carry
+    // through the conversation and into combat, with only one roll.
+    const fight = res.fight;
+    if (fight) {
+      // the lines before it, then the fight; what comes after it waits in s.roadAfter
+      s.roadAfter = { id: this.id, won: res.won, lost: res.lost };
+      this.out = { onDone: () => Run.fight(fight, fight.kind || 'fight') };
+      this.play(res.after, 'done'); return;
+    }
     this.settle(res, c.boon);
   },
   settle(res, boon) {
@@ -1767,10 +1778,10 @@ const RoadEv = {
     this.E = E; this.id = A.id; this.log = []; this.game = null;
     RunUI.event = { title: E.title, choices: [], road: true };
     if (A.won.fx) A.won.fx(s);
-    if (A.won.gold) { RE.gold(s, A.won.gold); if (RunUI.reward) RunUI.reward.gold += A.won.gold; }          // (on the reward screen's gold too)
+    if (A.won.gold) { RE.gold(s, A.won.gold); if (RunUI.reward) RunUI.reward.gold += Run.bonusGold(A.won.gold); }          // (on the reward screen's gold too)
     this.out = { gain: RE.costText((typeof A.won.gain === 'function' ? A.won.gain(s) : A.won.gain) || '', s), toReward: true };
     // The reward already includes the extra gold. Keep a separate recap for special effects, gifts or other news.
-    const R = RunUI.reward, bonus = A.won.gold;
+    const R = RunUI.reward, bonus = Run.bonusGold(A.won.gold);
     const covered = !this.out.gain || (bonus > 0 && this.out.gain === '+' + bonus + ' gold');
     if (covered && !A.won.fx && R && !R.plain && !R.whoFor && !R.copyFor) {
       this.out.onDone = () => { if (!this.out.items?.length) this.finish(); };
@@ -1880,7 +1891,8 @@ const RoadEv = {
   KEYS: ['q', 'w', 'e', 'r'],
   gameKey(code) {
     const G = this.game, t = App.wall - G.t0, shown = t > G.seq.length * 0.55 + 0.4;
-    const k = this.KEYS.findIndex(a => keyOf(a) === code);
+    // main.js already translates the player's binding to its original action key.
+    const k = this.KEYS.findIndex(a => 'Key' + a.toUpperCase() === code);
     if (k < 0 || !shown || G.end) return true;
     if (k === G.seq[G.at]) { G.at++; G.lit = { k, t: App.wall }; Sfx.play('ui'); }
     else { G.miss = true; G.lit = { k, t: App.wall, bad: true }; Sfx.play('deny'); }
@@ -1909,8 +1921,9 @@ const RoadEv = {
       }
       if (bad) uiBox(x - 4, y - 8, 9, 3, '#8a8a9a');
       // (plan 40) its key on a small slab under it, heated steel while it burns
-      if (lit) blade(UI.g, x - 13, y + 38, 26, 16, 4, 0, steel); else slab(UI.g, x - 13, y + 38, 26, 16, 4, '#191213');
-      uiText(keyLabel(this.KEYS[k]), x + 1, y + 50, { color: lit ? HOT[0] : CREAM, align: 'center', font: 'M' });
+      const label = keyLabel(this.KEYS[k]), half = clamp(Math.ceil(uiTextW(label, { font: 'M' }) / 2) + 5, 13, 30);
+      if (lit) blade(UI.g, x - half, y + 38, 2 * half, 16, 4, 0, steel); else slab(UI.g, x - half, y + 38, 2 * half, 16, 4, '#191213');
+      uiText(label, x + 1, y + 50, { color: lit ? HOT[0] : CREAM, align: 'center', font: 'M' });
     }
     const say = t < show ? 'Watch the candles.' : G.end ? '' : 'Now light them in the same order.';
     if (say) { r2Panel(UI.g, cx - 110, 146, 220, 20, { lean: 8 }); uiText(say, cx + 4, 160, { color: CREAM, align: 'center' }); }

@@ -27,6 +27,14 @@ const Skit = (() => {
     im.src = SKIT_SHEETS[key];
     art[key] = im;
   }
+  // (2026-12-30) Each sheet is opened aside, one after the other, once the title has been up a moment. Opened by the first face that's cut from it, it
+  // stood in the way for a tenth of a second in the middle of a talk. Until it's there (or if it can't be) the plain picture does, as before
+  const open = {};
+  async function warm() {
+    if (typeof createImageBitmap === 'undefined' || warm.on) return;
+    warm.on = true;
+    for (const key of Object.keys(SKIT_SHEETS)) try { open[key] = await createImageBitmap(await (await fetch(SKIT_SHEETS[key])).blob()); await new Promise(r => setTimeout(r, 400)); } catch (e) { /* the plain picture */ }
+  }
   const swatches = {
     hero: ['#702f3d','#e48970'], mage: ['#693547','#ffa676'], healer: ['#35527b','#a9ccff'],
     duelist: ['#483866','#c9a4fe'], archer: ['#385849','#b2d883'], rival: ['#953f25','#ffcb64'],
@@ -135,10 +143,17 @@ const Skit = (() => {
       const dx = (cell % 4) * w, dy = Math.floor(cell / 4) * h;
       g.imageSmoothingEnabled = true;
       g.imageSmoothingQuality = 'high';
-      g.drawImage(sheet, dx + 4, dy + 2, w - 8, h - 7, 0, 0, 156, 156);
+      g.drawImage(open[Object.keys(art).find(q => art[q] === sheet)] || sheet, dx + 4, dy + 2, w - 8, h - 7, 0, 0, 156, 156);
     });
   }
   const eased = x => smooth(clamp(x, 0, 1));
+  // (plan 104) How long a face stays after its own line: a laugh dies down,
+  // bad news doesn't leave when the next person opens their mouth.
+  const LINGER = { sad: 4.5, hurt: 4, worried: 3.4, quiet: 3.4, tired: 3.4, embarrassed: 2.2, flustered: 2.2,
+    laugh: 1.5, laughing: 1.5, giggle: 1.5, happy: 1.7, smile: 1.9, surprised: 1.1, shout: 0.9, determined: 1.6 };
+  // How long the longer moves take (the short ones: 0.78 s), and how lively a voice is.
+  const SPAN = { jolt: 0.95, slip: 1.15, shiver: 1.1, sag: 1.9, sway: 1.7, rest: 2.0, peer: 1.2 };
+  const VOICE = { shout: 2.3, laugh: 1.9, laughing: 1.9, giggle: 1.6, happy: 1.5, surprised: 1.6, sad: 0.4, quiet: 0.35, hurt: 0.5, worried: 0.8, deadpan: 0.5, tired: 0.4 };
   function change(a, mood, t) {
     if (a.mood === mood) return;
     a.before = a.mood;
@@ -149,6 +164,7 @@ const Skit = (() => {
     const motion = uiMotion();
     const dt = clamp(t - s.last, 0, 0.1);
     s.last = t;
+    s.ease = 1 - Math.exp(-7.7 * dt);
     if (s.line !== line) {
       s.line = line;
       // Simon can lend the mask without changing speakers or seats. Each
@@ -168,6 +184,8 @@ const Skit = (() => {
       const beat = s.beat = { line, cast, start: pos < 0 ? text.length : pos + line.cueWord.length };
       beat.span = 0.48 + 0.16 * Math.max(0, cast.length - 1);
       if (s.road) owner.listener = beat;
+      s.lineAt = t;
+      s.told = typeof Told !== 'undefined' ? Told.of(owner.id, text) : null;
       for (const a of s.seats) {
         if (a === s.speaker) {
           const same = a.mood === mood;
@@ -180,7 +198,7 @@ const Skit = (() => {
               ['hurt','embarrassed','flustered'].includes(mood) ? 'duck' : null;
             if (line.react || verb) a.beat = { at: t + 0.07, verb: line.react || verb };
           }
-        } else if (a.release == null) a.release = t + 0.26;
+        } else if (a.release == null) a.release = t + (a.mood === 'neutral' ? 0.26 : LINGER[a.mood] || 0.9);
       }
     }
     const beat = s.beat;
@@ -195,6 +213,19 @@ const Skit = (() => {
         a.beat = { at, verb, side, listen: true };
       });
     }
+    // (plan 104) A told line happens to the people it's about, on its own words (js/alive/told.js).
+    if (s.told) for (const q of s.told) {
+      if (q.at != null || typed < q.start) continue;
+      if (t - s.toldAt < 0.45 && q.start !== s.toldWord) break;          // (a line shown all at once: one after the other)
+      q.at = s.toldAt = t; s.toldWord = q.start; let i = 0;
+      for (const a of s.seats) {
+        if (a.waiting || !q.who.some(k => k === 'all' || k === a.key || (k === 'party' && swatches[a.key]) || (k === 'guest' && !swatches[a.key]))) continue;
+        a.beat = { at: t + (motion ? 0.09 * i++ : 0), verb: q.verb, side: q.side ? q.side * (a.facing ?? a.side) : a.facing ?? a.side, told: true };
+        a.eye = t;
+        if (q.mood) { change(a, q.mood, t); a.release = t + (LINGER[q.mood] || 1.6); }
+      }
+      if (q.verb === 'jolt' && i > 1) s.jolt = t;
+    }
     for (const a of s.seats) {
       const b = a.beat;
       if (b?.listen && !b.heard && t >= b.at) {
@@ -208,14 +239,14 @@ const Skit = (() => {
               : a.key === 'rival' && (verb === 'look' || verb === 'recoil') ? 'surprised' : listenerMood(a.key, verb);
           // Don't wipe a worried face just because its owner nods.
           if (mood !== 'neutral' || a.release == null) change(a, mood, t);
-          a.release = t + (b.verb === 'bow' ? 1.65 : 1.05);
+          a.release = t + (b.verb === 'bow' ? 2.6 : b.verb === 'recoil' || b.verb === 'look' ? 1.3 : 1.7);
         }
       }
       if (a.release != null && t >= a.release && a !== s.speaker) {
         change(a, 'neutral', t);
         a.release = null;
       }
-      const focus = !s.speaker ? 0.45 : s.speaker === a ? 1 : 0;
+      const focus = !s.speaker ? (t - a.eye < 1.8 ? 0.85 : s.told ? 0.32 : 0.45) : s.speaker === a ? 1 : 0;
       a.focus += (focus - a.focus) * (motion ? 1 - Math.exp(-dt * 15) : 1);
     }
   }
@@ -225,7 +256,7 @@ const Skit = (() => {
   function holding(s, line, leaving, now) {
     if (!s || s.line !== line || !uiMotion()) return false;
     return s.seats.some(a => {
-      if (!a.beat) return false;
+      if (!a.beat || a.beat.told) return false;          // (plan 104: what is told never keeps the player waiting)
       const { at, verb, listen } = a.beat;
       const arc = ['pop','look'].includes(verb) ? 0.5 : 0.75;
       return now - at < (leaving ? arc : listen ? 0.4 : 0.32);
@@ -235,9 +266,10 @@ const Skit = (() => {
   // A short anticipation, a single arc and a small settling dip.
   function pose(a, t, motion) {
     const age = a.beat ? t - a.beat.at : -1;
-    const active = motion && age >= 0 && age < 0.78;
+    const span = a.beat && SPAN[a.beat.verb] || 0.78;
+    const active = motion && age >= 0 && age < span;
     const verb = active ? a.beat.verb : '';
-    const u = clamp(age / 0.78, 0, 1);
+    const u = clamp(age / span, 0, 1);
     const pulse = Math.sin(Math.PI * eased(u));
     const flight = clamp((age - 0.055) / 0.31, 0, 1);
     let x = 0, y = 0, angle = 0;
@@ -266,12 +298,35 @@ const Skit = (() => {
       case 'shake': x = Math.sin(4 * Math.PI * u) * pulse * 4; break;
       case 'breath': y = -2 * Math.sin(2 * Math.PI * u) * pulse; break;
       case 'soft': y = 1.6 * pulse; angle = 0.032 * pulse; break;
+      // (plan 104) for what is told: a knock, feet gone from under them, cold, tired, wind, a rest
+      case 'jolt': { const k = Math.exp(-5.5 * age); y = 13 * k * Math.sin(24 * age); x = 5 * k * Math.sin(33 * age); angle = 0.075 * k * Math.sin(18 * age); break; }
+      case 'slip': { const k = eased(age / 0.16) * (1 - eased((age - 0.55) / 0.5)); y = 12 * k + 3 * Math.exp(-7 * Math.max(0, age - 0.16)) * Math.sin(26 * Math.max(0, age - 0.16)); x = 9 * k; angle = 0.17 * k; break; }
+      case 'shiver': { const k = eased(age / 0.12) * (1 - eased((age - 0.7) / 0.35)); x = 1.8 * k * Math.sin(58 * age); y = 3 * k; break; }
+      case 'sag': { const k = eased(age / 0.45) * (1 - eased((age - 1.2) / 0.65)); y = 8 * k; angle = 0.035 * k; break; }
+      case 'sway': { const k = eased(age / 0.3) * (1 - eased((age - 1.1) / 0.55)); angle = 0.05 * k * Math.sin(5 * age); x = 6 * k * Math.sin(5 * age - 0.4); break; }
+      case 'rest': { const k = eased(age / 0.4) * (1 - eased((age - 1.4) / 0.6)); y = 3 * k - 3.4 * k * Math.sin(3.1 * age); angle = 0.02 * k; break; }
+      case 'peer': { const k = eased(age / 0.25) * (1 - eased((age - 0.75) / 0.42)); x = 9 * k; y = 2 * k; angle = 0.06 * k; break; }
       case 'nod': y = 4 * Math.sin(Math.PI * eased(age / 0.48)); angle = y * 0.007; break;
     }
     const rays = ['pop','recoil'].includes(verb) && age < 0.43;
     const mark = ['alert','laugh','sweat','notice','spark','jump'].includes(verb) && age < 0.68;
     const side = a.beat?.side ?? a.facing ?? a.side;
     return { x: x * side, y, angle: angle * side, mark: mark ? verb : null, age, splash: verb === 'splash', ray: rays ? Math.sin(Math.PI * age / 0.43) : 0 };
+  }
+  // (plan 104) Between their moves they breathe, lean a little toward whoever talks, and
+  // move with their own voice. Only the bust does: the frame hangs still.
+  function living(a, s, i, t, motion) {
+    if (!motion) return { x: 0, y: 0, angle: 0, grow: 1 };
+    const heavy = VOICE[a.mood] < 0.6, P = (heavy ? 4.6 : 3.7) + 0.37 * (i % 3), ph = t * Math.PI * 2 / P + i * 1.9;
+    const breath = Math.sin(ph), u = t - (s.lineAt ?? s.at), on = a === s.speaker;
+    let x = 0.7 * Math.sin(t * 0.61 + i * 2.3), y = 0, angle = 0.007 * Math.sin(t * 0.47 + i * 1.7);
+    // toward whoever talks, each a little later than the next one
+    const to = s.speaker && !on && !s.speaker.waiting ? Math.sign(s.speaker.x - a.x) : 0, far = to ? clamp(1.3 - Math.abs(s.speaker.x - a.x) / 420, 0.5, 1) : 0;
+    a.toward = (a.toward || 0) + (to * far * eased((u - 0.12 - 0.09 * (i % 4)) / 0.5) - (a.toward || 0)) * s.ease;
+    x += 3.2 * a.toward; angle += 0.02 * a.toward;
+    // their own voice, while the words are coming
+    if (on && s.typing) { const e = Math.abs(Math.sin(u * 7.6)) * eased(u / 0.2) * (VOICE[a.mood] ?? 1); y -= 1.3 * e; angle += 0.006 * e * Math.sin(u * 3.8); }
+    return { x, y, angle, grow: 1.022 + 0.0075 * breath };
   }
   function diamond(g, x, y, r, color) {
     g.fillStyle = color;
@@ -323,6 +378,8 @@ const Skit = (() => {
     g.lineTo(r, h / 2 - 8); g.lineTo(r - 8, h / 2);
     g.lineTo(-r, h / 2); g.closePath(); g.clip();
     const look = TalkBust.layout()[a.unmasked ? 'duelistBare' : a.key]?.face ?? 1;
+    const own = living(a, s, i, t, motion);
+    g.translate(own.x, h / 2 + own.y); g.rotate(own.angle); g.scale(1, own.grow); g.translate(0, -h / 2);
     if (look !== (a.facing ?? a.side)) g.scale(-1, 1);
     const mix = motion && a.before ? eased((t - a.change) / 0.13) : 1;
     const paint = (ctx, mood, alpha) => {
@@ -352,9 +409,9 @@ const Skit = (() => {
       paint(dissolve, a.mood, mix);
       g.drawImage(dissolve.canvas, -192, -192);
     } else paint(g, a.mood, opacity);
+    g.restore();
     g.globalAlpha = opacity * (1 - k) * (1 - shine * 0.86) * 0.26;
     panel(g, -r, -h / 2, w, h, '#100b21');
-    g.restore();
     g.globalAlpha = opacity;
     uiBox(-r, h / 2 - 1, w - 8, 2, light);
     g.globalAlpha *= k;
@@ -391,6 +448,7 @@ const Skit = (() => {
   function draw(s, owner, line, typed, text, name, title) {
     const g = UI.g, t = App.wall, motion = uiMotion();
     update(s, owner, line, typed, text, t);
+    s.typing = typed > 0 && typed < text.length;
     g.save();
     const fade = motion ? eased((t - s.at) / 0.2) : 1;
     g.globalAlpha *= fade;
@@ -408,7 +466,12 @@ const Skit = (() => {
         uiBox(x + (side > 0 ? 7 : -51), 24, 44, 1, '#a5694b');
       }
     }
+    // A knock that hits everybody shakes the row they hang in, and is over at once.
+    const knock = motion && s.jolt != null ? Math.exp(-7 * (t - s.jolt)) : 0;
+    g.save();
+    if (knock > 0.02) g.translate(3 * knock * Math.sin((t - s.jolt) * 47), 4 * knock * Math.sin((t - s.jolt) * 38));
     for (let i = 0; i < s.seats.length; i++) portrait(g, s.seats[i], s, i, t, motion);
+    g.restore();
     // Centre each *complete* row, then type into it from the left. No
     // sideways drift when another character appears or a line wraps.
     let rows = uiWrapLines(text, AW - 116, { n: 2 });
@@ -434,5 +497,5 @@ const Skit = (() => {
     uiKeys([['SPACE', 'next'], ['SHIFT', 'skip']], AW - 28, AH - 13, 'right');
     g.restore();
   }
-  return { make, update, pose, draw, keyOf, holding, portrait: (key, mood) => face({key}, mood) };
+  return { make, update, pose, draw, keyOf, holding, warm, portrait: (key, mood) => face({key}, mood) };
 })();

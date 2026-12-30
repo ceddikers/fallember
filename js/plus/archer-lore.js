@@ -34,7 +34,7 @@ Object.assign(MOVES, {
   burrowShot: {
     name: 'Burrow Shot', who: 'archer', lore: 'rockjaw', ranged: true, cost: 2, delay: 1, power: 1.2, kind: 'hold', noCut: true, bs: true,
     hint: "A shot from below that cannot be dodged.",
-    note: 'Medium damage. A clean shot Blinds the enemy for 3 turns.',
+    note: 'Medium damage. A clean shot Blinds the enemy for 3 turns, or 2 on a boss.',
     lead: [[0.14, 'bsStep', 0.14]],
     blows: [
       { at: 0.95, input: 'hold', beat: true, wt: 0, shaft: true, bs: 1, wind: -0.7, sfx: 'draw', notch: 0.55,
@@ -72,7 +72,7 @@ Object.assign(MOVES, {
   mistVeil: {
     name: 'Mist Veil', who: 'archer', lore: 'stalker', ranged: true, cost: 2, delay: 0.8, kind: 'hold', noCut: true, ally: true, party: true, self: true, mv: true,
     hint: 'Hide Tess until her next turn.',
-    note: 'Time the release to hide. Attack next for a guaranteed crit on any shot that lands.',
+    note: 'Time the release to hide. If Tess attacks on her next turn, every good or clean hit is a crit.',
     lead: [[0.12, 'mvTurn', 0.14]],
     blows: [
       { at: 0.85, input: 'hold', beat: true, wt: 0, veil: true, mv: 1, wind: -0.62, sfx: 'draw', notch: 0.55,
@@ -106,7 +106,7 @@ Object.assign(MOVES, {
   rimeCoffin: {
     name: 'Rime Coffin', who: 'archer', lore: 'bearer', ranged: true, cost: 3, delay: 1.3, kind: 'hold', noCut: true, el: 'frost', rc: true,
     hint: 'Freeze one enemy with a clean shot.',
-    note: 'Medium damage. Freeze lasts 2 turns. A physical hit shatters the ice for 50% extra damage.',
+    note: 'Medium damage. Freeze lasts 2 turns, or 1 on a boss. A physical hit breaks the ice for 50% more damage.',
     lead: [[0.12, 'rcBreathe', 0.16], [0.5, 'rcBreathe2', 0.14]],
     blows: [
       { at: 1.3, input: 'hold', wt: 12, str: 2.2, mag: 0.5, shaft: true, rc: 1, fly: 0.09, inflict: { id: 'frozen' }, cleanOnly: true, wind: -0.72, sfx: 'draw', notch: 0.5,
@@ -122,7 +122,7 @@ Object.assign(MOVES, {
   snareLine: {
     name: 'Snare Line', who: 'archer', lore: 'roof', ranged: true, cost: 2, delay: 1.1, power: 1.25, kind: 'hold', noCut: true, sn: true,
     hint: 'Pull one enemy down or delay its turn.',
-    note: "Medium damage. Ground a flying or climbing enemy for 2 turns. Delay an enemy that is already on the ground.",
+    note: "Medium damage. Time the release to ground an enemy that is out of reach for 2 turns, or to delay any other enemy.",
     lead: [[0.12, 'snWhirl', 0.12], [0.3, 'snWhirl2', 0.1], [0.46, 'snWhirl', 0.1], [0.62, 'snWhirl2', 0.1]],
     blows: [
       { at: 1.45, input: 'hold', wt: 10, str: 2.0, shaft: true, sn: 1, fly: 0.11, ground: 2, wind: -0.64, sfx: 'draw', notch: 0.52,
@@ -138,7 +138,7 @@ Object.assign(MOVES, {
   knell: {
     name: 'Knell', who: 'archer', lore: 'bwtall', ranged: true, cost: 3, delay: 1.2, kind: 'hold', all: true, noCut: true, kn: true,
     hint: 'Silence all enemies with a clean shot.',
-    note: 'Light damage. Silence stops spells and songs for 3 turns.',
+    note: 'Light damage. Silence stops spells and songs for 3 turns, or 2 on a boss.',
     lead: [[0.12, 'knTap', 0.12], [0.3, 'knTap2', 0.06], [0.44, 'knListen', 0.14]],
     blows: [
       { at: 1.25, input: 'hold', wt: 8, str: 1.0, mag: 0.8, shaft: true, kn: 1, fly: 0.1, inflict: { id: 'silence' }, cleanOnly: true, wind: -0.66, sfx: 'draw', notch: 0.52,
@@ -170,7 +170,7 @@ Object.assign(MOVES, {
   stillSecond: {
     name: 'Still Second', who: 'archer', lore: 'sable', ranged: true, cost: 4, delay: 1.5, kind: 'hold', noCut: true, ss: true,
     hint: 'Hit one enemy 4 times and delay its turn.',
-    note: 'Massive damage. A clean shot doubles the delay.',
+    note: 'Massive damage. Time the release to delay. A clean shot delays longer.',
     lead: [[0.12, 'ssReady', 0.14]],
     blows: [
       { at: 1.0, input: 'hold', beat: true, wt: 0, ss: 1, wind: -0.7, sfx: 'draw', notch: 0.5,

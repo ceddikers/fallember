@@ -37,7 +37,7 @@ Object.assign(MOVES, {
   // A Mark for each clean Q; every Q clean: Haste.
   arabesque: {
     name: 'Arabesque', who: 'duelist', reach: 44, cost: 2, delay: 1, kind: 'press', sweep: true, markBuild: true, perfectK: 0.3, power: 0.85,
-    hint: 'Three dancing cuts deal medium damage to one enemy.',
+    hint: 'Three dancing cuts deal medium damage to one enemy. A miss ends the chain.',
     note: 'Each clean hit adds 1 Mark. Land all 3 cleanly for 1 turn of Haste.',
     lead: [[0.08, 'ready', 0.07], [0.3, 'abIn', 0.2, 'out']],
     blows: [

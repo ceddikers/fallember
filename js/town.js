@@ -79,7 +79,7 @@ for (const k of ['sable', 'hunterNest', 'gleaner', 'pilgrim', 'ashmother', 'ashp
 function bookKinds() {
   const names = {}, nest = Bank.seen.hunterNest && Bank.seen.hunterNest.met;          // (the Hunter at the nest is the fuller page)
   return Object.keys(DROPS_OF).concat(Object.keys(Bank.seen)).filter((k, i, L) => L.indexOf(k) === i && KITS[k] && Bank.seen[k] && Bank.seen[k].met && !(k === 'hunter' && nest) && !KITS[k].passive && !KITS[k].ldgPiece && (KITS[k].moves || []).length && !ROSTER.includes(k) && k !== 'hero' && !DEST_SKIP[k])          // (nor a rod, a lamp or a heap they fight beside)
-    .filter(k => { const n = KITS[k].name + (k === 'strangerII' ? 2 : ''); if (names[n]) return false; return (names[n] = true); });
+    .filter(k => { const n = foePage(k); if (names[n]) return false; return (names[n] = true); });
 }
 // (polish, 2026-12-23) in the order they are met on the road, and where that is: 'Area 1, act 2' (nothing for one met everywhere)
 const bookActs = kind => Object.keys(ACTS).map(Number).filter(n => n > 0).sort((a, b) => a - b).filter(n => ACTS[n] && typeof destKinds === 'function' && destKinds(n).some(k => samePage(k, kind)));
@@ -274,7 +274,15 @@ const Town = {
       const next = s.firstClear && typeof RunEnd !== 'undefined' && RunEnd.next(s); if (next) news.push({ open: 'gate', join: true, text: `Area ${next.n} is open: ${next.name}` });
       for (const id of ['stall', 'archive']) if (!B.open[id] && townOpen(id)) news.push({ open: id, text: PLACES.find(P => P.id === id).name + ' has opened' });
       if (typeof Arena !== 'undefined' && Arena.here() && !Bank.told.arena) { Bank.told.arena = true; news.push({ open: 'arena', text: 'The Arena has opened' }); }          // (plan 86)
-      if (!Bank.told.mage && partyOf().includes('mage')) news.push({ open: 'mage', join: true, text: KITS.mage.name + ' joins the party' });
+      if (typeof Arena !== 'undefined' && s.firstClear && s.result === 'won' && areaOf(s) === 6 && Arena.open(arT('last')) && !Bank.told.arenaLast) {
+        Bank.told.arenaLast = true; news.push({ open: 'arena', join: true, text: 'The Last is open at the Arena' });
+      }
+      // Two other unlocks can postpone Sophie's Hearth line until a later run.
+      // The join notice is independent. Older saves only tracked her line.
+      if (!Bank.told.mage && !Bank.told.join_mage && partyOf().includes('mage')) {
+        Bank.told.join_mage = true;
+        news.push({ open: 'mage', join: true, text: KITS.mage.name + ' joins the party' });
+      }
       // (2026-12-10) the others who joined on this run, once each
       for (const k of ['duelist', 'archer', 'healer']) if (!Bank.told['join_' + k] && rosterOpen(k) && Bank.story['met' + k.charAt(0).toUpperCase() + k.slice(1)]) { Bank.told['join_' + k] = true; news.push({ open: k, join: true, text: KITS[k].name + ' joins the party' }); }
       for (const id of prints) news.push({ gear: id, text: 'Blueprint learned' });
@@ -283,10 +291,10 @@ const Town = {
       const c = { won: s.result === 'won', home: s.result === 'home', met: !!Bank.story.metMage, runs: Bank.runs, wins: Bank.wins, falls: Bank.falls(), elites: Bank.elites, prints: Object.keys(Bank.prints).length, relics: Bank.gear.filter(p => GEAR[p.id].relic).length, felled: k => !!(Bank.seen[k] && Bank.seen[k].felled) };
       const due = HEARTH_LINES.filter(L => !Bank.told[L.id] && L.when(c)), now = L => (L.opens && news.some(n => n.open === L.opens) ? (PLACES.some(P => P.id === L.opens) ? 0 : 1) : 2);          // (2026-12-10) a place that just opened is explained first; the rest wait for the next homecoming
       for (const L of due.sort((a, b) => now(a) - now(b)).slice(0, 2).sort((a, b) => HEARTH_LINES.indexOf(a) - HEARTH_LINES.indexOf(b))) { Bank.told[L.id] = true; lines.push(L); }
-      if (lines.length) Bank.save();
+      if (lines.length || news.some(n => n.join || n.open === 'arena')) Bank.save();
     }
     if (!lines.length && !news.length) return this.open('street');
-    this.news = { lines, news };
+    this.news = { lines, news, revealing: App.live && uiMotion() };
     this.open('home');
     if (news.some(n => n.open)) Sfx.play('flare', 0.25);
   },
@@ -316,6 +324,10 @@ const Town = {
     if (DODGE_KEYS.has(code) || code === 'Backspace') { this.back(); return true; }
     // (2026-12-23) what could only be pointed at with a mouse: the faces at the Hearth, the enemies in Destination
     const lr = code === 'ArrowLeft' || code === 'KeyA' ? -1 : code === 'ArrowRight' || code === 'KeyD' ? 1 : 0, ud = code === 'ArrowUp' || code === 'KeyW' ? -1 : code === 'ArrowDown' || code === 'KeyS' ? 1 : 0;
+    // A quick confirm after landing reveals this page before it can advance.
+    if (this.mode === 'home' && this.news.revealing && ACT_KEYS.has(code)) {
+      this.news.browsing = true; Sfx.play('ui'); return true;
+    }
     if (this.mode === 'home' && this.news.pages > 1) {
       const d = lr || ud || (code === 'PageUp' || code === 'KeyQ' ? -1 : code === 'PageDown' || code === 'KeyE' ? 1 : 0);
       if (d) { this.turnNews(d); return true; }
@@ -345,7 +357,10 @@ const Town = {
   click(x, y, button) {
     if (this.mode === 'street') return Street.click(x, y, button);
     if (button === 2) { this.back(); return; }
-    if (this.mode === 'home' && this.news.pages > 1) return; // Page buttons and footer handle the click.
+    if (this.mode === 'home') {
+      if (!(this.news.pages > 1)) this.key('Space'); // Longer lists have page buttons and a footer.
+      return;
+    }
     const L = this.layout(), i = L.rowAt(x, y);
     if (i < 0) { if (!this.rows().length) this.back(); return; }
     if (this.mode === 'gate') App.mouse = [x, y]; // A first click can land on a fighter without a preceding mousemove.
@@ -461,7 +476,7 @@ const Town = {
     const rows = this.rows(), cur = rows[this.sel] || {}, none = !rows.length;
     const verb = none || (m === 'temper' && cur.piece && (cur.piece.lv >= gearLimit(GEAR[cur.piece.id]) || nextAscension(cur.piece)?.locked)) || (m === 'break' && cur.piece && this.isWorn(cur.piece)) ? null : { town: 'enter', gate: cur.dest ? 'choose' : cur.go ? 'set out' : 'gear', dest: 'choose', kit: 'change', pick: 'equip', charge: 'use it', arts: 'open', art: 'take or leave', party: partyOf().includes(cur.member) ? 'send home' : 'take along', forge: 'open', stall: 'open', craft: 'craft', trade: 'trade', temper: m === 'temper' && nextAscension(cur.piece) ? 'ascend' : 'temper', break: this.arm ? 'confirm' : 'break down', drillFoe: 'choose', drillMove: 'practice', yard: cur.drill ? 'choose' : cur.course ? 'start' : 'fight' }[m];
     const homePages = m === 'home' && this.news.pages > 1;
-    const pairs = homePages ? [['ARROWS', 'pages'], ['SPACE', this.news.page + 1 < this.news.pages ? 'next' : 'continue'], ['SHIFT', 'street']] : m === 'home' ? [['SPACE', 'continue']] : m === 'store' ? [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']] : m === 'hearth' ? (typeof Trophies !== 'undefined' && Trophies.list().length ? [['ARROWS', 'look']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]) : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]);
+    const pairs = m === 'home' && this.news.revealing ? [['SPACE', 'show all'], ['SHIFT', 'street']] : homePages ? [['ARROWS', 'pages'], ['SPACE', this.news.page + 1 < this.news.pages ? 'next' : 'continue'], ['SHIFT', 'street']] : m === 'home' ? [['SPACE', 'continue']] : m === 'store' ? [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']] : m === 'hearth' ? (typeof Trophies !== 'undefined' && Trophies.list().length ? [['ARROWS', 'look']] : []).concat([['SHIFT', 'back'], ['ESC', 'options']]) : (none ? [] : [['ARROWS', 'choose']]).concat(verb ? [['SPACE', verb]] : [], this.up() ? [['SHIFT', 'back']] : [['ESC', 'options']]);
     if (tabs) pairs.splice(1, 0, ['Q', ''], ['E', 'tabs']); else if (m === 'archive' && rows.length > 8) pairs.splice(1, 0, ['Q', ''], ['E', 'next act']); else if (m === 'dest' && this.lookN) pairs.splice(1, 0, ['A', ''], ['D', 'enemies']);
     if (m === 'dest' && cur.dest && this.previewFor(cur.dest).length > 1) pairs.splice(1, 0, ['Q', ''], ['E', 'preview']);
     if (m === 'craft' && cur.gear && typeof CraftTabs !== 'undefined' && CraftTabs.recipients(cur.gear).length > 1) pairs.splice(-1, 0, ['TAB', 'fighter']);
@@ -899,7 +914,7 @@ const Town = {
       uiItems(breakYield(G), x, y, { w: tw, cols: 1 });
     } else if (r && r.drill) {
       const k = r.foe, moves = k && YardDrill.moves(k);
-      head(k ? KITS[k].name.toUpperCase() : 'ATTACK PRACTICE');
+      head(k ? foeLabel(k).toUpperCase() : 'ATTACK PRACTICE');
       if (k) {
         bookFace(k, x, y, 56, 48);
         const hits = r.move && MOVES[r.move].blows.filter(b => b.input === 'guard').length;
@@ -929,13 +944,14 @@ const Town = {
       const S = Object.assign({}, STATS0, K.stats, foe.stats);
       slab(g, x + tw - PW + 3, y - 7, PW, 48, 5, HY.hot[4]); slab(g, x + tw - PW, y - 10, PW, 48, 5, '#453642');
       g.save(); g.beginPath(); g.moveTo(x + tw - PW + 5, y - 10); g.lineTo(x + tw + 5, y - 10); g.lineTo(x + tw, y + 38); g.lineTo(x + tw - PW, y + 38); g.closePath(); g.clip(); bookFace(k, x + tw - PW, y - 11, PW + 4, 50); g.restore();
-      uiText(r.label.toUpperCase(), x, y, { color: HY.hot[2], track: 2 });
+      const title = r.label.toUpperCase(), track = uiTextW(title, { track: 2 }) > tw - PW - 8 ? 0 : 2;
+      uiText(r2Fit(title, tw - PW - 8), x, y, { color: HY.hot[2], track });
       uiText('Area ' + Math.ceil(q.act / 3) + ', act ' + ((q.act - 1) % 3 + 1) + '  ·  ' + (q.road ? 'optional boss' : q.kind), x, y + 11, { color: HY.dim });
       uiText('met ' + (seen.met || 0) + '  ·  beaten ' + (seen.felled || 0), x, y + 22, { color: HY.dim }); y += 44; line();
       const c3 = Math.floor(tw / 3);
       [['HP', foe.hpMax ?? K.hp], ['STR', S.str], ['DEF', S.def], ['RES', S.res], ['SPD', S.spd], ['Stagger', foe.stagMax ?? K.stagger ?? 0]].forEach(([a, b], i) => { const cx = x + (i % 3) * c3, cy = y + Math.floor(i / 3) * 11; uiText(a, cx, cy, { color: HY.dim }); uiText(String(b), cx + c3 - 12, cy, { color: HY.cream, align: 'right' }); });
       y += 27; line();
-      y = uiWrap('Bring the whole party with their current gear and skills. All ultimates start ready. There are no boons or rewards.', x, y, tw, { color: HY.body }) + 6;
+      y = uiWrap((q.enc.solo ? heroName() + ' fights alone.' : 'The party fights with its current gear and skills.') + ' All ultimates start ready. There are no boons or rewards.', x, y, tw, { color: HY.body }) + 6;
       { const F1 = ((Bank.story || {}).yardFast || {})[yardKey(q)], F2 = k === 'rival' ? 0 : ((Bank.story || {}).fast || {})[sameFoe(k)]; if (F1 || F2) line(); if (F1) { uiText('Fastest win in the Yard', x, y, { color: HY.dim }); uiText(WinPlaque.clock(F1), x + tw, y, { color: '#ffe08c', align: 'right' }); y += 12; } if (F2) { uiText('Fastest win on a run', x, y, { color: HY.dim }); uiText(WinPlaque.clock(F2), x + tw, y, { color: HY.cream, align: 'right' }); y += 12; } }
     } else if (m === 'yard' && r) {
       const def = FIGHTS[r.fight], kinds = [];
@@ -1006,7 +1022,7 @@ const Town = {
     const start = N.page * fit;
     N.entries.slice(start, start + fit).forEach((n, i) => {
       const q = N.browsing || !uiMotion() ? 1 : open - 0.3 - N.lines.length * 0.5 - i * 0.12;
-      if (q <= 0) return;
+      if (q <= 0) { N.revealing = true; return; }
       const fresh = q < 0.12, yy = y + i * step;
       if (n.gear) {
         this.pieceName(n.gear, 0, x, yy, fresh);
@@ -1023,6 +1039,10 @@ const Town = {
   },
   drawHearth(open) {
     const g = UI.g, X = 18, W = 604, home = this.mode === 'home', wall = !home && typeof Trophies !== 'undefined' && Trophies.any(), x = X + 30, tw = wall ? 250 : W - 64;
+    if (home) {
+      if (this.news.browsing || !uiMotion()) open = 1e6;
+      this.news.revealing = false;
+    }
     g.save(); g.translate(0, Math.round((1 - ease(open - 0.04, 0.24)) * 30));
     TK.card(X, 60, W, 258, { color: 'rgba(20,14,15,0.86)' });
     if (wall) Trophies.draw(X + 306, 80, W - 340, open);
@@ -1044,6 +1064,7 @@ const Town = {
     }
     lines.forEach((L, i) => {
       const k = home ? clamp((open - 0.2 - i * 0.5) / 0.3, 0, 1) : 1, h = rowH(L);
+      if (home && k < 1) this.news.revealing = true;
       if (k <= 0) { y += h; return; }
       const color = home || i === lines.length - 1 ? HY.cream : HY.body;
       g.save(); g.globalAlpha = k;

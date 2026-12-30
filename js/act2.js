@@ -298,8 +298,10 @@ function duelOver(F) {
   if (rematch) s.rematch = false;
   s.hp = Math.max(1, Math.round(s.hpMax * 0.35), remaining);
   if (won) {
+    // A duel returns before the usual victory tally in Run.afterFight.
+    s.fights++;
     Run.healAfterWin();
-    const g = 30 + Math.floor(s.r() * 9);
+    const g = Run.bonusGold(30 + Math.floor(s.r() * 9));
     s.gold += g;
     RunUI.reward = { gold: g, boons: Run.pick(true), title: rematch ? 'ONE MORE FOR YOU' : 'YOU LASTED',
       duelHeal: s.hp - remaining, stats: RunUI.stats, drops: [], embers: 0, bottles: [] };

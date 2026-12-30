@@ -118,15 +118,16 @@ const ClearNight = Object.assign(Object.create(Painter), {
     this.S = []; this.E = []; this.C = []; const T = this.T = {}, I = id => this.li(id);
     T.walk = 0.6; T.arrive = T.walk + 150 / XR.V + 0.4; T.hush = T.arrive - 2.6; T.still = T.hush + 1.1; T.shut = T.go = T.gone = T.turn = T.run = Infinity; T.c = [];
     this.wait = (i, t) => {
-      if (i === 0) return T.still + 0.7;
+      if (i === 0) t = T.still + 0.7;          // (the first of these lines whoever says it: without Sophie that's the one about the stars)
       if (i === I('sky')) { T.open = t + 0.2; return t; }
-      if (i === I('count')) return Math.max(t, T.open + 2.5);
+      if (i === I('count')) { if (T.open == null) T.open = t + 0.2; return Math.max(t, T.open + 2.5); }          // (a small party: whoever says the line before it may not be there)
       if (i === I('there')) { T.down = t + (this.past && this.past.sky ? 1.5 : 0.3); return T.down + 1.6; }
       if (i === I('heard')) { T.hear = t + 1.1; return T.hear + 1.1; }          // (nobody says anything for a moment, and his eye opens)
       return t;
     };
-    this.times(0, 0);
-    T.choice = this.E[this.LINES.length - 1] + 0.3; this.out = Infinity; this.len = Infinity; this.herKeys();
+    let end = this.times(0, 0) - 0.3;
+    if (T.down == null) T.down = this.En('count') + 0.1; if (T.hear == null) { T.hear = Math.max(end + 0.4, T.down + 1.7); end = T.hear + 1.1; }          // (nobody there to say so: he hears them all the same)
+    T.choice = end + 0.3; this.out = Infinity; this.len = Infinity; this.herKeys();
   },
   branch(go) {
     const t = this.clock(), T = this.T, i0 = this.LINES.length; this.go = go; T.b = t; const L = go === 'fight' ? this.FIGHT : go === 'walk' ? this.WALK : this.BACK;
@@ -135,12 +136,13 @@ const ClearNight = Object.assign(Object.create(Painter), {
       if (go === 'fight') {
         if (i === at('draw')) { T.turn = u + 0.1; return T.turn + 1.7; }
         if (i === at('ten')) { T.arm = u - 0.2; return u + 0.5; }
-        if (i === at('close')) { T.c = [0, 1, 2, 3, 4].map(k => u + 0.5 + k * 0.62 + (k === 4 ? 0.3 : 0)); return T.c[1] + 0.2; }
-      } else if (go === 'walk' && i === at('look')) { T.go = this.E[i - 1] - 0.4; return Math.max(u, T.go + 2.2); }
-      else if (go === 'back') { if (i === at('wait')) T.leave = this.E[i - 1] - 0.3; if (i === at('where')) { T.turn = u - 0.1; return u + 0.8; } if (i === at('away')) T.run = u + 0.4; }
+        if (i === at('close')) { if (T.arm == null) T.arm = u - 0.2; T.c = [0, 1, 2, 3, 4].map(k => u + 0.5 + k * 0.62 + (k === 4 ? 0.3 : 0)); return T.c[1] + 0.2; }
+      } else if (go === 'walk' && (i === at('look') || i === at('eyes') && !(T.go < 1e6))) { T.go = this.E[i - 1] - 0.4; return Math.max(u, T.go + 2.2); }
+      else if (go === 'back') { if (i === at('wait')) T.leave = this.E[i - 1] - 0.3; if (i === at('where')) { T.turn = u - 0.1; return u + 0.8; } if (i === at('away')) T.run = u + 0.4; if (i === at('just') && !(T.run < 1e6)) T.run = u - 0.2; }
       return u;
     };
     const end = this.times(i0, t);
+    if (go === 'fight') { if (T.arm == null) T.arm = end; if (!T.c.length) T.c = [0, 1, 2, 3, 4].map(k => end + 0.5 + k * 0.62 + (k === 4 ? 0.3 : 0)); } if (go === 'walk' && !(T.go < 1e6)) T.go = this.En('go') - 0.4;
     if (go === 'fight') { this.out = Math.max(end, T.c[4] + 1.0); this.len = this.out + 1.0; }
     else if (go === 'back') { this.out = end + 0.3; this.len = this.out + 1.0; }
     else {          // the hero is the last one by: the first piece shuts as he comes level
@@ -154,8 +156,8 @@ const ClearNight = Object.assign(Object.create(Painter), {
   settleBlade(d) {
     const t = this.clock(), T = this.T, W = WINDOWS[Settings.windows] || WINDOWS.normal, ok = d != null && d >= -W.good && d <= W.late, G = this.game = { ok, d, clean: ok && Math.abs(d) <= W.clean, at: Math.max(t, T.c[4]) };
     Run.s && (Run.s.nightOk = ok); this.phase = 'branch'; const i0 = this.LINES.length; this.LINES = this.LINES.concat(this.cast(ok ? this.HELD : this.CUT)); const at = id => this.li(id);
-    this.wait = (i, u) => { if (i === at('star')) { T.star = u + 0.1; return u + 1.1; } if (i === at('gone')) { T.gone = u - 0.2; return u + 0.7; } return u; };
-    const end = this.times(i0, Math.max(t, G.at)); T.shut = end - 0.5; this.out = end + 1.7; this.len = this.out + 1.0; this.herKeys();
+    this.wait = (i, u) => { if (i === at('star')) { T.star = u + 0.1; return u + 1.1; } if (i === at('gone')) { if (ok && T.star == null) { T.star = u + 0.1; u += 1.6; } T.gone = u - 0.2; return u + 0.7; } return u; };
+    let end = this.times(i0, Math.max(t, G.at)); if (ok && T.star == null) { T.star = end + 0.1; end += 1.6; } if (!(T.gone < 1e6)) { T.gone = end + (ok ? 0 : 1.5); end = T.gone + 1.4; } T.shut = end - 0.5; this.out = end + 1.7; this.len = this.out + 1.0; this.herKeys();
   },
 
   // ---------------------------------------------------------------- him

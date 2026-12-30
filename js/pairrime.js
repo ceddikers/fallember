@@ -134,8 +134,8 @@ MOVES.rimeSpiral = (function () {
   const presses = B.filter(b => b.input === 'press').length;
   return {
     name: 'Rime Spiral', who: 'mage', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'frost', hops: true,
-    hint: 'Build an ice ramp for Simon. Hit all enemies, add Marks and Freeze them for 1 turn. Enter the keys in order.',
-    note: 'Spend all Marks on the last hit for +100% damage per Mark. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
+    hint: 'Build an ice ramp for Simon and hit all enemies. Enter at least half the keys in order to Freeze them for 1 turn, or every key to also add Marks.',
+    note: 'The last hit then spends all Marks for +100% damage per Mark. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
     qte: { groups: Array.from({ length: presses }, (_, i) => [i]) },
     lead: [[0.14, 'gather', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [RS.pose - 0.25, 'stormUp', 0.14, 'out'], [RS.pose, 'flOpen', 0.04, 'in'], [RS.pose + 0.25, 'flOpen', 0.1], [RS.pose + 0.7, 'ready', 0.25]],
     blows: B,

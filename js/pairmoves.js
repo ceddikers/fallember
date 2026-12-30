@@ -51,7 +51,7 @@ const fsPass = (k, extra) => Object.assign({ at: FS.passes[k], input: 'press', h
 MOVES.firestorm = {
   name: 'Firestorm', who: 'hero', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true,
   hint: "Call down Sophie's storm and cut through every enemy for massive damage. Enter the keys in order.",
-  note: 'The last hit delays the target. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
+  note: 'Enter at least half the keys to delay the target. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
   dashAt: FS.passes[0] - 0.08,
   // her three keys; his catch; his four dashes; her last key; his strike from the sky
   qte: { groups: [[0, 1, 2], [3], [4, 5, 6, 7], [8], [9]] },          // (indices among the presses: autos don't count)

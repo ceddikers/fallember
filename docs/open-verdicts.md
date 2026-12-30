@@ -11,6 +11,42 @@ What it is: docs/changelog.md, items-every-fight-2026-12-31.
 - **The new boons**: which ones do you want to pick, and which would you never take?
 - **Menu text**: does any line still sound like somebody talking to you?
 
+## Tess's study moves from areas 3 to 6 (2026-12-30)
+
+What it is: docs/changelog.md, study-moves-far-2026-12-30. To play them: `Try-Moves.html`, Try Tess's moves, further down her list.
+
+- **The eight**: which one is the best, and which one is the weakest?
+- **What Goes Up**: is it fun to wait for the arrow, or would you rather it hit at once?
+- **All I've Got**: is it worth all her Focus?
+- **Where they come from**: are two in each of areas 3 to 6 enough, or do you want more?
+
+## Speed-ups that would show (2026-12-31)
+
+What it is: docs/changelog.md, faster-2026-12-31. Everything that changes nothing on the screen is built. These would, a little, so they wait for a yes or no:
+
+- **People in cutscenes repainted at most 30 times a second** instead of 60. The camera, the light and the effects stay at 60. Busy scenes take 5 to 34% less a picture (20.3 to 13.7 ms in the heaviest).
+- **The street behind an open town menu drawn every other picture.** Smoke and people behind the page move at 30 a second. About 0.6 to 1.3 ms a picture, 10 to 20% of the town's pages.
+- **Auto-battle chooses its move over several pictures.** It may begin a move a few hundredths of a second later, and no picture is held up by the choice.
+- **The interface enlarged by the graphics card.** An estimated 0.3 to 1 ms a picture. Edges of letters could look a touch different.
+- **Sounds opened at a lower rate.** A quarter less memory for sound, and a little less brightness in cymbals and strings.
+
+## Lighter in the browser (2026-12-30)
+
+What it is: docs/changelog.md, lighter-in-the-browser-2026-12-30.
+
+- **Fights**: do they feel smooth now, above all long ones with many effects?
+- **Whoever is waiting**: does anybody ever look jerky?
+- **"Getting <act> ready"**: does it come up too often, or at a bad moment?
+
+## Scenes that breathe (2026-12-30)
+
+What it is: docs/changelog.md, scenes-that-breathe-2026-12-29. Any story scene or road event shows it; `a4Dinner`, `shrineAfter` and `road.gate` are good ones to start with.
+
+- **How much**: is it still small, or is anybody too busy? Is there a scene that still feels frozen?
+- **The people**: does each of them react like themselves?
+- **The portrait on the talk box**: do you like that it leans in and moves with the words?
+- **Road events with portraits**: is it good that a told fall or splash shakes the portraits, or is it too much?
+
 ## Five runaways, eleven road events, boons that travel (2026-12-29)
 
 What it is: docs/changelog.md, runaways-2026-12-29. To play one: `tools/playroad.html?fight=flintfoot` (or `winterstoat`, `huefin`, `stormpatter`, `glasscrab`).
@@ -28,9 +64,12 @@ What it is: docs/changelog.md, areas-1-to-3-again-2026-12-29. To play one: `tool
 - **All of them**: is the love you saw in the Arena in these too? Which three are the weakest now?
 - **The five that were drawn from nothing** (`stalker`, `stag`, `crawler`, `moth`, `kegrunner`): do you like the new bodies?
 - **The last ones** (`ogre`, `swarm`, `lamplighter`, `netter`): is it clear that the Swarm is hundreds of bats, also when it just rests? Is Lights Out too dark? Is the Lamplighter's shadow on the wall long enough to enjoy?
+- **The Hush Owl** (`hushowl`): do you like the heavier body and the way it walks? Is Full Stop too dark, or just right? In Not You, can you tell that it's a kick, and that it hits somebody other than the one it's staring at?
+- **The Sawyers** (`sawyers`, and `sawyersTusker` with a boar): is the falling pine in Timber big enough, and can you see who the trunk hits next? Does Springboard's flying kick feel heavy? Is Whet too quiet?
 - **The Frozen Bearer** (`bearer`, then `bearer2` for his second half): does it feel like one fight that keeps getting worse, from the ice to the lake to the boiling water? Is the dark water too dark to see the hits?
 - **The hits**: can you always see who was hit, and with what? Is anything still in the way of the fighter?
 - **The big moments** (the Quarry Ox's Splitter, the Mire Stalker's mirror floor, the Storm Kite's wall of rain): too long the third time you see them?
+- **What comes after a hit** (since 2026-12-30): dust, cracks, shakes and lights that never showed before show now, in about 45 enemies, and since the search through the whole game in 34 more moves as well. Is it too much anywhere? The clearest ones: `kegrunner` (his blast lights the tunnel), `magistrate` (dust under the hammer), `rockjaw` (holes where the claws dig), `figurehead` (the ship breaking up), `arAmmonite` (Point First tears up the ground when you don't stop it), `host` (lids and flashes at the feast), `bathhand` (the big wave), `harbourmaster` (boats out of the harbor), `pilot`, `laundress` and `barber` (streaks behind the swings).
 - **???'s first form**: his kicks leave the dent of a boot in the air now. Before, they left black glass, which you had approved. Better, or should the glass come back? From his second form on, the glass is still there.
 - **Teeth**: the Ash Mother, the Cloud Eel, the Hoardkeeper, the whelps and the Black Sun still show teeth, because you picked those looks. You said "no mouths" later. Should these go too?
 - **The new sounds**: all of them play without a fault, but nobody has listened to them.
@@ -55,8 +94,10 @@ What it is: docs/changelog.md, moves-round-two-2026-12-29. To play them: `Try-Mo
 - **The Last Dragon**: is the new head cool enough, from the side and when it turns to you?
 - **Run Wild**: is the ending big enough now?
 - **The tag-outs**: which one is the coolest, and which one is the weakest?
+- **One follow-up per attack** (online 2026-12-31): does a big follow-up build still feel strong? Do breaks feel like the big moment? Is it clear why someone didn't follow up? The small faces beside the turn order while you aim, and the FOLLOW-UP line in the party menu: quiet enough, and useful?
 - **The follow-ups** (made again 2026-12-29, video docs/look/follow-ups.mp4): does Tess stand out enough now? Which of her four shots is the weakest? Are they all still quick enough?
-- **Tess's study moves**: which one is the best, and which one is the weakest? Do the shell, the lamp and the reeds look right standing there while the fight goes on, or are they in the way?
+- **The boon Pinned** (2026-12-31): it does nothing, because a Clean Pinning Shot already reaches the delay limit. Let its extra delay go past the limit (half as much on bosses), or something else?
+- **Tess's study moves**: which one is the best, and which one is the weakest? Do the shell, the lantern and the reeds look right standing there while the fight goes on, or are they in the way?
 - **Ash's sounds**: does the fire stop in time now, or is it too short?
 - **Everybody's sounds**: is anything too loud, or too much at once?
 
@@ -111,12 +152,12 @@ What it is: docs/plan/89-pair-moves-storm.md. Films of each were sent in chat on
 - **All of Us**: liked 2026-12-28 ("you cooked so well", "super cool"). They asked for better visuals and a shorter run down the sword, and both are in (no film). Is the run (0:46 to 0:48) the right length now? Do the swing (0:45), the flight on the arrow (0:05) and the fire out of the last cut (0:50) look better to them? Since 2026-12-29 the last cut (0:49 to 0:51) and the way the knight raises the sword (0:43) are redrawn too. Do they like both?
 - **When it opens**: from the second pair move you've learned, three rings full. Too early, too late?
 
-## Ash's sister is called Wren (2026-12-28)
+## Ash's sister is called Rin (2026-12-28)
 
-What it is: docs/changelog.md, sister-wren-2026-12-28. To see it: `tools/area4story.html?id=a4Up`, about a minute in.
+What it is: docs/changelog.md, sister-rin-2026-12-28. To see it: `tools/area4story.html?id=a4Up`, about a minute in.
 
 - The moment he says it: approved 2026-12-28 ("yeah thats good, i like that").
-- **At the campfire**, for a save that's already past area 4's opening: is it a good way to catch up?
+- **At the campfire**, for a save that's already past area 4's opening: is it a good way to catch up? (2026-12-31, with the name Rin: Sophie asks "With one N?" where she asked "With a W?". Is that good?)
 
 ## Ash's sister: how she moves, and the redraw (2026-12-28)
 
@@ -575,7 +616,7 @@ Her look is approved. Play her at tools/playroad.html?event=moonmaid.
 - **The Cairn** (act 2, plan 46): built from look A, approved 2026-12-13. Seven stones at most, not eight. Sounds are unheard.
 - **The Strider** (act 1, plan 46): approved 2026-12-13. The ride with the Ashwalker (Come By) is one move, not a riding state as the plan first had it. Sounds are unheard.
 - **The Doorman** (act 1, plan 46): approved 2026-12-13 after the clipping fixes. Only his sounds are unheard.
-- **The Hush Owl's, the Eel-Netter's and the Sawyers' sounds** are unheard. All three were approved 2026-12-13.
+- **The Hush Owl's, the Eel-Netter's and the Sawyers' sounds** are unheard. All three have new ones now. They were approved 2026-12-13.
 - Mistpine's three looks were approved to build from on 2026-12-13. The other nine designs have no drawings yet.
 
 ## Road bosses (plan 44)

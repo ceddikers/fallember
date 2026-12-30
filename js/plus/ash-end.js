@@ -122,7 +122,7 @@
   learn('ashfall', 38, {
     name: 'Ashfall', cost: 5, delay: 1.4, power: 0.74, kind: 'press', all: true,
     hint: 'Turn to ash, move through every enemy, and come down on fire.',
-    note: 'Hits every enemy. A clean landing Blinds them.',
+    note: 'Time every press and land cleanly to Blind every enemy for 3 turns, or 2 on a boss.',
     lead: [[0.3, 'afStand', 0.24]],
     blows: [
       { at: 0.82, input: 'press', beat: true, wt: 0, wind: -0.2, keys: [[0, 'afLet', 0.14]] },
@@ -147,7 +147,7 @@
   learn('everyEmber', 48, {
     name: 'Every Ember', cost: 6, delay: 1.8, power: 0.76, kind: 'ult', ult: true,
     hint: 'Cut a sword as tall as the sky and bring it down on one enemy.',
-    note: 'Deals more damage to one enemy than anything else Ash can do.',
+    note: 'Deals more damage to one enemy than anything else {hero} can do.',
     lead: [[0.3, 'evHold', 0.24]],
     // (seven keys at the start, then it plays by itself: seven cuts, the point going in, the guard slamming down on them, and all of it going off)
     blows: [

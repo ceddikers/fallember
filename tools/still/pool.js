@@ -1,0 +1,3 @@
+// which moves an enemy really uses: --arg="kinds=beetle,jackal": simulate its ai() many times in its fight, print counts
+LAB.ready(); const A = {}; for (const w of (LAB.arg || '').trim().split(/\s+/)) { const i = w.indexOf('='); if (i > 0) A[w.slice(0, i)] = w.slice(i + 1); }
+for (const kind of A.kinds.split(',')) { const K = KITS[kind], ids = Object.keys(MOVES).filter(x => MOVES[x] && MOVES[x].who === kind || [].concat(K.pattern || [], K.moves || []).flat(3).includes(x)), src = String(K.ai || ''); LAB.log(kind + ' ALL ' + ids.join(' ') + ' | moves: ' + (K.moves || []).join(' ') + ' | pattern: ' + JSON.stringify(K.pattern || '') + ' | in ai: ' + ids.filter(i => src.includes(i)).join(' ')); }

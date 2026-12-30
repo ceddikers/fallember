@@ -34,7 +34,8 @@ const secFaced = id => !!(SECRET[id] && typeof Bank !== 'undefined' && Bank.stor
   const af = Run.afterFight; Run.afterFight = function (F, kind) {
     const A = this.s && this.s.roadAfter, id = A && SECRET[A.id] ? A.id : null;
     if (id) {
-      const L = Bank.story.faced = Bank.story.faced || {}, first = !secFaced(id), P = L[id] || { won: 0, lost: 0 }; P[F.over === 'won' ? 'won' : 'lost']++; L[id] = P; Bank.save();
+      const L = Bank.story.faced = Bank.story.faced || {}, first = !secFaced(id), P = L[id] || { won: 0, lost: 0 };
+      P[this.wonFight(F) ? 'won' : 'lost']++; L[id] = P; Bank.save();
       if (first && id !== 'twonight' && id !== 'thread') RunUI.secSay = id;
     }
     return af.call(this, F, kind);

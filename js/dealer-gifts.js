@@ -1,8 +1,7 @@
 'use strict';
 // WHAT THE DEALER GIVES (docs/plan/56-three-more-secret-bosses.md, section 2.7, step 5). His road event: js/table.js.
 //   House Edge, Double Down, Last Card   his boons, one to pick each time he is beaten.
-//   The Deck     a keepsake: once a run, a pick of boons can be dealt again, three new ones in place of the three on offer.
-//                (The plan said boons, gear or a level-up skill. Only boons come as a pick of three in this game.)
+//   The Deck     a keepsake: once a run, a regular pick of boons can be dealt again.
 //   The Ace      Ash's relic sword, the first time he is beaten; a second Heartstone after that. Ash's first hit in every
 //                fight is a critical hit.
 
@@ -43,10 +42,10 @@ Object.assign(FIGHT_MODS, {
   aceFirst: 0,        // the Ace: this many of his first hits in a fight are critical hits
 });
 if (typeof BOONS !== 'undefined') Object.assign(BOONS, {
-  houseEdge:  { party: true, tier: 2, set: true, own: 'THE DEALER', name: 'House Edge', text: 'A clean block or dodge gives that fighter 2 Focus.', mod: { houseEdge: 2 } },
+  houseEdge:  { party: true, tier: 2, set: true, own: 'THE DEALER', name: 'House Edge', text: 'A clean block or dodge gives that fighter 2 Focus once per enemy move.', mod: { houseEdge: 2 } },
   doubleDown: { party: true, tier: 2, set: true, own: 'THE DEALER', name: 'Double Down', text: "After a skill with every press clean, that fighter's next skill deals 50% more damage.", mod: { doubleDown: 0.5 } },
   lastCard:   { party: true, tier: 2, set: true, own: 'THE DEALER', name: 'Last Card', text: 'Once each fight, a fighter who would fall stays up with 1 HP, if their last block or dodge before that hit was clean.', mod: { lastCard: 1 } },
-  kDeck:      { party: true, keep: true, set: true, tier: 2, name: 'The Deck', text: 'Once each run, when you are offered three boons, you can deal three new ones instead.', mod: { deck: 1 } },
+  kDeck:      { party: true, keep: true, set: true, tier: 2, name: 'The Deck', text: 'Once per run, a set of regular boons can be dealt again.', mod: { deck: 1 } },
 });
 const DEALER_BOONS = ['houseEdge', 'doubleDown', 'lastCard'];
 if (typeof BOON_ICONS !== 'undefined') {
@@ -120,14 +119,14 @@ const dlSkill = m => !!(m && m.cost && !m.ult);
 if (typeof clbAuto === 'function') { const ca = clbAuto; clbAuto = function (F, u, id, m, t) { const v = ca(F, u, id, m, t); return F.mods.doubleDown && u.ddReady && dlSkill(m) && !m.ally ? v + autoDamage(F, u, m, t).dmg * F.mods.doubleDown : v; }; }
 
 // ---------------------------------------------------------------- the Deck: deal a pick of boons again
-// A pick of three dealt from the run's boons (Run.pick or Run.offer) is marked with how it was dealt, so the reward screen can deal
-// it again. A boss's own boons are not a deal (they are his three), so the Deck can't change them.
+// Remember how the boons were drawn. Boss pacts depend on fight context
+// that ends before the reward screen, so they cannot be dealt again.
 if (typeof Run !== 'undefined') {
   const pk0 = Run.pick, of0 = Run.offer;
-  Run.pick = function (tier2) { const out = pk0.apply(this, arguments); Run.dlLast = { out, how: ['pick', tier2] }; return out; };
+  Run.pick = function (tier2) { const out = pk0.apply(this, arguments); Run.dlLast = this.pactPick ? null : { out, how: ['pick', tier2] }; return out; };
   Run.offer = function (n, tier2) { const out = of0.apply(this, arguments); Run.dlLast = { out, how: ['offer', n, tier2] }; return out; };
 }
-const deckMay = R => !!(R && R.dlHow && R.boons && R.boons.length && !R.whoFor && !R.copyFor && !R.svc && Run.s && !Run.s.deckUsed && Run.owns('kDeck'));
+const deckMay = R => !!(R && R.dlHow && R.boons && R.boons.length && !R.pact && !R.whoFor && !R.copyFor && !R.svc && Run.s && !Run.s.deckUsed && Run.owns('kDeck'));
 function deckDeal(R) {
   const s = Run.s, [fn, ...args] = R.dlHow, old = R.boons; let best = null;
   for (let i = 0; i < 6; i++) { const nx = (fn === 'offer' ? Run.offer : Run.pick).apply(Run, args), same = nx.filter(id => old.includes(id)).length; if (nx.length && (!best || same < best.same)) best = { nx, same }; if (best && !best.same) break; }
@@ -142,7 +141,7 @@ if (typeof RunUI !== 'undefined') {
   const ro0 = RunUI.rows; RunUI.rows = function () {
     const out = ro0.apply(this, arguments), R = this.reward;
     if (this.mode !== 'reward' || !deckMay(R) || !out.length || !out[out.length - 1] || out[out.length - 1].label !== 'Take nothing') return out;
-    out.splice(out.length - 1, 0, { label: 'Deal again (the Deck)', sub: 'Three new boons in place of these. Once a run', act: () => { if (deckDeal(R)) { Sfx.play('ui'); this.sel = 0; this.t0 = App.wall; this.n = (this.n || 0) + 1; } } });
+    out.splice(out.length - 1, 0, { label: 'Deal again (the Deck)', sub: 'Draw a new set of boons. Once per run.', act: () => { if (deckDeal(R)) { Sfx.play('ui'); this.sel = 0; this.t0 = App.wall; this.n = (this.n || 0) + 1; } } });
     return out;
   };
 }

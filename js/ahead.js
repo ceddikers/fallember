@@ -95,7 +95,7 @@ const Ahead = {
   },
 };
 {
-  const f0 = frameBody; frameBody = function (now) { let w = false; try { w = Ahead.waits(now); } catch (e) { console.error(e); Ahead.passed = 'act.' + ((Run.s || {}).act || 1); Ahead.hold = null; } if (w) { App.last = now; try { Music.update(); } catch (e) { console.error(e); } return; } return f0.apply(this, arguments); };
+  const f0 = frameBody; frameBody = function (now) { let w = false; try { w = Ahead.waits(now) || FieldWork.holds(now); } catch (e) { console.error(e); Ahead.passed = 'act.' + ((Run.s || {}).act || 1); Ahead.hold = null; } if (w) { App.last = now; try { Music.update(); } catch (e) { console.error(e); } return; } return f0.apply(this, arguments); };
   // (a key pressed meanwhile isn't meant for a screen nobody has seen yet. The browser's own, F5 and the like, still work)
   for (const k of ['keydown', 'mousedown']) window.addEventListener(k, e => { if (Ahead.hold && Ahead.hold.snap) { e.stopImmediatePropagation(); if (!(e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.code || ''))) e.preventDefault(); } }, true);
 }

@@ -20,6 +20,8 @@ const A6S = (() => {
     const scene = ANIM_SCENES[id] = Object.assign(Object.create(Base), {
       ID:id, FIELD:field, NAMES:tags, RIGHT:side, OTHERS:others, FROM:'stand', FIRST:1.9, TAIL:0.65, Z:1.36, FOCUS:320,
       noBlade:true, stowRivalBlade:true,
+      // (his sword is put away, so the light along its edge is too: it used to stay in the air on its own)
+      afterOf(k) { return k==='rival' && this.stowRivalBlade ? null : Base.afterOf.call(this,k); },
       // Some visitors use their full-size combat sprites. Keep their feet
       // anchored when bringing them down to the scale of the crew.
       sprite(k,t){
@@ -122,6 +124,8 @@ const A6S = (() => {
       if(t>=this.sAt('offer',-0.3) && (k==='healer'||k==='archer'))return k==='healer'?-1:1;
       if(t>=this.sAt('ease') && k==='oarsman')return -1;
     },
+    // Whoever asks him sits down on the edge of the deck beside his boat. He says so.
+    sits(k,t){return this.li('remember')>=0 && k===this.LINES[this.li('lady')].who ? this.up(t,this.sAt('lady',-0.4),0.9) : 0;},
     hands:{with:['archer',{lean:4}], course:[['archer',{lHx:17,lHy:-24,lEx:10,lEy:-21}],['healer',{lHx:14,lHy:-26,lEx:8,lEy:-22}]]},
     act(p,k,t){
       if(k!==this.LINES[this.li('cuff')].who)return;
@@ -132,7 +136,8 @@ const A6S = (() => {
     over(q,t){
       if(t<this.sAt('button')||t>this.eAt('cuff',0.25))return;
       const u=this.up(t,this.sAt('passage',-0.16),0.8), c=this.up(t,this.sAt('cuff',-0.4),0.65);
-      const x=lerp(369,337-8*c,u),y=252-6*c-4*Math.sin(Math.PI*u);
+      const low=this.sits(this.LINES[this.li('cuff')].who,t);
+      const x=lerp(369,337-8*c,u),y=252+8*low*u-6*c-4*Math.sin(Math.PI*u);
       px(q,x,y,5,5,'#344460');px(q,x+1,y,3,3,'#98b7dc');px(q,x+2,y+1,1,6,'#fff9df');
     },
     poses:{keeper:[[0,'idle'],['boats','talk'],['room','idle'],['sit','sit']],oarsman:[[0,'idle'],['button','talk'],['yes','nod']],sister:[[0,'idle'],['all','bounce'],['boats','idle']]},
@@ -237,10 +242,12 @@ const A6S = (() => {
   });
   add('a6Beach','lastbeach','sister rival',{
     AT:{hero:[196,286],sister:[242,270],mage:[124,292],archer:[144,264],healer:[72,282],duelist:[91,251],rival:[38,260]},
-    moves:{sister:[[0,0.45,2.8,400,257],['pile',0.4,2.65,262,274]],hero:[[0,1.7,3.1,305,271],['gone',0,1.8,212,294]],
-      rival:[['coat',-0.7,1.9,164,243]],healer:[['raceback',0,2.7,177,292]]},
+    moves:{sister:[[0,0.45,2.8,400,257],['pile',0.4,2.65,262,274]],hero:[[0,1.7,3.1,305,271],['gone',0,1.8,212,283]],
+      rival:[['coat',-0.7,1.9,164,243]],healer:[['raceback',0,2.7,167,292]]},
     turn(k,t){if(k==='sister' && t>3.3)return -1; if(t>=this.sAt('prints'))return 1;},
-    frames:[[0,215,205,1.26],['what',324,226,1.38],['cold',302,229,1.59],['coat',222,202,1.19]],
+    frames:[[0,215,205,1.26],['what',324,226,1.38],['cold',302,229,1.59],['raceback',302,229,1.59,3.2],
+      // Close enough for the coat and the first boot prints to clear the talk box.
+      ['coat',228,229,1.55]],
     under(q,t){
       for(let i=0;i<8;i++) if(t>1.72+0.35*i) px(q,193+i*12,286-i*1.5+(i%2)*4,5,2,'#98624c');
       for(let i=0;i<11;i++) px(q,190-i,286+i,17+2*i,1,i===1||i===7?'#be8b66':'#644039');
@@ -254,10 +261,23 @@ const A6S = (() => {
     turn(k,t){if(k==='sister')return -1;if(k==='hero')return t>=this.sAt('help') && t<this.sAt('break')?-1:1;},
     frames:[[0,298,205,1.32],['long',330,217,1.66],['judge',291,203,1.5],['more',328,216,1.84]],
     over(q,t){
-      if(t<this.sAt('pick') || t>this.eAt('end'))return;
+      if(t<this.sAt('pick'))return;
       const u=this.up(t,this.sAt('break'),0.28), v=this.up(t,this.sAt('side'),0.7);
-      px(q,298,252,7,3,'#ffcd54');
-      px(q,304+3*u+20*v,252-4*u+3*v,8,3,'#f69a35');
+      // One long chip in his hand. Once it's broken he holds up a half in each.
+      const h=this.heroHand(), hh=this.seats.hero?.hands, d=this.P.hero.dir;
+      if(!h)return;
+      const x=Math.round(h.x), y=Math.round(h.y)-2, bar=(X,Y,w,c)=>px(q,d<0?X-w:X,Y,w,3,c);
+      const L=hh.L ? {x:this.P.hero.x+hh.L.x,y:this.P.hero.y+hh.L.y-2} : {x:x+9,y:y-4};
+      bar(x,y,7,'#ffcd54');
+      // The piece she takes stays at her chest, also when she kneels down with it.
+      const s=this.seats.sister?.st.shoulder, held=s ? this.P.sister.y+s.y+3 : 260;
+      const X=lerp(lerp(x+7*d,L.x,u),327,v), Y=lerp(lerp(y,L.y,u),held,v)-5*Math.sin(Math.PI*v);
+      bar(Math.round(X),Math.round(Y),8,'#f69a35');
+    },
+    heroDo(p,S,t){
+      const w=this.up(t,this.sAt('pick',-0.3),0.4), two=this.ev(t,this.sAt('break',-0.05),this.sAt('side',0.6),0.28,0.5);
+      if(!w)return;
+      return poseMix(p,this.heroFlat(S.st,{f:16,s:3,u:56},{f:lerp(2,24,two),s:-8,u:lerp(70,66,two)},0.05),w);
     },
     under(q,t){px(q,302,274,28,6,'#efd196'); for(let i=0;i<6;i++)px(q,305+i*3,271+i%3,3,5,'#ffc955');}
   });
@@ -280,10 +300,31 @@ const A6S = (() => {
       if(k==='duelist' && t>=this.sAt('look') && t<this.sAt('year'))return 1;
       if(k==='sister' && t>=this.sAt('wrong') && t<this.sAt('edge'))return -1;
       if(k==='hero' && t>=this.sAt('wrong'))return 1;
+      // The names are on her left. He faces the post under her, from the offer until they're sent home.
+      if(k==='healer' && t>=this.sAt('read',-0.6) && t<this.sAt('today'))return -1;
+      if(k==='rival' && t>=this.sAt('up',-0.9) && t<this.sAt('today'))return -1;
     },
-    poses:{sister:[[0,'idle'],['okay','ready'],['with','idle']],rival:[[0,'idle'],['up','settle'],['today','idle']]},
+    poses:{sister:[[0,'idle'],['okay','ready'],['with','idle']],rival:[[0,'idle']]},
+    // He goes down on one bent leg for her. His knee gives a little as she steps on it.
+    // (He walks over to the post and back in js/alive/a5b.js.)
+    raised(t){return this.here('healer') ? this.ev(t,this.sAt('read',-0.6),this.eAt('who'),0.48,0.55) : 0;},
+    dip(t){return this.ev(t,this.sAt('read',-0.16),this.sAt('read',0.05),0.12,0.35);},
+    act(p,k,t){
+      if(k!=='rival' || !this.here('healer'))return;
+      const u=this.ev(t,this.sAt('up',0.15),this.eAt('who',0.65),0.7,0.7);
+      if(u)Object.assign(p,poseMix(p,{...p,ff:13,fb:-8,drop:8+this.dip(t),lean:-1,tip:-9,rEx:6,rEy:-21,rHx:10,rHy:-25,lEx:7,lEy:-18,lHx:12,lHy:-20},u));
+    },
+    // Her shadow goes up with her.
+    stageReaction(t,all){
+      for(const s of all)if(s.k==='healer')s.sh=1-0.7*this.raised(t);
+      return Base.stageReaction.call(this,t,all);
+    },
     frames:[[0,324,190,1.03],['higher',360,196,1.39],['look',274,198,1.5],['dont',243,206,1.43],['today',398,210,1.28],['okay',414,224,1.54],['with',337,216,1.5],['guard',410,208,1.33]],
-    place(k,t){const w=this.where(k,t); if(k==='healer')w.lift=25*this.ev(t,this.sAt('read',-0.6),this.eAt('who'),0.48,0.55);return w;},
+    place(k,t){
+      const w=this.where(k,t), u=k==='healer' ? this.raised(t) : 0;
+      if(u){w.x+=6*u;w.y-=10*u;w.lift=(9-this.dip(t))*u;}
+      return w;
+    },
     under(q){px(q,340,88,15,171,'#713f39'); px(q,339,88,2,171,'#f0bb7c');
       for(let i=0;i<39;i++)px(q,343,98+i*4,5+i%6,1,i===25?'#fffcc9':'#bf835c');},
   });
@@ -314,6 +355,13 @@ const A6S = (() => {
         ['me',0.28,0.9,260,252],['me',1.18,0.65,245,276]],
       hero:[['sit',0.1,0.65,272,274],['closer',0,0.65,266,274]]},
     sits(k,t){return k==='mage'?0:1;},
+    // Sophie holds the sketchbook up in front of her, until Rin takes it.
+    act(p,k,t){
+      if(k!=='mage')return;
+      const u=this.page(t)*(1-this.up(t,this.sAt('finish',0.05),0.5));
+      if(u)Object.assign(p,poseMix(p,{...p,lEx:4,lEy:-16,lHx:10,lHy:-14},u));
+    },
+    page(t){return this.ev(t,this.sAt('book',-1.0),this.sAt('last'),0.65,0.75)+this.up(t,this.sAt('pencil'),0.5);},
     turn(k,t) {
       if (k==='hero') return (t>=this.sAt('other') && t<this.sAt('laugh')) ||
         (t>=this.sAt('ask') && t<this.sAt('question')) ? -1:1;
@@ -343,10 +391,10 @@ const A6S = (() => {
       }
       if(!this.here('mage'))return;
       const take=this.up(t,this.sAt('finish',0.05),1.05), draw=this.up(t,this.sAt('sit'),0.5);
-      const show=this.ev(t,this.sAt('book',-1.0),this.sAt('last'),0.65,0.75)+this.up(t,this.sAt('pencil'),0.5);
+      const show=this.page(t);
       if(!show)return;
-      const x=lerp(this.P.mage.x+15,this.P.sister.x-11,take);
-      const y=lerp(this.P.mage.y-5-16*show,this.P.sister.y-6,take)-6*Math.sin(Math.PI*take);
+      const x=lerp(this.P.mage.x+9,this.P.sister.x-6,take);
+      const y=lerp(this.P.mage.y-16-2*show,this.P.sister.y-6,take)-6*Math.sin(Math.PI*take);
       px(q,x-9,y-3,18,9,'#613c2f');
       for(const d of [-1,1]){
         px(q,x+(d<0?-8:1),y-5,7,8,'#fff0c6');
@@ -386,10 +434,11 @@ const A6S = (() => {
     }
   });
   function apple(q,x,y,core=false){
+    // eaten down to the middle: what's left at the top and the bottom, and the thin part with its pips between them
+    if(core){ px(q,x-1,y-6,1,2,'#633621');px(q,x-3,y-4,6,2,'#ea5034');px(q,x-2,y-4,2,1,'#fff3a2');px(q,x-1,y-2,3,4,'#e7bb78');px(q,x,y-2,1,4,'#fff5bf');px(q,x,y-1,1,1,'#633621');px(q,x-3,y+2,6,1,'#ea5034');px(q,x-2,y+3,4,1,'#962430'); return; }
     px(q,x-1,y-5,1,3,'#633621');
     px(q,x-3,y-3,6,6,'#962430'); px(q,x-2,y-3,4,5,'#ea5034');
     px(q,x-2,y-2,2,1,'#fff3a2');
-    if(core){px(q,x-3,y-2,6,4,'#e7bb78');px(q,x-1,y-2,2,4,'#fff5bf');}
   }
   return {add,Base,px,lamp,apple};
 })();

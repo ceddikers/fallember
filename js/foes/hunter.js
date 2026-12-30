@@ -564,7 +564,7 @@ ART.hunterHU.actFx = function (V, a, t, due, dir) {
     Fx.dust({ x: x - 16, y, dir: -1, n: 8, t0: T }); Fx.dust({ x: x + 16, y, dir: 1, n: 8, t0: T });
   };
   // the wingbeats that carry her (a heavy whump at each), on the way in and out
-  const beats = (list) => list.forEach((at, i) => { if (due('bt' + i, at)) Sfx.play('huBeat', at - t); });
+  const beats = (list, k = 'bt') => list.forEach((at, i) => { if (due(k + i, at)) Sfx.play('huBeat', at - t); });
   if (a.id === 'huEnter') {
     const b = a.blows[0];
     if (!b) return;
@@ -650,7 +650,7 @@ ART.hunterHU.actFx = function (V, a, t, due, dir) {
       if (due('away', away)) Fx.kind('huShadow', { x0: tv.x, x1: -60, y: tv.y + 1, t0: away, life: 0.5 });
       if (due('wind', b.L - 0.5)) { Sfx.play('huGale', b.L - 0.62 - t); Fx.kind('huGust', { x0: -40, x1: tv.x + 60, y0: y - 90, y1: y + 4, t0: b.L - 0.5, life: 0.6, seed: 9 }); }
       if (due('hit', b.L)) { V.shake = { t0: b.L, amp: 3.5 }; Fx.dust({ x: tv.x - 10, y: tv.y, dir: 1, n: 6, t0: b.L }); }
-      beats([b.L + 0.5, b.L + 1.0, b.L + 1.5]);
+      beats([b.L + 0.5, b.L + 1.0, b.L + 1.5], 'bu');
     }
   }
 };

@@ -146,8 +146,10 @@ const SceneB = Object.assign(Object.create(Crossroads), {
     if (key !== S.key) { S.key = key; GC.hunterFrame(S.st, S.J, heroSwordPal(), S.f, { rim: '#ffd6a8', post: (st, hands) => { if (hands) S.hands = hands; } }); }
     return S.st;
   },
-  // where the hero's near hand is on the field now (null before his first frame)
-  heroHand() { const H = this.P.hero, hh = this.seats.hero && this.seats.hero.hands; return H && hh ? { x: H.x + hh.R.x * H.dir, y: H.y + hh.R.y } : null; },
+  // where the hero's near hand is on the field now (null before his first frame; he's drawn turned, so it's on the right side of him already)
+  heroHand() { const H = this.P.hero, hh = this.seats.hero && this.seats.hero.hands; return H && hh ? { x: H.x + hh.R.x, y: H.y + hh.R.y } : null; },
+  // is he turned to the left at t (worked out, so it's right before he is drawn as well as after)
+  heroLeft(t) { return Math.cos(this.heroAt(t).ang) < -0.01; },
 
   // ---------------------------------------------------------------- the others' sprites
   sprite(kind, t) {
@@ -242,7 +244,7 @@ const SceneB = Object.assign(Object.create(Crossroads), {
       // (as at the campfire and the duelist's meeting: the box at the foot of the screen, the face on the side they stand on)
       const L = N.L, right = !!this.RIGHT[L.who], top = AH - BAR - 74, face = TalkFaces.has(L.who);
       g.save(); g.globalAlpha = N.a;
-      if (face) uiTalkBust(L.who, L.mood, right, top + 4);          // (2026-12-11: the cut-out stands on the box)
+      if (face) uiTalkBust(L.who, L.mood, right, top + 4, { n: N.n, text: L.text });          // (2026-12-11: the cut-out stands on the box)
       r2Panel(g, 24, top + 4, AW - 48, 64, { lean: 12 });
       const x = 56, w = AW - 56 - 64;
       uiNameTag(L.tag || this.NAMES[L.who] || L.who.toUpperCase(), x, top + 12);
@@ -571,8 +573,9 @@ const StrangerScene = Object.assign(Object.create(SceneB), {
       [T.glowEnd + 0.6, { x: 326, y: 254, z: 2.6 }],
       [T.offer + 0.2, { x: 336, y: 244, z: 2.35 }],
       [T.bowUp, { x: 338, y: 244, z: 2.3 }],
-      [T.leave + 1.0, { x: 360, y: 232, z: 2.1 }],
-      [T.leave + 5.0, { x: 400, y: 200, z: 1.75 }],
+      // (wide enough for him on his steps, head and all, and the two he leaves below, clear of her face as she talks)
+      [T.leave + 1.0, { x: 356, y: 240, z: 2.0 }],
+      [T.leave + 5.0, { x: 390, y: 211, z: 1.29 }],
     ], t);
   },
 
@@ -740,13 +743,17 @@ const RivalMeet = Object.assign(Object.create(RivalBase), {
     const T = this.T;
     return this.camTrack([
       [0, { x: 250, y: 252, z: 2.2 }],
-      [this.S_('hold') + 0.6, { x: 330, y: 254, z: 2.25 }],
-      [this.S_('best') + 0.2, { x: 330, y: 254, z: 2.25 }],
-      [this.S_('best') + 1.0, { x: 392, y: 250, z: 2.8 }],
-      [this.E_('deal') - 0.4, { x: 392, y: 250, z: 2.8 }],
-      [this.E_('deal') + 0.6, { x: 316, y: 256, z: 2.3 }],
-      [T.ready, { x: 320, y: 256, z: 2.3 }],
-      [this.len, { x: 340, y: 256, z: 2.55 }],
+      // (wide enough that all three stand clear of the face on the left while one of them talks)
+      // (and further over for his own first line: his face is on the right)
+      [this.S_('hold') + 0.6, { x: 350, y: 245, z: 1.62 }],
+      [this.E_('hold') - 0.6, { x: 342, y: 245, z: 1.68 }],
+      [this.S_('move') + 0.6, { x: 313, y: 246, z: 1.75 }],
+      [this.S_('best') + 0.1, { x: 313, y: 246, z: 1.75 }],
+      [this.S_('best') + 1.3, { x: 403, y: 250, z: 2.6 }],
+      [this.E_('deal') - 0.5, { x: 403, y: 250, z: 2.6 }],
+      [this.E_('deal') + 0.7, { x: 313, y: 246, z: 1.75 }],
+      [this.E_('kind'), { x: 314, y: 247, z: 1.78 }],
+      [this.len, { x: 330, y: 252, z: 2.0 }],
     ], t);
   },
   cueList() { const T = this.T; return [['b', this.S_('best') + 0.45, 'rvZap'], ['g', this.atId('deal', 'You') + 1.0, 'rvGlint'], ['r', T.ready + 0.25, 'rvIgnite']]; },
@@ -853,8 +860,11 @@ const RivalWon = Object.assign(Object.create(RivalBase), {
     if (h > 0) p = poseMix(p, this.heroFlat(S.st, { f: 12, s: 4, u: 84 }, this.SIDE_L, 0.08), h);
     return { x: w.x, y: w.y, ang: 0, p, walking: false, ladle: null, glance: false };
   },
-  // the pouch: small, brown, a gold cord; in his hand, in the air, in the hero's
-  over(q, t) {
+  // the pouch: small, brown, a gold cord; in his hand, in the air, in the hero's (behind the hero while he's turned to his friends:
+  // that hand is on the far side of him then)
+  under(q, t) { if (this.heroLeft(t)) this.pouch(q, t); },
+  over(q, t) { if (!this.heroLeft(t)) this.pouch(q, t); },
+  pouch(q, t) {
     const T = this.T; if (!(t > T.toss - 0.3)) return;
     let at;
     if (t < T.toss) at = this.rvHandL();
@@ -871,12 +881,15 @@ const RivalWon = Object.assign(Object.create(RivalBase), {
     const T = this.T;
     return this.camTrack([
       [0, { x: 334, y: 254, z: 2.6 }],
-      [1.8, { x: 336, y: 254, z: 2.5 }],
-      [T.toss - 0.3, { x: 336, y: 256, z: 2.5 }],
-      [T.catch + 0.6, { x: 328, y: 256, z: 2.4 }],
-      [T.leave + 0.4, { x: 340, y: 254, z: 2.3 }],
-      [T.leave + 2.4, { x: 380, y: 252, z: 2.1 }],
-      [this.len, { x: 330, y: 256, z: 2.2 }],
+      // (Sophie and Simon clear of the hero's face as he talks)
+      [1.8, { x: 326, y: 254, z: 2.15 }],
+      [T.toss - 0.3, { x: 326, y: 256, z: 2.15 }],
+      [T.catch + 0.6, { x: 324, y: 256, z: 2.15 }],
+      [T.leave + 0.4, { x: 326, y: 254, z: 2.1 }],
+      // wide enough to see him go, then over to the three he leaves standing there
+      [T.leave + 2.4, { x: 328, y: 250, z: 1.85 }],
+      [Math.max(T.leave + 5.1, this.E_('always')), { x: 274, y: 254, z: 2.15 }],
+      [this.len, { x: 270, y: 256, z: 2.25 }],
     ], t);
   },
   cueList() { const T = this.T; return [['hop', 0.55, 'rvJump'], ['land', 0.95, 'rvLand'], ['toss', T.toss, 'itemToss'], ['catch', T.catch, 'pickup'], ['turn', T.turn + 0.1, 'rvSwish']]; },
@@ -982,8 +995,10 @@ const RivalLost = Object.assign(Object.create(RivalBase), {
     if (c > 0) p = poseMix(p, this.heroFlat(stn(7, 0, 1, 0, [5, -3], [-4, 3]), { f: 18, s: 4, u: 78 }, this.SIDE_L, 0.26), c * low);
     return { x: w.x, y: w.y, ang: 0, p, walking: false, ladle: null, glance: false };
   },
-  // the bottle: small, red, corked
-  over(q, t) {
+  // the bottle: small, red, corked (behind the hero once he's turned to his friends, as the pouch)
+  under(q, t) { if (this.heroLeft(t)) this.bottle(q, t); },
+  over(q, t) { if (!this.heroLeft(t)) this.bottle(q, t); },
+  bottle(q, t) {
     const T = this.T; if (!(t > T.there)) return;
     const at = t < T.got ? this.rvHandL() : this.heroHand(); if (!at) return;
     if (t > T.up + 0.6) return;
@@ -1190,9 +1205,10 @@ const BearerScene = Object.assign(Object.create(RivalBase), {
     return this.camTrack([
       [0, { x: 380, y: 250, z: 2.0 }],
       [this.S1('found') + 0.5, { x: 386, y: 250, z: 2.2 }],
-      [T.down, { x: 380, y: 254, z: 2.5 }],
-      [T.pull - 0.3, { x: 384, y: 254, z: 2.6 }],
-      [T.free + 0.2, { x: 392, y: 246, z: 2.8 }],
+      // (close on the sword as it comes free, with all three still in the picture to see it)
+      [T.down, { x: 376, y: 254, z: 2.35 }],
+      [T.pull - 0.3, { x: 376, y: 254, z: 2.42 }],
+      [T.free + 0.2, { x: 372, y: 249, z: 2.6 }],
       [T.stand + 0.4, { x: 372, y: 250, z: 2.4 }],
       [T.leave + 0.5, { x: 372, y: 250, z: 2.3 }],
       [this.len, { x: 410, y: 246, z: 2.0 }],

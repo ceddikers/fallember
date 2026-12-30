@@ -259,9 +259,18 @@ function fxLine(q, x0, y0, x1, y1, col) {
 // a long thin diamond along angle a (radians, art y down) through (x, y): half-length l, half-width h
 function fxDiamond(q, x, y, a, l, h, col) {
   const c = Math.cos(a), s = Math.sin(a), R = Math.ceil(l) + 1;
-  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
-    const al = i * c + j * s, ac = -i * s + j * c;
-    if (Math.abs(al) / l + Math.abs(ac) / Math.max(0.5, h) <= 1) fxPx(q, Math.round(x) + i, Math.round(y) + j, col);
+  const w = Math.max(0.5, h), x0 = Math.round(x), y0 = Math.round(y);
+  // Project the four tips onto y, then clip each row to the strip |ac| <= w.
+  // Leave a pixel of rounding room and let the original test decide every edge.
+  const rows = l > 0 ? Math.min(R, Math.ceil(Math.max(Math.abs(l * s), Math.abs(w * c))) + 1) : R;
+  const trim = l > 0 && Math.abs(s) * R > w, span = trim ? w / Math.abs(s) : R;
+  for (let j = -rows; j <= rows; j++) {
+    const mid = trim ? j * c / s : 0;
+    const left = Math.max(-R, Math.floor(mid - span) - 1), right = Math.min(R, Math.ceil(mid + span) + 1);
+    for (let i = left; i <= right; i++) {
+      const al = i * c + j * s, ac = -i * s + j * c;
+      if (Math.abs(al) / l + Math.abs(ac) / w <= 1) fxPx(q, x0 + i, y0 + j, col);
+    }
   }
 }
 // Row 1: the cut. A blade of light through the target, an arrowhead of streaks: the long middle one white with a
@@ -311,15 +320,33 @@ function drawStarC16(q, e, u) {
     }
   }
 }
+// The burst's distance, angle and spike sector depend only on integer offsets.
+// Keep doubles so the colour thresholds match the direct calculation for larger bursts.
+const fxBurstGrid = (() => {
+  const half = 64, width = half * 2 + 1;
+  const dist = new Float64Array(width * width), phase = new Float64Array(width * width), sector = new Uint8Array(width * width);
+  for (let j = -half; j <= half; j++) for (let i = -half; i <= half; i++) {
+    const k = (j + half) * width + i + half, th = Math.atan2(j, i);
+    dist[k] = Math.hypot(i, j * 1.15); phase[k] = th * 5.5;
+    sector[k] = Math.floor((th + Math.PI) / (Math.PI * 2) * 11);
+  }
+  return { half, width, dist, phase, sector };
+})();
 // Row 2: the burst. A ragged star of fire, its spikes uneven and changing, white-hot in the middle through gold,
 // orange and red to a crimson rim, with flecks thrown off; at its height it tears: the middle goes out first and what
 // is left curls up as dark red wisps that drift and thin away.
 function drawBurst(q, e, u, dt, t) {
   const T = e.tones, R = e.r, x0 = Math.round(e.x), y0 = Math.round(e.y), tick = Math.floor(t * 20);
-  const swell = u < 0.3 ? easeOut(u / 0.3) : 1, tear = u < 0.4 ? 0 : (u - 0.4) / 0.6, RR = Math.ceil(R * 1.6);
+  const swell = u < 0.3 ? easeOut(u / 0.3) : 1, tear = u < 0.4 ? 0 : (u - 0.4) / 0.6;
+  // Spike is at most 1.17. Round outward and retain the original loop's signed zero at the centre.
+  const outer = R >= 0 && u >= 0 && u <= 1 && Number.isFinite(e.seed) ? Math.ceil(R * swell * 1.18 * (1 + 0.25 * tear)) : Infinity;
+  const RR = Math.min(Math.ceil(R * 1.6), Math.max(1, outer));
+  const { half, width, dist, phase, sector } = fxBurstGrid, cached = RR > 0 && RR <= half;
   for (let j = -RR; j <= RR; j++) for (let i = -RR; i <= RR; i++) {
-    const d = Math.hypot(i, j * 1.15), th = Math.atan2(j, i), sp = Math.floor((th + Math.PI) / (Math.PI * 2) * 11);
-    const spike = 0.62 + 0.55 * hash2(sp, e.seed, tick >> 1) * (0.5 + 0.5 * Math.abs(Math.cos(th * 5.5 + e.seed)));
+    const index = (j + half) * width + i + half, d = cached ? dist[index] : Math.hypot(i, j * 1.15);
+    if (d > outer) continue;
+    const th = cached ? 0 : Math.atan2(j, i), sp = cached ? sector[index] : Math.floor((th + Math.PI) / (Math.PI * 2) * 11);
+    const spike = 0.62 + 0.55 * hash2(sp, e.seed, tick >> 1) * (0.5 + 0.5 * Math.abs(Math.cos((cached ? phase[index] : th * 5.5) + e.seed)));
     const edge = R * swell * spike * (1 + 0.25 * tear);
     if (d > edge) continue;
     let k = d / edge;          // 0 the middle, 1 the rim

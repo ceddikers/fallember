@@ -97,7 +97,7 @@ function nobKeep(how, B) { const P = nobPast() || {}; Bank.story.nobody = Object
 // s.nobGot: { beat, at, last (a kind), weapon, fit, stones, part } for what is said after and the line of gains
 function nobSpoils(s, F) {
   const B = nobForms(F), G = s.nobGot = { beat: B.beat, at: B.at, from: B.from, gold: 0 }, got = {}, paid = n => B.beat >= n && B.from <= n; let boons = 0;
-  if (paid(1)) { G.gold = NOB_PAY.gold; s.gold += NOB_PAY.gold; got.heartstone = 1; G.stones = 1; }
+  if (paid(1)) { G.gold = Run.bonusGold(NOB_PAY.gold); s.gold += G.gold; got.heartstone = 1; G.stones = 1; }
   if (paid(2)) boons++;
   if (paid(3)) { boons++; const L = NOB_PARTS(), r = makeRng((s.seed * 6007 + s.n * 71) >>> 0); if (L.length) { const id = L[Math.floor(r() * L.length)]; got[id] = (got[id] || 0) + 1; G.part = id; } }
   if (B.beat >= 4) {
@@ -112,7 +112,10 @@ function nobGainLine(G) {          // (on a win the reward screen says the rest)
   const L = []; if (G.weapon) L.push('A weapon for ' + KITS[G.last].name); if (G.fit) L.push('An outfit for ' + KITS[G.fit].name + ' (at the Gate)'); return L.join('  ·  ');
 }
 // the reward screen's picks: one of his boons, and then another if two of his forms gave one
-function nobPicks(G, R) { if (!G.boons) { R.boons = []; return; } const left = NOB_BOONS.filter(id => !Run.owns(id)); R.boons = left; if (G.boons > 1) R.again = () => NOB_BOONS.filter(id => !Run.owns(id)); }
+function nobPicks(G, R) {
+  R.boons = G.boons ? NOB_BOONS.filter(id => !Run.owns(id)) : [];
+  R.again = G.boons > 1;
+}
 
 for (const id in NOB_WEAPONS) ITEMS['relic_' + id] = { name: NOB_WEAPONS[id].name, rar: 5, kind: 'relic', gear: id };
 

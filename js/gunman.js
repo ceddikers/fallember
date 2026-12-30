@@ -15,7 +15,7 @@
 Object.assign(BOONS, {
   spareRound: { party: true, tier: 2, set: true, own: 'SIX-SHOT', name: 'Spare Round', text: 'Once each fight, the first fighter to run out of Focus gets 4 Focus back.', mod: { spareRound: 4 } },
   bankShot:   { party: true, tier: 2, set: true, own: 'SIX-SHOT', name: 'Bank Shot', text: 'When a skill that hits one enemy defeats it, the damage left over hits another enemy.', mod: { bankShot: 1 } },
-  steadyDraw: { party: true, tier: 2, set: true, own: 'SIX-SHOT', name: 'Steady Draw', text: "Each fighter's first attack in a fight is always a critical hit.", mod: { steadyDraw: 1 } },
+  steadyDraw: { party: true, tier: 2, set: true, own: 'SIX-SHOT', name: 'Steady Draw', text: "In each fighter's first attack in a fight, every good or clean hit is a critical hit.", mod: { steadyDraw: 1 } },
   kSixCoin:   { party: true, keep: true, set: true, tier: 2, name: 'His Coin', text: 'Once each fight, when a fighter would fall, the coin flips. Heads, they stay up with 1 HP.', mod: { coinFlip: 1 } },
 });
 const GUNMAN_BOONS = ['spareRound', 'bankShot', 'steadyDraw'];

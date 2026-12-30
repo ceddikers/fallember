@@ -95,13 +95,18 @@ FX_KINDS.clbStreak = (q, e, u, dt, t) => {
 // the little tools of an effects file: clbDo(V, a, t, due, dir)
 function clbDo(V, a, t, due, dir) {
   const av = V.of(a.actor), u = a.actor, T0 = a.t0, X = { av, u, T0 };
-  X.live = i => !(a.done && i >= a.bi); X.play = (n, T, o) => Sfx.play(n, Math.max(0, T - t), o); X.sd = i => (Math.floor(T0 * 17) + i) & 63; X.tv = b => V.of(b.tgt || a.target); X.out = b => b.key === 'dodge' && b.grade && b.grade !== 'miss';
+  // Three ways an effect got lost, all cured here (2026-12-30): two things asked for at one blow (only the first came), a name a move had used itself ('h0' for a wind-up: the blow named h0 came to nothing),
+  // and what's asked for in code that runs for one frame, for a moment later. The Arena's fights (kinds that start with ar) are left as they were approved
+  const old = /^ar[A-Z]/.test(u.kind), N = a.clbNow || (a.clbNow = { t, was: -1e9, late: new Map() }), got = {}; if (N.t !== t) { N.was = N.t; N.t = t; }
+  X.live = i => !(a.done && i >= a.bi); X.play = (n, T, o) => Sfx.play(n, Math.max(0, T - N.t), o); X.sd = i => (Math.floor(T0 * 17) + i) & 63; X.tv = b => V.of(b.tgt || a.target); X.out = b => b.key === 'dodge' && b.grade && b.grade !== 'miss';
   X.shake = (t0, amp, len = 0.14) => { V.shake = { t0, amp, dir, len }; }; X.light = (x, y, r, T, A, life, col) => V.lights.push({ x, y, r, col: col || [255, 170, 80], a: A, t0: T, life });
-  X.at = (k, T, fn) => { if (due(k, T)) fn(T); };
+  X.at = (k, T, fn) => { if (due(k, T)) fn(T); else if (!old && T > t + 0.06) { const e = N.late.get(k); if (e) { e.n++; e.last = t; } else N.late.set(k, { T, fn, n: 1, last: t }); } };
+  // (asked for once, and not again in the whole frame after it: nobody else is going to do it)
+  if (N.late.size) for (const [k, e] of [...N.late]) if (e.n === 1 && e.last < N.was && t + 0.06 >= e.T) { N.late.delete(k); if (due(k, e.T)) e.fn(e.T); }
   // as blow i lands: fn(b, x, y, dodged, v); x, y about where it lands on them
-  X.hit = (i, fn, up = 22) => { const b = a.blows[i]; if (!b || !b.grade || !X.live(i) || !due('h' + i, b.L)) return; const v = X.tv(b); if (!v) return; const o = X.out(b); fn(b, v.u.x - dir * (o ? 20 : 5), v.u.y - (o ? 8 : up), o, v); };
+  X.hit = (i, fn, up = 22) => { const b = a.blows[i]; if (!b || !b.grade || !X.live(i)) return; if (due(old ? 'h' + i : 'hit~' + i, b.L)) got[i] = 1; else if (old || !got[i]) return; const v = X.tv(b); if (!v) return; const o = X.out(b); fn(b, v.u.x - dir * (o ? 20 : 5), v.u.y - (o ? 8 : up), o, v); };
   // before blow i lands, s seconds ahead of it
-  X.pre = (i, s, k, fn) => { const b = a.blows[i]; if (b && X.live(i) && due(k + i, b.L - s)) fn(b, b.L - s, X.tv(b)); };
+  X.pre = (i, s, k, fn) => { const b = a.blows[i]; if (b && X.live(i) && due(old ? k + i : 'pre~' + k + i, b.L - s)) fn(b, b.L - s, X.tv(b)); };
   X.run = (n = 6, T = 0.14) => { if (due('run', T0 + T)) Fx.dust({ x: u.x - dir * 8, y: u.y, dir: -dir, n, t0: T0 + T }); };
   return X;
 }

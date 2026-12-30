@@ -2567,14 +2567,16 @@ function scMass(a, b, ra, rb, mat = 1, gloss = 1) {
   if (x0 > x1 || y0 > y1) return;
   B[0] = Math.min(B[0], x0); B[1] = Math.min(B[1], y0); B[2] = Math.max(B[2], x1); B[3] = Math.max(B[3], y1);
   const Z = SC.z, Vv = SC.v, Mm = SC.m, SW = PR.SW, az = a.z, dz = b.z - a.z, dr = rb - ra, front = Math.max(az, b.z) + rm;
-  const lx = SCL[0], ly = SCL[1], lz = SCL[2], hx = SCH[0], hy = SCH[1], hz = SCH[2], k = 1 / L2, shine = 0.27 * gloss;
+  const lx = SCL[0], ly = SCL[1], lz = SCL[2], hx = SCH[0], hy = SCH[1], hz = SCH[2], k = 1 / L2, shine = 0.27 * gloss, slant = (dx > 6 || dx < -6) && (dy > 6 || dy < -6);
   for (let y = y0; y <= y1; y++) {
-    const py = y + 0.5 - ay, row = y * SW;
-    for (let x = x0; x <= x1; x++) {
+    // (2026-12-30: a slanted one only along the stretch of the row it can reach)
+    const py = y + 0.5 - ay, row = y * SW, pd = py * dy; let xa = x0, xb = x1;
+    if (slant) { const p = (py - rm - 0.01) / dy, q = (py + rm + 0.01) / dy, s0 = Math.max(0, Math.min(p, q)), s1 = Math.min(1, Math.max(p, q)); if (s0 > s1) continue; const e0 = ax + dx * s0, e1 = ax + dx * s1; xa = Math.max(x0, Math.floor(Math.min(e0, e1) - rm - 0.6)); xb = Math.min(x1, Math.ceil(Math.max(e0, e1) + rm - 0.4)); }
+    for (let x = xa; x <= xb; x++) {
       const i = row + x;
       if (Z[i] >= front) continue;   // something nearer is already here
       const px = x + 0.5 - ax;
-      let t = (px * dx + py * dy) * k; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      let t = (px * dx + pd) * k; t = t < 0 ? 0 : t > 1 ? 1 : t;
       const r = ra + dr * t, ex = px - dx * t, ey = py - dy * t, e2 = ex * ex + ey * ey, rr = r * r;
       if (e2 > rr) continue;
       const nz = Math.sqrt(1 - e2 / rr), z = az + dz * t + nz * r;
@@ -3057,14 +3059,17 @@ const M = {
       const [x0, y0, x1, y1] = prBox(Math.min(a.x, b.x, c.x), Math.min(a.y, b.y, c.y), Math.max(a.x, b.x, c.x), Math.max(a.y, b.y, c.y));
       if (x0 > x1 || y0 > y1) continue;
       B[0] = Math.min(B[0], x0); B[1] = Math.min(B[1], y0); B[2] = Math.max(B[2], x1); B[3] = Math.max(B[3], y1);
+      const Z = SC.z, Mm = SC.m, Vv = SC.v, k1 = by - cy, k2 = cx - bx, k3 = cy - ay, k4 = ax - cx, az = a.z, bz = b.z, cz = c.z;
       for (let y = y0; y <= y1; y++) {
+        const py = y + 0.5, r1 = k2 * (py - cy), r2 = k4 * (py - cy); let on = false;
         for (let x = x0; x <= x1; x++) {
-          const px = x + 0.5, py = y + 0.5;
-          const wa = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / den, wb = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / den, wc = 1 - wa - wb;
-          if (wa < -0.001 || wb < -0.001 || wc < -0.001) continue;
-          const z = wa * a.z + wb * b.z + wc * c.z + dz, i = y * SW + x;
-          if (z <= SC.z[i]) continue;
-          SC.z[i] = z; SC.m[i] = m; SC.v[i] = base + wa * ba + wb * bb + wc * bc;
+          const px = x + 0.5;
+          const wa = (k1 * (px - cx) + r1) / den, wb = (k3 * (px - cx) + r2) / den, wc = 1 - wa - wb;
+          if (wa < -0.001 || wb < -0.001 || wc < -0.001) { if (on) break; continue; }          // (once out of it, the rest of the row is out)
+          on = true;
+          const z = wa * az + wb * bz + wc * cz + dz, i = y * SW + x;
+          if (z <= Z[i]) continue;
+          Z[i] = z; Mm[i] = m; Vv[i] = base + wa * ba + wb * bb + wc * bc;
         }
       }
     }

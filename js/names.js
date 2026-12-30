@@ -14,15 +14,15 @@ const CAST_BEFORE = { mage: 'THE GIRL', duelist: 'THE DUELIST', archer: 'THE ARC
 const CAST_ROLES = { mage: 'mage', duelist: 'duelist', archer: 'archer', healer: 'healer' };
 const HERO_DEFAULT = 'Ash', NAME_MAX = 8;
 const heroName = () => { const h = typeof Bank !== 'undefined' && Bank.story && Bank.story.heroName; return (h && typeof h.n === 'string' && h.n) || HERO_DEFAULT; };
-// HIS SISTER'S NAME (2026-12-28, the user: "yeah i like Wren", "only once shes introduced, otherwise Ash's Sister"). Ash says it on the bottom of the sea
-// (js/area4-story.js a4Up), or at the next fire for a save that was already past that (js/camp4.js WREN_TALK). Until then she is ASH'S SISTER, everywhere.
+// HIS SISTER'S NAME: Rin (2026-12-31, the user; "only once shes introduced, otherwise Ash's Sister"). Ash says it on the bottom of the sea
+// (js/area4-story.js a4Up), or at the next fire for a save that was already past that (js/camp4.js RIN_TALK). Until then she is ASH'S SISTER, everywhere.
 // Her tag stays 'HIS SISTER' in the scripts (it is her key as well: js/skits.js) and is changed here, as it is drawn. In a sentence, write:
-//   {sis} his sister / Wren    {Sis} the same, starting a sentence    {hsis} Ash's sister / Wren    {sister} {SISTER} a name or a title
-const SIS_WORDS = [{ sister: "{hero}'s Sister", SISTER: "{HERO}'S SISTER", sis: 'his sister', Sis: 'His sister', hsis: "{hero}'s sister" }, { sister: 'Wren', SISTER: 'WREN', sis: 'Wren', Sis: 'Wren', hsis: 'Wren' }];
+//   {sis} his sister / Rin    {Sis} the same, starting a sentence    {hsis} Ash's sister / Rin    {sister} {SISTER} a name or a title
+const SIS_WORDS = [{ sister: "{hero}'s Sister", SISTER: "{HERO}'S SISTER", sis: 'his sister', Sis: 'His sister', hsis: "{hero}'s sister" }, { sister: 'Rin', SISTER: 'RIN', sis: 'Rin', Sis: 'Rin', hsis: 'Rin' }];
 const SIS_TAGS = { 'HIS SISTER': 'SISTER', "ASH'S SISTER": 'SISTER', 'His Sister': 'sister', "Ash's Sister": 'sister' };
 const sisMet = () => {
-  if (typeof Bank !== 'undefined' && Bank.story && Bank.story.campActWren) return true;
-  const c = typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.script === 'Wren' && CampTalk.lines, i = c ? c.findIndex(l => l.named) : -1; return i >= 0 && CampTalk.i >= i;          // (as he says it)
+  if (typeof Bank !== 'undefined' && Bank.story && (Bank.story.campActRin || Bank.story.campActWren)) return true;          // (the second one: a save from before 2026-12-31, when she had another name)
+  const c = typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.script === 'Rin' && CampTalk.lines, i = c ? c.findIndex(l => l.named) : -1; return i >= 0 && CampTalk.i >= i;          // (as he says it)
 };
 const sisIn = s => (Object.prototype.hasOwnProperty.call(SIS_TAGS, s) ? SIS_WORDS[+sisMet()][SIS_TAGS[s]] : /\{[hsS]/.test(s) ? s.replace(/\{(sister|SISTER|sis|Sis|hsis)\}/g, (m, k) => SIS_WORDS[+sisMet()][k]) : s);
 const nameIn = s0 => { let s = typeof padWords !== 'undefined' && App.padUsed && typeof s0 === 'string' ? padWords(s0) : s0; if (typeof s === 'string') s = sisIn(s); return typeof s === 'string' && s.indexOf('{') >= 0 ? s.replace(/\{hero\}/g, heroName()).replace(/\{HERO\}/g, () => heroName().toUpperCase()) : s; };          // (padWords: a key named in a sentence, as the controller's button: js/padfeel.js)
@@ -74,7 +74,13 @@ const Naming = {
   box(r, c) { return r < 2 ? [this.X + c * this.CW, this.Y + r * this.CH, this.CW - 3, this.CH - 4] : [this.X + (c ? 152 : 0), this.Y + 2 * this.CH + 6, c ? 144 : 144, 22]; },
   at(x, y) { for (let r = 0; r < 3; r++) for (let c = 0; c < (r < 2 ? 13 : 2); c++) { const [bx, by, w, h] = this.box(r, c); if (x >= bx && x < bx + w + (r < 2 ? 3 : 0) && y >= by && y < by + h + 2) return [r, c]; } return null; },
   hover(x, y) { const h = this.at(x, y); if (h && (h[0] !== this.r || h[1] !== this.c)) { [this.r, this.c] = h; Sfx.play('uiMove'); } },
-  click(x, y, button) { if (button === 2) return this.erase(); const h = this.at(x, y); if (h) { [this.r, this.c] = h; this.press(); } },
+  click(x, y, button) {
+    if (button === 2) return this.erase();
+    const h = this.at(x, y);
+    if (h) { [this.r, this.c] = h; return this.press(); }
+    const hint = uiKeyAt(x, y);
+    if (hint) this.key({ code: hint.code, pad: true });
+  },
   draw() {
     const g = UI.g, w = UIA.now(), q = UIA.since('naming', this.n, w), k = uiEase(q, 0.2);
     g.save(); g.globalAlpha = Math.min(1, q / 0.15) * 0.86; uiBox(0, 0, AW, AH, '#05040a'); g.restore();
@@ -91,13 +97,15 @@ const Naming = {
     if (nm) drawT(g, nm, nx, 118 - Math.round(nm.th / 2));
     if (Math.floor(w * 2.4) % 2 === 0) uiBox(nx + (nm ? nm.tw + 4 : 0), 106, 2, 26, HOT[1]);
     uiBox(x + 80, 142, 220, 1, HY.hot[3]); uiText(this.v.length + ' / ' + (this.o ? this.o.max : NAME_MAX), x + 300, 155, { color: HY.dim, align: 'right' });
-    uiText('Type a name, or press Enter to keep the current name.', x + 80, 168, { color: HY.body });
+    uiText(App.padUsed ? 'Pick letters, then choose DONE.' : 'Type a name, or press Enter to keep the current name.', x + 80, 168, { color: HY.body });
     for (let r = 0; r < 3; r++) for (let c = 0; c < (r < 2 ? 13 : 2); c++) {
       const B = this.box(r, c), on = r === this.r && c === this.c, bx = B[0] + dx, by = B[1];
       slab(g, bx, by, B[2], B[3], 4, on ? '#c8502a' : r === 2 && c === 1 ? '#4a2a20' : '#2a1f20');
       uiText(r < 2 ? this.ROWS[r][c] : c ? 'DONE' : 'ERASE', bx + B[2] / 2 + 1, by + B[3] / 2 + 4, { color: on ? '#ffffff' : HY.cream, align: 'center', track: r === 2 ? 2 : 0 });
     }
     g.restore();
-    uiKeys([['ARROWS', 'letters'], ['SPACE', 'pick'], ['ENTER', 'done'], ['ESC', 'back']], AW / 2, AH - 8);
+    // The keyboard is read literally here. A rebound action key can be a letter in the name.
+    const hints = App.padUsed ? [['SPACE', 'pick'], ['SHIFT', 'erase']] : [['SPACE', 'pick', true], ['ENTER', 'done']];
+    uiKeys([['ARROWS', 'letters'], ...hints, ['ESC', 'back']], AW / 2, AH - 8);
   },
 };

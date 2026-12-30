@@ -296,23 +296,23 @@ if (typeof CampTalk !== 'undefined' && !CampTalk.talk.four) {
 }
 // ---------------------------------------------------------------- HER NAME, for a save that met her before she had one (2026-12-28; js/names.js). A new save hears it on the bottom of the sea
 // (js/area4-story.js a4Up); this one hears it at the first fire she's at. The line with `named` on it is where her tag changes.
-const WREN_TALK = has => {
+const RIN_TALK = has => {
   const k = ['mage', 'archer', 'healer', 'duelist'].find(has), S = (mood, text, o) => Object.assign({ who: 'sister', mood, text }, o), H = (mood, text, o) => Object.assign({ who: 'hero', mood, text }, o);
-  if (!k) return [H('deadpan', "Wren. You're hogging the fire.", { named: true }), S('laugh', "I'm cold! I forgot about cold!"), H('half', 'Move over, then.')];
+  if (!k) return [H('deadpan', "Rin. You're hogging the fire.", { named: true }), S('laugh', "I'm cold! I forgot about cold!"), H('half', 'Move over, then.')];
   const ask = { mage: ['flustered', "I drew you, and I went to write your name under it, and... I don't know it.", 'He just says "my sister."'], archer: ['neutral', 'This is a bit late, but what do we call you?', 'He just says "my sister."'], healer: ['neutral', "I should've asked this ages ago. What's your name?", 'He always says "my sister."'], duelist: ['flustered', "This is embarrassing. What's your name?", 'He only ever says "my sister."'] }[k];
-  return [{ who: k, mood: ask[0], text: ask[1] }, S('surprised', "He didn't tell you?", { friends: { hero: 'look' } }), { who: k, mood: 'neutral', text: ask[2] }, S('surprised', "{hero}! I've got a name!", { friends: { hero: 'duck' }, cueWord: 'name' }), H('deadpan', "I know you've got a name."), S('teasing', 'So tell them!'), H('smirk', 'This is Wren. She turned our goat pink.', { named: true }), S('laugh', 'That was an accident!')]
-    .concat(k === 'mage' ? [{ who: 'mage', mood: 'happy', text: 'With a W?' }, S('happy', 'Yeah! Draw the goat, too!')] : []);
+  return [{ who: k, mood: ask[0], text: ask[1] }, S('surprised', "He didn't tell you?", { friends: { hero: 'look' } }), { who: k, mood: 'neutral', text: ask[2] }, S('surprised', "{hero}! I've got a name!", { friends: { hero: 'duck' }, cueWord: 'name' }), H('deadpan', "I know you've got a name."), S('teasing', 'So tell them!'), H('smirk', 'This is Rin. She turned our goat pink.', { named: true }), S('laugh', 'That was an accident!')]
+    .concat(k === 'mage' ? [{ who: 'mage', mood: 'happy', text: 'With one N?' }, S('happy', 'Yeah! Draw the goat, too!')] : []);
 };
-if (typeof CampTalk !== 'undefined' && !CampTalk.arrive.wren) {
+if (typeof CampTalk !== 'undefined' && !CampTalk.arrive.rin) {
   if (typeof CAMP_PLAYS !== 'undefined') {
-    for (const k of ['mage', 'archer', 'healer', 'duelist']) CAMP_PLAYS['wren_' + k] = { cast: [k, 'sister', 'hero'], actions: [[1, k, 'lean'], [2, 'sister', 'face', k], [4, 'sister', 'face', 'hero'], [4, 'hero', 'duck'], [5, 'hero', 'rub'], [6, 'sister', 'lean'], [7, 'hero', 'face', k], [8, 'sister', 'startle']].concat(k === 'mage' ? [[9, 'mage', 'lean'], [10, 'sister', 'face', 'mage'], [10, 'sister', 'nod']] : []) };
-    CAMP_PLAYS.wren_none = { cast: ['hero', 'sister'], actions: [[1, 'hero', 'face', 'sister'], [2, 'sister', 'face', 'hero'], [2, 'sister', 'startle'], [3, 'hero', 'lean']] };
+    for (const k of ['mage', 'archer', 'healer', 'duelist']) CAMP_PLAYS['rin_' + k] = { cast: [k, 'sister', 'hero'], actions: [[1, k, 'lean'], [2, 'sister', 'face', k], [4, 'sister', 'face', 'hero'], [4, 'hero', 'duck'], [5, 'hero', 'rub'], [6, 'sister', 'lean'], [7, 'hero', 'face', k], [8, 'sister', 'startle']].concat(k === 'mage' ? [[9, 'mage', 'lean'], [10, 'sister', 'face', 'mage'], [10, 'sister', 'nod']] : []) };
+    CAMP_PLAYS.rin_none = { cast: ['hero', 'sister'], actions: [[1, 'hero', 'face', 'sister'], [2, 'sister', 'face', 'hero'], [2, 'sister', 'startle'], [3, 'hero', 'lean']] };
   }
   const ar0 = CampTalk.arrive;
   CampTalk.arrive = function (s) {
     ar0.apply(this, arguments);
-    if (this.on || Bank.story.campActWren || !Camp4.act() || !Camp4.sister()) return;
-    const has = k => this.here(s, k); this.say(WREN_TALK(has), 'Wren', 'wren_' + (['mage', 'archer', 'healer', 'duelist'].find(has) || 'none'));
+    if (this.on || sisMet() || !Camp4.act() || !Camp4.sister()) return;
+    const has = k => this.here(s, k); this.say(RIN_TALK(has), 'Rin', 'rin_' + (['mage', 'archer', 'healer', 'duelist'].find(has) || 'none'));
   };
-  CampTalk.arrive.wren = true;
+  CampTalk.arrive.rin = true;
 }

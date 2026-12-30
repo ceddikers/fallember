@@ -54,7 +54,7 @@ Object.assign(MOVES, {
   // nothing; a miss ends the string. The last is a heavier thrust. Filling the enemy with Marks takes his mask off.
   duelString: {
     name: 'Passata', who: 'duelist', reach: 44, sweep: true, markBuild: true,
-    hint: 'Strike one enemy up to 4 times. A miss ends the chain.', note: 'Land the last hit cleanly to add 1 Mark.',
+    hint: 'Strike one enemy up to 4 times. A miss ends the chain.', note: 'Land the last hit cleanly to add 1 Mark. Hit every key Clean for one more hit.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
       { at: 0.55, input: 'q', wt: 3, str: 0.72, mark: 0, wind: -0.18, sfx: 'windA', thrust: true, lunge: true, glide: true,
@@ -79,8 +79,8 @@ Object.assign(MOVES, {
   // turn is pushed back, and two Marks.
   feint: {
     name: 'Feint', who: 'duelist', reach: 44, cost: 1, delay: 0.6, kind: 'press',
-    hint: 'Wait for the real thrust. A light hit delays one enemy.',
-    note: 'A good hit adds 1 Mark. A clean hit adds 2 and delays it twice as long.',
+    hint: 'Wait for the real thrust. Land one light hit to delay an enemy.',
+    note: 'A good hit adds 1 Mark and delays the enemy. A clean hit adds 2 and delays it longer.',
     lead: [[0.08, 'ready', 0.07], [0.24, 'dash', 0.15, 'out']],
     blows: [
       { at: 0.98, input: 'press', wt: 5, str: 1.3, mark: 2, push: { clean: 1.1, good: 0.55 }, wind: -0.5,          // (v0.87.3: was 0.35/0.15)
@@ -96,7 +96,7 @@ Object.assign(MOVES, {
   // Remise: two slow crossings, a wide gold core (perfectK). The steady one.
   remise: {
     name: 'Remise', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', sweep: true, markBuild: true, perfectK: 0.55,
-    hint: 'Two quick strikes deal medium damage to one enemy.',
+    hint: 'Two quick strikes deal medium damage to one enemy. A miss ends the chain.',
     note: 'Each clean hit adds 1 Mark. The wider gold zone makes golden Marks easier to land.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
@@ -114,7 +114,7 @@ Object.assign(MOVES, {
   // place on the bar (zone: where, as a share of the half-bar), so the eye has to go there first.
   tierce: {
     name: 'Tierce', who: 'duelist', reach: 44, cost: 2, delay: 1.0, kind: 'press', sweep: true, markBuild: true, perfectK: 0.45,
-    hint: 'Three thrusts deal heavy damage to one enemy.',
+    hint: 'Three thrusts deal heavy damage to one enemy. A miss ends the chain.',
     note: 'Each clean hit adds 1 Mark. Watch the gold zone move between hits.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
@@ -200,7 +200,7 @@ Object.assign(MOVES, {
   // Expose: a beat on their blade, and the point into the gap it opens. The Marks become crits for his next attacks.
   expose: {
     name: 'Expose', who: 'duelist', reach: 44, cost: 1, delay: 0.8, kind: 'press', string: true, noCut: true, blink: 0.4,
-    hint: "Spend all Marks. The target cannot dodge for 2 turns.",
+    hint: "Spend all Marks to stop one enemy from dodging for 2 turns.",
     note: 'Finish the keys for +20% crit per Mark on 2 attacks. Gold boosts crit damage.',
     lead: [[0.08, 'ready', 0.07], [0.42, 'hfCoil', 0.26]],
     blows: [
@@ -219,7 +219,7 @@ Object.assign(MOVES, {
   // Blade Waltz: six blows in threes, ONE two three, ONE two three. A Mark for each clean one.
   waltz: {
     name: 'Blade Waltz', who: 'duelist', reach: 44, cost: 3, delay: 1.2, power: 1.28, kind: 'press',
-    hint: 'Six quick cuts deal heavy damage to one enemy.',
+    hint: 'Six quick cuts deal heavy damage to one enemy. A miss ends the chain.',
     note: 'Each clean hit adds 1 Mark.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
@@ -245,7 +245,7 @@ Object.assign(MOVES, {
   // A Mark on each enemy for each clean one. (v0.28.0: out of his list for now; he is single target)
   veil: {
     name: 'Crescent Veil', who: 'duelist', reach: 46, cost: 3, delay: 1.2, kind: 'press', all: true,
-    hint: 'Sweep through all enemies twice for medium damage.',
+    hint: 'Sweep through all enemies twice for medium damage. A miss ends the chain.',
     note: 'Each clean sweep adds 1 Mark to every enemy.',
     lead: [[0.08, 'ready', 0.07], [0.26, 'dash', 0.16, 'out']],
     blows: [
@@ -294,7 +294,7 @@ Object.assign(MOVES, {
   // Every shot of hers is a hold: the key goes down as she draws and comes up as the arrowhead flares.
   // Loose: her basic attack. A quick arrow, then a full draw.
   bowShot: {
-    name: 'Loose', who: 'archer', ranged: true, noCut: true, hint: 'Fire twice at one enemy.', note: 'Each clean shot adds 1 Steady for +8% damage. At full Steady the next clean shot crits.',
+    name: 'Loose', who: 'archer', ranged: true, noCut: true, hint: 'Fire twice at one enemy.', note: 'Each clean shot adds 1 Steady for +8% damage. At full Steady the next clean shot crits. Make both shots Clean for one more hit.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 0.86, input: 'hold', wt: 5, str: 1.2, wind: -0.62, sfx: 'draw', arrow: 1,
@@ -308,7 +308,7 @@ Object.assign(MOVES, {
   pinShot: {
     name: 'Pinning Shot', who: 'archer', ranged: true, cost: 1, delay: 0.6, kind: 'hold',
     hint: 'Pin one enemy for medium damage.',
-    note: 'Delay its next turn. A clean shot doubles the delay.',
+    note: 'A good shot delays its next turn. A clean shot delays it longer.',
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 0.8, input: 'hold', wt: 6, str: 1.69, push: { clean: 0.9, good: 0.45 },          // (v0.87.3: was 0.45/0.2)
@@ -411,7 +411,7 @@ Object.assign(MOVES, {
   shellWard: {
     name: 'Shell Ward', who: 'archer', lore: 'shellbeast', ranged: true, cost: 3, delay: 1.1, kind: 'hold', ally: true, party: true, noCut: true,
     hint: 'Shield the party with a ward for each ally.',
-    note: 'Each ward lasts until it breaks or Tess acts again.',
+    note: "Each ward lasts until it breaks or Tess's next turn.",
     lead: [[0.12, 'nock', 0.1]],
     blows: [
       { at: 1.1, input: 'hold', wt: 0, ward: 2.6, wind: -0.8, sfx: 'draw', sky: true, shellw: true,
@@ -597,7 +597,7 @@ const SPAR_ORDER = ['duel', 'bow', 'heal'];
 // (v0.27.0) the unmasked string: the old Passata, with no Marks
 // (2026-12-16, the user: "i think his unmasked should still be the q qte like mask on") unmasked, his basic is the same
 // Q string on the needle bar as masked; it just leaves no Marks (so no gold band either)
-MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Strike one enemy up to 4 times. A miss ends the chain.', note: "Simon cannot add Marks while Unmasked.", blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
+MOVES.duelChainBare = Object.assign({}, MOVES.duelString, { name: 'Passata (unmasked)', markBuild: false, hint: 'Strike one enemy up to 4 times. A miss ends the chain.', note: "This attack adds no Marks while Simon is Unmasked.", blows: MOVES.duelString.blows.map(b => Object.assign({}, b, { mark: 0 })) });
 MOVES.feint.markBuild = true; MOVES.waltz.markBuild = true;
 // (v0.89.1, plan 43) her songs' poses: she sways while the bell calls, and answers it on one side and then the other, riding
 // up off each toll. Only poses: every note is where it was.

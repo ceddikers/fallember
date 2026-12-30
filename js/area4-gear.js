@@ -55,7 +55,7 @@ const A4_MADE = {
     fx: { holdFast: 0.5 }, text: "Pushes delay the wearer's turn half as much.", fx5: { holdFast: 1 }, text5: "Pushes cannot delay the wearer's turn.",
     needs: [['tarRope', 5], ['saltIron', 4], ['wreckNail', 2]], embers: 420 },
   stewardJacket: { name: "Steward's Jacket", slot: 'armor', rar: 4, stat: { hp: 210, def: 18, res: 18, spd: 4 },
-    fx: { glare: 2 }, text: 'When the wearer swaps in, the nearest enemy gets Weak for 2 turns.', fx5: { glare: 3 }, text5: 'When the wearer swaps in, the nearest enemy gets Weak for 3 turns.',
+    fx: { glare: 2 }, text: 'When the wearer swaps in, the nearest enemy gets Weak for 2 turns, or 1 on a boss.', fx5: { glare: 3 }, text5: 'When the wearer swaps in, the nearest enemy gets Weak for 3 turns, or 2 on a boss.',
     needs: [['brassButton', 6], ['goodLinen', 4], ['candleEnd', 2]], embers: 400 },
   gullCharm: { name: 'Lucky Feather', slot: 'charm', rar: 4, stat: { spd: 6, crit: 4 },
     fx: { wakeFocus: 3 }, text: "The first time the wearer takes damage each fight, they gain 3 Focus.", fx5: { wakeFocus: 5 }, text5: "The first time the wearer takes damage each fight, they gain 5 Focus.",

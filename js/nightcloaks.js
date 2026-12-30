@@ -28,7 +28,8 @@ const Cloaks = {
   Fits.label = function (k, on) { return on === 'night' ? Cloaks.NAME[k] : la0.call(this, k, on); };
   Fits.wear = function (k, on, quiet) {
     const D = this.data(), C = Cloaks.data(); if (on === 'night') { if (!C.own[k]) return false; C.on[k] = true; if (D.on) D.on[k] = false; if (!quiet) Bank.save(); return true; }
-    C.on[k] = false; if (D.own[k]) return we0.call(this, k, on); if (!quiet) Bank.save(); return !on;
+    if (on && !D.own[k]) return false;
+    C.on[k] = false; if (D.own[k]) return we0.call(this, k, on, quiet); if (!quiet) Bank.save(); return true;
   };
   if (typeof Looks !== 'undefined') { const k0 = Looks.key; Looks.key = function (k) { return k0.call(this, k) + (Cloaks.worn(k) ? '*' : ''); }; }
 }

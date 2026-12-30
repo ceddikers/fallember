@@ -275,7 +275,7 @@ Object.assign(SceneA, {
     if (N) {
       const L = N.L, top = AH - BAR - 74, face = L.who && TalkFaces.has(L.who), right = !!this.RIGHT[L.who];
       g.save(); g.globalAlpha = N.a;
-      if (face) uiTalkBust(L.who, L.mood, right, top + 4);          // (2026-12-11: the cut-out stands on the box)
+      if (face) uiTalkBust(L.who, L.mood, right, top + 4, { n: N.n, text: L.text });          // (2026-12-11: the cut-out stands on the box)
       r2Panel(g, 24, top + 4, AW - 48, 64, { lean: 12 });
       const x = 56, w = AW - 56 - 64;
       if (L.who) uiNameTag(L.tag || this.NAMES[L.who] || L.who.toUpperCase(), x, top + 12);

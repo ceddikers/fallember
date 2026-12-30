@@ -90,7 +90,7 @@ KITS.brack = { name: 'Brack', art: 'brack', boss: true, hp: 43000, stats: { str:
     if (!m.n || u.brcWas) return sfkSay(u, 'brcDraw'); return sfkPick(F, u, [['brcDraw', 0.7], ['brcShore', 1], ['brcBrittle', 1.1], ['brcWalk', 1], ['brcHand', 1], ['brcThru', 1.1]]);
   } };
 {
-  const late = (F, h, n) => { if (h !== F.turn) h.next += (100 / h.spd) * BRC_LATE * n; };
+  const late = (F, h, n) => fightShiftPending(F, h, BRC_LATE * n);
   // one step more, or one less
   const put = (F, h, n, by) => { const was = h.brcSalt || 0, now = clamp(was + n, 0, BRC_STEPS); if (now === was) return 0; h.brcSalt = now; late(F, h, now - was); fightEmit(F, n > 0 ? 'brcSalt' : 'brcCrack', { unit: h, n: now, by }); return now - was; };
   globalThis.brcPut = put;
@@ -100,12 +100,10 @@ KITS.brack = { name: 'Brack', art: 'brack', boss: true, hp: 43000, stats: { str:
   const fu0 = fightUpdate; fightUpdate = function (F) {
     const a = F.act; if (a && a.id === 'brcTide' && !F.brcHalf && F.t >= a.t0 + BRC_TD.two) { F.brcHalf = true; a.actor.brcOut = false; a.actor.brcWas = false; fightEmit(F, 'brcHalf', { unit: a.actor }); } return fu0.apply(this, arguments);
   };
-  // every turn of yours that you take with it on you, the next one's later
-  const en0 = fightEndAction; fightEndAction = function (F) { const a = F.act, u = a && a.actor, r = en0.apply(this, arguments); if (u && u.side === 'hero' && !u.down && u.brcSalt && !a.free && !F.over) u.next += (100 / u.spd) * BRC_LATE * u.brcSalt; return r; };
   const fr0 = fightResolve; fightResolve = function (F, a, b) {
     const u = a.actor, his = brcIs(u) && b.grade && !b.brcSeen, h = b.tgt || a.target; if (his) b.brcSeen = true; const r = fr0.apply(this, arguments); if (!his || !h) return r;
     if (b.grade === 'clean') {
-      if ((h.brcSalt || 0) > 0 && put(F, h, -1, u) && !u.down) { const d = Math.max(1, Math.round(BRC_BITS * (h.lvl ? 1 : 1) * Math.max(1, (h.stats && h.stats.str || 40) / 24))); fightHurt(F, u, d); fightEmit(F, 'brcBits', { unit: u, from: h, dmg: d }); }
+      if ((h.brcSalt || 0) > 0 && put(F, h, -1, u) && !u.down) { const d = Math.round(BRC_BITS * Math.max(1, h.st.str / 24)); fightHurt(F, u, d); fightEmit(F, 'brcBits', { unit: u, from: h, dmg: d }); }
       if (b.def.brcHv && b.key !== 'dodge' && !u.down && !u.brcOut) { u.brcOut = true; fightEmit(F, 'brcBreak', { unit: u, by: h, L: b.L }); }
     } else if (!rfeOut(b) && !h.down) put(F, h, F.brcHalf ? 2 : 1, u); return r;
   };

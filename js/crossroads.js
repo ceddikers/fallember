@@ -734,7 +734,9 @@ const Crossroads = Object.assign(Object.create(CampScene), {
     if (DODGE_KEYS.has(code)) {
       // skip to the choice, or to the end of what follows it
       Sfx.play('uiBack');
-      this.t0 = App.wall - (this.phase === 'intro' ? this.T.choice : this.out);
+      // A second skip during the fade must not send the scene back to its start.
+      const target = this.phase === 'intro' ? this.T.choice : this.out;
+      if (Number.isFinite(target) && t < target) this.t0 = App.wall - target;
       return true;
     }
     if (!ACT_KEYS.has(code)) return true;

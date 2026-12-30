@@ -56,10 +56,7 @@ function bzFree(x, y, c, over) {
 }
 const bzRot = (o, a, x, y) => { const c = Math.cos(a * D2R), s = Math.sin(a * D2R); return { x: o.x + x * c - y * s, y: o.y + x * s + y * c }; };
 // smooth noise, 0 .. 1
-function bzNoise(x, y, s) {
-  const X = Math.floor(x), Y = Math.floor(y), u = smooth(x - X), v = smooth(y - Y);
-  return lerp(lerp(hash2(X, Y, s), hash2(X + 1, Y, s), u), lerp(hash2(X, Y + 1, s), hash2(X + 1, Y + 1, s), u), v);
-}
+function bzNoise(x, y, s) { return cellNoise(x, y, s); }
 // the fire: one body of heat standing on (cx, cy), half as wide as w at its foot, about h high; hot at the heart, wisps only
 // at the top, drifting back
 function bzFire(cx, cy, w, h, t, seed, wind = -0.12) {

@@ -108,9 +108,9 @@ const TwoNight = Object.create(LightsOut, Object.getOwnPropertyDescriptors({
     this.S = []; this.E = []; this.C = []; const T = this.T = {}, I = id => this.li(id);
     T.walk = 0.6; T.arrive = T.walk + 150 / XR.V + 0.4; T.out = []; T.hush = T.arrive - 2.4; T.up = T.wane = T.rise = T.arm = T.sit = T.wake = T.gift = T.leave = T.b = Infinity; T.p = [];
     this.wait = (i, t) => {
-      if (i === 0) return 1.8;
-      if (i === I('stop')) return Math.max(t, T.hush + 1.5);
-      if (i === I('both')) { T.up = t + 0.2; T.wane = T.up + 1.6; return T.up + 6.0; }          // (nobody says anything while it comes up)
+      if (i === 0) t = 1.8;          // (whoever is there to say the first of them)
+      if (['stop', 'his', 'hers', 'which'].some(id => i === I(id))) t = Math.max(t, T.hush + 1.5);          // (once the rain has stopped, whoever is the first to say something about it)
+      if (T.up > 1e6 && (i === I('both') || i === I('ask') || i === I('met'))) { T.up = Math.max(t, T.hush + 1.5) + 0.2; T.wane = T.up + 1.6; return T.up + 6.0; }          // (nobody says anything while it comes up; without Sophie to say so, it comes up all the same)
       if (i === I('met')) return t + 0.4; if (i === I('ans')) return t + 0.5;
       return t;
     };
@@ -120,7 +120,7 @@ const TwoNight = Object.create(LightsOut, Object.getOwnPropertyDescriptors({
   branch(go) {
     const t = this.clock(), T = this.T, i0 = this.LINES.length; this.go = go; T.b = t;
     this.LINES = this.LINES.concat(this.cast(go === 'fight' ? this.FIGHT : this.BACK)); const at = id => this.li(id);
-    this.wait = (i, u) => { if (go === 'fight' && i === at('which')) { T.arm = u - 0.2; return u + 0.4; } if (go === 'back' && i === at('come')) { T.leave = this.E[i - 1] - 0.4; return u; } return u; };
+    this.wait = (i, u) => { if (go === 'fight' && T.arm > 1e6 && (this.LINES[i].id === 'which' || i === at('be'))) { T.arm = u - (i === at('be') ? 1.2 : 0.2); return i === at('which') ? u + 0.4 : u; } if (go === 'back' && T.leave > 1e6 && (i === at('come') || i === at('told'))) { T.leave = this.E[i - 1] - 0.4; return u; } return u; };
     const end = this.times(i0, t), o = at('one'); if (go === 'fight' && o > 0) { T.rise = this.S[o] - 0.1; }
     if (go === 'fight') this.out = end + 0.9; else this.out = Math.max(end, T.leave + 6.4); this.len = this.out + 1.0; this.phase = 'branch';
   },

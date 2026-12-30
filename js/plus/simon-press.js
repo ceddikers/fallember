@@ -16,9 +16,9 @@ if (typeof SiM !== 'undefined' && MOVES.feint) {
   // the ultimates: all of them end on a hit that spends everything
   SiM.combo.add('lastCurtain').add('callLion').add('callLancet');
   for (const [id, n] of [['lastCurtain', 5], ['callLion', 7], ['callLancet', 6]]) { const m = MOVES[id]; if (!m) continue; m.combo = { pcKeys: n }; delete m.keyed; delete m.qte; }
-  const say = (id, hint, note) => { if (MOVES[id]) { MOVES[id].hint = hint; MOVES[id].note = note + ' Finish the keys in time for one more hit.'; } };
-  say('lastCurtain', 'Enter 5 keys in order. Five hits deal massive damage to one enemy.', 'Each of the first 4 hits adds 1 Mark. The last one spends them all for +30% damage per Mark.');
-  say('callLion', 'Enter 7 keys in order. The lion hits all enemies 7 times.', 'The first 6 hits add 1 Mark each to every enemy. The last one spends them all for +30% damage per Mark.');
-  say('callLancet', 'Enter 6 keys in order. The glass angel hits all enemies 7 times.', 'The first 5 hits add 1 Mark each to every enemy. The next one spends them all for +30% damage per Mark.');
+  const say = (id, hint, note) => { if (MOVES[id]) { MOVES[id].hint = hint; MOVES[id].note = /one more hit/.test(note) ? note : note + ' Finish the keys in time for one more hit.'; } };
+  say('lastCurtain', 'Enter 5 keys in order. Five hits deal massive damage to one enemy.', 'Finish the keys in time to add 1 Mark with each of the first 4 hits and land one more hit. The fifth hit spends all Marks for +30% damage per Mark.');
+  say('callLion', 'Enter 7 keys in order. The lion hits all enemies 7 times.', 'Finish the keys in time to add 1 Mark to every enemy with each of the first 6 hits and land one more hit. The seventh hit spends all Marks for +30% damage per Mark.');
+  say('callLancet', 'Enter 6 keys in order. The glass angel hits all enemies 7 times.', 'Finish the keys in time to add 1 Mark to every enemy with each of the first 5 hits and land one more hit. The sixth hit spends all Marks for +30% damage per Mark.');
   if (MOVES.brilliant) say('brilliant', MOVES.brilliant.hint, 'The last hit gains 30% damage per Mark.');
 }

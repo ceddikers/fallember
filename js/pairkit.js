@@ -95,10 +95,12 @@ const Duo = {
 
   // ---------------------------------------------------------------- pixels
   // W x H pixels at (x0, y0), each fn(x, y) in stage pixels gives a packed colour, or 0 for none
-  raster(q, x0, y0, W, H, fn) {
+  raster(q, x0, y0, W, H, fn, fill) {
     x0 = Math.round(x0); y0 = Math.round(y0); W = Math.round(W); H = Math.round(H);
     const L = -8, X0 = Math.max(L, x0), Y0 = Math.max(L, y0), X1 = Math.min(AW + 8, x0 + W), Y1 = Math.min(AH + 8, y0 + H), w = X1 - X0, h = Y1 - Y0; if (w <= 0 || h <= 0) return;
-    const B = this.buf(w, h), D = B.D, bw = B.w; for (let y = 0; y < h; y++) { const r = y * bw; for (let x = 0; x < w; x++) D[r + x] = fn(X0 + x, Y0 + y); }
+    const B = this.buf(w, h), D = B.D, bw = B.w;
+    if (!fn) fill(D, bw, X0, Y0, w, h);
+    else for (let y = 0; y < h; y++) { const r = y * bw; for (let x = 0; x < w; x++) D[r + x] = fn(X0 + x, Y0 + y); }
     B.g.putImageData(B.im, 0, 0, 0, 0, w, h); q.drawImage(B.c, 0, 0, w, h, X0, Y0, w, h);
   },
   buf(w, h) { const k = w > 340 || h > 200 ? 'big' : 'small', W = k === 'big' ? AW + 16 : 340, H = k === 'big' ? AH + 16 : 200; let B = this['_' + k]; if (!B) { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), im = g.createImageData(W, H); B = this['_' + k] = { c, g, im, D: new Uint32Array(im.data.buffer), w: W, h: H }; } return B; },
@@ -226,7 +228,40 @@ const Duo = {
   // it running over something: n short arcs that jump from place to place round (x, y), rx and ry its size
   crackle(q, T, x, y, rx, ry, n, o = {}) { const f = Math.floor(T * (o.hz || 15)), sd = o.seed || 1; for (let i = 0; i < n; i++) { if (hash2(f, i, sd + 60) > 0.8) continue; const a = TAU * hash2(f, i, sd + 61), b = a + (hash2(f, i, sd + 62) < 0.5 ? -1 : 1) * (0.7 + 1.1 * hash2(f, i, sd + 63)), P = []; for (let k = 0; k <= 4; k++) { const c = lerp(a, b, k / 4), r = 0.82 + 0.4 * Math.sin(k / 4 * Math.PI) * hash2(f, i, sd + 64); P.push([x + Math.cos(c) * rx * r, y + Math.sin(c) * ry * r]); } this.bolt(q, P, { w: (o.w || 3) * (0.6 + 0.7 * hash2(f, i, sd + 65)), R: o.R, forks: o.forks == null ? 0.3 : o.forks, seed: f * 7 + i + sd, taper: 0.8 }); } },
   // light falling on the ground round (x, y): steps of a colour, the ground showing through, its edge broken up
-  pool(q, x, y, r, R, a = 1, sq = 0.3) { const n = R.length, C = R.map((c, i) => this.hex(c, Math.round(255 * (0.2 + 0.42 * (i + 1) / n)))); this.raster(q, x - r, y - r * sq, r * 2, r * 2 * sq, (X, Y) => { const d = Math.hypot(X - x, (Y - y) / sq) / r, v = (1 - d) * a + (this.nz(X * 0.06, Y * 0.13) - 0.5) * 0.22 * a; if (v <= 0.03) return 0; const k = v * n + (bayer(X, Y) - 0.5) * 0.9; return k < 0 ? 0 : C[Math.min(n - 1, k | 0)]; }); },
+  pool(q, x, y, r, R, a = 1, sq = 0.3) {
+    const n = R.length, C = R.map((c, i) => this.hex(c, Math.round(255 * (0.2 + 0.42 * (i + 1) / n))));
+    // A stationary glow changes strength every frame. Raster visits the same
+    // clipped pixels in order. Keep both terms separate for the dither thresholds.
+    const w = r * 2, h = w * sq, count = Math.round(w) * Math.round(h);
+    const keep = count >= 1024 && count <= 65536 && w > 0 && h > 0;
+    const last = this._pool, reuse = keep && last && last.x === x && last.y === y && last.r === r && last.sq === sq;
+    let data = last && last.data, i = 0;
+    if (keep && !reuse) {
+      if (!data || data.length < count * 2) data = new Float64Array(Math.min(131072, count * 2 + 8192));
+      this._pool = { x, y, r, sq, data };
+    }
+    // Work a row at a time. The vertical distance and noise coordinate
+    // stay fixed across the row, even for a moving light.
+    this.raster(q, x - r, y - r * sq, w, h, null, (D, stride, x0, y0, width, height) => {
+      for (let row = 0; row < height; row++) {
+        const Y = y0 + row, dy = (Y - y) / sq, ny = Y * 0.13, base = row * stride;
+        for (let col = 0; col < width; col++) {
+          const X = x0 + col;
+          let falloff, noise;
+          if (reuse) { falloff = data[i++]; noise = data[i++]; }
+          else {
+            falloff = 1 - Math.hypot(X - x, dy) / r;
+            noise = (this.nz(X * 0.06, ny) - 0.5) * 0.22;
+            if (keep) { data[i++] = falloff; data[i++] = noise; }
+          }
+          const v = falloff * a + noise * a;
+          if (v <= 0.03) { D[base + col] = 0; continue; }
+          const k = v * n + (bayer(X, Y) - 0.5) * 0.9;
+          D[base + col] = k < 0 ? 0 : C[Math.min(n - 1, k | 0)];
+        }
+      }
+    });
+  },
   // the place's own painted floor (or sky), read once: where test(r, g, b, x, y) is true. m.has(x, y)
   mask(name, test, y0 = FLOOR_TOP) { const k = Stage.field + name; let m = this._mk[k]; if (m) return m; const c = Stage.bg, M = Stage.M, W = c.width, H = c.height, D = c.getContext('2d').getImageData(0, 0, W, H).data, B = new Uint8Array(W * H); for (let y = Math.max(0, y0 + M); y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (test(D[i], D[i + 1], D[i + 2], x - M, y - M)) B[y * W + x] = 1; } return (this._mk[k] = m = { B, W, H, M, has: (x, y) => { x += M; y += M; return x >= 0 && y >= 0 && x < W && y < H && B[y * W + x] === 1; } }); }, _mk: {},
 
@@ -271,6 +306,10 @@ const Duo = {
   inkNow(S, T) { if (this.calm() || !S.K.ink) return null; for (const e of S.K.ink) if (T >= e[0] && T < e[0] + STEP * 3) return { k: Math.min(2, Math.floor((T - e[0]) / STEP + 1e-4)), o: e[1] }; return null; },
   draw(layer, g, t) { const S = this.live(); if (!S) return; const T = t - S.t0, f = S.K[layer]; if (T < 0 || t > PairScene.backAt(S) + PS_CLOSE) return; if (f) Lens.chunky(q => f(q, T, S)); },
 };
+
+// Fire uses the same million noise samples as the pair moves. Build them once
+// while the browser is idle during loading. nz() still works on an early hit.
+if (typeof requestIdleCallback === 'function') requestIdleCallback(() => Duo.mkNoise());
 
 // ---------------------------------------------------------------- the enemies, thrown about
 // Each has a list of what happens to it, in order; each one starts from wherever the one before had got it to. A huge one moves less and doesn't tumble.

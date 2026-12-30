@@ -18,7 +18,7 @@ Object.assign(MOVES, {
   ventShot: {
     name: 'Vent Shot', who: 'archer', lore: 'beetle', ranged: true, cost: 3, delay: 1.2, kind: 'hold', noCut: true, vs: true,
     hint: 'Use up Burn for a stronger second hit.',
-    note: 'Hit one enemy twice. The second hit scales with Burn stacks and is weak without them.',
+    note: 'Hit one enemy twice. 2 Burn stacks double the second hit and 3 triple it. It is weak without Burn.',
     lead: [[0.14, 'vsKneel', 0.14], [0.4, 'vsScrape', 0.22, 'in']],
     blows: [
       { at: 1.3, input: 'hold', wt: 5, str: 0.9, shaft: true, vs: 1, fly: 0.06, wind: -0.72, sfx: 'draw', notch: 0.56,
@@ -34,8 +34,8 @@ Object.assign(MOVES, {
   // She puts a hand over her eyes to follow it up, then points at the floor where it will be, and it is.
   rodArrow: {
     name: 'Rod Arrow', who: 'archer', lore: 'rodbearer', ranged: true, cost: 1, delay: 0.9, kind: 'hold', noCut: true, el: 'storm', ra: true,
-    hint: 'Make one enemy vulnerable to lightning.',
-    note: 'Light damage. Time the release to boost Storm damage against it by 40% for 3 turns.',
+    hint: 'Make Storm moves hit one enemy harder.',
+    note: 'Light damage. Time the release to raise Storm damage against the enemy by 40% for 3 turns.',
     lead: [[0.16, 'raPick', 0.16], [0.36, 'raWind', 0.14]],
     blows: [
       { at: 1.15, input: 'hold', beat: true, wt: 0, ra: 1, wind: -0.66, sfx: 'draw', notch: 0.54,
@@ -53,7 +53,7 @@ Object.assign(MOVES, {
   snatch: {
     name: 'Snatch', who: 'archer', lore: 'gleaner', ranged: true, cost: 2, delay: 1, kind: 'hold', noCut: true, nb: true,
     hint: 'Steal a buff with the second hit.',
-    note: "Take Haste, Protect, Shell, Regen or Revive. With no buff to steal, Tess gains 2 Focus.",
+    note: "Time the release to take Haste, Shell, Protect, Regen or Revive. With no buff to steal, Tess gains 2 Focus.",
     lead: [[0.14, 'nbHook', 0.14]],
     blows: [
       { at: 0.95, input: 'hold', wt: 5, str: 1.0, shaft: true, nb: 1, fly: 0.07, wind: -0.64, sfx: 'draw', notch: 0.5,

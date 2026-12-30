@@ -90,7 +90,7 @@ KITS.onefell = { name: 'The One Who Fell', art: 'onefell', elite: true, hp: 2650
   fightNextTurn = function (F) { for (const u of F.units) if (oflIs(u) && !u.down && !u.oflUsed && !u.oflDue && u.hp <= 1) { u.oflDue = true; u.broken = false; u.stag = 0; u.fx = {}; u.next = Math.min(...F.units.filter(q => !q.down && !q.passive).map(q => q.next)) - 1e-6; fightEmit(F, 'oflKnee', { unit: u }); } return nt0(F); };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'oflHim', name: 'Your Own Moves', icon: 'oflHim', short: 'It uses the skills Ash has on. Block one CLEAN twice and it starts skipping cuts.', full: 'The One Who Fell fights with the skills Ash has equipped right now, with the same timing. Once you\'ve blocked the same move CLEAN twice, it starts leaving out one of the cuts. Its sword goes dark on the one it\'s going to skip, so don\'t press for that one. It has more health the more runs you\'ve lost.' },
+  { id: 'oflHim', name: 'Your Own Moves', icon: 'oflHim', short: 'It uses {hero}\'s equipped skills. Blocking one CLEAN twice makes it skip cuts.', full: 'The One Who Fell fights with the skills {hero} has equipped, with the same timing. Once the same move has been blocked CLEAN twice, it starts leaving out one of the cuts. Its sword goes dark on the cut it will skip. Do not press for that cut. It has more HP the more runs have been lost.' },
   { id: 'oflUp', name: 'Not Yet', icon: 'oflUp', short: 'Gets back up once after falling.', full: 'The first time the One Who Fell runs out of HP, it gets back up with a quarter of its HP.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function oflStatuses(F, u, add) { if (!oflIs(u) || u.down) return; add('oflHim'); if (!u.oflUsed) add('oflUp'); }

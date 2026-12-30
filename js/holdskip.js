@@ -19,12 +19,15 @@ const HoldSkip = {
   tick() {
     if (typeof gameWindowOpen === 'function' && gameWindowOpen()) { this.downAt = null; return; }
     if (this.downAt == null || this.k() < 1) return;
-    const code = this.code; this.downAt = null;
+    const code = this.code, controller = this.controller; this.downAt = null;
     // (after this frame is drawn: the scene ends between frames, as it would on a real press)
     setTimeout(() => {
       if (!this.shown() || gameWindowOpen()) return;
       this.passing = true;
-      try { window.dispatchEvent(new KeyboardEvent('keydown', { code, key: 'Shift', bubbles: true })); }
+      try {
+        if (controller) padSend('keydown', code, true);
+        else window.dispatchEvent(new KeyboardEvent('keydown', { code, key: 'Shift', bubbles: true }));
+      }
       finally { this.passing = false; }
     }, 0);
   },
@@ -69,15 +72,19 @@ const HoldSkip = {
   }
 
   // the key: caught before the game hears it (capture listeners on window run first)
-  const skipKey = e0 => !e0.pad && typeof DODGE_KEYS !== 'undefined' && DODGE_KEYS.has(typeof keyFrom === 'function' ? keyFrom(e0.code) : e0.code);
+  // Controller buttons have already been mapped. Mouse clicks on the
+  // shortcut send the same logical key, but should still skip in one click.
+  const skipKey = e => (!e.pad || e.controller) && typeof DODGE_KEYS !== 'undefined' &&
+    DODGE_KEYS.has(!e.pad && typeof keyFrom === 'function' ? keyFrom(e.code) : e.code);
   window.addEventListener('keydown', e0 => {
     if (HoldSkip.passing) return;
     if (HoldSkip.downAt != null && e0.code === HoldSkip.code) { e0.preventDefault(); e0.stopImmediatePropagation(); return; }          // held: its repeats
     if (e0.repeat || !skipKey(e0) || !HoldSkip.shown() || (typeof gameWindowOpen === 'function' && gameWindowOpen())) return;
     if (e0.metaKey || e0.ctrlKey || e0.altKey) return;
     e0.preventDefault(); e0.stopImmediatePropagation();
-    HoldSkip.downAt = HoldSkip.now(); HoldSkip.code = e0.code;
+    HoldSkip.downAt = HoldSkip.now(); HoldSkip.code = e0.code; HoldSkip.controller = !!e0.controller;
   }, true);
-  window.addEventListener('keyup', e0 => { if (e0.code === HoldSkip.code) HoldSkip.downAt = null; }, true);
+  window.addEventListener('keyup', e0 => { if (e0.code === HoldSkip.code && !!e0.controller === HoldSkip.controller) HoldSkip.downAt = null; }, true);
+  window.addEventListener('gamepaddisconnected', () => { if (HoldSkip.controller) HoldSkip.downAt = null; });
   window.addEventListener('blur', () => { HoldSkip.downAt = null; });
 }

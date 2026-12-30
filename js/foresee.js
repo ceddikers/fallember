@@ -173,4 +173,4 @@ Menu.predict = function (m, u) {
 };
 
 // His free last hit (js/herofin.js) said on the card of every move that has one.
-if (typeof HERO_FIN !== 'undefined') for (const id in HERO_FIN) { const m = MOVES[id]; if (m && m.who === 'hero' && m !== MOVES[KITS.hero.basic] && !/one more hit/.test(m.note || '')) m.note = (m.note ? m.note + ' ' : '') + (id === 'everyEmber' ? 'Hit every key' : id === 'splitSecond' || m.blows && m.blows.filter(b => b.input !== 'auto' && !b.beat).length === 1 ? 'Make the hit' : 'Get every press') + ' Clean for one more hit.'; }
+if (typeof HERO_FIN !== 'undefined') for (const id in HERO_FIN) { const m = MOVES[id]; if (m && m.who === 'hero' && m !== MOVES[KITS.hero.basic] && !/one more hit/.test(m.note || '')) m.note = (m.note ? m.note + ' ' : '') + (id === 'everyEmber' ? 'Enter every key' : id === 'splitSecond' || m.blows && m.blows.filter(b => b.input !== 'auto').length === 1 ? 'Make the hit Clean' : 'Get every press Clean') + ' for one more hit.'; }

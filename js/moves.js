@@ -68,8 +68,8 @@ const MOVES = {
   // The same beats as the test move, which the beat strips and the bot already proved.
   heroChain: {
     name: 'Three cuts', who: 'hero', reach: 58,
-    hint: 'Cut one enemy 3 times. Clean presses build Focus and Heat.',
-    note: 'Land all 3 cleanly for one more hit.',
+    hint: 'Cut one enemy up to 3 times. A miss ends the chain.',
+    note: 'Clean presses build Focus and Heat. Land all 3 cleanly for one more hit.',
     // a held crouch, then a burst that brakes into place (fast start, slowing down)
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
@@ -108,7 +108,7 @@ const MOVES = {
   risingEmber: {
     name: 'Rising Ember', who: 'hero', reach: 56, cost: 2, delay: 1.4, kind: 'press', el: 'fire',
     power: 1.1,          // (v0.80.0) it dealt less over time than Blazing Rush (same cost, which also Burns); now a little more
-    hint: 'Two rising cuts deal massive damage to one enemy.',
+    hint: 'Two rising cuts deal massive damage to one enemy. A miss ends the chain.',
     note: 'Time both hits to delay its next turn.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
@@ -149,7 +149,7 @@ const MOVES = {
   lastEmber: {
     name: 'Last Ember', who: 'hero', reach: 56, cost: 6, delay: 1.5, power: ULT_POWER.hero, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
     hint: 'Five cuts for massive damage to one enemy. Press both charge keys, then each key as the ember lands.',
-    note: 'Time both charges for full power.',
+    note: 'Hit both charge keys Clean for full power.',
     // (dashAt: when he pushes off: after the charge)
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     // (v0.15.3, the user: "two buttons can be at the initial charge but the rest can be while attacking and
@@ -191,7 +191,7 @@ const MOVES = {
   // the same blow lands on each). Weaker on one enemy than Rising Ember, far better on three.
   cinderWheel: {
     name: 'Cinder Wheel', who: 'hero', reach: 56, cost: 3, delay: 1.15, power: 1.1, kind: 'press', el: 'fire', all: true,
-    hint: 'Sweep through all enemies twice. Quick recovery.',
+    hint: 'Sweep through all enemies twice. A miss ends the chain.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.62, input: 'press', wt: 6, str: 0.88, mag: 0.31, wind: -0.22, sfx: 'windB', wheel: 1,
@@ -305,7 +305,7 @@ const MOVES = {
     // together and build the net, a node a key, in a quick run; a second later E comes up alone and drops it
     qte: { groups: [[0, 1, 2, 3], [4]], style: 'burst' },
     hint: 'Strike one enemy with lightning for massive damage.',
-    note: 'All Clean breaks 1 plate and paralyzes the main target for 2 turns (1 on bosses).',
+    note: 'All Clean breaks 1 shell plate and paralyzes the main target for 2 turns (1 on bosses).',
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     // (2026-12-13) its four keys 0.28 s apart, not 0.22: the spark had no time to be seen landing
     blows: [
@@ -337,7 +337,7 @@ const MOVES = {
     // (v0.15.3) heavy stamps, slow and wide apart; (v0.15.7) all three big keys come up as one set
     qte: { groups: [[0, 1, 2]], style: 'stamp' },
     hint: 'Give each ally a ward that absorbs damage.',
-    note: 'Each ward lasts until it breaks or Sophie acts again.',
+    note: "Each ward lasts until it breaks or Sophie's next turn.",
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [
       { at: 0.74, input: 'w', beat: true, wt: 0, wind: -0.1, sfx: 'rune',

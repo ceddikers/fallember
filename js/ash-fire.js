@@ -48,15 +48,49 @@ const AF = {
     const n = pts.length - 1, from = o.from || 0, to = o.to == null ? 1 : o.to, age = o.age || 0, eat = clamp(age / (o.life || 0.45), 0, 1), side = o.side || 0; if (n < 1 || to - from < 0.02 || eat >= 1 || W < 0.6) return;
     const C = Duo.ramp(o.R || this.pal()), sd = o.seed || 0, hot = o.hot || 1, lick = (o.licks == null ? 10 : o.licks) * (0.4 + 0.9 * this.s01(age / 0.16)), pk = o.peak || 0.62, len = []; let L = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < n; i++) { const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); len.push(d); L += d; } for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
     x0 = Math.max(-12, Math.floor(x0 - W - 3)); x1 = Math.min(AW + 12, Math.ceil(x1 + W + 3)); y0 = Math.max(-60, Math.floor(y0 - W - lick * 1.7 - 3)); y1 = Math.min(AH + 12, Math.ceil(y1 + W + 3)); const w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return;
-    const sz = w * h; let H = this._H; if (!H || H.length < sz) { H = this._H = new Float32Array(sz + 6000); this._E = new Float32Array(sz + 6000); } const E = this._E; H.fill(-9, 0, sz); E.fill(0, 0, sz); const N = Math.ceil(L * 1.5), thin = 1 - 0.75 * eat;
-    let i = 0, d0 = 0; for (let s = 0; s <= N; s++) {
+    const sz = w * h, N = Math.ceil(L * 1.5), thin = 1 - 0.75 * eat;
+    let H = this._H; if (!H || H.length < sz) H = this._H = new Float32Array(sz + 6000);
+    H.fill(-9, 0, sz);
+    // During the first few frames of a sweep only a short section has been
+    // reached. Flames rise straight up from it, never into adjacent columns.
+    let left = w, right = -1, top = h, bottom = -1, i = 0, d0 = 0; for (let s = 0; s <= N; s++) {
       const k = s / N, d = k * L; if (k < from || k > to) continue; while (i < n - 1 && d > d0 + len[i]) { d0 += len[i]; i++; } const m = len[i] ? (d - d0) / len[i] : 0, A = pts[i], B = pts[i + 1], z = lerp(A[2] || 0, B[2] || 0, m); if (side && z * side < 0) continue;
       const x = lerp(A[0], B[0], m), y = lerp(A[1], B[1], m), nx = -(B[1] - A[1]) / (len[i] || 1), ny = (B[0] - A[0]) / (len[i] || 1), f = (k - from) / (to - from), sh = f < pk ? (f / pk) ** 0.9 : Math.pow(1 - (f - pk) / (1 - pk), 0.6), hw = Math.max(0.6, W * sh * thin * (0.86 + 0.28 * Duo.nz(d * 0.06 + sd, T * 3)));
-      const M = Math.ceil(hw * 1.7); for (let j = -M; j <= M; j++) { const v = j / 1.7, a = v / hw; if (a < -1 || a > 1) continue; const X = Math.round(x + nx * v) - x0, Y = Math.round(y + ny * v) - y0; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const q0 = Y * w + X, e = a * hot, st = Duo.nz(d * 0.045 + sd - T * 5, v * 0.42 + 9), val = 0.62 + 0.42 * e + (st - 0.5) * 0.75 + (f > 0.86 ? 0.14 : 0) - (1 - f) * 0.24 - eat * 0.55 + (hw < 1.6 ? 0.3 : 0); if (val > H[q0]) { H[q0] = val; E[q0] = 1; } }
+      const M = Math.ceil(hw * 1.7), u = d * 0.045 + sd - T * 5;
+      for (let j = -M; j <= M; j++) {
+        const v = j / 1.7, a = v / hw; if (a < -1 || a > 1) continue;
+        const X = Math.round(x + nx * v) - x0, Y = Math.round(y + ny * v) - y0; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        const q0 = Y * w + X, e = a * hot, st = Duo.nz(u, v * 0.42 + 9), val = 0.62 + 0.42 * e + (st - 0.5) * 0.75 + (f > 0.86 ? 0.14 : 0) - (1 - f) * 0.24 - eat * 0.55 + (hw < 1.6 ? 0.3 : 0);
+        if (val > H[q0]) {
+          H[q0] = val;
+          if (X < left) left = X;
+          if (X > right) right = X;
+          if (Y < top) top = Y;
+          if (Y > bottom) bottom = Y;
+        }
+      }
     }
-    // the fire going up off it: every pixel over the cut looks down for it
-    const up = Math.round(lick * 1.7), B2 = Duo.buf(w, h), D = B2.D, bw = B2.w; if (up > 1) for (let x = 0; x < w; x++) { let src = -1, sv = 0; for (let y = h - 1; y >= 0; y--) { const p = y * w + x; if (E[p]) { src = y; sv = H[p]; continue; } if (src < 0) continue; const r = src - y; if (r > up) { src = -1; continue; } const X = x + x0, Y = y + y0, nn = Duo.nz(X * 0.11 + sd, Y * 0.055 + T * 5.2), l = lick * (0.25 + 1.5 * nn), f = r / Math.max(1, l), val = Math.min(0.8, sv) * 0.86 - 0.1 - f * 0.72 + (Duo.nz(X * 0.24 + 5, Y * 0.1 + T * 8) - 0.5) * 0.5; if (f < 1.2 && val > 0.05) H[p] = val; } }
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const z = H[y * w + x]; D[y * bw + x] = z < 0.02 || (eat > 0.2 && Duo.nz((x + x0) * 0.12 + sd, (y + y0) * 0.12 + 7) < (eat - 0.2) * 1.05) ? 0 : AF.tone(C, z, x + x0, y + y0); }
+    if (right < 0 && q.globalCompositeOperation === 'source-over') return;
+    // Each pixel is visited once, bottom up. Anything above the -9 sentinel
+    // when we reach it came from the cut, so no second mask is needed.
+    const up = Math.round(lick * 1.7), B2 = Duo.buf(w, h), D = B2.D, bw = B2.w;
+    if (up > 1) top = Math.max(0, top - up);
+    if (up > 1) for (let x = left; x <= right; x++) {
+      let src = -1, sv = 0;
+      for (let y = bottom; y >= top; y--) {
+        const p = y * w + x;
+        if (H[p] > -9) { src = y; sv = H[p]; continue; }
+        if (src < 0) continue;
+        const r = src - y; if (r > up) { src = -1; continue; }
+        const X = x + x0, Y = y + y0, nn = Duo.nz(X * 0.11 + sd, Y * 0.055 + T * 5.2), l = lick * (0.25 + 1.5 * nn), f = r / Math.max(1, l);
+        if (f >= 1.2) continue;
+        const val = Math.min(0.8, sv) * 0.86 - 0.1 - f * 0.72 + (Duo.nz(X * 0.24 + 5, Y * 0.1 + T * 8) - 0.5) * 0.5;
+        if (val > 0.05) H[p] = val;
+      }
+    }
+    // Keep the original draw rectangle, including its transparent margin.
+    D.fill(0, 0, (h - 1) * bw + w);
+    for (let y = top; y <= bottom; y++) for (let x = left; x <= right; x++) { const z = H[y * w + x]; D[y * bw + x] = z < 0.02 || (eat > 0.2 && Duo.nz((x + x0) * 0.12 + sd, (y + y0) * 0.12 + 7) < (eat - 0.2) * 1.05) ? 0 : AF.tone(C, z, x + x0, y + y0); }
     B2.g.putImageData(B2.im, 0, 0, 0, 0, w, h); q.drawImage(B2.c, 0, 0, w, h, x0, y0, w, h);
   },
   // points for a swipe: a straight one with some bow; one round a body (a level cut that goes in front of them and behind them), from angle a0 to a1 in
@@ -70,11 +104,31 @@ const AF = {
   onBody(q, v, fn, box) {
     const st = v && v.st; if (!st || !st.w || v.alpha === 0) return; const w = st.w, h = st.h, fx = v.flip ? -1 : 1, sc = st.sc || 1; let c = this._c; if (!c) c = this._c = document.createElement('canvas'); if (c.width < w || c.height < h) { c.width = Math.max(c.width, w + 8); c.height = Math.max(c.height, h + 8); } const g = c.getContext('2d', { willReadFrequently: true });
     const B = box || [-1e4, -1e4, 1e4, 1e4], bx = fx < 0 ? [-B[2], -B[0]] : [B[0], B[2]], x0 = clamp(Math.floor((bx[0] - st.ox) / sc), 0, w), x1 = clamp(Math.ceil((bx[1] - st.ox) / sc) + 1, 0, w), y0 = clamp(Math.floor((B[1] - st.oy) / sc), 0, h), y1 = clamp(Math.ceil((B[3] - st.oy) / sc) + 1, 0, h), bw = x1 - x0, bh = y1 - y0; if (bw < 1 || bh < 1) return;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); const im = g.createImageData(bw, bh), D = new Uint32Array(im.data.buffer); for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) D[y * bw + x] = fn(((x + x0) * sc + st.ox) * fx, (y + y0) * sc + st.oy); g.putImageData(im, x0, y0); g.globalCompositeOperation = 'destination-in'; g.drawImage(st.c, 0, 0, w, h, 0, 0, w, h); g.globalCompositeOperation = 'source-over';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height);
+    // The same enemy can get several overlays on one hit. Keep one pixel buffer
+    // sized to the scratch canvas, uploading only the area painted this time.
+    let im = this._bodyImage;
+    if (!im || im.width < bw || im.height < bh) {
+      im = this._bodyImage = g.createImageData(c.width, c.height);
+      this._bodyPixels = new Uint32Array(im.data.buffer);
+    }
+    const D = this._bodyPixels;
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) D[y * im.width + x] = fn(((x + x0) * sc + st.ox) * fx, (y + y0) * sc + st.oy);
+    g.putImageData(im, x0, y0, 0, 0, bw, bh);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(st.c, x0, y0, bw, bh, x0, y0, bw, bh); g.globalCompositeOperation = 'source-over';
     Duo.blit(q, { c, w, h, ox: st.ox, oy: st.oy, sc }, v.x, v.y + (v.lift || 0), { flip: v.flip, roll: v.p && v.p.roll ? v.p.roll * D2R : 0, piv: v.p && v.p.piv });
   },
   // the light of a fire on their body: from the feet up, k how much (0 .. 1), h how far up it gets. They stay the colour they are; it's light, not paint
-  heat(q, v, k, h) { if (k <= 0.03) return; const st = v.st || {}, H = h || (st.h || 50) * (st.sc || 1) * 0.72, R = this.pal(), P = [[2, 56], [3, 70], [4, 78], [5, 84]].map(([i, a]) => Duo.hex(R[i], a)); this.onBody(q, v, (x, y) => { const a = Math.min(1, k) * 0.94 + y / H - bayer(x, y) * 0.24; return a <= 0 ? 0 : P[Math.min(3, a * 3.6 | 0)]; }); },
+  heat(q, v, k, h) {
+    if (k <= 0.03) return;
+    const st = v.st || {}, H = h || (st.h || 50) * (st.sc || 1) * 0.72, R = this.pal(), P = [[2, 56], [3, 70], [4, 78], [5, 84]].map(([i, a]) => Duo.hex(R[i], a));
+    const intensity = Math.min(1, k) * 0.94;
+    // The dither only subtracts light, so the rows above this height stay clear.
+    this.onBody(q, v, (x, y) => {
+      const a = intensity + y / H - bayer(x, y) * 0.24;
+      return a <= 0 ? 0 : P[Math.min(3, a * 3.6 | 0)];
+    }, H > 0 ? [-1e4, -H * intensity - 1, 1e4, 1e4] : null);
+  },
   // where a cut went through them: a line of light in their own body through (x, y) (from their feet), at angle a, that cools. k: 1 just now, 0 gone. w: how wide it's hot
   wound(q, v, x, y, a, k, w = 7) { if (k <= 0) return; const C = Duo.ramp(this.pal()), ca = Math.cos(a), sa = Math.sin(a), W = w * (0.35 + 0.65 * k), R = [C[2], C[3], C[4], C[5], C[6]]; this.onBody(q, v, (X, Y) => { const d = Math.abs(-(X - x) * sa + (Y - y) * ca) + (Duo.nz(X * 0.2, Y * 0.2) - 0.5) * 2.4; if (d > W) return 0; const z = (1 - d / W) * (0.4 + 0.75 * k); if (z < 0.22 && bayer(X, Y) > z * 4) return 0; return R[Math.min(4, z * 5 | 0)]; }); },
 

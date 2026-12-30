@@ -10,6 +10,13 @@ vm.runInContext(`
 if (TWEAK) eval(TWEAK);
 const at = kind => { const st = Object.assign({}, STATS0, KITS[kind].stats); let hp = KITS[kind].hp; for (const k of ['hp','str','mag','def','res','spd','crit']) { const g = lvAvgGain(kind, k, LV); if (k === 'hp') hp += g; else st[k] = (st[k] || 0) + g; } return { kind, hp, hpMax: hp, stats: st }; };
 const bad = {}, no = (k, s) => { const B = bad[k] = bad[k] || { n: 0, ex: [] }; B.n++; if (B.ex.length < 3) B.ex.push(s); };
+// Even when his next regular turn is due, a finished hand goes first.
+{
+  const F = makeFight({ name: 'Tie', heroes: [{ kind: 'hero', x: 232, y: FIGHT_Y }], enemies: [{ kind: 'dealer', x: 452, y: FIGHT_Y }] }, { seed: 26, windows: 'normal' });
+  F.phase = 'gap';
+  for (const u of F.units) { F.dlDone.add(u.id); u.next = F.now + (u.kind === 'dealer' ? 0 : 1); }
+  if (!F.forecast(2)[0].dlStrip) no('Showdown first on a tie', F.now);
+}
 let strip = [0, 0], during = [0, 0], mid = null;
 for (const [label, comp] of [['Ash alone', []], ['with Sophie', ['mage']], ['three', ['mage', 'duelist']]]) for (const skill of [0.4, 0.6, 0.8]) {
   const T = { show: 0, back: 0, tie: 0, house: 0, fold: 0, two: 0, hid: 0, full: 0, won: 0, stuck: 0, t: 0, pot: 0, big: 0, moves: {} };

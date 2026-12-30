@@ -4,32 +4,45 @@
 
 const CLB_G = ['#4c1206', '#a83408', '#f07818', '#ffc450', '#fff2b8'].map(PK);          // embers, dark to white hot
 const CLB_BONE = ['#4a3c38', '#8c7a6c', '#cfc0a8', '#fff6e0'].map(PK), CLB_DARK = PK('#1c0806');
-const clbNz = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j); return lerp(lerp(hash2(i, j, s), hash2(i + 1, j, s), u), lerp(hash2(i, j + 1, s), hash2(i + 1, j + 1, s), u), v); };
+const clbNz = (x, y, s) => cellNoise(x, y, s);
 const clbMix = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
 const clbOff = (a, x, y) => ({ x: a.x + x, y: a.y + y });
 const clbP = L => L.map(([x, y]) => ({ x, y }));
 // a frame parts hang from: o where it is, a its turn in degrees (plus: nose down)
 const clbFrame = (o, a = 0) => { const c = Math.cos(a * D2R), s = Math.sin(a * D2R), f = (x, y) => ({ x: o.x + x * c - y * s, y: o.y + x * s + y * c }); f.o = o; f.a = a; f.c = c; f.s = s; return f; };
 // hide in clumps of strokes along dir, over the light of a mass. (x, y): the point in the part's own frame
-const clbFur = (T, dir, seed = 1, len = 9, wid = 1.7) => (x, y, l) => {
-  const a = typeof dir === 'function' ? dir(x, y) : dir, u = x * Math.cos(a) + y * Math.sin(a), v = y * Math.cos(a) - x * Math.sin(a), lane = Math.floor(v / wid), off = hash2(lane, 3, seed) * len, k = (u + off) / len, f = k - Math.floor(k);
-  return T[clamp(Math.round(l * (T.length - 1) + (hash2(lane, Math.floor(k), seed) - 0.5) * 1.8 + (f > 0.74 ? 0.9 : f < 0.16 ? -0.9 : 0)), 0, T.length - 1)];
+const clbFur = (T, dir, seed = 1, len = 9, wid = 1.7) => {
+  const fn = typeof dir === 'function', n = T.length - 1; let c = fn ? 0 : Math.cos(dir), s = fn ? 0 : Math.sin(dir), l0 = NaN, k0 = NaN, off = 0, h = 0;          // (a lane's and a stroke's own numbers, kept till the next one)
+  return (x, y, l) => {
+    if (fn) { const a = dir(x, y); c = Math.cos(a); s = Math.sin(a); }
+    const u = x * c + y * s, v = y * c - x * s, lane = Math.floor(v / wid); if (lane !== l0) { l0 = lane; k0 = NaN; off = hash2(lane, 3, seed) * len; }
+    const k = (u + off) / len, K = Math.floor(k), f = k - K; if (K !== k0) { k0 = K; h = hash2(lane, K, seed); }
+    return T[clamp(Math.round(l * n + (h - 0.5) * 1.8 + (f > 0.74 ? 0.9 : f < 0.16 ? -0.9 : 0)), 0, n)];
+  };
 };
 // one solid body out of round lumps that run into each other, lit from above. B: [x, y, rx, ry, z, turn] in frame f
-const CLB_BUF = { H: new Float32Array(1) };
+const CLB_BUF = { H: new Float32Array(1), lo: new Int32Array(512), hi: new Int32Array(512) };
 function clbMass(f, B, paint) {
   const K = 0.45, L = B.map(([x, y, rx, ry, z, turn = 0]) => { const p = f(x, y), a = (turn + f.a) * D2R; return [p.x, p.y, rx, ry, z || Math.min(rx, ry), Math.cos(a), Math.sin(a)]; });
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y, rx, ry, , c, s] of L) { const hx = Math.hypot(rx * c, ry * s) + 1, hy = Math.hypot(rx * s, ry * c) + 1; x0 = Math.min(x0, x - hx); x1 = Math.max(x1, x + hx); y0 = Math.min(y0, y - hy); y1 = Math.max(y1, y + hy); }
   const [a0, b0, a1, b1] = prBox(x0, y0, x1, y1); if (a1 < a0 || b1 < b0) return; const W = a1 - a0 + 3, N = W * (b1 - b0 + 3); if (CLB_BUF.H.length < N) CLB_BUF.H = new Float32Array(N); const H = CLB_BUF.H; H.fill(0, 0, N);
+  const lo = CLB_BUF.lo, hi = CLB_BUF.hi, hh = b1 - b0 + 3, OX = PR.ox, OY = PR.oy; for (let y = 0; y < hh; y++) { lo[y] = 1e9; hi[y] = -1; }          // (how far each row is filled)
   for (const [bx, by, rx, ry, z, c, s] of L) {
-    const hx = Math.hypot(rx * c, ry * s), hy = Math.hypot(rx * s, ry * c), xa = Math.max(a0 - 1, Math.floor(bx - hx - PR.ox)), xb = Math.min(a1 + 1, Math.ceil(bx + hx - PR.ox)), ya = Math.max(b0 - 1, Math.floor(by - hy - PR.oy)), yb = Math.min(b1 + 1, Math.ceil(by + hy - PR.oy));
-    for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) { const dx = x + 0.5 + PR.ox - bx, dy = y + 0.5 + PR.oy - by, u = (dx * c + dy * s) / rx, v = (dy * c - dx * s) / ry, r = u * u + v * v; if (r < 1) H[(y - b0 + 1) * W + x - a0 + 1] += Math.exp(K * z * Math.sqrt(1 - r)); }
+    const hx = Math.hypot(rx * c, ry * s), hy = Math.hypot(rx * s, ry * c), xa = Math.max(a0 - 1, Math.floor(bx - hx - OX)), xb = Math.min(a1 + 1, Math.ceil(bx + hx - OX)), ya = Math.max(b0 - 1, Math.floor(by - hy - OY)), yb = Math.min(b1 + 1, Math.ceil(by + hy - OY)), Kz = K * z;
+    for (let y = ya; y <= yb; y++) {
+      const dy = y + 0.5 + OY - by, us = dy * s, vc = dy * c, q = y - b0 + 1, row = q * W - a0 + 1; let f0 = 0, f1 = -9;
+      for (let x = xa; x <= xb; x++) { const dx = x + 0.5 + OX - bx, u = (dx * c + us) / rx, v = (vc - dx * s) / ry, r = u * u + v * v; if (r < 1) { if (f1 === -9) f0 = x; f1 = x; H[row + x] += Math.exp(Kz * Math.sqrt(1 - r)); } else if (f1 !== -9) break; }
+      if (f1 !== -9) { f0 += 1 - a0; f1 += 1 - a0; if (f0 < lo[q]) lo[q] = f0; if (f1 > hi[q]) hi[q] = f1; }
+    }
   }
-  for (let i = 0; i < N; i++) if (H[i]) H[i] = Math.log(H[i]) / K + 0.01;
-  prPart();
-  for (let y = b0; y <= b1; y++) for (let x = a0; x <= a1; x++) {
-    const i = (y - b0 + 1) * W + x - a0 + 1, h = H[i]; if (!h) continue; const gx = (H[i + 1] - H[i - 1]) / 2, gy = (H[i + W] - H[i - W]) / 2, l = clamp((gx * 0.28 + gy * 0.78 + 0.5) / Math.hypot(gx, gy, 1) * 0.82 + 0.06, 0, 1);
-    const X = x + 0.5 + PR.ox - f.o.x, Y = y + 0.5 + PR.oy - f.o.y, c = paint(Math.round(X * f.c + Y * f.s), Math.round(Y * f.c - X * f.s), l), o = y * PR.SW + x; if (c) { PR.col[o] = c; PR.id[o] = PR.cur; }
+  for (let y = 0; y < hh; y++) for (let i = y * W + lo[y], e = y * W + hi[y]; i <= e; i++) if (H[i]) H[i] = Math.log(H[i]) / K + 0.01;
+  prPart(); const SW = PR.SW, col = PR.col, id = PR.id, cur = PR.cur, fx = f.o.x, fy = f.o.y, fc = f.c, fs = f.s;
+  for (let y = b0; y <= b1; y++) {
+    const q = y - b0 + 1, x0 = Math.max(a0, lo[q] + a0 - 1), x1 = Math.min(a1, hi[q] + a0 - 1), Y = y + 0.5 + OY - fy, ys = Y * fs, yc = Y * fc;
+    for (let x = x0; x <= x1; x++) {
+      const i = q * W + x - a0 + 1; if (!H[i]) continue; const gx = (H[i + 1] - H[i - 1]) / 2, gy = (H[i + W] - H[i - W]) / 2, l = clamp((gx * 0.28 + gy * 0.78 + 0.5) / Math.sqrt(gx * gx + gy * gy + 1) * 0.82 + 0.06, 0, 1);
+      const X = x + 0.5 + OX - fx, c = paint(Math.round(X * fc + ys), Math.round(yc - X * fs), l); if (c) { const o = y * SW + x; col[o] = c; id[o] = cur; }
+    }
   }
 }
 // a limb along points P with radii r, all one mass; its strokes ride on its first point and its own angle

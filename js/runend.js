@@ -182,6 +182,26 @@ const RunEnd = {
   on() { return RunUI.mode === 'over' && !!Run.s && !RunLoot.active(); },
   age() { return this.skip === RunUI.n ? 99 : UIA.since('run.screen', RunUI.n); },
   reporting() { return !!Run.s.battleReport && this.reportN === RunUI.n; },
+  practice() {
+    const s = Run.s;
+    if (!this.on() || s.result !== 'lost' || this.revealing() || this.reporting()) return;
+    return s.yardPractice;
+  },
+  train() {
+    const q = this.practice();
+    if (!q || App.screen !== 'run') return;
+    this.clearTargets(); Sfx.play('ui'); App.backTo = 'town'; App.auto = false;
+    if (q.move) YardDrill.start(q.foe, q.move, true);
+    else YardBoss.start(q);
+  },
+  practiceButton(age) {
+    const q = this.practice(); if (!q) return;
+    const x = 238, y = 294, w = 198, h = 22, hot = mouseIn(x, y, w, h);
+    const label = q.move ? 'Practice ' + MOVES[q.move].name : 'Practice this fight';
+    r2Blade(UI.g, x, y, w, h, age, { lean: 7, tip: 6, mark: hot });
+    uiText(r2Fit(shownKey('R') + '   ' + label, w - 25), x + w / 2 + 3, y + 14, { color: hot ? HOT[0] : HY.gold, align: 'center' });
+    hit(x, y, w, h, () => {}, { id: 'end.practice', click: () => this.train() });
+  },
   revealing() {
     // Let the area unlock banner arrive before the same key starts sending the party home.
     return uiMotion() && this.age() < this.end() + (this.next(Run.s) ? 0.41 : 0);
@@ -333,6 +353,7 @@ const RunEnd = {
     const revealing = RunEnd.revealing();
     r2List(L, rows, 0, open - 0.4, ps, (r, i, x, y, w, h, on, p, at) =>
       this.drawRow(revealing ? { ...r, label: 'Show results' } : r, x, y, w, h, on, ps, at));
+    RunEnd.practiceButton(open);
     const keys = [];
     if (Run.s.home?.items.length) keys.push(['TAB', 'all loot']);
     if (Run.s.battleReport) keys.push([App.padUsed ? 'Q E' : 'B', RunEnd.reporting() ? 'results' : 'battle record']);
@@ -366,6 +387,7 @@ const RunEnd = {
       return ky.apply(this, arguments);
     }
     if (RunEnd.on()) {
+      if (code === 'KeyR' && RunEnd.practice()) { RunEnd.train(); return true; }
       const back = DODGE_KEYS.has(code) || code === 'Backspace';
       if (Run.s.battleReport && (code === 'KeyB' || code === 'KeyQ' || code === 'KeyE' || (back && RunEnd.reporting()))) {
         RunEnd.reportN = RunEnd.reporting() ? null : this.n;

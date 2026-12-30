@@ -16,17 +16,18 @@ const a5R = L => { const t = L.map(PK), n = t.length - 1; return { t, d: t[0], m
 const a5P = q => (Array.isArray(q) ? { x: q[0], y: q[1], c: q[2] } : q);
 
 function a5Sp(L, n = 6, open = false) {
-  const P = L.map(a5P), N = P.length, g = i => (open ? P[clamp(i, 0, N - 1)] : P[((i % N) + N) % N]), out = [];
+  const P = L.map(a5P), N = P.length, out = [];
   for (let i = 0; i < (open ? N - 1 : N); i++) {
-    const a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2), m0 = b.c ? { x: (c.x - b.x) * 0.5, y: (c.y - b.y) * 0.5 } : { x: (c.x - a.x) / 2, y: (c.y - a.y) / 2 }, m1 = c.c ? { x: (c.x - b.x) * 0.5, y: (c.y - b.y) * 0.5 } : { x: (d.x - b.x) / 2, y: (d.y - b.y) / 2 };
-    for (let j = 0; j < n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t, h = k => (2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * m0[k] + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * m1[k]; out.push({ x: h('x'), y: h('y') }); }
+    const a = P[open ? Math.max(0, i - 1) : (i + N - 1) % N], b = P[i], c = P[open ? i + 1 : (i + 1) % N], d = P[open ? Math.min(N - 1, i + 2) : (i + 2) % N];
+    const bx = b.x, by = b.y, cx = c.x, cy = c.y, mx = b.c ? (cx - bx) * 0.5 : (cx - a.x) / 2, my = b.c ? (cy - by) * 0.5 : (cy - a.y) / 2, nx = c.c ? (cx - bx) * 0.5 : (d.x - bx) / 2, ny = c.c ? (cy - by) * 0.5 : (d.y - by) / 2;
+    for (let j = 0; j < n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t, h0 = 2 * t3 - 3 * t2 + 1, h1 = t3 - 2 * t2 + t, h2 = 3 * t2 - 2 * t3, h3 = t3 - t2; out.push({ x: h0 * bx + h1 * mx + h2 * cx + h3 * nx, y: h0 * by + h1 * my + h2 * cy + h3 * ny }); }
   }
   if (open) out.push(P[N - 1]); return out;
 }
 
 const A5L = { x: 0.64, y: -0.56, z: 0.53 };          // where the lamp is, seen from the body: in front and above
 let A5BOX = null;          // (where the last mass went: which part, and its corners)
-let A5B = { E: new Float64Array(0), H: new Float64Array(0), G: new Float64Array(0), D: new Float32Array(0) };          // (kept from one mass to the next: a body is thirty of them)
+let A5B = { E: new Float64Array(0), H: new Float64Array(0), G: new Float64Array(0), D: new Float32Array(0), lo: new Int32Array(512), hi: new Int32Array(512) };          // (kept from one mass to the next: a body is thirty of them)
 function a5Mass(parts, R, o = {}) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const Q = [];
   for (const p of parts) {
@@ -34,35 +35,42 @@ function a5Mass(parts, R, o = {}) {
     else { const P = p[1].map(a5P); Q.push({ P, r: p[2] || 6, f: p[3] ?? 0.8 }); for (const v of P) { x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } }
   }
   const [a0, b0, a1, b1] = prBox(x0 - 1, y0 - 1, x1 + 1, y1 + 1); if (a1 < a0 || b1 < b0) return; const W = a1 - a0 + 3, Hh = b1 - b0 + 3, N = W * Hh, K = o.k || 0.7, OX = a0 - 0.5 + PR.ox, OY = b0 - 0.5 + PR.oy;
-  if (A5B.E.length < N) { const n = Math.ceil(N * 1.5); A5B = { E: new Float64Array(n), H: new Float64Array(n), G: new Float64Array(n), D: new Float32Array(n) }; } const { E, H, G, D } = A5B; E.fill(0, 0, N); H.fill(0, 0, N);
+  if (A5B.E.length < N) { const n = Math.ceil(N * 1.5); A5B = { E: new Float64Array(n), H: new Float64Array(n), G: new Float64Array(n), D: new Float32Array(n), lo: A5B.lo, hi: A5B.hi }; } const { E, H, G, D, lo, hi } = A5B; E.fill(0, 0, N); H.fill(0, 0, N); for (let y = 0; y < Hh; y++) { lo[y] = W; hi[y] = -1; }          // (lo, hi: how far each row is filled)
   for (const p of Q) {
     if (p.a) {          // (only where this one is)
       const ax = p.a.x, ay = p.a.y, ex = p.b.x - ax, ey = p.b.y - ay, L2 = ex * ex + ey * ey || 1e-6, ya = Math.max(1, Math.floor(Math.min(ay, p.b.y) - p.m - OY)), yb = Math.min(Hh - 2, Math.ceil(Math.max(ay, p.b.y) + p.m - OY)), xa = Math.max(1, Math.floor(Math.min(ax, p.b.x) - p.m - OX)), xb = Math.min(W - 2, Math.ceil(Math.max(ax, p.b.x) + p.m - OX)), dr = p.q - p.r;
-      for (let y = ya; y <= yb; y++) { const Y = y + OY - ay; for (let x = xa, i = y * W + xa; x <= xb; x++, i++) { const X = x + OX - ax; let t = (X * ex + Y * ey) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; const r = p.r + dr * t, u = X - ex * t, v = Y - ey * t, d = r * r - u * u - v * v; if (d > 0) E[i] += Math.exp(K * (Math.sqrt(d) + p.z + 0.01)); } }
+      for (let y = ya; y <= yb; y++) {          // (and only along the stretch of the row it can reach)
+        const Y = y + OY - ay; let s0 = 0, s1 = 1; if (ey > 0.001 || ey < -0.001) { const u = (Y - p.m - 0.01) / ey, v = (Y + p.m + 0.01) / ey; s0 = Math.max(0, Math.min(u, v)); s1 = Math.min(1, Math.max(u, v)); if (s0 > s1) continue; }
+        const e0 = ax + ex * s0, e1 = ax + ex * s1, xc = Math.max(xa, Math.floor(Math.min(e0, e1) - p.m - OX)), xd = Math.min(xb, Math.ceil(Math.max(e0, e1) + p.m - OX)), Ye = Y * ey; if (xc > xd) continue; if (xc < lo[y]) lo[y] = xc; if (xd > hi[y]) hi[y] = xd;
+        for (let x = xc, i = y * W + xc; x <= xd; x++, i++) { const X = x + OX - ax; let t = (X * ex + Ye) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; const r = p.r + dr * t, u = X - ex * t, v = Y - ey * t, d = r * r - u * u - v * v; if (d > 0) E[i] += Math.exp(K * (Math.sqrt(d) + p.z + 0.01)); }
+      }
     } else {
-      const P = p.P, n = P.length; D.fill(0, 0, N);          // inside: how far from the edge, two passes
-      for (let y = 1; y < Hh - 1; y++) { const Y = y + OY, X = []; for (let i = 0, j = n - 1; i < n; j = i++) if ((P[i].y > Y) !== (P[j].y > Y)) X.push((P[j].x - P[i].x) * (Y - P[i].y) / (P[j].y - P[i].y) + P[i].x); X.sort((u, v) => u - v); for (let i = 0; i + 1 < X.length; i += 2) { const e = Math.min(W - 2, Math.floor(X[i + 1] - a0 + 0.5 - PR.ox)); for (let x = Math.max(1, Math.ceil(X[i] - a0 + 0.5 - PR.ox)); x <= e; x++) D[y * W + x] = 99; } }
-      for (let y = 1; y < Hh - 1; y++) for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) if (D[i]) { let m = D[i], q = D[i - 1] + 1; if (q < m) m = q; q = D[i - W] + 1; if (q < m) m = q; q = D[i - W - 1] + 1.41; if (q < m) m = q; q = D[i - W + 1] + 1.41; if (q < m) m = q; D[i] = m; }
-      for (let y = Hh - 2; y > 0; y--) for (let x = W - 2, i = y * W + x; x > 0; x--, i--) if (D[i]) { let m = D[i], q = D[i + 1] + 1; if (q < m) m = q; q = D[i + W] + 1; if (q < m) m = q; q = D[i + W + 1] + 1.41; if (q < m) m = q; q = D[i + W - 1] + 1.41; if (q < m) m = q; D[i] = m; }
-      const f = p.r * p.f, top = Math.exp(K * (f + 0.4)); for (let i = 0; i < N; i++) if (D[i]) { const k = 1 - D[i] / p.r; E[i] += k <= 0 ? top : Math.exp(K * (f * Math.sqrt(1 - k * k) + 0.4)); }
+      const P = p.P, n = P.length, X = []; D.fill(0, 0, N); let y0 = Hh, y1 = 0, x0 = W, x1 = 0;          // inside: how far from the edge, two passes
+      for (let y = 1; y < Hh - 1; y++) { const Y = y + OY; X.length = 0; for (let i = 0, j = n - 1; i < n; j = i++) if ((P[i].y > Y) !== (P[j].y > Y)) X.push((P[j].x - P[i].x) * (Y - P[i].y) / (P[j].y - P[i].y) + P[i].x); if (!X.length) continue; X.sort((u, v) => u - v); for (let i = 0; i + 1 < X.length; i += 2) { const e = Math.min(W - 2, Math.floor(X[i + 1] - a0 + 0.5 - PR.ox)), b = Math.max(1, Math.ceil(X[i] - a0 + 0.5 - PR.ox)); if (b > e) continue; for (let x = b; x <= e; x++) D[y * W + x] = 99; if (b < x0) x0 = b; if (e > x1) x1 = e; if (b < lo[y]) lo[y] = b; if (e > hi[y]) hi[y] = e; if (y < y0) y0 = y; y1 = y; } }
+      for (let y = y0; y <= y1; y++) for (let x = x0, i = y * W + x0; x <= x1; x++, i++) if (D[i]) { let m = D[i], q = D[i - 1] + 1; if (q < m) m = q; q = D[i - W] + 1; if (q < m) m = q; q = D[i - W - 1] + 1.41; if (q < m) m = q; q = D[i - W + 1] + 1.41; if (q < m) m = q; D[i] = m; }
+      for (let y = y1; y >= y0; y--) for (let x = x1, i = y * W + x; x >= x0; x--, i--) if (D[i]) { let m = D[i], q = D[i + 1] + 1; if (q < m) m = q; q = D[i + W] + 1; if (q < m) m = q; q = D[i + W + 1] + 1.41; if (q < m) m = q; q = D[i + W - 1] + 1.41; if (q < m) m = q; D[i] = m; }
+      const f = p.r * p.f, top = Math.exp(K * (f + 0.4)); for (let y = y0; y <= y1; y++) for (let i = y * W + x0, e = y * W + x1; i <= e; i++) if (D[i]) { const k = 1 - D[i] / p.r; E[i] += k <= 0 ? top : Math.exp(K * (f * Math.sqrt(1 - k * k) + 0.4)); }
     }
   }
-  for (let i = 0; i < N; i++) if (E[i] > 0) H[i] = Math.log(E[i]) / K || 1e-9;
-  for (let s = 0; s < (o.soft ?? 1); s++) { for (let i = 0; i < N; i++) G[i] = H[i]; for (let y = 1; y < Hh - 1; y++) for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) { if (!G[i]) continue; let q = G[i] * 2, w = 2; if (G[i - 1]) { q += G[i - 1]; w++; } if (G[i + 1]) { q += G[i + 1]; w++; } if (G[i - W]) { q += G[i - W]; w++; } if (G[i + W]) { q += G[i + W]; w++; } H[i] = q / w; } }
+  for (let y = 1; y < Hh - 1; y++) for (let i = y * W + lo[y], e = y * W + hi[y]; i <= e; i++) if (E[i] > 0) H[i] = Math.log(E[i]) / K || 1e-9;
+  for (let s = 0; s < (o.soft ?? 1); s++) { G.set(H.subarray(0, N)); for (let y = 1; y < Hh - 1; y++) for (let i = y * W + lo[y], e = y * W + hi[y]; i <= e; i++) { if (!G[i]) continue; let q = G[i] * 2, w = 2; if (G[i - 1]) { q += G[i - 1]; w++; } if (G[i + 1]) { q += G[i + 1]; w++; } if (G[i - W]) { q += G[i - W]; w++; } if (G[i + W]) { q += G[i + W]; w++; } H[i] = q / w; } }
   const F = (o.folds || []).map(f => { const P = (f.sp === false ? f.p.map(a5P) : a5Sp(f.p, 5, true)), w = f.w || 3; let fx = 1e9, fy = 1e9, gx = -1e9, gy = -1e9; for (const q of P) { if (q.x < fx) fx = q.x; if (q.x > gx) gx = q.x; if (q.y < fy) fy = q.y; if (q.y > gy) gy = q.y; } return { P, w, d: f.d ?? 0.3, end: f.end ?? 1, x0: fx - w - 0.5, x1: gx + w - 0.5, y0: fy - w - 0.5, y1: gy + w - 0.5 }; });
+  // (2026-12-30) each fold's pieces with what never changes about them, so a dot only looks at those within reach of it
+  const L0 = o.light || A5L; for (const f of F) { const n = f.P.length - 1, q = f.S = new Float64Array(n * 12); f.n = n; f.N = new Int32Array(n); for (let i = 0; i < n; i++) { const A = f.P[i], B = f.P[i + 1], ex = B.x - A.x, ey = B.y - A.y, L2 = ex * ex + ey * ey || 1e-6, Ln = Math.sqrt(L2), nx = -ey / Ln, ny = ex / Ln, m = f.w + 0.01, j = i * 12; q[j] = A.x; q[j + 1] = A.y; q[j + 2] = ex; q[j + 3] = ey; q[j + 4] = L2; q[j + 5] = nx; q[j + 6] = ny; q[j + 7] = nx * L0.x + ny * L0.y > 0 ? 1 : -1; q[j + 8] = Math.min(A.x, B.x) - m; q[j + 9] = Math.max(A.x, B.x) + m; q[j + 10] = Math.min(A.y, B.y) - m; q[j + 11] = Math.max(A.y, B.y) + m; } }
   const T = R.t, Nt = T.length, S = o.seed || 1, len = o.len || 9, wid = o.wid || 1.7, gr = o.grain ?? 0.16, at = o.at ? a5P(o.at) : { x: 0, y: 0 }, ax = Math.round(at.x), ay = Math.round(at.y), light = o.light || A5L, lx = light.x, ly = light.y, lz = light.z, amb = o.amb ?? 0.2, gain = o.gain ?? 0.56, dirF = typeof o.dir === 'function', dc = dirF ? 0 : Math.cos(o.dir || 0), ds = dirF ? 0 : Math.sin(o.dir || 0), nF = F.length, tone = o.tone, sep = o.sep || R.sep, SW = PR.SW, col = PR.col, pid = PR.id; prPart(); const id = PR.cur; A5BOX = [id, a0, b0, a1, b1];
-  for (let y = 1; y < Hh - 1; y++) { const py = y + b0 - 1; if (py < 0 || py >= PR.h) continue; for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) {
-    const px = x + a0 - 1; if (px < 0 || px >= PR.w) continue; const h = H[i], j = py * SW + px;
-    if (!h) { if ((H[i - 1] || H[i + 1] || H[i - W] || H[i + W]) && pid[j] && pid[j] !== id && pid[j] !== SMEAR && !o.nosep) col[j] = sep; continue; }
-    const l = H[i - 1] || h - 1.4, r = H[i + 1] || h - 1.4, u = H[i - W] || h - 1.4, d = H[i + W] || h - 1.4, gx = (r - l) / 2, gy = (d - u) / 2, m = 1 / Math.sqrt(gx * gx + gy * gy + 1), X = px + PR.ox, Y = py + PR.oy, s1 = -gx * lx - gy * ly + lz, s2 = gx * 0.8 + 0.3;
+  let ln0 = NaN, qf0 = NaN, hl = 0, hs = 0; const nosep = o.nosep, OX2 = PR.ox, OY2 = PR.oy, PW = PR.w;          // (hl, hs: the grain's own numbers for a lane and a stroke, kept till the next one)
+  for (let y = 1; y < Hh - 1; y++) { const py = y + b0 - 1; if (py < 0 || py >= PR.h) continue; for (let z = 0; z < nF; z++) { const f = F[z], q = f.S, Yy = py + PR.oy + 0.5; f.nn = 0; for (let i = 0; i < f.n; i++) if (Yy >= q[i * 12 + 10] && Yy <= q[i * 12 + 11]) f.N[f.nn++] = i; } const xa = Math.max(1, Math.min(lo[y] - 1, lo[y - 1], lo[y + 1])), xb = Math.min(W - 2, Math.max(hi[y] + 1, hi[y - 1], hi[y + 1])); for (let x = xa, i = y * W + xa; x <= xb; x++, i++) {
+    const px = x + a0 - 1; if (px < 0 || px >= PW) continue; const h = H[i], j = py * SW + px;
+    if (!h) { const pj = pid[j]; if (pj && pj !== id && pj !== SMEAR && !nosep && (H[i - 1] || H[i + 1] || H[i - W] || H[i + W])) col[j] = sep; continue; }
+    const l = H[i - 1] || h - 1.4, r = H[i + 1] || h - 1.4, u = H[i - W] || h - 1.4, d = H[i + W] || h - 1.4, gx = (r - l) / 2, gy = (d - u) / 2, m = 1 / Math.sqrt(gx * gx + gy * gy + 1), X = px + OX2, Y = py + OY2, s1 = -gx * lx - gy * ly + lz, s2 = gx * 0.8 + 0.3;
     let t = amb + (s1 > 0 ? gain * s1 * m : 0) + (s2 > 0 ? 0.1 * s2 * m : 0);
     for (let z = 0; z < nF; z++) {          // a fold: dark in the crease, light on the side of it that faces the lamp
       const f = F[z]; if (X < f.x0 || X > f.x1 || Y < f.y0 || Y > f.y1) continue;
-      let b = 1e9, sd = 0, at0 = 0; const n = f.P.length - 1; for (let q = 0; q < n; q++) { const A = f.P[q], B = f.P[q + 1], ex = B.x - A.x, ey = B.y - A.y, L2 = ex * ex + ey * ey || 1e-6; let k = ((X + 0.5 - A.x) * ex + (Y + 0.5 - A.y) * ey) / L2; k = k < 0 ? 0 : k > 1 ? 1 : k; const dx = X + 0.5 - A.x - ex * k, dy = Y + 0.5 - A.y - ey * k, dd = dx * dx + dy * dy; if (dd < b) { b = dd; at0 = (q + k) / n; const Ln = Math.sqrt(L2), nx = -ey / Ln, ny = ex / Ln; sd = (dx * nx + dy * ny) * (nx * lx + ny * ly > 0 ? 1 : -1); } }
+      if (!f.nn) continue; let b = 1e9, sd = 0, at0 = 0; const n = f.n, Q = f.S, N = f.N, Xx = X + 0.5, Yy = Y + 0.5; for (let e = 0; e < f.nn; e++) { const q = N[e], j = q * 12; if (Xx < Q[j + 8] || Xx > Q[j + 9]) continue; const ax = Q[j], ay = Q[j + 1], ex = Q[j + 2], ey = Q[j + 3]; let k = ((Xx - ax) * ex + (Yy - ay) * ey) / Q[j + 4]; k = k < 0 ? 0 : k > 1 ? 1 : k; const dx = Xx - ax - ex * k, dy = Yy - ay - ey * k, dd = dx * dx + dy * dy; if (dd < b) { b = dd; at0 = (q + k) / n; sd = (dx * Q[j + 5] + dy * Q[j + 6]) * Q[j + 7]; } }
       b = Math.sqrt(b); if (b > f.w) continue; const k = (1 - b / f.w) * Math.pow(1 - at0 * f.end, 0.6); t += b < 0.75 ? -f.d * 1.1 * Math.sqrt(1 - at0 * f.end * 0.8) : sd < 0 ? f.d * 0.75 * k : -f.d * 0.6 * k;
     }
     if (tone) t += tone(X, Y);
-    if (gr) { let c = dc, s = ds; if (dirF) { const a = o.dir(X, Y); c = Math.cos(a); s = Math.sin(a); } const U = (X - ax) * c + (Y - ay) * s, V = (Y - ay) * c - (X - ax) * s, ln = Math.floor(V / wid), q = (U + hash2(ln, 3, S) * len) / len, qf = Math.floor(q), fr = q - qf; t += (hash2(ln, qf, S) - 0.5) * gr * 1.8 + (fr > 0.8 ? gr * 0.5 : fr < 0.14 ? -gr * 0.5 : 0); }
+    if (gr) { let c = dc, s = ds; if (dirF) { const a = o.dir(X, Y); c = Math.cos(a); s = Math.sin(a); } const U = (X - ax) * c + (Y - ay) * s, V = (Y - ay) * c - (X - ax) * s, ln = Math.floor(V / wid); if (ln !== ln0) { ln0 = ln; qf0 = NaN; hl = hash2(ln, 3, S) * len; } const q = (U + hl) / len, qf = Math.floor(q), fr = q - qf; if (qf !== qf0) { qf0 = qf; hs = hash2(ln, qf, S); } t += (hs - 0.5) * gr * 1.8 + (fr > 0.8 ? gr * 0.5 : fr < 0.14 ? -gr * 0.5 : 0); }
     const n = Math.floor(t * Nt); col[j] = T[n < 0 ? 0 : n >= Nt ? Nt - 1 : n]; pid[j] = id;
   } }
 }
@@ -101,10 +109,13 @@ function a5Arc(c, r, w, a0, a1, T, o = {}) {
 
 // ---------------------------------------------------------------- the light, last of all
 const A5W = hexRGB('#ffd08a'), A5C = hexRGB('#6cc8f4'), A5N = hexRGB('#060d24');
-let A5SR = new Uint32Array(0), A5SI = new Uint8Array(0);
+let A5SI = new Uint8Array(0);
 function a5Light(o = {}) {
-  const { SW, col, id, w, h, nr } = PR, k = o.k ?? 1, N = SW * h; if (A5SR.length < N) { A5SR = new Uint32Array(N); A5SI = new Uint8Array(N); } const src = A5SR, on = A5SI; let top = h, bot = 0;
-  for (let y = 0; y < h; y++) for (let x = 0, i = y * SW; x < w; x++, i++) { const s = (src[i] = col[i]) && id[i] !== SMEAR ? 1 : 0; on[i] = s; if (s) { if (y < top) top = y; if (y > bot) bot = y; } } const H = bot - top || 1;
+  // Neighbours contribute only their occupancy. Read each colour in place
+  // just before replacing it, without copying the entire sprite.
+  const { SW, col, id, w, h, nr } = PR, k = o.k ?? 1, N = SW * h; if (A5SI.length < N) A5SI = new Uint8Array(N);
+  const src = col, on = A5SI; let top = h, bot = 0;
+  for (let y = 0; y < h; y++) for (let x = 0, i = y * SW; x < w; x++, i++) { const s = col[i] && id[i] !== SMEAR ? 1 : 0; on[i] = s; if (s) { if (y < top) top = y; if (y > bot) bot = y; } } const H = bot - top || 1;
   let r = 0, g = 0, b = 0; const mix = (T, q) => { r = Math.round(r * (1 - q) + T[0] * q); g = Math.round(g * (1 - q) + T[1] * q); b = Math.round(b * (1 - q) + T[2] * q); };
   for (let y = top; y <= bot; y++) for (let x = 0, i = y * SW; x < w; x++, i++) {
     const c0 = src[i]; if (!on[i] || nr[id[i]]) continue; const F = x + 1 >= w || !on[i + 1], F2 = x + 2 >= w || !on[i + 2], B = x < 1 || !on[i - 1], B2 = x < 2 || !on[i - 2], U = y < 1 || !on[i - SW], D = y + 1 >= h || !on[i + SW], deep = (y - top) / H; if (!(F || F2 || B || B2 || U || D || deep > 0.45)) continue;
@@ -128,7 +139,7 @@ const a5Spray = (c, n, w, h, s = 1, T = A5FOAM.t) => { for (let i = 0; i < n; i+
 // the part just drawn, coloured again: f(x, y) gives another ramp (or nothing, to leave it). The light and the folds stay as they were
 function a5Recol(A, f) {
   const T = A.t, n = T.length - 1, { SW, col, id, cur } = PR, B = A5BOX && A5BOX[0] === cur ? A5BOX : [cur, 0, 0, PR.w - 1, PR.h - 1];
-  for (let y = Math.max(0, B[2]); y <= Math.min(PR.h - 1, B[4]); y++) for (let x = Math.max(0, B[1]), i = y * SW + x, e = Math.min(PR.w - 1, B[3]); x <= e; x++, i++) { if (id[i] !== cur || !col[i]) continue; const k = T.indexOf(col[i]); if (k < 0) continue; const R = f(x + PR.ox + 0.5, y + PR.oy + 0.5); if (R) col[i] = R.t[Math.round(k / n * (R.t.length - 1))]; }
+  for (let y = Math.max(0, B[2]); y <= Math.min(PR.h - 1, B[4]); y++) for (let x = Math.max(0, B[1]), i = y * SW + x, e = Math.min(PR.w - 1, B[3]); x <= e; x++, i++) { if (id[i] !== cur) continue; const c = col[i]; if (!c) continue; let k = 0; while (k <= n && T[k] !== c) k++; if (k > n) continue; const R = f(x + PR.ox + 0.5, y + PR.oy + 0.5); if (R) col[i] = R.t[Math.round(k / n * (R.t.length - 1))]; }
 }
 // where a point is on a piece of cloth hung from a to b (its top edge) and c to d (its foot): u across 0..1, v down 0..1
 const a5Uv = (a, b, c, d) => {
@@ -137,7 +148,10 @@ const a5Uv = (a, b, c, d) => {
 };
 // a fair-weather sky: the lining of everything Foul has on
 const A5SKY = a5R(['#123a78', '#1c5cac', '#2f88d8', '#56b4f4', '#94dcff', '#d8f8ff']), A5CLOUD = a5R(['#5c88b8', '#90b8dc', '#c4e0f4', '#ecf8ff', '#ffffff', '#ffffff']);
-const a5Clouds = (L, s = 1) => (x, y) => { for (const [a, b, r] of L) for (const [dx, dy, k] of [[0, 0, 1], [-1.0, 0.25, 0.7], [1.05, 0.2, 0.75], [-0.4, -0.35, 0.7], [1.8, 0.45, 0.45], [-1.8, 0.45, 0.4]]) { const X = x - a - dx * r * s, Y = (y - b - dy * r * s) * 1.25; if (X * X + Y * Y < (r * k * s) ** 2 && y < b + r * 0.55 * s) return A5CLOUD; } return null; };
+const a5Clouds = (L, s = 1) => {
+  const Q = []; for (const [a, b, r] of L) for (const [dx, dy, k] of [[0, 0, 1], [-1.0, 0.25, 0.7], [1.05, 0.2, 0.75], [-0.4, -0.35, 0.7], [1.8, 0.45, 0.45], [-1.8, 0.45, 0.4]]) Q.push(a, dx * r * s, b, dy * r * s, (r * k * s) ** 2, b + r * 0.55 * s); const n = Q.length;
+  return (x, y) => { for (let i = 0; i < n; i += 6) { if (y >= Q[i + 5]) continue; const X = x - Q[i] - Q[i + 1], Y = (y - Q[i + 2] - Q[i + 3]) * 1.25; if (X * X + Y * Y < Q[i + 4]) return A5CLOUD; } return null; };
+};
 // a filled shape of light, whole pixels: f(x, y) gives a colour (packed) or nothing
 const a5Fill = (P, f, over = false) => { P = P.map(a5P); const y0 = Math.floor(Math.min(...P.map(q => q.y))), y1 = Math.ceil(Math.max(...P.map(q => q.y))); for (let y = y0; y <= y1; y++) { const X = [], Y = y + 0.5; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].y > Y) !== (P[j].y > Y)) X.push((P[j].x - P[i].x) * (Y - P[i].y) / (P[j].y - P[i].y) + P[i].x); X.sort((a, b) => a - b); for (let i = 0; i + 1 < X.length; i += 2) for (let x = Math.ceil(X[i] - 0.5); x <= Math.floor(X[i + 1] - 0.5); x++) { const c = f(x + 0.5, Y); if (c) a5Sm(x + 0.5, Y, c, over); } } };
 // a lock of hair, a flame, a feather: thick at the root, drawn out to a point, along a curve

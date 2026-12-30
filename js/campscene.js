@@ -900,7 +900,7 @@ const CampScene = {
     if (N) {
       const L = N.L, C = this.P[L.who], right = C.x > CAMP.fire.x, top = AH - BAR - 74, face = TalkFaces.has(L.who);
       g.save(); g.globalAlpha = N.a;
-      if (face) uiTalkBust(L.who, L.mood, right, top);          // (2026-12-11: the cut-out stands on the box)
+      if (face) uiTalkBust(L.who, L.mood, right, top, { n: N.n, text: L.text });          // (2026-12-11: the cut-out stands on the box)
       uiSlab(24, top, AW - 48, 66, { lean: 12 });
       // the face on the side of the fire they are on, looking in
       const x = 56, w = AW - 56 - 64;

@@ -6,7 +6,7 @@
   learn('tripleAxel', 33, {
     name: 'Triple Axel', cost: 4, delay: 1.25, power: 0.72, kind: 'press', sweep: true, markBuild: true,
     hint: 'Carry one enemy up into the air, then drop onto it with the sword.',
-    note: 'Each Clean turn adds 1 Mark. A Clean drop adds 2.',
+    note: 'Each Clean turn adds 1 Mark. A Good drop adds 1, and a Clean drop adds 2.',
     lead: [[0.14, 'ready', 0.12]],
     blows: [
       { at: 1.05, input: 'q', wt: 5, str: 1.35, mark: 1, wind: -0.14, sfx: 'windA', keys: [[0, 'spCut', 0.06, 'in']] },

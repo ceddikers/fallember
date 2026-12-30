@@ -68,7 +68,7 @@ const BOONS = {
   coverCall:   { tier: 1, name: 'Covering Call',  text: 'When a fighter counters, everyone else gains 1 Focus.', mod: { coverFocus: 1 }, set: true, party: true },
   // one each for the hero and the three newest (the duelist's about his string's gamble)
   bankedFire:  { tier: 1, name: 'Banked Fire',    text: 'Starts each fight with 2 embers of Heat.', mod: { heatStart: 4 }, set: true, for: 'hero' },
-  hedge:       { tier: 1, name: 'Gilded Edge',    text: "Simon has a 50% wider window to land golden Marks.", mod: { perfectMore: 0.2 }, set: true, for: 'duelist' },
+  hedge:       { tier: 1, name: 'Gilded Edge',    text: "Simon's window for a golden Mark grows by 20% of the Clean window.", mod: { perfectMore: 0.2 }, set: true, for: 'duelist' },
   allIn:       { tier: 2, name: 'Golden Hour',    text: "Each golden Mark counts as 3 Marks when Simon uses a finisher.", mod: { goldMark: 1 }, set: true, for: 'duelist' },
   pitch:       { tier: 1, name: 'Perfect Pitch',  text: "When every press in one of Celestia's songs is clean, she gets 1 more Resonance.", mod: { songMore: 1 }, set: true, for: 'healer' },
   // (v0.27.1) more (the user: "add even more boons")
@@ -527,6 +527,9 @@ const Run = {
     for (const h of (def.heroes || []).concat(def.bench || [])) { h.mods = this.modsFor(h.kind); for (const M of [N.all, N[h.kind]]) for (const k in M || {}) modAdd(h.mods, k, M[k]); if (this.owns('kPainting') && (this.s.paintWho || []).includes(h.kind)) modAdd(h.mods, 'startFocus', 1); }
     return def;
   },
+  // Fixed payouts outside the regular fight and chest rolls. Gold Tooth doubles
+  // winnings, never a payment, a loss, or the player's starting purse.
+  bonusGold(n) { return n > 0 && this.s && this.owns('goldTooth') ? n * 2 : n; },
   runMod(k) { return this.s.boons.reduce((a, e) => a + ((boonOf(e).run || {})[k] || 0), 0); },
   // The hero's stats in this run: the kit's, plus the pieces worn, plus what the boons add.
   stats() {
@@ -749,6 +752,9 @@ const Run = {
     s.hp = Math.min(s.hpMax, s.hp + heal);
     for (const p of s.party || []) p.hp = Math.min(p.hpMax, p.hp + heal);
   },
+  // The spar takes the reward path for either result so Ash can learn the
+  // last cut. Only the winner gets the point in the combat records.
+  wonFight(F) { return F.over === 'won' && F.osp?.win !== 's'; },
   // A fight of the run is over.
   afterFight(F, kind) {
     this.recordBattle(F.stats); if (typeof upKeepHeat === 'function') upKeepHeat(F, this.s);          // (plan 91, Still Hot)
@@ -765,10 +771,10 @@ const Run = {
     s.party = (s.party || []).slice().sort((a, b) => { const ia = mine.findIndex(q => q.kind === a.kind), ib = mine.findIndex(q => q.kind === b.kind); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     Bank.learn(F);
     RunUI.stats = F.stats ? Object.assign({}, F.stats) : null;
-    const know = this.note(foes, F.over === 'won', kind);
+    const won = this.wonFight(F), know = this.note(foes, won, kind);
     if (F.over !== 'won' && typeof RoadEv !== 'undefined' && RoadEv.afterLoss(s)) return;          // (plan 21) losing to Sable ends her event, not the run
     if (F.over !== 'won') { s.result = 'lost'; this.endRun(); const over = () => RunUI.open('over'); if (typeof Ember !== 'undefined') Ember.fall(over); else over(); return; }          // (v0.49.0) the ember speaks as it carries him home
-    s.fights++;
+    if (won) s.fights++;
     // (someone who follows after the fight: the mage, when he drew the Duskwings off her alone)
     if (s.joinAfter) { this.join(s.joinAfter); s.joinAfter = null; }
     // what the enemies dropped (items.js): its own dice, so the rest of the run is the same however the
@@ -797,7 +803,7 @@ const Run = {
     this.healAfterWin();
     const big = kind === 'elite' || kind === 'boss';
     const amb = !big && s.at && this.node(s.at) && this.node(s.at).ambush;          // (v0.84.0) an Unknown stop's ambush pays half again
-    const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')) * (amb ? 1.5 : 1)) + (typeof keepPurse === 'function' ? keepPurse(F) : typeof hkPurse === 'function' ? hkPurse(F) : 0);          // (2026-12-13) the treasure they caught from the Hoard Keeper, less what it took
+    const g = Math.round((big ? 30 + Math.floor(s.r() * 9) : 10 + Math.floor(s.r() * 7)) * (1 + this.runMod('goldMore')) * (amb ? 1.5 : 1)) + this.bonusGold(typeof keepPurse === 'function' ? keepPurse(F) : typeof hkPurse === 'function' ? hkPurse(F) : 0);          // (2026-12-13) the treasure they caught from the Hoard Keeper, less what it took
     s.gold = Math.max(0, s.gold + g);
     RunUI.reward = { xp: Levels.lastXp, gold: g, boons: this.pick(big), title: kind === 'boss' ? (actNo(s) === 3 ? 'AREA ' + (typeof areaOf === 'function' ? areaOf(s) : 1) + ' CLEARED' : 'ACT ' + actNo(s) + ' CLEARED') : kind === 'elite' ? 'ELITE DEFEATED' : amb ? 'AMBUSH BEATEN' : 'VICTORY', stats: RunUI.stats, drops: D.items, embers: D.embers, bottles };
     if ((kind === 'fight' || kind === 'elite') && typeof fuSimonOffer === 'function' && mine.some(u => u.kind === 'duelist')) fuSimonOffer(s, RunUI.reward);
@@ -920,10 +926,24 @@ const RunUI = {
   // the choices on the current screen: { label, sub, ok, act }
   rows() {
     const s = Run.s;
-    // (2026-12-15) a general boon taken: who gets it (js/boons-any.js)
-    if (this.mode === 'reward' && (this.reward.whoFor || this.reward.copyFor)) return anyRows(this);          // (2026-12-15) a general boon taken: who gets it (js/boons-any.js)
-    if (this.mode === 'reward') { this.reward.taken = this.reward.taken || (e => { Run.gain(e); const R = this.reward, nx = R.again && R.again(); if (nx && nx.length) { R.again = null; R.boons = nx; this.open('reward'); return; } this.open('map'); }); }
-    if (this.mode === 'reward') return this.reward.boons.map(id => ({ boon: id, act: () => { if (boonWho(id) === 'any') { this.reward.whoFor = boonId(id); this.sel = Math.max(0, anyRows(this).findIndex(r => r.ok)); Sfx.play('ui'); return; } Run.gain(id); const R = this.reward, nx = R.again && R.again(); if (nx && nx.length) { R.again = null; R.boons = nx; this.open('reward'); return; } this.open('map'); } }))          // (plan 51: again, a second pick)
+    if (this.mode === 'reward') {
+      // Save the extra pick as data. Rebuild this action on Continue, even if
+      // the player was choosing a recipient for a general boon or Blueprint.
+      const R = this.reward;
+      R.taken ||= (e, offered) => {
+        Run.gain(e);
+        if (R.again) {
+          R.again = false;
+          if (R.ltSeam) s.seamUsed = true;
+          // A general card changes from @any to the recipient's name on use.
+          R.boons = R.boons.filter(id => offered ? id !== offered : boonWho(id) !== 'any');
+          if (R.boons.length) return this.open('reward');
+        }
+        this.open('map');
+      };
+      if (R.whoFor || R.copyFor) return anyRows(this);
+    }
+    if (this.mode === 'reward') return this.reward.boons.map(id => ({ boon: id, act: () => { if (boonWho(id) === 'any') { this.reward.whoFor = boonId(id); this.sel = Math.max(0, anyRows(this).findIndex(r => r.ok)); Sfx.play('ui'); return; } this.reward.taken(id, id); } }))
       // (polish, 2026-12-23) asked first: one press on the wrong row used to lose the boon
       .concat([{ label: 'Take nothing', act: () => {
         const go = () => this.open('map');
@@ -1906,7 +1926,7 @@ const RunUI = {
     const hub = this.hubOn && this.hubOn(), tile = hub && !this.sub && this.tiles()[this.sel];
     const verb = tile ? ({ rest: 'rest', train: 'train', sleep: 'sleep', leave: 'leave', talk: 'talk', home: 'review', cards: 'play', redball: 'play' }[tile.id] || 'open') : this.choiceVerb(rows[this.sel]);
     const canBack = (hub && this.sub) || (m === 'reward' && rows.some(r => /^Back\b/.test(r.label || '')));
-    const keys = beat ? [['SPACE', beat === 'book' ? 'let go' : 'jump']] : game ? [[RoadEv.KEYS.map(q => keyName(keyOf(q))).join(' '), 'light a candle']] : road ? [['SPACE', 'next'], ['SHIFT', 'skip']] : (tile || rows.length > 1 ? [['ARROWS', 'choose']] : []).concat(issue ? [] : [['SPACE', verb]]).concat(canBack ? [['SHIFT', 'back']] : [], this.fighters().length > 1 ? [['Q E', 'stats']] : [], [['ESC', 'options']]);
+    const keys = beat ? [['SPACE', beat === 'book' ? 'shoot' : 'jump']] : game ? [[RoadEv.KEYS.join(' ').toUpperCase(), 'light a candle']] : road ? [['SPACE', 'next'], ['SHIFT', 'skip']] : (tile || rows.length > 1 ? [['ARROWS', 'choose']] : []).concat(issue ? [] : [['SPACE', verb]]).concat(canBack ? [['SHIFT', 'back']] : [], this.fighters().length > 1 ? [['Q E', 'stats']] : [], [['ESC', 'options']]);
     if (loot && this.fullLoot) {
       const controls = [];
       if (RewardLoot.rows.length > 1) controls.push(['ARROWS', 'item']);

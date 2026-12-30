@@ -39,7 +39,8 @@ const ArenaUI = {
   pick(T) {
     const G = Arena.going(); Sfx.play('ui'); this.T = T;
     if (G && G.T === T.id) return Arena.resume();
-    if (G) return Confirm.ask('Start this tournament? The paused tournament ends.', () => { ArenaBook.put(d => { d.going = null; }); Town.open('arenaRun'); });
+    // Arena.start replaces the checkpoint when a party is actually chosen.
+    if (G) return Confirm.ask('Start this tournament? The paused tournament ends.', () => Town.open('arenaRun'));
     Town.open('arenaRun');
   },
   // the rows of the screens between rounds
@@ -48,7 +49,17 @@ const ArenaUI = {
       return L.concat([{ k: 'STOP FOR NOW', act: () => { Sfx.play('uiBack'); Arena.stop(); } }, { k: 'GIVE UP', act: () => Confirm.ask('End this tournament? The next attempt starts from round 1.', () => { Sfx.play('uiBack'); Arena.quit(); }) }]); }
     const L = Arena.last || {};
     if (m === 'arenaLost') { const O = [{ k: 'AGAIN', act: () => { Sfx.play('ui'); Arena.again(); } }], by = L.by, mv = by && Arena.moves(L.R).find(v => v.id === by.id); O.push(mv ? { k: 'PRACTICE ATTACK', act: () => this.practiceNow(L, 'move', mv) } : { k: 'PRACTICE FIGHT', act: () => this.practiceNow(L, 'whole') }); return O.concat([{ k: 'BACK TO TOWN', act: () => { Sfx.play('uiBack'); Arena.leave(); } }]); }
-    if (m === 'arenaWon') { if (L.gifts && L.gifts.length && !L.took) return L.gifts.map(id => ({ gift: id, act: () => { ArenaGifts.take(L.T, id); L.took = id; L.at = UIA.now(); Sfx.play('flare'); RunUI.sel = 0; } })); return [{ k: 'BACK TO TOWN', act: () => { Sfx.play('ui'); Arena.leave(); } }]; }
+    if (m === 'arenaWon') {
+      if (L.unsaved || L.retry) return [{ k: 'RETRY SAVE', act: () => {
+        RunUI.sel = 0;
+        if (L.unsaved) Arena.recordWin(L); else Arena.claim(L, L.choice);
+      } }];
+      if (L.gifts && L.gifts.length && !L.took) return L.gifts.map(id => ({ gift: id, act: () => {
+        RunUI.sel = 0; Arena.claim(L, id);
+        if (!L.retry) Sfx.play('flare');
+      } }));
+      return [{ k: 'BACK TO TOWN', act: () => { Sfx.play('ui'); Arena.leave(); } }];
+    }
     return [];
   },
   practiceNow(L, part, move) { const R = Arena.run(L.run); this.foe = { T: L.T, R: L.R }; this.runId = L.run; Sfx.play('ui'); if (R) Arena.practice(L.T, L.R, R, part, move || null); else Arena.leave(); },
@@ -147,9 +158,9 @@ const ArenaUI = {
     TK.start(); this.spots = []; const g = UI.g, m = U.mode, open = UIA.since('run.screen', U.n), selT = TK.selT('arena.sel', U.n + ':' + U.sel), rows = U.rows(), cur = rows[U.sel], L = Arena.last || {}, O = Arena.on; g.fillStyle = 'rgba(11,6,7,0.62)'; g.fillRect(0, 0, UW, UH);
     const word = m === 'arena' ? 'ROUND ' + (O.i + 1) : m === 'arenaLost' ? 'DEFEATED' : L.T.name.toUpperCase() + ' WON'; TK.back(word, open, { dark: 0.3 });
     if (m === 'arena') this.rest(U, O, rows, open, selT); else if (m === 'arenaLost') this.lost(U, L, rows, open, selT); else this.won(U, L, rows, open, selT);
-    titleSlab(word, open, { n: 3 }); TK.sparks(); if (ArenaBook.bad) uiText('Your browser has no room left to save this.', UW - 14, 20, { color: '#ff9a6a', align: 'right', edge: 'line' }); this.tipDraw();
+    titleSlab(word, open, { n: 3 }); TK.sparks(); if (ArenaBook.bad) uiText('Arena progress could not be saved.', UW - 14, 20, { color: '#ff9a6a', align: 'right', edge: 'line' }); this.tipDraw();
     const say = m === 'arena' ? ({ FIGHT: O.i ? 'All fighters start at full HP. Ultimate rings keep their charge.' : 'All fighters start at full HP.', LINEUP: 'Choose the starting fighters and the bench.', GEAR: 'Change the gear of each fighter.', SKILLS: 'Change the skills and ultimate of each fighter.', 'STOP FOR NOW': 'Saves the tournament at this round. It can be continued later, even after the game is closed.', 'GIVE UP': 'Ends this tournament. The next attempt starts from round 1.' })[cur && cur.k] || '' : m === 'arenaLost' ? ({ AGAIN: 'Restart from round 1 with the same run.', 'BACK TO TOWN': 'Levels gained in the tournament are kept.' })[cur && cur.k] || 'Practice gives no rewards and costs nothing.' : cur && cur.gift ? (rows.length > 1 ? 'Choose one prize. The others are offered again after the next win.' : 'This is the last prize not owned yet.') : L.embers ? 'The embers are added to the total in town.' : 'The prize is stored in town.';
-    TK.foot(say, (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat([['SPACE', cur && cur.gift ? 'take' : 'choose']]), U.denyT, U.msg); TK.version();
+    TK.foot(L.unsaved || L.retry ? 'Save failed. Retry before leaving.' : say, (rows.length > 1 ? [['ARROWS', 'choose']] : []).concat([['SPACE', cur && cur.gift ? 'take' : 'choose']]), U.denyT, U.msg); TK.version();
   },
   rest(U, O, rows, open, selT) {
     TK.cmd(rows, { x: 24, y: 72, step: 34, n: 2, n2: 3, w: 230, minW: 140, slope: -0.03, stag: 3 }, U.sel, selT, open);
@@ -181,7 +192,8 @@ const ArenaUI = {
     TK.cmd(rows, { x: 24, y: 262, step: 34, n: 2, n2: 2, w: 230, minW: 140, slope: -0.03 }, U.sel, selT, open); let y = 92; const x = 24;
     if (L.took) { const G = GEAR[L.took]; slab(g, x + 4, y + 4, 300, 62, 10, '#05040a'); slab(g, x, y, 300, 62, 10, '#241719'); arIcon(L.took, x + 14, y + 9, 3); uiText(G.name, x + 68, y + 20, { color: '#ffffff' }); uiWrap(gearText(G), x + 68, y + 34, 220, { color: HY.body }); y += 78; }
     if (L.call) { const v = MOVES[L.call.move]; slab(g, x + 4, y + 4, 300, 70, 10, '#05040a'); slab(g, x, y, 300, 70, 10, '#33211f'); g.fillStyle = HOT[1]; g.fillRect(x + 10, y, 290, 2); uiPic(r2Face(L.call.who, 'ready'), x + 18, y + 14); uiText('NEW ULTIMATE FOR ' + KITS[L.call.who].name.toUpperCase(), x + 48, y + 18, { color: HOT[1], track: 1 }); uiText(v ? v.name : '', x + 48, y + 32, { color: '#ffffff' }); uiWrap(L.call.text, x + 48, y + 45, 236, { color: HY.body }); y += 86; }
-    if (!L.took && !L.call) uiWrap(L.gifts && L.gifts.length ? '' : 'Every prize from this tournament is already owned.' + (L.embers ? ' Reward: ' + L.embers + ' embers.' : ''), x, y + 10, 300, { color: HY.cream, edge: 'line' });
+    if (L.unsaved || L.retry) uiWrap('The prize is not saved yet. Choose RETRY SAVE to try again.', x, y + 10, 300, { color: HY.cream, edge: 'line' });
+    else if (!L.took && !L.call) uiWrap(L.gifts && L.gifts.length ? '' : 'Every prize from this tournament is already owned.' + (L.embers ? ' Reward: ' + L.embers + ' embers.' : ''), x, y + 10, 300, { color: HY.cream, edge: 'line' });
     const R = L.T.rounds; let fx = 360; arRounds(L.T).forEach((q, i) => { this.frame(Arena.face(q), 372 + (i % 3) * 84 - Math.floor(i / 3) * 12, 86 + Math.floor(i / 3) * 104, 74, 92, { hot: true, beat: true }); });
   },
 };
@@ -210,7 +222,7 @@ function arIcon(id, x, y, n = 1) { const g = UI.g, sm = g.imageSmoothingEnabled;
   const ho = Town.hover; Town.hover = function (x, y) { if (!mine()) return ho.apply(this, arguments); const i = TK.rowAt(x, y); if (i >= 0 && i !== this.sel && i < this.rows().length) { this.sel = i; Sfx.play('uiMove'); } };
   const cl = Town.click; Town.click = function (x, y, b) { if (!mine()) return cl.apply(this, arguments); if (b === 2) return this.key('ShiftLeft'); const i = TK.rowAt(x, y); if (i >= 0 && i < this.rows().length) { this.sel = i; this.key('Space'); } };
   // the run's screens. The campfire's own gear, skills and line-up open over them (js/ui2-gear.js, js/stophub.js)
-  const B = RunUI, on = () => A.runMode(B.mode) && !!Arena.own, over = () => typeof CampSkills !== 'undefined' && CampSkills.on, lin = () => !!B.lineup;
+  const B = RunUI, on = () => A.runMode(B.mode) && (!!Arena.own || (B.mode === 'arenaWon' && Arena.last?.won)), over = () => typeof CampSkills !== 'undefined' && CampSkills.on, lin = () => !!B.lineup;
   const r1 = B.rows; B.rows = function () { return on() && !over() ? A.between(this.mode) : r1.apply(this, arguments); };
   const d1 = B.draw; B.draw = function (t) { if (!on() || over()) return d1.apply(this, arguments); A.run_(this, t); if (lin()) CampLineup.draw(); };
   const k1 = B.key; B.key = function (c) {

@@ -11,8 +11,8 @@ Object.assign(MOVES, {
   // hits softer for two turns. (v0.57.2: was a push, the same job as Rising Ember's slam; now a different one.)
   searBrand: {
     name: 'Searing Brand', who: 'hero', reach: 58, cost: 2, delay: 1, power: 1.15, kind: 'press',
-    hint: 'Two heavy cuts brand one enemy.',
-    note: 'Time both hits to Weaken it for 2 turns. It deals 30% less damage.',
+    hint: 'Two heavy cuts brand one enemy. A miss ends the chain.',
+    note: 'Time both hits to Weaken it for 2 turns, or 1 on a boss. It deals 30% less damage.',
     lead: [[0.1, 'ready', 0.08], [0.3, 'dash', 0.17, 'out']],
     blows: [
       { at: 0.56, input: 'press', wt: 5, str: 1.22, mag: 0.41, wind: -0.24, sfx: 'windA',
@@ -28,8 +28,8 @@ Object.assign(MOVES, {
   // where Last Ember has five: each one carries more, so a missed key costs more and a clean set is simpler.
   twinEmbers: {
     name: 'Twin Embers', who: 'hero', reach: 56, cost: 6, delay: 0.8, power: 1.6, kind: 'ult', ult: true, noCut: true, keyed: true, el: 'fire',
-    hint: 'Three cuts for massive damage. Press both charge keys, then each key as the ember lands.',
-    note: 'Time both charges for full power. Faster recovery than Last Ember.',
+    hint: 'Three cuts for massive damage. Hit both charge keys Clean for full power, then press each key as the ember lands.',
+    note: 'Faster recovery than Last Ember. Every press Clean adds one more hit.',
     dashAt: 2.5,          // (v0.56.0: 0.5 s later, after the slower charge keys)
     qte: { groups: [[0, 1], [2, 3, 4]] },
     lead: [[0.14, 'ulCall', 0.12]],

@@ -132,5 +132,7 @@ function actCleared(s) {
   s.act++;
   const rk = 'reach' + areaOf(s); Bank.story[rk] = Math.max(Bank.story[rk] || 1, actNo(s)); Bank.save();
   s.map = actMap(s); s.at = null; s.path = []; s.campNext = true;
+  // Different acts can put a new fire at the previous rest's coordinates.
+  s.talked = s.bondAt = null;
   if (typeof actVisited === 'function') actVisited(s.act);          // (v0.51.0) for the hunter: never on a first visit
 }

@@ -146,5 +146,38 @@ async (S, N, A) => {
   const unlit = pixels(scene);
   Light.amb = [1, 1, 1]; Light.build(1); Light.apply(scene);
   check(same(unlit, pixels(scene)) && pixels(Light.g).every(p => p === 0xffffffff), 'Full ambient light');
+
+  // The same light moves, fades and changes colour. Force a fresh calculation
+  // for comparison after each cached draw, including at the scene edge.
+  const pool = (x, a) => {
+    Lens.begin();
+    Lens.chunky(q => Duo.pool(q, x, 170, 76.4, ['#a53818', a > 0.5 ? '#ffad28' : '#f38c34'], a, 0.26));
+    return pixels(scene);
+  };
+  for (const x of [18.5, 350, AW - 1]) {
+    pool(x, 1);
+    for (const a of [0.77, 0.32, 0.08]) {
+      const cached = pool(x, a); Duo._pool = null;
+      check(same(cached, pool(x, a)), 'Stale floor light');
+    }
+  }
+  // A large blaze and a narrow sword flame alternate on the same surface.
+  // Check both the row stride and transparent pixels from the previous draw.
+  const fire = document.createElement('canvas');
+  fire.width = 113; fire.height = 81;
+  const g = fire.getContext('2d', { willReadFrequently: true });
+  const flame = (w, h, wind, lit) => {
+    g.clearRect(0, 0, fire.width, fire.height);
+    skBlaze(g, 0, 0, w, h, (x, y) => lit && x < w * 0.8 && y > h * 0.6 ? 1 : 0,
+      { seed: 41, len: 21, t: 0.16, wind, c01: true });
+    return pixels(g);
+  };
+  for (const test of [[39, 47, -0.3, true], [42, 34, 0.4, true], [37, 71, 0, false]]) {
+    flame(fire.width, fire.height, 0.1, true);
+    const image = skBlaze.scratch.img, cached = flame(...test);
+    check(image && skBlaze.scratch.img === image, 'Reallocated fire image');
+    skBlaze.scratch = null;
+    check(same(cached, flame(...test)), 'Stale flame pixels');
+  }
   return [result];
 }

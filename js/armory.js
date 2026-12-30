@@ -4,7 +4,7 @@
 {
   const signatures = {
     // Epic: reward using the fighter's tools.
-    runebreaker: ['breakHeat', 2, 'Breaking an enemy adds 2 Heat.'],
+    runebreaker: ['breakHeat', 2, 'Breaking an enemy adds 1 ember of Heat.'],
     runeWarbow: ['breakAim', 2, 'Breaking an enemy adds 2 Steady.'],
     crestGrimoire: ['crestWard', 0.12, 'The first attack spell with every key CLEAN grants a 12% HP ward.'],
     tideTome: ['tideWard', 0.06, 'At full HP after a crit, gain a 6% HP ward once per action.'],
@@ -12,7 +12,7 @@
     ivoryColiche: ['ivoryMark', 1, 'Spend Marks on a target below 25% HP to leave 1 Mark.'],
     emberLocket: ['locketBlock', 1, 'The first CLEAN block each fight gives 1 extra Focus.'],
     // Legendary: connect two systems or share the payoff with the party.
-    heartbrand: ['critHeat', 2, 'The first crit each action also adds 2 Heat.'],
+    heartbrand: ['critHeat', 2, 'The first crit each action also adds 1 ember of Heat.'],
     heartstring: ['critAim', 1, 'The first crit each action also grants 1 Steady.'],
     heartsting: ['firstGold', 1, 'The first crit on each enemy adds a golden Mark.'],
     heartGrimoire: ['heartChorus', 2, 'The ultimate grants all other active allies 2 Focus.'],
@@ -165,8 +165,8 @@ const GearPassives = {
 
 {
   const traits = {
-    kindle: [{ heatStart: 2 }, 'Start with 2 Heat.'],
-    bank: [{ heatKeep: 1 }, 'Lose 1 less Heat when hit.'],
+    kindle: [{ heatStart: 2 }, 'Start with 1 ember of Heat.'],
+    bank: [{ heatKeep: 1 }, 'Lose half an ember less Heat when hit.'],
     opening: [{ firstMul: 0.18 }, 'Opening attack deals 18% more damage.'],
     riposte: [{ counterMul: 1.15 }, 'Counters deal 15% more damage.'],
     rattling: [{ counterStag: 1.3 }, 'Counters cause 30% more stagger.'],
@@ -205,7 +205,7 @@ const GearPassives = {
     edge: [{ slipEdge: 0.15 }, 'After a CLEAN dodge, deal 15% more damage next action.'],
     cross: [{ mixEl: 1 }, 'Switch elements to save 1 Focus per spell, down to 1.'],
     cover: [{ thorn: 0.15 }, 'Successful blocks reflect 15% damage.'],
-    heat: [{ heatStart: 4 }, 'Start with 4 Heat.'],
+    heat: [{ heatStart: 4 }, 'Start with 2 embers of Heat.'],
     team: [{ ultHeal: 0.05 }, 'Using the ultimate restores 5% HP to the party.'],
   };
   // Common gear stays stat-only through tempering and ascension.

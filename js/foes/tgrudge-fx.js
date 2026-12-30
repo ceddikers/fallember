@@ -61,7 +61,24 @@ function tkBubble(q, V, v, u, t) {
   }
   const R = Math.round(13 * pop * (1 - out));
   if (R < 2) return;
-  const blob = (cx, cy, r, c, e) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const d = dx * dx + dy * dy; if (d > r * r) continue; q.fillStyle = d > (r - 1.2) * (r - 1.2) ? e : c; q.fillRect(Math.round(cx + dx), Math.round(cy + dy), 1, 1); } };
+  const blob = (cx, cy, r, c, e) => {
+    // The cloud is drawn on the unscaled HUD. Each solid circle has one
+    // continuous row of pixels satisfying dx² + dy² <= r² at each height.
+    if (c === e) {
+      q.fillStyle = c;
+      for (let dy = -r; dy <= r; dy++) {
+        const dx = Math.floor(Math.sqrt(r * r - dy * dy));
+        q.fillRect(Math.round(cx - dx), Math.round(cy + dy), 2 * dx + 1, 1);
+      }
+      return;
+    }
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const d = dx * dx + dy * dy;
+      if (d > r * r) continue;
+      q.fillStyle = d > (r - 1.2) * (r - 1.2) ? e : c;
+      q.fillRect(Math.round(cx + dx), Math.round(cy + dy), 1, 1);
+    }
+  };
   // the three puffs rising from its head to the cloud
   [[0.25, 2], [0.5, 3], [0.75, 4]].forEach(([f, r]) => blob(lerp(hx, bx - 6, f), lerp(hy, by + R, f), Math.max(1, Math.round(r * pop)), fill, rim));
   // the cloud: a lumpy ring of puffs round a middle, drawn as one body

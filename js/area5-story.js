@@ -17,6 +17,8 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
   const Up = A4S.Base, { px, hop, lamp } = A4S, name = () => (typeof Boat !== 'undefined' ? Boat.name() : 'Cabbage'), on01 = (t, a, d) => smooth(clamp((t - a) / Math.max(0.01, d), 0, 1));
   const A5Base = Object.assign(Object.create(Up), {
     stowRivalBlade: true,
+    // (put away, his sword leaves no light behind it: the glow along its edge used to stay in the air on its own)
+    afterOf(k) { return k === 'rival' && this.stowRivalBlade ? null : Up.afterOf.call(this, k); },
     // The same tight grip on shore and when she tells him what she tried.
     clasp(p,w) {
       if (!w) return;
@@ -78,7 +80,7 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
     crash(t, a, k = 1) { const u = t - a; return u < 0 || u > 0.9 ? 0 : k * Math.exp(-u * 5) * Math.sin(u * 46); },
     held(q, k, f) { const C = this.P[k]; if (C && (C.a == null || C.a > 0.5)) f(C.x, C.y - (C.lift || 0), C.dir || 1); },
     paper(q, x, y, w, h, c = '#f0e4c4') { px(q, x - w / 2 - 1, y - h / 2 - 1, w + 2, h + 2, '#4a3828'); px(q, x - w / 2, y - h / 2, w, h, c); px(q, x - w / 2, y - h / 2, w, 1, '#fffbe8'); },
-    cap(q, k, c = ['#1c2c5c', '#345090', '#f0d070'], tilt = 0) { this.held(q, k, (x, y, d) => { const H = { duelist: 47, archer: 46, mage: 44, healer: 47, rival: 47, sister: 40, hero: 42 }[k] || 46, X = x + d * 1; px(q, X - 6, y - H - 4 + tilt, 13, 5, c[0]); px(q, X - 7, y - H - 6 + tilt, 14, 3, c[1]); px(q, X - 5, y - H - 7 + tilt, 9, 1, c[1]); px(q, X - 6 + (d > 0 ? 2 : -2), y - H + 1, 13, 2, '#0c1020'); px(q, X - 1 + d * 2, y - H - 3, 3, 2, c[2]); }); },
+    cap(q, k, c = ['#1c2c5c', '#345090', '#f0d070'], tilt = 0) { this.held(q, k, (x, y, d) => { const P = this.seats && this.seats[k] && this.seats[k].p; if (P && typeof P.tip === 'number' && typeof P.lean === 'number') { x += d * Math.round(P.lean + 0.17 * P.tip); y += Math.round((P.drop || 0) + 0.04 * Math.abs(P.tip)); } const H = { duelist: 38, archer: 46, mage: 44, healer: 47, rival: 47, sister: 40, hero: 42 }[k] || 46, X = x + d * 1; px(q, X - 6, y - H - 4 + tilt, 13, 5, c[0]); px(q, X - 7, y - H - 6 + tilt, 14, 3, c[1]); px(q, X - 5, y - H - 7 + tilt, 9, 1, c[1]); px(q, X - 6 + (d > 0 ? 2 : -2), y - H + 1, 13, 2, '#0c1020'); px(q, X - 1 + d * 2, y - H - 3, 3, 2, c[2]); }); },
     crowdUp(k, i, a, b) { const L = [[a, 'up', 0.25]]; for (let t = a + 0.3 + i * 0.07, n = 0; t < b; t += 0.28, n++) L.push([t, n % 2 ? 'up' : 'up2', 0.2]); L.push([b, 'idle', 0.4]); return L; },
   });
   A5S.Base = A5Base;
@@ -103,7 +105,7 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
 
   // ================================================================ the quay: everybody has brought something
   scene('a5Quay', {
-    FIELD: 'pierface', OTHERS: ['sister', 'rival', 'porter', 'host', 'harbourmaster', 'pilot'], FROM: 'stand', FIRST: 3.0, FOCUS: 380, Z: 1.5, TAIL: 0.8, WAIT: { soup: 0.9, chart: 0.3, why: 0.4 }, B: [308, 52],
+    FIELD: 'pierface', stowRapier: true, noBlade: true, OTHERS: ['sister', 'rival', 'porter', 'host', 'harbourmaster', 'pilot'], FROM: 'stand', FIRST: 3.0, FOCUS: 380, Z: 1.5, TAIL: 0.8, WAIT: { soup: 0.9, chart: 0.3, why: 0.4 }, B: [308, 52],
     AT: { hero: [262, 292], sister: [314, 278], mage: [206, 308], duelist: [184, 264], archer: [158, 283], healer: [126, 299], rival: [458, 176], porter: [404, 290], host: [462, 280], harbourmaster: [540, 292], pilot: [590, 278] },
     piano(t) { const a = this.eAt('pier2', -0.2); return { a, u: clamp((t - a) / 0.75, 0, 1) }; },
     dip(t) { const u = t - this.piano(t).a - 0.75; return u < 0 ? 0 : 7 * Math.exp(-u * 1.5) * Math.cos(u * 5.2) + 1.5; },
@@ -119,8 +121,8 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
     over(q, t) {
       const { a, u } = this.piano(t), C = this.P.porter; if (u <= 0 && C) this.upright(q, C.x - 26, C.y + 2 - 1.2 * Math.abs(Math.sin(t * 1.4))); else if (u < 1 && C) this.upright(q, lerp(378, this.B[0] + 74, u), lerp(290, this.B[1] + deckY(74), u) - 70 * Math.sin(Math.PI * u));
       if (t > a + 0.75 && t < a + 2.2) for (let i = 0; i < 5; i++) { const v = t - a - 0.75 - i * 0.12; if (v < 0 || v > 1.1) continue; q.globalAlpha = 1 - v / 1.1; const x = this.B[0] + 60 + i * 9 + 6 * Math.sin(v * 6 + i), y = this.B[1] + 78 - 34 * v; px(q, x, y, 3, 2, '#ffe8b0'); px(q, x + 2, y - 6, 1, 7, '#ffe8b0'); } q.globalAlpha = 1;
-      // the chart: a clean sheet of paper, the size of a table
-      const h = this.sAt('chart', 0.6), g = this.sAt('blank', -0.5), k = this.LINES[this.li('blank')].who, own = on01(t, g, 0.5), H = this.P.harbourmaster, T = this.P[k]; if (t > h && H && T && t < this.sAt('love')) { const x = lerp(H.x - 14, T.x + 15, own), y = lerp(H.y - 30, T.y - 28, own); this.paper(q, x, y, 22, 16); }
+      // the chart: a clean sheet of paper, the size of a table. He rolls it up and throws it over, and it's caught and opened
+      const h = this.sAt('chart', 0.6), g = this.sAt('blank', -0.5), k = this.LINES[this.li('blank')].who, own = clamp((t - g + 0.42) / 0.55, 0, 1), H = this.P.harbourmaster, T = this.P[k]; if (t > h && H && T && t < this.sAt('love')) { const x = lerp(H.x - 14, T.x + 15, own), y = lerp(H.y - 30, T.y - 28, own) - 34 * Math.sin(Math.PI * own); q.save(); q.translate(Math.round(x), Math.round(y)); q.rotate(-TAU * own); this.paper(q, 0, 0, 22 - 17 * on01(t, g - 0.64, 0.2) * (1 - on01(t, g + 0.17, 0.25)), 16); q.restore(); }
     },
     cuesOf() { const a = this.piano(0).a; return [['g', 1.0, 'pltStep'], ['p', a, 'hvCreak'], ['p1', a + 0.75, 'edgHeavy'], ['p2', a + 0.77, 'a5Piano'], ['bell', this.sAt('left'), 'pltBell'], ['wr', this.sAt('chart', 0.5), 'hbmTick']]; },
   });
@@ -140,6 +142,7 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
     away(t) { const T = this.TM(), u = t - T.go; return u < 0 ? 0 : 40 * u + 1500 * u * u; },
     bob(t) { const T = this.TM(), u = t - T.go; return 1.2 * Math.sin(t * 1.1) + (u > 0 ? -26 * Math.min(1, u * 2) : 2.5 * on01(t, T.touch - 0.2, 0.2)); },
     place(k, t) { const C = this.where(k, t); if (this.ON[k]) { const i = this.ON[k], u = t - this.TM().go; C.x = this.B[0] + i + this.away(t); C.y = this.B[1] + deckY(i) + this.bob(t); C.dir = k === 'sister' ? (t > this.sAt('look', -0.3) ? -1 : 1) : t > this.sAt('look', -0.3) && k !== 'hero' ? -1 : k === 'hero' && t > this.sAt('look') ? -1 : 1; if (u > 0) C.a = u < 1.2 ? 1 : 0; } else C.dir = t > this.TM().go + 0.3 ? 1 : -1; return C; },
+    heroAt(t) { const h = Up.heroAt.call(this, t), C = this.place('hero', t); h.x = C.x; h.y = C.y; h.ang = C.dir < 0 ? Math.PI : 0; return h; },          // (his place on the deck, like everybody's: he used to be left off the boat)
     touch(p, k, t) { const u = t - this.TM().go; if (this.ON[k] && u > -0.05 && 'lean' in p) { const w = clamp((u + 0.05) / 0.12, 0, 1); p.lean -= 9 * w; p.tip -= 12 * w; } },
     heroDo(p, S, t) { const w = this.ev(t, this.sAt('gent', -0.3), this.TM().go + 2, 0.3, 0.4), f = on01(t, this.TM().go, 0.12); if (w > 0) p = poseMix(p, this.heroFlat(S.st, { f: 16, s: 6, u: 54 }, { f: 15, s: -6, u: 50 }, 0.06), w); return f > 0 ? poseMix(p, this.heroFlat(S.st, { f: 12, s: 9, u: 88 }, { f: 10, s: -10, u: 84 }, -0.3), f) : p; },
     acts() { const T = this.TM(); return { pilot: [[0, 'idle', 0], [this.sAt('look', -0.1), 'arU', 0.3], [this.eAt('look', 0.3), 'idle', 0.4], [this.sAt('back', 0.1), 'fWave', 0.3]], harbourmaster: [[0, 'idle', 0], [this.sAt('wave', 0.2), 'flTell', 0.4], [this.sAt('back', 0.8), 'flTell', 0], [this.sAt('back', 1.2), 'wsB', 0.4]], host: [[0, 'idle', 0], [this.sAt('back'), 'bow', 0.4]], porter: [[0, 'idle', 0], [T.back, 'arR', 0.4]], sister: [[0, 'up', 0], [this.sAt('look'), 'idle', 0.3], [T.go, 'hopA', 0.1]], rival: [[0, 'idle', 0], [T.go, 'hurt', 0.12]] }; },
@@ -441,6 +444,7 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
 
   // ================================================================ round the Two Admirals
   scene('a5Hats', {
+    stowRapier: true, noBlade: true,
     FIELD: 'raftcanal', OTHERS: ['sister', 'rival', 'admiralred', 'admiralblue', 'cabinboy'], FROM: 'walk', FIRST: 3.8, FOCUS: 320, Z: 1.4, TAIL: 0.6, AT: { hero: [270, 292], sister: [238, 276], mage: [206, 306], duelist: [184, 268], archer: [226, 262], healer: [160, 298], rival: [148, 272], admiralred: [70, 266], admiralblue: [566, 270], cabinboy: [352, 290] },
     face(k, t) { return k === 'admiralred' ? 1 : k === 'admiralblue' ? -1 : k === 'cabinboy' ? (t > this.sAt('see', -0.2) && t < this.sAt('b2') ? 1 : -1) : null; },
     acts() { const sh = (k, L) => [[0, 'idle', 0]].concat(L.flatMap(id => [[this.sAt(id, -0.05), 'shout', 0.2], [this.eAt(id, -0.3), 'idle', 0.4]])); return { admiralred: sh('r', ['boat', 'flag', 'never']), admiralblue: sh('b', ['see', 'flag2', 'never2']), cabinboy: [[0, 'idle', 0]].concat(['b1', 'b2', 'b3', 'b4', 'b5', 'b6'].flatMap(id => [[this.sAt(id), 'talk', 0.25], [this.eAt(id), 'idle', 0.4]])) }; },
@@ -548,7 +552,7 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
       }
       // what comes in with the two of them
       const u = t - T.out; if (u > 0 && u < 3) for (let i = 0; i < 60; i++) { const v = (u * 1.4 + hash2(i, 1, 6951)) % 1, R = this.P.rival || { x: 100, y: 320 }; q.globalAlpha = (1 - v) * (1 - u / 3); px(q, R.x - 40 + 66 * hash2(i, 2, 6951), R.y - 4 - 34 * v + 40 * v * v, 2, 2, i % 3 ? '#cfe8f4' : '#ffffff'); } q.globalAlpha = 1;
-      if (this.here('duelist') && t > T.out) this.cap(q, 'duelist', undefined, 9); const f = this.ev(t, this.sAt('dark', -1.2), this.sAt('dark', -0.7), 0.16, 0.4); if (f > 0) { q.globalAlpha = (uiMotion() ? 0.26 : 0.08) * f; px(q, -20, -20, AW + 40, AH + 40, '#c8d8f8'); q.globalAlpha = 1; }
+      if (this.here('duelist') && t > T.out) this.cap(q, 'duelist'); const f = this.ev(t, this.sAt('dark', -1.2), this.sAt('dark', -0.7), 0.16, 0.4); if (f > 0) { q.globalAlpha = (uiMotion() ? 0.26 : 0.08) * f; px(q, -20, -20, AW + 40, AH + 40, '#c8d8f8'); q.globalAlpha = 1; }
     },
     cuesOf() { const T = this.TM(); return [['w', 0.4, 'a5Storm'], ['w2', 6, 'a5Storm'], ['in', T.out, 'pltIn'], ['s1', T.out + 0.7, 'pltStep'], ['s2', T.out + 1.3, 'pltStep'], ['s3', T.out + 1.9, 'pltStep'], ['dr', T.drop, 'edgHeavy'], ['th', this.sAt('dark', -1.1), 'a5Thunder'], ['kn', this.eAt('knock', -0.5), 'edgHeavy'], ['kn2', this.eAt('knock', -0.2), 'edgHeavy']]; },
   });

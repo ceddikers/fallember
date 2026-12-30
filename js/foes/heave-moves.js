@@ -61,7 +61,7 @@ const hvRound = F => Math.max(2, F.units.filter(u => !u.down && !u.passive && !u
   };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'hvLoose', name: 'Lost Its Grip', icon: 'hvLoose', short: 'The next heave makes it slide: its turn comes later and it takes damage.', full: 'A heavy hit has shaken this enemy loose. When the pier heaves next it slides along the planks: its next turn is pushed back by half a turn (a quarter for a boss) and it loses 3% of its HP.' },
+  { id: 'hvLoose', name: 'Lost Its Grip', icon: 'hvLoose', short: 'The next heave makes it slide: its turn comes later and it takes damage.', full: 'A heavy hit has shaken this enemy loose. When the pier heaves next it slides along the planks: its next turn is pushed back by half a turn (a quarter for a boss) and it loses 3% of its max HP (1.2% for a boss).' },
   { id: 'heave', name: 'Heave', icon: 'hvLoose', short: 'Press when the pier tilts. CLEAN gives everyone 1 Focus. A miss delays the party.', full: 'Once a round the ropes creak. Press as the planks tilt. GOOD keeps everyone on their feet. CLEAN also gives each fighter 1 Focus. A miss makes the whole party slide, delaying their next turns.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (hvOn(F) && !u.down && u.hvLoose) add('hvLoose'); }; }

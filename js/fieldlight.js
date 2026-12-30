@@ -59,10 +59,14 @@ const FL = {
       const G = L.glint, w = G.w + Math.max(0, y - G.y) * G.s, gk = Math.exp(-Math.pow((x - G.x) / w, 2)) * G.k * o.wet * (0.6 + 0.4 * Math.max(0, n[1]));
       r += L.key.col[0] / 255 * gk; g += L.key.col[1] / 255 * gk; b += L.key.col[2] / 255 * gk;
     }
-    for (const p of L.pts) {
-      const py = o.flat ? (p.fy ?? Math.max(p.y, FLOOR_TOP + 4)) : p.y, dx = p.x - x, dy = (py - y) * (o.flat ? 2.4 : 1), d = Math.hypot(dx, dy);
-      if (d > p.r) continue;
-      const f = Math.pow(1 - d / p.r, 2) * p.k, l = Math.hypot(dx, -(p.y - y), p.z) || 1;
+    // (2026-12-30: most lights are too far off to reach, told by the distance across or down alone. A third of what the light cost was measuring how far)
+    const flat = o.flat, pts = L.pts;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], pr = p.r, dx = p.x - x; if (dx > pr || dx < -pr) continue;
+      const dy = ((flat ? (p.fy ?? Math.max(p.y, FLOOR_TOP + 4)) : p.y) - y) * (flat ? 2.4 : 1); if (dy > pr || dy < -pr || dx * dx + dy * dy > pr * pr * 1.000001) continue;
+      const d = Math.hypot(dx, dy);
+      if (d > pr) continue;
+      const f = Math.pow(1 - d / pr, 2) * p.k, l = Math.hypot(dx, -(p.y - y), p.z) || 1;
       const nd = Math.max(0, (n[0] * dx + n[1] * (y - p.y) + n[2] * p.z) / l) * 0.8 + 0.2;
       r += p.col[0] / 255 * f * nd; g += p.col[1] / 255 * f * nd; b += p.col[2] / 255 * f * nd;
     }

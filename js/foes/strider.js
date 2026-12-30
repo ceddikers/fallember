@@ -50,9 +50,11 @@ function strdRig(p) {
 // ---------------------------------------------------------------- drawing
 // hair laid over the part just drawn, in the body's own frame (o: where that is now), so it goes with it
 function strdHair(R, at, ang, len, seed, cl = 0.2) {
-  const B = [R.d, R.m, R.l, R.h], id = PR.cur, c = Math.cos(ang), s = Math.sin(ang); for (let y = 0; y < PR.h; y++) for (let x = 0; x < PR.w; x++) {
-    const i = y * PR.SW + x; if (PR.id[i] !== id) continue; const b0 = B.indexOf(PR.col[i]); if (b0 < 0) continue; const px = x + PR.ox - at.x, py = y + PR.oy - at.y, u = px * c + py * s, v = -px * s + py * c, g = Math.floor(v / 3.6), w = v / 3.6 - g, off = hash2(g + 90, 7, seed) * len + Math.abs(w - 0.5) * len * 0.7, k = (((u + off) % len) + len) % len / len;
-    let b = b0 + (k > 0.8 && b0 > 0 ? 1 : 0) - (k < 0.14 || w < 0.16 ? 1 : 0) - (hash2(g + 90, Math.floor((u + off) / len) + 90, seed + 1) < cl ? 1 : 0); b = clamp(b, 0, 3); if (b === 3 && hash2(g + 40, Math.floor((u + off) / 5) + 90, seed + 4) < 0.6) b = 2; PR.col[i] = B[b];
+  const Rd = R.d, Rm = R.m, Rl = R.l, Rh = R.h, B = [Rd, Rm, Rl, Rh], SW = PR.SW, w0 = PR.w, h0 = PR.h, ox = PR.ox, oy = PR.oy, col = PR.col, ids = PR.id, id = PR.cur, c = Math.cos(ang), s = Math.sin(ang); let g0 = NaN, k0 = NaN, h7 = 0, dark = false;          // (a lock's own numbers, kept till the next one)
+  for (let y = 0; y < h0; y++) for (let x = 0, i = y * SW; x < w0; x++, i++) {
+    if (ids[i] !== id) continue; const C = col[i], b0 = C === Rd ? 0 : C === Rm ? 1 : C === Rl ? 2 : C === Rh ? 3 : -1; if (b0 < 0) continue; const px = x + ox - at.x, py = y + oy - at.y, u = px * c + py * s, v = -px * s + py * c, g = Math.floor(v / 3.6), w = v / 3.6 - g; if (g !== g0) { g0 = g; k0 = NaN; h7 = hash2(g + 90, 7, seed) * len; }
+    const off = h7 + Math.abs(w - 0.5) * len * 0.7, k = (((u + off) % len) + len) % len / len, K = Math.floor((u + off) / len); if (K !== k0) { k0 = K; dark = hash2(g + 90, K + 90, seed + 1) < cl; }
+    let b = b0 + (k > 0.8 && b0 > 0 ? 1 : 0) - (k < 0.14 || w < 0.16 ? 1 : 0) - (dark ? 1 : 0); b = clamp(b, 0, 3); if (b === 3 && hash2(g + 40, Math.floor((u + off) / 5) + 90, seed + 4) < 0.6) b = 2; col[i] = B[b];
   }
 }
 // one solid body out of round lumps that run into each other, lit from above. B: [x, y, rx, ry, how thick, turn]
@@ -60,11 +62,11 @@ function strdMass(B, R) {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y, rx, ry] of B) { const r = Math.max(rx, ry) + 2; x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); }
   const [a0, b0, a1, b1] = prBox(x0, y0, x1, y1), W = a1 - a0 + 3, H = new Float32Array(W * (b1 - b0 + 3)), T = [R.d, R.m, R.l, R.h];
   for (const [bx, by, rx, ry, z, turn] of B) {
-    const c = Math.cos((turn || 0) * D2R), S = Math.sin((turn || 0) * D2R), m = Math.max(rx, ry) + 1, [c0, d0, c1, d1] = prBox(bx - m, by - m, bx + m, by + m);
-    for (let y = d0; y <= d1; y++) for (let x = c0; x <= c1; x++) { const X = x + 0.5 + PR.ox - bx, Y = y + 0.5 + PR.oy - by, r = ((X * c + Y * S) / rx) ** 2 + ((Y * c - X * S) / ry) ** 2; if (r < 1) H[(y - b0 + 1) * W + x - a0 + 1] += Math.exp(0.45 * z * Math.sqrt(1 - r)); }
+    const c = Math.cos((turn || 0) * D2R), S = Math.sin((turn || 0) * D2R), m = Math.max(rx, ry) + 1, [c0, d0, c1, d1] = prBox(bx - m, by - m, bx + m, by + m), zz = 0.45 * z, OX = PR.ox, OY = PR.oy;
+    for (let y = d0; y <= d1; y++) { const Y = y + 0.5 + OY - by, Ys = Y * S, Yc = Y * c; let on = false; for (let x = c0, i = (y - b0 + 1) * W + c0 - a0 + 1; x <= c1; x++, i++) { const X = x + 0.5 + OX - bx, p = (X * c + Ys) / rx, q = (Yc - X * S) / ry, r = p * p + q * q; if (r < 1) { on = true; H[i] += Math.exp(zz * Math.sqrt(1 - r)); } else if (on) break; } }
   }
   for (let i = 0; i < H.length; i++) H[i] = H[i] ? Math.log(H[i]) / 0.45 + 0.01 : 0; prPart();
-  for (let y = b0; y <= b1; y++) for (let x = a0; x <= a1; x++) { const i = (y - b0 + 1) * W + x - a0 + 1; if (!H[i]) continue; const gx = (H[i + 1] - H[i - 1]) / 2, gy = (H[i + W] - H[i - W]) / 2, l = clamp((gx * 0.28 + gy * 0.78 + 0.5) / Math.hypot(gx, gy, 1) * 0.82 + 0.06, 0, 1), o = y * PR.SW + x; PR.col[o] = T[clamp(Math.floor(l * 3.4), 0, 3)]; PR.id[o] = PR.cur; }
+  for (let y = b0; y <= b1; y++) for (let x = a0; x <= a1; x++) { const i = (y - b0 + 1) * W + x - a0 + 1; if (!H[i]) continue; const gx = (H[i + 1] - H[i - 1]) / 2, gy = (H[i + W] - H[i - W]) / 2, l = clamp((gx * 0.28 + gy * 0.78 + 0.5) / Math.sqrt(gx * gx + gy * gy + 1) * 0.82 + 0.06, 0, 1), o = y * PR.SW + x; PR.col[o] = T[clamp(Math.floor(l * 3.4), 0, 3)]; PR.id[o] = PR.cur; }
 }
 // locks of it: a top edge and a torn hem, burnt black toward the ends, a few still hot
 function strdShag(T, H, R, at, s, o = {}) {

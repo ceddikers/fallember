@@ -330,18 +330,20 @@ FX_KINDS.ajCopy = (q, e, u, dt, t) => {
   q.globalAlpha = 1;
 };
 // a soft puff of ash (the copy bursting): one body of ash on 2x2 cells, swelling, rising and thinning away
+const AJ_PUFF = { F: new Float32Array(0) };          // (kept from one puff to the next)
 FX_KINDS.ajAshPuff = (q, e, u, dt) => {
   const R = e.r || 20, k = easeOut(clamp(dt / 0.28, 0, 1)), fade = clamp((dt - 0.18) / (e.life - 0.18), 0, 1), sd = e.sd || 3;
   const W = Math.round(R * 3.6), H = Math.round(R * 3.2), x0 = Math.round(e.x - W / 2), y0 = Math.round(e.y - H * 0.64), P = [];
   for (let i = 0; i < 11; i++) {
     const h = j => hash2(i, j, sd), ang = h(1) * TAU, rr = R * (0.15 + 0.75 * h(2)) * k;
-    P.push([e.x + Math.cos(ang) * rr * 1.25, e.y + Math.sin(ang) * rr * 0.75 - dt * (10 + h(5) * 16) - h(3) * 5 * k, (4 + h(4) * 7) * (0.45 + 0.75 * k) * R / 20]);
+    const r = (4 + h(4) * 7) * (0.45 + 0.75 * k) * R / 20; P.push(e.x + Math.cos(ang) * rr * 1.25, e.y + Math.sin(ang) * rr * 0.75 - dt * (10 + h(5) * 16) - h(3) * 5 * k, r, r * 0.85);
   }
-  const F = new Float32Array(W * H);
+  const F = AJ_PUFF.F.length < W * H ? (AJ_PUFF.F = new Float32Array(W * H)) : AJ_PUFF.F.fill(0, 0, W * H), nP = P.length;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const px = x0 + x, py = y0 + y;
     let d = 0;
-    for (const [bx, by, r] of P) { const dx = (px - bx) / r, dy = (py - by) / (r * 0.85), q2 = dx * dx + dy * dy; if (q2 < 1) d += (1 - q2) * (1 - q2); }
+    for (let i = 0; i < nP; i += 4) { const dy = (py - P[i + 1]) / P[i + 3]; if (dy >= 1 || dy <= -1) continue; const dx = (px - P[i]) / P[i + 2], q2 = dx * dx + dy * dy; if (q2 < 1) d += (1 - q2) * (1 - q2); }
+    if (!d) continue;          // (2026-12-30: outside every ball of it there is no ash, whatever the grain says)
     const n = ajNoise((px - e.x) * 0.16, (py - e.y) * 0.12 + dt * 2.5, sd + 4) * 0.7 + ajNoise((px - e.x) * 0.35, (py - e.y) * 0.3 + dt * 4, sd + 9) * 0.3;
     d *= 0.35 + 1.3 * n;
     d -= fade * (0.7 + 0.6 * n);

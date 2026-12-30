@@ -146,20 +146,22 @@ function a6Sculpt(G, T, tint, o = {}) {
     if (b0 < a0 || d0 < c0) continue; for (let y = c0; y <= d0; y++) h.fill(-1e9, y * W + a0, y * W + b0 + 1);
     for (let j = 0; j < g.m.length; j++) {
       const m = g.m[j], ax = m[0], ay = m[1], ex = m[2] - ax, ey = m[3] - ay, r0 = m[4], dr = m[5] - r0, z = m[6] || 0, u0 = m[7] || 0, du = (m[8] == null ? 1 : m[8]) - u0, L2 = ex * ex + ey * ey || 1e-6, L = Math.sqrt(L2), vo = m[9] || 0, vk = m[10] == null ? 1 : m[10], [a, b, c, d] = B[j];
-      for (let y = c; y <= d; y++) { const py = y + Y0 - ay; for (let x = a, i = y * W + a; x <= b; x++, i++) {
+      const rm = Math.max(m[4], m[5]) + 0.01; for (let y = c; y <= d; y++) {          // (only along the stretch of the row it can reach)
+        const py = y + Y0 - ay; let s0 = 0, s1 = 1; if (ey > 0.001 || ey < -0.001) { const p = (py - rm) / ey, s = (py + rm) / ey; s0 = Math.max(0, Math.min(p, s)); s1 = Math.min(1, Math.max(p, s)); if (s0 > s1) continue; }
+        const e0 = ax + ex * s0, e1 = ax + ex * s1, xc = Math.max(a, Math.floor(Math.min(e0, e1) - rm - X0)), xd = Math.min(b, Math.ceil(Math.max(e0, e1) + rm - X0)); for (let x = xc, i = y * W + xc; x <= xd; x++, i++) {
         const px = x + X0 - ax, tt = (px * ex + py * ey) / L2, t = tt < 0 ? 0 : tt > 1 ? 1 : tt, r = r0 + dr * t, dx = px - ex * t, dy = py - ey * t, dd = dx * dx + dy * dy; if (dd >= r * r) continue; const f = Math.sqrt(r * r - dd) * 0.85 + z, e = h[i];
         if (e < -1e8) { h[i] = f; q[i] = f; u[i] = u0 + du * tt; v[i] = vo + vk * (ex * py - ey * px) / (L * r); } else { const k = K - Math.abs(e - f); h[i] = (e > f ? e : f) + (k > 0 ? k * k / (4 * K) : 0); if (f > q[i]) { q[i] = f; u[i] = u0 + du * tt; v[i] = vo + vk * (ex * py - ey * px) / (L * r); } }
       } }
     }
     for (let y = c0; y <= d0; y++) for (let x = a0, i = y * W + a0; x <= b0; x++, i++) if (h[i] > -1e8 && h[i] + gz > H[i]) { H[i] = h[i] + gz; I[i] = gi; U[i] = u[i]; V[i] = v[i]; }
   }
-  prPart(); const n0 = o.amb == null ? 0.42 : o.amb;
+  prPart(); const n0 = o.amb == null ? 0.42 : o.amb, SW = PR.SW, col = PR.col, pid = PR.id, cur = PR.cur;
   for (let y = 1; y < Q - 1; y++) for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) {
     const id = I[i]; if (id < 0) { D[i] = -1; continue; } const c = H[i], l = I[i - 1] >= 0 && Math.abs(H[i - 1] - c) < 5, r = I[i + 1] >= 0 && Math.abs(H[i + 1] - c) < 5, a = I[i - W] >= 0 && Math.abs(H[i - W] - c) < 5, b = I[i + W] >= 0 && Math.abs(H[i + W] - c) < 5, g = G[id];
     const gx = l && r ? (H[i + 1] - H[i - 1]) / 2 : l ? Math.min(c - H[i - 1], 0) - (I[i + 1] < 0 ? 0.8 : 0) : r ? Math.max(H[i + 1] - c, 0) + (I[i - 1] < 0 ? 0.8 : 0) : 0, gy = a && b ? (H[i + W] - H[i - W]) / 2 : a ? Math.min(c - H[i - W], 0) - 0.8 : b ? Math.max(H[i + W] - c, 0) + 0.8 : 0, n = 1 / Math.sqrt(gx * gx + gy * gy + 1);
     let t = n0 + 0.36 * (-gx * 0.26 + gy * 0.7) * n + 0.12 * n + (g.tone || 0) + 0.05 * (hash2(U[i] * 40 | 0, V[i] * 9 | 0, 31 + id) - 0.5);
     if ((I[i - 1] !== id && I[i - 1] >= 0 && H[i - 1] > c + 2.2) || (I[i + 1] !== id && I[i + 1] >= 0 && H[i + 1] > c + 2.2) || (I[i - W] !== id && I[i - W] >= 0 && H[i - W] > c + 2.2) || (I[i + W] !== id && I[i + W] >= 0 && H[i + W] > c + 2.2)) t -= 0.2;          // (a soft dark line where one goes behind another)
-    const C = (tint && tint(U[i], V[i], id, x + X0, y + Y0)) || g.T || T, m = C.length, k = t * m, w = k < 0 ? 0 : k >= m ? m - 1 : k | 0, p = (y + by - 1) * PR.SW + x + bx - 1; D[i] = w; R[i] = C; PR.col[p] = C[w]; PR.id[p] = PR.cur;
+    const C = (tint && tint(U[i], V[i], id, x + X0, y + Y0)) || g.T || T, m = C.length, k = t * m, w = k < 0 ? 0 : k >= m ? m - 1 : k | 0, p = (y + by - 1) * SW + x + bx - 1; D[i] = w; R[i] = C; col[p] = C[w]; pid[p] = cur;
   }
   // single hairs: one tone off the coat, lying the way it lies. At the edge of the body some of them stick out a little
   for (let gi = 0; gi < G.length; gi++) { const g = G[gi]; if (!g.hair) continue; const M = g.m, L = M.map(m => Math.hypot(m[2] - m[0], m[3] - m[1]) + 0.6 * (m[4] + m[5]) / 2), all = L.reduce((a, b) => a + b, 0), fu = g.fur || 1;

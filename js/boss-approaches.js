@@ -135,7 +135,8 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof actPool === 'function') {
         mage: back(walk('mage', 143, 0.14, 3.36), t + 0.43, 18),
         duelist: [...walk('duelist', 152, 0.35, 3.85), [this.eAt('blade'), 272, 263], [this.eAt('blade', 1.2), 317, 263]] };
     },
-    shots() { return [[0, 300, 197, 1.22], [3.8, 331, 227, 1.22], [this.eAt('blade'), 350, 229, 1.29], [this.out, 329, 223, 1.22]]; },
+    // (close enough that the talk box stops at their feet, and no closer: the top of the ice has to fit)
+    shots() { return [[0, 300, 197, 1.22], [3.8, 338, 227, 1.38], [this.eAt('blade'), 346, 229, 1.41], [this.out, 336, 223, 1.38]]; },
     pose(k, t) {
       if (k !== 'bearerFB') return Base.pose.call(this, k, t);
       const grip = this.up(t, this.eAt('blade', -0.24), 0.6);
@@ -181,7 +182,7 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof actPool === 'function') {
       const reach = this.ev(t, this.atId('fall', 'reach') - 0.15, this.sAt('palm') + 0.14, 0.46, 0.32);
       if (reach > 0) Object.assign(p, poseMix(p, this.heroFlat(S.st, { f: 33, s: 4, u: 63 }, this.SIDE_L, 0.29), reach));
     },
-    shots() { return [[0, 256, 195, 1.18], [3.35, 262, 224, 1.26], [this.eAt('fall'), 271, 231, 1.33], [this.out, 270, 217, 1.25]]; },
+    shots() { return [[0, 256, 195, 1.18], [3.35, 250, 224, 1.36], [this.eAt('fall'), 254, 231, 1.42], [this.out, 250, 221, 1.38]]; },
     cuesOf() { return [['reach', this.eAt('fall', -0.45), 'hndCreak']]; },
     under(q, t) {
       const a = t - this.eAt('fall', -0.55), reach = this.up(a, 0, 1.05);

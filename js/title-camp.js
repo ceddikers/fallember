@@ -110,6 +110,8 @@ const TitleCamp = (() => {
     } else Object.assign(camp, paintings.get(key));
   }
 
+  function take(party, made) { if (!paintings.has(party.join())) paintings.set(party.join(), made); }
+
   function open(saves = []) {
     home = ['hero', ...ROSTER.filter(rosterOpen)];
     paintings.clear();
@@ -117,7 +119,10 @@ const TitleCamp = (() => {
     if (camp.bg) paintings.set(camp.titleParty.join(), { bg: camp.bg, stones: camp.stones });
     // Bake the distinct clearings before the piano begins. Doing this on
     // the first hover would stall both the cursor and the fire.
-    for (const save of saves) preview(save?.party || ['hero']);
+    // (2026-12-30) The painter does the others' aside while the title comes up (js/fieldwork.js), a third of a second of black each
+    const others = saves.map(save => save?.party || ['hero']);
+    if (FieldWork.can() && !FieldWork.failed.camp) FieldWork.title = others.filter((p, i) => p.join() !== home.join() && !paintings.has(p.join()) && others.findIndex(q => q.join() === p.join()) === i).map(party => ({ party, moonX: camp.moonX, moonY: camp.moonY }));
+    else for (const party of others) preview(party);
     preview(home);
     camp.seats = {};
     cursor = null;
@@ -641,5 +646,5 @@ const TitleCamp = (() => {
     g.restore();
   }
 
-  return { open, preview, waiting, draw, menu, spark, halo, HIT, FLARE, MENU, SETTLED };
+  return { open, take, preview, waiting, draw, menu, spark, halo, HIT, FLARE, MENU, SETTLED };
 })();

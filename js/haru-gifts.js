@@ -35,7 +35,7 @@ if (typeof GLOSSARY !== 'undefined') for (const g of [
   { id: 'petalByPetal', name: 'Petals', icon: 'petalByPetal', short: 'The next counter sets them all off.', full: "Comes from the Petal by Petal boon. Each clean block leaves a petal on that enemy, up to 10. The next counter sets them all off, and each one deals 12% of the counter's damage." },
   { id: 'goodPosture', name: 'Good Posture', icon: 'goodPosture', short: 'Their next counter deals double damage.', full: 'Comes from the Good Posture boon. After a fighter uses Brace, their next counter deals double damage. It stays until they counter.' },
   { id: 'longAfternoon', name: 'Long Afternoon', icon: 'longAfternoon', short: '5% more damage for each one.', full: 'Comes from the Long Afternoon boon. From their 5th turn in a fight on, each fighter deals 5% more damage every turn, up to 40%.' },
-  { id: 'gateSword', name: 'Gate Sword Petals', icon: 'gateSword', short: 'They cut it when its next turn starts.', full: "Comes from Ash's sword, the Gate Sword. His counters leave petals on the enemy. When its next turn starts, they cut it for part of the counter's damage." },
+  { id: 'gateSword', name: 'Gate Sword Petals', icon: 'gateSword', short: 'They cut it when its next turn starts.', full: "Comes from {hero}'s sword, the Gate Sword. His counters leave petals on the enemy. When its next turn starts, they cut it for part of the counter's damage." },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 if (typeof STATUS_ART !== 'undefined') {
   const K = { z: '#ffdce8', h: '#f490b4', H: '#d85c90', q: '#8a2c5a', y: '#ffe08c', g: '#eeb642', k: '#2a2034', n: '#f2d8c0', a: '#f2aa3a', w: '#f6f1e6', s: '#b8c4dc' };

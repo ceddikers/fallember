@@ -840,7 +840,10 @@ function makeFight(def, o = {}) {
         return q.skips > 0 ? breakWait(u, q.skips--) : 100 / u.spd;
       }
       let k = 1; if (!free) { if (q.h > 0) { k = TEMPO.haste; q.h--; } else if (q.s > 0) { k = TEMPO.slow; q.s--; } }
-      return (100 / u.spd) * d * k;
+      const recovery = (100 / u.spd) * d * k;
+      // A self-Haste action still pays salt and weight, even though it skips the tempo modifier.
+      if (u.side !== 'hero' || (acting && F.act?.free)) return recovery;
+      return Math.max(0, recovery + fightRecoveryShift(u, d));
     };
     const X = typeof F.extraClock === 'function' ? F.extraClock(F) : null, a = F.act;
     const cur = F.turn && nx.has(F.turn) && (F.phase === 'menu' || (a && a.actor === F.turn)) ? F.turn : null;
@@ -2618,7 +2621,7 @@ function fightResolve(F, a, b) {
   // the fight's tally, for the summary after it (nothing reads these during the fight)
   const S = F.stats;
   if (attacking) { S.dealt += dmg; if (dmg > S.best) { S.best = dmg; S.bestBy = [a.actor.kind, a.id]; } }
-  else { S.taken += dmg; a.took = (a.took || 0) + Math.min(dmg, a.target.hp0 != null ? a.target.hp0 : dmg); if (a.took > (S.hurt || 0)) { S.hurt = a.took; S.hurtBy = [a.id, a.target.kind]; }          // (the move that hurt the party most, all its hits together: js/howclose.js)
+  else { S.taken += dmg; a.took = (a.took || 0) + Math.min(dmg, a.target.hp0 != null ? a.target.hp0 : dmg); if (a.took > (S.hurt || 0)) { S.hurt = a.took; S.hurtBy = [a.id, a.target.kind]; S.hurtFoe = a.actor.kind; }          // (the move that hurt the party most, all its hits together: js/howclose.js)
     if (g === 'clean' && b.key === 'act') { S.perfect++; fightKindleGain(F, a.target, KINDLE_GUARD); fightOdAny(F, a.target, OD_GAIN.block); } if (b.key === 'dodge' && (g === 'clean' || g === 'good')) S.dodges++; }
   if (counter) { S.counters++; S.dealt += counter; if (counter > S.best) { S.best = counter; S.bestBy = [partyCounter ? 'party' : a.target.kind, 'counter']; } }
   if (crit) S.crits++;
@@ -2869,6 +2872,20 @@ function fightPhaseContinues(a) {
   return a.phaseOpener && !a.cut && !a.actor.down && (!a.done || a.bi >= a.blows.length);
 }
 
+// Salt and weight add a share of a base turn after Haste/Slow. Immediate
+// follow-ups have no recovery to modify. The forecast uses the same rule.
+function fightRecoveryShift(u, delay) {
+  if (u.side !== 'hero' || delay <= 1e-4) return 0;
+  return (100 / u.spd) * ((u.brcSalt ? BRC_LATE * u.brcSalt : 0) + (u.nllW ? NLL_LATE * u.nllW : 0));
+}
+// Several hits can change the same hero's salt or weight. Keep any excess
+// advance within this action so a later hit can undo it without losing time.
+function fightShiftPending(F, h, share) {
+  if (h === F.turn) return;
+  const a = F.act, next = h.next + (100 / h.spd) * share - (a?.earlyBy?.get(h) || 0);
+  h.next = Math.max(F.now, next);
+  if (a && (next < F.now || a.earlyBy)) (a.earlyBy ||= new Map()).set(h, h.next - next);
+}
 function fightEndAction(F) {
   const a = F.act;
   F.lastAct = a; F.act = null;
@@ -2879,7 +2896,10 @@ function fightEndAction(F) {
   let k = 1;
   if (!continuePhase && !a.hasted) { if (u.haste > 0) { k = TEMPO.haste; u.haste--; } else if (u.slow > 0) { k = TEMPO.slow; u.slow--; } }
   if (!continuePhase && !a.free) {
-    u.next = F.now + (100 / u.spd) * (fightDelay(F, a) * k + (a.pushed || 0));
+    const delay = fightDelay(F, a);
+    u.next = F.now + (100 / u.spd) * (delay * k + (a.pushed || 0));
+    const shift = fightRecoveryShift(u, delay);
+    if (shift) u.next = Math.max(F.now, u.next + shift);
     if (a.afterStun) u.stunGuard = false;
     fxActed(F, u);
   }

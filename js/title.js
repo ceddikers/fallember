@@ -6,7 +6,7 @@ const Title = {
   mode: 'menu', sel: 0, slot: 1, arm: null, msg: null, leaving: null, mouse: null,
   seen: false, seenKey: 'hyuugame.titleSeen',
   open() {
-    this.panel = null;
+    this.panel = null; this.restore = null;
     App.screen = 'title'; this.mode = 'menu'; this.sel = 0; this.arm = null; this.msg = null; this.leaving = null;
     // (2026-12-10) a slot just chosen: the page was reloaded on it, so go straight on
     let go = false;
@@ -29,7 +29,16 @@ const Title = {
     // (v0.19.0) the very first time: the intro cutscene first (js/cutscene.js), then the street
     // (v0.20.0) and then the master's lessons in the Yard (js/lessons.js)
     if (!Bank.story.intro && !Bank.story.heroName && typeof Naming !== 'undefined') return void Naming.ask(() => this.start());          // (2026-12-13) a new save: his name first
-    if (!Bank.story.intro) { Cutscene.play('intro', () => { Bank.story.intro = true; Bank.save(); if (Bank.story.tutorial) Town.open('street'); else Tutorial.start('basics', 'street'); }); return; }
+    if (!Bank.story.intro) {
+      Cutscene.play('intro', () => {
+        Bank.story.intro = true;
+        if (!Bank.story.tutorial) Bank.story.firstLessonPending = true;
+        Bank.save();
+        if (Bank.story.tutorial) Town.open('street'); else Tutorial.start('basics', 'street');
+      });
+      return;
+    }
+    if (Bank.story.firstLessonPending && !Bank.story.tutorial) return Tutorial.start('basics', 'street');
     Town.open('street');
   },
 
@@ -38,11 +47,13 @@ const Title = {
   // can make its save quite large, so avoid parsing it on every frame.
   refreshSlots() {
     this.saves = typeof Slots === 'undefined' ? [] : Array.from({ length: SLOT_N }, (_, i) => Slots.info(i + 1));
+    this.fileStates = this.saves.map((_, i) => Slots.snapshot(i + 1));
     this.save = this.saves.length ? this.saves[Slots.cur() - 1] : null;
     this.commands = [];
     if (this.save) this.commands.push({ id: 'continue', label: 'CONTINUE' });
     this.commands.push({ id: 'new', label: typeof Slots === 'undefined' ? 'START' : 'NEW GAME' });
     if (this.saves.some(Boolean)) this.commands.push({ id: 'load', label: 'LOAD GAME' });
+    else if (typeof SlotBackup !== 'undefined') this.commands.push({ id: 'load', label: 'IMPORT SAVE' });
     this.commands.push({ id: 'options', label: 'OPTIONS' });
   },
   rows() { return this.commands; },
@@ -97,6 +108,7 @@ const Title = {
     if (id === 'new' && (typeof Slots === 'undefined' || !Slots.any())) return this.start();
     if (id === 'new' || id === 'load') {
       Sfx.play('ui');
+      this.refreshSlots();
       this.mode = id; this.arm = null; this.msg = null;
       const saves = this.saves;
       const empty = saves.indexOf(null);
@@ -113,37 +125,46 @@ const Title = {
     const { at, from } = this.panel;
     return lerp(from, to, smooth((App.uiT - at) / (to ? 0.52 : 0.38)));
   },
+  fileChanged(n) {
+    if (Slots.matches(this.fileStates[n - 1])) return false;
+    this.arm = this.restore = null;
+    this.refreshSlots(); this.panel.saves = this.saves;
+    this.no('Slot changed. Saves refreshed.');
+    return true;
+  },
   // a slot chosen on the slot screen
   take(n) {
+    if (this.fileChanged(n)) return;
     if (this.arm === 'del' + n) { this.arm = null; return; }
     const used = Slots.used(n);
     if (this.mode === 'load') {
-      if (!used) return this.no('Nothing saved in this slot');
+      if (!used) return SlotBackup.choose(this);
       if (n === Slots.cur()) return this.start();
       Sfx.play('ui'); return Slots.use(n, false);
     }
     // a new game over a save asks twice
     if (used && this.arm !== 'new' + n) { this.arm = 'new' + n; Sfx.play('uiMove'); return; }
     if (!used && n === Slots.cur()) return this.start();          // (the empty slot already loaded)
-    this.arm = null; Sfx.play('ui'); Slots.use(n, true);
+    this.arm = null; Sfx.play('ui'); Slots.use(n, true, this.fileStates[n - 1]);
   },
   del(n) {
-    if (!Slots.used(n)) return;
+    if (this.fileChanged(n) || !Slots.used(n)) return;
     if (this.arm !== 'del' + n) { this.arm = 'del' + n; Sfx.play('uiMove'); return; }
-    this.arm = null; Sfx.play('uiBack'); Slots.remove(n);
+    this.arm = null; Sfx.play('uiBack'); Slots.remove(n, this.fileStates[n - 1]);
     this.refreshSlots();
     this.panel.saves = this.saves;
     if (!this.saves.some(Boolean)) { this.panel = null; this.mode = 'menu'; this.sel = 0; }
   },
   back() {
     Sfx.play('uiBack'); this.msg = null;
+    if (this.restore) { this.restore = null; return; }
     if (this.arm) { this.arm = null; return; }
     this.panel.from = this.progress(); this.panel.at = App.uiT;
     this.mode = 'menu';
     this.sel = Math.max(0, this.rows().findIndex(r => r.id === this.panel.id));
   },
   focusSlot(n) {
-    if (n === this.slot) return;
+    if (this.restore || n === this.slot) return;
     this.slot = n; this.arm = null; this.msg = null;
     Sfx.play('slotChime');
   },
@@ -166,6 +187,18 @@ const Title = {
       return;
     }
     const left = up || code === 'ArrowLeft' || code === 'KeyA', right = down || code === 'ArrowRight' || code === 'KeyD';
+    if (this.restore) {
+      if (act) SlotBackup.confirm(this);
+      else if (DODGE_KEYS.has(code) || code === 'Backspace') this.back();
+      return;
+    }
+    if (this.mode === 'load' && !this.arm && (code === 'KeyQ' || code === 'KeyE')) {
+      if (!this.fileChanged(this.slot)) {
+        if (code === 'KeyE') SlotBackup.choose(this);
+        else SlotBackup.download(this);
+      }
+      return;
+    }
     if (left || right) this.focusSlot((this.slot - 1 + (left ? -1 : 1) + SLOT_N) % SLOT_N + 1);
     else if (act) this.take(this.slot);
     else if (code === 'Delete') this.del(this.slot);
@@ -185,6 +218,7 @@ const Title = {
     if (this.leaving) return;
     if (!this.shown()) return this.key('Space');
     if (button === 2) { if (this.mode !== 'menu') this.back(); return; }
+    if (this.restore) return;
     if (this.panel && (this.mode === 'menu' || this.progress() < 0.55)) return;
     if (this.mode === 'menu') { const i = this.rowAt(x, y), r = this.rows()[i]; if (r) { this.sel = i; this.pick(r.id); } return; }
     for (let n = 1; n <= SLOT_N; n++) {
@@ -306,6 +340,7 @@ const TitleSlots = {
   },
   details(g, title) {
     const n = title.slot, info = title.panel.saves[n - 1], fresh = title.panel.id === 'new';
+    if (title.restore) { SlotBackup.preview(g, title); return; }
     const erase = title.arm === 'del' + n, replace = title.arm === 'new' + n;
     const warn = erase || replace;
     const center = 432;
@@ -315,7 +350,7 @@ const TitleSlots = {
       sub = 'This will permanently erase this save.';
     } else if (!info) {
       headline = fresh ? 'Start a new game' : 'Empty slot';
-      sub = fresh ? 'Slot ' + n : 'Choose a slot with a save.';
+      sub = fresh ? 'Slot ' + n : 'Import a backup into slot ' + n + '.';
     } else {
       headline = info.runs + (info.runs === 1 ? ' run' : ' runs') + '   ·   ' + info.embers + (info.embers === 1 ? ' ember' : ' embers');
       sub = Slots.ago(info.at);
@@ -333,6 +368,10 @@ const TitleSlots = {
     else if (replace) keys.push(['SPACE', 'Confirm overwrite']);
     else {
       if (fresh || info) keys.push(['SPACE', fresh ? (info ? 'Overwrite' : 'Start') : 'Load']);
+      if (!fresh) {
+        if (info) keys.push(['Q', 'Export'], ['E', 'Import']);
+        else keys.push(['SPACE', 'Import']);
+      }
       if (info) keys.push(['DEL', 'Delete']);
     }
     keys.push(['SHIFT', title.arm ? 'Cancel' : 'Back'], ['ESC', 'Options']);
@@ -341,7 +380,7 @@ const TitleSlots = {
       const kw = uiTextW(name) + 10;
       return { name, label, kw, code: key === 'DEL' ? 'Delete' : uiKeyCode(key), w: kw + 6 + uiTextW(label) };
     });
-    const gap = 21;
+    const gap = Math.max(5, Math.min(21, Math.floor((AW - 20 - parts.reduce((a, b) => a + b.w, 0)) / (parts.length - 1))));
     let x = Math.round((AW - parts.reduce((a, b) => a + b.w, 0) - gap * (parts.length - 1)) / 2);
     for (const { name, label, kw, code, w } of parts) {
       const hit = { x: x - 3, y: 326, w: w + 6, h: 22, code };

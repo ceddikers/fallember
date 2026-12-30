@@ -358,7 +358,7 @@ const duelTurn = (G, p) => {
   let ang = p.wa; const need = (-1.5 - G.hand.y) / DUEL_BLADE;
   if (Math.sin(ang * D2R) > need) {
     if (typeof ANIM62 !== 'undefined' && ANIM62 && need > 0.05) return castFloorTurn(ang, need, DUEL_TURN_W);
-    const lim = Math.asin(clamp(need, -1, 1)) / D2R; ang = Math.cos(ang * D2R) >= 0 ? lim : 180 - lim;
+    const lim = Math.asin(clamp(need, -1, 1)) / D2R; ang = Math.cos(ang * D2R) >= 0 ? lim : 180 - lim; ang += 360 * Math.round((p.wa - ang) / 360);          // (behind him is -182 or 178: the same side, so it mustn't swing round the front from one to the other)
   }
   return { a: ang, s: 1 };
 };

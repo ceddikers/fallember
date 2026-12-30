@@ -1044,9 +1044,17 @@ class FrostLesson {
 // the hero's colours at the camp: his own, with the eyes darkened
 const CAMP_HERO_PAL = () => typeof Fits !== 'undefined' && Fits.worn('hero') ? CAMP.heroFit || (CAMP.heroFit = Object.assign({}, FIT_HERO.get(), { eye: '#120e16', iris: '#6a1a22', longCoat: false, scarfEnds: [[1.2, 0.3, 0.8]], chars: undefined, R: undefined })) : CAMP.heroPal || (CAMP.heroPal = Object.assign({}, GCH.pal, { eye: '#120e16', iris: '#6a1a22', scarfEnds: [[1.2, 0.3, 0.8], [-0.8, 0.42, 0.95]] }));
 
+// (2026-12-30) A sprite whose dots are looked at again every time it's painted is kept in the computer's own memory: fetched back from the graphics card, everything
+// waited for the card to finish what it was doing, once for each of the people round the fire.
+function sprNear(st) {
+  st.near = true; const c = document.createElement('canvas'), c0 = st.c; c.width = c0 ? c0.width : 300; c.height = c0 ? c0.height : 150;
+  st.c = c; st.g = c.getContext('2d', { willReadFrequently: true }); if (c0) st.g.drawImage(c0, 0, 0);
+}
+
 // A kept sprite turned to face the other way (all four of its panels flipped, the two rims swapped).
 function sprFlip(st, out) {
   const { w, h } = st;
+  if (out.near && !st.near) sprNear(st);
   if (!out.c) { out.c = document.createElement('canvas'); out.g = out.c.getContext('2d'); }
   if (out.c.width < w * 4 || out.c.height < h) { out.c.width = w * 4 + 20; out.c.height = h + 10; }
   const q = out.g; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, out.c.width, out.c.height);
@@ -1062,33 +1070,30 @@ function sprFlip(st, out) {
 // moonlight on the far edge. The light comes in fixed steps, so the pixels stay crisp.
 function campSprite(g, st, x, y, I) {
   if (!st.w) return;
+  if (!st.near) sprNear(st);
   const { w, h } = st, F = CAMP.fire;
   if (st.litSrc !== st.drawn) { st.litSrc = st.drawn; st.px = (st.g || st.c.getContext('2d')).getImageData(0, 0, w * 4, h).data; }
   const L = st.lit = st.lit || { c: document.createElement('canvas') };
   if (L.c.width < w || L.c.height < h) { L.c.width = w + 20; L.c.height = h + 10; L.g = null; }
   L.g = L.g || L.c.getContext('2d');
-  const out = L.g.createImageData(w, h), o = out.data, s = st.px, W4 = w * 4, AMB = [0.32, 0.36, 0.58], WARM = [1.0, 0.66, 0.38];
-  const side = Math.sign(F.x - x);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const a = (j * W4 + i) * 4; if (!s[a + 3]) continue;
-    const wx = x + st.ox + i, wy = y + st.oy + j, d = Math.hypot(F.x - wx, (F.y - 10 - wy) * 1.15);
-    const fall = Math.pow(clamp(1 - d / 120, 0, 1), 1.2) * 1.6 * I;
-    const across = clamp(((i + 0.5) / w - 0.5) * 2 * side, -1, 1);
-    const near = s[(j * W4 + i + (side > 0 ? 3 : 2) * w) * 4 + 3] > 0, far = s[(j * W4 + i + (side > 0 ? 2 : 3) * w) * 4 + 3] > 0;
-    let k = fall * (0.62 + 0.38 * across) + (near ? fall * 0.7 : 0);
-    k = Math.round(k * 8) / 8;
-    const moon = far && !near ? 0.22 : 0;
-    // pale cloth and pages near the fire would burn to flat white (her book was a white blob): over a knee the
-    // colour is pulled down whole, so it keeps its hue and its shading
-    const rgb = [0, 1, 2].map(c => s[a + c] * (AMB[c] + WARM[c] * k) + moon * [60, 70, 120][c]), mx = Math.max(...rgb);
-    // A little reflected light on dark hair and cloth along the fire-facing contour.
-    if (near && st.fireRim) {
-      const rim = st.fireRim * (1 - Math.min(1, mx / 185));
-      rgb[0] += rim; rgb[1] += rim * 0.47; rgb[2] += rim * 0.16;
+  // (2026-12-30: everyone round the fire, dot by dot, in every picture: plain numbers instead of a list for each dot, and how far each dot is from the
+  // fire is only worked out again when they have moved)
+  const out = L.g.createImageData(w, h), o = out.data, s = st.px, W4 = w * 4, side = Math.sign(F.x - x), toward = (side > 0 ? 3 : 2) * w * 4 + 3, away = (side > 0 ? 2 : 3) * w * 4 + 3, rimK = st.fireRim, X = x + st.ox, Y = y + st.oy;
+  let D = L.D; if (!D || D.length < w * h || L.X !== X || L.Y !== Y || L.W !== w || L.H !== h || L.fx !== F.x || L.fy !== F.y) { D = L.D = D && D.length >= w * h ? D : new Float64Array(w * h + 400); D.fill(-1); L.X = X; L.Y = Y; L.W = w; L.H = h; L.fx = F.x; L.fy = F.y; }
+  for (let i = 0; i < w; i++) {
+    const across = clamp(((i + 0.5) / w - 0.5) * 2 * side, -1, 1), wx = X + i, lit = 0.62 + 0.38 * across;
+    for (let j = 0, a = i * 4, n = i; j < h; j++, a += W4 * 4, n += w) {
+      if (!s[a + 3]) continue;
+      if (D[n] < 0) { const d = Math.hypot(F.x - wx, (F.y - 10 - (Y + j)) * 1.15); D[n] = Math.pow(clamp(1 - d / 120, 0, 1), 1.2) * 1.6; }
+      const fall = D[n] * I, near = s[a + toward] > 0, moon = !near && s[a + away] > 0 ? 0.22 : 0, k = Math.round((fall * lit + (near ? fall * 0.7 : 0)) * 8) / 8;
+      let r = s[a] * (0.32 + k) + moon * 60, v = s[a + 1] * (0.36 + 0.66 * k) + moon * 70, b = s[a + 2] * (0.58 + 0.38 * k) + moon * 120; const mx = Math.max(r, v, b);
+      // A little reflected light on dark hair and cloth along the fire-facing contour.
+      if (near && rimK) { const rim = rimK * (1 - Math.min(1, mx / 185)); r += rim; v += rim * 0.47; b += rim * 0.16; }
+      // pale cloth and pages near the fire would burn to flat white (her book was a white blob): over a knee the
+      // colour is pulled down whole, so it keeps its hue and its shading
+      const sc = mx > 200 ? (200 + (mx - 200) * 0.35) / mx : 1, q = n * 4;
+      o[q] = r * sc; o[q + 1] = v * sc; o[q + 2] = b * sc; o[q + 3] = 255;
     }
-    const sc = mx > 200 ? (200 + (mx - 200) * 0.35) / mx : 1;
-    for (let c = 0; c < 3; c++) o[(j * w + i) * 4 + c] = Math.min(255, rgb[c] * sc);
-    o[(j * w + i) * 4 + 3] = 255;
   }
   L.g.putImageData(out, 0, 0);
   const M = g.getTransform(), kk = M.a;

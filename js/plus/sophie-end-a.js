@@ -12,7 +12,7 @@ So.keyAt = (at, input, o) => Object.assign({ at, input, beat: true, wt: 0, wind:
     blows: [So.keyAt(K[0], 'q'), So.keyAt(K[1], 'w'), So.keyAt(K[2], 'e'), So.keyAt(K[3], 's'),
       { at: 3.94, input: 'auto', wt: 9, mag: 1.45, body: true, keys: [[0, 'release', 0.06, 'in']] }, { at: 4.44, input: 'auto', wt: 12, mag: 1.75, body: true, twist: { water: { slows: 2 } }, keys: [[0, 'release', 0.06, 'in']] }],
     end: 1.0,
-  }, 'Slows every enemy for 2 turns if no key is missed');
+  }, 'Slows all enemies for 2 turns (1 on bosses) if no key is missed');
   So.fin('thinIce', 0.92, { mag: 1.7, wt: 15, all: true, el: 'frost' }, { end: 1.95 });
 
   Object.assign(So.P, {

@@ -771,9 +771,20 @@ const Street = {
 
   // The forge's chimney: a few soft puffs, each one body, rising and thinning (12 pictures a second).
   drawSmoke(g, t, cam) { this.smokes.forEach((s, n) => this.drawPuffs(g, t + n * 2.7, s, cam)); },
+  // (2026-12-30) the smoke and the forge's fire change 12 times a second and were put down dot by dot (600 of them) in every picture: kept as pictures until
+  // they change. o: what it is of, key: what it is like now, (x, y): its corner; draw paints it from that corner
+  kept(g, o, key, x, y, w, h, draw) {
+    const K = o.kept || (o.kept = { c: document.createElement('canvas'), key: null });
+    if (K.key !== key) { K.key = key; if (K.c.width !== w || K.c.height !== h) { K.c.width = w; K.c.height = h; } const q = K.c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, w, h); q.translate(-x, -y); draw.call(this, q); }
+    g.drawImage(K.c, x, y);
+  },
   drawPuffs(g, t, s, cam) {
     const x0 = s.x - cam;
     if (x0 < -40 || x0 > AW + 40) return;
+    // (the dots thin out in a pattern of four by four, so it's another picture for each place of the four)
+    if (Number.isInteger(x0)) this.kept(g, s, Math.floor(t * 12) * 4 + (x0 & 3), x0 - 12, Math.floor(s.y) - 62, 58, 74, q => this.paintPuffs(q, t, s, x0)); else this.paintPuffs(g, t, s, x0);
+  },
+  paintPuffs(g, t, s, x0) {
     const ft = Math.floor(t * 12) / 12;
     for (let i = 0; i < 6; i++) {
       const ph = (ft * 0.16 + i / 6) % 1, cx = Math.round(x0 + ph * ph * 26 + Math.sin(ph * 6 + i * 2) * 2), cy = Math.round(s.y - ph * 52), r = 2.2 + ph * 5;
@@ -788,8 +799,12 @@ const Street = {
   // The forge's fire: one body on the hearth, white at its foot, then gold, orange and red, its top
   // rising and leaning a little as it burns (12 pictures a second). Never loose sparks.
   drawCoals(g, t, cam) {
-    const c = this.coals, x0 = c.x - cam, k = Math.floor(t * 12), TONE = ['#fff6dc', '#ffd27a', '#ff9a3a', '#e8502a', '#a8281a'];
+    const c = this.coals, x0 = c.x - cam, k = Math.floor(t * 12);
     if (x0 < -30 || x0 > AW + 30) return;
+    if (Number.isInteger(x0) && Number.isInteger(c.y)) this.kept(g, c, k, x0 - 13, c.y - 24, 27, 26, q => this.paintCoals(q, k, c, x0)); else this.paintCoals(g, k, c, x0);
+  },
+  paintCoals(g, k, c, x0) {
+    const TONE = ['#fff6dc', '#ffd27a', '#ff9a3a', '#e8502a', '#a8281a'];
     for (let dx = -10; dx <= 10; dx++) {
       const u = dx / 10.5, body = Math.pow(1 - u * u, 0.8), n = 0.5 + 0.5 * Math.sin(dx * 0.9 + k * 1.9) * Math.sin(dx * 0.37 - k * 0.8 + 2);
       const h = Math.round(body * (9 + 6 * n) + (Math.abs(dx) < 4 ? 3 * Math.max(0, Math.sin(k * 0.7 + dx)) : 0));

@@ -237,6 +237,19 @@ function seenMend(B) {
   for (const k in st.fast || {}) sure(k);
   if (typeof ACTS !== 'undefined') for (const n of [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]) if ((n > 15 ? st.cleared6 || (+st.reach6 || 1) > n - 15 : n > 12 ? st.cleared5 || (+st.reach5 || 1) > n - 12 : n > 9 ? st.cleared4 || (+st.reach4 || 1) > n - 9 : st.cleared3 || (+st.reach3 || 1) > n - 6) && ACTS[n] && ACTS[n].enc) for (const f of ACTS[n].enc.boss || []) for (const k of f.kinds || []) sure(k);
 }
+// The title and the loader must agree about whether a file is recoverable.
+function bankRead(key) {
+  for (const suffix of ['', '.bak']) {
+    const raw = localStorage.getItem(key + suffix);
+    if (!raw) continue;
+    try {
+      const data = JSON.parse(raw);
+      if (data && typeof data === 'object' && !Array.isArray(data) && (data.gear == null || Array.isArray(data.gear)))
+        return { data, raw, spare: !!suffix };
+    } catch (e) { /* Try the previous copy. */ }
+  }
+  return {};
+}
 const Bank = {
   key: 'hyuugame.bank', items: {}, embers: 0, runs: 0, wins: 0, homes: 0,          // (homes: runs ended by going home by choice)
   gear: [], prints: {}, uid: 1,
@@ -258,22 +271,31 @@ const Bank = {
     try {
       // (polish, 2026-12-23) a save that can't be read (the browser or the computer stopped halfway through writing it) used to start the player from
       // nothing, and the next save wrote over it. The last good one is kept beside it now, and comes back.
-      let raw = localStorage.getItem(this.key), s = null;
-      try { s = JSON.parse(raw || 'null'); } catch (e) { s = JSON.parse(localStorage.getItem(this.key + '.bak') || 'null'); raw = null; this.mended = !!s; }
-      if (!s && !raw) { s = JSON.parse(localStorage.getItem(this.key + '.bak') || 'null'); this.mended = !!s; }          // (written as nothing at all: the same. A slot that's erased has its spare erased too)
-      if (s && raw && Store.canWrite) try { localStorage.setItem(this.key + '.bak', raw); } catch (e) { /* no room: go on without */ }
+      if (typeof Slots !== 'undefined') Slots.watch();
+      const { data: s, raw, spare } = bankRead(this.key);
+      this.mended = !!spare;
+      if (s && !spare && Store.canWrite) try { localStorage.setItem(this.key + '.bak', raw); } catch (e) { /* keep the existing backup */ }
       if (!s) { this.story.lessons86 = true; this.story.metFx = {}; this.story.looked = { _gloss: true }; return; }          // (v0.86.0) a new save starts on the new lessons
       for (const id in s.items || {}) if (ITEMS[id] && !ITEMS[id].gear && s.items[id] > 0) this.items[id] = Math.floor(s.items[id]);
       for (const k of ['embers', 'runs', 'wins', 'homes', 'elites']) if (typeof s[k] === 'number') this[k] = Math.max(0, Math.floor(s[k]));
-      for (const p of s.gear || []) if (p && GEAR[p.id]) { this.gear.push({ uid: this.uid++, id: p.id, lv: clamp(Math.floor(p.lv || 0), 0, gearLimit(GEAR[p.id])) }); if (p.worn) this.wornOf(typeof p.by === 'string' && KITS[p.by] ? p.by : 'hero')[p.two ? 'charm2' : GEAR[p.id].slot] = this.uid - 1; }
+      // The camp, presets and the Collector refer to individual copies, including identical charms.
+      // Removing a piece leaves a gap. Renumbering the rest on reload used to give camp extra gear.
+      const validId = n => Number.isSafeInteger(n) && n > 0, used = new Set();
+      if (validId(s.uid)) this.uid = Math.max(this.uid, s.uid);
+      for (const p of s.gear || []) if (p && GEAR[p.id]) {
+        const uid = validId(p.uid) && !used.has(p.uid) ? p.uid : this.uid;
+        this.uid = Math.max(this.uid, uid + 1); used.add(uid);
+        this.gear.push({ uid, id: p.id, lv: clamp(Math.floor(p.lv || 0), 0, gearLimit(GEAR[p.id])) });
+        if (p.worn) this.wornOf(typeof p.by === 'string' && KITS[p.by] ? p.by : 'hero')[p.two ? 'charm2' : GEAR[p.id].slot] = uid;
+      }
       for (const id in s.prints || {}) if (GEAR[id]) this.prints[id] = true;
       for (const k in s.seen || {}) { const e = s.seen[k]; if (foeKept(k) && e) { const o = this.know(k); o.met = Math.max(0, Math.floor(e.met || 0)); o.felled = Math.max(0, Math.floor(e.felled || 0)); for (const id in e.drops || {}) if (ITEMS[id]) o.drops[id] = true; } }
       for (const id in s.told || {}) this.told[id] = true;
       for (const k in s.aff || {}) if (['weak', 'resist', 'normal'].includes(s.aff[k])) this.aff[k] = s.aff[k];
-      // (v0.49.0) flags come back as true; counts (reach1, emberWoke) and lists (emberSaid) as they were
-      for (const k in s.story || {}) { const v = s.story[k]; if (v) this.story[k] = typeof v === 'number' ? v : v && typeof v === 'object' ? Object.assign({}, v) : true; }
-      // (2026-12-30) who is in the group drawing is a list, and came back as something else: the camps of area 5 couldn't be painted after coming back to the game. Mends saves that have it already.
-      if (this.story.a5Draw && !Array.isArray(this.story.a5Draw)) this.story.a5Draw = Object.values(this.story.a5Draw).filter(k => typeof k === 'string');
+      // JSON.parse has already made independent objects. Keep lists as lists, including the group drawing.
+      if (s.story) Object.assign(this.story, s.story);
+      if (this.story.a5Draw && !Array.isArray(this.story.a5Draw))
+        this.story.a5Draw = Object.values(this.story.a5Draw).filter(k => typeof k === 'string');
       if (s.pouch && typeof s.pouch === 'object' && typeof POUCH !== 'undefined') { this.pouch = {}; for (const id of POUCH_ORDER) this.pouch[id] = clamp(Math.floor(s.pouch[id] || 0), 0, POUCH_MAX); if (!s.pouchEach) pouchReset(); }          // (v0.48.0; plan 106: a save from before holds what was left, not what each fight starts with)
       for (const k in s.lore || {}) if (Array.isArray(s.lore[k])) this.lore[k] = s.lore[k].filter(id => typeof id === 'string' && (typeof MOVES === 'undefined' || MOVES[id]));
       if (s.arts && typeof s.arts === 'object') for (const k in s.arts) if (s.arts[k] && Array.isArray(s.arts[k].skills)) this.arts[k] = { skills: s.arts[k].skills.filter(x => typeof x === 'string'), left: Array.isArray(s.arts[k].left) ? s.arts[k].left.filter(x => typeof x === 'string') : [], ult: s.arts[k].ult, v: s.arts[k].v };
@@ -297,18 +319,25 @@ const Bank = {
       this.story.lessons86 = true;          // (v0.86.0, plan 34) a save from before statuses were met: its glossary keeps every page
       if (this.story.cleared1) this.story.beatShell = true;          // (v0.47.0) a save that beat the Shell Beast when it ended the area
       seenMend(this);
-    } catch (e) { /* no storage: start empty */ }
+    } catch (e) { if (typeof Slots !== 'undefined') Slots.fail(this.key); }
   },
   falls() { return Math.max(0, this.runs - this.wins - (this.homes || 0)); },          // (2026-12-23) runs lost: going home by choice counted as one
   save() {
     if (!Store.canWrite) return;
     Store.writes++;
-    try { localStorage.setItem(this.key, JSON.stringify(this.data())); } catch (e) { /* ignore */ }
+    try {
+      const raw = JSON.stringify(this.data());
+      if (typeof Slots !== 'undefined') return Slots.write(this.key, raw);
+      localStorage.setItem(this.key, raw); return true;
+    } catch (e) { if (typeof Slots !== 'undefined') Slots.fail(this.key); return false; }
   },
   // everything saved, as one object (2026-12-15: also kept with a run's save, js/runsave.js)
   data() {
-    const gear = this.gear.map(p => { const by = this.wearer(p.uid); return by ? (this.wornAll[by].charm2 === p.uid ? { id: p.id, lv: p.lv, worn: 1, by, two: 1 } : { id: p.id, lv: p.lv, worn: 1, by }) : { id: p.id, lv: p.lv, worn: 0 }; });
-    return { at: Date.now(), items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, homes: this.homes, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, skillCurve: 1, lv: this.lv, lore: this.lore, pouch: this.pouch, pouchEach: 1 };
+    const gear = this.gear.map(({ uid, id, lv }) => {
+      const by = this.wearer(uid);
+      return by ? { uid, id, lv, worn: 1, by, two: this.wornAll[by].charm2 === uid ? 1 : undefined } : { uid, id, lv, worn: 0 };
+    });
+    return { at: Date.now(), uid: this.uid, items: this.items, embers: this.embers, runs: this.runs, wins: this.wins, homes: this.homes, gear, prints: this.prints, seen: this.seen, elites: this.elites, told: this.told, aff: this.aff, story: this.story, party: this.party, arts: this.arts, skillCurve: 1, lv: this.lv, lore: this.lore, pouch: this.pouch, pouchEach: 1 };
   },
   // Something comes home. A blueprint is learned and a relic becomes a piece owned; the rest is stored.
   add(id, n = 1) {
@@ -390,7 +419,10 @@ const practiceOK = id => (FIGHTS[id].enemies || []).every(e => e.kind === 'golem
 function autoOpen() { return ROSTER.every(rosterOpen); }
 // (v0.50.0) everyone who has joined goes. The user: "picking isnt needed with the swap function i think". The first
 // two in the order they joined start on the stage, the rest on the bench, and the swap changes that in a fight.
-function partyOf() { return ROSTER.filter(rosterOpen); }
+function partyOf() {
+  const all = ROSTER.filter(rosterOpen);
+  return [...new Set((Bank.party || []).filter(k => all.includes(k)).concat(all))];
+}
 
 function townOpen(id) {
   if (id === 'stall') return Bank.elites > 0;

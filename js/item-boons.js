@@ -117,6 +117,8 @@ function itemUsed(F, u, t) {
         u.flaskN = (u.flaskN || 0) + 1; const last = itemIsLast(F, 'potion'); P.potion--; (F.used = F.used || {}).potion = (F.used.potion || 0) + 1;
         const heal = itemWith(F, u, 'potion', last, I => Math.min(u.hpMax - u.hp, Math.ceil(u.hpMax * I.heal))); u.hp += heal;
         fightEmit(F, 'boonHit', { unit: u, from: u, kind: 'itemAlso', late: 0.4, also: [{ id: 'potion', unit: u, heal, last }] }); fightBoon(F, u, 'flask'); itemUsed(F, u, u);
+        // (2026-12-31) at the start of a turn (Poison, Burn, Bleeding) nobody else looks whether the bottles of Empties took the last enemy
+        if (!F.act && !F.over && !F.living('enemy').length) { fightOdWin(F); F.over = 'won'; F.phase = 'over'; fightEmit(F, 'over', { result: 'won' }); }
       }
     }
     return r;

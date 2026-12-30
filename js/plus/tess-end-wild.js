@@ -574,7 +574,7 @@ if (typeof AE !== 'undefined' && typeof Duo !== 'undefined' && typeof TeL !== 'u
       wdCrD: aim(10, -20, 26, 0.5, { ff: 8, fb: -7, drop: 6, lean: 3, tip: 8 }), wdCrF: aim(10, -20, 28, 1, { ff: 9, fb: -8, drop: 7, lean: 2, tip: 8 }), wdCrL: { from: 'looseLo', ff: 9, fb: -8, drop: 6, lean: 4, wa: 28 },
     });
   }
-  TeM.fin('runWild', WL.hit - WL.slam, { all: true, wt: 12, str: 2.2, wind: -0.1, keys: [[0, 'wdCrL', 0.05]] }, { at: WL.hit, more: WL.more, end: 1.6, note: 'Hit every key Clean for one more hit.' });
+  TeM.fin('runWild', WL.hit - WL.slam, { all: true, wt: 12, str: 2.2, wind: -0.1, keys: [[0, 'wdCrL', 0.05]] }, { at: WL.hit, more: WL.more, end: 1.6, note: 'Finish the keys in time for one more hit.' });
 
   // ---------------------------------------------------------------- the pictures
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };

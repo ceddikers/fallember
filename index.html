@@ -21,7 +21,7 @@
 </head>
 <body>
 <canvas id="game" tabindex="0" aria-label="Game"></canvas>
-<div id="load" data-kb="69926" role="progressbar" aria-label="Loading"><div class="fire"><canvas width="256" height="44"></canvas></div><div class="bar"><i></i></div><p></p></div>
+<div id="load" data-kb="74699" role="progressbar" aria-label="Loading"><div class="fire"><canvas width="256" height="44"></canvas></div><div class="bar"><i></i></div><p></p></div>
 <script id="again">
 // (2026-12-30) A file that doesn't come is asked for again on the spot, before the page goes on to the next one: they build on each other, so a single one missing
 // stopped the whole game. (GitHub answered "busy", 503, to 2 of 1,791.) If it still doesn't come, the page starts over once by itself, for somebody whose page is a
@@ -50,32 +50,32 @@ addEventListener('error', function (e) {
     if (j < 3) { var u = (f / N + j / 3) % 1, s = u < .5 ? 2 : 1; g.fillStyle = u < .4 ? '#f0781e' : '#b83a14'; g.fillRect(Math.round(f * 32 + 16 + Math.sin(a + j * 2) * 4), Math.round(9 - u * 9), s, s + 1); }
   }
   // how much of it is in: by size where the browser says, else by count
-  var kb = +L.dataset.kb || 1, n = 0, got = 0, all = 706, show = function () { bar.style.transform = 'scaleX(' + Math.min(1, Math.max(got / kb, got ? 0 : n / all)).toFixed(3) + ')'; };
+  var kb = +L.dataset.kb || 1, n = 0, got = 0, all = 1914, show = function () { bar.style.transform = 'scaleX(' + Math.min(0.99, Math.max(got / kb, got ? 0 : n / all)).toFixed(3) + ')'; };
   try { new PerformanceObserver(function (q) { q.getEntries().forEach(function (e) { if (/\.js(\?|$)/.test(e.name)) { n++; got += (e.decodedBodySize || 0) / 1024; } }); show(); }).observe({ type: 'resource', buffered: true }); } catch (e) { /* the flame alone */ }
   var bad = false;
   addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT' && !bad) { bad = true; L.querySelector('p').textContent = "Part of the game didn't load. Refresh the page to try again."; } }, true);
   addEventListener('load', function () { if (bad) return; bar.style.transform = 'scaleX(1)'; setTimeout(function () { L.className = 'off'; setTimeout(function () { L.remove(); }, 600); }, 120); });
 })();
 </script>
-<script src="js/core.js?v=0.88.2"></script>
-<script src="js/pix.js?v=0.88.2-on1230"></script>
-<script src="js/gc/hunter.js?v=0.88.2"></script>
-<script src="js/lens.js?v=0.88.2-on1230"></script>
-<script src="js/names.js?v=0.88.2-layout1-words1"></script>
-<script src="js/ui.js?v=0.88.2-layout1-on1230"></script>
-<script src="js/uikit.js?v=0.88.2-on1230"></script>
+<script src="js/core.js?v=0.88.2-fast1"></script>
+<script src="js/pix.js?v=0.88.2-perf1-heavy1-bossperf1-impacts1-fast1"></script>
+<script src="js/gc/hunter.js?v=0.88.2-fast1"></script>
+<script src="js/lens.js?v=0.88.2-perf1-light1-fast1"></script>
+<script src="js/names.js?v=0.88.2-layout1-campaign1-rin1"></script>
+<script src="js/ui.js?v=0.88.2-layout1-flow2-perf1-flow3-light1-campaign1-fast1"></script>
+<script src="js/uikit.js?v=0.88.2-flow1-perf1-light1-fast1"></script>
 <script src="js/portraits-data.js?v=0.88.2"></script>
 <script src="js/portraits-bust.js?v=0.88.2"></script>
 <script src="js/art2-data.js?v=0.88.2"></script>
 <script src="js/logo-data.js?v=0.88.2"></script>
 <script src="js/cutscenes-data.js?v=0.88.2"></script>
-<script src="js/portraits.js?v=0.88.2"></script>
+<script src="js/portraits.js?v=0.88.2-alive1"></script>
 <script src="js/skit-art.js?v=1"></script>
-<script src="js/skits.js?v=1-layout1"></script>
-<script src="js/title.js?v=0.88.2-chime-layout1-words1"></script>
-<script src="js/cutscene.js?v=0.88.2-story1-layout1-on1230"></script>
+<script src="js/skits.js?v=alive1-fast1"></script>
+<script src="js/title.js?v=0.88.2-chime-layout1-road1"></script>
+<script src="js/cutscene.js?v=0.88.2-story1-layout1-alive1-flow3"></script>
 <script src="js/sfx.js?v=0.88.2-chime-firstfollow1"></script>
-<script src="js/score.js?v=0.88.2-fl-again1"></script>
+<script src="js/score.js?v=0.88.2-fl-again1-fast1"></script>
 <script src="js/songs/title.js?v=0.88.2"></script>
 <script src="js/songs/street.js?v=0.88.2"></script>
 <script src="js/songs/road.js?v=0.88.2"></script>
@@ -123,16 +123,16 @@ addEventListener('error', function (e) {
 <script src="js/songs/area6.js?v=0.88.2-gear1"></script>
 <script src="js/songs/hours.js"></script><script src="js/songs/hours2.js"></script><script src="js/songs/arena-parts.js"></script><script src="js/songs/arena-songs-last.js"></script><script src="js/songs/arena-songs-glass.js"></script><script src="js/songs/arena-songs-more.js"></script><script src="js/songs/arena-songs-end.js"></script><script src="js/songs/arena-songs-iron.js"></script><script src="js/songs/arena-songs-light.js"></script>
 
-<script src="js/music.js?v=0.88.2-fl"></script>
-<script src="js/chimes.js?v=0.88.2"></script>
-<script src="js/stage.js?v=0.88.2-on1230"></script>
-<script src="js/fieldlight.js?v=0.88.2"></script>
+<script src="js/music.js?v=0.88.2-fl-fast1"></script>
+<script src="js/chimes.js?v=0.88.2-fast1"></script>
+<script src="js/stage.js?v=0.88.2-perf1-fast1"></script>
+<script src="js/fieldlight.js?v=0.88.2-fast1"></script>
 <script src="js/fields.js?v=0.88.2"></script>
 <script src="js/fields2.js?v=0.88.2"></script>
 <script src="js/fields-lit.js?v=0.88.2"></script>
 <script src="js/fields-anim.js?v=0.88.2"></script>
 <script src="js/fields-lit-a.js?v=0.88.2"></script>
-<script src="js/fields-lit-b.js?v=0.88.2"></script>
+<script src="js/fields-lit-b.js?v=0.88.2-fast1"></script>
 <script src="js/fields-ring.js?v=0.88.2"></script>
 <script src="js/fields-ridge.js?v=0.88.2"></script>
 <script src="js/fields-ridgenight.js"></script>
@@ -144,41 +144,41 @@ addEventListener('error', function (e) {
 <script src="js/fields-top.js"></script>
 <script src="js/fields-court.js"></script><script src="js/fields-square.js"></script><script src="js/fields-seafloor.js"></script><script src="js/fields-gate.js"></script>
 <script src="js/fields-vault.js"></script>
-<script src="js/fx.js?v=0.88.2"></script>
-<script src="js/skillfx.js?v=0.88.2"></script>
-<script src="js/camp.js?v=0.88.2-fireside-layout1"></script>
+<script src="js/fx.js?v=0.88.2-heavy1"></script>
+<script src="js/skillfx.js?v=0.88.2-smooth2"></script>
+<script src="js/camp.js?v=0.88.2-fireside-layout1-fast1"></script>
 <script src="js/camp-lit.js?v=0.88.2-company"></script>
-<script src="js/title-camp.js?v=0.88.2-firefiles"></script>
-<script src="js/engine.js?v=0.88.2-recovery-balance1-team1-arena-timing1-skills102-effects1-phases1-phases2-stunguard1-refund1-crewfloor1-gearfix1-fugear1-words1"></script><script src="js/foerhythm.js"></script>
-<script src="js/moves.js?v=0.88.2-story1-abbey1-balance101-skills102-effects1-words1"></script>
-<script src="js/items.js?v=0.88.2-story1-review1-balance2-balance101-draw1-words1"></script>
-<script src="js/slots.js?v=0.88.2"></script>
-<script src="js/lessons.js?v=0.88.2-story1-layout1-first1-words1"></script>
-<script src="js/coach.js?v=0.88.2-layout1-balance1-first1-team1-firstfollow1-fugear1-on1230-words1"></script>
+<script src="js/title-camp.js?v=0.88.2-firefiles-fast1"></script>
+<script src="js/engine.js?v=0.88.2-recovery-balance1-team1-arena-timing1-skills102-effects1-phases1-phases2-stunguard1-refund1-crewfloor1-gearfix1-a5clock1-fugear1-fulim2-road1"></script><script src="js/foerhythm.js"></script>
+<script src="js/moves.js?v=0.88.2-story1-abbey1-balance101-skills102-effects1-facts1"></script>
+<script src="js/items.js?v=0.88.2-story1-review1-balance2-balance101-road1"></script>
+<script src="js/slots.js?v=0.88.2-road1"></script>
+<script src="js/lessons.js?v=0.88.2-story1-layout1-first1-road1-campaign1"></script>
+<script src="js/coach.js?v=0.88.2-layout1-balance1-first1-team1-firstfollow1-fugear1-flow2-campaign1-facts1"></script>
 <script src="js/gear.js?v=0.88.2-story1-journey1-review1-words1"></script>
-<script src="js/weapons.js?v=0.88.2-story1-gearfix1-words1"></script>
+<script src="js/weapons.js?v=0.88.2-story1-gearfix1-facts1"></script>
 <script src="js/weapons-ash.js?v=0.88.2-story1"></script>
 <script src="js/weapons-nobody.js?v=0.88.2-story1"></script>
-<script src="js/run.js?v=0.88.2-story1-pace1-layout1-journey2-loot2-review1-spoils1-first1-duel1-team1-firstfollow1-balance101-run1-defenses1-on1230-words1"></script>
-<script src="js/stophub.js?v=0.88.2-layout1-first1-words1"></script>
-<script src="js/acts.js?v=0.88.2-story1-words1"></script>
-<script src="js/roadevents.js?v=0.88.2-story1-journey1-spoils1-balance101-words1"></script>
+<script src="js/run.js?v=0.88.2-story1-pace1-layout1-journey2-loot2-review1-spoils1-first1-duel1-team1-firstfollow1-balance101-run1-defenses1-fulim2-funext1-flow2-flow3-campaign1-optional1-facts1"></script>
+<script src="js/stophub.js?v=0.88.2-layout1-first1-optional1"></script>
+<script src="js/acts.js?v=0.88.2-story1-optional1"></script>
+<script src="js/roadevents.js?v=0.88.2-story1-journey1-spoils1-balance101-campaign1-optional1-facts1"></script>
 <script src="js/runmap.js?v=0.88.2-words1"></script>
 <script src="js/boonicons.js?v=0.88.2"></script>
-<script src="js/sigboons.js?v=0.88.2-story1-words1"></script>
-<script src="js/town.js?v=0.88.2-story1-layout1-review1-balance1-first1-run1-defenses1-on1230-words1"></script>
+<script src="js/sigboons.js?v=0.88.2-story1-facts1"></script>
+<script src="js/town.js?v=0.88.2-story1-layout1-review1-balance1-first1-run1-defenses1-flow2-road1-campaign1"></script>
 <script src="js/destfoes.js?v=0.88.2-run1-words1"></script>
-<script src="js/street.js?v=0.88.2-layout1"></script>
-<script src="js/street-lit.js?v=0.88.2"></script>
+<script src="js/street.js?v=0.88.2-layout1-fast1"></script>
+<script src="js/street-lit.js?v=0.88.2-fast1"></script>
 <script src="js/homefall.js?v=0.88.2"></script>
 <script src="js/keepers.js?v=0.88.2"></script>
 <script src="js/puppet.js?v=0.88.2"></script>
-<script src="js/hero.js?v=0.88.2-on1230"></script>
+<script src="js/hero.js?v=0.88.2-light1"></script>
 <script src="js/hero-gc.js?v=0.88.2"></script>
 <script src="js/mage.js?v=0.88.2"></script>
-<script src="js/magefx.js?v=0.88.2-fx2-story1-on1230"></script>
+<script src="js/magefx.js?v=0.88.2-fx2-story1-light1-facts1"></script>
 <script src="js/cast.js?v=0.88.2"></script>
-<script src="js/duelist.js?v=0.88.2-fireside"></script>
+<script src="js/duelist.js?v=0.88.2-fireside-alive1"></script>
 <script src="js/archer.js?v=0.88.2"></script>
 <script src="js/healer.js?v=0.88.2"></script>
 <script src="js/partyfx.js?v=0.88.2"></script>
@@ -188,46 +188,46 @@ addEventListener('error', function (e) {
 <script src="js/duskwing.js?v=0.88.2"></script>
 <script src="js/monsters-gc.js?v=0.88.2"></script>
 <script src="js/wyvern.js?v=0.88.2"></script>
-<script src="js/nums.js?v=0.88.2"></script>
+<script src="js/nums.js?v=0.88.2-heavy1-bossperf1"></script>
 <script src="js/shellbeast-moves.js?v=0.88.2"></script>
 <script src="js/shellbeast.js?v=0.88.2-flip"></script>
-<script src="js/party-moves.js?v=0.88.2-story1-skills102-effects1-words1"></script>
+<script src="js/party-moves.js?v=0.88.2-story1-skills102-effects1-facts1"></script>
 <script src="js/auto.js?v=0.88.2-techniques-abbey1-skills102-effects1-words1"></script>
-<script src="js/arts.js?v=0.88.2-story1-skills102"></script>
-<script src="js/levels.js?v=0.88.2-journey1-balance2-spoils1-first1-on1230-words1"></script>
-<script src="js/upgrades.js?v=0.88.2-upgrades-story1-skills102-on1230-words1"></script>
+<script src="js/arts.js?v=0.88.2-story1-skills102-facts1"></script>
+<script src="js/levels.js?v=0.88.2-journey1-balance2-spoils1-first1-flow2-fast1"></script>
+<script src="js/upgrades.js?v=0.88.2-upgrades-story1-skills102-light1-facts1"></script>
 <script src="js/plus/hero.js?v=0.88.2-story1-skills102"></script>
-<script src="js/plus/mage.js?v=0.88.2-story1-words1"></script>
+<script src="js/plus/mage.js?v=0.88.2-story1-facts1"></script>
 <script src="js/plus/sophie-body.js"></script>
-<script src="js/plus/duelist.js?v=0.88.2-story1-effects1-words1"></script>
-<script src="js/plus/archer.js?v=0.88.2-story1"></script>
-<script src="js/plus/archer-lore.js?v=0.88.2-story1-words1"></script><script src="js/plus/lore-big.js"></script>
-<script src="js/plus/healer.js?v=0.88.2-story1-words1"></script>
+<script src="js/plus/duelist.js?v=0.88.2-story1-effects1-facts1"></script>
+<script src="js/plus/archer.js?v=0.88.2-story1-facts1"></script>
+<script src="js/plus/archer-lore.js?v=0.88.2-story1-facts1"></script><script src="js/plus/lore-big.js"></script>
+<script src="js/plus/healer.js?v=0.88.2-story1-facts1"></script>
 <script src="js/vfxgen.js?v=0.88.2"></script>
 <script src="js/animgen.js?v=0.88.2"></script>
 <script src="js/plus/hero2.js?v=0.88.2-story1-skills102"></script>
-<script src="js/plus/techniques.js?v=0.88.2-story1-balance1-words1"></script>
+<script src="js/plus/techniques.js?v=0.88.2-story1-balance1-facts1"></script>
 <script src="js/plus/technique-fx.js"></script>
-<script src="js/plus/ash-end.js?v=skills102-words1"></script>
-<script src="js/view.js?v=0.88.2-techniques-arena-timing1-effects1-phases1-phases2-again1-on1230-words1"></script>
-<script src="js/glossary.js?v=0.88.2-pairs-story1-layout1-balance2-team1-bossicons1-effects1-phases1-phases2-stunguard1-fugear1-words1"></script>
-<script src="js/sigfx.js?v=0.88.2-team1"></script>
+<script src="js/plus/ash-end.js?v=skills102-facts1"></script>
+<script src="js/view.js?v=0.88.2-techniques-arena-timing1-effects1-phases1-phases2-again1-flow3-light1-smooth2-optional1-all1-facts1"></script>
+<script src="js/glossary.js?v=0.88.2-pairs-story1-layout1-balance2-team1-bossicons1-effects1-phases1-phases2-stunguard1-fugear1-fulim2-facts1"></script>
+<script src="js/sigfx.js?v=0.88.2-team1-facts1"></script>
 <script src="js/weapons-nobody-fx.js?v=0.88.2-story1"></script>
 <script src="js/rivalsword.js?v=0.88.2-story1"></script>
 <script src="js/echofx.js?v=0.88.2"></script>
-<script src="js/campscene.js?v=0.88.2"></script>
+<script src="js/campscene.js?v=0.88.2-alive1"></script>
 <script src="js/campnight.js?v=0.88.2-story1"></script>
-<script src="js/crossroads.js?v=0.88.2-story1-words1"></script>
-<script src="js/scene-duelist.js?v=0.88.2-story1"></script>
-<script src="js/scenes-a.js?v=0.88.2-story1"></script>
-<script src="js/scenes-b.js?v=0.88.2-story1-on1230"></script>
-<script src="js/scenes-c.js?v=0.88.2-story1"></script>
-<script src="js/scenes-d.js?v=0.88.2-story1-on1230"></script>
-<script src="js/camptalk.js?v=0.88.2-story1"></script>
+<script src="js/crossroads.js?v=0.88.2-story1-campaign1"></script>
+<script src="js/scene-duelist.js?v=0.88.2-story1-alive1"></script>
+<script src="js/scenes-a.js?v=0.88.2-story1-alive1"></script>
+<script src="js/scenes-b.js?v=0.88.2-story1-alive1-flow3"></script>
+<script src="js/scenes-c.js?v=0.88.2-story1-alive1"></script>
+<script src="js/scenes-d.js?v=0.88.2-story1-alive1-flow3"></script>
+<script src="js/camptalk.js?v=0.88.2-story1-alive1-optional1"></script>
 <script src="js/camp-acting.js?v=0.88.2-story1"></script>
 <script src="js/ember.js?v=0.88.2"></script>
 <script src="js/stranger.js?v=0.88.2-story1"></script>
-<script src="js/act2.js?v=0.88.2-story1-first1-duel1-firstfollow1-words1"></script>
+<script src="js/act2.js?v=0.88.2-story1-first1-duel1-firstfollow1-campaign1-optional1"></script>
 <!-- Plan 16's new monsters (js/foes/), built and checked v0.53.0. stag.js before fogfang.js (it borrows its mist). -->
 <script src="js/foes/shellback-moves.js?v=0.88.2"></script>
 <script src="js/foes/shellback.js?v=0.88.2"></script>
@@ -248,7 +248,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/jackal-moves.js?v=0.88.2"></script>
 <script src="js/foes/jackal.js?v=0.88.2"></script>
 <script src="js/foes/jackal2-moves.js?v=0.88.2"></script>
-<script src="js/foes/jackal2-fx.js?v=0.88.2"></script>
+<script src="js/foes/jackal2-fx.js?v=0.88.2-fast1"></script>
 <script src="js/foes/beetle-moves.js?v=0.88.2"></script>
 <script src="js/foes/beetle.js?v=0.88.2-accents"></script>
 <script src="js/foes/beetle2-moves.js?v=0.88.2"></script>
@@ -289,7 +289,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/more-moves.js?v=0.88.2-again1"></script>
 <script src="js/foes/more.js?v=0.88.2"></script>
 <script src="js/foes/hunter-moves.js?v=0.88.2"></script>
-<script src="js/foes/hunter.js?v=0.88.2"></script>
+<script src="js/foes/hunter.js?v=0.88.2-all1"></script>
 <script src="js/foes/rival-moves.js?v=0.88.2"></script>
 <script src="js/foes/rival.js?v=0.88.2-fx3-words1"></script>
 <script src="js/foes/rival2-moves.js?v=0.88.2"></script>
@@ -333,12 +333,12 @@ addEventListener('error', function (e) {
 <script src="js/foes/collector-nine.js"></script>
 <script src="js/foes/collector-nine-fx.js"></script>
 <script src="js/foes/shroud-moves.js?v=words1"></script>
-<script src="js/foes/shroud.js"></script>
+<script src="js/foes/shroud.js?v=fast1"></script>
 <script src="js/foes/shroud-fx.js"></script>
 <script src="js/foes/shroud2-fx.js"></script>
 <script src="js/foes/shroud-last.js"></script>
 <script src="js/foes/saint-moves.js?v=words1"></script>
-<script src="js/foes/saint.js"></script>
+<script src="js/foes/saint.js?v=fast1"></script>
 <script src="js/foes/saint-fx.js"></script>
 <script src="js/foes/saint2-fx.js"></script>
 <script src="js/foes/saint-halo.js"></script>
@@ -424,7 +424,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/tuskdirt-moves.js?v=0.88.2"></script>
 <script src="js/foes/tuskdirt.js?v=0.88.2"></script>
 <script src="js/foes/tgrudge-moves.js?v=0.88.2-words1"></script>
-<script src="js/foes/tgrudge-fx.js?v=0.88.2"></script>
+<script src="js/foes/tgrudge-fx.js?v=0.88.2-impacts1"></script>
 <script src="js/foes/rockjaw2-moves.js?v=0.88.2-words1"></script>
 <script src="js/foes/rockjaw2-fx.js?v=0.88.2"></script>
 <script src="js/foes/quarryox2-moves.js?v=0.88.2"></script>
@@ -462,7 +462,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/whelp2-fx.js?v=0.88.2"></script>
 <script src="js/foes/whelp-brand.js"></script>
 <script src="js/foes/brazier-moves.js"></script>
-<script src="js/foes/brazier.js"></script>
+<script src="js/foes/brazier.js?v=fast1"></script>
 <script src="js/foes/brazier-fx.js"></script>
 <script src="js/foes/coaltoad-moves.js?v=words1"></script>
 <script src="js/foes/coaltoad.js?v=again1"></script>
@@ -477,20 +477,20 @@ addEventListener('error', function (e) {
 <script src="js/foes/doorman.js"></script>
 <script src="js/foes/doorman-fx.js"></script>
 <script src="js/foes/strider-moves.js?v=words1"></script>
-<script src="js/foes/strider.js"></script>
+<script src="js/foes/strider.js?v=fast1"></script>
 <script src="js/foes/strider-fx.js"></script>
 <script src="js/foes/cairn-moves.js"></script>
 <script src="js/foes/cairn.js"></script>
 <script src="js/foes/cairn-fx.js"></script>
 <script src="js/foes/emberfall-moves.js?v=0.88.2-story1-words1"></script>
-<script src="js/foes/clb-kit.js"></script>
+<script src="js/foes/clb-kit.js?v=fast1"></script>
 <script src="js/foes/cinderpicker-moves.js?v=words1"></script>
 <script src="js/foes/cinderpicker.js"></script>
 <script src="js/foes/cinderpicker-fx.js"></script>
 <script src="js/foes/glowmaw-moves.js?v=words1"></script>
 <script src="js/foes/glowmaw.js"></script>
 <script src="js/foes/glowmaw-fx.js"></script>
-<script src="js/foes/clb-body.js"></script>
+<script src="js/foes/clb-body.js?v=1.0.0-all1"></script>
 <script src="js/foes/chainwarden-moves.js?v=words1"></script>
 <script src="js/foes/chainwarden.js"></script>
 <script src="js/foes/chainwarden-fx.js"></script>
@@ -530,11 +530,11 @@ addEventListener('error', function (e) {
 <script src="js/foes/diver.js?v=again1"></script>
 <script src="js/foes/tornedge-moves.js"></script>
 <script src="js/foes/hands-moves.js?v=words1"></script>
-<script src="js/foes/hands.js"></script>
-<script src="js/foes/hands-fx.js"></script>
+<script src="js/foes/hands.js?v=bossperf1"></script>
+<script src="js/foes/hands-fx.js?v=1.0.0-late1"></script>
 <script src="js/foes/hands-fx2.js"></script>
 <script src="js/foes/emberfall.js?v=0.88.2-story1"></script>
-<script src="js/foes/wnd-body.js?v=on1230"></script>
+<script src="js/foes/wnd-body.js?v=perf1-heavy1-smooth2-fast1"></script>
 <script src="js/foes/fallen-moves.js?v=0.88.2-story1-words1"></script>
 <script src="js/foes/fallen.js?v=0.88.2-story1"></script>
 <script src="js/foes/snuffer-moves.js"></script>
@@ -549,7 +549,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/quiet.js"></script>
 <script src="js/foes/sleeper-moves.js?v=words1"></script>
 <script src="js/foes/sleeper.js?v=again1"></script>
-<script src="js/foes/onefell-moves.js?v=words1"></script>
+<script src="js/foes/onefell-moves.js?v=facts1"></script>
 <script src="js/foes/onefell.js"></script>
 <script src="js/foes/twostayed-moves.js?v=words1"></script>
 <script src="js/foes/twostayed.js"></script>
@@ -560,7 +560,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/drummer-fx.js"></script>
 <script src="js/foes/reaper-moves.js?v=phases1"></script>
 <script src="js/foes/reaper.js"></script>
-<script src="js/foes/reaper-fx.js"></script>
+<script src="js/foes/reaper-fx.js?v=1.0.0-all1"></script>
 <script src="js/foes/reaper-epic.js"></script>
 <script src="js/foes/outrider.js"></script>
 <script src="js/foes/outrider-moves.js?v=words1"></script>
@@ -583,14 +583,14 @@ addEventListener('error', function (e) {
 <script src="js/foes/wetsand.js"></script>
 <script src="js/foes/offers-moves.js?v=stunguard1-words1"></script>
 <script src="js/foes/offers.js?v=words1"></script>
-<script src="js/foes/heave-moves.js?v=0.88.2-story1-words1"></script>
+<script src="js/foes/heave-moves.js?v=0.88.2-story1-facts1"></script>
 <script src="js/foes/heave.js?v=0.88.2-story1"></script>
 <script src="js/foes/flatfoot-moves.js?v=words1"></script>
 <script src="js/foes/flatfoot.js"></script>
-<script src="js/foes/flatfoot-fx.js"></script><script src="js/foes/gather-fx.js"></script>
+<script src="js/foes/flatfoot-fx.js?v=fast1"></script><script src="js/foes/gather-fx.js?v=heavy1"></script>
 <script src="js/foes/lampcrab-moves.js?v=words1"></script>
 <script src="js/foes/lampcrab.js"></script>
-<script src="js/foes/lampcrab-fx.js"></script>
+<script src="js/foes/lampcrab-fx.js?v=1.0.0-late1"></script>
 <script src="js/foes/barnacle-moves.js?v=words1"></script>
 <script src="js/foes/barnacle.js"></script>
 <script src="js/foes/barnacle-fx.js"></script>
@@ -602,7 +602,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/gull-fx.js"></script>
 <script src="js/foes/figurehead-moves.js?v=words1"></script>
 <script src="js/foes/figurehead.js"></script>
-<script src="js/foes/figurehead-fx.js"></script>
+<script src="js/foes/figurehead-fx.js?v=1.0.0-late2"></script>
 <script src="js/foes/captain-moves.js?v=words1"></script>
 <script src="js/foes/captain.js"></script>
 <script src="js/foes/captain-fx.js"></script>
@@ -614,7 +614,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/porter-fx.js"></script>
 <script src="js/foes/laundress-moves.js?v=words1"></script>
 <script src="js/foes/laundress.js"></script>
-<script src="js/foes/laundress-fx.js"></script>
+<script src="js/foes/laundress-fx.js?v=1.0.0-all1"></script>
 <script src="js/foes/bellboy-moves.js?v=words1"></script>
 <script src="js/foes/bellboy.js"></script>
 <script src="js/foes/bellboy-fx.js"></script>
@@ -623,7 +623,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/cook-fx.js"></script>
 <script src="js/foes/barber-moves.js?v=words1"></script>
 <script src="js/foes/barber.js"></script>
-<script src="js/foes/barber-fx.js"></script>
+<script src="js/foes/barber-fx.js?v=1.0.0-all1"></script>
 <script src="js/foes/nightclerk-moves.js?v=words1"></script>
 <script src="js/foes/nightclerk.js"></script>
 <script src="js/foes/nightclerk-fx.js"></script>
@@ -635,7 +635,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/band-fx.js"></script>
 <script src="js/foes/emptyboat-moves.js?v=words1"></script>
 <script src="js/foes/emptyboat.js"></script>
-<script src="js/foes/emptyboat-fx.js"></script>
+<script src="js/foes/emptyboat-fx.js?v=1.0.0-late1"></script>
 <script src="js/foes/seals-moves.js?v=words1"></script>
 <script src="js/foes/seals.js"></script>
 <script src="js/foes/seals-fx.js"></script>
@@ -665,7 +665,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/pilot2-fx.js"></script>
 <script src="js/foes/host-moves.js?v=words1"></script>
 <script src="js/foes/host.js"></script>
-<script src="js/foes/host-fx.js"></script>
+<script src="js/foes/host-fx.js?v=1.0.0-late1"></script>
 <script src="js/foes/host2-moves.js?v=phases1"></script>
 <script src="js/foes/host2.js"></script>
 <script src="js/foes/host2-fx.js"></script>
@@ -708,7 +708,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/ashpainter.js"></script>
 <script src="js/foes/ashpainter-fx.js"></script>
 <script src="js/foes/eel-moves.js?v=words1"></script>
-<script src="js/foes/eel.js"></script>
+<script src="js/foes/eel.js?v=fast1"></script>
 <script src="js/foes/eel-fx.js?v=again1"></script>
 <script src="js/foes/thknight-moves.js?v=words1"></script>
 <script src="js/foes/thknight.js"></script>
@@ -726,17 +726,17 @@ addEventListener('error', function (e) {
 <script src="js/foes/acts-foes.js?v=0.88.2"></script>
 <script src="js/burnplace.js"></script>
 <script src="js/foes/blacksun-moves.js?v=phases1-recovery1"></script>
-<script src="js/foes/blacksun.js"></script>
+<script src="js/foes/blacksun.js?v=fast1"></script>
 <script src="js/foes/blacksun-fx.js"></script>
 <script src="js/foes/blacksun2.js"></script>
 <script src="js/foes/blacksun-sun.js"></script>
 <script src="js/foes/blacksun-clash.js"></script>
-<script src="js/foes/a5-kit.js"></script><script src="js/foes/lean-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/lean.js?v=0.88.2-story1-words1"></script><script src="js/foes/trade-moves.js?v=0.88.2-story1"></script><script src="js/foes/trade.js?v=0.88.2-story1-words1"></script><script src="js/foes/beam-moves.js?v=words1"></script>
+<script src="js/foes/a5-kit.js?v=bossperf1-fast1"></script><script src="js/foes/lean-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/lean.js?v=0.88.2-story1-words1"></script><script src="js/foes/trade-moves.js?v=0.88.2-story1-a5clock1"></script><script src="js/foes/trade.js?v=0.88.2-story1-words1"></script><script src="js/foes/beam-moves.js?v=words1"></script>
 <script src="js/foes/beam.js"></script><script src="js/foes/octopus-moves.js?v=words1"></script><script src="js/foes/octopus.js"></script><script src="js/foes/octopus-fx.js"></script><script src="js/foes/rocketeer-moves.js?v=words1"></script><script src="js/foes/rocketeer.js"></script>
-<script src="js/foes/rocketeer-fx.js"></script><script src="js/foes/theeight-moves.js?v=on1230"></script><script src="js/foes/theeight.js"></script><script src="js/foes/theeight-fx.js"></script><script src="js/foes/swordfish-moves.js?v=words1"></script><script src="js/foes/swordfish.js"></script>
-<script src="js/foes/swordfish-fx.js"></script><script src="js/foes/walrus-moves.js?v=0.88.2-balance1-words1"></script><script src="js/foes/walrus.js"></script><script src="js/foes/walrus-fx.js"></script><script src="js/foes/loosecannon-moves.js?v=words1"></script><script src="js/foes/loosecannon.js"></script>
+<script src="js/foes/rocketeer-fx.js"></script><script src="js/foes/theeight-moves.js?v=openSea1"></script><script src="js/foes/theeight.js"></script><script src="js/foes/theeight-fx.js"></script><script src="js/foes/swordfish-moves.js?v=words1"></script><script src="js/foes/swordfish.js"></script>
+<script src="js/foes/swordfish-fx.js?v=1.0.0-late1"></script><script src="js/foes/walrus-moves.js?v=0.88.2-balance1-words1"></script><script src="js/foes/walrus.js"></script><script src="js/foes/walrus-fx.js"></script><script src="js/foes/loosecannon-moves.js?v=words1"></script><script src="js/foes/loosecannon.js"></script>
 <script src="js/foes/loosecannon-fx.js?v=words1"></script><script src="js/foes/boarder-moves.js?v=words1"></script><script src="js/foes/boarder.js"></script><script src="js/foes/boarder-fx.js"></script><script src="js/foes/jellies-moves.js?v=words1"></script><script src="js/foes/jellies.js"></script>
-<script src="js/foes/jellies-fx.js"></script><script src="js/foes/firechief-moves.js?v=0.88.2-freeze1-words1"></script><script src="js/foes/firechief.js"></script><script src="js/foes/firechief-fx.js"></script><script src="js/foes/shipwright-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/shipwright.js"></script>
+<script src="js/foes/jellies-fx.js"></script><script src="js/foes/firechief-moves.js?v=0.88.2-freeze1-facts1"></script><script src="js/foes/firechief.js"></script><script src="js/foes/firechief-fx.js"></script><script src="js/foes/shipwright-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/shipwright.js"></script>
 <script src="js/foes/shipwright-fx.js"></script><script src="js/foes/kitefighter-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/kitefighter.js"></script><script src="js/foes/kitefighter-fx.js"></script><script src="js/foes/stallholder-moves.js?v=words1"></script><script src="js/foes/stallholder.js"></script>
 <script src="js/foes/stallholder-fx.js"></script><script src="js/foes/netmender-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/netmender.js"></script><script src="js/foes/netmender-fx.js?v=0.88.2-story1-words1"></script><script src="js/foes/goose-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/goose.js"></script>
 <script src="js/foes/goose-fx.js"></script><script src="js/foes/jouster-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/jouster.js"></script><script src="js/foes/jouster-fx.js"></script><script src="js/foes/shipscat-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/shipscat.js"></script>
@@ -748,20 +748,20 @@ addEventListener('error', function (e) {
 <script src="js/foes/whaler2.js"></script><script src="js/foes/whaler2-fx.js"></script><script src="js/foes/admirals-moves.js?v=words1"></script><script src="js/foes/admirals.js"></script><script src="js/foes/admirals-fx.js"></script><script src="js/foes/admirals2-moves.js?v=words1"></script>
 <script src="js/foes/admirals2.js"></script><script src="js/foes/admirals2-fx.js"></script><script src="js/foes/keeper-moves.js"></script><script src="js/foes/keeper.js"></script><script src="js/foes/keeper-fx.js"></script><script src="js/foes/keeper2-moves.js"></script>
 <script src="js/foes/keeper2.js"></script><script src="js/foes/keeper2-fx.js"></script>
-<script src="js/foes/hours-moves.js"></script><script src="js/foes/hours-fx.js"></script><script src="js/foes/brack-moves.js?v=0.88.2-story1-effects1-phases1-phases2-words1"></script><script src="js/foes/brack.js"></script><script src="js/foes/brack-fx.js"></script><script src="js/foes/brack2-moves.js?v=recovery1"></script><script src="js/foes/brack2.js"></script><script src="js/foes/brack2-fx.js"></script><script src="js/foes/brack-wave.js"></script><script src="js/foes/nell-moves.js?v=phases1-words1"></script><script src="js/foes/nell.js"></script><script src="js/foes/nell-fx.js"></script><script src="js/foes/nell2-moves.js"></script><script src="js/foes/nell2.js"></script><script src="js/foes/nell2-fx.js"></script><script src="js/foes/hester-moves.js?v=phases1-recovery1-words1"></script><script src="js/foes/hester.js"></script><script src="js/foes/hester-fx.js"></script><script src="js/foes/odile-moves.js?v=words1"></script><script src="js/foes/odile.js"></script><script src="js/foes/odile-fx.js"></script><script src="js/foes/odile2-moves.js"></script><script src="js/foes/odile2.js"></script><script src="js/foes/odile2-fx.js"></script><script src="js/foes/otto-moves.js?v=phases1-phases2-words1"></script><script src="js/foes/otto.js"></script><script src="js/foes/otto-fx.js"></script><script src="js/foes/otto2-moves.js"></script><script src="js/foes/otto2.js"></script><script src="js/foes/otto2-fx.js"></script><script src="js/foes/marit-moves.js?v=words1"></script><script src="js/foes/marit.js"></script><script src="js/foes/marit-fx.js"></script><script src="js/foes/prisma-moves.js?v=words1"></script><script src="js/foes/prisma.js"></script><script src="js/fields-lamproom.js"></script><script src="js/foes/prisma-fx.js"></script><script src="js/foes/whiterider-moves.js?v=words1"></script><script src="js/foes/whiterider.js"></script><script src="js/foes/whiterider-fx.js"></script><script src="js/foes/longshort-moves.js?v=0.88.2-balance1-words1"></script><script src="js/foes/longshort.js"></script><script src="js/foes/longshort-fx.js"></script><script src="js/foes/spindle-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/spindle.js"></script><script src="js/foes/spindle-fx.js?v=0.88.2-story1-words1"></script><script src="js/foes/rankfive-moves.js?v=words1"></script><script src="js/foes/rankfive.js"></script><script src="js/foes/rankfive-fx.js"></script><script src="js/foes/albatross-moves.js?v=words1"></script><script src="js/foes/albatross.js"></script><script src="js/foes/albatross-fx.js"></script><script src="js/foes/tickman-moves.js?v=words1"></script><script src="js/foes/tickman.js"></script><script src="js/foes/tickman-fx.js"></script><script src="js/foes/morays-moves.js?v=words1"></script><script src="js/foes/morays.js"></script><script src="js/foes/morays-fx.js"></script><script src="js/foes/wronglight-moves.js?v=words1"></script><script src="js/foes/wronglight.js"></script><script src="js/foes/wronglight-fx.js?v=words1"></script>
-<script src="js/fields-fleet.js"></script><script src="js/fields-lastbeach.js"></script><script src="js/fields-dunes.js"></script><script src="js/fields-flatbit.js"></script><script src="js/fields-gunnar.js"></script><script src="js/fields-smuggler.js"></script><script src="js/foes/a6-kit.js"></script><script src="js/foes/alongside-moves.js?v=0.88.2-story1"></script><script src="js/foes/alongside.js?v=0.88.2-gear1"></script><script src="js/foes/prints-moves.js?v=0.88.2-gear1"></script><script src="js/foes/prints.js?v=words1"></script><script src="js/foes/pendulum-moves.js?v=words1"></script><script src="js/foes/pendulum.js"></script><script src="js/foes/pendulum-fx.js"></script><script src="js/foes/hourglass-moves.js?v=words1"></script><script src="js/foes/hourglass.js"></script><script src="js/foes/hourglass-fx.js"></script><script src="js/foes/kneeler-moves.js?v=words1"></script>
+<script src="js/foes/hours-moves.js"></script><script src="js/foes/hours-fx.js"></script><script src="js/foes/brack-moves.js?v=0.88.2-story1-effects1-phases1-phases2-a5clock1"></script><script src="js/foes/brack.js"></script><script src="js/foes/brack-fx.js"></script><script src="js/foes/brack2-moves.js?v=recovery1"></script><script src="js/foes/brack2.js"></script><script src="js/foes/brack2-fx.js?v=1.0.0-late1"></script><script src="js/foes/brack-wave.js"></script><script src="js/foes/nell-moves.js?v=phases1-a5clock1"></script><script src="js/foes/nell.js"></script><script src="js/foes/nell-fx.js"></script><script src="js/foes/nell2-moves.js"></script><script src="js/foes/nell2.js"></script><script src="js/foes/nell2-fx.js"></script><script src="js/foes/hester-moves.js?v=phases1-recovery1-words1"></script><script src="js/foes/hester.js"></script><script src="js/foes/hester-fx.js"></script><script src="js/foes/odile-moves.js?v=a5clock1"></script><script src="js/foes/odile.js"></script><script src="js/foes/odile-fx.js"></script><script src="js/foes/odile2-moves.js"></script><script src="js/foes/odile2.js"></script><script src="js/foes/odile2-fx.js"></script><script src="js/foes/otto-moves.js?v=phases1-phases2-words1"></script><script src="js/foes/otto.js"></script><script src="js/foes/otto-fx.js"></script><script src="js/foes/otto2-moves.js"></script><script src="js/foes/otto2.js"></script><script src="js/foes/otto2-fx.js"></script><script src="js/foes/marit-moves.js?v=words1"></script><script src="js/foes/marit.js"></script><script src="js/foes/marit-fx.js"></script><script src="js/foes/prisma-moves.js?v=words1"></script><script src="js/foes/prisma.js"></script><script src="js/fields-lamproom.js"></script><script src="js/foes/prisma-fx.js"></script><script src="js/foes/whiterider-moves.js?v=words1"></script><script src="js/foes/whiterider.js"></script><script src="js/foes/whiterider-fx.js"></script><script src="js/foes/longshort-moves.js?v=0.88.2-balance1-words1"></script><script src="js/foes/longshort.js"></script><script src="js/foes/longshort-fx.js"></script><script src="js/foes/spindle-moves.js?v=0.88.2-story1-words1"></script><script src="js/foes/spindle.js"></script><script src="js/foes/spindle-fx.js?v=0.88.2-story1-all1"></script><script src="js/foes/rankfive-moves.js?v=words1"></script><script src="js/foes/rankfive.js"></script><script src="js/foes/rankfive-fx.js"></script><script src="js/foes/albatross-moves.js?v=words1"></script><script src="js/foes/albatross.js"></script><script src="js/foes/albatross-fx.js"></script><script src="js/foes/tickman-moves.js?v=words1"></script><script src="js/foes/tickman.js"></script><script src="js/foes/tickman-fx.js"></script><script src="js/foes/morays-moves.js?v=words1"></script><script src="js/foes/morays.js"></script><script src="js/foes/morays-fx.js"></script><script src="js/foes/wronglight-moves.js?v=words1"></script><script src="js/foes/wronglight.js"></script><script src="js/foes/wronglight-fx.js?v=words1"></script>
+<script src="js/fields-fleet.js"></script><script src="js/fields-lastbeach.js"></script><script src="js/fields-dunes.js"></script><script src="js/fields-flatbit.js"></script><script src="js/fields-gunnar.js"></script><script src="js/fields-smuggler.js"></script><script src="js/foes/a6-kit.js?v=fast1"></script><script src="js/foes/alongside-moves.js?v=0.88.2-story1"></script><script src="js/foes/alongside.js?v=0.88.2-gear1"></script><script src="js/foes/prints-moves.js?v=0.88.2-gear1"></script><script src="js/foes/prints.js?v=words1"></script><script src="js/foes/pendulum-moves.js?v=words1"></script><script src="js/foes/pendulum.js"></script><script src="js/foes/pendulum-fx.js"></script><script src="js/foes/hourglass-moves.js?v=words1"></script><script src="js/foes/hourglass.js"></script><script src="js/foes/hourglass-fx.js"></script><script src="js/foes/kneeler-moves.js?v=words1"></script>
 <script src="js/foes/kneeler.js"></script><script src="js/foes/kneeler-fx.js"></script><script src="js/foes/orcas-moves.js?v=words1"></script><script src="js/foes/orcas.js"></script><script src="js/foes/orcas-fx.js"></script><script src="js/foes/flock-moves.js?v=0.88.2-balance1-words1"></script><script src="js/foes/flock.js"></script><script src="js/foes/flock-fx.js"></script><script src="js/foes/wake-moves.js?v=words1"></script><script src="js/foes/wake.js"></script><script src="js/foes/wake-fx.js"></script><script src="js/foes/siren-moves.js?v=words1"></script>
 <script src="js/foes/siren.js"></script><script src="js/foes/siren-fx.js"></script><script src="js/foes/drownedarmor-moves.js?v=words1"></script><script src="js/foes/drownedarmor.js"></script><script src="js/foes/drownedarmor-fx.js"></script><script src="js/foes/banner-moves.js?v=words1"></script><script src="js/foes/banner.js"></script><script src="js/foes/banner-fx.js"></script><script src="js/foes/horizon-moves.js?v=words1"></script><script src="js/foes/horizon.js"></script><script src="js/foes/gunnar-moves.js?v=words1"></script>
 <script src="js/foes/gunnar.js"></script><script src="js/foes/gunnar-fx.js"></script><script src="js/foes/gunnar2-moves.js?v=recovery1"></script><script src="js/foes/gunnar2.js"></script><script src="js/foes/gunnar2-fx.js"></script><script src="js/foes/smuggler-moves.js?v=phases1-phases2-words1"></script><script src="js/foes/smuggler.js"></script><script src="js/foes/smuggler-fx.js"></script><script src="js/foes/smuggler2-moves.js"></script><script src="js/foes/smuggler2.js"></script><script src="js/foes/smuggler2-fx.js"></script><script src="js/foes/unseen-moves.js?v=words1"></script>
 <script src="js/foes/unseen.js"></script><script src="js/foes/unseen-fx.js"></script><script src="js/foes/lastarcher-moves.js?v=words1"></script><script src="js/foes/lastarcher.js"></script><script src="js/foes/lastarcher-fx.js"></script><script src="js/foes/longspear-moves.js?v=words1"></script><script src="js/foes/longspear.js"></script><script src="js/foes/longspear-fx.js"></script><script src="js/foes/legion-moves.js?v=words1"></script><script src="js/foes/legion.js"></script><script src="js/foes/legion-fx.js"></script><script src="js/foes/struck-moves.js?v=words1"></script>
-<script src="js/foes/struck.js"></script><script src="js/foes/struck-fx.js"></script><script src="js/foes/sidewinder-moves.js?v=words1"></script><script src="js/foes/sidewinder.js"></script><script src="js/foes/sidewinder-fx.js"></script><script src="js/foes/duneshand-moves.js?v=words1"></script><script src="js/foes/duneshand.js"></script><script src="js/foes/duneshand-fx.js"></script><script src="js/foes/ninefaces-moves.js?v=words1"></script><script src="js/foes/ninefaces.js"></script><script src="js/foes/ninefaces-fx.js"></script><script src="js/foes/swift-moves.js?v=words1"></script>
+<script src="js/foes/struck.js"></script><script src="js/foes/struck-fx.js"></script><script src="js/foes/sidewinder-moves.js?v=words1"></script><script src="js/foes/sidewinder.js"></script><script src="js/foes/sidewinder-fx.js"></script><script src="js/foes/duneshand-moves.js?v=words1"></script><script src="js/foes/duneshand.js"></script><script src="js/foes/duneshand-fx.js?v=campaign1"></script><script src="js/foes/ninefaces-moves.js?v=words1"></script><script src="js/foes/ninefaces.js"></script><script src="js/foes/ninefaces-fx.js"></script><script src="js/foes/swift-moves.js?v=words1"></script>
 <script src="js/foes/swift.js"></script><script src="js/foes/swift-fx.js"></script><script src="js/foes/colossus-moves.js?v=words1"></script><script src="js/foes/colossus.js"></script><script src="js/foes/colossus-fx.js"></script><script src="js/foes/gatethree-moves.js?v=words1"></script><script src="js/foes/gatethree.js"></script><script src="js/foes/gatethree-fx.js"></script><script src="js/foes/gatethree2-moves.js"></script><script src="js/foes/gatethree2.js"></script><script src="js/foes/gatethree2-fx.js"></script><script src="js/foes/champion-moves.js?v=recovery1-words1"></script>
 <script src="js/foes/champion.js"></script><script src="js/foes/champion-fx.js"></script><script src="js/foes/champion2-moves.js?v=recovery1"></script><script src="js/foes/champion2.js"></script><script src="js/foes/fortyswords-moves.js?v=words1"></script><script src="js/foes/fortyswords.js"></script><script src="js/foes/fortyswords-fx.js"></script><script src="js/foes/theduel-moves.js?v=words1"></script><script src="js/foes/theduel.js"></script><script src="js/foes/theduel-fx.js"></script><script src="js/foes/tiger-moves.js?v=words1"></script>
-<script src="js/foes/tiger.js"></script><script src="js/foes/tiger-fx.js"></script><script src="js/foes/skylark-moves.js?v=words1"></script><script src="js/foes/skylark.js"></script><script src="js/foes/skylark-fx.js"></script><script src="js/foes/ringdancer-moves.js?v=words1"></script><script src="js/foes/ringdancer.js"></script><script src="js/foes/ringdancer-fx.js"></script><script src="js/foes/sundogs-moves.js?v=words1"></script><script src="js/foes/sundogs.js"></script><script src="js/foes/sundogs-fx.js"></script><script src="js/foes/shades-moves.js?v=words1"></script>
+<script src="js/foes/tiger.js?v=fast1"></script><script src="js/foes/tiger-fx.js"></script><script src="js/foes/skylark-moves.js?v=words1"></script><script src="js/foes/skylark.js"></script><script src="js/foes/skylark-fx.js"></script><script src="js/foes/ringdancer-moves.js?v=words1"></script><script src="js/foes/ringdancer.js"></script><script src="js/foes/ringdancer-fx.js"></script><script src="js/foes/sundogs-moves.js?v=words1"></script><script src="js/foes/sundogs.js"></script><script src="js/foes/sundogs-fx.js"></script><script src="js/foes/shades-moves.js?v=words1"></script>
 <script src="js/foes/shades.js"></script><script src="js/foes/shades-fx.js"></script><script src="js/foes/ringer-moves.js?v=words1"></script><script src="js/foes/ringer.js"></script><script src="js/foes/ringer-fx.js"></script><script src="js/foes/olddusk-moves.js"></script><script src="js/foes/olddusk.js"></script><script src="js/foes/olddusk-fx.js"></script><script src="js/foes/thunderhead-moves.js?v=words1"></script><script src="js/foes/thunderhead.js"></script><script src="js/foes/thunderhead-fx.js"></script><script src="js/foes/strangerlast-moves.js?v=0.88.2-balance2-words1"></script>
 <script src="js/foes/strangerlast.js"></script><script src="js/foes/strangerlast-fx.js"></script><script src="js/foes/strangerlast2-moves.js?v=words1"></script><script src="js/foes/strangerlast2.js"></script><script src="js/foes/strangerlast2-fx.js"></script>
-<script src="js/foes/strangerlast2-six.js"></script>
-<script src="js/foes/strangerlast3-fx.js"></script>
+<script src="js/foes/strangerlast2-six.js?v=1.0.0-all1"></script>
+<script src="js/foes/strangerlast3-fx.js?v=1.0.0-late2"></script>
 <script src="js/foes/strangerlast4-fx.js"></script>
 <script src="js/foes/fairfoul-moves.js?v=words1"></script><script src="js/foes/fairfoul.js"></script><script src="js/foes/fairfoul-fx.js"></script><script src="js/foes/fairfoul2-moves.js?v=recovery1-words1"></script>
 <script src="js/foes/fairfoul2.js"></script><script src="js/foes/fairfoul2-fx.js"></script><script src="js/foes/modeller-moves.js?v=phases1-phases2-words1"></script><script src="js/foes/modeller.js"></script><script src="js/foes/modeller-fx.js"></script><script src="js/foes/modeller2-moves.js"></script>
@@ -771,10 +771,10 @@ addEventListener('error', function (e) {
 <script src="js/area2-events.js?v=0.88.2-story1-balance101-words1"></script>
 <script src="js/area2-events2.js?v=0.88.2-story1-balance101-words1"></script>
 <script src="js/area3-events.js?v=0.88.2-story1-balance101-words1"></script>
-<script src="js/bonds.js?v=0.88.2-story1"></script>
+<script src="js/bonds.js?v=0.88.2-story1-optional1"></script>
 <script src="js/foetells.js?v=0.88.2-flip-story1-balance2"></script><script src="js/foes/haru.js"></script><script src="js/foes/haru-moves.js?v=arena-timing1"></script><script src="js/foes/haru-fx.js"></script><script src="js/foes/haru2-moves.js"></script><script src="js/foes/haru2-fx.js"></script><script src="js/foes/haru3-moves.js"></script><script src="js/foes/haru3-fx.js"></script><script src="js/foes/haru4-moves.js"></script><script src="js/foes/haru4-fx.js"></script><script src="js/foes/haru5-moves.js"></script><script src="js/foes/haru5-fx.js"></script>
 <script src="js/nest-story.js?v=0.88.2-story1"></script>
-<script src="js/area2-story.js?v=0.88.2-story1"></script>
+<script src="js/area2-story.js?v=0.88.2-story1-alive1"></script>
 <script src="js/area3.js?v=0.88.2-story1"></script>
 <script src="js/fields-shore.js"></script>
 <script src="js/fields-town.js"></script><script src="js/fields-square2.js"></script>
@@ -789,85 +789,86 @@ addEventListener('error', function (e) {
 <script src="js/area4.js"></script>
 <script src="js/area5.js"></script>
 <script src="js/area6.js"></script>
-<script src="js/rival3-story.js?v=0.88.2-story1-on1230-words1"></script>
+<script src="js/rival3-story.js?v=0.88.2-story1-flow3"></script>
 <script src="js/rival3-rest.js?v=0.88.2-story1"></script>
 <script src="js/scene-vault.js?v=0.88.2-story1"></script>
-<script src="js/fieldwork.js?v=1.0.0-keep1-on1230-again1"></script>
+<script src="js/fieldwork.js?v=1.0.0-keep1-perf1-light1-again1-fast1"></script>
 <script src="js/away.js"></script>
-<script src="js/main.js?v=0.88.2-upgrades-story1-layout1-turn1-review1-balance2-spoils1-first1-duel1-team1-firstfollow1-bossicons1-effects1-stunguard1-fugear1-on1230-words1"></script>
+<script src="js/main.js?v=0.88.2-upgrades-story1-layout1-turn1-review1-balance2-spoils1-first1-duel1-team1-firstfollow1-bossicons1-effects1-stunguard1-fugear1-fulim2-flow1-funext1-flow2-flow3-light1-heavy1-road1-campaign1-smooth2-bossperf1-lore4a-impacts1-fast1"></script>
 <script src="js/first-feedback.js?v=0.88.2-first1-words1"></script>
 <script src="js/foes/dealer.js"></script>
-<script src="js/foes/dealer-moves.js?v=words1"></script>
+<script src="js/foes/dealer-moves.js?v=optional1"></script>
 <script src="js/foes/dealer-fx.js?v=words1"></script>
 <script src="js/foes/dealer2-moves.js"></script>
 <script src="js/foes/dealer2-fx.js"></script>
-<script src="js/ui2-town.js?v=0.88.2-layout1-run1-words1"></script>
-<script src="js/ui2-gear.js?v=0.88.2-story1-layout1-journey1-review1-on1230-words1"></script>
-<script src="js/ui2-run.js?v=0.88.2-layout1-journey1-review1-spoils1-on1230-words1"></script>
-<script src="js/ui2-fight.js?v=0.88.2-layout1-turn1-first1-team1-on1230-words1"></script>
+<script src="js/ui2-town.js?v=0.88.2-layout1-run1-road1"></script>
+<script src="js/ui2-gear.js?v=0.88.2-story1-layout1-journey1-review1-flow2-road1-facts1"></script>
+<script src="js/ui2-run.js?v=0.88.2-layout1-journey1-review1-spoils1-fulim2-flow2"></script>
+<script src="js/ui2-fight.js?v=0.88.2-layout1-turn1-first1-team1-flow1-heavy1-bossperf1-fast1"></script>
 <script src="js/heropress.js?v=0.88.2"></script>
 <script src="js/pressfeel.js?v=0.88.2"></script>
 <script src="js/itemicons.js?v=0.88.2"></script>
 <script src="js/ui2-craft.js?v=0.88.2-layout1-review1-words1"></script>
 <script src="js/ui2-words.js?v=0.88.2"></script>
-<script src="js/pairmoves.js?v=0.88.2-pairs-story1-words1"></script>
-<script src="js/pairduel.js?v=0.88.2-story1-words1"></script>
+<script src="js/pairmoves.js?v=0.88.2-pairs-story1-facts1"></script>
+<script src="js/pairduel.js?v=0.88.2-story1-facts1"></script>
 <script src="js/pairarcher.js?v=0.88.2-story1"></script>
-<script src="js/pairhealer.js?v=0.88.2-story1-words1"></script>
-<script src="js/pairstep.js?v=0.88.2-pairs-story1"></script>
-<script src="js/pairrime.js?v=0.88.2-pairs-story1"></script>
-<script src="js/pairnight.js?v=0.88.2-landing-story1"></script>
-<script src="js/pairthunder.js?v=0.88.2-story1"></script>
-<script src="js/pairbell.js?v=0.88.2-story1"></script>
+<script src="js/pairhealer.js?v=0.88.2-story1-facts1"></script>
+<script src="js/pairstep.js?v=0.88.2-pairs-story1-facts1"></script>
+<script src="js/pairrime.js?v=0.88.2-pairs-story1-facts1"></script>
+<script src="js/pairnight.js?v=0.88.2-landing-story1-facts1"></script>
+<script src="js/pairthunder.js?v=0.88.2-story1-facts1"></script>
+<script src="js/pairbell.js?v=0.88.2-story1-facts1"></script>
 <script src="js/pairtide.js?v=0.88.2-story1"></script>
 <script src="js/pairfields.js?v=0.88.2-pairs2"></script>
 <script src="js/pairfields2.js?v=0.88.2"></script>
 <script src="js/pairscene.js?v=0.88.2-pairs2"></script>
 <script src="js/pair-performance.js?v=2"></script>
 <script src="js/paircharge.js?v=0.88.2"></script>
-<script src="js/boons37.js?v=0.88.2-story1-anywhere1-words1"></script>
+<script src="js/boons37.js?v=0.88.2-story1-anywhere1-facts1"></script>
 <script src="js/boons-ash.js?v=0.88.2-story1-team1-anywhere1-words1"></script>
-<script src="js/boons-any.js?v=0.88.2-story1-journey1-team1-firstfollow1-words1"></script>
+<script src="js/boons-any.js?v=0.88.2-story1-journey1-team1-firstfollow1-optional1-facts1"></script>
 <script src="js/keeps-ash.js?v=fugear1-words1"></script>
 <script src="js/gear-ash.js?v=0.88.2-story1-words1"></script>
-<script src="js/plus/archer-lore2.js?v=0.88.2-story1-skills102-words1"></script>
+<script src="js/plus/archer-lore2.js?v=0.88.2-story1-skills102-facts1"></script>
 <script src="js/archer-notes.js"></script>
-<script src="js/boonpop.js?v=0.88.2-upgrades-fugear1-words1"></script><script src="js/cleanrow.js?v=layout1"></script><script src="js/trophies.js?v=words1"></script>
+<script src="js/plus/archer-lore3.js?v=lore4b"></script>
+<script src="js/boonpop.js?v=0.88.2-upgrades-fugear1-fulim2-optional1"></script><script src="js/cleanrow.js?v=layout1"></script><script src="js/trophies.js?v=words1"></script>
 <script src="js/painter.js?v=0.88.2-story1"></script>
-<script src="js/scene-painter.js?v=0.88.2-story1-words1"></script>
-<script src="js/gunman.js?v=0.88.2-story1"></script>
+<script src="js/scene-painter.js?v=0.88.2-story1-alive1"></script>
+<script src="js/gunman.js?v=0.88.2-story1-facts1"></script>
 <script src="js/drumman.js?v=0.88.2-story1"></script>
 <script src="js/moonmaid.js?v=0.88.2-story1"></script>
-<script src="js/outrider-gifts.js?v=0.88.2-story1-fugear1"></script><script src="js/magistrate-gifts.js?v=0.88.2-story1-words1"></script><script src="js/dealer-gifts.js?v=0.88.2-story1-words1"></script><script src="js/juggler-gifts.js?v=0.88.2-story1-words1"></script><script src="js/climber-gifts.js?v=words1"></script><script src="js/haru-gifts.js?v=0.88.2-story1"></script><script src="js/gear-trophies.js?v=0.88.2-story1-fugear1-words1"></script><script src="js/storehouse.js?v=journey1-words1"></script><script src="js/runend.js?v=layout1-review1-spoils1-first1-on1230-words1"></script>
-<script src="js/sidefx.js?v=0.88.2-balance101-words1"></script><script src="js/boonfly.js?v=looks1"></script><script src="js/spoils.js?v=on1230"></script><script src="js/forgefx.js?v=review1"></script>
+<script src="js/outrider-gifts.js?v=0.88.2-story1-fugear1"></script><script src="js/magistrate-gifts.js?v=0.88.2-story1-words1"></script><script src="js/dealer-gifts.js?v=0.88.2-story1-optional1"></script><script src="js/juggler-gifts.js?v=0.88.2-story1-words1"></script><script src="js/climber-gifts.js?v=words1"></script><script src="js/haru-gifts.js?v=0.88.2-story1-facts1"></script><script src="js/gear-trophies.js?v=0.88.2-story1-fugear1-words1"></script><script src="js/storehouse.js?v=journey1-words1"></script><script src="js/runend.js?v=layout1-review1-spoils1-first1-flow3-road1"></script>
+<script src="js/sidefx.js?v=0.88.2-balance101-words1"></script><script src="js/boonfly.js?v=looks1"></script><script src="js/spoils.js?v=flow3"></script><script src="js/forgefx.js?v=review1"></script>
 <script src="js/flats.js"></script>
 <script src="js/court.js"></script><script src="js/square.js"></script><script src="js/roomfortwo.js"></script><script src="js/uppergate.js"></script>
 <script src="js/table.js"></script>
 <script src="js/scene-fence.js?v=0.88.2-story1-review1-words1"></script>
-<script src="js/collect.js?v=0.88.2-story1-words1"></script>
-<script src="js/scene-toll.js?v=0.88.2-story1-words1"></script>
+<script src="js/collect.js?v=0.88.2-story1-facts1"></script>
+<script src="js/scene-toll.js?v=0.88.2-story1-alive1"></script>
 <script src="js/nightman.js?v=0.88.2-story1"></script>
-<script src="js/scene-clearnight.js?v=words1"></script>
+<script src="js/scene-clearnight.js?v=alive1"></script>
 <script src="js/quietnight.js?v=0.88.2-story1"></script>
-<script src="js/scene-lightsout.js?v=words1"></script>
+<script src="js/scene-lightsout.js?v=alive1"></script>
 <script src="js/twonight.js?v=0.88.2-story1-words1"></script>
-<script src="js/scene-twonight.js?v=words1"></script>
+<script src="js/scene-twonight.js?v=alive1"></script>
 <script src="js/scene-flats.js?v=words1"></script>
-<script src="js/scene-court.js?v=words1"></script><script src="js/scene-square.js?v=words1"></script><script src="js/scene-room.js?v=words1"></script><script src="js/scene-gate.js?v=words1"></script>
+<script src="js/scene-court.js?v=words1"></script><script src="js/scene-square.js?v=words1"></script><script src="js/scene-room.js?v=words1"></script><script src="js/scene-gate.js?v=alive1"></script>
 <script src="js/scene-table.js?v=0.88.2-story1-words1"></script>
 <script src="js/scene-nobody.js?v=words1"></script>
-<script src="js/nobodyroad.js?v=0.88.2-balance1-words1"></script>
-<script src="js/outfits.js?v=words1"></script>
-<script src="js/nightcloaks.js"></script>
-<script src="js/secretbosses.js?v=words1"></script>
-<script src="js/newstops.js?v=on1230-words1"></script>
-<script src="js/boons-follow.js?v=team1-firstfollow1-words1"></script>
+<script src="js/nobodyroad.js?v=0.88.2-balance1-campaign1-optional1"></script>
+<script src="js/outfits.js?v=optional1"></script>
+<script src="js/nightcloaks.js?v=optional1"></script>
+<script src="js/secretbosses.js?v=optional1"></script>
+<script src="js/newstops.js?v=openSea1"></script>
+<script src="js/boons-follow.js?v=team1-firstfollow1-fulim2"></script>
 <script src="js/startpick.js?v=words1"></script>
 <script src="js/boonswap.js?v=words1"></script><script src="js/redball.js"></script><script src="js/climber-cards.js?v=words1"></script>
-<script src="js/runsave.js?v=on1230"></script>
-<script src="js/holdskip.js?v=review1-on1230"></script>
+<script src="js/runsave.js?v=flow3-road1-campaign1"></script>
+<script src="js/holdskip.js?v=review1-flow2-campaign1"></script>
 <script src="js/restscene.js"></script>
-<script src="js/chestopen.js?v=words1"></script><script src="js/bigfind.js?v=spoils1"></script><script src="js/cards.js?v=areas1-words1"></script>
+<script src="js/chestopen.js?v=words1"></script><script src="js/bigfind.js?v=spoils1"></script><script src="js/cards.js?v=areas1-road1-optional1"></script>
 <script src="js/herofin.js"></script>
 <script src="js/payoff.js"></script>
 <script src="js/payoff-duelist.js"></script>
@@ -890,7 +891,7 @@ addEventListener('error', function (e) {
 <script src="js/anim62-boss-c.js"></script>
 <script src="js/anim62-beasts-a.js?v=again1"></script>
 <script src="js/anim62-beasts-b.js"></script>
-<script src="js/anim63.js"></script>
+<script src="js/anim63.js?v=fast1"></script>
 <script src="js/boost.js"></script>
 <script src="js/foeboost.js"></script>
 <script src="js/foeboost-boss.js"></script><script src="js/foeboost-things.js"></script><script src="js/foeboost-more.js"></script>
@@ -907,38 +908,38 @@ addEventListener('error', function (e) {
 <script src="js/foes/fortyswords-hooks.js"></script><script src="js/foes/theduel-hooks.js"></script><script src="js/foes/tiger-hooks.js"></script><script src="js/foes/skylark-hooks.js"></script><script src="js/foes/ringdancer-hooks.js"></script><script src="js/foes/sundogs-hooks.js"></script><script src="js/foes/shades-hooks.js"></script><script src="js/foes/ringer-hooks.js"></script><script src="js/foes/olddusk-hooks.js"></script><script src="js/foes/thunderhead-hooks.js"></script><script src="js/foes/strangerlast-hooks.js?v=0.88.2-story1"></script>
 <script src="js/foes/fairfoul-hooks.js?v=0.88.2-story1-words1"></script><script src="js/foes/modeller-hooks.js?v=0.88.2-story1"></script><script src="js/foes/lodger-hooks.js?v=0.88.2-story1"></script>
 <script src="js/foes/rival4-hooks.js?v=0.88.2-story1"></script>
-<script src="js/area4-gear.js?v=0.88.2-story1-gearfix1-fugear1-words1"></script>
+<script src="js/area4-gear.js?v=0.88.2-story1-gearfix1-fugear1-facts1"></script>
 <script src="js/area4-events.js?v=0.88.2-story1-words1"></script>
-<script src="js/area4-story.js?v=0.88.2-story1"></script><script src="js/sistercarry.js"></script>
-<script src="js/boss-approaches.js?v=0.88.2-story1"></script>
-<script src="js/area5-gear.js?v=0.88.2-story1-words1"></script><script src="js/area5-gifts.js?v=0.88.2-story1"></script><script src="js/hours-gear.js?v=0.88.2-story1-words1"></script><script src="js/coldfire.js"></script><script src="js/boat.js?v=0.88.2-story1"></script><script src="js/area5-people.js"></script><script src="js/area5-sfx.js"></script>
+<script src="js/area4-story.js?v=0.88.2-story1-alive1-rin1"></script><script src="js/sistercarry.js"></script>
+<script src="js/boss-approaches.js?v=0.88.2-story1-alive1"></script>
+<script src="js/area5-gear.js?v=0.88.2-story1-words1"></script><script src="js/area5-gifts.js?v=0.88.2-story1"></script><script src="js/hours-gear.js?v=0.88.2-story1-fulim2"></script><script src="js/coldfire.js"></script><script src="js/boat.js?v=0.88.2-story1-alive1"></script><script src="js/area5-people.js"></script><script src="js/area5-sfx.js"></script>
 <script src="js/area6-gear.js?v=0.88.2-balance1"></script><script src="js/area6-arms.js?v=0.88.2-gear1-words1"></script><script src="js/area6-armsfx.js?v=0.88.2-gear1"></script><script src="js/area6-boons.js?v=0.88.2-gear1-anywhere1-words1"></script><script src="js/area6-music.js?v=0.88.2-gear1"></script>
-<script src="js/area5-lines.js?v=0.88.2-story1-pace1"></script><script src="js/area5-views.js"></script><script src="js/area5-events.js?v=0.88.2-story1-words1"></script><script src="js/hours-events.js?v=0.88.2-story1"></script><script src="js/area5-story.js?v=0.88.2-story1-pace1-on1230"></script><script src="js/hours-story.js?v=0.88.2-story1-pace1"></script>
-<script src="js/area6-lines.js?v=0.88.2-story1-pace1"></script><script src="js/area6-views.js?v=0.88.2-story1"></script><script src="js/area6-events.js?v=0.88.2-story1-balance101"></script><script src="js/area6-events2.js?v=1.0.0-events1-on1230"></script><script src="js/area6-story.js?v=0.88.2-story1-pace1"></script><script src="js/ending.js?v=0.88.2-story1-on1230"></script>
-<script src="js/loosethread.js?v=0.88.2-story1-words1"></script><script src="js/boons-everywhere.js?v=1.0.0-anywhere1-words1"></script>
-<script src="js/scene-thread.js?v=words1"></script>
+<script src="js/area5-lines.js?v=0.88.2-story1-pace1"></script><script src="js/area5-views.js"></script><script src="js/area5-events.js?v=0.88.2-story1-campaign1-optional1"></script><script src="js/hours-events.js?v=0.88.2-story1"></script><script src="js/area5-story.js?v=0.88.2-story1-pace1-alive1-flow3"></script><script src="js/hours-story.js?v=0.88.2-story1-pace1-alive1"></script>
+<script src="js/area6-lines.js?v=0.88.2-story1-pace1"></script><script src="js/area6-views.js?v=0.88.2-story1"></script><script src="js/area6-events.js?v=0.88.2-story1-balance101"></script><script src="js/area6-events2.js?v=1.0.0-events1-flow1"></script><script src="js/area6-story.js?v=0.88.2-story1-pace1-alive1"></script><script src="js/ending.js?v=0.88.2-story1-alive1-flow3"></script>
+<script src="js/loosethread.js?v=0.88.2-story1-campaign1-facts1"></script><script src="js/boons-everywhere.js?v=1.0.0-anywhere1-optional1"></script>
+<script src="js/scene-thread.js?v=facts1"></script>
 <script src="js/foes/nobody-hits.js"></script>
-<script src="js/followfx.js?v=team1-firstfollow1"></script>
-<script src="js/followup-gear.js?v=words1"></script><script src="js/followup-next.js?v=funext1"></script><script src="js/item-boons.js?v=items1"></script><script src="js/boons-press.js?v=boons1"></script><script src="js/boons-own.js?v=boons1"></script><script src="js/boons-stage.js?v=boons1"></script><script src="js/boons-road2.js?v=boons1"></script>
+<script src="js/followfx.js?v=team1-firstfollow1-road1"></script>
+<script src="js/followup-gear.js?v=fulim2"></script><script src="js/followup-next.js?v=funext1"></script><script src="js/item-boons.js?v=items1-flask1"></script><script src="js/boons-press.js?v=boons1"></script><script src="js/boons-own.js?v=boons1"></script><script src="js/boons-stage.js?v=boons1"></script><script src="js/boons-road2.js?v=boons1"></script>
 <script src="js/sixfx.js"></script>
 <script src="js/fiveweave.js"></script>
 <script src="js/anim62-react.js"></script>
 <script src="js/hitway.js"></script>
-<script src="js/anim62-life.js"></script><script src="js/foes/coldswords.js?v=0.88.2"></script><script src="js/foes/stranger3-moves.js?v=0.88.2"></script><script src="js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="js/foes/stranger3-fx.js?v=0.88.2"></script><script src="js/foes/stranger3-stand-fx.js?v=0.88.2"></script><script src="js/stranger3-story.js?v=0.88.2-story1"></script><script src="js/truth-home.js?v=0.88.2-story1"></script><script src="js/stopfx.js?v=review1"></script><script src="js/foresee.js?v=0.88.2-rules-story1-skills102-effects1-preview1-support1-crewfloor1-words1"></script><script src="js/foehits.js"></script><script src="js/bondup.js"></script><script src="js/loreshow.js?v=0.88.2-story1"></script><script src="js/townready.js?v=words1"></script><script src="js/boonfit.js?v=words1"></script><script src="js/lasthit.js"></script><script src="js/partyfall.js"></script><script src="js/foehitsnd.js"></script><script src="js/foepulled.js"></script><script src="js/arrive.js?v=review1-on1230"></script><script src="js/winplaque.js"></script><script src="js/pairpower.js"></script><script src="js/goodloot.js?v=words1"></script>
-<script src="js/weakhit.js"></script><script src="js/ultready.js?v=on1230"></script><script src="js/studymark.js"></script><script src="js/howclose.js?v=first1-words1"></script><script src="js/shrineview.js"></script><script src="js/trainreel.js"></script><script src="js/padfeel.js"></script><script src="js/hugeone.js"></script><script src="js/yardboss.js?v=words1"></script><script src="js/yarddrill.js?v=words1"></script><script src="js/skillpreview.js?v=0.88.2-techniques-story1-clips1-skills102-effects1-words1"></script><script src="js/moveclips.js?v=1-again1"></script><script src="js/sfxlevels.js"></script>
-<script src="js/foes/sister.js"></script><script src="js/foes/sister-moves.js"></script><script src="js/foes/sister-fx.js"></script><script src="js/foes/sister-light.js"></script><script src="js/foes/sister-suns.js"></script><script src="js/foes/sister-dawn.js"></script><script src="js/foes/sister-day.js"></script><script src="js/foes/sister-nights.js"></script><script src="js/foes/sister-look.js"></script><script src="js/foes/sister-motion.js"></script><script src="js/foes/sister-redraw.js"></script><script src="js/foes/lastspar-moves.js"></script><script src="js/foes/lastspar.js?v=words1"></script><script src="js/foes/lastspar-fx.js"></script><script src="js/sisterstep.js?v=0.88.2-story1"></script>
-<script src="js/camp4.js?v=0.88.2-story1-pace1"></script><script src="js/camp5.js?v=0.88.2-story1-pace1"></script><script src="js/camp6.js?v=0.88.2-story1"></script><script src="js/sisteralong.js"></script>
-<script src="js/bothofus.js?v=0.88.2-story1"></script><script src="js/weatherhouse.js?v=0.88.2-story1-words1"></script><script src="js/modelshop.js?v=0.88.2-story1-words1"></script><script src="js/cellar.js?v=0.88.2-story1"></script>
-<script src="js/theaterbarge.js?v=0.88.2-story1"></script><script src="js/blackpool.js?v=0.88.2-story1"></script>
-<script src="js/rooftops.js?v=0.88.2-story1-words1"></script><script src="js/lastchair.js?v=0.88.2-gear1"></script><script src="js/fiveoclock.js?v=0.88.2-gear1"></script><script src="js/darklantern.js?v=0.88.2-gear1"></script><script src="js/flatbit.js?v=words1"></script><script src="js/passing.js"></script><script src="js/cards-area5.js"></script><script src="js/company.js"></script>
-<script src="js/stir.js"></script><script src="js/nosnap.js"></script><script src="js/breath.js"></script><script src="js/still.js"></script>
+<script src="js/anim62-life.js"></script><script src="js/foes/coldswords.js?v=0.88.2"></script><script src="js/foes/stranger3-moves.js?v=0.88.2"></script><script src="js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="js/foes/stranger3-fx.js?v=0.88.2"></script><script src="js/foes/stranger3-stand-fx.js?v=0.88.2"></script><script src="js/stranger3-story.js?v=0.88.2-story1-alive1"></script><script src="js/truth-home.js?v=0.88.2-story1"></script><script src="js/stopfx.js?v=review1"></script><script src="js/foresee.js?v=0.88.2-rules-story1-skills102-effects1-preview1-support1-crewfloor1-funext1-facts1"></script><script src="js/foehits.js"></script><script src="js/bondup.js?v=campaign1"></script><script src="js/loreshow.js?v=0.88.2-story1"></script><script src="js/townready.js?v=words1"></script><script src="js/boonfit.js?v=words1"></script><script src="js/lasthit.js"></script><script src="js/partyfall.js"></script><script src="js/foehitsnd.js"></script><script src="js/foepulled.js"></script><script src="js/arrive.js?v=review1-flow2"></script><script src="js/winplaque.js?v=road1"></script><script src="js/pairpower.js"></script><script src="js/goodloot.js?v=words1"></script>
+<script src="js/weakhit.js"></script><script src="js/ultready.js?v=flow1"></script><script src="js/studymark.js"></script><script src="js/howclose.js?v=first1-road1"></script><script src="js/shrineview.js"></script><script src="js/trainreel.js"></script><script src="js/padfeel.js?v=campaign1"></script><script src="js/hugeone.js"></script><script src="js/yardboss.js?v=road1"></script><script src="js/yarddrill.js?v=road1-optional1"></script><script src="js/skillpreview.js?v=0.88.2-techniques-story1-clips1-skills102-effects1-facts1"></script><script src="js/moveclips.js?v=1-again1-words1"></script><script src="js/sfxlevels.js"></script>
+<script src="js/foes/sister.js"></script><script src="js/foes/sister-moves.js"></script><script src="js/foes/sister-fx.js"></script><script src="js/foes/sister-light.js"></script><script src="js/foes/sister-suns.js"></script><script src="js/foes/sister-dawn.js"></script><script src="js/foes/sister-day.js"></script><script src="js/foes/sister-nights.js"></script><script src="js/foes/sister-look.js"></script><script src="js/foes/sister-motion.js"></script><script src="js/foes/sister-redraw.js"></script><script src="js/foes/lastspar-moves.js?v=facts1"></script><script src="js/foes/lastspar.js?v=words1"></script><script src="js/foes/lastspar-fx.js"></script><script src="js/sisterstep.js?v=0.88.2-story1"></script>
+<script src="js/camp4.js?v=0.88.2-story1-pace1-rin1"></script><script src="js/camp5.js?v=0.88.2-story1-pace1"></script><script src="js/camp6.js?v=0.88.2-story1"></script><script src="js/sisteralong.js"></script>
+<script src="js/bothofus.js?v=0.88.2-story1-facts1"></script><script src="js/weatherhouse.js?v=0.88.2-story1-words1"></script><script src="js/modelshop.js?v=0.88.2-story1-alive1"></script><script src="js/cellar.js?v=0.88.2-story1"></script>
+<script src="js/theaterbarge.js?v=0.88.2-story1-alive1"></script><script src="js/blackpool.js?v=0.88.2-story1-alive1"></script>
+<script src="js/rooftops.js?v=0.88.2-story1-words1"></script><script src="js/lastchair.js?v=0.88.2-gear1"></script><script src="js/fiveoclock.js?v=0.88.2-gear1"></script><script src="js/darklantern.js?v=0.88.2-gear1"></script><script src="js/flatbit.js?v=words1"></script><script src="js/passing.js"></script><script src="js/cards-area5.js"></script><script src="js/company.js?v=optional1"></script>
+<script src="js/stir.js"></script><script src="js/nosnap.js"></script><script src="js/breath.js?v=smooth2"></script><script src="js/still.js"></script>
 <script src="js/effect-clips.js"></script>
 <script src="js/accent-clips.js?v=foley"></script>
-<script src="js/armory.js?v=0.88.2-story1-words1"></script><script src="js/mythic-fx.js"></script>
-<script src="js/comein.js?v=0.88.2-story1-team1"></script><script src="js/comein-fx.js?v=0.88.2-story1-team1"></script><script src="js/pairkit.js"></script><script src="js/pairfoes.js"></script><script src="js/pairphoto.js"></script><script src="js/duo-firestorm.js?v=team1"></script><script src="js/duo-crossfire.js"></script><script src="js/duo-sunfall-sky.js"></script><script src="js/duo-sunfall-bird.js"></script><script src="js/duo-sunfall.js"></script><script src="js/duo-dawnbreak.js"></script><script src="js/duo-arrowstep.js"></script><script src="js/duo-rimespiral.js"></script><script src="js/duo-nighthunt.js"></script><script src="js/duo-thunderline.js"></script><script src="js/duo-greatbell.js"></script><script src="js/duo-tidehymn.js"></script><script src="js/knight-data.js"></script><script src="js/team-knight.js"></script><script src="js/team-sets.js"></script><script src="js/team-tree.js"></script><script src="js/team-fight.js"></script><script src="js/team.js?v=crew2-preview1-crewfloor1-words1"></script><script src="js/team-wheel.js"></script><script src="js/team-dusk.js"></script><script src="js/team-climb.js"></script><script src="js/team-road.js"></script><script src="js/team-end.js"></script><script src="js/plus/ash-end-kit.js"></script><script src="js/plus/ash-end-split.js"></script><script src="js/plus/ash-end-runaway.js"></script><script src="js/plus/ash-end-ashfall.js"></script><script src="js/plus/ash-end-every.js"></script><script src="js/plus/ash-end-furnace.js"></script><script src="js/ash-fire.js"></script><script src="js/ash-again-a.js"></script><script src="js/ash-again-b.js"></script><script src="js/ash-again-ult.js"></script><script src="js/ash-again-fin.js"></script><script src="js/plus/rec.js"></script><script src="js/plus/ash-sfx.js"></script>
+<script src="js/armory.js?v=0.88.2-story1-facts1"></script><script src="js/mythic-fx.js"></script>
+<script src="js/comein.js?v=0.88.2-story1-team1"></script><script src="js/comein-fx.js?v=0.88.2-story1-team1"></script><script src="js/pairkit.js?v=heavy1-bossperf1"></script><script src="js/pairfoes.js"></script><script src="js/pairphoto.js"></script><script src="js/duo-firestorm.js?v=team1"></script><script src="js/duo-crossfire.js"></script><script src="js/duo-sunfall-sky.js"></script><script src="js/duo-sunfall-bird.js"></script><script src="js/duo-sunfall.js"></script><script src="js/duo-dawnbreak.js"></script><script src="js/duo-arrowstep.js"></script><script src="js/duo-rimespiral.js"></script><script src="js/duo-nighthunt.js"></script><script src="js/duo-thunderline.js"></script><script src="js/duo-greatbell.js"></script><script src="js/duo-tidehymn.js"></script><script src="js/knight-data.js"></script><script src="js/team-knight.js"></script><script src="js/team-sets.js"></script><script src="js/team-tree.js"></script><script src="js/team-fight.js"></script><script src="js/team.js?v=crew2-preview1-crewfloor1-facts1"></script><script src="js/team-wheel.js"></script><script src="js/team-dusk.js"></script><script src="js/team-climb.js"></script><script src="js/team-road.js"></script><script src="js/team-end.js"></script><script src="js/plus/ash-end-kit.js"></script><script src="js/plus/ash-end-split.js"></script><script src="js/plus/ash-end-runaway.js"></script><script src="js/plus/ash-end-ashfall.js"></script><script src="js/plus/ash-end-every.js"></script><script src="js/plus/ash-end-furnace.js?v=facts1"></script><script src="js/ash-fire.js?v=heavy1-bossperf1"></script><script src="js/ash-again-a.js?v=heavy1"></script><script src="js/ash-again-b.js?v=optional1"></script><script src="js/ash-again-ult.js"></script><script src="js/ash-again-fin.js"></script><script src="js/plus/rec.js"></script><script src="js/plus/ash-sfx.js"></script>
 <script src="js/sound-palette.js?v=again1"></script>
 <script src="js/combat-accents.js?v=foley"></script>
-<script src="js/arena-gear.js?v=0.88.2-story1-words1"></script><script src="js/arena-gear2.js?v=words1"></script><script src="js/arena.js?v=words1"></script><script src="js/arena-ui.js?v=layout1-words1"></script><script src="js/arena-house.js"></script><script src="js/arena-ready.js?v=team1-words1"></script>
+<script src="js/arena-gear.js?v=0.88.2-story1-fulim2-road1"></script><script src="js/arena-gear2.js?v=words1"></script><script src="js/arena.js?v=road1-optional1-fast1"></script><script src="js/arena-ui.js?v=layout1-road1-optional1"></script><script src="js/arena-house.js"></script><script src="js/arena-ready.js?v=team1-fulim2"></script>
 <script src="js/fields-arena-kit.js"></script><script src="js/fields-arena-road.js"></script><script src="js/fields-arena-shaft.js"></script>
 <script src="js/fields-arena-clock.js"></script>
 <script src="js/fields-arena-quarry.js"></script>
@@ -982,7 +983,7 @@ addEventListener('error', function (e) {
 <script src="js/fields-arena-pages.js"></script>
 <script src="js/fields-arena-board.js"></script>
 <script src="js/fields-arena-church.js"></script>
-<script src="js/foes/ar-kit-moves.js?v=arena-timing1-words1"></script><script src="js/foes/ar-draw.js"></script>
+<script src="js/foes/ar-kit-moves.js?v=arena-timing1-facts1"></script><script src="js/foes/ar-draw.js"></script>
 <script src="js/foes/ar-mammoth-moves.js?v=words1"></script><script src="js/foes/ar-mammoth.js"></script><script src="js/foes/ar-mammoth-fx.js"></script><script src="js/foes/ar-mammoth-up.js"></script><script src="js/foes/ar-mammoth-hooks.js?v=0.88.2-story1"></script><script src="js/foes/ar-mammoth-face.js"></script>
 <script src="js/foes/ar-shaft-moves.js?v=words1"></script><script src="js/foes/ar-shaft.js"></script><script src="js/foes/ar-shaft-fx.js"></script><script src="js/foes/ar-shaft-hooks.js?v=0.88.2-story1"></script><script src="js/foes/ar-shaft-face.js"></script>
 <script src="js/foes/ar-sable-moves.js?v=words1"></script>
@@ -1067,7 +1068,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/ar-ammonite-moves.js?v=words1"></script>
 <script src="js/foes/ar-ammonite.js"></script>
 <script src="js/foes/ar-ammonite-up.js"></script>
-<script src="js/foes/ar-ammonite-fx.js"></script>
+<script src="js/foes/ar-ammonite-fx.js?v=1.0.0-late1"></script>
 <script src="js/foes/ar-ammonite-hooks.js?v=0.88.2-story1"></script>
 <script src="js/foes/ar-ammonite-face.js"></script>
 <script src="js/foes/ar-peacock-moves.js?v=words1"></script>
@@ -1237,7 +1238,7 @@ addEventListener('error', function (e) {
 <script src="js/foes/ar-lancet-hooks.js"></script>
 <script src="js/foes/ar-lancet-face.js"></script>
 <script src="js/arena-call-kit.js"></script>
-<script src="js/arena-calls.js?v=skills102-words1"></script>
+<script src="js/arena-calls.js?v=skills102-facts1"></script>
 <script src="js/arena-call-peacock.js"></script>
 <script src="js/arena-call-dragon.js"></script>
 <script src="js/arena-call-mammoth.js"></script>
@@ -1245,19 +1246,112 @@ addEventListener('error', function (e) {
 <script src="js/arena-call-ammonite.js"></script>
 <script src="js/arena-call-spider.js"></script>
 <script src="js/arena-call-lancet.js"></script>
+<script src="js/foes/re-kit.js?v=1.0.0-re3-impacts1"></script>
+<script src="js/foes/re-tusker.js?v=1.0.0-re1-smooth2"></script>
+<script src="js/foes/re-miller.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-quarryox.js?v=1.0.0-re2"></script>
+<script src="js/foes/re-rockjaw.js?v=1.0.0-re2"></script>
+<script src="js/foes/re-shellback.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-sackhead.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-duskwing.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-shellbeast.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-ogre.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-fogfang.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-stag.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-stalker.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-bearer.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-netter.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-hushowl.js?v=1.0.0-re2"></script>
+<script src="js/foes/re-sawyers.js?v=1.0.0-re2"></script>
+<script src="js/foes/re-moth.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-crawler.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-kegrunner.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-swarm.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-lamplighter.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-roof.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-warden.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-stranger.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-jackal.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-beetle.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-ashwalker.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-strider.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-doorman.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-smith.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-ashmother.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-ashpainter.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-rival2.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-kite.js?v=1.0.0-re2"></script>
+<script src="js/foes/re-ram.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-rodbearer.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-gleaner.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-cairn.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-stormdancer.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-cloudeel.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-thknight.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-hunterNest.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-whelp.js?v=1.0.0-re1-bite1"></script>
+<script src="js/foes/re-brazier.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-coaltoad.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-stiltwalker.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-hollowmail.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-pilgrim.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-drake.js?v=1.0.0-re2"></script>
+<script src="js/foes/re-hoard.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-lancer.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-cinderpicker.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-glowmaw.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-chainwarden.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-beadcounter.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-lamptail.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-sweeper.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-ropedman.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-glutton.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-rival3.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-anchorman.js?v=1.0.0-re1-all1"></script>
+<script src="js/foes/re-roothanger.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-titheman.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-coldblades.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-chaingang.js?v=1.0.0-re1-all1"></script>
+<script src="js/foes/re-skiffman.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-surveyor.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-diver.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-hands.js?v=1.0.0-re1-bossperf1-impacts1"></script>
+<script src="js/foes/re-snuffer.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-cantor.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-ringwalker.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-swordplanter.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-quiet.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-sleeper.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-onefell.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-twostayed.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-strangerII.js?v=1.0.0-re2"></script>
+<script src="js/foes/re-inkmaster.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-sable.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-sixshot.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-shroud.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-foepair.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-collector.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-saint.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-nobody.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-drummer.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-reaper.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-outrider.js?v=1.0.0-re2"></script>
+<script src="js/foes/re-magistrate.js?v=1.0.0-re2"></script>
+<script src="js/foes/re-dealer.js?v=1.0.0-re1"></script>
+<script src="js/foes/re-quickscale.js?v=1.0.0-re1"></script>
 <script src="js/plus/sophie-kit.js"></script>
 <script src="js/plus/sophie-art.js"></script>
 <script src="js/plus/sophie-sfx.js"></script>
 <script src="js/plus/sophie-moves-a.js"></script>
 <script src="js/plus/sophie-moves-b.js"></script>
-<script src="js/plus/sophie-moves-c.js?v=effects1"></script>
+<script src="js/plus/sophie-moves-c.js?v=effects1-facts1"></script>
 <script src="js/plus/sophie-moves-d.js"></script>
 <script src="js/plus/sophie-moves-e.js"></script>
 <script src="js/plus/sophie-spider.js"></script>
-<script src="js/plus/sophie-end-a.js"></script>
+<script src="js/plus/sophie-end-a.js?v=facts1"></script>
 <script src="js/plus/sophie-end-b.js?v=skills102"></script>
-<script src="js/plus/sophie-end-c.js?v=skills102"></script>
-<script src="js/plus/sophie-end-d.js?v=skills102"></script>
+<script src="js/plus/sophie-end-c.js?v=skills102-facts1"></script>
+<script src="js/plus/sophie-end-d.js?v=skills102-facts1"></script>
 <script src="js/plus/sophie-hop.js"></script>
 <script src="js/plus/party-kit.js"></script>
 <script src="js/plus/simon-line.js"></script>
@@ -1267,42 +1361,45 @@ addEventListener('error', function (e) {
 <script src="js/plus/simon-again-c.js"></script>
 <script src="js/plus/simon-again-d.js"></script>
 <script src="js/plus/simon-calls.js"></script>
-<script src="js/plus/simon-end.js?v=skills102-words1"></script>
+<script src="js/plus/simon-end.js?v=skills102-facts1"></script>
 <script src="js/plus/simon-end-axel.js"></script>
 <script src="js/plus/simon-end-ice.js"></script>
 <script src="js/plus/simon-end-party.js"></script>
 <script src="js/plus/simon-end-brilliant.js?v=skills102"></script>
-<script src="js/plus/simon-press.js"></script>
-<script src="js/plus/tess-kit.js"></script>
+<script src="js/plus/simon-press.js?v=facts1"></script>
+<script src="js/plus/tess-kit.js?v=heavy1"></script>
 <script src="js/plus/tess-sfx.js"></script>
 <script src="js/plus/tess-again-a.js"></script>
 <script src="js/plus/tess-again-b.js"></script>
 <script src="js/plus/tess-again-c.js"></script>
 <script src="js/plus/tess-calls.js"></script>
-<script src="js/plus/tess-lore.js"></script>
+<script src="js/plus/tess-lore.js?v=lore4c"></script>
 <script src="js/plus/tess-lore-a.js"></script>
 <script src="js/plus/tess-lore-b.js"></script>
-<script src="js/plus/tess-lore-c.js"></script>
-<script src="js/plus/tess-lore-d.js"></script>
-<script src="js/plus/tess-lore-e.js"></script>
+<script src="js/plus/tess-lore-c.js?v=study3"></script>
+<script src="js/plus/tess-lore-d.js?v=study3"></script>
+<script src="js/plus/tess-lore-e.js?v=lore4a"></script>
+<script src="js/plus/tess-lore-f.js?v=lore4a"></script>
+<script src="js/plus/tess-lore-g.js?v=lore4a"></script>
+<script src="js/plus/tess-lore-h.js?v=lore4a"></script>
 <script src="js/plus/tess-end.js?v=skills102"></script>
 <script src="js/plus/tess-end-ride.js"></script>
 <script src="js/plus/tess-end-timber.js"></script>
 <script src="js/plus/tess-end-long.js"></script>
-<script src="js/plus/tess-end-wild.js"></script>
+<script src="js/plus/tess-end-wild.js?v=facts1"></script>
 <script src="js/plus/cel-kit.js"></script>
 <script src="js/plus/tagout.js"></script>
 <script src="js/plus/followup.js?v=fugear1"></script>
-<script src="js/plus/followup-gear-fx.js?v=words1"></script>
+<script src="js/plus/followup-gear-fx.js?v=fulim2"></script>
 <script src="js/plus/cel-sfx.js"></script>
 <script src="js/plus/cel-again-a.js"></script>
-<script src="js/plus/cel-again-b.js"></script>
+<script src="js/plus/cel-again-b.js?v=facts1"></script>
 <script src="js/plus/cel-again-c.js"></script>
 <script src="js/plus/cel-end.js?v=skills102-effects1"></script>
 <script src="js/plus/cel-end-star.js"></script>
 <script src="js/plus/cel-end-door.js"></script>
 <script src="js/plus/cel-end-light.js"></script>
-<script src="js/plus/cel-end-organ.js"></script>
+<script src="js/plus/cel-end-organ.js?v=facts1"></script>
 <script src="js/plus/party-sfx.js"></script>
 <script src="js/enemy-buffs.js?v=effects1"></script>
 <script src="js/foes/runaways-moves.js?v=1.0.0-run1-words1"></script>
@@ -1315,7 +1412,12 @@ addEventListener('error', function (e) {
 <script src="js/foes/glasscrab.js?v=1.0.0-run1"></script>
 <script src="js/foes/runaways-fx.js?v=1.0.0-run1"></script>
 <script src="js/runaways-gear.js?v=1.0.0-run1"></script>
-<script src="js/hudonce.js"></script><script src="js/ahead.js"></script><script src="js/pace.js"></script>
+<script src="js/alive.js?v=1"></script>
+<script src="js/alive/told.js?v=1-flow1"></script><script src="js/alive/a1.js?v=1"></script><script src="js/alive/a2.js?v=1"></script><script src="js/alive/a3.js?v=1"></script><script src="js/alive/a4.js?v=1"></script><script src="js/alive/a5a.js?v=1"></script><script src="js/alive/a5b.js?v=1"></script><script src="js/alive/a6.js?v=1"></script><script src="js/alive/road1.js?v=1"></script><script src="js/alive/road2.js?v=1"></script>
+<script src="js/hudonce.js"></script><script src="js/menuonce.js"></script><script src="js/ahead.js?v=fast1"></script><script src="js/letgo.js"></script><script src="js/pace.js?v=smooth2"></script>
+<script src="js/road-options.js?v=road1"></script>
+<script src="js/presets.js?v=road1"></script>
+<script src="js/backup.js?v=road1"></script>
 <script>
 if (location.hash === '#move-guide') {
   window.removeEventListener('load', boot);

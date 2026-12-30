@@ -94,8 +94,8 @@ MOVES.arrowstep = (function () {
   B.push({ at: AS.drill + 0.18, input: 'auto', from: her, hop: 0, all: true, wt: 10, str: 1.1, reap: 1, asProc: true, keys: [] });
   return {
     name: 'Arrowstep', who: 'duelist', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, keyed: 'spell', charged: true, hops: true,
-    hint: "Leap between Tess's arrows to hit all enemies and build Marks. Enter the keys in order.",
-    note: 'Spend all Marks on the last hit for +100% damage per Mark. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
+    hint: "Leap between Tess's arrows to hit all enemies. Enter at least half the keys in order to build Marks.",
+    note: 'The last hit then spends all Marks for +100% damage per Mark. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
     qte: { groups: Array.from({ length: 19 }, (_, i) => [i]) },
     lead: [[0.14, 'salute', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [AS.pose - 0.1, 'salute', 0.14, 'out'], [AS.step[0] + AS.meet - 0.45, 'ready', 0.3]],
     blows: B,

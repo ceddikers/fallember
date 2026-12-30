@@ -20,17 +20,43 @@ const TeL = {
     try { B.x0 = W; B.y0 = H; B.x1 = B.y1 = -1; f(B); B.show(q); } finally { this._d--; }
   },
 };
+const teArrowPatterns = [];
 class TeSheet extends SiSheet {
   // one solid pixel, over whatever is there. z: how bright a light has to be to show over it (0 .. 1)
   put(x, y, c, z = 0.45) { const X = Math.round(x) + this.M, Y = Math.round(y) + this.M; if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) return; const p = Y * this.W + X; this.D[p] = c; this.Z[p] = z; if (X < this.x0) this.x0 = X; if (X > this.x1) this.x1 = X; if (Y < this.y0) this.y0 = Y; if (Y > this.y1) this.y1 = Y; }
   // AN ARROW, its point at (x, y), pointing along a (radians). sc: how big (1: 27 long). R: the color of its feathers. o.half 1 or -1: only that side of it (one that was split down the middle)
   arrow(x, y, a, o = {}) {
-    const k = o.sc || 1, len = (o.len || 27) * k, ca = Math.cos(a), sa = Math.sin(a), W = Duo.ramp(o.W || TeL.W), I = Duo.ramp(o.I || TeL.I), F = Duo.ramp(o.R || TeL.L), up = Math.abs(ca) > 0.3 ? (ca > 0 ? -1 : 1) : (sa > 0 ? 1 : -1), hf = o.half || 0, h1 = 7 * k, f0 = len - 9.5 * k, f1 = len - 1.2 * k, st = k > 1.6 ? 0.6 : 0.5, bend = o.bend || 0;
-    const P = (u, v, c, z) => { if (hf && v * hf < -0.2) return; const b = bend ? bend * (u / len) ** 2 : 0; this.put(x - ca * u - sa * (v + b), y - sa * u + ca * (v + b), c, z); };
+    const k = o.sc || 1, len = (o.len || 27) * k, ca = Math.cos(a), sa = Math.sin(a), W = Duo.ramp(o.W || TeL.W), I = Duo.ramp(o.I || TeL.I), F = Duo.ramp(o.R || TeL.L), up = Math.abs(ca) > 0.3 ? (ca > 0 ? -1 : 1) : (sa > 0 ? 1 : -1), hf = o.half || 0, bend = o.bend || 0;
+    // Rain can draw 57 full-size arrows at once. Four patterns cover both
+    // lighting directions with the point exposed or buried. Cache local
+    // samples only. Position, bend, angle and colours still change each frame.
+    const ramps = [W, F, I];
+    if (k === 1 && len === 27 && !hf && !o.bare) {
+      const key = (up > 0 ? 2 : 0) + (o.noHead ? 1 : 0);
+      let dots = teArrowPatterns[key];
+      if (!dots) {
+        const values = [];
+        this.arrowSamples(k, len, up, o, (u, v, part, index, z) => values.push(u, v, (u / len) ** 2, part, index, z));
+        dots = teArrowPatterns[key] = Float64Array.from(values);
+      }
+      for (let i = 0; i < dots.length; i += 6) {
+        const u = dots[i], v = dots[i + 1] + (bend ? bend * dots[i + 2] : 0);
+        this.put(x - ca * u - sa * v, y - sa * u + ca * v, ramps[dots[i + 3]][dots[i + 4]], dots[i + 5]);
+      }
+      return;
+    }
+    this.arrowSamples(k, len, up, o, (u, v, part, index, z) => {
+      if (hf && v * hf < -0.2) return;
+      const b = bend ? bend * (u / len) ** 2 : 0;
+      this.put(x - ca * u - sa * (v + b), y - sa * u + ca * (v + b), ramps[part][index], z);
+    });
+  }
+  arrowSamples(k, len, up, o, P) {
+    const h1 = 7 * k, f0 = len - 9.5 * k, f1 = len - 1.2 * k, st = k > 1.6 ? 0.6 : 0.5;
     const sw = Math.max(0.5, 0.95 * (k - 1) + 0.5);
-    for (let u = h1 * 0.5; u <= len; u += st) { for (let v = -sw - 1; v <= sw + 1; v += st) { const e = v * up, i = Math.abs(v) > sw ? 0 : k < 1.4 ? (e > -0.2 ? 5 : 3) : clamp(Math.round(2.6 + 2.6 * e / sw - 0.8 * (Duo.nz(u * 0.2, v * 0.4 + 3) - 0.5) * 2), 1, 6); P(u, v, W[i], 0.5); } }
-    if (!o.bare) for (let u = f0; u <= f1; u += st) { const h = 3.1 * k * Math.pow((u - f0) / (f1 - f0), 0.75); for (let v = -h; v <= h; v += st) { if (Math.abs(v) < sw * 0.8 || u > f1 - (h - Math.abs(v)) * 0.5) continue; const e = v * up, bar = ((u + Math.abs(v)) / (1.7 * k)) % 2 < 0.7; P(u, v, F[Math.abs(v) > h - 0.9 ? 1 : e > 0 ? (bar ? 4 : 5) : bar ? 2 : 3], 0.6); } }
-    if (!o.noHead) for (let u = 0; u <= h1; u += st) { const h = u < h1 * 0.8 ? 0.35 + u * 0.44 : (h1 - u) / (h1 * 0.2) * 0.35 * h1 + 0.4; for (let v = -h - 0.8; v <= h + 0.8; v += st) { const e = v * up; P(u, v, I[Math.abs(v) > h ? 0 : u < 1.4 * k ? 6 : Math.abs(v) < 0.45 * k ? 2 : e > 0 ? 5 : 3], 0.7); } }
+    for (let u = h1 * 0.5; u <= len; u += st) { for (let v = -sw - 1; v <= sw + 1; v += st) { const e = v * up, i = Math.abs(v) > sw ? 0 : k < 1.4 ? (e > -0.2 ? 5 : 3) : clamp(Math.round(2.6 + 2.6 * e / sw - 0.8 * (Duo.nz(u * 0.2, v * 0.4 + 3) - 0.5) * 2), 1, 6); P(u, v, 0, i, 0.5); } }
+    if (!o.bare) for (let u = f0; u <= f1; u += st) { const h = 3.1 * k * Math.pow((u - f0) / (f1 - f0), 0.75); for (let v = -h; v <= h; v += st) { if (Math.abs(v) < sw * 0.8 || u > f1 - (h - Math.abs(v)) * 0.5) continue; const e = v * up, bar = ((u + Math.abs(v)) / (1.7 * k)) % 2 < 0.7; P(u, v, 1, Math.abs(v) > h - 0.9 ? 1 : e > 0 ? (bar ? 4 : 5) : bar ? 2 : 3, 0.6); } }
+    if (!o.noHead) for (let u = 0; u <= h1; u += st) { const h = u < h1 * 0.8 ? 0.35 + u * 0.44 : (h1 - u) / (h1 * 0.2) * 0.35 * h1 + 0.4; for (let v = -h - 0.8; v <= h + 0.8; v += st) { const e = v * up; P(u, v, 2, Math.abs(v) > h ? 0 : u < 1.4 * k ? 6 : Math.abs(v) < 0.45 * k ? 2 : e > 0 ? 5 : 3, 0.7); } }
   }
   // the air behind an arrow: three hairs of it, from (x0, y0) to (x1, y1), that drift apart and break up. dt since it went by there
   wake(x0, y0, x1, y1, dt, o = {}) {

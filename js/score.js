@@ -169,19 +169,39 @@ const Score = {
     if (!window.SAMPLE_BUNDLE || !window.SAMPLE_BUNDLE['index.json']) await this.script(SCORE.packs + 'index.js' + SCORE.bust);
     return (this.index = window.SAMPLE_BUNDLE['index.json']);
   },
-  async bytes(f) {
+  async text(f) {
     const files = window.SAMPLE_BUNDLE.files, inst = f.split('/')[0];
     if (!files[f]) { if (!this.pack[inst]) this.pack[inst] = this.script(SCORE.packs + inst + '.js' + SCORE.bust).finally(() => { delete this.pack[inst]; }); await this.pack[inst]; }
     if (!files[f]) throw new Error('missing ' + f);
-    const text = files[f]; delete files[f];
+    return files[f];
+  },
+  async bytes(f) { const text = await this.text(f); delete window.SAMPLE_BUNDLE.files[f]; return this.unpack(text); },
+  unpack(text) {
     // (2026-12-13) the browser's own reader where it has one: a letter at a time held up a frame for each recording
     if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text).buffer;
     const b = atob(text), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
     return u.buffer;
   },
   // The compiled events of a song (or its rise), cached
+  // (2026-12-30) composeIn(id): the same, a section at a time, so that a song made ready for later never holds up a picture
   compiled(id, part = 'song') {
     const k = id + ':' + part; if (this.comp[k]) return this.comp[k];
+    const G = this.compose(id, part); let r; do r = G.next(); while (!r.done); return this.comp[k];
+  },
+  composing: {},
+  composeIn(id) { return this.composing[id] || (this.composing[id] = this.composeAll(id).finally(() => { delete this.composing[id]; })); },
+  async composeAll(id) {
+    const S = SONGS[id]; if (!S) return;
+    for (const part of S.rise ? ['song', 'rise'] : ['song']) if (!this.comp[id + ':' + part]) {
+      const G = this.compose(id, part); while (!this.comp[id + ':' + part] && !G.next().done) if (!document.hidden) await new Promise(r => setTimeout(r, 4));          // (if it's needed meanwhile, compiled() makes it at once and this stops)
+    }
+    if (S.p2 && SONGS[S.p2]) await this.composeAll(S.p2);
+    if (this.index && !this.played[id]) { const G = this.playing(id); do if (!document.hidden) await new Promise(r => setTimeout(r, 4)); while (!this.played[id] && !G.next().done); }
+  },
+  // (true: it is composed and all its recordings are in, found out without composing anything now)
+  readyAhead(id) { const S = SONGS[id]; for (let q = S, n = id; q; n = q.p2, q = SONGS[n]) if (!this.comp[n + ':song'] || (q.rise && !this.comp[n + ':rise'])) return !!(SCORE.recordings?.[id] && this.recordings[id]); return this.ready(id); },
+  * compose(id, part) {
+    const k = id + ':' + part;
     const S = SONGS[id], secs = part === 'rise' ? [{ name: 'RISE', ...S.rise }] : part !== 'song' ? [{ name: 'TURN', ...S.turn[part.slice(5)] }] : S.sections, bl = S.barLen || 16;
     // (2026-12-14) A section may have its own speed (bpm), its own bar (barLen), and a place where it slows down or pushes on:
     // slow: [step, how many times slower by the end] (under 1 pushes on). Everything is kept in the song's own sixteenths.
@@ -191,11 +211,12 @@ const Score = {
       const w = x => k * (x <= s0 ? x : x <= n ? s0 + L * ((x - s0) / L + (f - 1) * ((x - s0) / L) ** 2 / 2) : s0 + L * (f + 1) / 2 + (x - n));
       starts.push(at); for (let x = 0, h = (sec.barLen || bl) / 2; x < n - 1e-6; x += h) halves.push(at + w(x));
       for (const e of sec.build()) { const t = w(e.t); ev.push({ ...e, t: at + t, len: w(e.t + e.len) - t }); }
-      at += w(n);
+      at += w(n); yield;
     }
+    if (this.comp[k]) return;
     ev.sort((a, b) => a.t - b.t);
     const insts = [...new Set(ev.map(e => e.inst))];
-    return (this.comp[k] = { ev, starts, halves, total: at, loopAt: part !== 'song' ? 0 : starts[S.loop || 0], insts });
+    this.comp[k] = { ev, starts, halves, total: at, loopAt: part !== 'song' ? 0 : starts[S.loop || 0], insts };
   },
   instsOf(id) {
     const S = SONGS[id]; if (!S) return [];
@@ -203,12 +224,57 @@ const Score = {
     if (S.p2 && SONGS[S.p2]) for (const i of this.instsOf(S.p2)) set.add(i);
     return [...set];
   },
+  // (2026-12-30) The recordings a song plays, and how many seconds of each: Infinity for all of it. Unpacked, the orchestra was 300 to 450 MB, over a third
+  // of everything the page held: an instrument came with all its notes, and a piano note rang for 8 seconds where the songs damp it after 2. Now only the notes
+  // that are played are kept, and each as far as it is ever heard. It goes by the same rules as note() below: which of the
+  // soft and loud ones, the second player's, how long a note rings. What is bowed, blown or sung is kept whole if a note of it is longer than the recording (it goes round in it).
+  // S.whole: a song whose instruments are played by hand as well (js/chimes.js): all their notes.
+  played: {},
+  plays(id) { if (this.played[id]) return this.played[id]; const G = this.playing(id); let r; do r = G.next(); while (!r.done); return r.value; },
+  // (a piece at a time, as compose above: composeAll)
+  * playing(id) {
+    const S = SONGS[id], use = new Map(), who = new Map(); if (!S) return use; const sx = 15 / S.bpm; let n = 0;
+    const put = (f, secs) => { if (!(use.get(f) >= secs)) use.set(f, secs); };
+    const ask = (e, info, lay, two) => {
+      const key = e.inst + ' ' + e.m + ' ' + (e.m == null ? e.k || 0 : '') + ' ' + lay + ' ' + two, o = e.o; let L = who.get(key);
+      if (!L) {
+        const one = this.pick(e.inst, e.m, e.k, two, lay), d = Math.abs(one.m - e.m);
+        who.set(key, L = e.m == null || two ? [one] : (lay != null ? this.layer(e.inst, lay) : info.notes).filter(s => Math.abs(s.m - e.m) === d));
+      }
+      const sus = info.kind === 'sus', long = (e.len * sx + (e.tie ? 0.18 : 0) + (o.join || 0) + (o.release ?? (sus ? 0.45 : 1.2)) + 0.2) * Math.pow(2, Math.abs(o.vib || 0) / 1200);
+      for (const s of L) {
+        const secs = long * (e.m == null ? o.rate || 1 : Math.pow(2, (e.m - s.m - s.tune / 100 + (two ? 0.07 : 0)) / 12));
+        put(s.f, S.whole || sus && !(secs < s.len * 0.93) ? Infinity : secs + (o.leg != null || o.quick ? (s.on || 0) + 0.2 : 0));
+      }
+    };
+    for (const part of ['song', ...(S.rise ? ['rise'] : []), ...Object.keys(S.turn || {}).map(k => 'turn:' + k)]) for (const e of this.compiled(id, part).ev) {
+      if (++n % 700 === 0) yield; const info = this.index[e.inst], o = e.o; if (!info) continue; let L = [null];
+      if (info.notes[0].lay != null) {
+        const hi = e.v * (o.arc ? Math.max(...o.arc) : 1), held = e.len * sx; L = [o.lay ?? (hi >= 0.5 ? 1 : 0)];
+        if (o.lay == null && info.kind === 'sus' && e.inst !== 'flute' && e.swell && hi >= 0.5 && held > 0.9) L = [0, 1]; else if (e.inst === 'flute' && held > 1.5 && !e.swell) L = [2];
+      }
+      for (const lay of L) { ask(e, info, lay, o.wide === 2); if (o.wide === 1 && e.m != null) ask(e, info, lay, true); }
+    }
+    if (S.whole) for (const inst of this.instsOf(id)) for (const s of (this.index[inst] || { notes: [] }).notes) put(s.f, Infinity);
+    if (S.p2 && SONGS[S.p2]) for (const [f, secs] of this.plays(S.p2)) put(f, secs);
+    return (this.played[id] = use);
+  },
+  part: {},          // the ones kept only so far: { file: seconds }
+  far(f) { return this.buf[f] ? this.part[f] ?? Infinity : -1; },
+  // (its text is only let go once the whole of it is here: another song may let it ring longer, and two may ask for it at once)
+  async unpackNote(dec, f, secs) {
+    if (this.far(f) >= secs) return;
+    const b = await dec.decodeAudioData(this.unpack(await this.text(f))), n = Math.ceil(Math.ceil((secs + 0.1) / 0.75) * 0.75 * b.sampleRate); if (this.far(f) >= secs) return;
+    if (!(n < b.length * 0.9)) { this.buf[f] = b; delete this.part[f]; delete window.SAMPLE_BUNDLE.files[f]; return; }
+    const c = new AudioBuffer({ length: n, numberOfChannels: b.numberOfChannels, sampleRate: b.sampleRate }); for (let i = 0; i < b.numberOfChannels; i++) c.copyToChannel(b.getChannelData(i).subarray(0, n), i);
+    this.buf[f] = c; this.part[f] = n / b.sampleRate;
+  },
   // Only the game opts into finished mixes. Keep the original score available to the music tools.
   recordings: {}, decoding: {},
   async loadRecording(id) {
     try {
       const dec = new OfflineAudioContext(2, 1, 44100);
-      const audio = await dec.decodeAudioData(await this.bytes(SCORE.recordings[id]));
+      const audio = await dec.decodeAudioData(await this.bytes(SCORE.recordings[id])); await this.composeIn(id);
       if (audio.duration < this.compiled(id).total * 15 / SONGS[id].bpm) throw new Error('incomplete recording');
       this.recordings[id] = audio;
     } catch (e) {
@@ -224,16 +290,17 @@ const Score = {
       if (!this.decoding[id]) this.decoding[id] = this.loadRecording(id);
       await this.decoding[id];
     }
+    for (const id of ids) if (!this.recordings[id]) await this.composeIn(id);
     const dec = new OfflineAudioContext(1, 1, SCORE.rate), jobs = [];
-    for (const id of ids) for (const inst of this.recordings[id] ? [] : this.instsOf(id)) {
-      if (!this.index[inst]) { console.warn('score: no instrument', inst, 'in', id); continue; }
-      for (const s of this.index[inst].notes) if (!this.buf[s.f] && !this.want_[s.f]) { this.want_[s.f] = true; jobs.push(s); }
+    for (const id of ids) if (!this.recordings[id]) {
+      for (const inst of this.instsOf(id)) if (!this.index[inst]) console.warn('score: no instrument', inst, 'in', id);
+      for (const [f, secs] of this.plays(id)) if (this.far(f) < secs && !(this.want_[f] >= secs)) { this.want_[f] = secs; jobs.push([f, secs]); }
     }
     let done = 0, next = 0;
     await Promise.all([...Array(6)].map(async () => {
       while (next < jobs.length) {
-        const s = jobs[next++];
-        try { this.buf[s.f] = await dec.decodeAudioData(await this.bytes(s.f)); } finally { delete this.want_[s.f]; }
+        const [f, secs] = jobs[next++];
+        try { await this.unpackNote(dec, f, secs); } finally { delete this.want_[f]; }
         onp && onp(++done, jobs.length);
       }
     }));
@@ -243,17 +310,19 @@ const Score = {
     if (!this.index || !SONGS[id]) return false;
     if (SCORE.recordings?.[id] && this.recordings[id] !== null) return !!this.recordings[id];
     if (this.isReady[id]) return true;
-    for (const inst of this.instsOf(id)) for (const s of (this.index[inst] || { notes: [] }).notes) if (!this.buf[s.f]) return false;
+    for (const [f, secs] of this.plays(id)) if (this.far(f) < secs) return false;
     return (this.isReady[id] = true);
   },
   // Lets go of samples no song in `keep` uses
   release(keep) {
     if (!this.index) return;
-    const kept = new Set(keep);
+    const kept = new Set(keep); for (const id of keep) for (let S = SONGS[id]; S && S.p2 && !kept.has(S.p2); S = SONGS[S.p2]) kept.add(S.p2);
     for (const id in this.recordings) if (this.recordings[id] && !kept.has(id)) delete this.recordings[id];
-    const used = new Set(); for (const id of keep) for (const inst of this.instsOf(id)) for (const s of (this.index[inst] || { notes: [] }).notes) used.add(s.f);
-    for (const f in this.buf) if (!used.has(f)) delete this.buf[f];
-    this.isReady = {};
+    // (one that was never worked out has none of its recordings here on purpose)
+    const used = new Set(); for (const id of kept) if (!this.recordings[id] && this.comp[id + ':song']) for (const f of this.plays(id).keys()) used.add(f);
+    for (const f in this.buf) if (!used.has(f)) { delete this.buf[f]; delete this.part[f]; }
+    for (const k in this.comp) if (!kept.has(k.split(':')[0]) && !(this.cur && this.cur.C === this.comp[k])) { delete this.comp[k]; delete this.played[k.split(':')[0]]; }
+    this.isReady = {}; for (const id in this.asked) if (!kept.has(id)) delete this.asked[id];
   },
 
   // ---------------------------------------------------------------- the hall

@@ -14,7 +14,7 @@ const picked = (id, i) => { const n = typeof Bank !== 'undefined' && Bank.story 
   const ch = RoadEv.choose; RoadEv.choose = function (c) {
     const E = this.E, id = this.id, i = E && E.choices ? E.choices.indexOf(c) : -1;
     // (not one they couldn't pay for: that is turned down, and the event stays up)
-    if (i >= 0 && id && !(c.need && !c.need(Run.s))) { const P = Bank.story.picks = Bank.story.picks || {}; P[id] = 1 << i; Bank.save(); }
+    if (i >= 0 && id && !this.lockedReason(c, Run.s)) { const P = Bank.story.picks = Bank.story.picks || {}; P[id] = 1 << i; Bank.save(); }
     return ch.call(this, c);
   };
 }

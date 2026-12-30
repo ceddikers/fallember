@@ -4,6 +4,71 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="flask-win-2026-12-31"></a>
+## A fight that didn't end (online 2026-12-31)
+
+Found in the review before the big push. With the boon Empties and a Hip Flask, Poison, Burn or Bleeding at the start of a hero's turn could set off the flask, the flask threw the bottles, and the bottles took the last enemy. Nobody checked for the win at that moment: the menu opened with no enemy left, and Auto stood still. Now the fight is won there (`js/item-boons.js`). Test: `tools/audit/items.js`, "the flask at the start of a turn", which failed before the fix.
+
+<a id="faster-2026-12-31"></a>
+## Faster everywhere, round two (online 2026-12-31)
+
+The user: "Find as many ways to improve performance as possible". Two helpers searched the whole game (fights, and menus, loading and memory), two others tried to prove them wrong, and what held up is in. Every number is old against new, in turns, on the same computer.
+
+**Fights**
+
+- **The first road map no longer stops for about a second.** It worked out 43 songs in one picture. Longest picture there: 982 to 1,354 ms before, 5 to 23 ms now.
+- **The enemies of areas 4 to 6 are painted in a third to a half of the time** (the Cloud Eel 16 to 10 ms, the Saint 11 to 3, The Last at its largest 26 to 9, the Wake 15 to 6). A whole picture of those fights, middle value of 360, both versions side by side on a busy computer: the Saint 23.1 to 18.7 ms, The Last 41.1 to 30.0, the Hoard 41.5 to 24.7. The Wake is the same in the middle (17), but its slow pictures went from 51 to 34. Three Tuskers are unchanged, Codex had already made those faster.
+- **The shapes every fighter is made of:** many-sided shapes about 3 times faster, limbs up to 1.8 times.
+- **Two of the most expensive effects,** the ash puffs (3.9 to 0.7 ms) and the mud blot (15 to 6.5 ms). Name plates over enemies are placed without making new lists, 40% less rubbish for the browser to clear away.
+
+**Menus, town and camp**
+
+- **The ground under every menu:** 24 to 2 ms a picture. It was the most expensive thing outside fights.
+- **New words and titles:** a large title 51 to 4 ms the first time it shows.
+- Everyone round the campfire, the NEW tags, the level-up stone, chimney smoke and the forge's fire: a little each.
+
+**No more waiting**
+
+- **The town's street is painted aside while the title is up.** Going into town: 1.2 to 1.5 s of standing still before, under 0.1 s now. If somebody is quicker than the painter, the game waits for it only when that is sure to be shorter than painting it again.
+- **Battlefields are painted a quarter faster, and by two painters at once** on computers with 8 threads or more, outside fights only. The campfire's clearings and the talk portraits are got ready aside too.
+- **The graphics card's part is got ready under the title,** so the first fight doesn't stop for it. If the card is taken away (a driver restart, sleep), the game now asks for it again. Before, it stayed without light and blur until the page was opened again.
+
+**Memory**
+
+- **Sounds and the page's own objects take about 230 MB less on the road** (797 to 568 MB) and 195 MB less at the title. Only the recordings a song really plays are opened, and only as far as they are heard (302 to 118 MB at the title), songs of other acts and battlefields of acts left behind are let go, and the files' texts are dropped once they have run (another 82 MB when it was measured on its own).
+- The main theme is always kept, because it plays on the way home from any act.
+
+**Opening the online page**
+
+- The files are glued together into real scripts now (`tools/pack.js --joined`), which a browser keeps ready for the next visit. Against the packs that are online now, two rounds of three visits on a busy computer: first visit 11.6 and 12.9 s before, 6.7 and 11.4 s now. Second and third visit 10.4 to 13.3 s before, 4.5 to 6.1 s now.
+- GitHub compares that page with the folder's own, name by name (`tools/pack-check.js`, 168,688 of them), and if a single one differs, it puts today's packs online instead.
+
+**Checked:** whole pictures of the old and the new version, on the same clock with the same chance: 14 stretches of fights in all six areas and 366 pictures of the menus, town and forge. Most fight pictures are the same to the last dot. In the others up to 132 of 1.9 million dots differ by 1 of 255, and the old version differs from itself in the same way. Then menu-flow, combat-menu, boss-flow, render-perf, save-reload, save-check, check and release-check, eight songs with the sound on (none misses a recording), a lost graphics card, a very quick walk into town, an Arena place painted twice, and a walk through areas 1, 3, 4, 5 and 6 by double-click, through a server and in the joined page, without an error. Not measured: a whole evening of play.
+
+New files: `js/menuonce.js`, `js/letgo.js`, `tools/pack-check.js`. Changed scripts carry `fast1` in their version.
+
+**Not built, because it would change how something looks or plays. The user decides:** see docs/open-verdicts.md, "Speed-ups that would show".
+
+<a id="text-matches-2026-12-31"></a>
+## Every text says exactly what the move does (online 2026-12-31)
+
+The user, after Copper Arrow's text said a higher number than the move has: "make sure all text matches exactly what it does".
+
+- **How it was checked:** every move of all five fighters was played by the rules without a browser: Clean, Good, one key missed, all missed, against one enemy, three enemies and a boss. A second reader compared the texts with those results and with the code. Boons, equipment, level upgrades and items were read beside the code that runs them.
+- **Tess's study moves:** Copper Arrow is 40%, twelve lines of the move guide, Rime Coffin's Freeze (2 turns, 1 on a boss).
+- **A miss ends the chain** is said on every move where it does: ten did not say it.
+- **Cinder Wheel** said "Quick recovery". Its recovery is a little slower than normal, so the words are gone.
+- **Sophie:** a spell only leaves its Echo when no key is missed, and the Echo it uses is lost if one is. The cards say so. Shell plates, wards and Echo effects have their real conditions.
+- **Pair moves and All of Us:** the delay, Freeze, Blind, Marks and stripped buffs need at least half the keys, and some need every key. Each card says which.
+- **Simon:** Last Curtain and the lion add Marks only when the keys are finished in time. Unmasked: his ultimates can still add Marks.
+- **Ash:** Last Ember and Twin Embers need both charge keys Clean for full power. Ashfall Blinds only when nothing was missed. Heat can be spent (Firebreak, Split Second, some equipment).
+- **Bosses:** Weak, Blind, Silence, Slow and Paralysis last half as long on them, rounded up. The texts that left this out give both numbers now.
+- **Boons:** Gilded Edge, Hour Lock, Glare, Kite String, Steady Draw, Burning Ground, Follow Through. **Equipment:** Moth-Glass Lantern, Steward's Jacket. **Upgrades:** Crater, Cut In. **Glossary:** Heat, Bonds, Stagger, Ultimate charge, Unmasked, Finishers, Bleeding, Blessed, Resonance and a few more.
+- **The Skills page** cut off the last lines of a move with four or five upgrades. The card gets tighter now and shows them all.
+- **No rule was changed,** only words (and that card).
+- **Open:** the boon Pinned does nothing. A Clean Pinning Shot already delays as far as anything can (75% of a turn, 50% elites, 30% bosses), so its extra 30, 50 or 70% is always cut to 0. Its text is unchanged until that is decided.
+- **Checks:** both study-move tests, the save and release checks, the menu and combat menu audits, and pictures of about 25 cards in the real game.
+
 <a id="items-every-fight-2026-12-31"></a>
 ## Items every fight, twenty new boons, plainer menu text (online 2026-12-31)
 
@@ -32,23 +97,31 @@ The user: "make it so that items refresh each combat but its like 2 of each - bo
 - **Auto-battle** uses its items now. It revives a fallen ally and gives a Potion to one the next blows would knock out, unless the fight is nearly won. At a low skill it won 165 of 200 boss fights, 137 without this.
 - **How hard it is:** with the same auto-battle, 32 of 48 areas cleared with the new items and 31 with the old ones, and 165 and 158 of 200 boss fights. With the fourteen boons in as well, 36 of 48 areas.
 
-<a id="follow-up-limit-2026-12-30"></a>
-## One follow-up per attack (built 2026-12-30, online 2026-12-31)
+<a id="rin-2026-12-31"></a>
+## Ash's sister is called Rin now (online 2026-12-31)
 
-The user: "i think followups might get too much can we figure out a good limit", then "Build it". Details and numbers: docs/plan/73-follow-ups.md, section 13.
+The user: "go through also and change Wren's name to Rin in every instance".
 
-- **One follow-up per attack, and fighters take turns.** If several are ready, whoever has waited longest goes.
-- **When an attack breaks an enemy, everyone who is ready goes.** On Stopwatch's free attack, everyone on the field does.
-- **Pile On** is new: "Two fighters can follow up on the same attack." It used to double the damage of the second one.
-- **What is saved up waits:** Warm-Up Jacket, Signal Lamp, Answering Light and Copybook keep theirs for a later attack. The lamp hangs over whoever has waited longest.
-- **Words:** the Glossary, the heading in the boon list, Sentry's Coat, Copybook, Signal Lamp, Answering Light, the Arena's Marks and Burn party and the hover texts say so. The Black Glove no longer says "follows up", since it isn't one.
-- **Fixed on the way:** two boon names that pop up at the same spot covered each other. The later one goes below now.
-- **Auto-battle** counts on fewer follow-ups from Brace with Sentry's Coat when others can follow up too.
-- **Who will follow up, while you aim.** Small faces left of the NOW card show who follows this attack if your presses are clean. Tess gets a percentage when she needs a critical hit. No face when nobody would. The user: "just make sure it's not so like in your face", so they are 13 pixels, slightly see-through and silent.
-- **When they follow up, on their page.** A FOLLOW-UP line above EQUIPPED on a fighter's page of the party menu, only for fighters who have a follow-up.
-- **Warm-Up Jacket:** attacks where you press all the keys at the start count as 2 when every press is CLEAN, as its text says. They counted as 1.
+- **Everywhere she is named:** the scene where Ash introduces her, her name over her lines, the battle menu, fight titles, road choices, gear and move descriptions, the narration. Also in the notes, the plans and the code. She is still Ash's Sister until she has been introduced.
+- **One line had to change with it.** At the campfire Sophie writes her name under a drawing and asked "With a W?". Now it's "With one N?"
+- **Saves where she has been introduced stay that way.** The one place the old name is left in the code is js/names.js, which reads the old mark in those saves.
 
-**To check:** does a big follow-up build still feel strong and lively? Do breaks feel like the big moment? Is it clear why someone didn't follow up? Are the faces quiet enough, and do you notice them when you want to?
+<a id="study-moves-far-2026-12-30"></a>
+## Tess's study moves from areas 3 to 6 (built 2026-12-30, online 2026-12-31)
+
+The user: "Does she have study moves through all the areas and they all are different? if not find some units to be study units". She had 18, all different, but 14 were from area 1 and 4 from area 2. Areas 3 to 6 had none. Now two enemies in each of those areas teach her one, so there are 26.
+
+- **Deep Water** (the Diver, area 3): water shuts round one enemy and drops it on the floor. Each one makes the next Deep Water on that enemy hit 25% harder, up to double.
+- **Sapling** (the Sword Planter, area 3): a tree grows over the party and its seeds give everyone Regen for 3 turns.
+- **Oil and Fire** (the Oil Man, area 4): a jar of oil, a trail back to her, and a spark. Three hits, a Burn stack each, so Vent Shot has something to use up.
+- **Side Door** (the Night Clerk, area 4): she shoots through a door and the arrows come out of others round the enemy. Four hits that can't be evaded. Clean: Confused, or a delay if it can't be.
+- **All I've Got** (the Clockwork, area 5): uses all her Focus, an arrow for each, up to eight.
+- **Prism Shot** (Iris, area 5): one arrow into a glass pyramid, and every enemy is hit with fire, frost, storm and water.
+- **What Goes Up** (the Last Archer, area 6): straight up, and it lands when that enemy's next turn starts. Clean: two arrows. If the enemy falls first, it lands on another one.
+- **Own Shadow** (Your Own Shadows, area 6): she pins an enemy's shadow to the floor. It stands up and attacks the enemy with the enemy's own Strength. Clean: Tess's shadow gets up too and shoots.
+- The enemies with long lists of moves show the one she needs as soon as they can once she has studied them. After a Clean shot, the enemy she learned it from turns up in leaves and wood, as with the first 18. Sapling, What Goes Up and Own Shadow have endings of their own instead.
+- **Checked:** every move on five kinds of enemy (well, late and as the killing blow), all 44 new sounds, reduced motion, and at full speed on the real page. No errors. A judge who hadn't built them scored them 5 to 8 of 10; everything that judge marked as a must is fixed since, and nobody but the builder has looked at them after that.
+- Files: `js/plus/archer-lore3.js` (rules), `js/plus/tess-lore-f.js`, `-g.js`, `-h.js` (how they look and sound), small additions to `tess-lore.js`, `tess-lore-e.js` and `js/main.js` (the names in her Lore menu fit). Plan: docs/plan/105-study-moves-areas-3-to-6.md. Tests: `tools/lore-far-test.js`, `tools/loretest.js`.
 
 <a id="loading-2026-12-30"></a>
 ## One lost file no longer stops the game (2026-12-30, online)
@@ -101,6 +174,24 @@ The look, the sounds, the numbers and how presses are judged are meant to be exa
 - **Open Sea:** a completely Clean attack resets The Eight at one Stroke too. Burning elites there have 20% more HP instead of 35%.
 - **Back Soon** no longer uses up The Kite on the Ridge.
 
+<a id="follow-up-limit-2026-12-30"></a>
+## One follow-up per attack (built 2026-12-30, online 2026-12-31)
+
+The user: "i think followups might get too much can we figure out a good limit", then "Build it". Details and numbers: docs/plan/73-follow-ups.md, section 13.
+
+- **One follow-up per attack, and fighters take turns.** If several are ready, whoever has waited longest goes.
+- **When an attack breaks an enemy, everyone who is ready goes.** On Stopwatch's free attack, everyone on the field does.
+- **Pile On** is new: "Two fighters can follow up on the same attack." It used to double the damage of the second one.
+- **What is saved up waits:** Warm-Up Jacket, Signal Lamp, Answering Light and Copybook keep theirs for a later attack. The lamp hangs over whoever has waited longest.
+- **Words:** the Glossary, the heading in the boon list, Sentry's Coat, Copybook, Signal Lamp, Answering Light, the Arena's Marks and Burn party and the hover texts say so. The Black Glove no longer says "follows up", since it isn't one.
+- **Fixed on the way:** two boon names that pop up at the same spot covered each other. The later one goes below now.
+- **Auto-battle** counts on fewer follow-ups from Brace with Sentry's Coat when others can follow up too.
+- **Who will follow up, while you aim.** Small faces left of the NOW card show who follows this attack if your presses are clean. Tess gets a percentage when she needs a critical hit. No face when nobody would. The user: "just make sure it's not so like in your face", so they are 13 pixels, slightly see-through and silent.
+- **When they follow up, on their page.** A FOLLOW-UP line above EQUIPPED on a fighter's page of the party menu, only for fighters who have a follow-up.
+- **Warm-Up Jacket:** attacks where you press all the keys at the start count as 2 when every press is CLEAN, as its text says. They counted as 1.
+
+**To check:** does a big follow-up build still feel strong and lively? Do breaks feel like the big moment? Is it clear why someone didn't follow up? Are the faces quiet enough, and do you notice them when you want to?
+
 <a id="follow-up-equipment-2026-12-29"></a>
 ## Seven pieces of equipment for follow-ups (2026-12-30, online)
 
@@ -112,6 +203,26 @@ The user: "Design some", then "Build them". Details and numbers: docs/plan/follo
 - **To see:** Simon, Sophie and Celestia jump in from the bench; the chain goes from enemy to enemy; pages float behind Sophie; a lamp hangs over whoever answers next; a notch on enemy HP bars shows how low is low enough. Icons with hover text for the rest.
 - **Fixed on the way:** right after a move by Simon, Tess or Celestia, most of a follow-up's own effects were missing. They show now. A boon's or a piece's name could be cut off at the edge of the screen, or land on the boon icons or the count of clean presses. It keeps clear of them.
 - **A turn that goes on is one turn.** Three Breaths, Spur, Ship's Bell and Simon's unmasked turns counted it again. They don't anymore.
+
+<a id="scenes-that-breathe-2026-12-29"></a>
+## Scenes that breathe (plan 104, built 2026-12-30, online 2026-12-31)
+
+The user: "take a deep dive into the cutscenes and really add life to them, like the road events, story beats, anything thats animated and add like small reactions, not too over the top, but make the scenes really breathe and feel like the situations make sense".
+No words, choices, rewards or costs changed, and no line is said at another time.
+
+- **Every staged scene (112).** People listen: heads go to whoever talks, weight shifts from foot to foot, each has a small habit of their own, loud sounds make them start, and nobody freezes while you choose (`js/alive.js`). On top of that every scene has its own direction: who notices first, who steps back, who catches whose eye (`js/alive/*.js`).
+- **The speaker's portrait on the talk box** leans in as their turn comes, breathes and moves with their words (`TalkBust.life`, js/portraits.js).
+- **Road events with portraits.** They breathe, lean toward whoever talks and keep a face for a while after their line. What is only told now happens to them: a plank goes and they drop, a wave comes over and they shiver (`js/alive/told.js`, 535 told lines).
+
+**Things that didn't make sense, put right in the scenes**
+
+- **People hidden while they talk or react.** The big portrait or the edge of the screen covered them. The camera stands better now in: The Stranger's goodbye, both meetings with the rival in area 1, the Frozen Bearer's sword, the two by the mine door, the seven swords, the truth about the embers, the talks before the Frozen Bearer and the Giant's Hands, the giant's hand and the moving hill in area 4, the five at the gate, the coat on the beach in area 6, the Painter and the puppet barge. At the moving hill they go up to the rail to look.
+- **Swords.** Put away in the friendly talks at the harbour, with the cabin boy and around the rope (they pointed at Sophie's head). The rival's put-away sword left a strip of light in the air in areas 5 and 6. Simon's no longer flips from behind him to his front when he sits and slumps.
+- **Things in hands.** Whatever Ash held was drawn behind him when he faced left. The chips, Sophie's sketchbook, Yew's key and the apple core are in somebody's hand now. While Haru works on a weapon, its owner is without it.
+- **Area 5.** Ash is on his boat as they push off. The harbour chart is rolled up, thrown and caught. Simon's captain's hat sits on his head. Rin's hair hangs down on the mast. The boat's board is blank until she has a name. Ash steps out in front of the admirals to talk to Brack, and Rin can be seen when she is the only light.
+- **Area 6.** The rival goes down on one knee and Celestia steps up on it. In the fall into the last fight the shadows go with the ground and they keep holding hands. The one the oarsman says is sitting does sit.
+- **Road scenes.** The toll collector turns round to call after you, and Sophie and Ash stop to answer him. In One Long Night they draw their weapons at "Stop them" on a first meeting (nobody did). With fewer friends A Clear Night, Lights Out, One Long Night and the Painter could stop for good or crash. In the game everybody has joined by then, so nobody met it.
+- **For whoever works on scenes:** tools in `tools/scenelab/`, how to direct in docs/plan/104-notes/directing.md.
 
 <a id="online-2026-12-29"></a>
 ## Put online: the remade party moves and Codex's finished work (2026-12-29)
@@ -202,7 +313,7 @@ The user: "Design some", then "Build them". Details and numbers: docs/plan/follo
   - Glassblower follow-up
   - Three Pots card balance
 
-Not online: the remade fights of areas 1 to 3 (`js/foes/re-*.js`), and the pages for looking at sounds and drawings. Since that evening only the game's own two pages are on GitHub, `index.html` and `tools/threepots.html` (the user: "i dont need any htmls on github except anything related to the game and gameplay"). The other 126 stay in the folder, and `.gitignore` keeps them out of later pushes.
+Not online that day: the remade fights of areas 1 to 3 (`js/foes/re-*.js`, online since 2026-12-31), and the pages for looking at sounds and drawings. Since that evening only the game's own two pages are on GitHub, `index.html` and `tools/threepots.html` (the user: "i dont need any htmls on github except anything related to the game and gameplay"). The other 126 stay in the folder, and `.gitignore` keeps them out of later pushes.
 
 How it was done: a separate copy of the folder as it was at 19:10, without the remade fights. The live folder itself wasn't committed.
 
@@ -239,14 +350,14 @@ What was asked for after playing the first round. To play them: `Try-Moves.html`
 - **Rime Coffin**: crystals stab up round them one by one.
 - **Snare Line**: three iron weights on ropes wrap round them, and she hauls them down.
 - **Knell**: a huge old bell swings down over them, and her arrow is the clapper. Then all sound and color go.
-- **Still Second**: time stops. She walks round them and leaves four arrows hanging in the air. When time starts again, all four hit at once.
+- **Still Second**: time stops. She walks round them and leaves four arrows hanging in the air. When time starts again, all four hit, one right after another.
 - **Vent Shot**: she strikes the arrow on the floor until it glows. All that heat runs into them, and it blows out of their back.
 - **Snatch**: a hook on a rope catches what they're carrying. She leans back until it tears loose, and catches it.
 - **Thunderhead**: she shoots straight up. A storm cloud rolls in, and her arrow comes down inside a bolt of lightning.
 - **Rod Arrow**: a copper rod tumbles out of the sky, hangs over them for a breath and drives into the floor. Its wire ties them to it, and lightning goes for copper.
-- **Stoneskin**: slabs of rock close round a friend like armor.
+- **Stoneskin**: slabs of rock close round a friend like armor, and a stone fist shuts on their chest.
 - **Shell Ward**: a great shell closes over the whole party, then every plate goes to its own person and stays there.
-- **Kept Light**: fireflies gather in a small lantern that hangs by a friend until it's needed.
+- **Kept Light**: fireflies build a small lantern that hangs by a friend until it's needed.
 - **Mist Veil**: reeds and mist come up round her. They stay until she shoots.
 
 The last four take a little longer than before, so you can see what they do. Nothing they do has changed.
@@ -289,7 +400,7 @@ Catch one and you get a lot of XP and a material that nothing else drops. The sm
 
 
 <a id="areas-1-to-3-again-2026-12-29"></a>
-## The fights of areas 1 to 3 made again (2026-12-29, not online yet)
+## The fights of areas 1 to 3 made again (built 2026-12-29, online 2026-12-31)
 
 "i can tell a lot of love was put into these fights - can you continue and go back to areas 1-3 and give those fights the same love?" (about the Arena). So every enemy of the first three areas was gone over again: the common ones, the elites, the bosses and the secret bosses. The plan and who got what: docs/plan/90-areas-1-to-3-again.md. To play one: `tools/playroad.html?fight=tusker` (or `rockjaw`, `saint`, `kite`, `outrider`, `rival3` and so on).
 
@@ -320,8 +431,14 @@ Catch one and you get a lot of XP and a material that nothing else drops. The sm
 - Sounds that had the same name as another one, so the wrong one played: three of ???'s (his borrowed book slamming shut, his long fall, and the huge snap when his last form turns the world over) and the Cloud Eel's tail, which clashed with one of Celestia's new sounds and froze the picture in Coil. They have their own names now.
 - If the Diver or the Surveyor was the first fight after opening the game, the Diver's air hose and the Surveyor's cross on the floor were missing.
 - Four of the Arena's places stopped the game from painting the other places ahead of time, so the first door to each could be a little slow (`js/fieldwork.js`).
+- In the Quarry Ox's Splitter, the wall of road was meant to sink back into the ground after it hits you, with its own sound. It never did. Now it does, and one broken end stays sticking out of the road.
+- The same thing was wrong in 29 other enemies: dust, cracks and sounds that should come a moment after a hit never did. They do now. The Sack Head's millstone topples over with a second thud and leaves a dent, whoever the Stag throws over its back lands with a thud, the Magistrate's hammer raises dust, the Figurehead's ship breaks up in a bank of sand, and the Last Ammonite tears up the ground past you when you don't stop its point.
+- Then every enemy of the game and all of the party's moves were searched for the same thing: 342 more effects and sounds in 34 moves come now. The Host's dish lids fly off with a flash, all three hits of the Bath Hand's big wave burst (only the first did), the Harbourmaster's boats smash where they land, the Glassblower's glass shatters with a sound, and many weapons have the streak and the swish they were meant to have. The Arena's fights are unchanged.
+- In 17 enemies a crack, its dust and its shake got in each other's way, and only one of them showed. In 10 enemies some lights never came on: the Keg Runner's blast now lights up the whole tunnel and throws their shadow on the wall.
 
-**Not done yet:** the Hushowl and the Sawyers still have their old look.
+**The Hush Owl** (2026-12-30) is a heavy round bird now, with two real wings folded like a cloak. It walks one step at a time while its head stays level. When you miss it, the whole body swings away from the sword and the face doesn't move. Its big moment is Full Stop: the light goes out, its shadow closes in on one of you, its eyes shut, and it comes down in the dark.
+
+**The Sawyers** (2026-12-30) are two people on one heavy saw now, and the blade really bends between them. In Crosscut they pull it back and forth across one of you, and on the last pull the thin one is lifted off her feet. In Springboard the big one bends the saw under her and lets go. In Whet they sit on their log and file the teeth, and the blade's light slides over the floor toward you. Their big moment is Timber: they saw down a real pine, walk away from it, and it falls on you. Then the trunk rolls on over the others.
 
 **Teeth and mouths:** taken off the Glowmaw, the Glutton, the Lamp-tail, the Sweeper and the Bead Counter. Left on the Ash Mother, the Cloud Eel, the Hoardkeeper, the whelps and the Black Sun, because those looks were picked or approved with them.
 
@@ -456,9 +573,9 @@ In the Stranger's last part, when he goes for the top, there's no music. There's
 **To look at and listen to:** double-click `Area6-Songs.html` in the main folder. It plays all 36, you can jump to any part, and for the three that listen to the fight you can switch fighters, swords and faces on and off. (`tools/music.html` only works from the local server.) The song titles are stand-ins.
 
 <a id="online-2026-12-28"></a>
-## Put online: Wren, area 6 and Codex's finished work (2026-12-28)
+## Put online: Rin, area 6 and Codex's finished work (2026-12-28)
 
-You said "push it", after Wren's introduction. What went up:
+You said "push it", after Rin's introduction. What went up:
 
 - **Area 6**: all three acts, their enemies, elites and bosses, the two secret bosses, the last spar, the story and the ending. The Arena's last tournament can be opened now, because it waited for area 6. Area 6 has no gear, boons or songs of its own yet.
 - **Ash's sister**: her name and how she's introduced, her redraw, the way she moves and a sky for each of her moves.
@@ -469,16 +586,16 @@ Not in it, because it was still being worked on: the fights of areas 1 to 3 made
 
 How it was done: from a copy of the folder as it was at 07:56, before the level work began, plus everything done on Ash's sister since. The live folder itself wasn't committed.
 
-<a id="sister-wren-2026-12-28"></a>
-## Ash's sister is called Wren (2026-12-28, online since 2026-12-28)
+<a id="sister-rin-2026-12-28"></a>
+## Ash's sister is called Rin (2026-12-28, online since 2026-12-28)
 
-You said "yeah i like Wren" and "only once shes introduced, otherwise Ash's Sister".
+You wanted her name used "only once shes introduced, otherwise Ash's Sister". (Her name was changed to Rin on 2026-12-31.)
 
 - **Until then she is Ash's Sister everywhere** (with the hero's own name, if you changed it). Some places said "His Sister" before; those are the same now.
-- **She's introduced on the bottom of the sea**, at the start of area 4, when the party first sees her standing there. One of your friends asks her name, she can't believe Ash never told them, and he introduces her: "This is Wren. She turned our goat pink." From that line on, her tag says WREN. If Ash is alone, her footprint turns out to be on his foot. The first version was a sad one, and you said "this feels way too serious, i want it more as a playful? natural relationship", so now they bicker. You approved that one: "yeah thats good, i like that".
+- **She's introduced on the bottom of the sea**, at the start of area 4, when the party first sees her standing there. One of your friends asks her name, she can't believe Ash never told them, and he introduces her: "This is Rin. She turned our goat pink." From that line on, her tag says RIN. If Ash is alone, her footprint turns out to be on his foot. The first version was a sad one, and you said "this feels way too serious, i want it more as a playful? natural relationship", so now they bicker. You approved that one: "yeah thats good, i like that".
 - **A save that's already past that scene** gets a short talk about it at the next campfire she's at, from area 4 on.
-- **After it, Wren is used** over her lines, in the battle menu, in fight titles, in road choices, in gear and ultimate descriptions and in the narration.
-- In the code: `nameIn()` in js/names.js changes it as it's drawn, so a script writes `{sis}`, `{Sis}`, `{hsis}` or `{sister}`. `Bank.story.campActWren` is set once she has been introduced.
+- **After it, Rin is used** over her lines, in the battle menu, in fight titles, in road choices, in gear and ultimate descriptions and in the narration.
+- In the code: `nameIn()` in js/names.js changes it as it's drawn, so a script writes `{sis}`, `{Sis}`, `{hsis}` or `{sister}`. `Bank.story.campActRin` is set once she has been introduced.
 - Also fixed: Tess had a portrait mood that doesn't exist, in the talk before the last spar.
 
 <a id="sister-redraw-in-2026-12-28"></a>

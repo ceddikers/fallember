@@ -14,10 +14,7 @@ const HowClose = {
     const E = F.units.filter(u => u.side === 'enemy' && KITS[u.kind] && !KITS[u.kind].thing), rank = u => foeRank(u.kind, App.yardKind || App.runKind || ''), top = Math.max(0, ...E.map(rank)), L = top ? E.filter(u => rank(u) === top) : E, up = L.filter(u => u.hp > 0); if (!up.length) return null;
     const all = L.reduce((s, u) => s + u.hpMax, 0), share = L.reduce((s, u) => s + this.left(u) * u.hpMax, 0) / all, pct = Math.max(1, Math.round(share * 100)), id = sameFoe(up[0].kind), S = Bank.story, H = F.stats && F.stats.hurtBy;
     const P = this.P = { k: up[0].kind, name: up.length === 1 ? KITS[up[0].kind].name : up.length + ' of ' + L.length + ' still standing', share, pct, top, was: 0, best: false, hurt: H && MOVES[H[0]] && F.stats.hurt > 0 ? [MOVES[H[0]].name, F.stats.hurt] : null };
-    // Point to practice only when the move shown here has a drill.
-    if (run && this.ends() && Run.s.act <= 2 && !Bank.falls() && P.hurt && typeof YardDrill !== 'undefined') {
-      P.practice = E.some(u => YardDrill.moves(u.kind).includes(H[0]));
-    }
+    P.practice = run && this.ends() && !!P.hurt && !!F.def?.enemies?.length;
     if (top && S) {
       const N = S.near = S.near || {}; P.was = N[id] || 0; P.best = P.was > 0 && pct < P.was; if (!P.was || pct < P.was) N[id] = pct;
       if (run) { const T = S.tries = S.tries || {}; T[id] = (T[id] || 0) + 1; }
@@ -29,6 +26,19 @@ const HowClose = {
   // Easier timing, offered: nothing in the game said the setting was there. After two runs lost in a row, one key on this screen makes the press windows a step wider (R).
   EASIER: { strict: 'normal', normal: 'generous', generous: 'assist' },
   ends() { const s = Run.s; return !!s && !s.duel && !s.roadAfter; },
+  // Remember just the losing encounter. A report can name a bigger hit from
+  // an earlier battle, and a summoned attacker might already have left.
+  practice(F, s, kind) {
+    const d = F.def;
+    if (!this.ends() || !d?.enemies?.length || !['fight', 'elite', 'boss'].includes(kind)) return;
+    const move = F.stats?.hurtBy?.[0], foes = d.enemies.map(e => ({ ...e })), kinds = foes.map(e => e.kind);
+    const foe = F.stats?.hurtFoe || kinds.find(k => KITS[k]?.moves?.includes(move));
+    if (foe && KITS[foe] && YardDrill.moves(foe).includes(move)) return { foe, move };
+    // Some attacks need the whole formation, a board or a phase change.
+    const enc = { name: d.name || KITS[kinds[0]].name, field: d.field, kinds, solo: d.heroes?.length === 1 && !d.bench?.length,
+      companyAll: d.companyAll, calm: !d.rule };
+    return { act: s.act || 1, kind, enc, foes, afterLoss: true };
+  },
   offer() { const F = App.F; return !!F && F.over === 'lost' && !!App.runKind && App.runKind !== 'lesson' && this.ends() && this.F === F && ((Bank.story && Bank.story.lostRow) || 0) >= 2 && !!this.EASIER[Settings.windows] && !this.took; },
   easier() { if (!this.offer()) return false; Settings.windows = this.EASIER[Settings.windows]; Store.save(); this.took = App.wall; Sfx.play('ui'); return true; },
   tookLine() { return this.took && this.F === App.F ? 'Timing windows: ' + Settings.windows[0].toUpperCase() + Settings.windows.slice(1) + '. Change this setting in Options.' : ''; },
@@ -54,13 +64,22 @@ const HowClose = {
     }
     g.restore();
     if (P.practice && !this.took && !this.offer()) {
-      uiText('At the Yard, choose Attack practice to retry ' + P.hurt[0] + '.', AW / 2, 174, { color: HY.gold, edge: 'line', align: 'center' });
+      uiText('Practice is available on the results screen.', AW / 2, 174, { color: HY.gold, edge: 'line', align: 'center' });
     }
     // what hurt the most
     const h = clamp((q - 0.25) / 0.2, 0, 1); if (P.hurt && h > 0) { const rx = AW - 22 + Math.round((1 - easeOut(h)) * 14); g.save(); g.globalAlpha *= h; uiText('HARDEST ENEMY ATTACK', rx, y + 9, { color: HY.dim, edge: 'line', track: 1, align: 'right' }); uiText(P.hurt[0], rx, y + 22, { color: '#ffb08a', edge: 'line', align: 'right' }); uiText(P.hurt[1] + ' damage in one attack', rx, y + 35, { color: HY.body, edge: 'line', align: 'right' }); g.restore(); }
   },
 };
-{ const af = Run.afterFight; Run.afterFight = function (F, kind) { const P = HowClose.get(F); if (P && this.s) this.s.fellTo = HowClose.line(P); if (F.over === 'won' && kind === 'boss' && Bank.story) Bank.story.lostRow = 0; return af.apply(this, arguments); }; }
+{
+  const af = Run.afterFight;
+  Run.afterFight = function (F, kind) {
+    const P = HowClose.get(F);
+    if (P && this.s) this.s.fellTo = HowClose.line(P);
+    if (F.over === 'lost' && this.s && !this.s.result) this.s.yardPractice = HowClose.practice(F, this.s, kind);
+    if (F.over === 'won' && kind === 'boss' && Bank.story) Bank.story.lostRow = 0;
+    return af.apply(this, arguments);
+  };
+}
 Object.assign(SOUNDS, {
   closeTick(S, t, v) { S.tone(t, 0.05, { f0: 150 + 190 * (v || 0), gain: 0.05, type: 'triangle' }); },
   closeEnd(S, t, best) { S.thump(t, { f0: 130, f1: 52, dur: 0.2, gain: 0.22 }); if (best) [0, 5, 9].forEach((n, i) => S.pluck(t + 0.08 + i * 0.07, { f: sfxNote(494, n), gain: 0.05, dur: 0.6 })); },

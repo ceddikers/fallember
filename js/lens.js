@@ -59,7 +59,10 @@ const Lens = {
 
   // Puts the scene on ctx (the page's canvas, in device pixels). o: tilt (blur amount), dim, sat
   end(ctx, o = {}) {
-    if (this.gl === undefined) this.gl = initLensGL();
+    // (2026-12-30: a graphics card that was taken away, by a driver restart or the computer's sleep, is asked again, a few times with some seconds between. Until now
+    // the game stayed without its light and blur for good, and now that the card is set up under the title already, there is more time for that to happen)
+    if (this.gl && this.gl.gl.isContextLost() || this.gl === null && this.lost) { const now = performance.now(); if (!this.lost) this.lost = { n: 0, at: now }; else if (this.lost.n < 6 && now - this.lost.at > 1500 * (this.lost.n + 1)) { this.lost.n++; this.lost.at = now; this.gl = undefined; } }
+    if (this.gl === undefined) { this.gl = initLensGL(this.early); this.early = null; if (this.gl && !this.gl.gl.isContextLost()) this.lost = null; }
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
@@ -174,23 +177,26 @@ const LENS_FS = {
     }`,
 };
 
-function initLensGL() {
+// (2026-12-30) The graphics card's programs, asked for and not waited for: asking whether one is done stops the page until it is (a fifth of a second
+// and more for all four, and that was the first picture of the town or of a fight). startLensGL, while the title is up; initLensGL, when they're needed.
+function startLensGL() {
+  const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, vs = sh(gl.VERTEX_SHADER, LENS_VS), all = {};
+  for (const k in LENS_FS) {
+    const p = gl.createProgram(), fs = sh(gl.FRAGMENT_SHADER, LENS_FS[k]);
+    gl.attachShader(p, vs); gl.attachShader(p, fs); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); all[k] = [p, vs, fs];
+  }
+  return { canvas, gl, all, ext: gl.getExtension('KHR_parallel_shader_compile') };
+}
+function initLensGL(early) {
   try {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
-    if (!gl) return null;
-    const sh = (type, src) => {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-      return s;
-    };
-    const vs = sh(gl.VERTEX_SHADER, LENS_VS), P = {};
+    const E = early && !early.gl.isContextLost() ? early : startLensGL(); if (!E) return null;
+    const { canvas, gl } = E, P = {};
     for (const k in LENS_FS) {
-      const p = gl.createProgram();
-      gl.attachShader(p, vs); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, LENS_FS[k]));
-      gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const [p, vs, fs] = E.all[k];
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(vs) || gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(p));
       const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
       for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
       P[k] = { p, u };
@@ -284,3 +290,18 @@ function drawLensGL(L, S, tw, th, o) {
   for (let n = 1; n < 4; n++) bind(n, null);
   gl.activeTexture(gl.TEXTURE0);
 }
+
+// While the title is up: asked for once the page has settled, and looked after every half second until they're done. Then they're set up,
+// and used once on a picture that goes nowhere (a card only finishes a program when it first draws with it)
+Lens.warm = function () {
+  if (this.gl !== undefined || this.early !== undefined) return;
+  try { this.early = startLensGL(); } catch (e) { this.early = null; }
+  if (!this.early || !this.early.ext) return;
+  const look = () => {
+    const E = this.early; if (!E || this.gl !== undefined) return;
+    if (!Object.values(E.all).every(q => E.gl.getProgramParameter(q[0], E.ext.COMPLETION_STATUS_KHR))) { setTimeout(look, 500); return; }
+    this.gl = initLensGL(E); this.early = null;
+    if (this.gl && this.c) try { const w = Math.round(VW * view.s), k = Math.min(1, 2560 / w); drawLensGL(this.gl, this, Math.round(w * k), Math.round(Math.round(VH * view.s) * k), {}); } catch (e) { console.warn('Lens warm-up:', e.message); }
+  };
+  setTimeout(look, 500);
+};

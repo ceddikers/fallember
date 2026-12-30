@@ -173,6 +173,34 @@ const TalkBust = {
 };
 TalkBust.sheet();
 
+// (plan 104) The one who talks is alive on their box: they lean in as their turn comes, breathe, and their head goes with their
+// words (loud and quick when they laugh or shout, hardly at all when they're sad). Whole pixels only, so the art stays sharp.
+// n: how many letters are out so far, text: the line. Without them they only breathe. { x, y, breath }
+const TALK_VOICE = { shout: 2, laugh: 2, laughing: 2, giggle: 2, surprised: 1.6, happy: 1.3, grin: 1.2, angry: 1.4, pout: 1.2, sad: 0.35, quiet: 0.3, hurt: 0.4, tired: 0.4, deadpan: 0.4, sulking: 0.4, cold: 0.5, worried: 0.8 };
+TalkBust.life = function (who, mood, right, n, text) {
+  const t = App.wall, still = { x: 0, y: 0, breath: 0 };
+  if (typeof uiMotion === 'function' && !uiMotion()) return still;
+  const v = TALK_VOICE[mood] ?? 1, breath = Math.sin(t * Math.PI * 2 / (v < 0.6 ? 4.8 : 3.8) + who.length) > 0.15 ? 1 : 0;
+  if (n === undefined) return { x: 0, y: 0, breath };
+  let A = this.on;
+  if (!A || A.who !== who || A.right !== right || t - A.last > 0.5 || t < A.last) A = this.on = { who, right, mood, at: t, turn: -9, last: t };
+  if (A.mood !== mood) { A.mood = mood; A.turn = t; }
+  if (A.text !== text) { A.text = text; A.line = t; }
+  A.last = t;
+  // coming in: from the side, and up behind the box
+  const k = Math.pow(1 - clamp((t - A.at) / 0.24, 0, 1), 3);
+  let x = -9 * k, y = 5 * k;
+  // the face changes in the middle of what they say: a small dip, or a start
+  const m = (t - A.turn) / 0.26;
+  if (m >= 0 && m < 1) y += (v >= 1.4 ? -3 : 2) * Math.sin(Math.PI * m);
+  // their voice, while the words are coming; it rests at a comma and at the end of a sentence
+  if (n > 0 && text && n < text.length && !/[,.!?…:;]/.test(text[n - 1] || '')) {
+    const u = t - A.line, w = Math.abs(Math.sin(u * 7.1 + 0.6 * Math.sin(u * 2.3)));
+    y -= w * v > 0.62 ? (w * v > 1.55 ? 2 : 1) : 0;
+  }
+  return { x: Math.round(right ? -x : x), y: Math.round(y), breath };
+};
+
 function uiTalkBust(who, mood, right, slabTop, o = {}) {
   const L = TalkBust.layout()[who];
   if (!L) return false;
@@ -181,14 +209,23 @@ function uiTalkBust(who, mood, right, slabTop, o = {}) {
   const g = UI.g, W = TalkBust.W, H = TalkBust.H, flip = right ? L.face === 1 : L.face === -1;
   // (the user: "behind it slightly, a bit bigger", then "raise them a bit so it shows some body": drawn before the box,
   // the waist sunk behind it; clipped at its top edge, since the box is a little see-through)
-  const x = Math.round(right ? AW - 28 - W : 28), y = Math.round(slabTop - H + 30 + (o.dy || 0));
+  const life = TalkBust.life(who, mood, right, o.n, o.text);
+  const x = Math.round(right ? AW - 28 - W : 28) + life.x, y = Math.round(slabTop - H + 30 + (o.dy || 0)) + life.y;
   g.save();
   if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
   g.beginPath(); g.rect(0, 0, AW, Math.round(slabTop) + 2); g.clip();
-  if (flip) { g.translate(x + W + 2, y); g.scale(-1, 1); g.drawImage(c, 0, 0); }
-  else g.drawImage(c, x - 1, y);
+  if (flip) { g.translate(x + W + 2, y); g.scale(-1, 1); } else g.translate(x - 1, y);
+  uiBreathing(g, c, 0, 0, c.width, c.height, life.breath);
   g.restore();
   return true;
+}
+
+// a picture of somebody from the waist up, drawn at x, y in w by h, with everything above the waist `up` pixels higher
+function uiBreathing(g, im, x, y, w, h, up) {
+  if (!up) { g.drawImage(im, x, y, w, h); return; }
+  const cut = Math.round(h * 0.7), low = cut - up, s = (im.naturalHeight || im.height) / h, iw = im.naturalWidth || im.width;
+  g.drawImage(im, 0, low * s, iw, (h - low) * s, x, y + low, w, h - low);
+  g.drawImage(im, 0, 0, iw, cut * s, x, y - up, w, cut);
 }
 
 // ---------------------------------------------------------------- the rest of the generated art (2026-12-05)

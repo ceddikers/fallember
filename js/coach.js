@@ -87,7 +87,7 @@ const COACH = {
   ] },
   unmask: { who: 'duelist', face: 'smirk', title: 'MASK OFF', pages: [
     'Five Marks. The mask comes off.',
-    'For a few turns my crits hit much harder. I can\'t make new Marks until it goes back on, so spend them.',
+    'For a few turns my crits hit much harder. My skills can\'t add Marks until it goes back on, so spend them.',
   ] },
   study: { who: 'archer', face: 'grin', title: 'STUDY', pages: [
     { say: 'STUDY: a CLEAN shot marks an enemy.', at: 'menu:skills' },
@@ -352,6 +352,13 @@ const ROAD_HINTS = {
 // does: these were in one line with Analyze and turn speed, one a fight, 45 seconds apart. They come first now, 12 seconds apart, two a fight.
 const COACH_CORE = new Set(['skills', 'boons', 'heat', 'stagger', 'dodge', 'brace', 'counter', 'elements', 'items']);
 const TIP_LIFE = 6, TIP_GAP = 45, CORE_GAP = 12;
+// A lesson can be replayed after changing controls. Resolve the keys when
+// reading the page so text, typewriter length and glossary all agree.
+function coachPage(p) {
+  const page = typeof p === 'string' ? { say: p } : p;
+  const say = App.padUsed ? padWords(page.say) : keyWords(page.say.replace(/\b[QWER]\b/g, shownKey));
+  return say === page.say ? page : { ...page, say };
+}
 // does anyone here hold a boon that works off Brace
 function braceBoon(k) { return typeof Run !== 'undefined' && !!Run.s && (Run.s.boons || []).some(e => { const B = boonOf(e), w = typeof boonWho === 'function' ? boonWho(e) : null; return B && /\bbrac/i.test(boonTextOf(e, 1) || '') && (!w || w === 'any' || w === k); }); }
 const Coach = {
@@ -588,7 +595,7 @@ const Coach = {
       if (Town.mode === 'street' && Bank.runs > 0 && Bank.embers > 0) this.file('embers');
     }
   },
-  page() { return this.on.pages[this.on.i]; },
+  page() { return coachPage(this.on.pages[this.on.i]); },
   typed() { return Math.min(this.page().say.length, Math.floor((App.wall - this.on.t0) * 60 * textK())); },
   // Space (or a click) reads on; Shift skips the rest. Every other key waits.
   key(code) {

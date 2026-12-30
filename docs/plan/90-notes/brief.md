@@ -1,0 +1,124 @@
+# Areas 1 to 3 again: the brief (read all of it)
+
+The game is Fallember, a JRPG roguelike in plain JS and canvas: `C:\Users\Cedef\OneDrive\Documents\games im making\hyuugame` (no build step, scripts share one scope). In Git Bash: `/c/Users/Cedef/OneDrive/Documents/games im making/hyuugame`.
+`W` below is `C:/Users/Cedef/AppData/Local/Temp/claude/s/296202337210/scratchpad/love`.
+
+The user has just played the Arena (`js/foes/ar-*.js`) and said: **"i can tell a lot of love was put into these fights - can you continue and go back to areas 1-3 and give those fights the same love? animations, vfx, naturalness etc"**
+
+So: same creature, same rules, but everything you see and hear when it fights is done again at the Arena's level.
+
+## 1. What's wrong with the old ones (seen on strips of every move)
+1. **The body hardly changes.** It trots up, touches somebody, trots home. The wind-up has the same outline as standing. At the size it's played you can't tell two moves apart until the hit.
+2. **Every hit looks alike.** A spiky star or a pale crescent out of a shared drawer (`js/foeboost.js`), whatever the move was.
+3. **The place doesn't notice.** A 300 kilo boar stamps and the ground stays as it was.
+4. **No moment.** Nothing in the fight is a picture you'd remember.
+5. Some bodies are dark lumps: the legs, the head and the weapon don't read against the ground.
+
+## 2. What "the same love" means here
+- **Three strong outlines per move:** gather, strike, follow-through. Someone who sees only the black outline of the wind-up can say which move is coming. Every move in a kit has its own gather, its own way there (run, leap, slide, burrow, circle, drop, roll), its own rhythm in the body and its own way home.
+- **The body does it, weight first, weapon last.** Feet planted when they carry weight, spine bends, the shoulders lead, the head turns before the body does. Loose parts (mane, tail, straps, cloth, sacks) come after and settle late. Animals move like the real animal: look at how a boar, a mole, an otter, a stag, a bat really does it, with real joints. No sliding, no teleports, no pose that just appears.
+- **A strike in five beats:** settle at the ready spot, pull back hard and shake a little (about 0.2 s), snap through in 0.08 to 0.12 s with an ease-IN (never slowing into the hit), stick and quiver about 0.14 s, rebound the way it came. The striking part (tusk, claw, wheel, blade, never the shaft) is IN the fighter at the moment of the hit, about 20 px up from their feet. Measure it.
+- **Each move's hit has a shape of its own, made of what that enemy is** (torn turf and roots, splinters, grit, mist torn open, sparks off a grindstone, ink, scales). ONE big shape per hit, behind whoever is hit, open inside, lit on one side, under about 5,500 px at its peak (6,500 for a boss's last hit), gone in about half a second. Several hits in one move grow. No spreading rings, no stars, no closed circles, no even fans of spikes, no pale fills (they burn out white under the bloom: fill with dark and middle tones, white only on thin edges).
+- **The place answers.** Ground breaks, furrows stay for a few seconds and fade, puddles splash, leaves lift, lamps swing, dust hangs. Made of that field's own colors.
+- **One moment.** One move per enemy (the biggest or heaviest one it has) where for a second the whole picture is theirs: composition, light, camera, the place. A common one's moment can be short. An elite's and a boss's must be something you'd describe to a friend.
+- **Life between moves:** idle with character and real breathing, a glance at whoever aims at it, a hurt that shows where it was hit, its own arrival and its own fall with weight.
+- **Sound:** every wind-up and every hit has its own sound, on the contact. Same loudness as now.
+- **Calm where it's calm.** Threat first, never a joke. Nothing flickers or fidgets.
+
+**The worked example for this whole job is the Tusker: `js/foes/re-tusker.js`, pictures `W/out/new/tk3.jpg`, `tk4.jpg`, `life-tklife2.jpg`, before: `W/out/tusker.jpg`. Read section 8 first.** Good examples from the Arena (look at the picture, then at the code): `W/out/arHare_1.jpg`, `W/out/arWeir_1.jpg`, `W/out/arStag_1.jpg`, `W/out/arGale_1.jpg`; code `js/foes/ar-stag*.js` (a real animal: joints, coat of lit strokes, crowd), `js/foes/ar-gale*.js` and `ar-weir*.js` (people), `js/foes/ar-hare*.js`, `ar-mammoth*.js` (weight and ground).
+
+## 3. What must stay the same
+- **The rules.** Number of hits, gaps between hits, damage, who's hit, statuses, AI, health, names, costs. The game is balanced and players have learned the timing. `node W/rules.js KIND` must say "no rule changed". The only freedom: if a move has no room for a readable wind-up you may put up to 0.4 s in front of its FIRST hit, by moving everything in it by the same amount.
+- **Who it is.** Same creature, same colors, same size on the stage, same weapon. The user approved nearly all these looks. You may paint the body better (real joints, lit edges, dense strokes, clearer head and weapon) when the old drawing is what holds the motion back. Then it must be recognisably the same one, and everything that uses its drawing elsewhere (turn order face, Archive, cutscenes, recolored cousins, Three Pots cards) must still work: grep `ART.KIND` first.
+- **No mouth, teeth or grin** on any sprite, also not in an attack pose.
+- Timing is the player's job: marks show who, never when. No freeze to bait a press. No countdown effects.
+- Everyone who is hit stays visible. Effects go behind them.
+- Reduced motion (`Settings.motion === 'reduced'`) still plays right.
+
+## 4. Files
+- Its rules file (`js/foes/KIND-moves.js`, for the oldest ones `js/moves.js` or `js/foes/more-moves.js`): you may change `lead`, `keys`, `tail`, `end` and sounds of ITS moves only. It runs in Node: no drawing.
+- **`js/foes/re-KIND.js`** is yours, already loaded LAST by the game and the test pages. Everything new that draws or sounds goes there: poses, body, effects, hit shapes, arrival, fall, idle. What it replaces of the enemy's own old files you may delete from those files once yours works, if nothing else uses it.
+- Several older layers may touch your moves: `js/anim62-*.js`, `js/anim63.js`, `js/animgen.js`, `js/foeboost*.js` (`FOE_SHAPES[move]`), `js/foehitsnd.js` (`FOE_HIT_SND`), `js/foerhythm.js`, `js/stir.js`, `js/breath.js`, `js/foeboost-more.js`. `grep -n "\bMOVEID\b" js/*.js js/foes/*.js` first, and make sure an old effect doesn't play on top of your new one. Turn it off from your own file (`FOE_SHAPES.moveId = null` or your own function), don't edit those shared files.
+- **Touch nothing else.** Other sessions and Codex are working in this folder on uncommitted files. Never area 6's files, `js/arena*.js`, `js/foes/ar-*.js`, `js/duo-*.js`, `js/pair*.js`, `js/team*.js`, `tools/threepots*`, `CLAUDE.md`, `index.html`, docs. No git add, commit, stash, checkout, reset. Delete no file you didn't make.
+- All scripts share one scope. Every new global name starts with `re` + a short prefix of the kind. `node tools/arena-names.js` must say "no name used twice".
+- Only use helpers that are in the online version (`git show HEAD:path | grep name`). Fine to use: `js/boost.js` (bxStroke, bxShard, bxChips, bxPop, bxFade, bxBlaze: note `bxFade(u, from)` is how far GONE a shape is), `js/foeboost.js` (EnPaint.wrap, FOE_SHAPES as a function `(V, o)`), `js/foes/a5-kit.js` (hrStroke, hrBlade, hrSpray, a5Streak, a5Wake, a5Fill, a5Art), `js/foes/a6-kit.js` (a6Pic, a6Rows, a6Turn, a6Tone, a6Night), `js/foes/ar-draw.js` (arBuf), `js/foes/clb-body.js` (clbDo), `js/foes/flatfoot-fx.js` (sfkStand, sfkCam, sfkFrame), `js/fields-arena-kit.js` (arRamp, arPick, arPaint, arN).
+- How these work, with the traps found so far: `W/../../../029233628114/scratchpad/lab/KNOWLEDGE.md`, sections "Code facts", "Drawing kits", "Mistakes made before" and the lessons under "Key Technical Concepts" (105 KB: grep it for what you need, don't read all of it). `docs/plan/77-build-notes.md` and `docs/enemy-checklist.md` hold the user's own words.
+- Painting a body: under about 8 ms, 60 pictures a second. Colors in a `Uint32Array`, no lists per pixel.
+
+## 5. How to work
+1. Look at `W/out/KIND.jpg` (or `KIND_1.jpg`...): every move, eight or sixteen pictures each. Read its files.
+2. Write down for yourself, per move, one sentence for the body, one for the outline of the wind-up, one for what the hit is made of, one for what the place does. The art direction you're given for this enemy comes first. Improve on it where you have a better idea.
+3. Build the body and poses first and look at them in a real fight at the size they're played, before any effect.
+4. Then move by move: motion, then hit, then place, then sound. Film it, look, name the weakest thing, fix it, look again. Three rounds at least for the moment, two for every other move.
+5. Checks (section 6). Report.
+
+**Filming, without a browser** (from the project folder). `nlab.js` runs the real game in Node on a software canvas: the same picture as in Chrome, bloom, blur and color step included, in 15 to 60 seconds. It takes no browser slot. The computer is shared with a running game and several other chats: at most TWO of these commands at once from you (three run at a time in all, the rest wait), few pictures in each, and don't use Chrome at all. A run is stopped after 170 s: then ask for fewer pictures.
+- All moves: `node W/nlab.js W/strip.js --out=W/out/new --arg="kinds=KIND"` (add `moves=a,b`, `who=0|1|2`, `skill=1` for blocked, `rows=2`, `field=ID`, `name=x`). Writes `W/out/new/KIND.png`. Up to about five moves fit in a minute; split longer kits with `moves=`.
+- **Moments, big** (this is where you judge the drawing): `node W/nlab.js W/zoom.js --out=W/out/new --arg="kind=KIND move=ID at=-0.5,-0.15,-0.05,0.03,0.12,0.25,0.5,0.9 [hit=2] [from=0] [on=me] [w=200 h=130 z=2.5] cols=4 name=x"`: `at` is seconds from that hit (with `from=0` from the move's start).
+- Round every hit: `node W/nlab.js W/close.js --out=W/out/new --arg="kinds=KIND moves=ID name=x"`. Arrival, idle, hurt, fall: the same with `mode=life` instead of `moves=`.
+- Poses alone: `node W/nlab.js W/pose.js --out=W/out/new --arg="kind=KIND poses=idle,a,b cols=5 z=3 w=150 h=110 name=x"`.
+- How it was before: `W/out/KIND.jpg` or `KIND_1.jpg`..., or add `--old=W/base/js` to any of these.
+- Put several sheets under each other with Python/PIL if you want to compare them in one look. For any other look write a small script of your own (`LAB.fight`, `LAB.run`, `render(F.t)`, `LAB.grab`, `LAB.sheet`; see `zoom.js`).
+Pictures are for you. Make no films for the user. Keep them in `W/out/new/`.
+
+## 6. Checks, all of them, before you report
+1. `node --check` on every file you changed.
+2. `node W/rules.js KIND`: "no rule changed".
+3. `node tools/arena-names.js`: "no name used twice".
+4. Strips with `skill=0` and with `skill=1`: both look right, nobody snaps, a blocked hit still touches. No page errors.
+5. `node W/ntool.js tools/hitsync.js W/out/new/KIND-sync.json --only=IDS --jobs=1`, then `node tools/hitsync-report.js W/out/new/KIND-sync.json`: nothing of yours lands late or beside them. ("early" is fine where it's only the body or a stamp of its foot that's near them before the hit. A projectile or a blade that arrives early is a fault.)
+6. `node W/ntool.js tools/movecheck.js W/out/new/mc-KIND --only=IDS --nopics --says --jobs=1`, then `node tools/movecheck-report.js W/out/new/mc-KIND`: no errors, nobody off the picture, bodies come home. (`NC_ERR=1` in front of the command shows page errors.)
+7. `node W/nlab.js W/two.js --arg="kinds=KIND"`: two of them in one fight, and beaten in the middle of a move: "nothing broke".
+8. `node W/nlab.js W/perf.js --arg="kinds=KIND"`: attacking costs no more than about 15% over standing. (Node is slower than the game; only compare the two numbers.)
+
+Each command under about a minute. Start no helpers or sub-agents of your own. Close what you start, stop nothing you didn't start.
+
+## 8. How the Tusker was done (do yours the same way)
+Everything is in ONE file, `js/foes/re-KIND.js`, in this order: body, hit shapes, poses and keys, what each move does, arrival and fall, sounds. The old files stay untouched except when a first hit has to move later (then `at` of all its hits in the rules file, all by the same amount).
+- **Shared helpers in `js/foes/re-kit.js`** (read it, it's short; don't change it; if you need something like it but different, make your own in your file):
+  `reDo(V, a, t, due, dir)` gives K with `K.once(key, T, fn)`, `K.play(sound, T, arg)`, `K.hit(i, (blow, x, y, dodged, v) => …)` as blow i lands, `K.live(i)`, `K.tv(blow)`, `K.light(...)`, `K.spray/furrow/trail/brk/dust/jolt`. Always give effects a time and `once`: `actFx` runs every frame.
+  `K.dust` is only good for small things: from R 30 on it looks like a ring of claws. Use `rePuffs` or `reBillow`.
+  `reKeys(id, { lead, blows: [keys of hit 0, …], tail, end })` puts new keys on a move without moving its hits. `rePoses([art, artGC], base, { name: {...} })` adds poses to every drawing of it. `reQuietSnd(ids)` turns the shared hit sounds off. `RE_G()` = five tones of the ground of the field they're in, dark to light. Kinds `reSpray`, `reFurrow`, `reBreak`, `rePrints`, `rePuffs`, `rePebbles`, `gaSkirt`, and **`reBillow`**: ONE body of dust, smoke, fog, steam, flour or snow, soft, lit from above, that swells, rolls and thins out: `{ x, fy, L: [[dx, dy, r, starts at, drift x, drift y]...], T: [five tones, dark to light], grow, thin, lit, hard }`. Place 10 to 40 lumps that overlap by more than half (see `reMlWall` and `reMlCloud` in `re-miller.js`). Never build a cloud out of separate puffs in rows.
+- **Which art object counts:** the picture is drawn from `ART[artOf(kind)]` (that's `ART.xxxGC` if there is one), but `actFx`, `front`, `cineCam`, `hitY` are read from `ART[KITS[kind].art]`. Set things on both. `actFx = yours` replaces the whole old chain, so every move the kind has must be handled in yours, learned ones too (`FOE_LEARN`, `foepair-moves.js`: grep).
+- **Hit shapes:** `FOE_SHAPES[id] = (V, o) => o.put('yourKind', { R, y: 'floor', life })`. o: `i` (which hit), `n`, `last`, `dir`, `g` ('hit', or a block: then it's opened smaller and thrown back by itself), `T`. In your kind: `e.x`, `e.y`, `e.fy` (floor), `e.R`, `e.dir`, `u` (0 to 1), `dt` (seconds). Wrap it in `EnPaint.wrap(...)`, whole pixels, `fxPx(q, x, y, color)`.
+- **Color of a hit:** mostly DARKER than the ground it stands in front of, with one thin lit edge. The Tusker's first turf was as bright as the road and couldn't be seen; then it had too many thin blades and looked like a fern. Heavy things need thick bodies and few strands.
+- **Camera:** `art.wide` = how far the body reaches behind its feet (the old ones were cut off at the right edge while winding up), `art.camTall`, `move.camTall`, and for the moment `ART.x.cineCam = function (V, a, t, c) {...}` with `sfkFrame(V, a, t, c, x0, x1, { from, z, up, ease, min, stay })`.
+- **Animals:** `wndSculpt(groups, ramp, {step, ax, ay, mark})` paints muscles under a coat of lit strokes (`js/foes/wnd-body.js`, and the Tusker's draw). People: see `ar-gale*.js`, `ar-weir*.js`. Keep the old skeleton function where there is one, so all old poses, the idle, the hurt, the fall still work, and look at every one of them again with the new body.
+- **The second worked example is a person: the Millstone Man, `js/foes/re-miller.js`** (pictures `W/out/new/ml1.png`, `zabc.png`, `life-ml.png`, before: `W/out/miller.jpg`). How his body is painted: `a5Mass(parts, ramp, {...})` with capsules `['c', a, b, r0, r1]` and outlines `['p', points, r, f]`, `a5eTrouser`, `a5eSleeve`, `a5Lock` for hair, on the old skeleton (`mlRig`). His own new pose channels (`st`, `sr`, `lv` ...) have a neutral value in every old pose, or they jump. `p.roll`/`p.piv` turn the whole body over (degrees, a point above the feet). `art.state(v, p, t, a)` keeps a pose while a status lasts. `av.ord = { t, y }` in `actFx` puts the enemy behind whoever it hits. Effects with `hitBehind: unit` are drawn just behind that unit; `floor: true` under everybody.
+- **The third worked example, and the best one so far: the Quarry Ox, `js/foes/re-quarryox.js`** (pictures `W/out/new/qx1.png`, `qx2.png`, `qxz1.png`, `qxz2.png`, `qxz4.png`, `life-qx.png`, before: `W/out/quarryox.jpg`). What makes him good: every hit is ONE solid thing you could name (a strip of road standing on its edge behind them, a curl of road planed up like a wood shaving, a cut block that bursts into six cubes), not a spray. Things are drawn as solids with a lit edge, a front and a dark side (`reQxPoly`, `reQxCube`), so they have weight. Small bits come on top, few and square.
+- **More lessons from him:** if the weapon covers the face of whoever is hit, put him behind them for those moments (`av.ord = { t, y: a.target.y - 1 }`). If he stands too close for a long weapon, `adv: 0.84` in the wind-up pose and `0.92` in the strike keep him a bit further off without touching the rules. A curve made of points looks like a zipper: draw lines between them. Something in the ground's own colors can't be seen: give it a dark side and one lit edge. An elbow that ends up above the shoulder with the hand below it is wrong (`reQxElbow`).
+- **Lessons from the Miller:** the ground under somebody is `(b.tgt || a.target).y`, not the `y` that `K.hit` gives you (that's where the blow met them). A thing that tips up has to show its broad side, not its edge. Thin pale lines over a body look like rain: leave them out. Look at the frames +0.03, +0.12, +0.25, +0.5 of every hit big: whoever's hit must be visible in all of them, and the enemy's best pose must not be behind its own dust.
+- `tools/film.html` (the page of hitsync and movecheck) doesn't have every file the game has. If those two say something else than the strips, look for an error in your file there (`NC_ERR=1`). Guard with `typeof X !== 'undefined'`.
+- More looks: see section 5.
+- `node tools/arena-names.js` after you add globals.
+
+## 6b. What's already been used
+`W/DONE.md` lists, for every enemy that's finished, the shape of each hit in a few words. Read it before you design yours: no two enemies may throw up the same picture. When yours is done, add your lines to it (append with `cat >>`, never rewrite the file).
+
+## 7. Report (your final answer is data for the main session, not a message to a person)
+What each move does now in one line, what you're proudest of, what's still weak (honestly), files changed, results of the checks with numbers, and the paths of your final strips.
+
+## 7. Which poses a move really uses (added 2026-12-28)
+Earlier passes swapped many keys to COPIES of poses under other names (`shearCoil63`, `wrHold62w63`, `shearF63lo`). If you change `POSES.shearCoil`, nothing happens on screen. Look first: `node $W/nlab.js $W/keys.js --out=$W/out/new --arg="kind=KIND [moves=a,b]"` prints every key as it is after loading. Then either write `MOVES.x.blows[i].keys = [...]` yourself, or point the keys back at your own poses (see `RESB_POSE` in `js/foes/re-shellbeast.js`).
+`idle.js` (`kind= at=1.2,3.4 [w= h= z= dx= dy= cols= name=]`): what an enemy does while nobody acts.
+
+## 9. Learned since (2026-12-28, thirty enemies later; read it, it saves you a round)
+- **What reads best** is ONE solid plate/slab/sheet with a lit edge, a front with its own structure and a dark side: the Quarry Ox's road on its edge, the Ram's slate plates, the Whelp's standing crust (`reWhPlate`), the Pilgrim's trench with its far edge standing (`rePgTrench` + `rePgPlate`), the Drake's leaning slab (`reDkSlab`), the Kite's wall of rain.
+- **What goes wrong every time:** lumps or puffs with gaps between them look like separate balls (popcorn): overlap and join them or leave them out. Thin separate strands look like wires, claws or brushwood: let them overlap into one torn body. A rolling wave with a straight upright front looks like a box: curve it and tear it. Things in the floor's own colors can't be seen. Speed shear row by row looks like venetian blinds. `reSpray` was changed at 17:30 (short tails, a low body of earth under the grains); look at yours again if you use it.
+- **Small tools** (all through `node $W/nlab.js $W/X.js --time=1 --out=$W/out/new --arg="..."`): `fxone.js` draws one effect kind alone at several moments (`fx= life= at=0.03,0.1 json={"x":0,...no spaces} w= h= z= cols= name=`): design your shapes with it before you put them in a move. `pf.js` (`kind= moves=a,b`) measures how long each effect takes to draw (perf.js mostly measures how busy the computer is). `posecheck.js` finds moves that name poses which don't exist (that crashes the game at js/view.js:382 for lead keys).
+- `reOld(fn, self, args, V, own, o)` in re-kit.js plays a move's old actFx with some effects swapped or left out. `FX_KINDS.reRag` is a torn rag of smoke. `reClearK()` keeps enemies high up sharp.
+- `for (...) { const n = ... n ... }` where an outer `n` is used earlier in the same block crashes at run time and `node --check` doesn't see it. All scripts share one global scope: before you name a helper `reXyFoo`, grep that no `function reXyFoo` exists already (arena-names.js doesn't see a const against a function).
+- Mostly you're the only helper now: you may use two of the picture commands at once. Queue several with `bash $W/bg.sh "zoom.js kind=.. name=.." "zoom.js ..."` in the background (`export NR_LIMIT=900`) and write on meanwhile.
+- After you there's no separate critic any more; the main session looks at your final pictures. So be your own critic: before you report, go once more through every hit at +0.03, +0.12, +0.25, +0.5 and name the three weakest things honestly in `weak`.
+
+## 10. Learned in the last twenty (2026-12-29)
+- **Storm, dust, smoke walls:** three levels of roundness (turret, billow on it, puff on that) read as a real wall. One pale row in front reads as stones. Folds must be soft (cosine), torn on top; regular hard-lit folds are a radiator. Floor dust is many small squashed puffs, never horizontal dashes (blinds) or a few big flat lumps (carved rock). On red or orange ground take the floor's tones one step darker: the light ones bloom to salmon pink.
+- **Slabs and plates:** layers with jagged sides, one or two uneven top points, height at most 0.8 of the width, rough dark faces, only the top edge lit. Smooth pale plates are shark fins, equal triangles are gravestones, an all-round lit rim is a bowl. Shear them the way the blow went.
+- **Light and cuts:** never a white core (neon tube): mix toward the deep tone, dark lower edge. A bolt has corners: one long leg out, a short one back; a smooth bend is a ribbon. Full-height columns of light: a third of the width, half the life. Everything a cut leaves is spaced by DISTANCE along the path, not by time, or the fast part turns into a comb.
+- **Air and holes:** a dent in the air is filled clearly dark in three steps with light only on the far edge; an outline alone is a loop of wire. Several fat lenses joined make a hole in the world; thin slits have a half-width near 2.
+- **Water, ink, cloth:** ink has hairs the whole length, glints only in the first half, a dry end in single hairs, drips from the lower edge. A cloth is one big stroke of many ribbons with a dark line under each, no white.
+- **Boards** (the last bridge): one plank drawn whole (lit left edge, thickness on the right, nails, raw pale wood where it broke), stood up behind the victim in a tenth of a second and slapped back down, reads at once and belongs to the place.
+- **A sword that stays in a blow** stands BEHIND the victim from the moment of contact. A big straight wedge of shadow: widest in the middle, 3 or 4 tones.
+- **Things that fade:** fade with even steps of transparency (put it back exactly) or tear in big ragged pieces. Dropping single pixels looks like holes.
+- **Traps:** a floor effect thrown every frame from `state` or AFTER is drawn a frame late: use one long-lived effect that works out its own place. Effects for the whole row are `floor: true`, not `hitBehind`. Dust also comes from a body's `state`, so wrap both. Only `function` declarations of other files can be replaced; assigning to another file's `const` throws in the game and `node --check` says nothing: `python $W/constcheck.py` (from the project folder) lists every such place in the re-files; `turn`, `ring`, `tail`, `under`, `fall`, `line` in it are local names and fine. Judge hits with `skill=0`: `skill=1` draws the game's own rings over everything.
+- `zoom.js` also takes `pre=JS` (before the fight is made, `def` is its table) next to `set=JS` (after).

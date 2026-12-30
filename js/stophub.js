@@ -157,6 +157,17 @@ const HUB_ICONS = {
     P.rect(16, 16, 1, 12, '#4a1216');
     hubFlame(P, 16, 14, 5, 13, ['#fff2cc', '#ffc062', '#ff7a2a', '#c8401c']);
   },
+  // two links, one passing over the other
+  bond: P => {
+    const gold = ['#fff4bc', '#eaae4b', '#9e5428'], blue = ['#dbeeff', '#75aada', '#385784'];
+    for (const [x, y, c] of [[11, 18, gold], [21, 14, blue]]) {
+      P.ell(x, y, 9, 9, c);
+      P.ell(x, y, 5, 5, '#21151e');
+      P.rect(x - 5, y - 6, 3, 2, c[0]);
+    }
+    P.line(18, 15, 18, 20, '#eaae4b', 2);
+    P.line(16, 15, 16, 19, '#fff4bc', 1);
+  },
   // two speech bubbles
   talk: P => {
     P.ell(12, 12, 10, 7, ['#fff4dc', '#e6d6b8', '#b8a688']); P.tri(6, 16, 11, 17, 4, 23, '#e6d6b8');
@@ -199,9 +210,10 @@ function hubIcon(id) {
 function hubSec(mode, r) {
   if (mode === 'shop') return r.boon ? 'boons' : r.label === 'Leave' ? 'leave' : 'supplies';
   const l = r.label || '';
+  if (l === 'Bond talk') return 'bond';
   return l.startsWith('Sleep') ? 'sleep' : l.startsWith('Rest') ? 'rest' : l.startsWith('Train') ? 'train' : l === 'Talk' ? 'talk' : l === 'Lineup' ? 'lineup' : l === 'Gear' ? 'gear' : l === 'Skills' ? 'skills' : l === 'Go home' ? 'home' : 'other';
 }
-const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 'Rest', train: 'Train', talk: 'Talk', lineup: 'Lineup', gear: 'Gear', skills: 'Skills', home: 'Go home', sleep: 'Sleep' };
+const HUB_NAMES = { boons: 'Boons', supplies: 'Supplies', leave: 'Leave', rest: 'Rest', train: 'Train', bond: 'Bond', talk: 'Talk', lineup: 'Lineup', gear: 'Gear', skills: 'Skills', home: 'Go home', sleep: 'Sleep' };
 
 // The run already starts the first PARTY_MAX companions and keeps battle swaps.
 // Move the complete fighters so HP, charge and tempered gear stay with them.
@@ -511,6 +523,7 @@ const CampLineup = {
         return [{ text: full ? 'Everyone is already at full HP' : !r.heal ? 'Resting heals nothing with Burning Pact' : tile.id === 'sleep' ? 'Everyone heals in full' : 'Each fighter recovers ' + Math.round(r.heal * 100) + '% of max HP' }, { text: then, col: HY.dim }];
       }
       if (tile.id === 'train') return [{ text: 'Gain one random boon for this run instead of healing.' }];
+      if (tile.id === 'bond') return [{ text: r.sub }, { text: 'One bond talk per campfire.', col: HY.dim }];
       if (tile.id === 'talk') return [{ text: 'Talk to the party before leaving camp.' }];
       if (tile.id === 'lineup') return [{ text: 'Choose who starts the next fight and who waits on the bench.' }];
       if (tile.id === 'gear') return [{ text: 'Equip gear and found relics for this run only.' }];

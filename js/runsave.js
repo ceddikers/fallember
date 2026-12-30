@@ -21,7 +21,27 @@ const RunSave = {
   key() { return this.keyOf(typeof Slots !== 'undefined' ? Slots.cur() : 1); },
   read(n) { try { const d = JSON.parse(localStorage.getItem(n != null ? this.keyOf(n) : this.key()) || 'null'); return d && d.s && d.bank ? d : null; } catch (e) { return null; } },
   has() { return !!this.read(); },
-  clear(n) { if (!Store.canWrite) return; try { localStorage.removeItem(n != null ? this.keyOf(n) : this.key()); } catch (e) { /* none */ } },
+  store(d) {
+    if (!Store.canWrite) return false;
+    try { return Slots.write(this.key(), d == null ? null : JSON.stringify(d)); }
+    catch (e) { return Slots.fail(this.key()); }
+  },
+  clear() { return this.store(null); },
+
+  // A victory opens the reward page inside afterFight. Hooks can still add
+  // gold, relics or a trade before the next frame, even during a chest reveal.
+  // Keep the immediate save and refresh it only if that offer changed.
+  finishReward(s, reward) {
+    const slot = this.key();
+    Promise.resolve().then(() => {
+      if (Run.s !== s || RunUI.reward !== reward || this.key() !== slot || App.screen !== 'run' ||
+          !['reward', 'chest'].includes(RunUI.mode)) return;
+      const d = this.read();
+      if (d?.at?.kind !== 'reward' || d.at.after || d.s.seed !== s.seed) return;
+      if (d.s.gold !== s.gold || JSON.stringify(d.at.reward) !== JSON.stringify(reward))
+        this.write({ kind: 'reward', reward });
+    });
+  },
 
   // An act boss can lead into a long scene before the reward page saves.
   // Let the other afterFight hooks finish adding gold and labelling the pact.
@@ -66,9 +86,10 @@ const RunSave = {
     if (s.result && !(s.result === 'won' && at.kind === 'ending' && s === this.endingRun)) return;
     try {
       const run = Object.assign({}, s, { r: s.r && s.r.state ? s.r.state() : 0 });
-      localStorage.setItem(this.key(), JSON.stringify({ v: VERSION, when: Date.now(), area: App.area || 1, seed: App.seed, at, s: run, bank: Bank.data() }));
+      if (!this.store({ v: VERSION, when: Date.now(), area: App.area || 1, seed: App.seed, at, s: run, bank: Bank.data() })) return false;
       this.shownAt = App.wall;
-    } catch (e) { /* no storage */ }
+      return true;
+    } catch (e) { return Slots.fail(this.key()); }
   },
 
   // (2026-12-15) The user picked "a small ember that glows in a corner for a moment whenever the run saves". It lights in the
@@ -77,7 +98,7 @@ const RunSave = {
   MARK: { wait: 0.45, in: 0.25, hold: 1.5, out: 0.6 },
   drawMark(g) {
     const M = this.MARK, age = App.wall - this.shownAt - M.wait, end = M.in + M.hold + M.out;
-    if (age < 0 || age > end || App.screen !== 'run') return;
+    if (age < 0 || age > end || App.screen !== 'run' || Slots.stale || Slots.errors.size) return;
     const a = age < M.in ? age / M.in : age > M.in + M.hold ? 1 - (age - M.in - M.hold) / M.out : 1;
     const x = AW - 16, y = 1, sway = Math.round(Math.sin(App.wall * 9) * 0.8), lick = Math.sin(App.wall * 13) > 0.3 ? 1 : 0;
     g.save(); g.globalAlpha = clamp(a, 0, 1);
@@ -99,13 +120,34 @@ const RunSave = {
   bankBack() {
     const d = this.read();
     if (!d || !Store.canWrite || d.at?.kind === 'ending') return;
-    try { localStorage.setItem(Bank.key, JSON.stringify(d.bank)); } catch (e) { /* none */ }
+    Slots.write(Bank.key, JSON.stringify(d.bank));
+  },
+
+  // Older town saves didn't serialize gear numbers. Their camp copies did.
+  // Match each copy to one piece, preferring the equipped ones and the same temper.
+  // String IDs are temporary loans or newly found relics, never pieces from home.
+  repairGear(s) {
+    if (!Array.isArray(s.spareGear)) return;
+    const party = [s, ...s.party], here = new Set(['hero', ...s.party.map(p => p.kind)]);
+    const free = Bank.gear.filter(p => !Bank.wearer(p.uid) || here.has(Bank.wearer(p.uid)));
+    function match(p) {
+      if (!Number.isInteger(p.uid)) return true;
+      const possible = free.filter(q => q.id === p.id);
+      const piece = possible.find(q => q.uid === p.uid && q.lv === p.lv) ||
+        possible.find(q => q.lv === p.lv) || possible.find(q => q.uid === p.uid) || possible[0];
+      if (!piece) return false;
+      p.uid = piece.uid; free.splice(free.indexOf(piece), 1);
+      return true;
+    }
+    for (const member of party) member.gear = member.gear.filter(match);
+    s.spareGear = s.spareGear.filter(match);
   },
 
   // back onto the road where it was left
   resume() {
     const d = this.read(); if (!d) return false;
     const s = d.s; s.r = makeRng(s.r >>> 0);
+    if (!d.bank.uid) this.repairGear(s);
     Run.s = s; App.area = d.area || 1; App.seed = d.seed; App.runKind = null;
     const at = d.at || { kind: 'map' }, n = at.node && s.map.nodes[at.node];
     if (at.kind === 'ending' && at.after && s.result === 'won') {
@@ -115,6 +157,9 @@ const RunSave = {
     }
     if (at.kind === 'reward' && at.reward) {
       RunUI.reward = at.reward;
+      // Older saves made inside a shop's swap screen did not include its
+      // remaining stock. Keep supplies and the exit usable in those saves.
+      if (at.reward.backTo === 'shop') RunUI.shop = [];
       if (at.after && typeof Cutscene !== 'undefined') {
         // Replay just the scene. The win, drops and next camp are already in s.
         if (typeof BigFind !== 'undefined') BigFind.next = at.find || null;
@@ -136,6 +181,13 @@ const RunSave = {
 {
   const enter0 = Run.enter;
   Run.enter = function (n) { RunSave.write({ kind: 'enter', node: n.id }); return enter0.apply(this, arguments); };
+  const after0 = Run.afterFight;
+  Run.afterFight = function () {
+    const previous = RunUI.reward, r = after0.apply(this, arguments);
+    if (Store.canWrite && this.s && !this.s.result && RunUI.reward && RunUI.reward !== previous)
+      RunSave.finishReward(this.s, RunUI.reward);
+    return r;
+  };
   const end0 = Run.endRun;
   Run.endRun = function () { const r = end0.apply(this, arguments); RunSave.clear(); return r; };
   const open0 = RunUI.open;
@@ -143,7 +195,9 @@ const RunSave = {
     const r = open0.apply(this, arguments);
     if (Run.s && !Run.s.result) {
       if (this.mode === 'map') RunSave.write({ kind: 'map' });
-      else if (this.mode === 'reward' && this.reward) { try { RunSave.write({ kind: 'reward', reward: JSON.parse(JSON.stringify(this.reward)) }); } catch (e) { /* a reward that can't be written keeps the save before it */ } }
+      // Shop services reuse the reward UI. Keep the checkpoint at shop entry,
+      // with the original wares, just as when buying a boon or a bottle.
+      else if (this.mode === 'reward' && this.reward && this.reward.backTo !== 'shop') RunSave.write({ kind: 'reward', reward: this.reward });
     }
     return r;
   };
@@ -152,15 +206,13 @@ const RunSave = {
   uiEnd = function (ctx) { if (ctx === App.ctx && UI.g) RunSave.drawMark(UI.g); return uiEnd0.apply(this, arguments); };
   // the town's save, put back to match the run before it is read
   const load0 = Bank.load;
-  Bank.load = function () { RunSave.bankBack(); return load0.apply(this, arguments); };
+  Bank.load = function () { Slots.watch(); RunSave.bankBack(); return load0.apply(this, arguments); };
   // Continue (or a slot just chosen) goes back onto the road
   const start0 = Title.start;
-  Title.start = function () { if (RunSave.has() && Bank.story.intro) { Sfx.play('ui'); if (RunSave.resume()) return; } return start0.apply(this, arguments); };
-  // a slot wiped or deleted takes its run with it; a slot's card says it is on the road
+  Title.start = function () { if (Slots.stale) return Slots.reload(); if (RunSave.has() && Bank.story.intro) { Sfx.play('ui'); if (RunSave.resume()) return; } return start0.apply(this, arguments); };
+  // A slot's card says it is on the road.
   if (typeof Slots !== 'undefined') {
-    const use0 = Slots.use, rm0 = Slots.remove, info0 = Slots.info;
-    Slots.use = function (n, fresh) { if (fresh) RunSave.clear(n); return use0.apply(this, arguments); };
-    Slots.remove = function (n) { RunSave.clear(n); return rm0.apply(this, arguments); };
+    const info0 = Slots.info;
     Slots.info = function (n) {
       const I = info0.apply(this, arguments), d = I && RunSave.read(n);
       if (d?.at?.kind === 'ending') I.where = 'Area ' + d.area + ' cleared · Story';

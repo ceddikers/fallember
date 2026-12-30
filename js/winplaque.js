@@ -3,11 +3,12 @@
 // banner beside the word, with its name and FIRST WIN the first time, or how many times it has been beaten; across from it, how long
 // the fight took, and any new Yard record. The times are kept in the save (story.fast), from runs only.
 
-// the same enemy in another form (an older look, half of a pair) is one; the Stranger of area 1 and of area 3 share a name and are two
+// An older look or half of a pair is one enemy. Each Stranger has his own encounter.
 const sameFoe = k => k.replace(/(Old|Half)$/, '').replace(/^nobody\d$/, 'nobody');
-// as the Archive and the wall at the Hearth count them: one page for each name, but the two Strangers have one each, told apart by where they are met
-const samePage = (a, b) => KITS[a].name === KITS[b].name && (a === 'strangerII') === (b === 'strangerII');
-const foeLabel = k => KITS[k].name + (k === 'strangerII' ? ', area 3' : k === 'stranger' && Bank.seen.strangerII && Bank.seen.strangerII.met ? ', area 1' : '');
+const strangerArea = { stranger: 1, strangerII: 3, strangerlast: 6 };
+const foePage = k => strangerArea[k] ? k : KITS[k].name;
+const samePage = (a, b) => foePage(a) === foePage(b);
+const foeLabel = k => KITS[k].name + (strangerArea[k] && (k !== 'stranger' || Bank.seen.strangerII?.met || Bank.seen.strangerlast?.met) ? ', area ' + strangerArea[k] : '');
 // how much of an enemy it is: 3 an optional boss, 2 a boss, 1 an elite. The Rival ends two acts (stop: what kind of stop this fight is), and nothing said so
 const foeRank = (k, stop = 'boss') => (typeof ROAD_BOSS !== 'undefined' && ROAD_BOSS[sameFoe(k)] ? 3 : KITS[k].boss || (k === 'rival' && stop === 'boss') ? 2 : ELITE_KIND[k] ? 1 : 0);
 

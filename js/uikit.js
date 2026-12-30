@@ -97,16 +97,18 @@ function bigText(s, n, fill, o = {}) {
   const sh = o.shear || 0, ow = o.outline ? (o.ow || 1) : 0, pad = ow + 1, extra = Math.ceil(Math.abs(sh) * p.w);
   const w = p.w + pad * 2, h = p.h + pad * 2 + extra;
   const dy = x => Math.round(sh < 0 ? extra + sh * x : sh * x);
-  const on = (x, y) => { x -= pad; if (x < 0 || x >= p.w) return false; y -= pad + dy(x); return y >= 0 && y < p.h && p.m[y * p.w + x] === 1; };
   const [c, g] = mk(w, h), img = g.createImageData(w, h), px = new Uint32Array(img.data.buffer);
   const F = packRGB(...cssRGB(fill).slice(0, 3)), O = o.outline ? packRGB(...cssRGB(o.outline).slice(0, 3)) : 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (on(x, y)) { if (!o.hollow) px[y * w + x] = F; continue; }
-    if (!ow) continue;
-    let near = false;
-    for (let j = -ow; j <= ow && !near; j++) for (let i = -ow; i <= ow; i++) if (on(x + i, y + j)) { near = true; break; }
-    if (near) px[y * w + x] = O;
+  // (2026-12-30: the outline spread from the letters a column and a row at a time, not looked for round every dot)
+  const ink = new Uint8Array(w * h), col = ow ? new Uint8Array(w * h) : null;
+  for (let x = 0; x < p.w; x++) {
+    const X = x + pad, y0 = pad + dy(x);
+    for (let y = 0, k = x, i = y0 * w + X; y < p.h; y++, k += p.w, i += w) if (p.m[k] === 1) {
+      ink[i] = 1; if (!o.hollow) px[i] = F;
+      if (ow) for (let j = -ow, q = i - ow * w; j <= ow; j++, q += w) col[q] = 1;
+    }
   }
+  if (ow) for (let i = 0; i < col.length; i++) if (col[i]) for (let j = -ow; j <= ow; j++) if (!ink[i + j]) px[i + j] = O;
   g.putImageData(img, 0, 0);
   const T = { c, w, h, pad, tw: p.w, th: p.h, extra };
   return keepText(textCache2, key, T);
@@ -136,10 +138,14 @@ function slab(g, x, y, w, h, lean, color, tip = 0) {
 // a forged blade: a slab filled row by row in the colour fn(j, h) gives each row (steel bevel on top, a hot edge
 // along the bottom), with the same lean and point as slab()
 function blade(g, x, y, w, h, lean, tip, fn) {
-  for (let j = 0; j < h; j++) {
-    const xo = Math.round(lean * (1 - j / h)), t = tip ? Math.round(tip * Math.abs(j - (h - 1) / 2) / Math.max(1, (h - 1) / 2)) : 0;
-    g.fillStyle = fn(j, h); g.fillRect(Math.round(x) + xo, Math.round(y) + j, Math.round(w) - t, 1);
+  // (2026-12-30: rows that are alike go down as one)
+  const X = Math.round(x), Y = Math.round(y), W = Math.round(w), m = (h - 1) / 2; let j0 = 0, a = 0, b = 0, c = null, j = 0;
+  for (; j < h; j++) {
+    const xo = Math.round(lean * (1 - j / h)), t = tip ? Math.round(tip * Math.abs(j - m) / Math.max(1, m)) : 0, q = fn(j, h);
+    if (j && (xo !== a || t !== b || q !== c)) { g.fillStyle = c; g.fillRect(X + a, Y + j0, W - b, j - j0); j0 = j; }
+    a = xo; b = t; c = q;
   }
+  if (j) { g.fillStyle = c; g.fillRect(X + a, Y + j0, W - b, j - j0); }
 }
 // heated steel: a pale bevel, dark steel going darker, and the cutting edge glowing ember-hot
 const steel = (j, h) => (j === 0 ? '#7e6a66' : j === 1 ? '#45383a' : j >= h - 1 ? HOT[1] : j >= h - 2 ? HOT[2] : j >= h - 3 ? HOT[3] : j < h / 2 ? '#2b2124' : '#211a1c');
@@ -189,23 +195,56 @@ const Sparks = {
 
 // ---------------------------------------------------------------- the backdrop every menu sits on
 
+// (2026-12-30) This ground took 29,000 single dots a picture, most of what every menu cost: 15 to 20 ms on a busy computer. What repeats is kept as pictures
+// and put down whole, dot for dot the same.
+// the band's solid dots: its dither, the hot hairlines and the sparks on them (HOT is the colour of whoever's page it is)
+function bandDots(right, bx, cx, w0) {
+  const M = bandDots.M || (bandDots.M = new Map()), key = (right ? 'r' : 'l') + bx + HOT[3]; let c = M.get(key); if (c) return c;
+  if (M.size > 11) M.clear(); let g; [c, g] = mk(UW, UH);
+  for (let y = 0; y < UH; y++) {
+    const c = cx(y);
+    g.fillStyle = '#28110f'; for (let x = 0; x < 70; x += 2) if (bayer(x + (y & 1), y) < 0.5) g.fillRect(Math.round(c + 50 + x + (y & 1)), y, 1, 1);
+    g.fillStyle = '#6a1c10'; g.fillRect(Math.round(c), y, 1, 1); g.fillRect(Math.round(c + w0), y, 1, 1);
+    if (hash2(y, 3, 1) < 0.12) { g.fillStyle = HOT[3]; g.fillRect(Math.round(c + w0 + 1), y, 1, 1); }
+  }
+  M.set(key, c); return c;
+}
+// one dash of a slash line, rows y0 to y1 of the fifteen that start at top: only so many steps are possible, and each is kept
+function slashDash(g, off, sl, y0, y1, top) {
+  if (y1 <= y0) return; const D = slashDash.D || (slashDash.D = { M: new Map(), n: 0, cg: mk(480, 256) }), at = j => Math.round(off + (top + j) * sl), x0 = at(0), dir = sl < 0 ? -1 : 1;
+  let sig = sl < 0 ? 1 : 0, was = x0; for (let j = 1; j < 15; j++) { const x = at(j); sig = sig << 1 | (x !== was ? 1 : 0); was = x; }
+  let n = D.M.get(sig);
+  if (n === undefined) {
+    if (D.n >= 768) { D.M.clear(); D.n = 0; D.cg[1].clearRect(0, 0, 480, 256); } n = D.n++; D.M.set(sig, n);
+    const q = D.cg[1], ax = (n % 48) * 10 + (dir < 0 ? 9 : 0), ay = Math.floor(n / 48) * 16; q.fillStyle = '#211617'; for (let j = 0; j < 15; j++) q.fillRect(ax + at(j) - x0, ay + j, 1, 1);
+  }
+  const l = dir < 0 ? x0 - 9 : x0; if (l < -10 || l >= UW) return;
+  g.drawImage(D.cg[0], (n % 48) * 10, Math.floor(n / 48) * 16 + y0 - top, 10, y1 - y0, l, y0, 10, y1 - y0);
+}
+// the rows the forge's glow is made of
+function footRows() {
+  if (footRows.c) return footRows.c; const [c, g] = mk(UW, 18), col = ['', '#2a0e0a', '#4a160c'];
+  for (let odd = 0; odd < 2; odd++) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) for (let x = odd; x < UW; x += 2) { const s = (x - odd) & 2 ? b : a; if (s) { g.fillStyle = col[s]; g.fillRect(x, (odd * 3 + a) * 3 + b, 1, 1); } }
+  return (footRows.c = c);
+}
 function backdrop(lean, word, wordAge, wordX, o = {}) {
   const g = UI.g, t = UIK.t;
   if (!o.clear) { g.fillStyle = COAL[0]; g.fillRect(0, 0, UW, UH); }
   // the ember band: a broad cut leaning across the screen, a hot hairline on each side
-  if (o.band !== false) for (let y = 0; y < UH; y++) {
-    const c = lean > 0 ? (o.bandX || 400) - y * 0.55 : (o.bandX || 240) + y * 0.55, w0 = 170;
-    g.fillStyle = o.clear ? 'rgba(21,10,11,0.75)' : '#150a0b'; g.fillRect(Math.round(c), y, w0, 1);
-    g.fillStyle = o.clear ? 'rgba(31,14,14,0.75)' : '#1f0e0e'; g.fillRect(Math.round(c + 26), y, w0 - 52, 1);
-    g.fillStyle = '#28110f'; for (let x = 0; x < 70; x += 2) if (bayer(x + (y & 1), y) < 0.5) g.fillRect(Math.round(c + 50 + x + (y & 1)), y, 1, 1);
-    g.fillStyle = '#6a1c10'; g.fillRect(Math.round(c), y, 1, 1); g.fillRect(Math.round(c + w0), y, 1, 1);
-    if (hash2(y, 3, 1) < 0.12) { g.fillStyle = HOT[3]; g.fillRect(Math.round(c + w0 + 1), y, 1, 1); }
+  if (o.band !== false) {
+    const cx = y => (lean > 0 ? (o.bandX || 400) - y * 0.55 : (o.bandX || 240) + y * 0.55), w0 = 170;
+    // (two see-through fills, rows that are alike as one; everything solid on them comes from a picture)
+    for (const [col, dx, w] of [[o.clear ? 'rgba(21,10,11,0.75)' : '#150a0b', 0, w0], [o.clear ? 'rgba(31,14,14,0.75)' : '#1f0e0e', 26, w0 - 52]]) {
+      g.fillStyle = col; let y0 = 0, a = Math.round(cx(0) + dx);
+      for (let y = 1; y <= UH; y++) { const b = y < UH ? Math.round(cx(y) + dx) : NaN; if (b !== a) { g.fillRect(a, y0, w, y - y0); y0 = y; a = b; } }
+    }
+    g.drawImage(bandDots(lean > 0, o.bandX || (lean > 0 ? 400 : 240), cx, w0), 0, 0);
   }
   // thin slash lines drifting along the band
   g.fillStyle = '#211617';
   for (let k = 0; k < 6; k++) {
     const off = ((t * (10 + k * 3) + k * 151) % 820) - 90;
-    for (let y = 0; y < UH; y++) if ((y + k * 7) % 23 < 15) g.fillRect(Math.round(off + (lean > 0 ? -y * 0.55 : y * 0.55)), y, 1, 1);
+    for (let y = -((k * 7) % 23); y < UH; y += 23) slashDash(g, off, lean > 0 ? -0.55 : 0.55, Math.max(0, y), Math.min(UH, y + 15), y);
   }
   // the giant word behind everything, cropped by the screen, drifting
   if (word) {
@@ -217,8 +256,10 @@ function backdrop(lean, word, wordAge, wordX, o = {}) {
     // the forge's glow coming up from below the screen, dithered, breathing slowly
     const br = 0.85 + Math.sin(t * 1.3) * 0.15;
     for (let y = UH - 70; y < UH; y++) {
-      const d = (y - (UH - 70)) / 70 * br;
-      for (let x = (y & 1); x < UW; x += 2) if (bayer(x, y) < d * 0.75) { g.fillStyle = bayer(x + 1, y) < d * 0.3 ? '#4a160c' : '#2a0e0a'; g.fillRect(x, y, 1, 1); }
+      const d = (y - (UH - 70)) / 70 * br, x = y & 1, m = d * 0.75, h = d * 0.3;
+      // (the dither repeats every four dots, so a row is one of a few pictures: which of its two kinds of dots are lit, and how)
+      const a = bayer(x, y) < m ? (bayer(x + 1, y) < h ? 2 : 1) : 0, b = bayer(x + 2, y) < m ? (bayer(x + 3, y) < h ? 2 : 1) : 0;
+      if (a || b) g.drawImage(footRows(), 0, (x * 3 + a) * 3 + b, UW, 1, 0, y, UW, 1);
     }
     // ash: grey flakes falling slowly, the other way from the embers
     for (let i = 0; i < 22; i++) {

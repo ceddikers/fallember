@@ -25,11 +25,11 @@ function pxLine(g, ax, ay, bx, by, color) {
 
 function hexRGB(c) {
   if (typeof c === 'number') return [(c >> 16) & 255, (c >> 8) & 255, c & 255];
-  let s = c.replace('#', '');
-  if (s.length === 3) s = s.split('').map(x => x + x).join('');
-  const n = parseInt(s, 16);
+  let n = HEX_N.get(c);          // (2026-12-30: the same few hundred colors are read over and over while a place is painted)
+  if (n === undefined) { let s = c.replace('#', ''); if (s.length === 3) s = s.split('').map(x => x + x).join(''); n = parseInt(s, 16); if (HEX_N.size > 5000) HEX_N.clear(); HEX_N.set(c, n); }
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
+const HEX_N = new Map();
 const packRGB = (r, g, b, a = 255) => (((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)) >>> 0;
 const mixRGB = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const rgbHex = c => '#' + c.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
@@ -92,14 +92,22 @@ function prBox(minx, miny, maxx, maxy) {
 function prCap(a, b, ra, rb, R, flat = 1) {
   ra = Math.max(ra, 0.5); rb = Math.max(rb, 0.5);
   const ax = a.x - PR.ox, ay = a.y - PR.oy, dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy || 1e-6;
-  const rm = Math.max(ra, rb) + 1.5;
-  const [x0, y0, x1, y1] = prBox(Math.min(a.x, b.x) - rm, Math.min(a.y, b.y) - rm, Math.max(a.x, b.x) + rm, Math.max(a.y, b.y) + rm);
-  const SW = PR.SW;
+  // The furthest paint is the one-pixel seam. Pixel centres are half a
+  // pixel in from the corners, so rounding outwards still covers ties.
+  const rm = Math.max(ra, rb) + 1, bx = b.x - PR.ox, by = b.y - PR.oy;
+  const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - rm)), x1 = Math.min(PR.w - 1, Math.floor(Math.max(ax, bx) + rm));
+  const y0 = Math.max(0, Math.floor(Math.min(ay, by) - rm)), y1 = Math.min(PR.h - 1, Math.floor(Math.max(ay, by) + rm));
+  // On a long diagonal, only the strip within rm of its infinite line
+  // can be painted. Project that strip onto each row before testing pixels.
+  const SW = PR.SW, diagonal = Math.abs(dx) > 6 && Math.abs(dy) > 6;
+  const slope = diagonal ? dx / dy : 0, reach = diagonal ? rm * Math.sqrt(L2) / Math.abs(dy) : 0;
   for (let y = y0; y <= y1; y++) {
-    const py = y + 0.5;
-    for (let x = x0; x <= x1; x++) {
+    const py = y + 0.5, dotY = (py - ay) * dy, centre = ax + (py - ay) * slope;
+    const left = diagonal ? Math.max(x0, Math.floor(centre - reach)) : x0;
+    const right = diagonal ? Math.min(x1, Math.floor(centre + reach)) : x1;
+    for (let x = left; x <= right; x++) {
       const px = x + 0.5;
-      let t = ((px - ax) * dx + (py - ay) * dy) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      let t = ((px - ax) * dx + dotY) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
       const ex = px - (ax + dx * t), ey = py - (ay + dy * t), r = ra + (rb - ra) * t, d2 = ex * ex + ey * ey;
       const i = y * SW + x;
       if (d2 <= r * r) prPut(i, R, band(ex / r, ey / r, flat));
@@ -116,10 +124,12 @@ function prChain(pts, rs, R, flat = 1) {
 function prEll(c, rx, ry, R, flat = 1) {
   rx = Math.max(rx, 0.5); ry = Math.max(ry, 0.5);
   const cx = c.x - PR.ox, cy = c.y - PR.oy;
-  const [x0, y0, x1, y1] = prBox(c.x - rx - 1.5, c.y - ry - 1.5, c.x + rx + 1.5, c.y + ry + 1.5);
+  const x0 = Math.max(0, Math.floor(cx - rx - 1)), x1 = Math.min(PR.w - 1, Math.floor(cx + rx + 1));
+  const y0 = Math.max(0, Math.floor(cy - ry - 1)), y1 = Math.min(PR.h - 1, Math.floor(cy + ry + 1));
   const SW = PR.SW;
   for (let y = y0; y <= y1; y++) {
     const ny = (y + 0.5 - cy) / ry, oy = (y + 0.5 - cy) / (ry + 1);
+    if (oy < -1 || oy > 1) continue;
     for (let x = x0; x <= x1; x++) {
       const nx = (x + 0.5 - cx) / rx, i = y * SW + x;
       if (nx * nx + ny * ny <= 1) prPut(i, R, band(nx, ny, flat));
@@ -129,6 +139,7 @@ function prEll(c, rx, ry, R, flat = 1) {
 }
 
 // Filled polygon, shaded as if it bulged out from its middle (bulge 0 is flat).
+let PRE = new Float64Array(64 * 8), PRX = new Float64Array(64), PRN = new Int32Array(64);          // (its edges, where they cross a row, and those that pass near it)
 function prPoly(pts, R, bulge = 0.8) {
   const n = pts.length;
   if (n < 3) return;
@@ -137,30 +148,31 @@ function prPoly(pts, R, bulge = 0.8) {
   cx /= n; cy /= n;
   const hx = Math.max(1, (maxx - minx) / 2), hy = Math.max(1, (maxy - miny) / 2);
   const [x0, y0, x1, y1] = prBox(minx - 1.5, miny - 1.5, maxx + 1.5, maxy + 1.5);
-  const SW = PR.SW, ox = PR.ox, oy = PR.oy;
+  if (!(x1 >= x0 && y1 >= y0)) return;
+  const SW = PR.SW, ox = PR.ox, oy = PR.oy, col = PR.col, id = PR.id, cur = PR.cur, Rd = R.d, Rm = R.m, Rl = R.l, Rh = R.h, sep = R.sep;
+  if (PRX.length < n) { PRE = new Float64Array(n * 16); PRX = new Float64Array(n * 2); PRN = new Int32Array(n * 2); }
+  const E = PRE, X = PRX, N = PRN;
+  for (let e = 0, j = n - 1; e < n; j = e++) { const a = pts[e], b = pts[j], q = e * 8, ex = b.x - a.x, ey = b.y - a.y; E[q] = a.x; E[q + 1] = a.y; E[q + 2] = b.y; E[q + 3] = ex; E[q + 4] = ey; E[q + 5] = ex * ex + ey * ey || 1e-6; E[q + 6] = Math.min(a.y, b.y) - 1.01; E[q + 7] = Math.max(a.y, b.y) + 1.01; }
   for (let y = y0; y <= y1; y++) {
-    const py = y + 0.5 + oy;
+    const py = y + 0.5 + oy, row = y * SW, ny = clamp((py - cy) / hy, -1, 1) * bulge * 0.75, n2 = ny * ny;
+    let nc = 0, nn = -1;
+    for (let q = 0; q < n * 8; q += 8) if ((E[q + 1] > py) !== (E[q + 2] > py)) X[nc++] = E[q + 3] * (py - E[q + 1]) / E[q + 4] + E[q];
     for (let x = x0; x <= x1; x++) {
-      const px = x + 0.5 + ox;
+      const px = x + 0.5 + ox, i = row + x;
       let inside = false;
-      for (let i = 0, j = n - 1; i < n; j = i++) {
-        const a = pts[i], b = pts[j];
-        if ((a.y > py) !== (b.y > py) && px < (b.x - a.x) * (py - a.y) / (b.y - a.y) + a.x) inside = !inside;
-      }
-      const i = y * SW + x;
+      for (let k = 0; k < nc; k++) if (px < X[k]) inside = !inside;
       if (inside) {
-        const nx = clamp((px - cx) / hx, -1, 1) * bulge, ny = clamp((py - cy) / hy, -1, 1) * bulge;
-        prPut(i, R, band(nx * 0.75, ny * 0.75, 1));
-      } else if (PR.id[i] && PR.id[i] !== PR.cur) {
-        // the dark line only matters over another part
-        let md = 1e9;
-        for (let e = 0, j = n - 1; e < n; j = e++) {
-          const a = pts[e], b = pts[j], ex = b.x - a.x, ey = b.y - a.y, L2 = ex * ex + ey * ey || 1e-6;
-          let t = ((px - a.x) * ex + (py - a.y) * ey) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
-          const qx = px - a.x - ex * t, qy = py - a.y - ey * t, d = qx * qx + qy * qy;
-          if (d < md) md = d;
+        const nx = clamp((px - cx) / hx, -1, 1) * bulge * 0.75, z = 1 - nx * nx - n2, l = nx * PLX + ny * PLY + (z > 0 ? Math.sqrt(z) : 0) * PLZ;
+        col[i] = l > 0.93 ? Rh : l > 0.68 ? Rl : l > 0.16 ? Rm : Rd; id[i] = cur;
+      } else if (id[i] && id[i] !== cur) {
+        // the dark line only matters over another part: a dot no more than one away from an edge
+        if (nn < 0) { nn = 0; for (let q = 0; q < n * 8; q += 8) if (py >= E[q + 6] && py <= E[q + 7]) N[nn++] = q; }
+        for (let k = 0; k < nn; k++) {
+          const q = N[k], ex = E[q + 3], ey = E[q + 4], ax = px - E[q], ay = py - E[q + 1];
+          let t = (ax * ex + ay * ey) / E[q + 5]; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const qx = ax - ex * t, qy = ay - ey * t;
+          if (qx * qx + qy * qy <= 1) { col[i] = sep; break; }
         }
-        if (md <= 1) prSep(i, R);
       }
     }
   }
@@ -276,14 +288,19 @@ function prStrokes(R, ang, o = {}) {
 // The box that holds the sprite's pixels, with room for its outline.
 function prCrop() {
   const { w, h, SW, col } = PR;
+  // Keep each row's extent for the rim and outline. A raised weapon can
+  // make the overall box much wider than most of the body.
+  if (!PR.left) { PR.left = new Int16Array(PR.SH); PR.right = new Int16Array(PR.SH); }
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
   for (let y = 0; y < h; y++) {
     // Only the first and last painted pixels can extend the box.
     const row = y * SW;
     let left = 0, right = w - 1;
     while (left < w && !col[row + left]) left++;
-    if (left === w) continue;
+    PR.left[y] = left;
+    if (left === w) { PR.right[y] = -1; continue; }
     while (right > left && !col[row + right]) right--;
+    PR.right[y] = right;
     if (left < x0) x0 = left; if (right > x1) x1 = right;
     if (y < y0) y0 = y; y1 = y;
   }
@@ -293,13 +310,22 @@ function prCrop() {
 
 // A one-pixel line around the whole silhouette, coloured rather than black: each pixel takes the
 // colour of the part it borders, darkened, a little less on the side the light comes from.
-function prOutline() {
+function prOutline(cropped = false) {
   const { w, h, SW, col, edge, id } = PR, [bx0, by0, bx1, by1] = PR.b;
   const cn = j => (id[j] === SMEAR ? 0 : col[j]);
   let n = 0;
   if (!PR.ecol) PR.ecol = new Uint32Array(PR.SW * PR.SH);
   for (let y = by0; y <= by1; y++) {
-    for (let x = bx0; x <= bx1; x++) {
+    // The outline reaches one pixel sideways or vertically. Include the
+    // neighbouring rows even where the current row is entirely empty.
+    let left = bx0, right = bx1;
+    if (cropped) {          // Some callers set their own PR.b without running prCrop.
+      left = PR.left[y] - 1; right = PR.right[y] + 1;
+      if (y > by0) { left = Math.min(left, PR.left[y - 1]); right = Math.max(right, PR.right[y - 1]); }
+      if (y < by1) { left = Math.min(left, PR.left[y + 1]); right = Math.max(right, PR.right[y + 1]); }
+      left = Math.max(bx0, left); right = Math.min(bx1, right);
+    }
+    for (let x = left; x <= right; x++) {
       const i = y * SW + x;
       if (col[i]) continue;
       const L = x > 0 ? cn(i - 1) : 0, Rt = x < w - 1 ? cn(i + 1) : 0, U = y > 0 ? cn(i - SW) : 0, D = y < h - 1 ? cn(i + SW) : 0;
@@ -314,11 +340,12 @@ function prOutline() {
 }
 
 // Wash every pixel toward one colour (hit flash, the shade of a spawning body).
-function prTint(rgb, a) {
+function prTint(rgb, a, box) {
   a = clamp(a, 0, 1);
   const { w, h, SW, col } = PR;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  const [x0, y0, x1, y1] = box || [0, 0, w - 1, h - 1];
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
       const i = y * SW + x, c = col[i];
       if (!c) continue;
       const r = c & 255, g = (c >> 8) & 255, b = (c >> 16) & 255;
@@ -381,28 +408,29 @@ function sprKeep(st, outline, tint, rim = '#ffffff') {
     PR.s32 = new Uint32Array(PR.sheet.data.buffer);
   }
   const out = PR.s32, ST = PR.sheet.width, rc = packRGB(...hexRGB(rim));
-  // The rim mask is scratch space, copied to the sheet before the next sprite.
-  const lit = PR.lit || (PR.lit = new Uint8Array(PR.SW * PR.SH));
-  lit.fill(0, 0, w * h);
+  // Rim light follows the unoutlined sprite. Paint its two strips directly
+  // on the sheet so the colour pass never has to copy a full temporary mask.
+  const { id, nr } = PR;
   for (let y = 0; y < h; y++) {
-    const o = (y + y0) * SW + x0;
-    for (let x = 0; x < w; x++) {
-      if (!col[o + x] || PR.id[o + x] === SMEAR || PR.nr[PR.id[o + x]]) continue;
+    const o = (y + y0) * SW + x0, end = PR.right[y + y0] - x0;
+    const left = y * ST + w * 2;
+    out.fill(0, left, left + 2 * w);
+    for (let x = PR.left[y + y0] - x0; x <= end; x++) {
+      if (!col[o + x] || id[o + x] === SMEAR || nr[id[o + x]]) continue;
       const up = y === 0 || !col[o + x - SW];
-      lit[y * w + x] = ((x === 0 || !col[o + x - 1] || (up && x < w / 2)) ? 1 : 0) | ((x === w - 1 || !col[o + x + 1] || (up && x >= w / 2)) ? 2 : 0);
+      if (x === 0 || !col[o + x - 1] || (up && x < w / 2)) out[left + x] = rc;
+      if (x === w - 1 || !col[o + x + 1] || (up && x >= w / 2)) out[left + w + x] = rc;
     }
   }
-  if (tint && tint.in && tint.a > 0) prTint(hexRGB(tint.color), tint.a);          // (2026-12-13: in, only the body: its outline stays dark, or it looks like fog)
-  if (outline) prOutline();
-  if (tint && !tint.in && tint.a > 0) prTint(hexRGB(tint.color), tint.a);
+  if (tint && tint.in && tint.a > 0) prTint(hexRGB(tint.color), tint.a, PR.b);          // (2026-12-13: in, only the body: its outline stays dark, or it looks like fog)
+  if (outline) prOutline(true);
+  if (tint && !tint.in && tint.a > 0) prTint(hexRGB(tint.color), tint.a, PR.b);
   for (let y = 0; y < h; y++) {
     const o = (y + y0) * SW + x0, d = y * ST;
     for (let x = 0; x < w; x++) {
-      const c = col[o + x], m = lit[y * w + x];
+      const c = col[o + x];
       out[d + x] = c;
-      out[d + w + x] = c && PR.id[o + x] !== SMEAR ? SIL : 0;
-      out[d + w * 2 + x] = m & 1 ? rc : 0;
-      out[d + w * 3 + x] = m & 2 ? rc : 0;
+      out[d + w + x] = c && id[o + x] !== SMEAR ? SIL : 0;
     }
   }
   if (!st.c) { st.c = document.createElement('canvas'); st.g = st.c.getContext('2d'); }

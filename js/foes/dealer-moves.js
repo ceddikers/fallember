@@ -259,7 +259,10 @@ if (typeof withParty === 'function') FIGHTS.dealerAct = withParty(FIGHTS.dealer,
     F.extraClock = () => {
       const a = F.act, acting = !!a && a.id === 'dlShow'; if (!dlOf(F)) return null; if (acting) return { card, acting, at: Infinity, wait: Infinity };
       const L = dlLeft(F).filter(q => q !== F.turn || F.phase === 'gap'), d = dlOf(F); if ((d.broken || d.skip || (typeof fxHelpless === 'function' && fxHelpless(d))) && !L.includes(d)) L.push(d);          // (dazed: it waits until he has got up)
-      return { card, at: Math.max(F.now, ...L.map(q => q.next)) + 1e-6, wait: Infinity };
+      // Once everyone has played, fightNextTurn resolves the Showdown
+      // before a regular turn even when that fighter is ready at this instant.
+      const at = L.length ? Math.max(F.now, ...L.map(q => q.next)) + 1e-6 : F.now - 1e-6;
+      return { card, at, wait: Infinity };
     };
     return F;
   };

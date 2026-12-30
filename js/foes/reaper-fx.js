@@ -186,7 +186,7 @@ ART.reaper.actFx = function (V, a, t, due, dir) {
   const home = { sow: 0.9, rise: 1.46, harvest: 1.58 }[id], ZL = B.length ? B[B.length - 1].L : 0; if (home && a.done) { if (due('hp', ZL + home - 0.38)) play('mrpSwish', ZL + home - 0.38, { soft: 1 }); if (due('hl', ZL + home)) { play('mrpStep', ZL + home); dust(v.u.x, v.u.y + 1, ZL + home, 4, 7, 6); } }
   if (ZL && a.done && (id === 'cast' || id === 'mill' || id === 'reap')) { const T = ZL + { cast: 0.6, mill: 0.66, reap: 0.88 }[id]; if (due('hr', T)) play('mrpStep', T, { run: 1 }); }
   if (id === 'sow') {
-    if (due('st', T0 + 0.1)) play('mrpStep', T0 + 0.1); if (due('w0', T0 + 0.6)) play('mrpDraw', T0 + 0.6);
+    if (due('st', T0 + 0.1)) play('mrpStep', T0 + 0.1); if (due('dw', T0 + 0.6)) play('mrpDraw', T0 + 0.6);
     B.forEach((b, i) => {
       const h = tv(b), L = b.L; if (!h || !live(i)) return; if (due('w' + i, L - 0.14)) play('mrpSwish', L - 0.14, { i }); if (!due('b' + i, L)) return; const x = h.u.x, y = h.u.y; play('mrpCut', L, { i });
       Fx.kind('mrpFurrow', { x0: x - dir * (i ? -24 : 34), x1: x + dir * (i ? -30 : 20), y: y + 2 + i * 3, seed: 4 + i * 5, t0: L, life: 1.4 }); nick(h, i, L, dir > 0 ? (i ? -160 : 12) : i ? -20 : 168, 24, 4); light(x, y - 12, 60, L, 0.3, 0.2); shake(L, 3, 0.12);

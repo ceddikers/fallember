@@ -654,8 +654,10 @@ function bondDone(pair) {
 
 // ---------------------------------------------------------------- at the fire: the row
 if (typeof RunUI !== 'undefined') {
-  const rRows = RunUI.rows;
-  RunUI.rows = function () {
+  // The camp tiles and their controls read rawRows. A row added after
+  // the hub has grouped them would be drawn below camp but never selectable.
+  const source = RunUI.rawRows ? 'rawRows' : 'rows', rRows = RunUI[source];
+  RunUI[source] = function () {
     const R = rRows.call(this), s = Run.s;
     if (this.mode !== 'rest' || !s) return R;
     const due = bondDue(s);
@@ -691,7 +693,8 @@ if (typeof CampTalk !== 'undefined') {
   const cKey = CampTalk.key, cEnd = CampTalk.end, cDraw = CampTalk.drawTalk;
   const asking = C => { const L = C.on && C.kind === 'talk' && C.lines[C.i]; return L && L.ask && Math.floor((App.wall - C.lt0) * C.CPS) >= L.text.length ? L : null; };
   CampTalk.askRects = function (L) {
-    const w = 150, h = 18, x = AW - 24 - w, y0 = AH - 92 - 8 - L.ask.length * (h + 4);
+    // Keep the answer buttons opposite the speaker's portrait.
+    const w = 150, h = 18, x = this.bust?.right ? 24 : AW - 24 - w, y0 = AH - 92 - 8 - L.ask.length * (h + 4);
     return L.ask.map((o, i) => [x, y0 + i * (h + 4), w, h]);
   };
   CampTalk.pickAsk = function (L, i) {

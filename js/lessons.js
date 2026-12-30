@@ -158,6 +158,7 @@ const Tutorial = {
     this.from = from || 'street'; this.first = c.required && !Bank.story.tutorial; this.paid = null;
     const def = FIGHTS.lesson = lessonFight(c); App.fight = 'lesson'; App.runKind = 'lesson'; App.overAt = 0;
     beginFight(def, 7, {});
+    App.F.pouch = pouchFill(App.F.mods);
     this.L = App.F.script = makeLessons(App.F, c);
     this.shown = -1; this.said = null; this.lt0 = App.wall;
   },
@@ -177,14 +178,15 @@ const Tutorial = {
       const c = this.course, R = c.reward;
       this.paid = { got: !!(R && L.clean && !courseLearned(c)), clean: L.clean };
       if (L.clean) Bank.story['lesson.' + c.id] = true;
-      if (c.required) Bank.story.tutorial = true;
+      if (c.required) { Bank.story.tutorial = true; delete Bank.story.firstLessonPending; }
       if (this.paid.got) { Bank.embers += R.embers || 0; for (const k in R.items || {}) Bank.add(k, R.items[k]); Sfx.play('ui'); }
       Bank.save();
     }
   },
   // (v0.34.0) when he starts to speak: about a second after the way into the fight has settled
   speakAt(F) { return F.intro ? F.intro.end + 1 : 0; },
-  typed() { return Math.min(this.L.line.length, Math.floor((App.wall - this.lt0) * 46 * textK())); },
+  words() { return keyWords(this.L.line); },
+  typed() { return Math.min(this.words().length, Math.floor((App.wall - this.lt0) * 46 * textK())); },
   // Space reads on (only while the fight is held: otherwise it's a press in the fight); at the end, Space
   // leaves. Escape leaves an optional course.
   key(code) {
@@ -194,7 +196,7 @@ const Tutorial = {
     if (go && F.t < this.speakAt(F)) return true;          // (v0.34.0) a key held over from the cutscene skips nothing
     if (!go || F.phase !== 'gap' && !F.over) return false;
     if (L.phase === 'say' || (L.phase === 'end' && !F.over)) {
-      if (this.typed() < L.line.length) this.lt0 = App.wall - 99;
+      if (this.typed() < this.words().length) this.lt0 = App.wall - 99;
       else if (L.phase === 'say') { L.ack(); Sfx.play('ui'); }
       else this.done();
       return true;
@@ -240,7 +242,7 @@ const Tutorial = {
     uiPortrait('master', L.mood, x + 8, y + 6, 64);
     uiNameTag('THE MASTER', tx, y + 13);
     uiText(c.name.toUpperCase() + '  ' + Math.min(L.i + 1, L.n) + '/' + L.n, x + w - 18, y + 13, { color: HY.dim, align: 'right' });
-    const rows = uiWrapLines(L.line, w - 100, { color: HY.cream });
+    const rows = uiWrapLines(this.words(), w - 100, { color: HY.cream });
     let left = this.typed();
     rows.slice(0, 3).forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), tx, y + 26 + i * 11, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });
     // the end: the reward, or why there's none
@@ -250,7 +252,7 @@ const Tutorial = {
       const words = !R ? (P.clean ? 'Learned.' : 'Done.') : P.got ? 'Reward: ' + what : P.clean ? 'Learned. The reward was already given.' : 'No reward: every lesson must be passed.';
       uiText(words, tx, y + h - 8, { color: P.got ? HY.gold : HY.dim, edge: 'line' });
     }
-    const typedAll = this.typed() >= L.line.length;
+    const typedAll = this.typed() >= this.words().length;
     if ((held || (end && !F.over && F.phase === 'gap')) && typedAll) uiKeys([['SPACE', end ? 'leave' : 'next']].concat(this.leavable() ? [['ESC', 'stop the lesson']] : []), x + w / 2 + 10, y + h + 12);
   },
 };

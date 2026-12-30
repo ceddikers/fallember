@@ -114,10 +114,10 @@ const A4_LINES = {
       add('nmHey', 'sister', 'surprised', "{hero}! I've got a name!", { friends: { hero: 'duck' }, cueWord: 'name' });
       add('nmKnow', 'hero', 'deadpan', "I know you've got a name.");
       add('nmThen', 'sister', 'teasing', 'So tell them!');
-      add('nmWren', 'hero', 'smirk', 'This is Wren. She turned our goat pink.', { friends: { mage: 'look', duelist: 'tilt' }, cueWord: 'pink' });
+      add('nmRin', 'hero', 'smirk', 'This is Rin. She turned our goat pink.', { friends: { mage: 'look', duelist: 'tilt' }, cueWord: 'pink' });
       add('nmHi', 'sister', 'laugh', 'That was an accident! Hi!', { friends: { mage: 'laugh', archer: 'laugh' }, cueWord: 'accident', hold: 0.4 });
     } else {
-      add('nmWren', 'hero', 'deadpan', 'Wren. That was my foot.');
+      add('nmRin', 'hero', 'deadpan', 'Rin. That was my foot.');
       add('nmHi', 'sister', 'laugh', 'Oops! Sorry!', { hold: 0.4 });
     }
     add('tall', 'sister', 'surprised', 'Wait. You got so tall! When did you get so tall?', { friends: { hero: 'soft' }, cueWord: "tall", pre: 0.45 });
@@ -130,7 +130,7 @@ const A4_LINES = {
     add('lights', one('archer', 'duelist', 'mage', 'healer') || 'hero', 'neutral', 'I don\'t know, but there are lights on past the boats. That\'s a town.');
     add('race', 'sister', 'laugh', 'Race you!', { friends: { archer: 'look' }, cueWord: "Race" });
     add('she', 'hero', 'half', '...She\'s going to do that the whole way.');
-    { const n = L.findIndex(l => l.id === 'nmWren'); L.forEach((l, i) => { if (l.who === 'sister') l.tag = i < n ? '{HERO}\'S SISTER' : 'WREN'; }); }
+    { const n = L.findIndex(l => l.id === 'nmRin'); L.forEach((l, i) => { if (l.who === 'sister') l.tag = i < n ? '{HERO}\'S SISTER' : 'RIN'; }); }
     return L;
   },
   a4Bread(h, one) {
@@ -451,16 +451,17 @@ const a4Lines = (id, s) => { const h = a4Here(s); return A4_LINES[id](h, (...k) 
 const A4_SCENES = {};
 if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
   const LIT = { x: 0, y: 0 };
-  function guestPortrait({who,mood},top,alpha,right=false){
-    if(who==='strangerlast')return uiTalkBust('stranger',mood,right,top,{alpha});
+  function guestPortrait({who,mood,text},top,alpha,right=false,n){
+    if(who==='strangerlast')return uiTalkBust('stranger',mood,right,top,{alpha,n,text});
     if((who!=='sister' && who!=='keeper') || typeof Skit==='undefined')return;
     const pic=Skit.portrait(who==='keeper'?'THE KEEPER':who,mood);
     if(!pic)return;
-    const g=UI.g;
+    const g=UI.g, life=TalkBust.life(who,mood,right,n,text);          // (plan 104)
     g.save();g.globalAlpha*=alpha;
-    g.translate(right?AW-26:26,top);
+    g.beginPath();g.rect(0,0,AW,top+4);g.clip();
+    g.translate((right?AW-26:26)+life.x,top+Math.max(0,life.y));
     if(right)g.scale(-1,1);
-    g.drawImage(pic,0,-142,142,142);
+    uiBreathing(g,pic,0,-142,142,142,life.breath+Math.max(0,-life.y));          // (her picture ends where the box begins: only what's above the waist goes up)
     g.restore();
   }
   A4S.guestPortrait = guestPortrait;
@@ -570,7 +571,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     sprite(kind, t) {
       const A = ART[kind]; if (kind !== 'sister' || !A || !A.live) return Rv2Base.sprite.call(this, kind, t);
       const C = this.P.sister, S = this.seats.sister = this.seats.sister || { v: { x: 0, y: 0, lift: 0, u: { id: 9, side: 'hero', kind: 'sister' } }, st: {}, m: {} }, v = S.v, p = this.pose('sister', t);
-      if (S.t != null && t < S.t) v.gc = null; S.t = t; v.x = C.x; v.y = C.y; v.lift = C.lift || 0; v.flip = C.dir < 0; S.p = p; const live = A.live(v, p, t, null, null); if (this.solid) live.solid = this.solid(t); if (this.grow) live.grow = this.grow(t);
+      if (S.t != null && t < S.t) v.gc = null; S.t = t; v.x = C.x; v.y = C.y; v.lift = -(C.lift || 0); v.flip = C.dir < 0; S.p = p; const live = A.live(v, p, t, null, null); if (this.solid) live.solid = this.solid(t); if (this.grow) live.grow = this.grow(t);
       const key = live.key + '|' + (live.solid || 0) + '|' + (live.grow == null ? 1 : live.grow.toFixed(2)); if (key !== S.key) { S.key = key; A.draw(p, S.st, { live, noBlade: this.noBlade || this.ID === 'a4Edge' || this.ID === 'a4Up' || this.ID === 'a4Early' || this.ID === 'a4Bread' || this.ID === 'a4Laid' }); S.flip = null; }
       if (C.dir < 0) { if (!S.flip) S.flip = sprFlip(S.st, S.m); return S.m; } return S.st;
     },
@@ -612,7 +613,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     drawUI(t) {
       this.cutaways?.(t);
       const N = this.lineAt(t), mine = N && N.L.voice === 'ember';
-      if (N && !mine) guestPortrait(N.L, AH-SCB.BAR-70, N.a, true);
+      if (N && !mine) guestPortrait(N.L, AH-SCB.BAR-70, N.a, true, N.n);
       if (mine) { this.lineAt = () => null; try { Rv2Base.drawUI.call(this, t); } finally { delete this.lineAt; } } else Rv2Base.drawUI.call(this, t);
       if (!mine) return; const g = UI.g, y = AH - SCB.BAR - 60; g.save(); g.globalAlpha = 0.5 * N.a; uiBox(0, y - 8, AW, 46, '#05040a'); g.globalAlpha = N.a;
       const rows = uiWrapLines(N.L.text, 380, {}); let left = N.n, y0 = y + (rows.length > 1 ? 4 : 11); rows.forEach((r, i) => { if (left <= 0) return; const w = uiTextW(r); uiText(r.slice(0, left), Math.round((AW - w) / 2), y0 + i * 14, { color: '#ffc890', edge: 'line' }); left -= r.length + 1; }); g.restore();
@@ -645,9 +646,11 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
 
   // ================================================================ setting out
   scene('a4Ask', {
-    FIELD: 'woundin', OTHERS: ['stranger'], FOCUS: 470, Z: 1.6, AT: { hero: [262, 288], mage: [198, 306], duelist: [192, 262], archer: [156, 280], healer: [128, 296], stranger: [392, 290] }, WAIT: { arm: 0.3, hand: 0.6, stay: 0.3, ready: 0.5 }, TAIL: 1.4,
-    // up at the wound when they look at it: something has hold of both its edges
-    shots() { const a = this.sAt('arm', -0.4), h = this.sAt('hand', -0.5), b = this.sAt('stop', -0.2), c = this.sAt('ask', -0.4); return [[0, 262, 238, 1.5], [3, 268, 246, 1.65], [a, 282, 246, 1.65], [a + 1.2, 236, 200, 1.4], [h, 226, 196, 1.4], [h + 1.3, 168, 120, 2.0], [b, 164, 116, 2.1], [b + 0.9, 200, 178, 1.55], [c, 200, 180, 1.55], [c + 1.0, 292, 246, 1.65], ...this.companionShots(), [this.eAt('ready', -1.4), 262, 247, 1.75], [this.len, 256, 232, 1.9]]; },
+    FIELD: 'woundin', OTHERS: ['stranger'], FOCUS: 470, Z: 1.6, AT: { hero: [262, 288], mage: [198, 301], duelist: [192, 262], archer: [156, 280], healer: [128, 296], stranger: [392, 290] }, WAIT: { arm: 0.3, hand: 0.6, stay: 0.3, ready: 0.5 }, TAIL: 1.4,
+    // up at the wound when they look at it: something has hold of both its edges. Both of them in the picture first, the hand over
+    // the talk box and everyone under it; near it as it's said that it still holds on; and back to the ones looking up at it.
+    // (and as Ash and the stranger settle it, both of them clear of their own faces, so the frame can stay put)
+    shots() { const a = this.sAt('arm', -0.4), h = this.sAt('hand', -0.5), n = this.sAt('big', 0.3), b = this.sAt('stop', -0.5), c = this.sAt('ask', -0.4); return [[0, 262, 238, 1.5], [3, 268, 246, 1.65], [a, 282, 246, 1.65], [a + 1.4, 264, 206, 1.3], [h, 260, 206, 1.29], [n, 256, 206, 1.29], [n + 1.7, 168, 120, 2.0], [b, 165, 117, 2.07], [b + 1.6, 256, 206, 1.29], [c, 260, 206, 1.29], [c + 1.2, 274, 246, 1.62], [this.sAt('if', -0.3), 272, 246, 1.62], [this.sAt('if', 1.5), 296, 246, 1.51], [this.eAt('stay', -0.6), 296, 246, 1.54], ...this.companionShots(), [this.eAt('ready', -1.4), 262, 247, 1.75], [this.len, 256, 232, 1.9]]; },
     companionShots() {
       const shots = [];
       if (this.li('roof') >= 0) {
@@ -676,9 +679,9 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       // Give Sophie room to open her book, then let Ash come to her.
       const map = this.li('page') >= 0, page = this.sAt('page'), see = this.sAt('where');
       const steps = map ? {
-        mage: [[page,198,306],[page+0.85,215,294],[g,215,294],[g+1,244,298]],
+        mage: [[page,198,301],[page+0.85,215,294],[g,215,294],[g+1,244,298]],
         hero: [[see,262,288],[see+0.78,242,291],[g,242,291],[g+0.75,262,288]],
-      } : { mage: [[g,198,306],[g+1,244,298]] };
+      } : { mage: [[g,198,301],[g+1,244,298]] };
       const path = (x,y,dx,dy) => together ? [[a,x,y],[a+1.05,x+dx,y+dy],[g,x+dx,y+dy]] : [[g,x,y]];
       return { ...steps, duelist: [...path(192,262,16,-10),[g+1.1,248,268]], archer: [...path(156,280,6,3),[g+1.3,221,276]], healer: [[g,128,296],[g+1.4,226,293]] };
     },
@@ -910,6 +913,9 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
     FIELD: 'diningroom', OTHERS: ['sister', 'host'], FROM: 'stand', FIRST: 1.6, FOCUS: 400, Z: 1.8, AT: { host: [404, 290], hero: [283, 285], sister: [348, 278], mage: [248, 302], duelist: [206, 259], archer: [171, 276], healer: [136, 298] },
     ways() {
       const W = { sister: [[this.sAt('taste', -0.6),348,278], [this.sAt('taste', 0.4),365,282]] };
+      // A small party stands close: whoever is there takes the nearest places, clear of Ash's face on the talk box.
+      const near = [[248,302], [206,259], [171,276], [136,298]];
+      ['mage','duelist','archer','healer'].filter(k => this.here(k)).forEach((k,i) => { if (k !== 'mage') W[k] = [[-1, ...near[i]]]; });
       if (this.li('put') >= 0) {
         W.hero = [[this.sAt('sign', 0.6),283,285], [this.sAt('sign', 1.5),272,259]];
         W.mage = [[this.sAt('put', -1.95),248,302], [this.sAt('put', -0.3),318,302]];
@@ -1038,7 +1044,17 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       return null;
     },
     heroDo(p, S, t) { const w = clamp(this.tilt(t), 0, 1); return w > 0 ? poseMix(p, this.heroFlat(S.st, { f: 15, s: 6, u: 40 }, { f: 12, s: -8, u: 38 }, -0.18), w) : p; },
-    shots() { const h = this.sAt('hill', -0.3); return [[0, 250, 232, 1.4], [2.6, 224, 242, 1.6], [h, 300, 236, 1.5], [h + 1.4, 400, 142, 1.12], [this.sAt('moved', -0.3), 410, 138, 1.16], [this.sAt('five', -0.6), 416, 134, 1.24], [this.sAt('five', 0.8), 240, 246, 1.9], [this.sAt('knees', -0.2), 330, 210, 1.35], [this.eAt('knees'), 350, 196, 1.3], [this.sAt('long'), 270, 244, 1.8]]; },
+    // "What hill?": they go up to the rail to look
+    ways() {
+      const a = this.sAt('hill', 0.4), to = { sister: [232, 270, 258, 0], mage: [202, 297, 272, 0.1], hero: [262, 288, 269, 0.3], archer: [135, 279, 264, 0.45], duelist: [171, 257, 247, 0.6], healer: [104, 296, 270, 0.5] };
+      return Object.fromEntries(Object.entries(to).map(([k, [x, y, y1, d]]) => [k, [[a + d, x, y], [a + d + 0.45 + (y - y1) / 45, x, y1]]]));
+    },
+    // the hill and the people looking at it in one picture, over the talk box: so nearly the whole of the pier
+    shots() {
+      const h = this.sAt('hill', -0.3);
+      return [[0, 250, 232, 1.4], [2.6, 224, 242, 1.6], [h, 280, 236, 1.5], [h + 1.6, 312, 165, 1.02], [this.sAt('moved', -0.3), 312, 165, 1.02], [this.sAt('five', -0.6), 311, 166, 1.03],
+        [this.sAt('five', 0.8), 206, 232, 1.6], [this.eAt('fing', -1), 208, 232, 1.62], [this.sAt('knees', 1.2), 318, 208, 1.35], [this.eAt('knees', -0.6), 326, 204, 1.33], [this.sAt('long', 0.9), 238, 232, 1.65]];
+    },
     // the hill moves: everything roosting on it goes up at once, and grit runs off it into the fog
     under(q, t) {
       const m = this.sAt('moved', -0.8), T = t - m, w = this.tilt(t); if (T > 0 && T < 7) { for (let i = 0; i < 26; i++) { const H = j => hash2(i, j, 1201), d = 0.5 * H(1), u = T - d; if (u <= 0) continue; const x = 285 + 330 * H(2) - (60 + 90 * H(3)) * u, y = 62 + 40 * H(4) - (34 + 30 * H(5)) * u, f = Math.sin(t * 16 + i * 2) > 0; px(q, x, y, 2, 1, '#e8f0f0'); px(q, x - 3, y + (f ? -2 : 1), 3, 1, '#c8d4dc'); px(q, x + 2, y + (f ? -2 : 1), 3, 1, '#c8d4dc'); } for (let i = 0; i < 60; i++) { const H = j => hash2(i, j, 1301), u = T - H(1) * 1.4; if (u <= 0 || u > 1.5) continue; const x = 300 + 300 * H(2), y = 70 + 40 * H(3) + 70 * u * u; q.globalAlpha = 0.7 * (1 - u / 1.5); px(q, x, y, 1 + 2 * H(4), 2, '#8a94a0'); } q.globalAlpha = 1; }
@@ -1315,7 +1331,7 @@ if (typeof Run !== 'undefined' && typeof ACTS !== 'undefined' && ACTS[10] && !Ru
   Run.start = function (...a) {
     if (typeof Ember === 'undefined' || typeof App === 'undefined' || App.area !== 4 || seen('a4Up')) return st0.apply(this, a);
     const es0 = Ember.start;
-    Ember.start = function (then) { Ember.start = es0; const s = Run.s; if (!s || s.act !== 10) return es0.call(this, then); mark('a4Up'); Cutscene.play('a4Ask', () => Cutscene.play('a4Up', () => { Bank.story.campActWren = true; Bank.save(); then(); })); };
+    Ember.start = function (then) { Ember.start = es0; const s = Run.s; if (!s || s.act !== 10) return es0.call(this, then); mark('a4Up'); Cutscene.play('a4Ask', () => Cutscene.play('a4Up', () => { Bank.story.campActRin = true; Bank.save(); then(); })); };
     try { return st0.apply(this, a); } finally { Ember.start = es0; }
   };
   Run.start.area4 = true;

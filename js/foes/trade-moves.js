@@ -13,7 +13,7 @@
 // TR_THINGS.id = { name, icon, foes, can(F, a, b), go(F, a, b), note(F, b) }: one more thing the party can swap (the cat, a net). foes: with an enemy as well.
 // u.trStuck: nothing about their place can change. On in fights with someone of the Raft (TR_KINDS), or with def.trade.
 
-const TR_KINDS = new Set(['firechief', 'shipwright', 'kitefighter', 'stallholder', 'netmender', 'goose', 'jouster', 'shipscat']);
+const TR_KINDS = new Set(['firechief', 'shipwright', 'kitefighter', 'stallholder', 'netmender', 'goose', 'jouster', 'shipscat', 'brack', 'odile']);
 const TR_WAITS = [0, 0.5, 0.2, 0.75], TR_CHANCE = 0.45;
 Object.assign(MOVES, {
   trShake: {

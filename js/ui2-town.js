@@ -207,8 +207,9 @@ function townRow(T, m, r, x, y, w, h, on) {
     uiText(r.label, tx, y + 11, { color: col });
     if (r.tag) uiText(r.tag === 'learned' ? 'learned' : 'reward', R, y + 11, { color: r.tag === 'learned' ? HY.faint : HY.gold, align: 'right' });
   } else if (r.rematch) {
-    uiText(r.label, tx, y + 11, { color: on ? '#ffffff' : HY.cream });
-    uiText('area ' + Math.ceil(r.rematch.act / 3) + '  ·  ' + (r.rematch.road ? 'optional boss' : r.rematch.kind), R, y + 11, { color: r.rematch.road ? HY.gold : on ? HY.cream : HY.dim, align: 'right' });
+    const tag = 'area ' + Math.ceil(r.rematch.act / 3) + '  ·  ' + (r.rematch.road ? 'optional boss' : r.rematch.kind);
+    uiText(r2Fit(r.label, R - tx - uiTextW(tag) - 8), tx, y + 11, { color: on ? '#ffffff' : HY.cream });
+    uiText(tag, R, y + 11, { color: r.rematch.road ? HY.gold : on ? HY.cream : HY.dim, align: 'right' });
   } else if (r.kind) {
     uiText(r.met ? foeLabel(r.kind) : '? ? ?', tx, y + 11, { color: !r.met ? HY.faint : on ? '#ffffff' : HY.cream });
     uiText(r.met ? ['', 'elite  ·  ', 'boss  ·  ', 'boss  ·  '][foeRank(r.kind)] + 'beaten ' + r.met.felled : 'not met', R, y + 11, { color: r.met ? (on ? HY.cream : HY.dim) : HY.faint, align: 'right' });

@@ -190,7 +190,14 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     const T = this.T, p = Crossroads.pose.call(this, k, t); if (!p) return p;
     if (k === 'mage' && t > T.letter) { const e = this.ev(t, T.letter, T.fold + 0.1, 0.3, 0.35); p.rEx = lerp(p.rEx, 3, e); p.rEy = lerp(p.rEy, -15, e); p.rHx = lerp(p.rHx, 9, e); p.rHy = lerp(p.rHy, -17, e); p.lEx = lerp(p.lEx, 8, e); p.lEy = lerp(p.lEy, -16, e); p.lHx = lerp(p.lHx, 14, e); p.lHy = lerp(p.lHy, -18, e); p.bx = lerp(p.bx, 0, e); p.by = lerp(p.by, -14, e); p.tip += 6 * e; }
     if (this.go === 'pass' && t > T.past && k !== 'mage') { const C = this.P[k]; p.drop += 2 * C.on; p.lean += 2 * C.on; }          // (on tiptoe)
+    if (this.lent(k, t)) return Object.assign({}, p, k === 'mage' ? { nob: 1 } : k === 'healer' ? { noLamp: 1 } : { lent: 1 });
     return p;
+  },
+  // (whoever has given him theirs is without it until it's back in their hands: her book, the lantern off its crook, the rapier, his sword)
+  lent(k, t) { return this.phase2 === 2 && this.who === k && k !== 'archer' && t > this.T.give && t < this.T.ret + 0.45; },
+  heroSprite(t) {
+    const st = Crossroads.heroSprite.call(this, t), S = this.seats.hero; if (!this.lent('hero', t)) return st;
+    if (S.key !== 'lent' + S.tick) { S.key = 'lent' + S.tick; GC.hunterFrame(S.st, S.J, heroSwordPal(), Object.assign({}, S.f, { sheathed: 'down' }), { rim: '#ffd6a8' }); } return st;
   },
 
   // ---------------------------------------------------------------- the camera
@@ -215,7 +222,11 @@ const UpperGate = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
 
   // ---------------------------------------------------------------- one frame
   sounds(t) { for (const s of this.SF) if (!s.done && t >= s.at) { s.done = true; if (t < s.at + 0.4) Sfx.play(s.id, 0, s.o); } if (this.go && isFinite(this.out)) this.cue('fade', this.out, 'whoosh'); },
-  sprite(kind, t) { if (kind === 'haru') { this.himNow(t); return this.st; } return Crossroads.sprite.call(this, kind, t); },
+  sprite(kind, t) {
+    if (kind === 'haru') { this.himNow(t); return this.st; }
+    if (kind === 'duelist' && !this.seats.duelist) this.seats.duelist = { v: { x: 0, y: 0, lift: 0, art: Object.assign(Object.create(ART.duelist), { draw: (p, st, o) => ART.duelist.draw(p, st, p.lent ? Object.assign({}, o, { noBlade: true }) : o) }) }, st: {}, m: {} };
+    return Crossroads.sprite.call(this, kind, t);
+  },
   drawBench(q) {
     const [x, y] = GT_AT.bench, B = hrPic('bench'), T = this.T, t = this.t; q.imageSmoothingEnabled = false; q.globalAlpha = 0.35; q.fillStyle = '#05060c'; q.fillRect(x - 19, y, 38, 2); q.globalAlpha = 1; q.drawImage(B.c, x + B.ox, y + B.oy); if (!this.cupOut) { const C = hrPic('cup'); q.drawImage(C.c, x + 13 + C.ox, y - 11 + C.oy); }
     if (!(t > T.letter - 0.2)) { q.fillStyle = '#8480a0'; q.fillRect(x + 1, y - 13, 9, 2); q.fillStyle = '#f0eef8'; q.fillRect(x + 1, y - 14, 9, 1); q.fillStyle = '#b83c70'; q.fillRect(x + 5, y - 14, 1, 1); }          // (the letter)

@@ -132,7 +132,8 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
     T.walk = 0.6; T.arrive = T.walk + 150 / XR.V + 0.4; T.out = []; T.up = T.wane = T.rise = T.arm = T.sit = T.wake = T.gift = T.leave = Infinity; T.p = [];
     const fires = t => { T.out = [0, 0.75, 1.45, 2.1].map(u => t + u); };
     this.wait = (i, t) => {
-      if (i === 0) return 2.4;
+      if (i === 0) t = 2.4;          // (whoever is there to say the first of them)
+      if (!T.out.length && (i === I('man') || i === I('hole') || i === I('awake'))) { fires(t + 0.3); t = T.out[3] + 0.2; }          // (nobody has mentioned the fires in a small party: they go out all the same)
       if (i === I('catch')) { fires(t + 1.1); return t; }
       if (i === I('fires')) { if (!T.out.length) { fires(t + 0.3); return T.out[2] + 0.4; } return Math.max(t, T.out[1] + 0.5); }
       if (i === I('man')) return Math.max(t + 0.9, T.out[3] + 0.8);
@@ -149,7 +150,7 @@ const LightsOut = Object.create(Painter, Object.getOwnPropertyDescriptors({
     this.wait = (i, u) => {
       if (go === 'fight' && i === at('bad')) { T.rise = u + 0.1; T.arm = u + 0.5; return u + 1.2; }
       if (go === 'rest' && i === at('shut')) { T.sit = u - 0.4; return u + 1.0; }
-      if (go === 'back' && i === at('come')) { T.leave = this.E[i - 1] - 0.5; return u; }
+      if (go === 'back' && T.leave > 1e6 && (i === at('come') || i === at('nap'))) { T.leave = this.E[i - 1] - 0.5; return u; }
       return u;
     };
     const end = this.times(i0, t);

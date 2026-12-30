@@ -160,8 +160,8 @@ const OFT = {
 // ---------------------------------------------------------------- the move
 MOVES.allOfUs = {
   name: 'All of Us', who: 'hero', team: { who: OFU_LINE }, reach: 58, cost: 0, delay: 1.6, kind: 'ult', ult: 'team', noCut: true, keyed: 'spell', charged: true, el: 'fire', hops: true, ranged: true,
-  hint: 'Everyone in the party joins in, even from the bench. Hits all enemies for massive damage. Enter the keys in order.',
-  note: 'The last hit delays the target. Once per fight. Uses the turns of the whole front line and all three full ultimate rings.',
+  hint: 'The whole party, bench included, hits all enemies for massive damage. Enter the keys in order.',
+  note: 'Enter at least half the keys to delay the target. Once per fight. Uses the turn and the full ultimate ring of everyone on the field.',
   lead: [[0.1, 'ready', 0.1]], tail: [[0.3, 'ready', 0.2], [0.9, 'idle', 0.25]], end: 0.9, blows: [],
   scene: { team: true, area: 'hillsnight', portAt: 0.3, bannerOut: 0, place: { actor: [204, 302] }, frames: [], lines: [], cutins: [], keys: [[0, 'idle', 0.01]], pcKeys: 6 },
 };

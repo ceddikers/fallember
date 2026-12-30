@@ -82,9 +82,9 @@ function mageCrystalAt(V, a, t) {
 // crystal. An Echo a spell has taken stays up, drawn in close and bright, until that spell has gone off
 // (as the hero's Heat stays on his blade through the move: the user, "go away AFTER the character attacks").
 // (2026-12-12, the user: "Leaves Frost Echo", then "Consumes Water Echo: ...") each finishes the line "Consumes Water Echo: "
-const ECHO_TWIST = { frostLance: "delays the target's next turn", stormLattice: 'hits all other enemies for half damage',
-  mend: 'adds a small ward if the ally has none', stoneWard: 'wards hit back when they break', tailwind: 'also gives 1 Focus',
-  spiralWeave: "each doubles its element's damage" };
+const ECHO_TWIST = { frostLance: 'delays the target if no key is missed', stormLattice: 'hits all other enemies for half damage',
+  mend: 'adds a small ward if the ally has none', stoneWard: 'wards hit back when they break', tailwind: 'also gives the ally 1 Focus',
+  spiralWeave: 'each element held deals double damage. A Fire Echo has no effect.' };
 const echoName = el => el.charAt(0).toUpperCase() + el.slice(1) + ' Echo';
 // a spell's Echo lines for its card, one thing each. have: the Echoes she holds now (a fight's card), which light up
 // the line they would feed
@@ -92,7 +92,7 @@ const echoName = el => el.charAt(0).toUpperCase() + el.slice(1) + ' Echo';
 const MOVE_ID = new WeakMap(), moveIdOf = m => { let k = m && MOVE_ID.get(m); if (m && (k === undefined || MOVES[k] !== m)) { k = Object.keys(MOVES).find(q => MOVES[q] === m); if (k !== undefined) MOVE_ID.set(m, k); } return k; };
 function echoLines(m, have = null, any = false) {          // (any: plan 91, Any Echo Will Do)
   const L = [], id = moveIdOf(m);
-  if (m.echo) L.push({ s: 'Leaves ' + echoName(m.echo), on: true });
+  if (m.echo) L.push({ s: 'Leaves ' + echoName(m.echo) + ' if no key is missed', short: 'Leaves ' + echoName(m.echo), on: true });          // (short: beside the name on the Skills page, where there is no room for the rest)
   if (m.uses === 'all') L.push({ s: 'Consumes all Echoes: ' + ECHO_TWIST[id], on: !have || have.length > 0, tag: have && have.length ? 'YOU HAVE ' + have.length : '' });
   else if (m.uses) { const got = have && (have.includes(m.uses) || any && have.length > 0); L.push({ s: 'Consumes ' + (any ? 'any Echo' : echoName(m.uses)) + ': ' + (ECHO_TWIST[id] || 'stronger'), on: !have || got, tag: got ? 'READY' : '' }); }
   return L;

@@ -10,7 +10,7 @@
     lead: [[0.14, 'gather', 0.14], [0.5, 'hold', 0.3]],
     blows: [...K.map((at, i) => ({ at, input: 'press', beat: true, wt: 0, el: EL[i], wind: -0.1, sfx: 'rune', ult: 'charge', keys: [[0, 'hold', 0.08]] })), ...BITS.map((at, i) => ({ at, input: 'auto', from: i, wt: 3, mag: 0.55, el: EL[i], ult: 'star', word: EL[i].toUpperCase(), keys: [[0, 'release', 0.02]] })), { at: LAND, input: 'auto', wt: 18, mag: 2.9, ult: 'fall', word: 'IMPACT', keys: [[0, 'release', 0.05, 'in']] }],
     end: 3.8,
-  }, "each doubles its element's damage");
+  }, 'each element held deals double damage');
   So.fin('smallWorld', 1.62, { mag: 1.9, wt: 18, all: true, word: 'THE MOON' }, { end: 2.9 });
 
   Object.assign(So.P, {
@@ -191,18 +191,18 @@
 // what's said of the four of them when she learns them (js/skillpreview.js)
 if (typeof SkillPreview !== 'undefined') {
   Object.assign(SkillPreview.tips, { thinIce: 'Hit every enemy twice with ice.', cloudNine: 'Spend 5 Focus on one enormous lightning strike.', closedBook: 'Hit every enemy with one enormous blow.', smallWorld: 'Hit every enemy with all six elements.' });
-  Object.assign(SkillPreview.links, { thinIce: ['mend', 'A Water Echo lets Thin Ice Slow every enemy for 2 turns.'], cloudNine: ['riptide', 'Riptide leaves a Water Echo. Cloud Nine uses it to Stun.'], closedBook: ['kilnfall', 'Kilnfall leaves an Earth Echo. Closed Book uses it to Silence every enemy.'] });
+  Object.assign(SkillPreview.links, { thinIce: ['mend', 'A Water Echo lets Thin Ice Slow every enemy.'], cloudNine: ['riptide', 'Riptide leaves a Water Echo. Cloud Nine uses it to Stun.'], closedBook: ['kilnfall', 'Kilnfall leaves an Earth Echo. Closed Book uses it to Silence every enemy.'] });
 }
 
 // ---------------------------------------------------------------- what each card says: one line for the note, so that what an Echo adds still fits under it on the Skills card
 if (!So.OLD) for (const [id, s] of Object.entries({
-  frostLance: 'A good cast breaks 1 shell plate. All Clean breaks 2 and hits once more.',
+  frostLance: 'Hit any key to break 1 shell plate. All Clean breaks 2 and hits once more.',
   mend: 'Each Clean key heals more. Hit every key Clean to heal the whole party a little too.',
-  stoneWard: 'Lasts until it breaks or Sophie acts again. Hit every key Clean for a bigger ward.',
+  stoneWard: "Lasts until it breaks or Sophie's next turn. Hit every key Clean for a bigger ward.",
   tailwind: 'Hit every key for 1 turn. All Clean gives 2, plus 1 for Sophie (1 Focus if cast on her).',
-  hailbloom: 'Hit every key Clean to Freeze them for 1 turn, break 1 shell plate and hit once more.',
+  hailbloom: 'All Clean Freezes them for 1 turn, breaks 1 shell plate on the target and hits once more.',
   riptide: 'Hit every key to delay its turn. All Clean breaks 1 shell plate and hits once more.',
-  chainSpark: 'A Clean last key breaks 1 shell plate. Hit every key Clean for one more hit.',
+  chainSpark: 'All Clean breaks 1 shell plate on the first enemy and hits all enemies once more.',
   fireLark: 'Hit every key to Burn it for 3 turns. All Clean breaks 1 shell plate and hits once more.',
   kilnfall: 'Hit every key Clean for one more hit.',
 })) if (MOVES[id]) MOVES[id].note = s;

@@ -122,11 +122,31 @@ const ArenaGifts = {
   of(T) { return (ArenaGifts.LIST[ArenaGifts.tour(T)] || []).filter(id => GEAR[id]); },
   has(id) { return typeof Bank !== 'undefined' && !!Bank.gear && Bank.gear.some(p => p.id === id); },
   offer(T) { const L = ArenaGifts.of(T).filter(id => !ArenaGifts.has(id)); return L.filter(id => !GEAR[id].last || L.length === 1).slice(0, 3); },
-  take(T, id) {
-    if (!ArenaGifts.of(T).includes(id) || ArenaGifts.has(id)) return false;
-    Bank.add('relic_' + id, 1);
-    if (typeof ArenaBook !== 'undefined') ArenaBook.put(d => { (d.gifts = d.gifts || {})[id] = ArenaGifts.tour(T); });
-    Bank.save(); return true;
+  receipt(T, n) {
+    const R = Bank.story.arenaClaim;
+    return R && R.id === T.id && R.n === n ? R : null;
+  },
+  take(T, gift, n) {
+    const P = ArenaBook.get().pendingPrize, R = this.receipt(T, n);
+    if (!P || P.id !== T.id || P.n !== n || (R && R.gift !== gift)) return false;
+    if (!R) {
+      if (gift ? !P.gifts.includes(gift) || !this.of(T).includes(gift) || this.has(gift) : P.gifts.length || this.offer(T).length) return false;
+      const key = 'relic_' + gift, old = Bank.story.arenaClaim, had = Bank.story.had?.[key];
+      const uid = Bank.uid, count = Bank.gear.length, embers = Bank.embers;
+      if (gift) Bank.add(key, 1); else Bank.embers += this.embers(T);
+      Bank.story.arenaClaim = { id: T.id, n, gift };
+      if (Bank.save() === false) {
+        Bank.story.arenaClaim = old;
+        Bank.uid = uid; Bank.gear.length = count; Bank.embers = embers;
+        if (gift && !had && Bank.story.had) delete Bank.story.had[key];
+        return false;
+      }
+    }
+    return ArenaBook.put(d => {
+      if (d.pendingPrize?.id !== T.id || d.pendingPrize.n !== n) return false;
+      if (gift) d.gifts[gift] = T.id;
+      delete d.pendingPrize;
+    });
   },
   embers(T) { return ArenaGifts.of(T).length && !ArenaGifts.offer(T).length ? ArenaGifts.EMBERS[ArenaGifts.tour(T)] || 0 : 0; },
 };

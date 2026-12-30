@@ -86,6 +86,44 @@ const NUM_STYLE = {
   plain: { slant: 0, line: '#14070a', drop: '#2a1a1c', fill: ['#ffffff', '#f4e6cc', '#d8c8a8'] },
 };
 
+// Match the actual Scale2x / Scale3x passes, including sizes that round up.
+function numScale(n) {
+  let scale = 1;
+  for (let q = n; q > 1;) { const f = q % 3 === 0 ? 3 : 2; scale *= f; q /= f; }
+  return scale;
+}
+
+// Measuring a stack on impact needs the resting width, even when the only
+// picture being shown is the larger white flash. Include the mask's margins.
+function numWidth(text, sk, n, font) {
+  const F = FONTS[font || 'M'], S = NUM_STYLE[sk] || NUM_STYLE.plain;
+  const w = letterWidth(String(text), F, font === 'S' ? 0 : 1), scale = numScale(n);
+  return (w + 3) * scale + Math.round(((F.cap + 4) * scale - 1) * Math.abs(S.slant || 0));
+}
+
+// Each glyph has at least one blank column on either side, even when bold.
+// Scale2x and Scale3x leave these columns empty, so a digit can be enlarged
+// once and used in every damage value. Slant, lighting and outlines stay
+// relative to the whole number.
+const numGlyphs = new WeakMap();
+function numGlyph(g, F, n, bold) {
+  let scales = numGlyphs.get(g);
+  if (!scales) numGlyphs.set(g, scales = []);
+  const key = n * 2 + (bold ? 1 : 0);
+  if (scales[key]) return scales[key];
+  const w = g.w + (bold ? 1 : 0), h = F.cap + 4, m = new Uint8Array(w * h);
+  for (let j = 0; j < g.rows.length && 1 + g.y + j < h; j++) {
+    const r = g.rows[j], row = (1 + g.y + j) * w;
+    for (let x = 0; x < r.length; x++) if (r[x] === '#') {
+      m[row + x] = 1;
+      if (bold) m[row + x + 1] = 1;
+    }
+  }
+  let p = { w, h, m };
+  for (let q = n; q > 1;) { const f = q % 3 === 0 ? 3 : 2; p = scaleMask(p, f); q /= f; }
+  return scales[key] = p;
+}
+
 // One number or word as a picture, kept for next time. sk: a NUM_STYLE name. n: 1, 2 or 3 times the
 // lettering's size. o: font ('S' small, 'M' the game's own lettering), tone (which of the style's fills),
 // flash (all white, for the first moment), cut (the line under it).
@@ -94,35 +132,45 @@ function numArt(text, sk, n = 1, o = {}) {
   const key = [text, sk, n, o.font || 'M', o.tone || '', o.flash ? 1 : 0, o.cut ? 1 : 0, o.bold ? 1 : 0].join('|');
   let T = numCache.get(key);
   if (T) return T;
-  if (numCache.size > 500) numCache.clear();
+  // A new damage value should only displace one old picture during a combo.
+  if (numCache.size > 500) numCache.delete(numCache.keys().next().value);
   const S = NUM_STYLE[sk] || NUM_STYLE.plain, F = FONTS[o.font || 'M'], L = lettersOf(String(text), F, o.font === 'S' ? 0 : 1);
-  let p = { w: L.w + 3, h: F.cap + 4 };
-  p.m = new Uint8Array(p.w * p.h);
-  for (const [g, gx] of L.out) g.rows.forEach((r, j) => {
-    for (let i = 0; i < r.length; i++) if (r[i] === '#' && 1 + g.y + j < p.h) { p.m[(1 + g.y + j) * p.w + 1 + gx + i] = 1; if ((S.bold || o.bold) && o.font !== 'S') p.m[(1 + g.y + j) * p.w + 2 + gx + i] = 1; }
-  });
-  for (let q = n; q > 1;) { const f = q % 3 === 0 ? 3 : 2; p = scaleMask(p, f); q /= f; }
+  const scale = numScale(n), p = { w: (L.w + 3) * scale, h: (F.cap + 4) * scale }, bold = (S.bold || o.bold) && o.font !== 'S';
   // the lean: each row pushed aside, the top the furthest
   const sl = S.slant || 0, sh = j => Math.round((p.h - 1 - j) * Math.abs(sl)), lean = sh(0);
   const pad = 2 + n, under = o.cut && S.under ? 2 + n : 0, w = p.w + lean + pad * 2, h = p.h + pad * 2 + under;
-  const on = (x, y) => { y -= pad; if (y < 0 || y >= p.h) return false; x -= pad + (sl >= 0 ? sh(y) : lean - sh(y)); return x >= 0 && x < p.w && p.m[y * p.w + x] === 1; };
-  const near = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1 && on(x + i, y + j)) return true; return false; };
-  const fill = ((o.tone && S[o.tone]) || S.fill).map(c => packRGB(...hexRGB(c))), line = packRGB(...hexRGB(S.line)), drop = packRGB(...hexRGB(S.drop)), white = packRGB(255, 255, 255);
+  const fill = !o.flash && ((o.tone && S[o.tone]) || S.fill).map(c => packRGB(...hexRGB(c))), line = packRGB(...hexRGB(S.line)), drop = packRGB(...hexRGB(S.drop)), white = packRGB(255, 255, 255);
   const top = pad + n, tall = F.cap * n, img = new ImageData(w, h), px = new Uint32Array(img.data.buffer), D = n > 1 ? 2 : 1;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let c = 0;
-    if (on(x, y)) {
-      const k = clamp((y - top) / tall, 0, 0.999);
-      // lit along the top edge of every stroke; below it the colour runs down through the style's tones
-      c = o.flash ? white : !on(x, y - 1) && k < 0.6 ? fill[0] : fill[Math.min(fill.length - 1, 1 + Math.floor(k * (fill.length - 1) + (bayer(x, y) - 0.5) * 0.7))];
+  // Stamp the slanted strokes and their one-pixel outline into the blank image once.
+  // A stroke is 3 and its eight neighbours get bit 1, preserving any other stroke.
+  for (const [g, gx] of L.out) {
+    const glyph = numGlyph(g, F, n, bold), x0 = pad + (1 + gx) * scale;
+    for (let j = 0; j < glyph.h; j++) {
+      const shift = sh(j), row = (pad + j) * w + x0 + (sl >= 0 ? shift : lean - shift);
+      for (let x = 0; x < glyph.w; x++) if (glyph.m[j * glyph.w + x]) {
+        const i = row + x;
+        px[i - w - 1] |= 1; px[i - w] |= 1; px[i - w + 1] |= 1;
+        px[i - 1] |= 1; px[i] = 3; px[i + 1] |= 1;
+        px[i + w - 1] |= 1; px[i + w] |= 1; px[i + w + 1] |= 1;
+      }
     }
-    else if (near(x, y, 1)) c = line;
-    else if (near(x - D, y - D, 1) || (D > 1 && near(x - 1, y - 1, 1))) c = drop;          // a hard shadow, down and to the right
-    px[y * w + x] = c;
+  }
+  // Work upwards so the highlight and shadow can still read the masks above.
+  // The padding covers one pixel of outline and D pixels of shadow down and right.
+  for (let y = pad + p.h + D; y >= pad - 1; y--) {
+    const k = clamp((y - top) / tall, 0, 0.999);
+    for (let x = pad - 1; x <= w - pad + D; x++) {
+      const i = y * w + x;
+      if (px[i] === 3) {
+        // Lit along the top edge of every stroke, shaded down through the style's tones.
+        px[i] = o.flash ? white : px[i - w] !== 3 && k < 0.6 ? fill[0] : fill[Math.min(fill.length - 1, 1 + Math.floor(k * (fill.length - 1) + (bayer(x, y) - 0.5) * 0.7))];
+      } else if (px[i]) px[i] = line;
+      else if (px[i - w - 1] || (D > 1 && px[i - 2 * (w + 1)])) px[i] = drop;
+    }
   }
   if (under) {
     // the line under it: one stroke, thick where it starts and running out to a point past the last figure
-    const U = S.under.map(c => packRGB(...hexRGB(c))), y0 = pad + p.h + 1, x0 = pad - 1, x1 = w - 1;
+    const U = !o.flash && S.under.map(c => packRGB(...hexRGB(c))), y0 = pad + p.h + 1, x0 = pad - 1, x1 = w - 1;
     for (let x = x0; x <= x1; x++) {
       const k = (x - x0) / (x1 - x0), y = y0 + Math.round((0.5 - k) * 1.6 * n), th = k < 0.7 ? Math.min(n, 2) : 1;
       for (let d = 0; d < th; d++) { const i = (y + d) * w + x; if (y + d < h) px[i] = o.flash ? white : U[d === 0 ? (k < 0.5 ? 0 : 1) : 2]; }
@@ -304,7 +352,7 @@ const Nums = {
     for (const u of new Set(live.filter(e => e.u.side === 'enemy' && !e.beside).map(e => e.u))) {
       const B = { u, x: 0, l: 1e6, r: -1e6, a: 1e6, b: -1e6, n: 0 };
       for (const e of live) if (e.u === u && !e.beside && e.spec) {
-        const s = slot(e), S = e.spec, w = S.kin ? 60 : numArt(e.text, S.style, S.n, { font: S.font, tone: S.tone, cut: S.cut, bold: S.bold }).w + (S.tag ? numArt(S.tag, S.tagStyle || S.style, 1, { font: 'S', tone: S.tagTone }).w : 0), y = s.y + (down[u.id] || 0);
+        const s = slot(e), S = e.spec, w = S.kin ? 60 : numWidth(e.text, S.style, S.n, S.font) + (S.tag ? numWidth(S.tag, S.tagStyle || S.style, 1, 'S') : 0), y = s.y + (down[u.id] || 0);
         B.x = s.x; B.l = Math.min(B.l, s.x - w / 2); B.r = Math.max(B.r, s.x + w / 2); B.a = Math.min(B.a, y - S.n * FONTS[S.font || 'M'].cap); B.b = Math.max(B.b, y + (S.cut ? S.n * 2 : 0));
       }
       G.push(B); out[u.id] = 0;
@@ -326,6 +374,7 @@ const Nums = {
   // or an ultimate has the camera), so the numbers sit lower. o.minY: nothing goes above this line.
   draw(t, o = {}) {
     const g = UI.g, minY = o.minY || 36, live = View.nums.filter(e => t >= e.t0 && t < e.t0 + e.life && View.of(e.u));          // (2026-12-12: not over someone who swapped out on the same frame: Burn at a turn's start, then auto-battle's swap, stopped the drawing)
+    if (!live.length) return;
     // where each one belongs: over its fighter, stacked; a stack that would run off the top is let down
     const slot = (e, raw) => {
       const v = View.of(e.u), tg = v.tag ? View.toUI(v.tag.x, v.tag.y) : { x: e.u.x, y: e.u.y - 60 };
@@ -372,9 +421,9 @@ const Nums = {
       let x = lerp(from.x, s.x, k), y = lerp(from.y, s.y, k) - (e.from ? Math.sin(Math.PI * k) * 9 : 0) - Math.round(3 * smooth((q - 0.2) / 0.5));
       // it lands a size too large and white, for two frames; a word counted up again jumps once more
       const qb = e.bumpT !== undefined ? t - e.bumpT : q, pop = uiMotion() && qb >= 0 && qb < 0.05 && N.n > 1 && !N.kin, flash = qb >= 0 && qb < 0.035;
-      const A = numArt(e.text, N.style, N.n + (pop ? 1 : 0), { font: N.font, tone: N.tone, flash, cut: N.cut, bold: N.bold });
       const crit = e.kind === 'crit' && q < 0.36 && Math.floor(q * 24) % 2;
-      const B = crit ? numArt(e.text, N.style, N.n, { tone: 'gold', cut: N.cut }) : A;
+      const B = crit ? numArt(e.text, N.style, N.n, { tone: 'gold', cut: N.cut })
+        : numArt(e.text, N.style, N.n + (pop ? 1 : 0), { font: N.font, tone: N.tone, flash, cut: N.cut, bold: N.bold });
       const G = N.tag ? numArt(N.tag, N.tagStyle || N.style, 1, { font: 'S', tone: N.tagTone }) : null;
       // the timing word sits at the number's upper left, tucked into its lean
       const W = B.w + (G ? G.w : 0); { const lx = clamp(Math.round(s.x), Math.ceil(W / 2) + 4, AW - Math.ceil(W / 2) - 6); e.land = { left: lx - Math.round(W / 2), right: lx + Math.round(W / 2), y: Math.max(Math.round(s.y) - 3, minY + B.h) }; }          // (where it will come to rest: the press word keeps off it, js/pressfeel.js)

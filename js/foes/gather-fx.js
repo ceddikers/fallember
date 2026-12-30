@@ -44,11 +44,38 @@ function gaIn(q, p, k, t, o = {}) {
 }
 // the times of n beats that come closer and closer together between s0 and s1 (both below 0). e: how much closer
 const gaBeats = (s0, s1, n, e = 1.6) => Array.from({ length: n }, (_, i) => s0 + (s1 - s0) * (1 - Math.pow(1 - i / Math.max(1, n - 1), e)));
+// All sixteen dust curls use the same pixel grid. Keep the original precision
+// at colour boundaries, and mirror the lookup when the dust travels left.
+const gaSkirtGrid = (() => {
+  const half = Math.ceil(6.4 * 1.4 * 1.6 * 1.3), width = half * 2 + 1;  // largest possible n below
+  const dist = new Float64Array(width * width), angle = new Float64Array(width * width);
+  for (let b = -half; b <= half; b++) for (let c = -half; c <= half; c++) {
+    const j = (b + half) * width + half + c, X = c / 1.35;
+    dist[j] = Math.hypot(X, b); angle[j] = Math.atan2(b, X) * 3;
+  }
+  return { half, width, dist, angle };
+})();
 // dust driven out along the floor by something heavy: a low skirt of it, both ways, in curls that roll over and thin out from the back. e.R how far, e.T light to dark, e.dir more of it that way
 FX_KINDS.gaSkirt = (q, e, u, dt) => {
-  const T = e.T ? [e.T[1], e.T[2], e.T[3] || e.T[2]] : ['#a89880', '#6c5c4c', '#40342c'], S = e.seed || 4, go = 1 - Math.pow(1 - clamp(dt / 0.42, 0, 1), 2.6), f0 = clamp((u - 0.3) / 0.7, 0, 1); for (let i = 0; i < 16; i++) {
+  const T = e.T ? [e.T[1], e.T[2], e.T[3] || e.T[2]] : ['#a89880', '#6c5c4c', '#40342c'], S = e.seed || 4, go = 1 - Math.pow(1 - clamp(dt / 0.42, 0, 1), 2.6), f0 = clamp((u - 0.3) / 0.7, 0, 1);
+  const { half, width, dist, angle } = gaSkirtGrid;
+  for (let i = 0; i < 16; i++) {
     const H = j => hash2(i, j, S), d = i % 2 ? 1 : -1, lead = 0.35 + 0.65 * H(1), way = 1 + 0.35 * d * (e.dir || 0), x = e.x + d * e.R * go * lead * way, y = e.y + (H(2) - 0.5) * e.R * 0.26 * go, r = (2.4 + 4 * H(3)) * (0.5 + 0.9 * go) * Math.min(1.6, e.R / 40), up = r * 0.6 + 7 * u * H(4), n = Math.ceil(r * 1.3);
-for (let b = -n; b <= n * 0.6; b++) for (let c = -n; c <= n; c++) { const X = c / 1.35 * d, g = Math.atan2(b, X), k = Math.hypot(X, b) / (r * (0.9 + 0.12 * Math.sin(g * 3 + i * 2 + dt * 7))); if (k > 1) continue; const h = Math.hypot(X + 0.5 * r, b - 0.34 * r) / r; if (h < 0.78 + 0.1 * H(5)) continue; const px = Math.round(x + c), py = Math.round(y - up + b); if (hash2(px >> 1, py, i) < f0 * 1.1 + Math.max(0, -X / r) * 0.6) continue; q.fillStyle = T[k > 0.8 && b < 0 ? 0 : h > 1.02 ? 1 : 2]; q.fillRect(px, py, 1, 1); }
+    const cut = 0.78 + 0.1 * H(5), outer = Math.ceil(1.02 * r);
+    for (let b = -n; b <= n * 0.6; b++) {
+      const py = Math.round(y - up + b), row = (b + half) * width + half;
+      for (let c = -n; c <= n; c++) {
+        const j = row + c * d;
+        if (dist[j] > outer) continue;
+        const X = c / 1.35 * d, px = Math.round(x + c);
+        if (hash2(px >> 1, py, i) < f0 * 1.1 + Math.max(0, -X / r) * 0.6) continue;
+        const k = dist[j] / (r * (0.9 + 0.12 * Math.sin(angle[j] + i * 2 + dt * 7)));
+        if (k > 1) continue;
+        const h = Math.hypot(X + 0.5 * r, b - 0.34 * r) / r;
+        if (h < cut) continue;
+        q.fillStyle = T[k > 0.8 && b < 0 ? 0 : h > 1.02 ? 1 : 2]; q.fillRect(px, py, 1, 1);
+      }
+    }
     for (let z = 0; z < r * 2.2; z++) { const px = Math.round(x - d * (r * 0.5 + z)), py = Math.round(y - up + r * 0.35 + Math.sin(z * 0.4 + i)); if (hash2(px, i, 3) < 0.25 + z / (r * 2.6) + f0) continue; q.fillStyle = T[z < r ? 1 : 2]; q.fillRect(px, py, 1, 1); }
   }
 };

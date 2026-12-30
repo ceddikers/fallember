@@ -13,6 +13,7 @@
   const COMMON = ['starScale', 'whaleRope', 'patchedSail', 'lanternPaper', 'lensChip', 'seaSilver'], commons = s => COMMON.reduce((n, id) => n + ((s.pack && s.pack[id]) || 0), 0), pay = (s, n) => { for (const id of COMMON) while (n > 0 && s.pack[id] > 0) { s.pack[id]--; n--; if (!s.pack[id]) delete s.pack[id]; } };
   // the hat: a boon that goes back in the box when the act's over
   const hat = (s, id) => { RE.keep(s, id); s.a5Hat = { id, act: s.act }; };
+  const elitesAhead = s => RE.ahead(s).filter(n => n.type === 'elite' && !n.burn);
   // two stops on in one go (rowing past one)
   const after1 = s => (s.at && s.map.edges[s.at]) || [], skipTo = s => after1(s).map(id => s.map.nodes[id]).find(n => n && n.type !== 'boss' && n.type !== 'rest' && (s.map.edges[n.id] || []).length);
   const storm = () => { const L = ACTS[13].enc.elite.filter(e => ['octopus', 'rocketeer', 'theeight'].includes(e.kinds[0])); return Object.assign({}, (L.length ? L : ACTS[13].enc.elite)[Math.floor((Run.s ? Run.s.r() : 0.5) * (L.length || ACTS[13].enc.elite.length))], { kind: 'elite' }); };
@@ -717,9 +718,12 @@
         { who: 'mage', mood: 'happy', friends: { hero: 'laugh' }, cueWord: 'why', text: "Well, now I know why you left it like that." },
       ],
       choices: [
-        { label: 'Give it a shake', sub: 'The ? stops on this map show what they are', fx: s => RE.reveal(s),
+        { label: 'Give it a shake', sub: 'The ? stops on this map show what they are', need: RE.unknowns, needSay: 'No ? stops ahead', fx: s => RE.reveal(s),
           after: [{ who: 'mage', mood: 'neutral', text: "Rain. More rain. Oh, there's a man with a sack. He's racing you up the stairs!" }, { who: 'archer', mood: 'neutral', text: 'Does it say who wins?' }, { who: 'mage', mood: 'neutral', friends: { archer: 'tilt' }, cueWord: 'rain', text: "It says rain." }], gain: 'The ? stops on this map are shown' },
-        { label: 'Tap it', sub: 'The next elite on this map is a burning one: stronger, with double the gold and a relic', need: s => Object.values(s.map.nodes).some(n => n.type === 'elite' && !n.burn && !s.path.includes(n.id)), needSay: 'No elites left on this map', fx: s => { const at = s.at ? s.map.nodes[s.at].row : -1, L = Object.values(s.map.nodes).filter(n => n.type === 'elite' && !n.burn && n.row > at).sort((a, b) => a.row - b.row); for (const n of L) if (n.row === L[0].row) n.burn = true; },
+        { label: 'Tap it', sub: 'The next elite on this map is a burning one: stronger, with double the gold and a relic', need: s => elitesAhead(s).length > 0, needSay: 'No ordinary elites ahead', fx: s => {
+          const elites = elitesAhead(s), row = Math.min(...elites.map(n => n.row));
+          for (const n of elites) if (n.row === row) n.burn = true;
+        },
           after: [{ say: 'It goes red, all the way up.' }, { who: 'hero', mood: 'worried', text: 'What did you do?' }, { who: 'mage', mood: 'worried', friends: { hero: 'recoil' }, cueWord: 'TAPPED', text: 'I TAPPED it!' }], gain: 'The next elite is burning' },
         { label: 'Put it back on its hook', sub: '+1 Weather Glass and +1 Clock Spring', fx: s => { RE.mat(s, 'weatherGlass', 1); RE.mat(s, 'clockSpring', 1); },
           after: [{ name: 'THE KEEPER', text: 'Do you like it? I\'ve got a box of them. It only ever says rain.' }, { who: 'mage', mood: 'worried', friends: { hero: 'soft' }, cueWord: 'friend', text: "It showed me my friend. Can I try it again?" }], gain: '+1 Weather Glass  ·  +1 Clock Spring' },
@@ -739,7 +743,7 @@
   const BEATS = {
     rope: { times: (() => { const L = []; let t = 1.5, p = 1.15; for (let i = 0; i < 8; i++) { L.push(t); p *= 0.915; t += p; } return L; })(), need: 6, win: 0.17, say: 'Jump as the rope comes under him' },
     race: { times: [1.4, 2.15, 3.2, 3.75, 4.75, 5.2, 6.1, 6.55], need: 6, win: 0.16, say: 'Jump the gaps' },
-    book: { times: [2.6], need: 1, win: 0.13, say: 'Let go when the ring closes on the book' },
+    book: { times: [2.6], need: 1, win: 0.13, say: 'Shoot when the ring closes on the book' },
   };
   if (typeof RoadEv === 'undefined') return;
   const ch0 = RoadEv.choose, gk0 = RoadEv.gameKey, gs0 = RoadEv.gameStep, dg0 = RoadEv.drawGame;

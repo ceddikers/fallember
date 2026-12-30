@@ -149,7 +149,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
   // ================================================================ 1. BEFORE THE FIGHT
   const S3W = {
     hero0: [70, 288], hero: [232, 288],
-    in: { duelist: [[-30, 262], [170, 262]], mage: [[-24, 306], [172, 306]], archer: [[-56, 277], [138, 279]], healer: [[-70, 293], [118, 294]] },
+    in: { duelist: [[-30, 262], [170, 262]], mage: [[-24, 306], [172, 301]], archer: [[-56, 277], [138, 279]], healer: [[-70, 293], [118, 294]] },
     go: { duelist: 0.5, mage: 0.7, archer: 0.95, healer: 1.2 },
     hang: { frost: [368, 152], long: [396, 134], plain: [436, 126], hook: [474, 134], heavy: [506, 150], pair: [384, 186], thin: [494, 184] },
     order: ['thin', 'pair', 'frost', 'hook', 'long', 'heavy', 'plain'],
@@ -226,11 +226,16 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       return out;
     },
     camera(t) {
-      const T = this.T, two = { x: 344, y: 250, z: 1.7 };
+      // (the faces of whoever talks stand on the talk box: the party's at the left, his at the right. "us": Celestia, Tess and the
+      // others right of theirs, and him whole at the far side; "both": Ash clear of his own face and the stranger clear of his, so
+      // the two of them can argue without the frame going to and fro; "no": Ash with his friends behind him)
+      const T = this.T, both = { x: 344, y: 239, z: 1.34 }, near = { x: 344, y: 240, z: 1.36 }, us = { x: 244, y: 238, z: 1.32 }, no = { x: 270, y: 240, z: 1.5 }, here = this.li('what') >= 0;
       return this.camTrack([
-        [0, { x: 320, y: 150, z: 1.05 }], [1.6, { x: 320, y: 160, z: 1.12 }], [this.S_('edge') + 0.4, { x: 372, y: 238, z: 1.6 }], [this.sAt('embers', 0.2), { x: 250, y: 214, z: 1.45 }], [this.sAt('all', 0.8), { x: 320, y: 196, z: 1.25 }],
-        [this.sAt('said', 0.3), two], [this.sAt('use', 0.3), { x: 300, y: 254, z: 1.9 }], [this.sAt('ask', 0.5), { x: 392, y: 246, z: 2.0 }], [this.sAt('why', 0.3), two], [this.sAt('little', 0.2), { x: 380, y: 246, z: 1.9 }], [this.sAt('dont', 0.4), { x: 300, y: 246, z: 1.6 }], [this.sAt('big', 0.6), { x: 360, y: 240, z: 1.6 }],
-        [T.show - 0.2, { x: 360, y: 236, z: 1.55 }], [T.show + 0.8, { x: 384, y: 208, z: 1.32 }], [this.len, { x: 372, y: 206, z: 1.28 }],
+        [0, { x: 320, y: 150, z: 1.05 }], [1.6, { x: 320, y: 160, z: 1.12 }], [this.S_('edge') + 0.4, { x: 372, y: 238, z: 1.6 }], [this.sAt('embers', 0.2), { x: 250, y: 214, z: 1.45 }], [this.sAt('all', 0.8), { x: 292, y: 216, z: 1.36 }],
+        [this.sAt('said', 0.3), us], [this.eAt('said', -1.4), us], [this.sAt('will', 1.9), both],
+        [this.eAt('please', -1.1), near], [this.S1('use', 'see') + 1.2, no], [this.E1('use', 'see') - 0.6, no], [this.sAt('ask', 2.2), both],
+        [this.eAt('little', -1.3), near], [this.sAt('dont', 1.0), us], [this.sAt('big', here ? 0.6 : 1.2), here ? us : near], [T.show - 0.2, here ? { x: 252, y: 238, z: 1.35 } : near],
+        [T.show + 1.9, { x: 352, y: 208, z: 1.3 }], [this.len, { x: 348, y: 206, z: 1.28 }],
       ], t);
     },
     cueList() { const T = this.T; return [['hum', this.S_('edge') - 0.4, 'vgHum'], ['up', T.show - 0.2, 'sgHush'], ...S3W.order.map((id, i) => ['h' + id, T.show + 0.3 + i * 0.13, 'cwGlint'])]; },
@@ -239,7 +244,7 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
   // ================================================================ 2. THE TRUTH
   const S3T = {
     hero0: [232, 288], talk: [292, 288], mid: [318, 274], back: [288, 287], thin: [482, 300],
-    at: { duelist: [226, 264], archer: [196, 280], mage: [222, 305], healer: [180, 296] },
+    at: { duelist: [226, 264], archer: [196, 280], mage: [221, 300], healer: [180, 296] },
     near: { duelist: [276, 276], archer: [312, 279], mage: [272, 298], healer: [306, 296] },
     lie: { frost: [398, 282, 14], long: [418, 272, 172], hook: [476, 270, 8], heavy: [496, 285, 176], pair: [412, 299, 20], thin: [482, 301, 6] },
     fly: 1.75,
@@ -493,12 +498,14 @@ if (typeof Rv2Base !== 'undefined' && typeof ANIM_SCENES !== 'undefined') {
       return out;
     },
     camera(t) {
-      const T = this.T, two = { x: 346, y: 254, z: 1.95 }, wide = { x: 320, y: 168, z: 1.12 }, low = { x: 320, y: 207, z: 1.3 };          // (low: the light and everyone's feet, over the talk box)
+      const T = this.T, two = { x: 346, y: 254, z: 1.95 }, wide = { x: 320, y: 168, z: 1.12 }, low = { x: 306, y: 220, z: 1.41 };          // (low: the embers and the faces looking up at them, over the talk box and right of the face on it)
       const c = this.camTrack([
-        [0, { x: 330, y: 200, z: 1.25 }], [2.4, { x: 350, y: 250, z: 1.8 }], [this.S_('where') + 0.3, two], [this.S_('before') + 0.2, { x: 300, y: 250, z: 1.75 }], [this.S_('people') + 0.4, { x: 370, y: 248, z: 1.95 }], [this.S_('people') + 2.4, { x: 340, y: 200, z: 1.4 }],
-        [this.E_('people') - 0.4, low], [this.S_('out') - 0.1, low], [this.S_('out') + 0.9, { x: 364, y: 248, z: 1.95 }], [this.S_('no') + 0.3, { x: 322, y: 252, z: 2.1 }], [T.go + 0.2, { x: 322, y: 250, z: 2.0 }],
-        [T.touch, { x: 320, y: 214, z: 1.5 }], [T.touch + 0.6, { x: 320, y: 170, z: 1.13 }], [T.h1 + 0.05, wide], [this.S_('look') + 0.1, low], [this.S_('works') + 0.1, { x: 320, y: 224, z: 1.6 }], [this.S_('works') + 1.1, { x: 320, y: 209, z: 1.34 }],
-        [T.h3 + 0.3, { x: 320, y: 190, z: 1.3 }], [this.S_('letgo') + 0.3, { x: 320, y: 232, z: 2.2 }], [T.let - 0.08, { x: 320, y: 230, z: 2.3 }], [T.let + 0.3, wide], [T.let + 2.7, { x: 320, y: 172, z: 1.1 }],
+        [0, { x: 330, y: 200, z: 1.25 }], [2.4, { x: 350, y: 250, z: 1.8 }], [this.S_('where') + 0.3, two], [this.S_('before') + 0.2, { x: 282, y: 250, z: 1.74 }], [this.E_('before') - 0.9, { x: 284, y: 250, z: 1.74 }], [this.S_('people') + 1.0, { x: 342, y: 248, z: 1.8 }], [this.S_('people') + 3.2, { x: 330, y: 224, z: 1.5 }],
+        [this.E_('people') - 0.4, low], [this.S_('out') - 0.1, low], [this.S_('out') + 1.6, { x: 336, y: 248, z: 1.72 }], [this.E_('out') - 1.2, { x: 334, y: 248, z: 1.72 }],
+        // (his friends stand behind him: right of his own face while he talks)
+        [this.S_('no') + 0.6, { x: 276, y: 250, z: 1.7 }], [this.E_('gap') - 0.7, { x: 280, y: 250, z: 1.74 }], [this.S_('stop') + 1.6, { x: 316, y: 250, z: 1.86 }], [T.go + 0.2, { x: 322, y: 250, z: 2.0 }],
+        [T.touch, { x: 320, y: 214, z: 1.5 }], [T.touch + 0.6, { x: 320, y: 170, z: 1.13 }], [T.h1 + 0.05, wide], [this.S_('look') + 0.1, { x: 302, y: 220, z: 1.38 }], [this.S_('works') + 0.1, { x: 308, y: 230, z: 1.6 }], [this.S_('works') + 1.1, { x: 304, y: 220, z: 1.42 }],
+        [T.h3 + 0.3, { x: 312, y: 216, z: 1.38 }], [this.S_('letgo') + 0.3, { x: 320, y: 232, z: 2.2 }], [T.let - 0.08, { x: 320, y: 230, z: 2.3 }], [T.let + 0.3, wide], [T.let + 2.7, { x: 320, y: 172, z: 1.1 }],
         [this.S_('say') + 0.1, { x: 300, y: 254, z: 2.3 }], [this.E_('elbow'), { x: 296, y: 254, z: 2.4 }], [this.S_('talk') + 0.3, { x: 262, y: 252, z: 2.0 }], [this.S_('hi') + 0.3, { x: 292, y: 254, z: 2.2 }],
         [this.S_('missed'), { x: 295, y: 254, z: 2.42 }], [this.E_('too') + 0.35, { x: 295, y: 254, z: 2.42 }],
         [this.S_('promise') + 0.15, this.here('healer') ? { x: 284, y: 252, z: 1.58 } : two],

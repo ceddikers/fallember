@@ -16,13 +16,13 @@ const Fits = {
   data() { if (typeof Bank === 'undefined' || !Bank.story) return { own: {}, on: {} }; return Bank.story.fits || (Bank.story.fits = { own: {}, on: {} }); },
   owns(k) { return !!this.data().own[k]; },
   worn(k) { return this.force && k in this.force ? !!this.force[k] : !!(this.data().own[k] && this.data().on[k]); },
-  wear(k, on) { const D = this.data(); if (!D.own[k]) return false; D.on[k] = !!on; Bank.save(); return true; },
+  wear(k, on, quiet) { const D = this.data(); if (!D.own[k]) return false; D.on[k] = !!on; if (!quiet) Bank.save(); return true; },
   any() { return Object.keys(this.data().own).length > 0; },
   // what there is to pick from, which of them is on, and what each is called (js/nightcloaks.js adds the cloaks: 'night')
   list(k) { return [false, true]; }, now(k) { return this.worn(k); }, label(k, on) { return on ? this.NAME[k] : 'Usual clothes'; },
 };
-// won: theirs if they don't have it yet, else one that somebody else is missing; null when all of them are owned. It is put on at once
-function fitGive(k) { const D = Fits.data(), id = !D.own[k] ? k : null; if (!id) return false; D.own[id] = D.on[id] = true; return true; }
+// Put on the new coat in place of any cloak. The reward saves both changes together.
+function fitGive(k) { const D = Fits.data(); if (D.own[k]) return false; D.own[k] = true; return Fits.wear(k, true, true); }
 
 const FIT = { ramps: {
   coat: ['#08080d', '#15151f', '#272836', '#5c6078'], coatF: ['#050509', '#0d0d14', '#191a25', '#343747'], in: ['#0a0a12', '#1c1a2c', '#2e2a48', '#4c4672'],

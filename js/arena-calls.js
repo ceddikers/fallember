@@ -60,7 +60,7 @@ Object.assign(MOVES, {
   callAmmonite: {
     name: 'The Last Ammonite', who: 'archer', ranged: true, cost: 6, delay: 1.5, power: ULT_POWER.archer, kind: 'ult', ult: true, noCut: true, all: true, ultWord: 'DRAW', ownClock: true, call: 'salt',
     hint: 'Call the Last Ammonite to hit all enemies 5 times. Draw 3 times and let go at each bright notch.',
-    note: 'Each draw powers its own hits. The last one is the strongest.',
+    note: 'Each draw powers its own hits. Make every draw Clean for one more hit.',
     prompt: () => '',
     lead: [[0.12, 'ready', 0.12], [0.42, 'bsStep', 0.16], [0.8, 'bsKneel', 0.1, 'in'], [1.1, 'bsListen', 0.2], [2.5, 'bsListen', 0.3], [2.9, 'bsRise', 0.24], [3.5, 'settle', 0.26], [4.0, 'braced', 0.06, 'in'], [4.3, 'settle', 0.2]],
     blows: [
@@ -112,7 +112,7 @@ Object.assign(MOVES, {
   callDragon: {
     name: 'The Last Dragon', who: 'archer', ranged: true, cost: 6, delay: 1.5, power: ULT_POWER.archer, kind: 'ult', ult: true, noCut: true, all: true, ultWord: 'DRAW', ownClock: true, call: 'iron',
     hint: 'Call the last dragon to hit all enemies 4 times. Draw 3 times and let go at each bright notch.',
-    note: 'Each draw powers the breath after it. The last one is the strongest.',
+    note: 'Each draw powers its own hits. Make every draw Clean for one more hit.',
     prompt: () => '',
     lead: [[0.12, 'ready', 0.12], [0.42, 'bsStep', 0.16], [0.8, 'bsKneel', 0.1, 'in'], [1.1, 'bsListen', 0.2], [2.1, 'bsListen', 0.3], [2.6, 'bsRise', 0.24], [3.3, 'settle', 0.26], [4.2, 'settle', 0.2]],
     blows: [

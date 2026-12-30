@@ -24,6 +24,7 @@ function newFight() {
   // (v0.62.0) a practice fight starts with every ultimate ready, so they can be tried
   const d = withParty(def, P.map(kind => ({ kind })), bench.map(kind => ({ kind }))), full = h => Object.assign({}, h, { od: OD_MAX });
   beginFight(Object.assign({}, d, { heroes: d.heroes.map(full), bench: (d.bench || []).map(full) }), App.seed, {});
+  App.F.pouch = pouchFill(App.F.mods);
 }
 // A fight of the run: its hero carries the run's health; the run's boons change it.
 function startRunFight(def, seed, mods, kind) {
@@ -42,6 +43,9 @@ function beginFight(def, seed, mods) {
   App.F.firstTry = (kind, id) => !App.auto && App.runKind !== 'lesson' && !(Bank.story.tried && Bank.story.tried[kind + ':' + id]);          // (v0.59.1) a move's first try is forgiving
   App.acc = 0; App.overAt = 0; App.screen = 'fight'; App.lvGiven = false; LevelShow.on = false;
   View.reset(App.F); Fx.clear(); Menu.reset();
+  if (typeof hdPrepare === 'function' && App.F.units.some(u => u.kind === 'handR')) {
+    try { hdPrepare(); } catch (err) { console.warn('Hand effects preparation skipped', err); }
+  }
   introStart(App.F, snap, faded);
 }
 
@@ -533,10 +537,12 @@ function render(t) {
   Tips.begin();
   if (!App.noHud) drawHud(t);
   if (!App.noHud && !(typeof Coach !== 'undefined' && Coach.on)) Tutorial.draw(t);          // (v0.83.0) not under a coach's tip: one master's slab at a time
-  if (!App.noHud && typeof Coach !== 'undefined') Coach.draw(t);
+  if (!App.noHud && typeof Coach !== 'undefined' && !Coach.on) Coach.draw(t);
   if (!App.noHud && typeof GlossNote !== 'undefined' && !Glossary.open) GlossNote.draw(App.wall);          // (v0.59.0; the film page has no coach)
   if (!App.noHud) { MageFx.drawUI(t); PartyFx.drawUI(t); }
   HeroFx.drawUI(t);
+  // Keep the active lesson above combat effects, including the Tusker's thought bubble.
+  if (!App.noHud && typeof Coach !== 'undefined' && Coach.on) Coach.draw(t);
   if (!App.noHud && !Options.open && !Glossary.open && !Confirm.open && !(typeof Coach !== 'undefined' && Coach.on) && !LevelShow.on && !App.F.over && !App.F.act) Tips.draw();
   // (2026-12-13) another window is in front and an attack wants a press: the fight waits, and says so
   if (!App.noHud && typeof Away !== 'undefined' && Away.holds()) uiText('Paused. Click here to continue.', AW / 2, 190, { font: 'M', n: 1, color: HY.cream, edge: 'line', align: 'center' });
@@ -562,6 +568,10 @@ function uiRingBold(x, y, r, color) {
   uiRing(x, y, Math.max(1, r - 1), '#0a0607'); uiRing(x, y, r + 2, '#0a0607');
   g.restore();
   uiRing(x, y, r, color); uiRing(x, y, r + 1, color);
+}
+// the rows j0 to j1 of a slanted card, those that are alike in one go (2026-12-30)
+function leanRows(x, y, j0, j1, s, lean, w, color) {
+  const g = UI.g; x = Math.round(x); y = Math.round(y); g.fillStyle = color; for (let j = j0, a = j0, xo = Math.round(lean * (1 - j0 / s)); j <= j1; j++) { const n = j < j1 ? Math.round(lean * (1 - (j + 1) / s)) : NaN; if (n !== xo) { g.fillRect(x + xo, y + a, w, j + 1 - a); a = j + 1; xo = n; } }
 }
 function plateMark(x, y, n, on) {
   const hi = on ? '#eef2fa' : '#6a6470', mid = on ? '#aab4c8' : '#4a4450', lo = on ? '#6a7488' : '#34303a';
@@ -879,9 +889,9 @@ function drawHud(t) {
     : kind === 'ult' ? ''
     : a && a.move.item ? ''          // (v0.48.0) a thrown bottle: nothing to press
     : kind === 'cast' ? 'Press each key as the light lands on it'
-    : a && a.move.qKeys ? 'Press Q each time the light lands'
+    : a && a.move.qKeys ? 'Press ' + shownKey('Q') + ' each time the light lands'
     : a && a.str ? (!a.blows[0].grade && !a.done ? 'Press the keys in order before the bar runs out' : '')
-    : a && a.move.sweep ? (a.move.blows.some(q => q.zone) ? 'Q as the blade reaches each outline on the bar' : 'Q as the blade reaches its outline')
+    : a && a.move.sweep ? shownKey('Q') + (a.move.blows.some(q => q.zone) ? ' as the blade reaches each outline on the bar' : ' as the blade reaches its outline')
     : a && a.move.ally ? 'Press as the ring closes'          // (2026-12-23: nothing hits anybody)
     : kind && a.blows.length && a.blows.every(b => b.input === 'auto') ? ''          // (2026-12-29) nothing to press in it (somebody swapping in)
     : kind ? 'Press as each hit lands'
@@ -1525,6 +1535,17 @@ function drawStrip(t) {
   // stays if the press is missed, a ghost of it hangs under the strip
   const pm = choosing && Menu.mode === 'target' ? Menu.previewMove() : null, aimU = pm && !pm.ally && !pm.all && !pm.party && !pm.self ? F.units[Menu.targetId()] : null;
   const pushSet = new Set((choosing ? Menu.previewPush() || [] : []).map(q => q[0]));
+  // Consecutive rows of the slanted border often start on the same pixel.
+  const border = (x, y, s, lean, pad, color) => {
+    let start = -pad, left = Math.round(lean * (1 + pad / s));
+    for (let j = start + 1; j <= s + pad; j++) {
+      const next = Math.round(lean * (1 - j / s));
+      if (next !== left || j === s + pad) {
+        uiBox(x + left - pad, y + start, s + pad * 2, j - start, color);
+        start = j; left = next;
+      }
+    }
+  };
   const card = (u, i) => {
     const s = i === 0 ? B : S, hero = u.side === 'hero', mine = i === nextI, lean = i === 0 ? 6 : 4, g = UI.g, k = keys[i];
     const travelled = R.from[k] !== undefined && R.from[k] !== R.to[k], knocked = travelled && pushSet.has(u) && R.to[k] > R.from[k];
@@ -1536,9 +1557,9 @@ function drawStrip(t) {
     // knocked back: a streak from where it was, fading, while it slides
     if (knocked && moving < 1) for (let q = R.from[k]; q < x - 2; q += 2) { g.globalAlpha = 0.5 * (1 - moving) * (q - R.from[k]) / Math.max(1, x - R.from[k]); uiBox(q + lean, yy + 3, 2, s - 6, '#ff5a4a'); g.globalAlpha = 1; }
     // aimed at: a red rim round each of its cards
-    if (aimU?.side === 'enemy' && u === aimU && i > 0) for (let j = -2; j <= s + 1; j++) uiBox(x + Math.round(lean * (1 - j / s)) - 2, yy + j, s + 4, 1, landQ < 0 && knocked ? '#ff8a6e' : '#e8402e');
+    if (aimU?.side === 'enemy' && u === aimU && i > 0) border(x, yy, s, lean, 2, landQ < 0 && knocked ? '#ff8a6e' : '#e8402e');
     // a slanted card, cut like everything else
-    for (let j = -1; j <= s; j++) uiBox(x + Math.round(lean * (1 - j / s)) - 1, yy + j, s + 2, 1, '#0a0607');
+    border(x, yy, s, lean, 1, '#0a0607');
     g.save(); g.beginPath(); g.moveTo(x + lean, yy); g.lineTo(x + lean + s, yy); g.lineTo(x + s, yy + s); g.lineTo(x, yy + s); g.closePath(); g.clip();
     uiBox(x, yy, s + lean, s, hero ? '#2a1418' : '#453642');          // (polish: a lighter ground under an enemy's face; dark ones could not be told apart)
     const skip = early && FirstFeedback.skipped(F, list, i);
@@ -2013,7 +2034,7 @@ const Menu = {
       : 'Arrows or mouse: choose a target  ·  Space or click: go  ·  Shift: back';
     const c = this.cur();
     // (v0.45.0) the Lore menu: where each move came from, or how to learn the ones still locked
-    const source = this.mode === 'lore' && c.from ? (c.from === 'sable' ? '' : 'the ') + LORE[c.from].name.replace(/^The /, '') : '';
+    const source = this.mode === 'lore' && c.from ? (c.from === 'sable' || LORE[c.from].bare ? '' : 'the ') + LORE[c.from].name.replace(/^The /, '') : '';
     if (this.mode === 'lore' && c.locked) { const met = Bank.seen[c.from] && Bank.seen[c.from].met; return met ? 'Study ' + source + ', watch the move, then win the fight.' : 'The enemy that teaches this move has not been met yet.'; }
     const why = this.whyNot(c);
     if (why) return why;
@@ -2307,6 +2328,7 @@ const Options = {
     { label: 'Stop the lesson', tab: null, only: () => App.screen === 'fight' && App.runKind === 'lesson' && typeof Tutorial !== 'undefined' && Tutorial.course && Tutorial.leavable(), get: () => '', step() { Options.open = false; Sfx.play('uiBack'); Tutorial.done(); }, hint: 'Leave this lesson and go back to the Yard.' },          // (2026-12-10: Escape no longer stops it)
     { label: 'Timing windows', tab: 'battle', get: () => Settings.windows[0].toUpperCase() + Settings.windows.slice(1), step(d) { const L = ['strict', 'normal', 'generous', 'assist']; Settings.windows = L[clamp(L.indexOf(Settings.windows) + d, 0, 3)]; }, hint: () => Settings.windows === 'assist' ? 'Assist: presses count much earlier or later. CLEAN timing is the same as on Generous.' : 'How precise presses must be.' },
     { label: 'Timing offset', tab: 'battle', get: () => (Settings.offset > 0 ? '+' : '') + Settings.offset + ' ms', step(d) { Settings.offset = clamp(Settings.offset + d * 5, -150, 150); }, hint: 'Raise the offset if well-timed presses are judged late.' },
+    { label: 'Calibrate timing', tab: 'battle', get: () => '', step() { TimingTest.start(); }, hint: 'Tap along with eight beats to measure the timing offset.' },
     { label: 'Time to read keys', tab: 'battle', get: () => ({ off: 'Off', short: 'Short' })[Settings.prep] || 'Normal', step(d) { const L = ['off', 'short', 'normal'], i = Math.max(0, L.indexOf(Settings.prep || 'normal')); Settings.prep = L[(i + d + 3) % 3]; }, hint: 'Extra time to read the keys of spells and ultimates.' },          // (2026-12-13: F.readT, engine.js readRoom)
     { label: 'Battle speed', tab: 'battle', get: () => ({ slow: 'Slow', calm: 'Calm', normal: 'Normal' })[Settings.pace] || 'Calm', step(d) { const L = ['slow', 'calm', 'normal'], i = L.indexOf(Settings.pace); Settings.pace = L[clamp((i < 0 ? 1 : i) + d, 0, 2)]; }, hint: 'How fast attacks play. Slower speeds give more time to press.' },          // (v0.56.0)
     { label: 'Enemy HP', tab: 'battle', get: () => (Settings.foeHp ? 'Numbers' : 'Bar only'), step() { Settings.foeHp = !Settings.foeHp; }, hint: 'Show the exact HP of each enemy next to its bar.' },          // (v0.86.0)
@@ -2324,15 +2346,17 @@ const Options = {
     { label: 'Restart this fight', tab: null, only: () => App.screen === 'fight' && !App.runKind, get: () => '', step() { Options.open = false; App.overAt = 0; newFight(); }, hint: 'Start this fight again (R).' },
     { label: 'Back to town', tab: null, only: () => App.screen === 'fight' && !App.runKind, get: () => '', step() { Options.open = false; Sfx.play('uiBack'); leavePractice(); }, hint: 'End this fight and return to town (T).' },
     { label: 'Motion', tab: 'display', get: () => (Settings.motion === 'reduced' ? 'Reduced' : 'Full'), step() { Settings.motion = Settings.motion === 'reduced' ? 'full' : 'reduced'; }, hint: 'Reduced: menus appear at once, and the camera shakes less.' },
-    { label: 'Controls', tab: 'help', get: () => '', step() { Controls.open = true; Controls.row = 0; Controls.wait = false; }, hint: 'Change the key for each action.' },
+    { label: 'Controls', tab: 'help', get: () => '', step() { Controls.open = true; Controls.note = ''; Controls.row = 0; Controls.wait = false; }, hint: 'Change the key for each action.' },
     { label: 'Mute in background', tab: 'sound', get: () => (Settings.bgQuiet ? 'On' : 'Off'), step() { Settings.bgQuiet = !Settings.bgQuiet; }, hint: 'Mute the game while it is in a background tab.' },
-    { label: 'Fullscreen', tab: 'display', get: () => (document.fullscreenElement ? 'On' : 'Off'), step() { toggleFullscreen(); }, hint: 'Fill the screen (F). Esc stays in the game; hold Esc to leave.' },
+    { label: 'Fullscreen', tab: 'display', get: () => (document.fullscreenElement ? 'On' : 'Off'), step() { toggleFullscreen(); }, hint: () => 'Fill the screen (' + keyName(keyOf('fullscreen')) + '). Hold Esc to leave fullscreen.' },
     { label: 'Glossary', tab: 'help', get: () => '', step() { Glossary.show(); }, hint: 'Discovered effects, battle rules and lessons.' },
+    { label: 'Stop for now', tab: null, only: () => RoadPause.available(), get: () => '', step() { RoadPause.ask(); }, hint: () => RoadPause.hint() },
     { label: 'Back to title', tab: null, only: () => App.screen === 'town', get: () => '', step() { Options.open = false; Bank.save(); Title.open(); }, hint: 'Return to the title screen to change save slot. Progress is saved.' },          // (2026-12-10: save slots)
     { label: 'Close', tab: null, get: () => '', step() { Options.open = false; }, hint: '' },
 
   ],
-  X: 160, Y: 36, W: 320, H: 288, RH: 16, TY: 46, LY: 60,
+  X: 160, Y: 36, W: 320, H: 288, TY: 46, LY: 60,
+  get RH() { return Math.min(16, Math.floor(181 / this.list().length)); },
 
   list() { return this.rows.filter(r => (r.tab === this.tab || r.tab === null) && (!r.only || r.only())); },          // (v0.83.0: only, rows for a practice fight alone)
   cur() { const L = this.list(); this.row = clamp(this.row, 0, L.length - 1); return L[this.row]; },
@@ -2345,7 +2369,8 @@ const Options = {
     F.win = WINDOWS[Settings.windows]; F.readT = readTime(); F.hold = Math.max(0, Settings.offset) / 1000;
     Sfx.play('ui');
   },
-  key(code) {
+  key(code, ts) {
+    if (TimingTest.open) return TimingTest.key(code, ts);
     if (Controls.open) { Controls.key(code); return; }          // (v0.33.0)
     const n = this.list().length;
     if (code === 'Escape' || code === 'KeyO' || code === 'Backspace') { this.open = false; Sfx.play('ui'); }
@@ -2368,7 +2393,8 @@ const Options = {
   },
   tabAt(x, y) { const T = this.tabs().find(q => x >= q.x - 6 && x < q.x + q.w + 6 && y >= this.Y + this.TY - 10 && y < this.Y + this.TY + 4); return T ? T.t : null; },
   rowAt(x, y) { const i = Math.floor((y - (this.Y + this.LY)) / this.RH); return x >= this.X + 10 && x <= this.X + this.W - 10 && i >= 0 && i < this.list().length ? i : -1; },
-  click(x, y, button) {
+  click(x, y, button, ts) {
+    if (TimingTest.open) return TimingTest.click(x, y, button, ts);
     if (Controls.open) { Controls.click(x, y, button); return; }
     const t = this.tabAt(x, y); if (t) { this.pick(t); return; }
     const i = this.rowAt(x, y);
@@ -2384,8 +2410,9 @@ const Options = {
     // (2026-12-10) a click outside the panel, or a right click off the rows, closes it (as Esc does)
     if (button === 2 || x < this.X || x > this.X + this.W || y < this.Y || y > this.Y + this.H) { this.open = false; Sfx.play('ui'); }
   },
-  hover(x, y) { if (Controls.open) return; const i = this.rowAt(x, y); if (i >= 0 && i !== this.row) { this.row = i; Sfx.play('uiMove'); } },          // (v0.56.0)
+  hover(x, y) { if (TimingTest.open) return TimingTest.hover(x, y); if (Controls.open) return; const i = this.rowAt(x, y); if (i >= 0 && i !== this.row) { this.row = i; Sfx.play('uiMove'); } },          // (v0.56.0)
   draw() {
+    if (TimingTest.open) return TimingTest.draw();
     if (Controls.open) { Controls.draw(); return; }          // (v0.33.0)
     const { X, Y, W, H } = this, L = this.list(), cur = this.cur();
     const w = UIA.now(), open = UIA.since('options', this.open, w), ps = UIA.since('options.row', this.tab + this.row, w), pt = UIA.since('options.tab', this.tab, w);
@@ -2474,7 +2501,7 @@ function keyName(code) {
   return N[code] || code.toUpperCase();
 }
 // The key an action is on now (for the letters drawn on runes and key strings)
-const keyOf = a => { const K = Settings.keys || {}, d = KEY_ACTIONS.find(q => q[0] === a); return K[a] || (d ? d[2] : a); };
+const keyOf = a => { const K = Settings.keys || {}, d = KEY_ACTIONS.find(q => q[0] === a); return K[a] || (a === 'fullscreen' ? keyOf('f') : d ? d[2] : a); };
 const keyLabel = a => { const d = App.padUsed && KEY_ACTIONS.find(q => q[0] === a); return (d && PAD_NAME[d[2]]) || keyName(keyOf(a)); };          // (polish, 2026-12-23) with a controller in hand, its button (js/padfeel.js)
 // (v0.56.0) The keys printed in hints follow the player: a key they moved shows where it is now, and after a gamepad
 // button is used, the pad's buttons are shown (until a key or the mouse is used again). shownKey takes a hint's usual
@@ -2494,25 +2521,65 @@ const keyWords = s => (s && (App.padUsed || Object.keys(Settings.keys || {}).len
 const Controls = {
   open: false, row: 0, wait: false, X: 150, Y: 22, W: 340, H: 314, RH: 16,
   rows() { return KEY_ACTIONS.concat([['reset', 'Reset all keys', ''], ['close', 'Back', '']]); },
+  // Rebuild an older layout with duplicate keys, keeping every explicit binding
+  // we can. Free defaults make good replacements for displaced spell keys.
+  repair() {
+    const old = Settings.keys || {}, K = Settings.keys = {}, taken = new Set();
+    for (const [id, , def] of KEY_ACTIONS) {
+      const code = old[id];
+      if (!code || typeof code !== 'string' || code === def || KEY_FIXED.has(code) || taken.has(code)) continue;
+      K[id] = code;
+      taken.add(code);
+    }
+    for (const [id, , def] of KEY_ACTIONS) {
+      if (id === 'fullscreen' || K[id] || !taken.has(def)) continue;
+      const spare = KEY_ACTIONS.find(([k, , d]) => k !== 'fullscreen' && K[k] && !taken.has(d));
+      K[id] = spare ? spare[2] : ['KeyU', 'KeyV', 'KeyH'].find(k => !taken.has(k));
+      taken.add(K[id]);
+    }
+  },
   set(a, code) {
-    const K = Settings.keys = Object.assign({}, Settings.keys || {});
-    for (const k in K) if (K[k] === code && k !== a) delete K[k];          // (a key does one thing)
-    const d = KEY_ACTIONS.find(q => q[0] === a)[2];
-    if (code === d || (a === 'fullscreen' && code === 'KeyF')) delete K[a]; else K[a] = code;
+    const K = Settings.keys = { ...Settings.keys };
+    this.note = '';
+    // Fullscreen follows the F spell key outside timed prompts, unless
+    // explicitly assigned. That shared shortcut has no spare key to swap.
+    if (a === 'fullscreen' && (code === 'FullscreenKey' || code === keyOf('f'))) {
+      delete K.fullscreen;
+    } else {
+      const old = keyOf(a);
+      const other = KEY_ACTIONS.find(([id]) => id !== a &&
+        (id !== 'fullscreen' || K.fullscreen) && keyOf(id) === code);
+      if (other && a === 'fullscreen' && !K.fullscreen) {
+        this.note = 'Key already in use. Choose a free key for fullscreen.';
+        return false;
+      }
+      const assign = (id, key) => {
+        if (key === KEY_ACTIONS.find(q => q[0] === id)[2]) delete K[id];
+        else K[id] = key;
+      };
+      if (other) {
+        assign(other[0], old);
+        this.note = other[1] + ' moved to ' + keyName(old) + '.';
+      }
+      assign(a, code);
+    }
     Store.save();
+    return true;
   },
   key(code) {
     const R = this.rows(), r = R[this.row];
     if (this.wait) {
-      if (code === 'Escape') { this.wait = false; Sfx.play('uiBack'); return; }
+      if (code === 'Escape') { this.note = ''; this.wait = false; Sfx.play('uiBack'); return; }
       if (KEY_FIXED.has(code)) { Sfx.play('deny'); return; }
-      this.set(r[0], code); this.wait = false; Sfx.play('ui'); return;
+      if (!this.set(r[0], code)) { Sfx.play('deny'); return; }
+      this.wait = false; Sfx.play('ui'); return;
     }
     if (code === 'Escape') { this.open = false; Sfx.play('uiBack'); }
     else if (code === 'ArrowUp' || code === 'KeyW') { this.row = (this.row + R.length - 1) % R.length; Sfx.play('uiMove'); }
     else if (code === 'ArrowDown' || code === 'KeyS') { this.row = (this.row + 1) % R.length; Sfx.play('uiMove'); }
-    else if (code === 'Backspace' && r[2]) { const K = Object.assign({}, Settings.keys || {}); delete K[r[0]]; Settings.keys = K; Store.save(); Sfx.play('uiBack'); }
+    else if (code === 'Backspace' && r[2]) { this.set(r[0], r[2]); Sfx.play('uiBack'); }
     else if (code === 'Enter' || code === 'Space') {
+      this.note = '';
       if (r[0] === 'close') { this.open = false; Sfx.play('uiBack'); }
       else if (r[0] === 'reset') { Settings.keys = {}; Store.save(); Sfx.play('ui'); }
       else { this.wait = true; Sfx.play('ui'); }
@@ -2538,6 +2605,7 @@ const Controls = {
       const mine = (Settings.keys || {})[r[0]], v = on && this.wait ? 'press a key' : keyName(keyOf(r[0]));
       uiText(v, X + W - 20, y + 11, { color: on && this.wait ? (Math.floor(w * 4) % 2 ? '#ffe08c' : '#ff9a4a') : mine ? '#ffe08c' : HY.cream, align: 'right' });
     });
+    if (this.note) uiText(this.note, X + W / 2, Y + H - 24, { color: HY.gold, align: 'center' });
     uiText(this.wait ? 'Press the new key  ·  Esc: cancel' : 'Enter: change  ·  Backspace: back to default  ·  Esc: close', X + W / 2, Y + H - 10, { color: HY.faint, align: 'center' });
   },
 };
@@ -2573,8 +2641,10 @@ function glossShown(e) {
 function glossSeen(id) { const M = typeof Bank !== 'undefined' && Bank.story && Bank.story.metFx; return !!M && (!!M.all || !!M[id]); }
 function glossMet(id) {
   if (typeof Bank === 'undefined' || !Bank.story) return; const M = Bank.story.metFx || (Bank.story.metFx = {});
-  if (M[id]) return; M[id] = true;
-  if (!M.all && typeof GlossNote !== 'undefined' && GLOSS[id]) GlossNote.add(id);          // "Burn added to the Glossary"
+  // Older saves already know every entry (see glossSeen). Avoid writing the
+  // entire bank on first contact with each status in those fights.
+  if (M.all || M[id]) return; M[id] = true;
+  if (typeof GlossNote !== 'undefined' && GLOSS[id]) GlossNote.add(id);          // "Burn added to the Glossary"
   if (typeof Bank.save === 'function') Bank.save();
 }
 // (v0.86.0) its NEW tag's key, while it is new since the glossary was last looked at
@@ -2602,7 +2672,7 @@ const Glossary = {
   // (v0.86.0) a lesson is read a page at a time: Space (or a click on it) turns the page, round to the first again
   pg: 0, pgOf: -1,
   page() { const e = GLOSSARY[this.sel]; if (this.pgOf !== this.sel) { this.pgOf = this.sel; this.pg = 0; } return e && e.lesson ? this.pages(e) : null; },
-  pages(e) { return COACH[e.lesson].pages.map(p => (typeof p === 'string' ? { say: p } : p)); },
+  pages(e) { return COACH[e.lesson].pages.map(coachPage); },
   turnPage() { const P = this.page(); if (!P) return false; this.pg = (this.pg + 1) % P.length; Sfx.play('uiMove'); return true; },
   key(code) {
     if (code === 'Escape' || code === 'KeyG' || code === 'Backspace' || DODGE_KEYS.has(code)) this.close();
@@ -2854,8 +2924,96 @@ function gamePress(key, ts) {
   if (key !== 'release') View.press(key, ft);
 }
 
+// Compile the long chains of hit handlers and allocate their first fire and
+// lettering buffers while the loader is still up. Never start a live encounter
+// or dispatch an end-of-turn event (those can advance a lesson or save).
+function prepareCombat() {
+  const c = document.createElement('canvas'), mask = document.createElement('canvas');
+  c.width = AW; c.height = AH;
+  const q = c.getContext('2d');
+  mask.width = 90; mask.height = 70;
+  mask.getContext('2d').fillRect(0, 0, mask.width, mask.height);
+  const def = withParty(FIGHTS.tuskers, [{ kind: 'mage' }, { kind: 'healer' }]);
+  for (const u of def.heroes) u.odMode = OD_KITS[u.kind][0];
+  def.enemies.push({ ...def.enemies[1], x: def.enemies[1].x + 80 });
+
+  // Some renderers consult the shared view even when given a private fight.
+  // Only lend them these fields synchronously, before newFight and Sfx.start.
+  const undo = [];
+  function lend(obj, fields) {
+    for (const k of Object.keys(fields)) {
+      const old = obj[k], had = Object.prototype.hasOwnProperty.call(obj, k);
+      undo.push(() => { if (had) obj[k] = old; else delete obj[k]; });
+      obj[k] = fields[k];
+    }
+  }
+  try {
+    lend(Store, { canWrite: false });
+    // Status drawing can discover glossary entries and register hover areas.
+    // Let the preview see its own already-complete glossary.
+    lend(Bank, { story: { ...Bank.story, metFx: { all: true } } });
+    lend(Tips, { list: [] });
+    lend(Sfx, { play() {} });
+    lend(Looks, { over: { hero: null } });
+    lend(UI, { c, g: q });
+    lend(PressFeel, { F: null, word: null, chain: 0, hits: [], blows: [] });
+    lend(Duo, { _cel: new Map() });
+    // The practice hits only contain a few digits. Prepare the other masks
+    // too, including the larger first frame of clean hits and counters.
+    for (const [g] of lettersOf('0123456789', FONTS.M, 1).out) {
+      for (let size = 2; size <= 4; size++) numGlyph(g, FONTS.M, size, false);
+    }
+    // Prime the flame grid directly. Sampling a real blade here would also
+    // advance its animation state before the first frame.
+    skBlaze(q, 0, 0, 48, 48, (x, y) => y > 35 && x < 30 ? 1 : 0, { t: 0, len: 14, c01: true });
+    // Only the first pass samples the full arc. Three short repeats let
+    // the browser optimise the shared handlers before the first real hit.
+    // The first incoming hit also starts the guard pane, sparks and spray.
+    // Exercise those once with a plain block, without running a boss script.
+    for (let pass = 0; pass < 5; pass++) {
+      const guard = pass === 4;
+      const F = makeFight(def, { seed: 2, od: false, kindle: false });
+      const hero = F.units[0], foe = F.living('enemy')[0];
+      F.pouch = {}; F.turn = guard ? foe : hero; hero.focus = FOCUS_MAX; F.phase = 'menu';
+      const vis = F.units.map(u => View.mkVis(u));
+      for (const v of vis) {
+        v.st = { c: mask, w: mask.width, h: mask.height, ox: -45, oy: -70 };
+        v.alpha = 1;
+      }
+      lend(View, { F, vis, nums: [], props: [], lights: [], readout: [], sayLines: [],
+        shake: { t0: -9, amp: 0 }, warp: null, punch: null, slowmo: null, perf: null, banner: null, impact: null });
+      lend(Fx, { list: [], newest: {}, seed: 1, lastT: 0 });
+      lend(AF, { L: [], O: [] });
+      lend(HeroFx, { flashes: [] });
+      lend(Nums, { cueSide: {}, SIDE: new Map() });
+      fightStart(F, F.turn, guard ? 'gore' : 'cinderWheel', guard ? hero : foe);
+      for (const b of F.act.blows) {
+        F.press('act', b.L);
+        F.n = Math.ceil(b.L / STEP) - 1; F.t = F.n * STEP; F.step();
+        const hit = F.events.find(e => e.type === 'land' && e.blow === b);
+        if (!hit) return;
+        PressFeel.scan(F.t);
+        View.on(hit);
+        if (!pass) {
+          for (const e of F.events) if (e.type === 'tkMark') View.on(e);
+          for (const u of F.units) statusRow(F, u, 0, 16);
+        }
+        for (const dt of pass && !guard ? [0.06] : [STEP, 0.085, 0.2]) {
+          const t = F.t + dt;
+          Fx.drawFloor(q, t);
+          for (const v of vis) Fx.drawBehind(q, v.u, t);
+          for (const p of View.props) if (t >= p.t0 && t < p.t1) p.draw(q, t);
+          Fx.draw(q, t); Nums.draw(t); HeroFx.drawUI(t);
+        }
+      }
+    }
+  } finally {
+    while (undo.length) undo.pop()();
+  }
+}
+
 function boot() {
-  Store.load(); Bank.load(); if (typeof baseGearGive === 'function') baseGearGive(); applyArts();          // (v0.41.0: what each has learned, even with nothing saved yet)
+  Store.load(); Controls.repair(); Bank.load(); if (typeof baseGearGive === 'function') baseGearGive(); applyArts();          // (v0.41.0: what each has learned, even with nothing saved yet)
   App.canvas = document.getElementById('game'); App.ctx = App.canvas.getContext('2d');
   resize();
   window.addEventListener('resize', resize);
@@ -2897,7 +3055,7 @@ function boot() {
     if (ACT_KEYS.has(e.code) || e.code.startsWith('Arrow') || e.code === 'Tab') e.preventDefault();
     if (Confirm.open) { Confirm.key(e.code); return; }          // (v0.56.0)
     if (Glossary.open) { Glossary.key(e.code); return; }
-    if (Options.open) { Options.key(e0.pad && DODGE_KEYS.has(e.code) ? 'Escape' : e.code); return; }
+    if (Options.open) { Options.key(e0.pad && DODGE_KEYS.has(e.code) ? 'Escape' : e.code, e.timeStamp); return; }
     if (ACT_KEYS.has(e.code)) {
       if (screenInputCovered(true)) return;
       App.actHeld = true; App.actDownAt = App.wall;
@@ -2972,7 +3130,7 @@ function boot() {
     if (typeof Naming !== 'undefined' && Naming.open) { Naming.click(...artXY(e), e.button); return; }
     if (Confirm.open) { Confirm.click(...artXY(e), e.button); return; }          // (v0.56.0)
     if (Glossary.open) { if (e.button === 2) Glossary.close(); else Glossary.click(...artXY(e)); return; }
-    if (Options.open) { Options.click(...artXY(e), e.button); return; }
+    if (Options.open) { Options.click(...artXY(e), e.button, e.timeStamp); return; }
     if (screenInputCovered(e.button === 0)) return;
     if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') {
       const h = uiKeyAt(...artXY(e));
@@ -3070,7 +3228,8 @@ function boot() {
   }, { passive: false });
   document.addEventListener('visibilitychange', () => { App.last = performance.now(); if (typeof Away !== 'undefined') Away.mark(); });
   setInterval(padPoll, 4);          // (v0.33.0) a gamepad, read often so its presses keep their timing
-  newFight();
+  try { prepareCombat(); } catch (err) { console.warn('Combat warm-up skipped', err); }
+  Stage.later = true; try { newFight(); } finally { Stage.later = false; }          // (its place isn't painted: nobody sees it under the title)
   Title.open();                  // the game opens on the title picture (2026-12-05), then the town's street; the Gate starts a run
   // (2026-12-15) The user: "can we make it so the music starts without having to click on the start screen". The sound
   // starts with the page: where the browser lets a page play at once (a site played often, or an app window) the title's
@@ -3079,6 +3238,8 @@ function boot() {
   Sfx.start();
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click']) window.addEventListener(ev, () => Sfx.start(), { capture: true, passive: true });
   App.last = performance.now();
+  setTimeout(() => Lens.warm(), 300);          // (2026-12-30: js/lens.js)
+  if (typeof Skit !== 'undefined') setTimeout(() => Skit.warm(), 3500);          // (2026-12-30: js/skits.js)
   requestAnimationFrame(frame);
 }
 window.addEventListener('load', boot);
@@ -3090,9 +3251,10 @@ window.addEventListener('load', boot);
 // average; Timing offset in Options covers the rest.
 const PAD_KEYS = { 0: 'Space', 1: 'ShiftLeft', 2: 'KeyQ', 3: 'KeyW', 4: 'KeyE', 5: 'KeyR', 6: 'KeyA', 7: 'KeyS', 10: 'KeyD', 11: 'KeyF', 8: 'KeyG', 9: 'Escape', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
 const GAMEPAD = { down: {} };
-function padSend(type, code) {
+function padSend(type, code, controller = false) {
   const ev = new KeyboardEvent(type, { code, key: code === 'ShiftLeft' ? 'Shift' : code });
   ev.pad = true;          // (a pad's key is already the action's usual key: no remapping)
+  ev.controller = controller; // Only a physical button can be held. Clicks also use padSend.
   window.dispatchEvent(ev);
 }
 function padPoll() {
@@ -3104,8 +3266,8 @@ function padPoll() {
     const [x, y] = gp.axes;
     if (y < -0.6) now.ArrowUp = true; if (y > 0.6) now.ArrowDown = true; if (x < -0.6) now.ArrowLeft = true; if (x > 0.6) now.ArrowRight = true;
   }
-  for (const k in now) if (!GAMEPAD.down[k]) { App.padUsed = true; padSend('keydown', k); }          // (v0.56.0: the key hints show pad buttons)
-  for (const k in GAMEPAD.down) if (!now[k]) padSend('keyup', k);
+  for (const k in now) if (!GAMEPAD.down[k]) { App.padUsed = true; padSend('keydown', k, true); }          // (v0.56.0: the key hints show pad buttons)
+  for (const k in GAMEPAD.down) if (!now[k]) padSend('keyup', k, true);
   GAMEPAD.down = now;
 }
 

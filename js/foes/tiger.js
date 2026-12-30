@@ -26,7 +26,7 @@ function tgrMasks() {
 }
 // on its legs they go round: [how far down the leg, from v, to v, how thick, how slanted]
 const TGR_HB = [[1, -0.7, 0.5, 1.5, 9, 5], [8, -1, 0.1, 1.2, 8, 3], [11, 0.2, 1, 1.3, 7, 0], [15, -0.8, 0.4, 1.7, 9, 5], [21, -1, -0.2, 1.2, 6, 2], [24, -0.1, 0.9, 1.4, 8, 4], [30, -1, 0.2, 1.2, 5, 2], [36, -0.4, 1, 1.4, 4, 2], [44, -1, 0.1, 1.1, 3, 0], [51, -0.2, 1, 1.2, 2, 0], [62, -1, 0.1, 1, 0, 0]], TGR_FB = [[6, -0.9, -0.1, 1.3, 7, 2], [14, -0.2, 0.9, 1.3, 7, 3], [22, -1, 0, 1, 4, 0], [30, 0.1, 1, 1.3, 4, 2], [38, -1, 0.1, 0.9, 2, 0], [45, 0, 1, 1.1, 1, 0], [55, 0.2, 1, 0.9, 0, 0]];
-const tgrBands = (L, u, v) => { for (const [s, a, b, w, k, c] of L) { if (v < a || v > b) continue; const e = Math.min(v - a, b - v) + (a <= -1 || b >= 1 ? 0.2 : 0), z = v - (a + b) / 2, d = Math.abs(u - s - k * z + (c || 0) * z * z); if (d < w * Math.min(1, 0.25 + e * 2.4)) return true; } return false; };
+const tgrBands = (L, u, v) => { for (let i = 0; i < L.length; i++) { const Q = L[i], a = Q[1], b = Q[2]; if (v < a || v > b) continue; const s = Q[0], w = Q[3], k = Q[4], c = Q[5], e = Math.min(v - a, b - v) + (a <= -1 || b >= 1 ? 0.2 : 0), z = v - (a + b) / 2, d = Math.abs(u - s - k * z + (c || 0) * z * z); if (d < w * Math.min(1, 0.25 + e * 2.4)) return true; } return false; };
 
 // ================================================================ ITS FEET WHEN IT'S ON ITS WAY. d: how far it's come
 const TGR_WL = 66, TGR_RL = 196;

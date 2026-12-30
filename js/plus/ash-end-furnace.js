@@ -513,7 +513,7 @@ if (!(typeof location !== 'undefined' && /[?&]ash=old\b/.test(location.search)) 
   // ---------------------------------------------------------------- the film
   const blow = (wt, str, mag, x) => Object.assign({ at: 0, input: 'auto', all: true, ult: 'cut', wt, str, mag, wind: -0.2, keys: [[0, 'fzHold', 0.05]] }, x);
   Object.assign(MOVES.furnace, {
-    hint: 'Raise a mountain under every enemy and bury them in melted rock. Massive damage.', note: 'Enter at least half the keys to Burn every enemy for 3 turns. Hit every key Clean for one more hit.',
+    hint: 'Raise a mountain under every enemy and bury them in melted rock. Massive damage.', note: 'Enter at least half the keys to Burn every enemy for 3 turns. Enter every key for one more hit.',
     blows: [blow(6, 0.8, 0.4), blow(6, 0.8, 0.4), blow(7, 0.9, 0.45), blow(6, 0.6, 0.6), blow(10, 1.1, 0.6), ...Array.from({ length: 8 }, () => blow(3, 0.5, 0.35)), blow(6, 0.8, 0.7), blow(4, 0.6, 0.6), blow(4, 0.6, 0.6), blow(4, 0.6, 0.6), blow(14, 1.5, 0.9, { inflict: { id: 'burn' }, sfx: 'charge' })],
   });
   const at = (f, z, ...r) => [(api, T) => f(M(PairScene.S), T), z, ...r], him = T => Duo.at(PairScene.S, 'actor', T), HAND = i => swarm().find(e => e.hand && e.i0 === i), SETY = 150, FLDY = 122, LATER = [];

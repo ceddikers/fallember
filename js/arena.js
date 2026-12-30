@@ -99,12 +99,19 @@ const ArenaBook = {
   get() { const k = this.key(); if (!this.d || this.slot !== k) { this.d = this.read(); this.slot = k; } return this.d; },
   // change it: read again first, so what another open page has added stays; f changes it. False if the browser had no room
   put(f) {
-    const k = this.key(), d = this.read(); const r = f(d); this.d = d; this.slot = k;
-    if (!Store.canWrite) { this.mem[k] = d; return r === undefined ? true : r; }
-    try { localStorage.setItem(k, JSON.stringify(d)); this.bad = false; } catch (e) { this.mem[k] = d; this.bad = true; return false; }
+    const k = this.key(), d = this.read(), r = f(d);
+    if (r === false) return false;
+    if (!Store.canWrite) this.mem[k] = d;
+    else try {
+      const raw = JSON.stringify(d);
+      if (Slots.write) {
+        if (!Slots.write(k, raw)) { this.bad = true; return false; }
+      } else localStorage.setItem(k, raw);
+    } catch (e) { this.bad = true; return false; }
+    this.d = d; this.slot = k; this.bad = false;
     return r === undefined ? true : r;
   },
-  clear(n) { const k = this.key(n); delete this.mem[k]; if (this.slot === k) this.d = null; if (Store.canWrite) try { localStorage.removeItem(k); } catch (e) { /* none */ } },
+  clear(n) { const k = this.key(n); delete this.mem[k]; if (this.slot === k) this.d = null; if (Store.canWrite) try { if (Slots.write) Slots.write(k, null); else localStorage.removeItem(k); } catch (e) { this.bad = true; } },
 };
 
 // ---------------------------------------------------------------- the Arena
@@ -182,11 +189,13 @@ const Arena = {
     Run.s = G.s; applyArts();
   },
   // what was learned stays learned (effects seen, moves tried, lessons, how close it was); anything else a fight wrote into the story goes back
-  KEEP: /^(near|yardFast|metFx|od|ups|tried|bestRow|lostRow|taught.*|lesson.*|coach.*|seen.*|had)$/,
+  KEEP: /^(near|yardFast|metFx|od|ups|tried|bestRow|lostRow|taught.*|lesson.*|coach.*|seen.*|had|arenaClaim)$/,
   story(S) { const was = JSON.parse(this.own.story), out = Object.assign({}, S); for (const k of new Set(Object.keys(S).concat(Object.keys(was)))) if (!this.KEEP.test(k) && JSON.stringify(S[k]) !== JSON.stringify(was[k])) { if (k in was) out[k] = was[k]; else delete out[k]; } if (out.od) { out.od = Object.assign({}, out.od); if (this.own.pick) out.od.pick = this.own.pick; else delete out.od.pick; } return out; },
   off() {
     if (!this.own) return; const o = this.own, S = this.story(Bank.story);
     for (const k in Bank.story) if (!(k in S)) delete Bank.story[k]; Object.assign(Bank.story, S);
+    // Attack drills temporarily disable Auto while the player practices a defence.
+    if (this.on?.kind === 'move') { App.auto = o.auto; App.autoAt = null; }
     Bank.arts = o.arts; Bank.pouch = o.pouch; Bank.lore.archer = o.lore || []; Bank.who = 'hero'; Run.s = o.s; this.own = null; this.on = null;
     App.runKind = null; if (App.fight === 'run') App.fight = FIGHT_ORDER[0]; delete FIGHTS.run; applyArts(); Bank.save();
   },
@@ -202,14 +211,14 @@ const Arena = {
   // the tournament as it stands, written down (what a run's dice are up to with it)
   save(G) { const s = G.s, c = Object.assign({}, G, { s: Object.assign({}, s, { r: s.r && s.r.state ? s.r.state() : 0 }), when: Date.now() }); const ok = ArenaBook.put(d => { d.going = arCopy(c); }); if (ok) RunSave.shownAt = App.wall; return ok; },
   back() { const g = arCopy(this.going()); if (!g || !arT(g.T)) return null; g.s.r = makeRng(g.s.r >>> 0); g.s.boons = g.s.boons.filter(e => BOONS[boonId(e)]); return g; },
-  resume() { const G = this.back(); if (!G) return false; this.go(G, true); return true; },
+  resume() { if (this.resumePrize()) return true; const G = this.back(); if (!G) return false; this.go(G, true); return true; },
   // to the break before a round (still: straight to its screen, as when it's opened again)
   go(G, still) {
     this.wear(G); const T = arT(G.T), L = arRounds(T); G.round = Math.min(G.round, L.length - 1); this.on = { kind: 'row', T, G, i: G.round, R: L[G.round] };
     for (const m of [G.s].concat(G.s.party)) { m.hp = m.hpMax; } this.note(T, G.round);
     App.runKind = null; RunUI.open('arena');
   },
-  stop() { const G = this.on && this.on.G; if (!G) return; this.save(G); this.off(); Town.open('arena', true); },
+  stop() { const G = this.on && this.on.G; if (!G || !this.save(G)) return; this.off(); Town.open('arena', true); },
   // given up, or left in the middle: the same as losing it
   quit() { ArenaBook.put(d => { d.going = null; }); this.off(); Town.open('arena', true); },
 
@@ -249,10 +258,45 @@ const Arena = {
   },
   // all of it beaten: what there is to pick (js/arena-gear.js), and the first time the boss that comes when it's called (js/arena-calls.js)
   win(O) {
-    const n = this.won(O.T) + 1; ArenaBook.put(d => { d.going = null; d.won[O.T.id] = n; });
-    this.last = { won: true, n, T: O.T, name: O.G.name, gifts: typeof ArenaGifts !== 'undefined' ? ArenaGifts.offer(O.T) : [], call: n === 1 && typeof ArenaCalls !== 'undefined' ? ArenaCalls.give(O.T) : null };
-    if (typeof ArenaGifts !== 'undefined' && !this.last.gifts.length) { this.last.embers = ArenaGifts.embers(O.T); Bank.embers += this.last.embers; Bank.save(); }
+    const gifts = typeof ArenaGifts !== 'undefined' ? ArenaGifts.offer(O.T) : [];
+    this.last = { won: true, n: this.won(O.T) + 1, T: O.T, name: O.G.name, gifts };
+    this.recordWin(this.last);
     RunUI.open('arenaWon'); Sfx.play('flare');
+  },
+  // The prize offer and victory must survive the same write. A reload before
+  // the player clicks a card never needs to play the final round again.
+  recordWin(L) {
+    const { T, n, name, gifts } = L;
+    L.unsaved = !ArenaBook.put(d => {
+      if (d.pendingPrize || (d.won[T.id] || 0) !== n - 1) return false;
+      d.going = null; d.won[T.id] = n;
+      if (typeof ArenaGifts !== 'undefined') d.pendingPrize = { id: T.id, n, name, gifts };
+    });
+    if (!L.unsaved) this.preparePrize(L);
+  },
+  preparePrize(L) {
+    L.call = L.n === 1 && typeof ArenaCalls !== 'undefined' ? ArenaCalls.give(L.T) : null;
+    if (typeof ArenaGifts === 'undefined') return;
+    const receipt = ArenaGifts.receipt(L.T, L.n);
+    if (!L.gifts.length || receipt) this.claim(L, receipt?.gift);
+  },
+  claim(L, id) {
+    // If bank storage succeeded but the Arena book failed, retry the same
+    // choice only. The receipt prevents paying twice after a reload.
+    L.retry = !ArenaGifts.take(L.T, id, L.n);
+    if (L.retry) { L.choice = id; Sfx.play('deny'); return; }
+    if (id) L.took = id; else L.embers = ArenaGifts.embers(L.T);
+    L.at = UIA.now(); RunUI.sel = 0;
+  },
+  resumePrize() {
+    const P = ArenaBook.get().pendingPrize, T = P && arT(P.id);
+    if (!T || P.n !== this.won(T) || !Array.isArray(P.gifts) || typeof ArenaGifts === 'undefined') return false;
+    const valid = ArenaGifts.of(T), gifts = P.gifts.filter(id => valid.includes(id));
+    const L = this.last = { won: true, T, n: P.n, name: P.name, gifts, resumed: true };
+    this.preparePrize(L);
+    App.runKind = null;
+    RunUI.open('arenaWon');
+    return true;
   },
   // out of the last screen: home, or the same tournament again with the same run
   leave() { const L = this.last; this.off(); Town.open('arena', true); return L; },
@@ -333,7 +377,7 @@ function arRow(def) { const H = def.heroes; H.forEach((h, i) => { h.x = H.length
   if (typeof FieldWork !== 'undefined') {
     let told = null; const nx = FieldWork.next; FieldWork.next = function () { if (this.w && this.w !== told) { told = this.w; globalThis.AR_NOLINES = linesGone(); if (AR_NOLINES) this.w.postMessage({ src: [URL.createObjectURL(new Blob(['self.AR_NOLINES = true;'], { type: 'text/javascript' }))] }); } return nx.apply(this, arguments); };
     const to = Town.open; Town.open = function (id) {
-      if (id === 'arena' && linesGone() !== !!globalThis.AR_NOLINES) { globalThis.AR_NOLINES = linesGone(); for (const f of LINED) delete Stage.cache[f]; if (FieldWork.state !== 'off') { if (FieldWork.w) FieldWork.w.terminate(); FieldWork.w = null; FieldWork.busy = null; FieldWork.state = 'off'; FieldWork.start(); } }
+      if (id === 'arena' && linesGone() !== !!globalThis.AR_NOLINES) { globalThis.AR_NOLINES = linesGone(); for (const f of LINED) delete Stage.cache[f]; if (FieldWork.state !== 'off') { for (const w of [FieldWork.w, FieldWork.w2]) if (w) w.terminate(); FieldWork.w = FieldWork.w2 = null; FieldWork.busy = FieldWork.busy2 = null; FieldWork.state = 'off'; FieldWork.start(); } }
       return to.apply(this, arguments);
     };
   }
@@ -369,7 +413,7 @@ function arRow(def) { const H = def.heroes; H.forEach((h, i) => { h.x = H.length
   // the songs of the fight that's next are fetched while you're still on the screen before it, so it never starts in silence
   const mu = Music.update; Music.update = function () {
     const r = mu.apply(this, arguments), O = Arena.on; if (!O || !O.R || !arBuilt(O.R) || this.preloading || Score.loading || Score.failed || !Score.index || !Settings.music) return r;
-    const id = AR_SONG[O.R.kinds[0]], k = [id, id + '-2', ...(AR_ALSO[O.R.kinds[0]] || [])].find(q => SONGS[q] && !Score.ready(q)); if (k) { this.preloading = true; Score.need(k).catch(() => {}).finally(() => { this.preloading = false; }); }
+    const id = AR_SONG[O.R.kinds[0]], k = [id, id + '-2', ...(AR_ALSO[O.R.kinds[0]] || [])].find(q => SONGS[q] && !Score.readyAhead(q)); if (k) { this.preloading = true; Score.need(k).catch(() => {}).finally(() => { this.preloading = false; }); }
     return r;
   };
   // the gear screen offers what's at home as well: not a second one of a piece the run already has, unless the one at home is better
@@ -380,8 +424,11 @@ function arRow(def) { const H = def.heroes; H.forEach((h, i) => { h.x = H.length
   if (typeof YardDrill !== 'undefined') { const rt = YardDrill.retry, ex = YardDrill.exit; YardDrill.retry = function () { if (live() && Arena.on.kind === 'move') return Arena.again1(); return rt.apply(this, arguments); }; YardDrill.exit = function () { if (live() && Arena.on.kind === 'move') return Arena.leavePractice(); return ex.apply(this, arguments); }; }
   // anything that goes to town or the title lets go of the borrowed run first
   for (const S of [Town, Title]) { const op = S.open; S.open = function () { if (Arena.own) Arena.off(); return op.apply(this, arguments); }; }
-  // a slot wiped or deleted takes its runs along
-  const su = Slots.use, sr = Slots.remove; Slots.use = function (n, fresh) { if (Arena.own) Arena.off(); if (fresh) ArenaBook.clear(n); return su.apply(this, arguments); }; Slots.remove = function (n) { ArenaBook.clear(n); return sr.apply(this, arguments); };
+  // The slot manager owns deletion of both the road and Arena saves.
+  const start = Title.start; Title.start = function () {
+    if (Arena.resumePrize()) return;
+    return start.apply(this, arguments);
+  };
   // in a tournament the way out is in Options, and it asks
   Options.rows.splice(Options.rows.findIndex(r => r.label === 'Back to town') + 1, 0, { label: 'Leave the tournament', tab: null, only: () => App.screen === 'fight' && live() && Arena.on.kind === 'row' && !App.F.over, get: () => '', step() { Options.open = false; Confirm.ask('Leave the tournament? The next attempt starts from round 1.', () => { Sfx.play('uiBack'); Arena.quit(); }); }, hint: 'Leaving during a fight counts as a loss.' });
 }

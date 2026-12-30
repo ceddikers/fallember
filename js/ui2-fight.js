@@ -798,6 +798,13 @@ function turnPoint(u) {
   }
 }
 
+// the ring as it is when nothing is running round it: kept, one picture for each length and colour (2026-12-30: 40 squares for each fighter in every picture)
+const RING_ART = new Map();
+function ringArt(ring, col) {
+  let n = 0; while (n < 40 && n / 40 <= ring) n++; const key = n + col; let c = RING_ART.get(key); if (c) return c; if (RING_ART.size > 200) RING_ART.clear();
+  c = document.createElement('canvas'); c.width = c.height = 30; const g = c.getContext('2d'); for (let q = 0; q < 40; q++) { const an = -Math.PI / 2 + q / 40 * Math.PI * 2; g.fillStyle = q < n ? col : '#2a1e1c'; g.fillRect(Math.round(14 + Math.cos(an) * 12), Math.round(14 + Math.sin(an) * 12), 2, 2); }
+  RING_ART.set(key, c); return c;
+}
 drawParty = function (t, off) {
   const F = App.F, hs = F.units.filter(q => q.side === 'hero'), g = UI.g, AIM = View.aimOf(F), aimed = AIM && !(View.slowK(t) > 0) ? AIM.units : [];
   const inK = uiEase(UIA.since('fight', F) - 0.3, 0.18), blink = Math.floor(t * 5) % 2, cost = Menu.previewCost();
@@ -836,6 +843,7 @@ drawParty = function (t, off) {
     if (F.odOn && KITS[u.kind].ult && !u.down) {
       // (2026-12-23) what it gains runs round the ring, white-hot, and cools: a break fills everyone's at once and it was a jump nobody saw
       const RG = ringGain(v, clamp((u.od || 0) / OD_MAX, 0, 1)), ring = RG.at, full = ring >= 1, hot = full && Math.floor(t * 6) % 2 === 0;
+      if (!(RG.heat > 0) && g.globalAlpha === 1) g.drawImage(ringArt(ring, hot ? '#ffffff' : full ? HOT[0] : HOT[2]), fx - 4, fy - 4); else
       for (let q = 0; q < 40; q++) { const f = q / 40, an = -Math.PI / 2 + f * Math.PI * 2, nw = f <= ring && f > RG.from && RG.heat > 0; if (nw && RG.heat > 0.5) { g.fillStyle = HOT[1]; g.fillRect(Math.round(fx + 10 + Math.cos(an) * 13), Math.round(fy + 10 + Math.sin(an) * 13), 2, 2); } g.fillStyle = f <= ring ? (hot || (nw && RG.heat > 0.4) ? '#ffffff' : full || nw ? HOT[0] : HOT[2]) : '#2a1e1c'; g.fillRect(Math.round(fx + 10 + Math.cos(an) * 12), Math.round(fy + 10 + Math.sin(an) * 12), 2, 2); }
       Tips.add(fx - 3, fy - 3, 26, 26, 'ULTIMATE ' + (full ? 'READY' : Math.floor(u.od) + '%'), OD_MODES[u.odMode].name + ': ' + OD_MODES[u.odMode].short, 'ultimate');
     }
@@ -993,32 +1001,45 @@ function placeFoeTag(F, v, cx, top, aimed) {
   // At the boundary of two free spaces, keep the same side through idle bobbing.
   const last = v.tagSlot;
   let best, score = Infinity;
-  function tryAt(a, b) {
-    a = clamp(Math.round(a), 4, AW - w - 4); b = clamp(Math.round(b), 38, AH - h - 38);
-    let s = Math.abs(a - x) + Math.min(Math.abs(b - y), 42 + Math.abs(b - feet));
-    if (last && Math.abs(last.x - a) + Math.abs(last.y - b) > 12) s += 8;
-    if (s >= score) return;
-    for (const [l, t, W, H] of blocks) {
-      const dx = Math.min(l + W + 2, a + w) - Math.max(l - 2, a), dy = Math.min(t + H + 2, b + h) - Math.max(t - 2, b);
-      if (dx > 0 && dy > 0) s += 500 + dx * dy;
-      if (s >= score) return;
+  // A crowded fight tries a grid of obstacle edges. The width overlapping
+  // each obstacle is the same for every row in a column.
+  const active = [], widths = [], xs = [], ys = [];
+  function tryColumn(raw) {
+    if (Math.abs(raw - x) >= score) return;
+    const a = clamp(Math.round(raw), 4, AW - w - 4);
+    if (xs.includes(a)) return;
+    xs.push(a);
+    const cost = Math.abs(a - x), shift = last ? Math.abs(last.x - a) : 0;
+    let n = 0;
+    for (let i = 0; i < blocks.length; i++) {
+      const r = blocks[i], dx = Math.min(r[0] + r[2] + 2, a + w) - Math.max(r[0] - 2, a);
+      if (dx <= 0) continue;
+      active[n] = r; widths[n++] = dx;
     }
-    score = s; best = [a, b, w, h];
+    for (let j = 0; j < ys.length; j++) {
+      const b = ys[j];
+      let s = cost + Math.min(Math.abs(b - y), 42 + Math.abs(b - feet));
+      if (last && shift + Math.abs(last.y - b) > 12) s += 8;
+      if (s >= score) continue;
+      for (let i = 0; i < n; i++) {
+        const r = active[i], dy = Math.min(r[1] + r[3] + 2, b + h) - Math.max(r[1] - 2, b);
+        if (dy > 0) { s += 500 + widths[i] * dy; if (s >= score) break; }
+      }
+      if (s < score) { score = s; best = [a, b, w, h]; if (!s) return; }
+    }
   }
-  tryAt(x, y);
-  if (score) {
-    tryAt(x, feet);
-    // A name beside another name often needs to move a few pixels horizontally
-    // AND vertically. Check intersections of free edges before moving it away.
-    const xs = [x], ys = [y, feet];
-    for (const [l, t, W, H] of blocks) {
-      xs.push(l - w - 3, l + W + 3);
-      ys.push(t - h - 3, t + H + 3);
-    }
-    for (const a of xs) {
-      if (Math.abs(a - x) >= score) continue;
-      for (const b of ys) tryAt(a, b);
-    }
+  // Keep the first occurrence of each rounded edge, so ties still favour
+  // the same position. Duplicate obstacles still carry their full weight.
+  function row(raw) {
+    const b = clamp(Math.round(raw), 38, AH - h - 38);
+    if (!ys.includes(b)) ys.push(b);
+  }
+  row(y); row(feet);
+  for (const r of blocks) { row(r[1] - h - 3); row(r[1] + r[3] + 3); }
+  tryColumn(x);
+  if (score) for (const r of blocks) {
+    tryColumn(r[0] - w - 3);
+    tryColumn(r[0] + r[2] + 3);
   }
   v.tagSlot = { x: best[0], y: best[1] };
   TAG_ROW.push(best);

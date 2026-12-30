@@ -1021,3 +1021,9 @@ Street.build = function () {
   this.front = c.done();
   this.buildMs = Math.round(performance.now() - t0);
 };
+
+// (2026-12-30) js/fieldwork.js has it painted ahead, off to the side. Taken if it's the street as it is now
+{
+  const b0 = Street.build;
+  Street.build = function () { const R = this.ready; this.ready = null; if (R && R.state === this.doors()) { Object.assign(this, R); return; } return b0.apply(this, arguments); };
+}

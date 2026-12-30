@@ -363,7 +363,19 @@ Fx.kind = function (type, o) { return this.add(Object.assign({ type, floor: FX_F
 // heat, colour, opacity: the two outer bands are see-through, so the tips of the wisps fade, not stop
 const BLAZE = [[0.9, '#fff4cc', 1], [0.72, '#ffc050', 1], [0.52, '#ff8a2e', 1], [0.34, '#e0481c', 0.95], [0.2, '#9a2018', 0.78], [0.11, '#4a0c10', 0.5]];
 function skBlaze(q, x0, y0, W, H, src, o) {
-  const w = (W + 1) >> 1, h = (H + 1) >> 1, F = new Float32Array(w * h), tick = Math.floor(o.t * 12), len = Math.max(2, o.len), wind = o.wind || 0, seed = o.seed || 1;
+  const w = (W + 1) >> 1, h = (H + 1) >> 1, tick = Math.floor(o.t * 12), len = Math.max(2, o.len), wind = o.wind || 0, seed = o.seed || 1;
+  // The sword and the fire on the field share this scratch canvas. Every
+  // active heat cell is overwritten from the bottom up before it is read.
+  const S = skBlaze.scratch || (skBlaze.scratch = { cv: document.createElement('canvas'), w: 0, h: 0 });
+  if (S.w < W || S.h < H) {
+    S.cv.width = S.w = Math.max(S.w, W); S.cv.height = S.h = Math.max(S.h, H);
+    S.cx = S.cv.getContext('2d');
+    S.img = S.cx.createImageData(S.w, S.h); S.px = new Uint32Array(S.img.data.buffer);
+    const cols = (S.w + 1) >> 1;
+    S.field = new Float32Array(cols * ((S.h + 1) >> 1));
+    S.c2 = new Float32Array(cols); S.sC = new Float32Array(cols); S.cC = new Float32Array(cols);
+  }
+  const F = w < 3 ? new Float32Array(w * h) : S.field;
   // each column cools at its own rate, changing slowly, so the flames are of different heights: a broad
   // rate per 8 art columns (c2) and a finer one per 4 that slides with the wind as it rises (cA). Both
   // are worked out once per frame here rather than per cell.
@@ -379,18 +391,20 @@ function skBlaze(q, x0, y0, W, H, src, o) {
   // o.minCool (default 0, no limit): the least any column cools, so streamers taper off instead of running to the
   // box's top. A calm fire with little wind needs it (the camp, v0.24.1): nothing bends its streamers away.
   const minCool = o.minCool || 0;
-  const inv = 2 / len, c2 = new Float32Array(w), sh = Math.round(Math.abs(wind) * H) + 2, kMin = (x0 - sh) >> 2, cA = new Float32Array(((x0 + W + sh) >> 2) - kMin + 2);
+  const inv = 2 / len, c2 = S.c2, sh = Math.round(Math.abs(wind) * H) + 2, kMin = (x0 - sh) >> 2, count = ((x0 + W + sh) >> 2) - kMin + 2;
+  if (!S.cA || S.cA.length < count) S.cA = new Float32Array(count);
+  const cA = S.cA;
   for (let i = 0; i < w; i++) c2[i] = 0.2 + hash2((x0 + 2 * i) >> 3, tick >> 2, seed + 11) * 0.45;
   // the columns: about one in three is a streamer that cools slowly and runs on long and thin; the rest
   // die fast into a lower body. Each column changes at its own moment (about 4 times a second, staggered),
   // so the streamers never all jump at once.
-  for (let k = 0; k < cA.length; k++) {
+  for (let k = 0; k < count; k++) {
     const kk = k + kMin, tb = Math.floor(o.t * 4 + hash2(kk, 5, seed)), r = hash2(kk, tb, seed + 7);
     cA[k] = (1 - wisp) * 0.9 * r + wisp * (r < 0.3 ? r * 0.8 - 0.12 : 1.1 + r * 1.2);
   }
   const lean = wind * (0.8 + 0.6 * wisp), fs = Math.imul(seed + tick, 0x27d4eb2d), side = 1 - 0.6 * wisp, mid = 2 + 2 * wisp, kn = 1 / (side * 2 + mid);
   // the sway, sin(row phase + column phase), split so no sine is taken per cell
-  const curl = 1.5 * wisp, ph = o.t * 6 + seed, sC = new Float32Array(w), cC = new Float32Array(w);
+  const curl = 1.5 * wisp, ph = o.t * 6 + seed, sC = S.sC, cC = S.cC;
   for (let i = 0; i < w; i++) { sC[i] = Math.sin(i * 0.13) * curl; cC[i] = Math.cos(i * 0.13) * curl; }
   for (let j = h - 1; j >= 0; j--) {
     const hk = o.c01 ? 1 + 0.7 * (1 - j / h) : 1, top = j === h - 1, ay = y0 + 2 * j, wy = Math.round(wind * (H - 2 * j)), ny = Math.imul((ay + tick * 3) >> 1, 0x165667b1), pj = j * 0.3 + ph, sj = Math.sin(pj), cj = Math.cos(pj);
@@ -425,11 +439,11 @@ function skBlaze(q, x0, y0, W, H, src, o) {
   }
   // drawn as one image: each art pixel blends the four cells round it and takes the colour band its
   // heat falls in; the pixels go into a scratch canvas and down in a single call
-  const S = skBlaze.scratch || (skBlaze.scratch = { cv: document.createElement('canvas'), w: 0, h: 0 });
-  if (S.w < W || S.h < H) { S.w = Math.max(S.w, W); S.h = Math.max(S.h, H); S.cv.width = S.w; S.cv.height = S.h; S.cx = S.cv.getContext('2d'); }
   const PAL = o.pal || (o.c01 ? BLAZE_C01_RGBA : BLAZE_RGBA);          // (v0.52.1: o.pal, fire in other colours: blazePal)
-  const img = S.cx.createImageData(W, H), px = new Uint32Array(img.data.buffer), lo = PAL[PAL.length - 1][0];
+  const px = S.px, lo = PAL[PAL.length - 1][0];
   for (let y = 0; y < H; y++) {
+    const row = y * S.w;
+    px.fill(0, row, row + W);
     const fy = Math.max(0, (y - 0.5) * 0.5), j0 = Math.min(h - 1, fy | 0), j1 = Math.min(h - 1, j0 + 1), ty = fy - j0;
     for (let x = 0; x < W; x++) {
       const fx = Math.max(0, (x - 0.5) * 0.5), i0 = Math.min(w - 1, fx | 0), i1 = Math.min(w - 1, i0 + 1), tx = fx - i0;
@@ -437,10 +451,10 @@ function skBlaze(q, x0, y0, W, H, src, o) {
       if (a < lo && b < lo && c < lo && d < lo) continue;
       const v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
       if (v < lo) continue;
-      for (const [lim, col] of PAL) if (v >= lim) { px[y * W + x] = col; break; }
+      for (let i = 0; i < PAL.length; i++) if (v >= PAL[i][0]) { px[row + x] = PAL[i][1]; break; }
     }
   }
-  S.cx.putImageData(img, 0, 0);
+  S.cx.putImageData(S.img, 0, 0, 0, 0, W, H);
   q.drawImage(S.cv, 0, 0, W, H, x0, y0, W, H);
 }
 // the BLAZE colours as packed pixels (little-endian: alpha, blue, green, red from the top byte down)
@@ -771,7 +785,9 @@ const HeroFx = {
       skBlaze(q, x0, y0, x1 - x0, y1 - y0, (x, y) => {
         const p = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1);
         if (p < 0.12 || p > reach) return 0;
-        const d = Math.hypot(x - (ax + dx * p), y - (ay + dy * p));
+        const ex = x - (ax + dx * p), ey = y - (ay + dy * p);
+        if (ex <= -r || ex >= r || ey <= -r || ey >= r) return 0;
+        const d = Math.hypot(ex, ey);
         return d < r ? (1 - d / r) * (0.6 + 0.5 * k) * (FIRE_C01 ? 1.12 : 1) * Math.min(1, (reach - p) * 8) : 0;
       }, { len: FIRE_C01 ? len * 1.4 : len, seed: 40 + u.id, t, wisp: 0.8, c01: FIRE_C01, wind: FIRE_C01 ? -V.dirOf(u) * 0.3 : 0, pal: u.kind === 'hero' && typeof rsFire === 'function' ? rsFire() : undefined });
     }

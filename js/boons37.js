@@ -23,7 +23,7 @@ const B37_CHANGE = {
   rhythm:      { text: "Each CLEAN press adds 3% to party damage, up to 30%. A miss or an unblocked hit resets the bonus.", mod: { streakMul: 0.03 } },
   heavyFall:   { text: 'A broken enemy stays down 1 turn longer.', mod: { brokeMore: 1 } },
   primer:      { text: "After a counter, the next turn comes a third of a turn sooner.", mod: { primeTurn: 0.33 } },
-  hourLock:    { text: "Delay every enemy's first move by 60% of a turn." },
+  hourLock:    { text: "Delay every enemy's first move by 60% of a turn, or 45% for elites and 30% for bosses." },
   bankedFire:  { text: '{hero} starts each fight with 2 embers of Heat.' },
   shellWill:   { text: "Bracing gives a ward worth 10% of max HP until the next turn." },
 };
@@ -73,7 +73,7 @@ Object.assign(BOONS.kWhelpScale,   { name: 'Hatchling', text: 'When an enemy att
 Object.assign(BOONS, {
   kCanary:      { party: true, keep: true, set: true, tier: 2, name: 'Canary',       text: 'In each fight, the bird sings before the first enemy attack. The time to block that attack is doubled.', mod: { canary: 1 } },
   kHawkFeather: { party: true, keep: true, set: true, tier: 2, name: 'Hawk Feather', text: "Tess's timing windows when she draws are 50% wider.", mod: { tautMore: 0.5 } },
-  kKiteString:  { party: true, keep: true, set: true, tier: 2, name: 'Kite String',  text: 'The first dodge in time each fight gives everyone Haste.', mod: { kiteHaste: 1 } },
+  kKiteString:  { party: true, keep: true, set: true, tier: 2, name: 'Kite String',  text: 'The first dodge in time each fight gives everyone Haste for 1 turn.', mod: { kiteHaste: 1 } },
   kMistLantern: { party: true, keep: true, set: true, tier: 2, name: 'Mist Lantern', text: 'Reveal all ? stops on the map.', run: { reveal: 1 } },
 });
 

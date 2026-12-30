@@ -92,20 +92,40 @@ const HND_AS = new Float32Array(201); for (let i = 0; i <= 200; i++) HND_AS[i] =
 function hndBone(a, b, ra, rb, S, P, o) {
   const B = HNDB, ax = a[0] - B.x0, ay = a[1] - B.y0, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L2 = dx * dx + dy * dy || 1, L = Math.sqrt(L2), R = Math.max(ra, rb) + 1, bu = (o.bulge || 0) * 4, x0 = Math.max(0, Math.floor(Math.min(ax, ax + dx) - R)), x1 = Math.min(B.W - 1, Math.ceil(Math.max(ax, ax + dx) + R)), y0 = Math.max(0, Math.floor(Math.min(ay, ay + dy) - R)), y1 = Math.min(B.H - 1, Math.ceil(Math.max(ay, ay + dy) + R));
   const lay = o.len || L, vo = o.v || 0, K0 = HND_KEY[0], K1 = HND_KEY[1], K2 = HND_KEY[2], fl = o.flick || 0, cut = o.cut || 0, Z = B.Z, C = B.C, G = B.G, heat = o.heat || 0;
+  // The skin's turn stays fixed as the finger bends. Round and wrap the
+  // 201 possible angle samples once for each skin, not once per lit pixel.
+  if (S.turn !== vo) {
+    S.turn = vo;
+    S.angle = Uint8Array.from(HND_AS, a => ((Math.round(a + vo) % HND_VB) + HND_VB) % HND_VB);
+  }
+  const angle = S.angle;
   for (let y = y0; y <= y1; y++) {
     // (only the stretch of this row the bone can reach: within R of its line)
     const qy = y - ay; let xa = x0, xb = x1; if (Math.abs(dy) > 1) { const m = ax + qy * dx / dy, h = R * L / Math.abs(dy) + 1; if (m - h > xa) xa = Math.floor(m - h); if (m + h < xb) xb = Math.ceil(m + h); } let i = y * B.W + xa;
     for (let x = xa; x <= xb; x++, i++) {
-      const qx = x - ax, k0 = (qx * dx + qy * dy) / L2, k = k0 < 0 ? 0 : k0 > 1 ? 1 : k0; if (cut && k0 > 0.8 + 0.5 * hndNoise(x / 2.6, y / 2.6, 12)) continue; const r = ra + (rb - ra) * k + bu * k * (1 - k), ex = qx - dx * k, ey = qy - dy * k, d2 = ex * ex + ey * ey; if (d2 > r * r) continue;
+      const qx = x - ax, k0 = (qx * dx + qy * dy) / L2, k = k0 < 0 ? 0 : k0 > 1 ? 1 : k0; const r = ra + (rb - ra) * k + bu * k * (1 - k), ex = qx - dx * k, ey = qy - dy * k, d2 = ex * ex + ey * ey; if (d2 > r * r) continue;
       const h = Math.sqrt(r * r - d2), z = a[2] + dz * k + h; if (z < Z[i]) continue;
+      if (cut && k0 > 0.8 && k0 > 0.8 + 0.5 * hndNoise(x / 2.6, y / 2.6, 12)) continue;
       if (cut && k0 > cut) { const nn = hndNoise(x / 3.2, (y - fl * 0.6) / 3.2, 5), cr = 1 - Math.abs(nn - 0.5) * 7 + (k0 - cut) * 0.9 + heat * 0.4; Z[i] = z; G[i] = cr > 0.45 ? 1 : 0; C[i] = cr > 0.45 ? P[HND_R.fire * 8 + Math.min(6, Math.round(cr * 4))] : P[HND_R.rust * 8 + (h > r * 0.6 ? 1 : 0)]; continue; }          // (the stump: it never stopped burning)
-      const nx = ex / r, ny = ey / r, nz = h / r, e = (qx * dy - qy * dx) / L / r, vb = ((Math.round(HND_AS[Math.round((e < -1 ? -1 : e > 1 ? 1 : e) * 100) + 100] + vo) % HND_VB) + HND_VB) % HND_VB, ui = Math.min(S.L - 1, Math.max(0, Math.round(k0 * lay + S.r))), t = ui * HND_VB + vb, Rm = S.R[t]; Z[i] = z;
+      const nx = ex / r, ny = ey / r, nz = h / r, e = (qx * dy - qy * dx) / L / r, vb = angle[Math.round((e < -1 ? -1 : e > 1 ? 1 : e) * 100) + 100], ui = Math.min(S.L - 1, Math.max(0, Math.round(k0 * lay + S.r))), t = ui * HND_VB + vb, Rm = S.R[t]; Z[i] = z;
       if (Rm === 5) { G[i] = 1; let v = S.d[t] + heat * 2 + 1.1 * Math.sin(fl * 0.9 + ui * 0.35 + vb * 0.2); C[i] = P[40 + (v < 0 ? 0 : v > 7 ? 7 : Math.round(v))]; continue; }
       const mx = nx - S.tx[t], my = ny + S.ty[t], l = mx * K0 + my * K1 + nz * K2, q = (l > 0 ? l * 0.86 : 0) + (my < 0 ? -my * 0.1 : 0) + 0.05, v = HND_POW[q > 1 ? 256 : Math.round(q * 256)] + S.d[t]; G[i] = 0; C[i] = P[Rm * 8 + (v < 0 ? 0 : v > 7 ? 7 : Math.round(v))];
     }
   }
 }
-function hndHead(x, y, z, H, P) { x = Math.round(x); y = Math.round(y); for (let i = 0; i < H.length; i += 5) hndPut(x + H[i], y + H[i + 1], z + H[i + 2], P[H[i + 3]], H[i + 4]); }
+function hndHead(x, y, z, H, P) {
+  // Helmet coordinates are integers. Clip them in buffer space without
+  // rounding each pixel again through hndPut.
+  const B = HNDB, { W, Z, G, C } = B;
+  x = Math.round(x) - B.x0; y = Math.round(y) - B.y0;
+  for (let i = 0; i < H.length; i += 5) {
+    const px = x + H[i], py = y + H[i + 1];
+    if (px < 0 || py < 0 || px >= W || py >= B.H) continue;
+    const j = py * W + px, d = z + H[i + 2];
+    if (d < Z[j]) continue;
+    Z[j] = d; C[j] = P[H[i + 3]]; G[j] = H[i + 4];
+  }
+}
 // a blade: from (x, y) along an, its lit edge toward the sky. T: four colours, dark to light
 function hndBlade(x, y, z, an, len, w, T, o = {}) {
   const c = Math.cos(an), s = Math.sin(an), up = c * -0.86 + s * 0.5 > 0 ? 1 : -1, tp = o.point || 0.8, st = 0.7;

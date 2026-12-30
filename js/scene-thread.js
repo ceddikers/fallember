@@ -114,7 +114,7 @@ const LooseThread = Object.create(Crossroads, Object.getOwnPropertyDescriptors({
     { id: 'how', who: 'duelist', mood: 'embarrassed', text: 'Yes, please.' },
   ],
   CHOICES: [
-    { label: 'Let them see to it', sub: 'No fight. Ash takes 8% less damage for the rest of the run', go: 'mend' },
+    { label: 'Let them see to it', sub: 'No fight. {hero} takes 8% less damage for the rest of the run', go: 'mend' },
     { label: 'Ask about the sky', sub: 'The hardest fight in the game. The run goes on after a win or a loss', go: 'sky' },
     { label: 'Leave', sub: 'Nothing gained, nothing lost', go: 'leave' },
   ],

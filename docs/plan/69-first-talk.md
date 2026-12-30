@@ -185,7 +185,7 @@ It comes after `area3Truth` and `area3Home` (js/stranger3-story.js, js/truth-hom
 
 ## For the scene
 
-- Her name is Wren (2026-12-28, the user: "yeah i like Wren", "only once shes introduced, otherwise Ash's Sister"). In this talk she hasn't been introduced yet, so her tag says ASH'S SISTER, with whatever name the player gave him. He says her name in area 4's opening scene (`a4Up`, js/area4-story.js).
+- Her name is Rin (2026-12-28, changed to it 2026-12-31; the user: "only once shes introduced, otherwise Ash's Sister"). In this talk she hasn't been introduced yet, so her tag says ASH'S SISTER, with whatever name the player gave him. He says her name in area 4's opening scene (`a4Up`, js/area4-story.js).
 - She has no portraits yet. One sheet from the user, twelve feelings; the prompt gets written with the scene.
 - The spar's own entrance (`ARRIVE.sister1`) is her coming out of the sword, so the lines from "I've got arms!" on are said after it.
 - Losing has to skip DEFEATED: she stops, and the lost version plays.

@@ -224,7 +224,7 @@ const G2 = {
   actSkill(T, e) {
     if (e.col === 0) return this.equip(T, e.id);
     if (T.hold) {
-      if (e.ult) return T.no('Only an ultimate goes in that slot.');
+      if (e.ult) return T.no('Only ultimates go in the ultimate slot.');
       const h = T.hold; T.hold = null; T.sel = e.slot;
       return this.place(T, h, e.slot);
     }
@@ -259,6 +259,8 @@ const G2 = {
 
   key(T, code) {
     if (code === 'Escape') { Options.open = true; Sfx.play('ui'); return true; }
+    if (T.presets) return PartyPresets.key(T, code);
+    if (code === 'KeyR' && !this.only && typeof PartyPresets !== 'undefined') return PartyPresets.open(T);
     if (DODGE_KEYS.has(code) || code === 'Backspace') {
       if (this.drag) { this.drag = null; Sfx.play('uiBack'); return true; }
       if (T.hold) {
@@ -288,6 +290,7 @@ const G2 = {
     return false;
   },
   hover(T, x, y) {
+    if (T.presets) return PartyPresets.pointer(T, x, y, false);
     if (this.drag) return;
     const r = this.at(x, y);
     if (!r || r.k !== 'row') return;
@@ -298,8 +301,10 @@ const G2 = {
   },
   down(T, x, y, button) {
     if (button === 2) { this.key(T, 'Backspace'); return; }
+    if (T.presets) return PartyPresets.pointer(T, x, y, true);
     const r = this.at(x, y);
     if (!r) return;
+    if (r.k === 'presets' && !this.only) return PartyPresets.open(T);
     if (r.k === 'tab') return this.setTab(T, r.tab);
     if (r.k === 'who') return this.setWho(T, r.kind);
     if (r.k === 'skillPage') {
@@ -342,6 +347,7 @@ const G2 = {
 
   draw(T, t) {
     TK.start(); this.R = [];
+    if (T.presets) return PartyPresets.draw(T);
     const g = UI.g, who = Bank.who, TH = THEMES[who] || THEMES.hero, open = UIA.since('town.screen', T.n);
     const tabOpen = UIA.since('gear.tab', T.tab), name = KITS[who].name.toUpperCase();
     TK.back(name, open, { dark: 0.8, lean: 1 });
@@ -353,6 +359,7 @@ const G2 = {
     else if (T.tab === 'upgrades') this.upgrades(T, who, CX, 84, tabOpen);
     else this.list(T, who, CX, 84, tabOpen);
     titleSlab(name, open, { n: 3 });
+    if (!this.only && typeof PartyPresets !== 'undefined') PartyPresets.button();
     if (!this.only) TK.embers();
     if (this.burstKey) { const q = this.R.find(r => r.key === this.burstKey); if (q) Sparks.burst(q.x + q.w * 0.7, q.y + q.h / 2, 12, 1, [HOT[0], HOT[1], HOT[2]]); this.burstKey = null; }
     TK.sparks();
@@ -765,19 +772,22 @@ const G2 = {
     TK.card(x, by, bw, 318 - by, { lean: 8 });
     if (sel && sel.id) {
       const M = MOVES[sel.id];
-      txt(g, M.name.toUpperCase(), x + 18, by + 8, 2, CREAM, { outline: INK });
-      uiText(moveCostTag(M), x + bw - 16, by + 16, { color: HOT[1], align: 'right', track: 1 }); if (scaleStat(M)) uiText('SCALES WITH ' + scaleStat(M), x + bw - 16, by + 28, { color: HY.dim, align: 'right', track: 1 });
-      // Last Curtain can carry three upgrade lines. Keep all five lines above the controls.
-      const dense = changes.length >= 3, lh = dense ? 10 : 11, gapY = dense ? 0 : 1;
-      let ty = by + (dense ? 38 : 40);
+      // Every line stays above the controls: from 5 lines on they sit closer, and from 7 on (four or five upgrades) the name is small and shares its row with the cost.
+      const E = echoLines(M), rowsOf = t => t ? uiWrapLines(t, bw - 40).length : 0;
+      const lines = rowsOf(M.hint) + rowsOf(M.note) + changes.reduce((n, e) => n + rowsOf(e.s), 0) + E.filter(e => !e.short).length;
+      const tight = lines >= 7, dense = lines >= 5, lh = lines >= 6 ? 9 : dense ? 10 : 11, gapY = dense ? 0 : 1, name = M.name.toUpperCase(), sy = by + (tight ? 11 : 22);
+      if (tight) uiText(name, x + 18, sy, { color: CREAM, track: 1 }); else txt(g, name, x + 18, by + 8, 2, CREAM, { outline: INK });
+      const nx = x + 18 + (tight ? uiTextW(name, { track: 1 }) : bigText(name, 2, CREAM, { outline: INK }).tw) + 16, cost = moveCostTag(M), scale = scaleStat(M) ? 'SCALES WITH ' + scaleStat(M) : '';
+      uiText(cost, x + bw - 16, by + (tight ? 11 : 16), { color: HOT[1], align: 'right', track: 1 });
+      if (scale) uiText(scale, x + bw - 16 - (tight ? uiTextW(cost, { track: 1 }) + 14 : 0), by + (tight ? 11 : 28), { color: HY.dim, align: 'right', track: 1 });
+      let ty = by + (tight ? 21 : dense ? 38 : 40);
       const ml = M.who === 'duelist' && !M.ult ? markWord(M) : '';          // (plan 58) builder or spender, beside the name
-      if (ml) uiText(ml, x + 18 + bigText(M.name.toUpperCase(), 2, CREAM, { outline: INK }).tw + 16, by + 22, { color: MARK_ROLE_COL[markRole(M)], track: 1 });
+      if (ml) uiText(ml, nx, sy, { color: MARK_ROLE_COL[markRole(M)], track: 1 });
       ty = uiWrap(M.hint || '', x + 18, ty, bw - 40, { color: HY.body }, lh);
       if (M.note) ty = uiWrap(M.note, x + 18, ty + gapY, bw - 40, { color: HY.gold }, lh);
       // (2026-12-12) her Echoes: what it leaves beside the name, what it consumes under the rest
-      const ex = x + 18 + bigText(M.name.toUpperCase(), 2, CREAM, { outline: INK }).tw + 16;
       for (const e of changes) ty = uiWrap(e.s, x + 18, ty + gapY, bw - 40, { color: HOT[1] }, lh);
-      for (const e of echoLines(M)) if (e.s.startsWith('Leaves')) uiTextTint(e.s, ex, by + 22, { color: HY.cream }); else uiTextTint(e.s, x + 18, ty + 1, { color: HY.cream });
+      for (const e of E) if (e.short) uiTextTint(e.short, nx, sy, { color: HY.cream }); else uiTextTint(e.s, x + 18, ty + gapY, { color: HY.cream });
     } else uiWrap('Empty slot. Equip a skill from the left column.', x + 18, by + 20, bw - 40, { color: HY.dim });
   },
 
@@ -810,6 +820,7 @@ const G2 = {
 if (typeof Town !== 'undefined') (function () {
   const tOpen = Town.open, tRows = Town.rows, tKey = Town.key, tClick = Town.click, tHover = Town.hover, tDraw = Town.draw;
   Town.open = function (mode, keep) {
+    this.presets = null;
     // the old screens open the matching tab of the fighter's page
     let tab = null;
     if (mode === 'pick') { tab = this.slot || 'weapon'; mode = 'kit'; keep = true; }

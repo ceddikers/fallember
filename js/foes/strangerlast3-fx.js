@@ -82,9 +82,11 @@ function slz3Play(V, a, t, due, dir, X) {
       // and the grass
       const y1 = j === 'c3' || j === 'cb' ? h.y - 17 : j === 'c2' ? h.y - 5 : h.y + 8, x0 = h.x + Z * 30, x1 = h.x - Z * (j === 'br' ? 300 : 190); slzMow(x0, clamp(x1, 8, 632), y1, t + 0.03, j === 'br' ? 210 : 110, { sd: i * 13 + 1, up: j === 'c2' ? 440 : j === 'br' ? 480 : 320, L: j === 'br' ? 2.4 : 1.8, w: j === 'br' ? 13 : 7 }); slzGust(t, 0.7, j === 'br' ? 3.4 : 2, h.x, h.x - Z * 420, 70);
       if (!out) sfkStand(t - 0.01, 0.12, h.y + 5, (c, s) => { const u2 = s / 0.12, A = { c1: 24, c2: -24, c3: 0, cb: 2, br: -43 }[j] * D2R, L = (j === 'br' ? 60 : 34) * (1 - u2 * u2); for (let m = -L; m < L; m++) { c.fillStyle = '#ffffff'; c.fillRect(Math.round(x - Z * Math.cos(A) * m), Math.round(y - Math.sin(A) * m * (j === 'br' ? -1 : -1)), 1, Math.abs(m) < L * 0.4 ? 2 : 1); } });
-      if (j === 'br') { slzCutAll(x, y, t); play('slzTear', t, { g: 1 }); at('g~sh', t + 1.4, () => { play('slzShut', t + 1.4); shake(t + 1.4, 3, 0.14); }); slzMow(h.x + 40, h.x + 170, h.y + 8, t + 0.03, 50, { sd: 77, up: 340, w: 9 }); }
+      if (j === 'br') { slzCutAll(x, y, t); play('slzTear', t, { g: 1 }); play('slzShut', t + 1.32); a.slzSh = t + 1.26; slzMow(h.x + 40, h.x + 170, h.y + 8, t + 0.03, 50, { sd: 77, up: 340, w: 9 }); }
     });
   });
+  // (the cut closes again. His turn may be over by then, so its sound is set off with the blow)
+  if (a.slzSh) at('g~sh', a.slzSh, T => shake(T, 3, 0.2));
   if (J.m === 'care') { const c = T0 + J.c, g = J.g; at('g~sl', c - 0.36, () => { play('slzSlip', c - 0.36); a6Toss(g.x + 8, g.y + 3, c - 0.34, 26, SLZ_T, { a: 168, fan: 40, sp: 70, g: 120, life: 0.8, w: 18, seed: 3, y: g.y + 4 }); }); at('g~tk', c + 0.02, () => { play('slzKnock', c + 0.02, { g: 0.5 }); slzTalk(V, u, 'Mind your feet.', c + 0.02, 0.95); });
     sfkHush(F, c - 0.1, T0 + J.T[0] + 0.1, 0.15); }
   if (J.m === 'hum') { const L = J.T[3]; at('g~n', T0 + J.n1, () => { play('slzTap', T0 + J.n1, { gap: J.n2 - J.n1, g: 1.8 }); sfkHush(F, T0 + J.n1 - 0.1, T0 + J.T[0] - 0.1, 0.05); }); slzOnce(a, 'chl', () => slzChladni(u.x - 14, u.y, T0, J.n1, J.n2, J.T[1] + 0.1)); void L;

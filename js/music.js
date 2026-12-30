@@ -198,7 +198,7 @@ const Music = {
     'boss-stranger2': ['boss-stranger2-all', 'won', 'fallen', 'truth'], 'boss-stranger2-all': ['boss-stranger2-sung', 'won', 'fallen', 'truth'], 'boss-stranger2-sung': ['won', 'fallen', 'truth'], truth: ['road', 'title', 'camp'],          // (plan 54)
     'boss-duskwing': ['boss-duskwing-2', 'won', 'fallen'], 'boss-duskwing-2': ['won', 'fallen'],
     won: ['road', 'story', 'camp'], fallen: ['ember', 'story', 'road'],
-    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest'], event: ['road', 'fight', 'boss-rival', 'boss-rival-c', 'boss-inkmaster', 'boss-sixshot', 'boss-drummer', 'boss-reaper', 'boss-outrider', 'boss-magistrate', 'boss-dealer', 'boss-juggler', 'boss-climber', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-asone', 'story'], treasure: ['road'],
+    shop: ['road'], rest: ['road', 'camp'], camp: ['road', 'rest', 'title'], event: ['road', 'fight', 'boss-rival', 'boss-rival-c', 'boss-inkmaster', 'boss-sixshot', 'boss-drummer', 'boss-reaper', 'boss-outrider', 'boss-magistrate', 'boss-dealer', 'boss-juggler', 'boss-climber', 'boss-collector', 'boss-shroud', 'boss-saint', 'boss-asone', 'story'], treasure: ['road'],
     story: ['road', 'street', 'menu'], lantern: ['road', 'camp', 'boss-stranger2'], ember: ['road', 'fallen'] },
 
   // (plan 41 step 5) how loud the music is under a menu that keeps the song playing: the run's menu (Tab or I) lowers
@@ -216,8 +216,25 @@ const Music = {
     Score.want(SONGS[id] ? id : null, ac, this.out);
     Score.update();
     if (id && Score.ready(id) && !Score.loading && !this.preloading) {
-      const far = id === 'road' && typeof Run !== 'undefined' && Run.s && Run.s.act >= 10, more = (this.NEXT[far ? 'road4' : id] || []).filter(k => SONGS[k] && !Score.ready(k));
-      if (more.length) { this.preloading = true; Score.need(more[0]).catch(() => {}).finally(() => { this.preloading = false; }); }
+      const far = id === 'road' && typeof Run !== 'undefined' && Run.s && Run.s.act >= 10, more = this.list(far ? 'road4' : id).find(k => SONGS[k] && !Score.readyAhead(k));          // (2026-12-30: only the first that isn't ready is looked for. To see which were, every song in the list was composed on the spot, a second of standing still)
+      if (more) { this.preloading = true; Score.need(more).catch(() => {}).finally(() => { this.preloading = false; }); }
+      else if (/^road/.test(id)) this.letGo(id, far); else if (App.screen === 'town') this.gone = '';
     }
+  },
+  // (2026-12-30) The road's list holds the elites and bosses of nine acts (28 MB of notes to have ready, and most of a second to work them out). Those that only
+  // come in one act are left for that act. A song that isn't named here is always got ready, so a new one needs nothing done.
+  ONLY: { 1: 'elite-ogre boss-shell', 2: 'elite-stag boss-bearer boss-trio boss-inkmaster', 3: 'elite-roof elite-wardens boss-stranger boss-sable', 4: 'elite-smith fight-ash boss-rival-b', 5: 'boss-rival-b', 6: 'boss-blacksun boss-rival-b', 7: 'elite-sweeper elite-ropedman elite-glutton fight-climb',
+    8: 'elite-skiffman elite-surveyor elite-diver fight-edge', 9: 'elite-sleeper elite-onefell elite-twostayed fight-wound boss-stranger2', 10: 'elite-figurehead elite-captain elite-heron fight-shore boss-pilot boss-climber', 11: 'elite-nightclerk elite-bathhand elite-band fight-town4 boss-host boss-juggler', 12: 'elite-signalman elite-stevedore elite-swimmer fight-pier boss-harbourmaster' },
+  near(k) {
+    if (!this.only) { this.only = {}; for (const n in this.ONLY) for (const q of this.ONLY[n].split(' ')) (this.only[q] = this.only[q] || []).push(+n); }
+    const n = App.screen !== 'town' && App.screen !== 'title' && typeof Run !== 'undefined' && Run.s && !(typeof Arena !== 'undefined' && Arena.on) ? Run.s.act || 1 : 0; return !n || !this.only[k] || this.only[k].includes(n);
+  },
+  // (the recording of First Light is kept on every road: it plays on the way home from any act, and would be missed for seconds)
+  list(id) { const L = (this.NEXT[id] || []).filter(k => this.near(k)); return /^road/.test(id) && !L.includes('title') ? L.concat('title') : L; },
+  // ...and once everything that may come in this act is there, what only other acts play is let go
+  gone: '', letGo(id, far) {
+    const s = Run.s, key = id + '.' + (s && s.act); if (!s || this.gone === key || typeof Arena !== 'undefined' && Arena.on || Score.old.length) return; this.gone = key;
+    const L = [id, ...this.list(far ? 'road4' : id), 'opening', 'street', 'menu', 'yard', 'story', 'camp', 'rest', 'road']; for (const k of [...L]) L.push(...(this.NEXT[k] || []).filter(q => /-[2-9]$/.test(q)));
+    if (typeof Chimes !== 'undefined' && (Chimes.ok || Chimes.loading)) L.push('healBells'); Score.release([...new Set(L)]);
   },
 };

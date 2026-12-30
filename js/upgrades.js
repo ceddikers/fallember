@@ -42,7 +42,7 @@ const UPGRADES = {
   overHere: { name: 'Over Here!', text: 'When {hero} Braces, enemies target him until his next turn. Group attacks and some special moves ignore this.', mod: { upTaunt: 1 }, on: ['brace'], says: 'most enemies target {hero} until his next turn.' },
   leaveItBurning: { name: 'Leave It Burning', text: 'After his ultimate, {hero} applies the maximum Burn stacks to all enemies.', mod: { upLeave: 1 }, on: 'ult', says: 'applies maximum Burn to all enemies.' },
   everythingHeHas: { name: 'Everything He Has', text: "{hero}'s ultimate spends all his Heat for 12% more damage per ember.", mod: { upAllHeat: 0.12 }, on: 'ult', says: 'spend all Heat for +12% damage per ember.' },
-  setItOff: { name: 'Set It Off', text: 'Heartfire consumes all Burn on its target and deals twice the remaining Burn damage at once.', mod: { upSet: 2 }, on: ['heartfire'], says: 'spend all Burn to deal twice its remaining damage now.', need: 'heartfire' },
+  setItOff: { name: 'Set It Off', text: 'Time Heartfire to consume all Burn on its target and deal twice the remaining Burn damage at once.', mod: { upSet: 2 }, on: ['heartfire'], says: 'time the hit to spend all Burn and deal twice its remaining damage.', need: 'heartfire' },
   lastBlock: { name: 'Last Block', text: '{hero} can counter with a clean block on the final hit, even if he missed earlier blocks.', mod: { upLast: 1 } },
   keepWarm: { name: 'Keep Warm', text: '{hero} starts each fight with 4 embers of Heat. At full Heat the party deals 15% more damage.', mod: { upKeep: 0.15, upHeat: 8 } },
   onMyWay: { name: 'On My Way', text: 'Once per fight, {hero} acts next when an ally drops below 30% HP.', mod: { upRush: 0.3 } },
@@ -87,10 +87,10 @@ const UPGRADES = {
   spreadTheMarks: { name: 'Spread the Marks', text: 'When Simon Marks a single target, every other enemy gains 1 Mark.', mod: { upSpread: 1 }, on: 'marks', says: 'other enemies gain 1 Mark.' },
   maskOff: { name: 'Mask Off', text: "Simon's finishers cost no Focus while he is Unmasked.", mod: { upBare: 1 }, on: 'finisher', says: 'free while Unmasked.' },
   sharedTarget: { name: 'Shared Target', text: 'Other party members deal 3% more damage per Mark on the enemy.', mod: { upShared: 0.03 } },
-  cutIn: { name: 'Cut In', text: 'When an ally breaks an enemy, Simon follows up for free and adds 1 golden Mark.', mod: { upCut: 6 } },
+  cutIn: { name: 'Cut In', text: 'When an ally breaks an enemy, Simon follows up for free. He also adds 1 golden Mark if he is masked.', mod: { upCut: 6 } },
   goldFirst: { name: 'Gold First', text: 'The first Mark Simon puts on each enemy is golden.', mod: { upGold1: 1 } },
-  perfectTiming: { name: 'Perfect Timing', text: "Finish the keys of a finisher in half the time to get its Focus back.", mod: { upQuick: 0.5 }, on: 'finisher', says: 'finish the keys in half the time to get the Focus back.' },
-  doubleFinish: { name: 'Double Finish', text: 'Hit every key on a finisher that spends 5 or more Marks and it strikes twice.', mod: { upTwin: 5 }, on: 'finisher', says: 'hit every key with 5 or more Marks to strike twice.' },
+  perfectTiming: { name: 'Perfect Timing', text: "Finish the keys of a finisher in half the time to get its Focus back. Ultimates do not count.", mod: { upQuick: 0.5 }, on: 'finisher', says: 'finish the keys in half the time to get the Focus back.' },
+  doubleFinish: { name: 'Double Finish', text: 'Hit every key on a finisher that spends 5 or more Marks and it strikes twice. Ultimates do not count.', mod: { upTwin: 5 }, on: 'finisher', says: 'hit every key with 5 or more Marks to strike twice.' },
   bothFaces: { name: 'Both Faces', text: 'Simon can add Marks while Unmasked.', mod: { upFaces: 1 } },
   weakPoints: { name: 'Weak Points', text: "Hit every key on a finisher and each Mark it spends also fills 5% of the enemy's stagger bar.", mod: { upPoints: 0.05 }, on: 'finisher', says: 'hit every key for +5% stagger per Mark.' },
   bigReveal: { name: 'Big Reveal', text: 'When Simon takes his mask off, he acts again immediately.', mod: { upReveal: 1 } },
@@ -98,12 +98,12 @@ const UPGRADES = {
   twiceAsFast: { name: 'Twice as Fast', text: "While Simon is Unmasked, his turns come twice as often.", mod: { upFast: 2 } },
   // ---- Tess
   steadyNow: { name: 'Steady Now', text: 'Tess gains 2 Steady when she Braces.', mod: { upBraceAim: 2 }, on: ['brace'], says: '+2 Steady.' },
-  goodEye: { name: 'Good Eye', text: "Study is free and delays the enemy's next turn.", mod: { upStudy: 0.5 }, on: ['study'], says: 'free and delays the target.', need: 'study' },
+  goodEye: { name: 'Good Eye', text: "Study is free. Time it to delay the enemy's next turn.", mod: { upStudy: 0.5 }, on: ['study'], says: 'free. Time it to delay the target.', need: 'study' },
   lineThemUp: { name: 'Line Them Up', text: 'Heartseeker also hits another enemy for half damage.', mod: { upLine: 0.5 }, on: ['heartseeker'], says: 'also hits another enemy for half damage.', need: 'heartseeker' },
   knowYourPrey: { name: 'Know Your Prey', text: 'Tess deals 20% more damage to Studied enemies.', mod: { upPrey: 0.2 }, on: ['study'], says: '+20% damage against Studied enemies.', need: 'study' },
   shootBack: { name: 'Shoot Back', text: 'When Tess dodges in time, she fires back once for half the damage of Loose.', mod: { upShoot: 0.5 } },
   stayLow: { name: 'Stay Low', text: "A clean dodge lets Tess Study the attacker for the rest of the fight.", mod: { upLow: 1 } },
-  crater: { name: 'Crater', text: "Falling Star fills 50% of the target's stagger bar, or 25% against a boss.", mod: { upCrater: 0.5 }, on: ['fallingStar'], says: '+50% stagger, or +25% against a boss.' },
+  crater: { name: 'Crater', text: "Time Falling Star's second shot to fill 50% of the target's stagger bar, or 25% against a boss.", mod: { upCrater: 0.5 }, on: ['fallingStar'], says: 'time the second shot for +50% stagger, or +25% against a boss.' },
   starShower: { name: 'Star Shower', text: 'Falling Star also hits every other enemy for half damage.', mod: { upShower: 0.5 }, on: ['fallingStar'], says: 'also hits every other enemy for half damage.' },
   holdIt: { name: 'Hold It', text: 'When Tess spends full Steady on a critical hit, she keeps half.', mod: { upHold: 0.5 } },
   oldTricks: { name: 'Old Tricks', text: "Tess's Lore skills cost 1 less Focus.", mod: { upLore: 1 }, on: 'lore', says: 'costs 1 less Focus.', need: 'lore' },
@@ -114,7 +114,7 @@ const UPGRADES = {
   nothingInTheWay: { name: 'Nothing in the Way', text: "At full Steady, Tess's shots ignore all of the target's DEF and Plate unless she misses.", mod: { upPierce: 1 } },
   twiceLearned: { name: 'Twice Learned', text: 'The first Lore skill Tess uses each fight happens twice.', mod: { upLoreTwice: 1 }, on: 'lore', says: 'the first one each fight happens twice.', need: 'lore' },
   openSeason: { name: 'Open Season', text: "Shots at a broken enemy do not use up Tess's Steady.", mod: { upSeason: 1 } },
-  betterThanTheirs: { name: 'Better Than Theirs', text: "Tess's Lore skills always land critical hits.", mod: { upLoreCrit: 1 }, on: 'lore', says: 'always lands critical hits.', need: 'lore' },
+  betterThanTheirs: { name: 'Better Than Theirs', text: "Every Good or Clean hit of Tess's Lore skills is a critical hit.", mod: { upLoreCrit: 1 }, on: 'lore', says: 'every Good or Clean hit is critical.', need: 'lore' },
   alreadyAimed: { name: 'Already Aimed', text: "When Tess fills her Steady, she acts again immediately. This cannot happen twice in a row.", mod: { upAimed: 1 } },
   everyWeakSpot: { name: 'Every Weak Spot', text: 'Studied enemies are weak to every element.', mod: { upEvery: 1 }, on: ['study'], says: 'the target becomes weak to every element.', need: 'study' },
   // ---- Celestia
@@ -132,7 +132,7 @@ const UPGRADES = {
   followTheLight: { name: 'Follow the Light', text: 'After Celestia hits an enemy, the next ally to hit it recovers 20% of the damage they deal as HP.', mod: { upLight: 0.2 } },
   eightBells: { name: 'Eight Bells', text: 'Celestia can hold 8 Resonance instead of 6.', mod: { upChimeMax: 2 } },
   quickSong: { name: 'Quick Song', text: "Celestia's first healing song each fight does not end her turn.", mod: { upSong: 1 } },
-  neverEmpty: { name: 'Never Empty', text: 'When Celestia reaches 6 Resonance, her next healing song costs none.', mod: { upNever: 6 } },
+  neverEmpty: { name: 'Never Empty', text: 'At 6 or more Resonance, Celestia can sing one healing song for no Resonance. This is ready again after she drops below 6.', mod: { upNever: 6 } },
   sunrise: { name: 'Sunrise', text: 'Each Resonance Celestia spends makes her next attack deal 20% more damage.', mod: { upSun: 0.2 } },
   secondVerse: { name: 'Second Verse', text: "Hit every note of a healing song and it heals again at the start of Celestia's next turn, for half as much.", mod: { upVerse: 0.5 }, on: 'mend', says: 'hit every note to heal again next turn for half as much.' },
   someForYou: { name: 'Some for You', text: 'When Celestia attacks without a miss, the most hurt party member recovers 25% of the damage as HP.', mod: { upSome: 0.25 } },
@@ -172,6 +172,8 @@ function upLines(kind, m) {
     if (U.kind !== kind || !U.says || !L || !Object.keys(U.mod).every(k => L[k])) return false;
     // Mask Off waives Focus only. Back on Stage overrides Quick Exit's shorter wait.
     if (u === 'maskOff' && (m.ult || m.pair)) return false;
+    // Double Finish leaves ultimates out. Perfect Timing pays back Focus, so it leaves pair moves out too.
+    if (u === 'doubleFinish' && m.ult || u === 'perfectTiming' && (m.ult || m.pair)) return false;
     if (u === 'quickExit' && L.upStage && id === 'lastCurtain') return false;
     return upTouches(U, id, m);
   }).map(u => ({ s: upSaid(UPGRADES[u]), on: true, up: u }));

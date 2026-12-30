@@ -102,8 +102,8 @@ const Toll = Object.assign(Object.create(Painter), {
     { who: 'mage', mood: 'worried', text: 'Will we get it back?' },
     { id: 'bye', who: 'collector', text: 'Yes, as soon as you beat me. I hope you come and try.' },
     { id: 'wait', who: 'collector', text: "Wait, do you want to see the rest of the collection? I've got the spoons just here." },
-    { who: 'mage', mood: 'surprised', text: 'You collect spoons too?' },
-    { who: 'hero', mood: 'embarrassed', text: "Sophie, you've got that look. We haven't got time to see every spoon." },
+    { id: 'spoons', who: 'mage', mood: 'surprised', text: 'You collect spoons too?' },
+    { id: 'come', who: 'hero', mood: 'embarrassed', text: "Sophie, you've got that look. We haven't got time to see every spoon." },
     { id: 'forty', who: 'collector', text: "There's only forty of them! It won't take long!" },
   ],
   FREE: [
@@ -112,8 +112,8 @@ const Toll = Object.assign(Object.create(Painter), {
     { who: 'mage', mood: 'surprised', text: 'So what do we owe you?' },
     { id: 'bye', who: 'collector', friends: { healer: 'breath' }, text: 'Nothing. Go on past, and mind the loose stones.' },
     { id: 'wait', who: 'collector', text: "Unless you've time to stay and look at the rest of my collection? I've just sorted the spoons." },
-    { who: 'mage', mood: 'surprised', text: 'You collect spoons too?' },
-    { who: 'hero', mood: 'embarrassed', text: "If you let him start we'll be here all night. Come on, Sophie." },
+    { id: 'spoons', who: 'mage', mood: 'surprised', text: 'You collect spoons too?' },
+    { id: 'come', who: 'hero', mood: 'embarrassed', text: "If you let him start we'll be here all night. Come on, Sophie." },
     { id: 'forty', who: 'collector', text: "There's only forty of them! It won't take long!" },
   ],
   WOOD: [
@@ -165,7 +165,7 @@ const Toll = Object.assign(Object.create(Painter), {
     const end = this.times(i0, t);
     if (go === 'fight') { T.pick = end + 0.1; this.out = this.len = Infinity; }
     else if (go === 'wood') { T.back = end + 0.1; this.out = this.len = Infinity; if (typeof Bank !== 'undefined') { collKeep({ asked: true }); Bank.save(); } }
-    else { T.go = this.En('bye') - 0.5; this.out = Math.max(end, T.go + 2.6); this.len = this.out + 1.0; }
+    else { T.go = this.En('bye') - 0.5; T.on = this.En('come') - 0.5; T.turn = T.go + 4.6; this.out = Math.max(end, T.go + 2.6); this.len = this.out + 1.0; }
     this.phase = 'branch'; this.himKeys();
   },
   // the three are chosen: what he says about it, and his eyes shut again
@@ -199,6 +199,8 @@ const Toll = Object.assign(Object.create(Painter), {
     const N = this.lineAt(t); if (N && N.L.who === 'collector' && N.n < N.L.text.length && Math.floor(q * 7) % 2) p.tip += 2.5;
     // a nod to them as they go by
     if (this.go === 'pay') { const k = this.ev(t, T.go + 0.6, T.go + 1.6, 0.5, 0.5); if (k > 0) { p.tip += 16 * k; p.lean += 4 * k; if (k > 0.6) p.face = 3; } }
+    // when they are past him he turns on his seat to look after them. The rack stays where it stands (drawRack)
+    if (this.go === 'pay' && q > T.turn - 0.2) { const k = this.ev(q, T.turn - 0.2, T.turn, 0.2, 0.25); p.nrk = 1; p.yw = 0.9 * k; p.tip += 5 * k; }
     return p;
   },
 
@@ -206,7 +208,7 @@ const Toll = Object.assign(Object.create(Painter), {
   pathIn(k) { const [x, y] = TLP.stop[k]; return [[x - 130, y + 3], [x - 62, y - 2], [x, y]]; },
   place(k, t) {
     const T = this.T, off = { archer: 0.25, mage: 0.19, duelist: 0.12, hero: 0.06, healer: 0 }[k] || 0;
-    if (k === 'collector') return { x: TLP.seat[0], y: TLP.seat[1], dir: -1, gone: 0, on: 0 };
+    if (k === 'collector') return { x: TLP.seat[0], y: TLP.seat[1], dir: this.go === 'pay' && t >= T.turn ? 1 : -1, gone: 0, on: 0 };
     const w = this.walk(t, T.walk - off, this.pathIn(k), XR.V), [x, y] = TLP.stop[k];
     if (!w.done || !this.go || this.go === 'wood') return Object.assign(w, { dir: 1 });
     if (this.go === 'fight' && T.said) {
@@ -217,8 +219,11 @@ const Toll = Object.assign(Object.create(Painter), {
     if (this.go === 'pay') {
       // the hero takes it over to him; then they all go past in front, one behind the other, and on through the cut
       const gap = TLP.stop.archer[0] - x, c = [396, 296];
-      if (k === 'hero' && this.piece) { const h = this.walk(t, this.St('ok') + 0.2, [[x, y], [330, 304], c], 46); if (t < T.go + 0.4) return Object.assign(h, { dir: 1 }); return Object.assign(this.walk(t, T.go + 0.4, [c, [430, 307], [520, 308], [660, 300]], 31), { dir: 1 }); }
-      return Object.assign(this.walk(t, T.go + gap / 60, [[x, y], [x + 50, 306], [520, 308], [670, 300]], 30), { dir: 1 });
+      // (they stop just past him while Sophie asks about the spoons, and go on when the hero has said his piece)
+      const row = this.piece ? ['hero', 'archer', 'mage', 'duelist', 'healer'] : TL_ORDER, i = row.indexOf(k), X = [614, 588, 560, 534, 502][i], Y = [306, 309, 305, 308, 304][i];
+      if (t >= T.on - 0.1) return Object.assign(this.walk(t, T.on + 0.2 * i, [[X, Y], [X + 50, 306], [X + 170, 300]], 32), { dir: 1 });
+      if (k === 'hero' && this.piece) { const h = this.walk(t, this.St('ok') + 0.2, [[x, y], [330, 304], c], 46); if (t < T.go + 0.4) return Object.assign(h, { dir: 1 }); return Object.assign(this.walk(t, T.go + 0.4, [c, [430, 307], [510, 308], [X, Y]], 31), { dir: this.ev(t, this.St('come') - 0.1, T.on - 0.4, 0.01) > 0.5 ? -1 : 1 }); }
+      return Object.assign(this.walk(t, T.go + gap / 60, [[x, y], [x + 50, 306], [490, 308], [X, Y]], 31), { dir: k === 'mage' && t > this.St('spoons') - 0.35 ? -1 : 1 });
     }
     return Object.assign(w, { dir: 1 });
   },
@@ -257,7 +262,7 @@ const Toll = Object.assign(Object.create(Painter), {
     p.sth += 2.4 * (1 - arm);
     if (C.on < 0.02) { p.stOn = 0; p.lunge = arm > 0.4 ? 1 : 0; }
     this.heroDrawn = this.go === 'fight' && T.said && t > T.said + 2.6;
-    return { x: C.x, y: C.y, ang: 0, p, walking: C.on > 0.05, ladle: null, glance: false };
+    return { x: C.x, y: C.y, ang: C.dir < 0 ? Math.PI : 0, p, walking: C.on > 0.05, ladle: null, glance: false };
   },
   sprite(kind, t) {
     if (kind === 'collector' && !this.seats.collector) this.seats.collector = { v: { x: 0, y: 0, lift: 0, art: ART.collector, flip: true, u: { id: 0, side: 'enemy', mem: {}, lost: 0 } }, st: {}, m: {} };
@@ -310,7 +315,7 @@ const Toll = Object.assign(Object.create(Painter), {
     const all = this.kinds.map(k => ({ k, at: this.P[k], st: sp[k] })).filter(s => s.st && s.st.w).sort((a, b) => a.at.y - b.at.y);
     Lens.chunky(q => this.drawCut(q, t));
     for (const s of all) { const L = Light.at(s.at.x); sprShadow(g, s.st, s.at.x, s.at.y, L.sx, L.sy, L.sh); }
-    for (const s of all) { const L = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.at.y, { shade: L.shade, rimL: L.rimL, rimR: L.rimR }); }
+    for (const s of all) { const L = Light.at(s.at.x); if (s.k === 'collector' && (this.seats.collector.p || {}).nrk) nnRack(g, this.rackSt = this.rackSt || {}, s.at.x + 26, s.at.y, -1, CQ_ALL); sprDraw(g, s.st, s.at.x, s.at.y, { shade: L.shade, rimL: L.rimL, rimR: L.rimR }); }
     Lens.chunky(q => this.drawGift(q, t));
     Stage.drawFront(g);
     Lens.end(ctx, { tilt: 0.85 }); Lens.focus = f0;

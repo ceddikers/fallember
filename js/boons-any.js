@@ -32,7 +32,7 @@ Object.assign(ANY_BOONS, {
   grandFinish: { tier: 1, name: 'Grand Finish',    text: "Get every press CLEAN to land an extra hit for 30% of the attack's damage.", mod: { grandFinish: 0.3 } },          // Hi-Fi Rush
   oneMore:     { tier: 1, name: 'One More!',       text: "Break an enemy to act again immediately.", mod: { oneMore: 1 } },          // Persona
   tagOut:      { tier: 1, bench: true, name: 'Tag Out',         text: "Swapping out restores 15% of max HP.", mod: { tagHeal: 0.15 } },          // Pokemon's Regenerator
-  glare:       { tier: 1, bench: true, name: 'Glare',           text: "Swapping in makes the nearest enemy Weakened for 2 turns.", mod: { glare: 2 } },          // Pokemon's Intimidate
+  glare:       { tier: 1, bench: true, name: 'Glare',           text: "Swapping in makes the nearest enemy Weakened for 2 turns, or 1 on a boss.", mod: { glare: 2 } },          // Pokemon's Intimidate
   finalAct:    { tier: 1, name: 'Final Act',       text: "When knocked out by an enemy, strike back once for the damage of a counter.", mod: { finalAct: 1 } },          // FF7's Final Attack
   copycat:     { tier: 1, name: 'Copycat Counter', text: 'After a counter, the fighter hits again for half the damage of their last attack.', mod: { copyCounter: 0.5 } },          // FF7's Counter + Mime
   stickyCharge:{ tier: 1, name: 'Sticky Charge',   text: 'A clean hit sticks a charge on the enemy. It goes off when the enemy\'s next turn starts, for 60% of that hit.', mod: { sticky: 0.6 } },          // Risk of Rain's Sticky Bomb
@@ -141,7 +141,7 @@ const anyFree = (s, id) => anyWho(s).filter(k => !anyBlocked(s, id, k));
   // Spare Change: the gold of a fight won, added with the rest of the spoils
   const af = Run.afterFight;
   Run.afterFight = function (F, kind) {
-    const r = af.apply(this, arguments), s = this.s, g = F && F.over === 'won' && F.overGold ? Math.min(25, Math.floor(F.overGold / 25)) : 0;
+    const r = af.apply(this, arguments), s = this.s, g = F && F.over === 'won' && F.overGold ? this.bonusGold(Math.min(25, Math.floor(F.overGold / 25))) : 0;
     if (g && s && !s.result) { s.gold += g; if (typeof RunUI !== 'undefined' && RunUI.mode === 'reward' && RunUI.reward) RunUI.reward.gold = (RunUI.reward.gold || 0) + g; }
     return r;
   };

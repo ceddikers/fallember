@@ -16,7 +16,7 @@ const COLLECT_BOON = { 1: 'followThru', 2: 'comesBack', 3: 'shutDoor', 5: 'snag'
 {
   const B = (name, text, mod) => ({ party: true, tier: 2, set: true, own: 'THE COLLECTOR', name, text, mod });
   Object.assign(BOONS, {
-    followThru: B('Follow Through', 'Each hit after the first in one move does 8% more damage than the hit before it.', { followThru: 0.08 }),
+    followThru: B('Follow Through', 'In one move, each hit adds 8% damage to the hits after it, up to 40%.', { followThru: 0.08 }),
     comesBack: B('Comes Back', "Each fighter's first attack in a fight hits again at the start of their next turn, for half the damage.", { comesBack: 0.5 }),
     shutDoor: B('Shut the Door', 'Each fighter takes 15% less damage from the enemy they attacked last.', { shutDoor: 0.15 }),
     snag: B('Snag', 'A clean block removes one good effect from the enemy. If it has none, that fighter gets 1 Focus. Once per enemy move.', { snag: 1 }),

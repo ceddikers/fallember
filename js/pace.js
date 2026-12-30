@@ -11,7 +11,15 @@ const Pace = {
   // is this turn of the screen left out?
   skip(now) {
     const gap = now - this.prev; this.prev = now;
-    if (this.light && gap > 2 && gap < 40) { const G = this.gaps; G.push(gap); if (G.length >= 90) { this.turn = G.sort((a, b) => a - b)[9]; G.length = 0; } }          // (the short ones, and only those after a turn with little to do: a long picture makes the gap after it longer)
+    // Get an initial display interval before the first attack. After that use
+    // the longer window so an occasional missed refresh won't change cadence.
+    if (this.light && gap > 2 && gap < 40) {
+      const G = this.gaps; G.push(gap);
+      if (G.length >= (this.measured ? 90 : 20)) {
+        this.turn = G.sort((a, b) => a - b)[Math.floor(G.length / 10)];
+        this.measured = true; G.length = 0;
+      }
+    }
     const out = !this.off && this.n > 1 && !document.hidden && now - this.drew < (this.n - 0.5) * this.turn && now >= this.drew; if (out) this.light = true; return out;
   },
   done(now, ms) {

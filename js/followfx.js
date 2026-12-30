@@ -275,7 +275,7 @@ if (typeof document !== 'undefined') (function followFx() {
     const d = RunSave.read();
     if (!d || !d.bank.story) return;
     d.bank.story.seenFirstFollow = true;
-    try { localStorage.setItem(RunSave.key(), JSON.stringify(d)); } catch (_) { /* Storage unavailable. */ }
+    RunSave.store(d);
   }
   const FollowFx = {
     q: [], n: 0, st: [{}, {}, {}], guest: null, frz: null, hot: 0, cool: 0, watch: 0,

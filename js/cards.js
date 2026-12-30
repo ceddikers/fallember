@@ -69,12 +69,14 @@ const Cards = {
     return true;
   },
   load(K) {
+    // The Dealer advertises the same stakes that the campfire will pay.
+    K.pay = K.at === 'fire' ? { one: Run.bonusGold(CARD_PAY.one), three: Run.bonusGold(CARD_PAY.three) } : CARD_PAY;
     const S = this.save(), job = {
       // The town remembers the furthest area reached across runs in this slot.
       // Boss identities still require a personal encounter or an owned card.
       area: Math.max(1, ...[2,3,4,5,6].filter(n => Bank.story['reach'+n] || Bank.story['cleared'+(n-1)]),
         typeof Run !== 'undefined' && Run.s && typeof areaOf === 'function' ? areaOf(Run.s) : 1),
-      at: K.at, save: S, here: this.here(), met: this.met(), owed: this.owed(), pay: CARD_PAY, sat: this.sat(), calm: !uiMotion(), shop: K.at === 'town' ? this.wares() : null, embers: Bank.embers,
+      at: K.at, save: S, here: this.here(), met: this.met(), owed: this.owed(), pay: K.pay, sat: this.sat(), calm: !uiMotion(), shop: K.at === 'town' ? this.wares() : null, embers: Bank.embers,
       opt: { sound: Settings.sound ? Settings.sfxVol : 0, music: Settings.musicVol, on: !!Settings.music && Settings.musicVol > 0 },
     };
     K.opt = job.opt; this.deal(K);
@@ -96,7 +98,9 @@ const Cards = {
     else if (w === 'save' && d.save) this.keep(K, d.save);
     else if (w === 'buy' && d.save) this.sell(K, d.id, d.save);
     else if (w === 'sat' && Run.s) Run.s.cardsAt = this.fire();
-    else if (w === 'pay' && Run.s && K.at === 'fire') { const n = clamp(Math.round(d.n) || 0, 0, CARD_PAY.three); Run.s.gold += n; K.gold += n; }
+    else if (w === 'pay' && Run.s && K.at === 'fire' && !K.gold && K.pay && (d.n === K.pay.one || d.n === K.pay.three)) {
+      Run.s.gold += d.n; K.gold = d.n;
+    }
     else if (w === 'leave') this.close({ res: d.res || null });
   },
   // sold: the embers go, and what was bought is in the save that comes with it, so the two are written together. The price is looked up here, and nothing is sold twice
@@ -107,7 +111,7 @@ const Cards = {
   keep(K, S, paid) {
     Bank.story.cards = S; Bank.save();
     // (a run opened again puts the town's save back as it was when the run was last saved: js/runsave.js. What you did at the table is not part of the run, so it is written there too)
-    if (Store.canWrite) try { const d = RunSave.read(); if (d) { d.bank.story.cards = S; d.bank.embers = Math.max(0, (d.bank.embers || 0) - (paid || 0)); localStorage.setItem(RunSave.key(), JSON.stringify(d)); } } catch (e) { /* no storage */ }
+    if (Store.canWrite) try { const d = RunSave.read(); if (d) { d.bank.story.cards = S; d.bank.embers = Math.max(0, (d.bank.embers || 0) - (paid || 0)); RunSave.store(d); } } catch (e) { /* no storage */ }
     // turned up or down at the table, it is turned up or down in the game
     const O = S.opt, P = K.opt; if (!O) return; let ch = false;
     if (O.sound !== P.sound) { Settings.sfxVol = O.sound || Settings.sfxVol; Settings.sound = O.sound > 0; ch = true; }

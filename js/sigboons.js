@@ -13,9 +13,9 @@
 const SIG_BOONS = {
   // ---- the hero
   burningGround: { for: 'hero', move: 'Three cuts', kind: 'fire', name: 'Burning Ground', mod: { sigGround: 1 }, lv: [
-    'The last hit of Three cuts ignites the ground. The enemy gains Burn each turn for 2 turns.',
-    'The last hit of Three cuts ignites the ground. The enemy gains Burn each turn for 3 turns.',
-    'The last hit of Three cuts ignites the ground. The enemy gains Burn each turn for 4 turns.'] },
+    'Land the last hit of Three cuts in time to ignite the ground. The enemy gains Burn each turn for 2 turns.',
+    'Land the last hit of Three cuts in time to ignite the ground. The enemy gains Burn each turn for 3 turns.',
+    'Land the last hit of Three cuts in time to ignite the ground. The enemy gains Burn each turn for 4 turns.'] },
   returnCut: { for: 'hero', move: 'Counter', kind: 'blade', name: 'Return Cut', mod: { sigReturn: 1 }, lv: [
     "Follow each counter with a free cut for 50% of its damage.",
     "Follow each counter with a free cut for 75% of its damage.",

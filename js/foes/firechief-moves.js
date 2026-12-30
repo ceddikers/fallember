@@ -126,13 +126,13 @@ KITS.firechief = { name: 'The Fire Chief', art: 'firechief', elite: true, hp: 36
     if ((b.def.frcJ === 1 || b.def.frcC || b.def.frcF) && !rfeOut(b)) { if (frcHot(h)) { delete h.fx.burn; fightEmit(F, 'fxEnd', { unit: h, id: 'burn', how: 'cure' }); } const n = Math.min(h.heat || 0, FRC_HEAT); if (n > 0) h.heat -= n; fightEmit(F, 'frcOut', { unit: h, n }); } return r;
   };
   // on the Raft everything's for swapping, and that goes for a fire
-  RFE_TRADES.frcLight = { name: 'A fire', icon: { pal: { a: '#6c1808', b: '#e85818', c: '#ffb040', d: '#fff4b0' }, rows: ['...b...', '..bb...', '.bbcb..', '.bccb.b', 'bccdcbb', 'bcdddcb', '.bcdcb.', '..aaa..'] }, foes: true, can: (F, a, b) => frcIs(b) && !(b.frcWet > 0) && !frcHot(b) && (frcHot(a) || (a.heat || 0) >= 2), go(F, a, b) { if (frcHot(a)) trMoveFx(a, b, ['burn']); else { a.heat -= 2; fightAfflict(F, b, 'burn', { by: a }); } }, note: () => 'LOSES A TURN', hint: 'Pass Burn or 2 Heat to the Fire Chief. She spends her next turn putting it out', done: 'IT IS HER FIRE NOW' };
+  RFE_TRADES.frcLight = { name: 'A fire', icon: { pal: { a: '#6c1808', b: '#e85818', c: '#ffb040', d: '#fff4b0' }, rows: ['...b...', '..bb...', '.bbcb..', '.bccb.b', 'bccdcbb', 'bcdddcb', '.bcdcb.', '..aaa..'] }, foes: true, can: (F, a, b) => frcIs(b) && !(b.frcWet > 0) && !frcHot(b) && (frcHot(a) || (a.heat || 0) >= 2), go(F, a, b) { if (frcHot(a)) trMoveFx(a, b, ['burn']); else { a.heat -= 2; fightAfflict(F, b, 'burn', { by: a }); } }, note: () => 'LOSES A TURN', hint: 'Pass Burn or 1 ember of Heat to the Fire Chief. She spends her next turn putting it out', done: 'IT IS HER FIRE NOW' };
   rfeReady(() => {
   sfkFights('firechief', 'The Fire Chief', { low: 0.29, x: 470 }); rfeField('firechief');
   SFK_STAT.push((F, u, add) => { if (frcIs(u)) add('frcDuty'); if (u.frcWet > 0 && !u.down) add('frcWet', u.frcWet); });
   SFK_AUTO.push((F, u, id, m, t) => { if (!frcIs(t) || t.frcWet > 0 || frcHot(t)) return 0; return (m.blows || []).some(b => b.inflict && b.inflict.id === 'burn') ? 14 : 0; });
   sfkGloss([
-    { id: 'frcDuty', name: 'Fire Duty', icon: 'frcDuty', short: 'She attacks anything that burns. If she has Burn, she loses a turn putting it out.', full: 'The Fire Chief goes for whoever has Burn, or for Ash when he has a lot of Heat. Her water puts out 2 more of his Heat unless he blocks it clean. If she has Burn herself, she uses her whole turn to put it out. Trade can also pass her a fire.' },
+    { id: 'frcDuty', name: 'Fire Duty', icon: 'frcDuty', short: 'She attacks anything that burns. If she has Burn, she loses a turn putting it out.', full: 'The Fire Chief attacks fighters with Burn, or {hero} when he has high Heat. Her water puts out 1 more ember of his Heat unless he blocks it clean. If she has Burn herself, she uses her whole turn to put it out. Trade can also pass her a fire.' },
     { id: 'frcWet', name: 'Soaked', icon: 'frcWet', short: 'Dripping wet. Cannot be given Burn. The number is how many turns that lasts.', full: 'The Fire Chief just turned the hose on a fire. Whoever got wet cannot be given Burn until this runs out.' },
   ]);
   });

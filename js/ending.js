@@ -167,17 +167,18 @@ if (typeof A6S !== 'undefined' && A6S) {
     },
     act(p,k,t){
       const first=k==='mage'?this.any('ash','hold'):k==='rival'?'hand':'hold';
-      const u=this.ev(t,this.sAt(first,0.2),this.eAt('hold',1.4),0.65,0.8);
+      // Nobody lets go on the way down.
+      const u=this.up(t,this.sAt(first,0.2),0.65);
       if(!u)return;
       const o={...p,lHx:15,lHy:-23,lEx:9,lEy:-22};
       if(k!=='rival')Object.assign(o,{rHx:-13,rHy:-23,rEx:-8,rEy:-21});
       Object.assign(p,poseMix(p,o,u));
     },
     heroDo(p,S,t){
-      const a=this.ev(t,this.sAt('hand',0.2),this.eAt('hold',0.6),0.65,0.6);
+      const a=this.up(t,this.sAt('hand',0.2),0.65), holds={f:-14,s:-3,u:48};
       const b=this.ev(t,this.sAt('up',-0.7),this.sAt('up',0.7),0.5,0.68);
-      p=poseMix(p,this.heroFlat(S.st,{f:18,s:1,u:54},{f:-14,s:-3,u:48},0.03),a);
-      return poseMix(p,this.heroFlat(S.st,{f:16,s:1,u:76},this.SIDE_L,0.08),b);
+      p=poseMix(p,this.heroFlat(S.st,{f:18,s:1,u:54},holds,0.03),a);
+      return poseMix(p,this.heroFlat(S.st,{f:16,s:1,u:76},holds,0.08),b);
     },
     frames:[[0,322,186,1.1],['wait',303,212,1.48],['hold',311,203,1.54],['up',320,205,1.1]],
     drop(t,i){
@@ -187,6 +188,12 @@ if (typeof A6S !== 'undefined' && A6S) {
     },
     place(k,t){ const p=this.where(k,t); p.lift=-this.drop(t,this.kinds.indexOf(k)); return p; },
     heroAt(t){const p=Base.heroAt.call(this,t);p.y+=this.drop(t,0);return p;},
+    // Their shadows go with the ground.
+    stageReaction(t,all){
+      const ground=1-this.up(t,this.eAt('hold',0.15),0.85);
+      for(const s of all)s.sh=ground;
+      return Base.stageReaction.call(this,t,all);
+    },
     under(q,t){
       const age=t-this.eAt('hold',0.15), plunge=this.up(age,0,0.85);
       A4S.brace(q,this.mem.hand ||= {},1-plunge);

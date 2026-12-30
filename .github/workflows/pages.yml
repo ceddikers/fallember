@@ -14,7 +14,12 @@ jobs:
     environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
     steps:
       - uses: actions/checkout@v7
-      - run: node tools/pack.js _site
+      # (2026-12-31) the files glued together, which a browser keeps compiled for the next visit. Only if the page is then the same as the folder's, name by name; otherwise the packs as before
+      - run: |
+          if node tools/pack.js _site --joined && export CHROME=google-chrome && node tools/pack-check.js . _site && node tools/pack-check.js . _site tools/threepots.html
+          then echo "joined packs"
+          else echo "::warning::The joined packs are not the same game. The page gets the packs of single texts."; rm -rf _site; node tools/pack.js _site
+          fi
       - uses: actions/upload-pages-artifact@v5
         with: { path: _site }
       - id: deploy

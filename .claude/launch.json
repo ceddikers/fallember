@@ -49,6 +49,15 @@
       ],
       "port": 8773,
       "autoPort": false
+    },
+    {
+      "name": "game-fast",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "tools/serve.py"
+      ],
+      "port": 8790,
+      "autoPort": true
     }
   ]
 }

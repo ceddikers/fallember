@@ -253,9 +253,9 @@ if (typeof document !== 'undefined' && typeof MageFx !== 'undefined' && typeof A
   MFX_LIT.fire = [255, 170, 150];
   Object.assign(ECHO_TWIST, {
     hailbloom: 'good keys also count for Freeze',
-    riptide: 'also delays all enemies',
-    chainSpark: 'every enemy hit acts later',
-    fireLark: 'sets two Burns at once',
+    riptide: 'also delays all enemies if no key is missed',
+    chainSpark: 'delays every enemy hit if no key is missed',
+    fireLark: 'adds 2 stacks of Burn if no key is missed',
   });
   const MS = MFX.storm, MW = MFX.water, MF = MFX.frost, ASH = MFX.ash, MR = MFX.fire;
   // the petals behind the flower's heart: a cooler, darker frost

@@ -26,7 +26,9 @@ const Boat = {
   has(id) { return this.parts().includes(id); },
   name() { const b = typeof Bank !== 'undefined' && Bank.story && Bank.story.boat; return (b && typeof b.n === 'string' && b.n) || BOAT_DEFAULT; },
   named() { return !!(Bank.story && Bank.story.boat && Bank.story.boat.n); },
-  ask(then) { Naming.ask(then, then, { title: 'WHAT IS SHE CALLED?', value: this.name(), max: BOAT_MAX, dflt: BOAT_DEFAULT, set: n => { Bank.story.boat = { n }; }, pic: (g, x, y) => { const B = Boat.pic({ set: 1 }); g.drawImage(B.c, 40, 18, 150, 128, x - 22, y - 14, 98, 84); } }); },
+  // what is painted on her board: nothing before the name box has been up (left with Escape, she goes by the default)
+  painted() { const b = Run.s && Run.s.boat; return this.named() || (b && b.asked && b.asked.name) ? this.name() : ''; },
+  ask(then) { Naming.ask(then, () => { this.S().asked.name = true; then(); }, { title: 'WHAT IS SHE CALLED?', value: this.name(), max: BOAT_MAX, dflt: BOAT_DEFAULT, set: n => { Bank.story.boat = { n }; }, pic: (g, x, y) => { const B = Boat.pic({ set: 1 }); g.drawImage(B.c, 40, 18, 150, 128, x - 22, y - 14, 98, 84); } }); },
   // two parts not on it yet, the same two whenever this run is asked again
   offer(key) { const s = Run.s, r = makeRng((s.seed * 7919 + key.length * 131 + key.charCodeAt(0)) >>> 0), L = BOAT_IDS.filter(id => !this.has(id)), out = []; while (out.length < 2 && L.length) out.push(L.splice(Math.floor(r() * L.length), 1)[0]); return out; },
   pick(key, then) {
@@ -147,7 +149,7 @@ if (typeof a5Mass === 'function' && typeof document !== 'undefined') {
   // ---- the whole boat, from the side: 216 wide, 176 high; the water comes to y 160. o: { parts, set: the sail up, hot: a part to light, wreck }
   const pics = {};
   Boat.pic = function (o = {}) {
-    const P = o.parts || this.parts(), key = [P.join(), o.set ? 1 : 0, o.hot || '', o.wreck ? 1 : 0, this.name()].join('|'); if (pics[key]) return pics[key];
+    const P = o.parts || this.parts(), nm = this.painted(), key = [P.join(), o.set ? 1 : 0, o.hot || '', o.wreck ? 1 : 0, nm].join('|'); if (pics[key]) return pics[key];
     const c = cv(216, 176), g = c.getContext('2d'), red = P.includes('redsail'), SA = red ? REDR : CLOTHR, deck = x => 118 - 15 * Math.pow(Math.max(0, (x - 108) / 92), 2) - 12 * Math.pow(Math.max(0, (108 - x) / 92), 2), T = id => P.includes(id), hot = [];
     const add = (id, B, x, y) => { put(g, B, x, y); if (o.hot === id) hot.push([B, x, y]); };
     if (T('lantern')) add('lantern', this.part('lantern', 0.6), 28, 112);
@@ -174,7 +176,8 @@ if (typeof a5Mass === 'function' && typeof document !== 'undefined') {
       cap([207, deck(206) - 6], [214, deck(206) - 18], 2.2, 1.4, WOOD); cap([199, deck(200) - 1], [207, deck(207) - 6], 2.4, 2.2, DARK);
       if (o.wreck) for (const [x, y, r] of [[96, 140, 13], [108, 128, 9], [88, 152, 12]]) poly([[x - r, y - 2, 1], [x - r * 0.4, y - r, 1], [x + 2, y - r * 0.5, 1], [x + r, y - r * 0.8, 1], [x + r * 0.6, y + 2, 1], [x + r, y + r * 0.7, 1], [x - r * 0.2, y + r * 0.6, 1]], 3, 0.2, a5R(['#02030a', '#04060e', '#080a14']), { grain: 0 });
     }, { k: 0.9 }); put(g, H, 0, 0);
-    { const L = textArt(nameIn(this.name()), FONTS.S, 1, 0, '#3a2018', null, false), w = L.w + 8, x = 16, y = 112; g.fillStyle = HP; g.fillRect(x - 1, y - 1, w + 2, 11); g.fillStyle = '#f0dca8'; g.fillRect(x, y, w, 9); g.fillStyle = '#b89458'; g.fillRect(x, y + 8, w, 1); g.drawImage(L.c, x + 4 + L.x, y + 7 + L.y); }
+    // (nobody has named her yet: the board is there with nothing on it)
+    { const L = textArt(nameIn(nm || BOAT_DEFAULT), FONTS.S, 1, 0, '#3a2018', null, false), w = L.w + 8, x = 16, y = 112; g.fillStyle = HP; g.fillRect(x - 1, y - 1, w + 2, 11); g.fillStyle = '#f0dca8'; g.fillRect(x, y, w, 9); g.fillStyle = '#b89458'; g.fillRect(x, y + 8, w, 1); if (nm) g.drawImage(L.c, x + 4 + L.x, y + 7 + L.y); }
     if (T('anchor')) add('anchor', this.part('anchor', 0.62), 188, 100); if (T('ring')) add('ring', this.part('ring', 0.6), 120, 128); if (T('figurehead')) add('figurehead', this.part('figurehead', 0.7), 206, 96);
     // the foot of it goes into the water
     for (let y = 158; y < 170; y++) for (let x = 0; x < 216; x++) if (hash2(x >> 2, y, 3) < (y - 157) / 9) g.clearRect(x, y, 1, 1); g.clearRect(0, 168, 216, 8);

@@ -103,8 +103,8 @@ MOVES.nightHunt = (function () {
   B.push({ at: NH.dawn, input: 'auto', hop: 0, all: true, wt: 6, mag: 0.8, str: 0.5, el: 'light', reap: 1, nhDawn: true, keys: [] });
   return {
     name: 'Night Hunt', who: 'archer', reach: 56, cost: 0, delay: 1.6, kind: 'ult', noCut: true, charged: true, hops: true,
-    hint: "Fire a beam of Celestia's light through all enemies. Blind them for 1 turn. Enter the keys in order.",
-    note: 'Spend all Marks on the last hit for +100% damage per Mark. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
+    hint: "Fire a beam of Celestia's light through all enemies. Enter at least half the keys in order to Blind them for 1 turn.",
+    note: 'The last hit then spends all Marks for +100% damage per Mark. Once per fight. Uses both turns and both full ultimate rings. Both must be in the front three.',
     lead: [[0.14, 'ready', 0.12], [1.5, 'idle', 0.01], [2.0, 'ready', 0.3], [NH.pose - 0.1, 'nock', 0.12], [NH.reach - 0.2, 'ready', 0.1]],
     blows: B,
     tail: [[NH.finish - NH.dawn - 0.6, 'idle', 0.3]], end: 0.9,

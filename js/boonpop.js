@@ -284,9 +284,6 @@ const BoonPop = {
     else if (App.screen === 'fight') BoonPop.wait(t);
     return r; };
 })();
-// (Gold Tooth) gold from the road's events doubled too
-if (typeof RE !== 'undefined') { const g0 = RE.gold; RE.gold = function (s, n) { return g0.call(this, s, n > 0 && Run.runMod('goldMore') >= 1 ? n * 2 : n); }; }
-
 // (plan 91, Double Finish) a cut opening: a white thread first (0.14 s), then a dark slit with violet lips and a gold thread along
 // it, which closes again and breaks up along its own line. r: half its length. w: half its height at the middle.
 if (typeof FX_KINDS !== 'undefined') Object.assign(FX_KINDS, {

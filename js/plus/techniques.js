@@ -10,8 +10,8 @@
   }
   technique('firebreak', 28, {
     name: 'Firebreak', who: 'hero', cost: 1, delay: 1.15, kind: 'press', reach: 53, el: 'fire',
-    hint: 'Start with 2 embers and land both cuts cleanly to spend them on a ward.',
-    note: 'The unwarded ally with the lowest HP percentage gets a 12% max HP ward until {hero} acts.',
+    hint: 'Two cuts. With 2 embers ready, land both cleanly to spend them on a ward.',
+    note: 'The unwarded ally with the lowest HP percentage gets a 12% max HP ward until {hero}\'s next turn.',
     lead: [[0.09, 'ready', 0.08], [0.24, 'dash', 0.15, 'out']],
     blows: [
       { at: 0.68, input: 'press', wt: 5, str: 1.04, mag: 0.34, wind: -0.27, sfx: 'windB',
@@ -61,7 +61,7 @@
   technique('sunderShot', 21, {
     name: 'Sunder Shot', who: 'archer', ranged: true, cost: 2, delay: 1.1, kind: 'hold',
     hint: 'A clean shot strips Protect and Shell after impact.',
-    note: 'It also Weakens a Studied enemy for 2 turns, cutting its damage by 30%.',
+    note: 'It also Weakens a Studied enemy for 2 turns, or 1 on a boss, cutting its damage by 30%.',
     prompt: a => a.done ? '' : 'Hold Space to draw. Release at the notch.',
     lead: [[0.13, 'nock', 0.11], [0.34, 'ssDip', 0.18]],
     blows: [

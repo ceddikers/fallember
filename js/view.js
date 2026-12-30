@@ -733,7 +733,7 @@ const View = {
   // flier up and down), a little behind, so they glide after it.
   tagOf(v, t) {
     const A = v.art, P = typeof Portraits !== 'undefined' ? Portraits.of(v.u) : null;
-    const top = A.floats && v.p ? -(v.p.hov + (A.tagUp || 46)) * 1.25 : v.u.side === 'hero' ? -(A.tall || 46) : (P ? P.oy : -50) - 8 + (A.tagDown || 0);          // (a hero's sprite has room for his sword and cape in it: by his height instead)
+    const top = A.floats && v.p ? -(flightHeight(v.p) + (A.tagUp || 46)) * 1.25 : v.u.side === 'hero' ? -(A.tall || 46) : (P ? P.oy : -50) - 8 + (A.tagDown || 0);          // (a hero's sprite has room for his sword and cape in it: by his height instead)
     const to = { x: v.x, y: v.y + Math.min(0, v.lift) + top };
     const g = v.tag;
     if (!g || t < g.t || t - g.t > 0.5) return (v.tag = { x: to.x, y: to.y, t });
@@ -762,7 +762,7 @@ const View = {
     if (!L.length) return;
     // (where the enemy is drawn now, worked out as draw() does: it may have stepped in to swing)
     const inAir = a.move.links ? Math.min(0, av.lift || 0) : 0;          // (2026-12-13, plan 51: he can be up in the air as they all strike; they go up to him)
-    const AX = a.move.holdPc || a.move.links ? av.x : (() => { try { const P0 = this.poseOf(av, t0), st = this.strikeAt(a); return Math.round(lerp(av.u.x, st.x, P0.p.adv || 0) + this.pastOf(a, P0.p) + this.hipsOf(av, P0.p)) + (P0.dx || 0); } catch (er) { return AX; } })();
+    const AX = a.move.holdPc || a.move.links ? av.x : (() => { try { const P0 = this.poseOf(av, t0), st = this.strikeAt(a); return Math.round(lerp(av.u.x, st.x, P0.p.adv || 0) + this.pastOf(a, P0.p) + this.hipsOf(av, P0.p)) + (P0.dx || 0); } catch (er) { return av.x; } })();
     const tall = av.art.tall || 60, base = this.hitY(av, Math.min(48, (av.art.hitY || 30) + 10)), off = clamp(tall * 0.16, 8, 26);
     const stop = 34 + Math.max(0, tall - 60) * 0.35;
     const R = q => this.realAfter(q);
@@ -1164,7 +1164,7 @@ const View = {
       const a = e.act, u = a.actor, say = (text, el, t0) => { this.sayLines = (this.sayLines || []).filter(s => s.t0 + s.life > e.t - 1); this.sayLines.push({ u, text, t0, life: 1.8, color: el && MFX[el] ? MFX[el][3] : '#d8d0c8', plain: true }); };
       const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
       if (e.type === 'act' && a.echo) { const id = Object.keys(MOVES).find(k => MOVES[k] === a.move); say(cap(a.upTook || a.echo) + ' Echo consumed: ' + (ECHO_TWIST[id] || 'stronger'), a.echo, e.t + 0.1); }
-      if (e.type === 'act' && a.echoes && a.echoes.length) say(a.echoes.length + ' Echo' + (a.echoes.length > 1 ? 'es' : '') + ' consumed: each doubles its element', a.echoes[0], e.t + 0.1);
+      if (e.type === 'act' && a.echoes && a.echoes.length) say(a.echoes.length + ' Echo' + (a.echoes.length > 1 ? 'es' : '') + ' consumed: each element held deals double damage', a.echoes[0], e.t + 0.1);
       if (e.type === 'actEnd' && a.echoed) say('+ ' + cap(a.echoed) + ' Echo', a.echoed, e.t);
       else if (e.type === 'actEnd' && a.move.echo && !a.cut) say('No Echo: a key was missed', null, e.t);
     }
@@ -1725,7 +1725,7 @@ const View = {
       const sync = pa.move.pair.partnerBlend;
       if (sync) pa.pairK.partnerBlend = sync;
       p = Object.assign({}, poseAt(pa.pairK, A.poses, A.rest, sync ? t : pa.t0 + Math.floor((tp - pa.t0) * hz + 1e-6) / hz));
-      v.stanceNow = Object.assign({}, p); v.stance = null;
+      v.stanceNow = { ...p }; v.stance = null;
       return { p, dx: 0, dy: 0, dz: 0, smear: null };
     }
     // (plan 62, step 10) one of the party back on their feet (raised, or the fight reset under them): they get up, pushing down
@@ -1744,7 +1744,7 @@ const View = {
       // place on the field follows them
       if (a.hopBack) this.hopPoses(A.poses);
       const K = A.keysOf ? A.keysOf(a, actionKeys(a)) : actionKeys(a), td = this.dispTime(a, t);
-      p = Object.assign({}, poseAt(K, A.poses, A.rest, td));
+      p = { ...poseAt(K, A.poses, A.rest, td) };
       // (smoothing pass) a monster eases into its move from the pose it was last drawn in: its idle had swayed it
       // off its rest pose, and the move's first frame used to snap it back
       if (A.poses._sm) {
@@ -1755,7 +1755,7 @@ const View = {
       smear = this.smearAt(a, K, td, A);
       // (v0.25.0) what it stands in after the move blends in from where the move left it (a pose held between
       // turns, like the shell beast reared up, would otherwise start from the stance before the move)
-      v.stanceNow = Object.assign({}, p); v.stance = null;
+      v.stanceNow = { ...p }; v.stance = null;
     }
     else if (v.fallT !== null && t >= v.fallT) {
       // (v0.57.1) from the pose it was last drawn in (felled mid-move, it used to be thrown back to its stance first)
@@ -1794,7 +1794,9 @@ const View = {
       ctx.since = v.idleT0;
       // (smoothing pass) a monster's idle fades back in over half a second after a move or a hurt, instead of
       // jumping in whole on the first frame
-      const p0 = A.poses._sm ? Object.assign({}, p) : null;
+      // stanceAt kept this exact pose before idle moves it. Reuse that
+      // snapshot for the transition instead of copying every joint twice.
+      const p0 = A.poses._sm ? v.stanceNow : null;
       if (A.idle) A.idle(p, t, v.u.id, ctx);
       if (p0) {
         // (v0.57.1) a change of its idle's mood (aimed at, its turn) eases too, from the pose it was drawn in
@@ -1825,9 +1827,9 @@ const View = {
       if (br !== v.brNow) { v.brNow = br; v.brT0 = t; v.brFrom = br === 'intro' ? null : v.brDrawn || null; v.brDur = a ? 0.14 : br === v.react ? 0.06 : typeof br === 'string' && br.startsWith('idle') || br === 'won' ? 0.2 : 0.15; }
       const k = v.brFrom && t >= v.brT0 ? smooth(clamp((t - v.brT0) / v.brDur, 0, 1)) : 1;
       if (k < 1) p = poseMix(v.brFrom, p, k);
-      v.brDrawn = Object.assign({}, p);
+      v.brDrawn = { ...p };
     }
-    if (A.poses._sm) { v.smBranch = v.smIdleAt === t ? v.brIdle : 'other'; v.smDrawn = Object.assign({}, p); }
+    if (A.poses._sm) { v.smBranch = v.smIdleAt === t ? v.brIdle : 'other'; v.smDrawn = { ...p }; }
     if ('beat' in p) p.beat = Math.floor(t * 24) / 24 + v.u.id * 0.37;          // wings beat on their own clock (24 drawings a second: a downstroke is only a fifth of a second long)
     if ('sway' in p) p.sway = Math.floor(t * 6) % 12;
     if ('tilt' in p) {
@@ -1884,8 +1886,8 @@ const View = {
   stanceAt(v, name, t) {
     const P = v.art.poses;
     if (v.stance !== name) { v.stanceFrom = v.stanceNow || P[name]; v.stance = name; v.stanceT0 = t; }
-    const k = smooth((t - v.stanceT0) / 0.25), p = k >= 1 ? Object.assign({}, P[name]) : poseMix(v.stanceFrom, P[name], k);
-    v.stanceNow = Object.assign({}, p);
+    const k = smooth((t - v.stanceT0) / 0.25), p = k >= 1 ? { ...P[name] } : poseMix(v.stanceFrom, P[name], k);
+    v.stanceNow = { ...p };
     return p;
   },
 
@@ -2104,7 +2106,7 @@ const View = {
     for (const v of order) for (const gh of v.ghosts.slice().reverse()) sprDraw(g, gh.st, gh.x, gh.y, { alpha: GHOST_ALPHA[gh.k], flip: gh.flip, roll: gh.p.turn ? gh.p.turn * D2R : 0, piv: 24 + Math.round(gh.p.air || 0) });          // (v0.57.4: a flip's afterimages turned with it)
     for (const v of order) {
       if (v.alpha <= 0) continue;
-      if (v.art.floats) floatShadow(g, v.x, v.y, v.p.hov, v.alpha);
+      if (v.art.floats) floatShadow(g, v.x, v.y, flightHeight(v.p), v.alpha);
       else sprShadow(g, v.st, v.x, v.y, v.lit.sx, v.lit.sy, v.lit.sh * (1 + v.lift / 30) * v.alpha * (v.shK == null ? 1 : v.shK) * (F.nobSky && F.nobSky.off ? 0 : 1));          // (shK: how much floor there is under it, plan 49; nobSky.off: the road is somewhere else, plan 51)
     }
     // (plan 46, the Sawyers) things that stand among the fighters, drawn in their order: { F, t0, t1, y(t), draw(q, t) }, y the floor they stand on
@@ -2209,6 +2211,9 @@ const View = {
 };
 
 // A hovering fighter's shadow: a soft dark ellipse on the floor under it, smaller the higher it flies.
+// Huefin and Stormpatter use h for the same body height in sprite units
+// that other fliers call hov. Both the name and shadow follow their pose.
+function flightHeight(p) { return p.hov ?? p.h ?? 0; }
 function floatShadow(g, x, y, hov, alpha) {
   const M = g.getTransform(), k = M.a, rx = Math.round(clamp(16 - hov * 0.1, 6, 16)), ry = Math.max(2, Math.round(rx * 0.3));
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);

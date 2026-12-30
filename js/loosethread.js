@@ -27,7 +27,7 @@ if (typeof BOONS !== 'undefined') Object.assign(BOONS, {
   tlrMend:   { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Invisible Mending', text: 'Each CLEAN block restores 6% of the fighter\'s max HP.', mod: { blockHeal: 0.06 } },
   tlrOffcut: { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Offcut', text: "After losing over a third of max HP to one hit, a fighter recovers half the loss next turn. Once per fighter per fight.", mod: { offcut: 0.5 } },
   tlrSeams:  { party: true, tier: 2, set: true, own: 'THE TAILOR', name: 'Room in the Seams', text: 'Take 2 boons at the next boon choice.', mod: { seamRoom: 1 } },
-  kScarf:    { party: true, keep: true, set: true, tier: 2, name: 'A Mended Scarf', text: 'Ash takes 8% less damage.', mod: { mendScarf: LT_SCARF } },
+  kScarf:    { party: true, keep: true, set: true, tier: 2, name: 'A Mended Scarf', text: '{hero} takes 8% less damage.', mod: { mendScarf: LT_SCARF } },
 });
 if (typeof BOON_ICONS !== 'undefined') {
   const I = {
@@ -101,7 +101,9 @@ if (typeof clbAuto === 'function') { const ca = clbAuto; clbAuto = function (F, 
 if (typeof RunUI !== 'undefined') {
   const op = RunUI.open; RunUI.open = function (mode) {
     const s = Run.s, R = this.reward;
-    if (mode === 'reward' && s && R && !s.seamUsed && s.boons.includes('tlrSeams') && (R.boons || []).length > 1 && !R.again && !R.svc && !R.ltSeam) { const L = R.boons.slice(); R.ltSeam = true; R.again = () => { s.seamUsed = true; return L.filter(e => !Run.owns(e) && R.boons !== e && !s.boons.includes(e)); }; }
+    if (mode === 'reward' && s && R && !s.seamUsed && s.boons.includes('tlrSeams') && (R.boons || []).length > 1 && !R.again && !R.svc) {
+      R.ltSeam = R.again = true;
+    }
     return op.apply(this, arguments);
   };
 }
@@ -135,7 +137,7 @@ if (typeof ROAD_SCENES !== 'undefined') {
           get after() {
             return [{ name: ltThem, text: 'All done. Your things are on the chair.' }, { who: 'duelist', mood: 'worried', text: "Where's my other sleeve? I had a very good handkerchief in there." }, { name: ltThem, text: 'I kept the better one.' }, { who: 'hero', mood: 'worried', text: "Where's my sister?" }, { name: ltSis, text: "I'm here. I'm all right." }, { name: ltThem, text: "I asked her about the thread. She said no, so that's that." }, { say: 'They hold the edge of it open until everyone has climbed out.' }];
           }, gain: 'Nothing gained. Everyone is left badly hurt' } },
-      { label: 'Let them see to it', go: 'mend', fx: s => { RE.keep(s, 'kScarf'); ltKeep('mended'); }, after: [], gain: 'A Mended Scarf: Ash takes 8% less damage for the rest of the run' },
+      { label: 'Let them see to it', go: 'mend', fx: s => { RE.keep(s, 'kScarf'); ltKeep('mended'); }, after: [], gain: 'A Mended Scarf: {hero} takes 8% less damage for the rest of the run' },
       { label: 'Leave', go: 'leave', fx: () => ltKeep('left'), after: [], gain: 'Nothing gained, nothing lost' },
     ],
   };

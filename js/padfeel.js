@@ -32,6 +32,7 @@ const PadFeel = {
   code(i, show) {          // (show: only to print it; the map's foot is seen behind an open question)
     if (this.menus()) {
       if (i === 4) return 'KeyQ'; if (i === 5) return 'KeyE'; if (i === 3) return 'Tab';
+      if (i === 2 && App.screen === 'run' && RunUI.mode === 'over' && !Options.open && !Glossary.open && !Confirm.open && RunEnd.practice()) return 'KeyR';
       if (i === 2) return this.onMap(show) ? 'KeyH' : App.screen === 'title' && Title.mode !== 'menu' && !Options.open ? 'Delete' : null;
       if (i === 6) return this.onMap() ? 'PageUp' : null; if (i === 7) return this.onMap() ? 'PageDown' : null; if (i === 10) return null;
     } else if (i === 3 && App.screen === 'fight' && App.auto && !Menu.mode) return 'Tab';
@@ -51,8 +52,8 @@ const PadFeel = {
       if (on) this.use(gp);
     }
     if (any) this.gp = any;
-    for (const k in now) if (!this.down[k]) { const c = this.code(+k.slice(1)); this.held[k] = { c, t: w, n: w + this.FIRST }; if (c) padSend('keydown', c); }
-    for (const k in this.down) if (!now[k]) { const h = this.held[k]; delete this.held[k]; if (h && h.c) padSend('keyup', h.c); }
+    for (const k in now) if (!this.down[k]) { const c = this.code(+k.slice(1)); this.held[k] = { c, t: w, n: w + this.FIRST }; if (c) padSend('keydown', c, true); }
+    for (const k in this.down) if (!now[k]) { const h = this.held[k]; delete this.held[k]; if (h && h.c) padSend('keyup', h.c, true); }
     this.down = now;
     for (const k of ['b12', 'b13']) { const h = this.held[k]; if (h && w >= h.n && this.walks()) { h.n = w + this.NEXT; padSend('keydown', h.c); } }
     const dt = Math.min(0.05, w - this.rt); this.rt = w; if (ry && this.onMap() && RunUI.canLook()) RunUI.scrollBy(ry * Math.abs(ry) * 330 * dt);
@@ -89,7 +90,13 @@ function padWords(s) {
   if (s.length < 4 || !/Space|Shift|\bEsc\b|\bTab\b|[Aa]rrows|Up\/Down|Q\/E|[Pp]ress [A-Z]\b|Q, W|\([A-Z]\)/.test(s)) return s;
   const P = PAD_NAME, key = P.Space + s; let r = PAD_SAY.get(key); if (r !== undefined) return r; if (PAD_SAY.size > 400) PAD_SAY.clear();
   r = s.replace('Press a number to pick, or use the arrows and Space.', 'Use the stick and Space to pick.').replace(/(Space|Shift) or (the left button|click)/g, '$1').replace(' You can click it too.', '')
-    .replace(/\b([Pp]ress) ([A-Z])\b/g, (m, p, k) => { const b = k === 'C' || k === 'V' ? P.KeyA : k === 'H' ? P.KeyQ : P['Key' + k]; return b ? p + ' ' + b : m; })
+    .replace(/\b([Pp]ress) ([A-Z])\b/g, (m, p, k) => {
+      // Wrapped text is read again as it is drawn. Keep the A in "Press A"
+      // from being read as the keyboard spell key and changed to LT.
+      if (k === P.Space || k === P.ShiftLeft) return m;
+      const b = k === 'C' || k === 'V' ? P.KeyA : k === 'H' ? P.KeyQ : P['Key' + k];
+      return b ? p + ' ' + b : m;
+    })
     .replace(/Q, W, E and R/g, () => `${P.KeyQ}, ${P.KeyW}, ${P.KeyE} and ${P.KeyR}`).replace(/Q\/E/g, () => P.KeyE + '/' + P.KeyR).replace(/\bG or Esc\b/g, () => P.ShiftLeft)
     .replace(/(Arrows|Up\/Down)(?: or mouse)?:/g, 'Stick:').replace(/Left\/Right or Tab:/g, () => P.KeyE + '/' + P.KeyR + ':')
     .replace(/\bSpace\b/g, () => P.Space).replace(/(^|[^e] |[^ ])\bShift\b/g, (m, a) => a + P.ShiftLeft).replace(/\bEsc\b/g, () => P.Escape).replace(/\bTab\b/g, () => P.KeyW)

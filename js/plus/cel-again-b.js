@@ -46,7 +46,7 @@ if (typeof PtK !== 'undefined' && typeof CeM !== 'undefined' && typeof View !== 
   // One comes down on its strings over every enemy: a moon, a star, a sheep, one for each note. On the last note it starts to turn, and it lets its dust fall.
   // One more: the star comes off its string.
   {
-    CeM.fin('lullaby', 1.5, { str: 0, mag: 0.42, all: true, wt: 5, wind: -0.1, inflict: { id: 'sleep', n: 2 }, keys: [[-0.5, 'swA', 0.24], [-0.1, 'hop', 0.2], [0, 'hurt', 0.12, 'in'], [0.34, 'swA', 0.24]] }, { tail: [[0.8, 'settle', 0.26], [1.06, 'idle', 0.26]], end: 1.04, note: 'If every note is Clean, a star also hits each enemy. It doesn\'t wake them.' });
+    CeM.fin('lullaby', 1.5, { str: 0, mag: 0.42, all: true, wt: 5, wind: -0.1, inflict: { id: 'sleep', n: 2 }, keys: [[-0.5, 'swA', 0.24], [-0.1, 'hop', 0.2], [0, 'hurt', 0.12, 'in'], [0.34, 'swA', 0.24]] }, { tail: [[0.8, 'settle', 0.26], [1.06, 'idle', 0.26]], end: 1.04, note: 'If every note is Clean, a star also hits each enemy and does not wake it.' });
     const toy = (B, k, x, y, s, t, turn) => {          // 0 moon, 1 star, 2 sheep: painted wood, lit from inside. turn: which way it faces (-1 .. 1)
       const G = Duo.ramp(CeL.G), W = Duo.ramp(CeL.C), M = Duo.ramp(CeL.M), V = Duo.ramp(CeL.V), w = Math.max(0.3, Math.abs(turn)), m = turn < 0 ? -1 : 1;
       if (k === 0) B.blob(x, y, s * 1.12, s * 1.12, 0, (u, v) => { const U = u / w; if (U * U + v * v > 1) return 0; if ((U * m - 0.44) ** 2 + (v + 0.1) ** 2 < 0.62) return 0; const e = U * U + v * v; return G[e > 0.86 ? 2 : clamp(Math.round(3.9 - v * 1.2 - U * 0.6), 2, 5)]; }, 0.7);

@@ -28,6 +28,7 @@ const Stage = {
     const F = typeof FIELDS !== 'undefined' ? FIELDS[id] : null;
     this.field = id;
     let c = this.cache[id];
+    if (!c && this.later) { this.bg = this.front = null; if (F) { this.lanterns = F.lanterns || []; this.sun = F.sun; Light.amb = F.amb; Light.sunCol = F.sunCol || null; Light.extra = F.lights || null; } return; }          // (2026-12-30) the page opens on a fight nobody sees, under the title: its place isn't painted until it's drawn
     if (!c) {
       if (typeof fieldWound === 'function') fieldWound.rec = [];          // (v0.89.1, plan 43) the wounds it paints, to bring to life (WoundLive, js/fields.js)
       if (F && F.paint) F.paint(this); else this.build();

@@ -117,10 +117,28 @@ if (!(typeof location !== 'undefined' && /[?&]ash=old\b/.test(location.search)))
   // a cut in their body, straight through (x, y) (from their feet) at angle a: a line of light cut off where they end, charred along its edges, that cools. k: 1 just now .. 0
   const seam = (q, v, x, y, a, k, w, C) => {
     if (k <= 0.02) return; C = Duo.ramp(C); const ca = Math.cos(a), sa = Math.sin(a), W = w * (0.3 + 0.7 * k), ch = Duo.hex(worn() ? '#16040a' : '#170910', 150);
-    AF.onBody(q, v, (X, Y) => { const d = Math.abs((Y - y) * ca - (X - x) * sa) + (Duo.nz(X * 0.22 + 3, Y * 0.22) - 0.5) * 1.7; if (d > W + 1.3) return 0; if (d > W) return k > 0.25 ? ch : 0; const z = (1 - d / W) * (0.34 + 0.5 * k) + 0.62 * k; return C[clamp(z * 6.4 | 0, 1, 6)]; });
+    // The charred edge adds 1.3 and the noise can pull it another 0.85.
+    // A horizontal cut can skip the untouched rows on every enemy.
+    const reach = W + 2.16;
+    AF.onBody(q, v, (X, Y) => {
+      const distance = Math.abs((Y - y) * ca - (X - x) * sa);
+      if (distance > reach) return 0;
+      const d = distance + (Duo.nz(X * 0.22 + 3, Y * 0.22) - 0.5) * 1.7;
+      if (d > W + 1.3) return 0;
+      if (d > W) return k > 0.25 ? ch : 0;
+      const z = (1 - d / W) * (0.34 + 0.5 * k) + 0.62 * k;
+      return C[clamp(z * 6.4 | 0, 1, 6)];
+    }, sa === 0 ? [-1e4, y - reach, 1e4, y + reach] : null);
   };
   // light from inside them or on them, round a point: rings of a fire's colours the body shows through. k how strong, r how far
-  const lit = (q, v, x, y, r, k, C) => { if (k <= 0.03) return; const P = [[2, 70], [3, 90], [4, 120], [5, 150]].map(([i, a]) => Duo.hex(C[i], a)); AF.onBody(q, v, (X, Y) => { const a = k * 1.1 - Math.hypot(X - x, Y - y) / r - bayer(X, Y) * 0.22; return a <= 0 ? 0 : P[Math.min(3, a * 4.2 | 0)]; }); };
+  const lit = (q, v, x, y, r, k, C) => {
+    if (k <= 0.03) return;
+    const P = [[2, 70], [3, 90], [4, 120], [5, 150]].map(([i, a]) => Duo.hex(C[i], a)), reach = k * 1.1 * r;
+    AF.onBody(q, v, (X, Y) => {
+      const a = k * 1.1 - Math.hypot(X - x, Y - y) / r - bayer(X, Y) * 0.22;
+      return a <= 0 ? 0 : P[Math.min(3, a * 4.2 | 0)];
+    }, reach > 0 ? [x - reach, y - reach, x + reach, y + reach] : null);
+  };
   const swipeCel = (q, name, T, pts, W, o) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } Duo.cel(q, name + (o.side || 0), T, o.hz || 24, x0 - W - 4, y0 - W - (o.licks || 10) * 2.3 - 4, x1 - x0 + W * 2 + 8, y1 - y0 + W * 2 + (o.licks || 10) * 2.3 + 8, null, { paint: (g, t) => AF.swipe(g, name, t, pts, W, o), ph: o.side > 0 ? 0 : 0.5 }); };
 
   // ================================================================ THREE CUTS
@@ -166,16 +184,42 @@ if (!(typeof location !== 'undefined' && /[?&]ash=old\b/.test(location.search)))
   const wheel = (q, T, side, w, d, sd) => {
     if (!w || w.R < 5 || w.die >= 1) return; const C = Duo.ramp(AF.pal()), R = w.R, cy = w.y - R, sq = 0.78, die = w.die || 0, tn = w.turn;
     Duo.cel(q, 'cwW' + side, T, 30, w.x - R * 1.45, cy - R * 1.7, R * 2.9, R * 2.7 + 5, (x, y, t) => {
-      const dx = (x + 0.5 - w.x) * d / sq, dy = y + 0.5 - cy; if ((dx > 0) !== (side > 0) || y > w.y + 2) return 0; const r = Math.sqrt(dx * dx + dy * dy); if (r > R * 1.75 || r < R * 0.42) return 0; const o = r - R, b = Math.atan2(dy, dx) - tn + Math.max(0, o) / R * 1.7, cb = Math.cos(b), sb = Math.sin(b);
-      const l = Duo.nz(cb * 2.1 + 20, sb * 2.1 + 20), out = R * (0.1 + 0.95 * l * l), inn = R * (0.13 + 0.2 * Duo.nz(cb * 2.6 + 40, sb * 2.6 + 40)), f = o > 0 ? o / out : -o / inn; if (f > 1.1) return 0;
+      const dx = (x + 0.5 - w.x) * d / sq, dy = y + 0.5 - cy; if ((dx > 0) !== (side > 0) || y > w.y + 2) return 0;
+      // The inner edge reaches at most 1.1 * (0.13 + 0.2) radii inward.
+      const r = Math.sqrt(dx * dx + dy * dy); if (r > R * 1.75 || r < R * 0.63) return 0;
+      const o = r - R, b = Math.atan2(dy, dx) - tn + Math.max(0, o) / R * 1.7, cb = Math.cos(b), sb = Math.sin(b);
+      let f;
+      if (o > 0) {
+        const l = Duo.nz(cb * 2.1 + 20, sb * 2.1 + 20);
+        f = o / (R * (0.1 + 0.95 * l * l));
+      } else f = -o / (R * (0.13 + 0.2 * Duo.nz(cb * 2.6 + 40, sb * 2.6 + 40)));
+      if (f > 1.1) return 0;
       let z = 1.1 - 0.95 * Math.pow(f, o > 0 ? 0.85 : 1.4) + (Duo.nz(cb * 1.7 + 30, sb * 1.7 + 30 + r * 0.2) - 0.5) * 0.95 + (Duo.nz(cb * 4.6 + 12, sb * 4.6 + 12 + r * 0.33) - 0.5) * 0.45; if (die > 0) z -= die * 0.8 + (Duo.nz(x * 0.08 + sd, y * 0.08 + t * 2) < die * 1.05 - 0.1 ? 9 : 0); return z < 0.08 ? 0 : AF.tone(C, z * (side > 0 ? 1 : 0.88), x, y);
     });
   };
   // the rut it burns: low fire standing up off the line it took, higher the fresher it is. y(x): the line; head: how far it has got; age(x): seconds since it was there
+  let rutColumns;
   const rut = (q, name, T, o) => {
     const C = Duo.ramp(AF.pal()), x0 = Math.min(o.x0, o.head), x1 = Math.max(o.x0, o.head), ys = [o.y(x0), o.y(x1)], sd = o.seed; if (x1 - x0 < 3) return;
+    // Duo.raster walks rows in order. Compute the fire's age, base and height
+    // once per column on the first visible row, keeping full JS precision.
+    const left = Math.floor(x0) - 3, size = 3 * (Math.ceil(x1) + 3 - left);
+    if (!rutColumns || rutColumns.length < size) rutColumns = new Float64Array(size + 192);
+    let firstRow;
     Duo.cel(q, name, T, 24, x0 - 3, Math.min(...ys) - o.h * 1.5, x1 - x0 + 6, Math.abs(ys[0] - ys[1]) + o.h * 1.5 + 4, (x, y, t) => {
-      const g = o.age(x); if (g < 0) return 0; const k = Math.exp(-g * o.cool) * (1 - AF.s01((g - o.keep) / 0.3)); if (k < 0.04) return 0; const v = o.y(x) + 2 + (Duo.nz(x * 0.2, 3) - 0.5) * 3 - y; if (v < 0) return 0; const h = o.h * (0.25 + 0.75 * k) * (0.25 + 1.2 * Duo.nz(x * 0.085 + sd, t * 2.2)) * Math.sqrt(clamp(Math.min(x - x0, x1 - x) / 16, 0, 1)), f = v / Math.max(1, h); if (f > 1.2) return 0;
+      const i = 3 * (x - left);
+      if (firstRow === undefined) firstRow = y;
+      if (y === firstRow) {
+        const g = o.age(x), k = g < 0 ? 0 : Math.exp(-g * o.cool) * (1 - AF.s01((g - o.keep) / 0.3));
+        rutColumns[i] = k;
+        if (k < 0.04) return 0;
+        rutColumns[i + 1] = o.y(x) + 2 + (Duo.nz(x * 0.2, 3) - 0.5) * 3;
+        const h = o.h * (0.25 + 0.75 * k) * (0.25 + 1.2 * Duo.nz(x * 0.085 + sd, t * 2.2)) * Math.sqrt(clamp(Math.min(x - x0, x1 - x) / 16, 0, 1));
+        rutColumns[i + 2] = Math.max(1, h);
+      }
+      const k = rutColumns[i]; if (k < 0.04) return 0;
+      const v = rutColumns[i + 1] - y; if (v < 0) return 0;
+      const f = v / rutColumns[i + 2]; if (f > 1.2) return 0;
       const z = 0.55 + 0.5 * k - 0.85 * f + (Duo.nz(x * 0.11 + sd, y * 0.07 + t * 6) - 0.5) * 0.9; return z < 0.1 ? 0 : AF.tone(C, z, x, y);
     });
   };

@@ -73,7 +73,7 @@ Object.assign(LEARN.archer, { piercingShot: { lv: 13, was: 7 }, hawkDive: { lv: 
 // joins the four into one, and that is what falls. No time, key or number is changed.
 Object.assign(MOVES.fallingStar, {
   hint: 'Five hits for massive damage to one enemy. Draw twice and release at each bright notch.',
-  note: 'Time both releases for full power.',
+  note: 'Each release powers its own hits.',
   keyed: false, qte: undefined, ultWord: 'DRAW',
   blows: [
     { at: 1.2, input: 'hold', wt: 4, str: 0.8, wind: -0.9, sfx: 'draw', ult: 'cut', arrow: 1, pin: 1, body: true, notch: 0.56,

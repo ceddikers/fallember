@@ -77,7 +77,7 @@ const Painter = Object.assign(Object.create(Crossroads), {
     { id: 'ask', who: 'hero', mood: 'neutral', text: "Could you paint us moving instead? With that big brush?", pre: 0.4 },
     { id: 'people', who: 'inkmaster', text: "I can paint you in a fight with this one. If you're willing to spar." },
     { who: 'hero', mood: 'surprised', text: "You mean with you?" },
-    { who: 'inkmaster', text: "Yes. I've got plenty of pictures of swordsmen posing. I'd like to see you actually use those things." },
+    { id: 'posing', who: 'inkmaster', text: "Yes. I've got plenty of pictures of swordsmen posing. I'd like to see you actually use those things." },
     { who: 'duelist', mood: 'smirk', text: "I can show you the turn I do with my sword. Want to see it?" },
     { id: 'swords', who: 'inkmaster', text: "Yes. Try to get past my brush with it. Swords out, all of you." },
     { who: 'mage', mood: 'worried', text: "You sure? What if we knock you down?" },
@@ -147,18 +147,18 @@ const Painter = Object.assign(Object.create(Crossroads), {
       this.out = Math.max(end, T.leave + 9); this.len = this.out + 1.0;
     } else
     if (go === 'stand') {
-      const iC = i0 + 1, iI = i0 + 2, iD = i0 + 4, iU = i0 + 5;
+      const iC = i0 + 1, iI = i0 + 2, iD = this.li('done'), iU = iD + 1;
       this.wait = (i, u) => {
         if (i === iC) return Math.max(u, T.b + 2.4);
         // (the pose held; she turns back to the easel and paints a while before anyone dares to speak)
         if (i === iI) { T.back = u + 0.3; return u + 4.4; }
         // (an hour: into the dark, and out of it)
         if (i === iD) { T.dip = u + 0.9; T.later = T.dip + 1.9; T.turn2 = T.later + 2.6; return T.turn2 + 0.9; }
-        if (i === iU) { T.give = u + 0.1; const d = Math.abs(PTP.her[0] - PTP.give[0]) / 34 + 0.4; T.show = T.give + d + 0.5; return T.show + 2.0; }
+        if (i === iU) { T.give = u + 0.1; const d = Math.abs(PTP.her[0] - this.giveAt()[0]) / 34 + 0.4; T.show = T.give + d + 0.5; return T.show + 2.0; }
         return u;
       };
       const end = this.times(i0, t);
-      T.unshow = this.En('us') + 0.1;
+      T.unshow = this.E[iU] + 0.1;
       this.out = end + 0.1; this.len = this.out + 1.0;
     } else {
       this.wait = (i, u) => {
@@ -211,24 +211,30 @@ const Painter = Object.assign(Object.create(Crossroads), {
   // ---------------------------------------------------------------- where they are
   pathIn(k) { const [x, y] = PTP.stop[k]; return [[x - 150, y + 3], [x - 70, y - 2], [x, y]]; },
   low() { return 0; },
+  giveAt() { return this.here('mage') ? PTP.give : [PTP.give[0] - 19, PTP.give[1]]; },          // (without Sophie the hero takes it)
   place(k, t) {
     const T = this.T;
     if (k === 'inkmaster') {
       const p = poseAt(this.HK, IK_POSES, 'eA', t), dir = p.fl > 0.5 ? -1 : 1;
-      if (this.go === 'stand' && t > T.give) return Object.assign(this.walk(t, T.give, [PTP.her, [430, 293], PTP.give], 34), { dir: -1 });
+      if (this.go === 'stand' && t > T.give) return Object.assign(this.walk(t, T.give, [PTP.her, [430, 293], this.giveAt()], 34), { dir: -1 });
       return { x: PTP.her[0], y: PTP.her[1], dir, gone: 0, on: 0 };
     }
     const off = { mage: 0.25, hero: 0.18, duelist: 0.12, archer: 0.05, healer: 0 }[k] || 0, w = this.walk(t, T.walk - off, this.pathIn(k), XR.V);
     if (!w.done || !this.go) return Object.assign(w, { dir: 1 });
     const [x, y] = PTP.stop[k];
-    if (this.go === 'walk') { const lag = { mage: 0, hero: 0.3, duelist: 0.6, archer: 0.9, healer: 1.2 }[k], low = 301 + (y - 290) * 0.5; return Object.assign(this.walk(t, T.leave + lag, [[x, y], [lerp(x, 420, 0.5), low], [500, low], [730, low - 4]], XR.V * 0.98), { dir: 1 }); }
+    if (this.go === 'walk' && k === 'mage') {
+      // she was the one who wanted to see: she lets the others by, comes after them, and stops to say it over her shoulder
+      const v = XR.V * 1.1, tr = this.St('trees'), t0 = Math.max(T.leave + 1.5, tr - 1.1 - 176 / v), a = this.walk(t, t0, [[x, y], [430, 301], [512, 303]], v), b = this.En('trees') - 0.2;
+      return t < b ? Object.assign(a, { dir: t > tr - 0.25 ? -1 : 1 }) : Object.assign(this.walk(t, b, [[512, 303], [580, 302], [740, 299]], XR.V * 1.5), { dir: 1 });
+    }
+    if (this.go === 'walk') { const lag = { hero: 0, duelist: 0.3, archer: 0.6, healer: 0.9 }[k], low = 301 + (y - 290) * 0.5; return Object.assign(this.walk(t, T.leave + lag, [[x, y], [lerp(x, 420, 0.5), low], [500, low], [730, low - 4]], XR.V * 1.1), { dir: 1 }); }
     if (this.go === 'stand') {
       // closer together: everyone shuffles up to the mage
       const d = { mage: -4, hero: 4, duelist: 9, archer: 14, healer: 19 }[k], w2 = this.walk(t, this.St('close') + 0.7 + off, [[x, y], [x + d, y]], XR.V * 0.7);
       return Object.assign(w2, { dir: 1 });
     }
     // spread out: the hero and the duelist past the mage, the rest behind
-    const go = { mage: [-22, 4], hero: [26, 0], duelist: [40, 6], archer: [-6, -2], healer: [-6, 2] }[k], at = k === 'duelist' ? this.S[this.S.length - 2] : this.St('swords') + 0.9;
+    const go = { mage: [-22, 4], hero: [26, 0], duelist: [76, 12], archer: [-6, -2], healer: [-6, 2] }[k], at = this.St('swords') + 0.9;          // (he's well past her before she speaks)
     const w2 = this.walk(t, at + off, [[x, y], [x + go[0] * 0.5, y + go[1] + 3], [x + go[0], y + go[1]]], XR.V * 1.25);
     return Object.assign(w2, { dir: 1 });
   },
@@ -338,7 +344,8 @@ const Painter = Object.assign(Object.create(Crossroads), {
     } else if (this.go === 'walk') {
       K(T.b, 392, 248, 1.6); K(T.leave + 1.2, 400, 254, 1.75); K(T.leave + 4, 440, 254, 1.8); K(T.leave + 9, 500, 250, 1.75);
     } else if (this.go === 'fight') {
-      K(T.b, 392, 248, 1.6); K(T.sling - 0.2, 430, 256, 2.0); K(T.sling + 1, 462, 258, 2.5); K(this.St('swords') + 1.4, 462, 258, 2.5); K(this.En('swords') + 0.8, 384, 256, 1.8); K(T.back, 390, 256, 1.8); K(T.back + 2.2, 474, 258, 2.2);
+      K(T.b, 392, 248, 1.6); K(T.sling - 0.2, 430, 256, 2.0); K(T.sling + 1, 462, 258, 2.5); K(this.En('people') - 0.7, 462, 258, 2.5); K(this.En('people') + 0.9, 382, 254, 1.7);          // (in on her for the big brush, and back out: from here on they all talk)
+      K(this.St('posing') + 0.6, 382, 254, 1.7); K(this.St('posing') + 3, 404, 256, 1.85); K(this.En('posing') - 0.6, 404, 256, 1.85); K(this.En('posing') + 1.2, 380, 255, 1.8); K(this.En('swords') + 0.8, 384, 256, 1.8); K(T.back, 390, 256, 1.8); K(T.back + 2.2, 474, 258, 2.2);
     }
     keys.sort((a, b) => a[0] - b[0]);
     const F0 = { x: lead + 70, y: 214, z: 1.32 };
@@ -401,7 +408,7 @@ const Painter = Object.assign(Object.create(Crossroads), {
   // the little sheet in her hand as she brings it over, and then in the mage's
   drawSketch(q, t) {
     const T = this.T; if (this.go !== 'stand' || t < T.give) return;
-    const C = this.P.inkmaster, M = this.P.mage, k = this.up(t, T.show + 0.3, 0.4), G = ikRig(this.herPose(t)), a = { x: C.x - G.handL.x - 4, y: C.y + G.handL.y - 5 }, b = { x: M.x + 9, y: M.y - 19 };
+    const C = this.P.inkmaster, M = this.P.mage || this.P.hero, k = this.up(t, T.show + 0.3, 0.4), G = ikRig(this.herPose(t)), a = { x: C.x - G.handL.x - 4, y: C.y + G.handL.y - 5 }, b = { x: M.x + 9, y: M.y - 19 };
     const x = Math.round(lerp(a.x, b.x, k)), y = Math.round(lerp(a.y, b.y, k) - 3 * Math.sin(Math.PI * k));
     q.fillStyle = '#4a4030'; q.fillRect(x - 4, y - 5, 9, 11); q.fillStyle = '#ece2ca'; q.fillRect(x - 3, y - 4, 7, 9);
     q.fillStyle = '#20253a'; for (const [i, j, h] of [[-2, 0, 4], [0, -1, 5], [2, 0, 4]]) q.fillRect(x + i, y + j, 1, h); q.fillStyle = '#c8301c'; q.fillRect(x + 2, y - 3, 1, 1);

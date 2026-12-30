@@ -115,7 +115,8 @@ if (!(typeof location !== 'undefined' && /[?&]ash=old\b/.test(location.search)))
       const path = V.bladePath(a, d), k1 = d.keys.find(k => k[0] > 0); if (path) Fx.kind('rsLace', { accelerate: hit[3] === 'in', pts: path.pts, k: path.k, t1: hit[2], t2: k1 ? Math.max(0.06, k1[0]) : 0.08, t0: b.L - hit[2], life: hit[2] + 0.5, big: (d.wt || 5) >= 8, seed: 31 + i * 7 });
     });
     const r = quiet(() => act0.apply(this, arguments), true); if (ACT[a.id]) ACT[a.id](V, a, t, due, dir);
-    for (const q of Fx.list) if (q.at) q.hitBehind = q.at();
+    // The Shrouded Man’s gaze stores its target in "at". Only Ash’s layers use it as a callback.
+    for (const q of Fx.list) if (q.type === 'abLay' && q.at) q.hitBehind = q.at();
     return r;
   };
   const land0 = HeroFx.land; HeroFx.land = function (V, e) { const a = e.act; if (!his(a)) return land0.apply(this, arguments); const r = quiet(() => land0.apply(this, arguments), !hitOf(e.grade)); if (LAND[a.id]) LAND[a.id](V, e, a, hitOf(e.grade)); return r; };

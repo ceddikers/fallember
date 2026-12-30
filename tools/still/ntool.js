@@ -1,0 +1,3 @@
+// Runs one of the game's own checking tools (tools/hitsync.js, tools/movecheck.js) without a browser: node ntool.js tools/hitsync.js ARGS...     (from the project folder)
+const cp = require('child_process'), path = require('path'), sp = cp.spawn; process.env.CHROME = 'NODECHROME'; cp.spawn = (c, a, o) => (c === 'NODECHROME' ? sp(process.execPath, ['--max-old-space-size=3000', path.join(__dirname, 'nchrome.js'), ...a], Object.assign({}, o, { timeout: 900000, stdio: ['ignore', 'pipe', process.env.NC_ERR ? 'inherit' : 'ignore'] })) : sp(c, a, o));
+const t = path.resolve(process.argv[2]); process.argv.splice(1, 2, t); require(t);

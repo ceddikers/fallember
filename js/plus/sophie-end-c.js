@@ -10,7 +10,7 @@
     hint: 'Hit all enemies once for enormous damage.',
     blows: [...K.map((t, i) => So.keyAt(t, 'fdsew'[i])), { at: SLAM, input: 'auto', wt: 16, mag: 5.6, body: true, twist: { earth: { inflict: { id: 'silence', n: 2 } } }, keys: [[0, 'release', 0.06, 'in']] }],
     end: 1.6,
-  }, 'Silences every enemy for 2 turns if no key is missed');
+  }, 'Silences all enemies for 2 turns (1 on bosses) if no key is missed');
   So.fin('closedBook', 1.14, { mag: 2.9, wt: 15, all: true, el: 'wind' }, { end: 1.5 });
 
   Object.assign(So.P, {

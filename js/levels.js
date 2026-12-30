@@ -359,29 +359,37 @@ function lvStone(high, risk) {
 const lvFrac = x => ((x % 1) + 1) % 1;
 const lvWedgeAt = (W, u) => { const f = lvFrac(u); for (let i = 0; i < W.length; i++) if (f < W[i].a1) return i; return W.length - 1; };
 // the stone's drawing: every pixel's angle and distance once, then each frame each pixel looks up its wedge
+// (2026-12-30: and once and for all which dots are the hub, the outline, the rim or the face, and on which side of the light, so a turn of the stone only
+// asks which wedge is there. While it stands still it isn't painted again)
 let lvStoneArt = null;
 function lvStoneDraw(W, u, pulse, only = -1, risk = false) {
   const R = LV_STONE.R, D = R * 2 + 1, N = 2048;
   if (!lvStoneArt) {
-    const [c, g] = mk(D, D), ang = new Float32Array(D * D), rad = new Float32Array(D * D);
-    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) { const dx = x - R, dy = y - R; ang[y * D + x] = lvFrac(Math.atan2(dx, -dy) / TAU); rad[y * D + x] = Math.hypot(dx, dy); }
-    lvStoneArt = { c, g, ang, rad, img: g.createImageData(D, D), look: new Int16Array(N) };
+    const [c, g] = mk(D, D), L = [[], [], [], [], [], []];          // ink, the hub's hot ring, the hub's two halves, the rim, the face
+    for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) {
+      const dx = x - R, dy = y - R, r = Math.fround(Math.hypot(dx, dy)), i = y * D + x; if (r > R) continue;
+      L[r < 27 ? (r > 25.5 ? 0 : r > 23.5 ? 1 : y > R ? 3 : 2) : r > R - 6 ? (r > R - 1.2 ? 0 : 4) : r > R - 7 ? 0 : 5].push([i, Math.fround(lvFrac(Math.atan2(dx, -dy) / TAU)), r, r > R - 6 ? (r > R - 4 ? 4 : 0) | (r > R - 2.4 ? 0 : y < R ? 1 : 2) : (x + y) / (2 * D) + (bayer(x, y) - 0.5) * 0.35 < 0.5 ? 0 : 1]);
+    }
+    const at = L.map(l => Int32Array.from(l, q => q[0])), part = l => ({ ang: Float32Array.from(l, q => q[1]), rad: Float32Array.from(l, q => q[2]), side: Uint8Array.from(l, q => q[3]) });
+    const img = g.createImageData(D, D); lvStoneArt = { c, g, at, rim: part(L[4]), face: part(L[5]), img, px: new Uint32Array(img.data.buffer), look: new Int16Array(N), key: null };
   }
-  const A = lvStoneArt, px = new Uint32Array(A.img.data.buffer), C = s => packRGB(...cssRGB(s).slice(0, 3));
+  const key = [u, pulse, only, risk, HOT, W.map(s => s.n + ',' + s.a0 + ',' + s.a1 + ',' + s.top)].join('|'), A = lvStoneArt; if (A.key === key) return A.c; A.key = key;
+  const px = A.px, C = s => packRGB(...cssRGB(s).slice(0, 3));
   const tone = { 0: ['#1a0d10', '#100709'], 1: ['#33282b', '#241b1e'], 2: ['#5c4844', '#433231'], 3: [HOT[3], HOT[4]] }, gold = [pulse ? HOT[0] : HOT[1], HOT[1]];
-  const cols = W.map(s => (s.top ? gold : tone[s.n]).map(C)), ink = C(INK), rim = (risk ? [HOT[0], HOT[2], HOT[3]] : ['#8d7a74', '#4a3d3e', '#2a2022']).map(C), hub = [C('#1a1315'), C('#120d0e')], hot = C(HOT[2]), white = C('#ffffff');
-  for (let i = 0, k = 0; i < N; i++) { const f = (i + 0.5) / N; while (k < W.length - 1 && f >= W[k].a1) k++; A.look[i] = k; }
-  for (let i = 0; i < D * D; i++) {
-    const r = A.rad[i];
-    if (r > R) { px[i] = 0; continue; }
-    const f = lvFrac(A.ang[i] + u), k = A.look[Math.min(N - 1, Math.floor(f * N))], s = W[k], x = i % D, y = (i / D) | 0;
-    if (r < 27) { px[i] = r > 25.5 ? ink : r > 23.5 ? hot : hub[y > R ? 1 : 0]; continue; }
-    const edge = Math.min(f - s.a0, s.a1 - f) * TAU * r;
-    if (r > R - 6) { px[i] = r > R - 1.2 ? ink : edge < 1.6 ? (r > R - 4 ? rim[0] : ink) : s.top ? cols[k][0] : rim[r > R - 2.4 ? 0 : y < R ? 1 : 2]; continue; }
-    if (edge < 0.8 || r > R - 7) { px[i] = ink; continue; }
-    // lit from the top left, dithered; a wedge that has won is white
-    px[i] = k === only ? (pulse ? white : cols[k][0]) : cols[k][(x + y) / (2 * D) + (bayer(x, y) - 0.5) * 0.35 < 0.5 ? 0 : 1];
-  }
+  const cols = W.map(s => (s.top ? gold : tone[s.n]).map(C)), ink = C(INK), rim = (risk ? [HOT[0], HOT[2], HOT[3]] : ['#8d7a74', '#4a3d3e', '#2a2022']).map(C), look = A.look, frac = u >= 0 ? x => { const f = x - Math.floor(x) + 1 - 1; return f < 1 ? f : 0; } : lvFrac;
+  [ink, C(HOT[2]), C('#1a1315'), C('#120d0e')].forEach((c, k) => { const L = A.at[k]; for (let n = 0; n < L.length; n++) px[L[n]] = c; });
+  for (let i = 0, k = 0; i < N; i++) { const f = (i + 0.5) / N; while (k < W.length - 1 && f >= W[k].a1) k++; look[i] = k; }
+  const a0 = Float64Array.from(W, s => s.a0), a1 = Float64Array.from(W, s => s.a1), c0 = Uint32Array.from(cols, q => q[0]), c1 = Uint32Array.from(cols, q => q[1]);
+  { const L = A.at[4], { ang, rad, side } = A.rim; for (let n = 0; n < L.length; n++) {
+    const f = frac(ang[n] + u), k = look[Math.min(N - 1, Math.floor(f * N))], v = side[n], edge = Math.min(f - a0[k], a1[k] - f) * TAU * rad[n];
+    px[L[n]] = edge < 1.6 ? (v & 4 ? rim[0] : ink) : W[k].top ? c0[k] : rim[v & 3];
+  } }
+  // lit from the top left, dithered; a wedge that has won is white
+  if (only >= 0) c0[only] = c1[only] = pulse ? C('#ffffff') : c0[only];
+  { const L = A.at[5], { ang, rad, side } = A.face; for (let n = 0; n < L.length; n++) {
+    const f = frac(ang[n] + u), k = look[Math.min(N - 1, Math.floor(f * N))];
+    px[L[n]] = Math.min(f - a0[k], a1[k] - f) * TAU * rad[n] < 0.8 ? ink : side[n] ? c1[k] : c0[k];
+  } }
   A.g.putImageData(A.img, 0, 0);
   return A.c;
 }

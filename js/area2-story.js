@@ -37,7 +37,7 @@ const A2S = {
 // the sword in his hand. He lifts the sword and the hand goes with it. Then its arm drops and its head goes down, and the
 // hat falls off its head and the mask comes off with it: there is another under it, smaller. The wind gets into the coat,
 // and all of it goes, from the top down, as ash. The hat is left. The girl walks over and picks it up.
-const AMP = { aw: [410, 262], hero: [334, 266], heroBack: [326, 267], mage: [286, 280], duelist: [300, 248], archer: [258, 252], healer: [244, 274], hat: [440, 264], mageTo: [419, 266] };
+const AMP = { aw: [410, 262], hero: [334, 266], heroBack: [326, 267], mage: [286, 280], duelist: [300, 248], archer: [258, 252], healer: [244, 274], hat: [440, 264], mageTo: [419, 266], mageBy: [[286, 280], [308, 292], [346, 292], [419, 266]] };          // (mageBy: she goes round in front of the hero, low enough that his face stays clear)
 const AshMaskScene = Object.assign(Object.create(SceneC), {
   LINES0: [
     { id: 'knee', text: 'It goes down on one knee. The fire on its blade goes out.' },
@@ -81,6 +81,7 @@ const AshMaskScene = Object.assign(Object.create(SceneC), {
     T.reach = E('knee') + 0.1; T.lift = S('still') - 1.2; T.drop = S('drops') + 0.2; T.mask = T.drop + 1.0;
     T.ash = S('wind') + 0.9; T.gone = T.ash + 2.6;
     T.mWalk = T.ash + 1.9; T.mThere = T.mWalk + this.walkLen([AMP.mage, AMP.mageTo], 46); T.pick = T.mThere + 0.1;
+    T.mPace = 46 * (this.walkLen(AMP.mageBy, 46) - 0.4) / (this.walkLen([AMP.mage, AMP.mageTo], 46) - 0.4);          // (the way round is a little longer; she's there at the same moment)
     T.end = this.E[this.E.length - 1]; this.out = Math.max(T.end, T.pick + 1) + 1.4; this.len = this.out + 1.1;
   },
   // ---- the Ashwalker
@@ -130,7 +131,7 @@ const AshMaskScene = Object.assign(Object.create(SceneC), {
   // ---- the five
   place(k, t) {
     const T = this.T;
-    if (k === 'mage' && t > T.mWalk) { const w = this.walk(t, T.mWalk, [AMP.mage, AMP.mageTo], 46); return this.at0([w.x, w.y], 1, w); }
+    if (k === 'mage' && t > T.mWalk) { const w = this.walk(t, T.mWalk, AMP.mageBy, T.mPace); return this.at0([w.x, w.y], 1, w); }
     return this.at0(AMP[k], 1);
   },
   pose(k, t, C) {
@@ -229,7 +230,7 @@ const AshMaskScene = Object.assign(Object.create(SceneC), {
   camera(t) {
     const T = this.T;
     return A2S.cam([[0, { x: 352, y: 214, z: 1.6 }], [T.reach, { x: 360, y: 222, z: 1.75 }], [T.reach + 1.4, { x: 374, y: 232, z: 2.5 }], [T.drop, { x: 376, y: 230, z: 2.6 }],
-      [T.mask + 1.2, { x: 396, y: 238, z: 2.9 }], [this.S_('wind') - 0.2, { x: 396, y: 238, z: 2.9 }], [T.ash + 1.0, { x: 384, y: 222, z: 2.0 }], [T.mThere, { x: 386, y: 234, z: 2.3 }],
+      [T.mask + 1.2, { x: 396, y: 238, z: 2.9 }], [this.S_('wind') - 0.2, { x: 396, y: 238, z: 2.9 }], [T.ash + 1.0, { x: 384, y: 239, z: 2.0 }], [T.mThere, { x: 386, y: 235, z: 2.3 }],
       [Math.max(T.end, T.mThere + 1), { x: 382, y: 233, z: 2.3 }], [this.len, { x: 352, y: 200, z: 1.7 }]], t);
   },
   sounds() {
@@ -307,9 +308,10 @@ const GateFiveScene = Object.assign(Object.create(YardScene), {
   // each looks up as their number is said
   pose(k, t, C) { const p = A2S.idle(k), i = YARD_ORDER.indexOf(k), n = this.ev(t, this.cnt(i) - 0.05, this.cnt(i) + 0.35, 0.12, 0.3); p.tip -= 5 * n; p.drop -= n; return A2S.go(this, k, p, C, t); },
   camera(t) {
-    const T = this.T, c0 = this.cnt(0), c4 = this.cnt(4);
+    // (along with the hero till he has said it, and then back to the old man on his own)
+    const T = this.T, c0 = this.cnt(0), c4 = this.cnt(4), say = this.li('first') >= 0, f0 = Math.max(T.go + 2.4, say ? this.S_('first') - 0.2 : 0), f1 = Math.max(f0 + 0.3, say ? this.E_('first') - 0.5 : T.alone - 0.7);
     return A2S.cam([[0, { x: 296, y: 216, z: 1.75 }], [c0 - 0.5, { x: 246, y: 224, z: 2.3 }], [c4 + 0.3, { x: 330, y: 224, z: 2.3 }], [this.S_('no') - 0.2, { x: 270, y: 222, z: 2.1 }],
-      [T.go + 0.8, { x: 300, y: 220, z: 2.0 }], [T.alone - 1.4, { x: 400, y: 214, z: 1.7 }], [T.alone + 0.9, { x: 236, y: 200, z: 2.0 }], [this.len, { x: 250, y: 190, z: 1.9 }]], t);
+      [T.go + 0.8, { x: 300, y: 222, z: 2.0 }], [f0, { x: 346, y: 228, z: 1.75 }], [f1, { x: 354, y: 228, z: 1.75 }], [T.alone + 1.3, { x: 236, y: 200, z: 2.0 }], [this.len, { x: 250, y: 190, z: 1.9 }]], t);
   },
   sounds() { this.cue('tap', this.S_('hold') - 0.2, 'ting'); this.cue('go', this.T.go, 'step'); this.cue('go2', this.T.go + 1.5, 'step'); },
 });

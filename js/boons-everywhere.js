@@ -85,7 +85,7 @@ function bwList(s, taken = []) {
 
 // Now that a keepsake can be in hand before its own event or elite comes round, that one pays gold instead, and says so
 let bwHad = null;
-const bwHadSay = () => BOONS[bwHad.id].name + ' is already owned: ' + BW_PAID + ' gold instead';
+const bwHadSay = () => BOONS[bwHad.id].name + ' is already owned: ' + Run.bonusGold(BW_PAID) + ' gold instead';
 {
   const kp0 = RE.keep;
   RE.keep = function (s, id) { if (!Run.owns(id)) return kp0.apply(this, arguments); RE.gold(s, BW_PAID); bwHad = { id, t: App.wall }; };
@@ -95,7 +95,7 @@ const bwHadSay = () => BOONS[bwHad.id].name + ' is already owned: ' + BW_PAID + 
   Run.afterFight = function (F, kind) {
     const s = this.s, k = kind === 'elite' && F && F.over === 'won' && typeof keepOf === 'function' ? keepOf(F.units.filter(u => u.side === 'enemy')) : null, had = k && BOONS[k] && this.owns(k);
     const r = af0.apply(this, arguments), R = typeof RunUI !== 'undefined' && RunUI.reward;
-    if (had && s && R && R.boons) { s.gold += BW_PAID; R.gold = (R.gold || 0) + BW_PAID; bwHad = { id: k, t: App.wall }; if (!R.note) R.note = bwHadSay(); bwHad = null; }
+    if (had && s && R && R.boons) { const paid = this.bonusGold(BW_PAID); s.gold += paid; R.gold = (R.gold || 0) + paid; bwHad = { id: k, t: App.wall }; if (!R.note) R.note = bwHadSay(); bwHad = null; }
     return r;
   };
 }

@@ -455,7 +455,9 @@ function checkDialogue() {
     assert(!seat.waiting && seat.arrival === 2,id);
     assert.deepEqual(cast.seats.map(a=>a.x),places);
   }
-  for (const id of ['stones','chick','soup','cart','candles','bridge','bellTower','lantern','frozenPond','cottage','goats','sap','coldCamp','soupLine','sleepingWhale','shoePairs','lastScoop','appleTin','rollDown','haroldHat','whoseMap','oneOar','holdThis','castle','theQueue','bandstand','oneTooMany','pathNest','onePlank','kite']) {
+  assert.equal(ROAD_EVENTS.kite.act, 5);
+  assert.equal(ROAD_EVENTS.kiteBackSoon.act, 18);
+  for (const id of ['stones','chick','soup','cart','candles','bridge','bellTower','lantern','frozenPond','cottage','goats','sap','coldCamp','soupLine','sleepingWhale','shoePairs','lastScoop','appleTin','rollDown','haroldHat','whoseMap','oneOar','holdThis','castle','theQueue','bandstand','oneTooMany','pathNest','onePlank','kite','kiteBackSoon']) {
     const e = ROAD_EVENTS[id];
     checkActing(id,e.talk);
     for (const c of e.choices) for (const r of [c,c.win,c.lose,c.won,c.lost]) if (r?.after) checkActing(id,r.after);
@@ -1208,7 +1210,9 @@ function checkDialogue() {
         for(const [id,e] of Object.entries(ROAD_EVENTS)){
           if(e.act!==act||!roadFits(s,id))continue;
           for(const l of [...e.talk,...e.choices.flatMap(c=>c.after||[])]){
-            if(l.who&&l.who!=='rival')assert(here(l.who),id+' missing '+l.who);
+            // The opponent can speak before the player accepts the fight.
+            const opponent = l.name && e.choices.some(c => c.fight?.kinds?.includes(l.who));
+            if(l.who && l.who!=='rival' && !opponent) assert(here(l.who),id+' missing '+l.who);
           }
         }
       }

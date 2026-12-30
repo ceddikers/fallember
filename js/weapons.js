@@ -15,7 +15,7 @@
 const NEW_WEAPONS = {
   // Five mid-run build choices. These blueprints use the usual elite pool.
   cinderfang: { name: 'Cinderfang', slot: 'weapon', rar: 3, stat: { str: 19, mag: 7 },
-    fx: { heatPay: 2 }, text: "Once per fight, use Heat to cover a skill's full cost. Spend 2 Heat per Focus.",
+    fx: { heatPay: 2 }, text: "Once per fight, use Heat to cover a skill's full cost. Spend 1 ember per Focus.",
     needs: [['emberShard', 3], ['hookedTusk', 1], ['runedStone', 1]], embers: 220 },
   prismCodex: { name: 'Prism Codex', slot: 'weapon', who: 'mage', rar: 3, stat: { mag: 21, res: 4 },
     fx: { prism: 0.5 }, text: 'After Sophie casts 3 different elements, her next attack spell deals 50% more damage. Then the count resets.',
@@ -158,8 +158,8 @@ Object.assign(NEW_WEAPONS, {
     fx: { thornShot: 0.6 }, text: "The first time Tess takes damage in an enemy attack, she fires back for 60% of Loose's damage.",
     fx5: { thornShot: 0.9 }, text5: "The first time Tess takes damage in an enemy attack, she fires back for 90% of Loose's damage.", embers: 200 },
   mothGlass:   { name: 'Moth-Glass Lantern', slot: 'weapon', who: 'healer', rar: 4, relic: true, stat: { mag: 24, res: 8 },
-    fx: { mothBlind: 2 }, text: "Celestia's CLEAN blocks inflict Blind for 2 turns.",
-    fx5: { mothBlind: 3 }, text5: "Celestia's CLEAN blocks inflict Blind for 3 turns.", embers: 200 },
+    fx: { mothBlind: 2 }, text: "Celestia's CLEAN blocks inflict Blind for 2 turns, or 1 on a boss.",
+    fx5: { mothBlind: 3 }, text5: "Celestia's CLEAN blocks inflict Blind for 3 turns, or 2 on a boss.", embers: 200 },
 });
 Object.assign(GEAR, NEW_WEAPONS);
 for (const id in NEW_WEAPONS) {

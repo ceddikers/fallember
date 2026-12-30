@@ -209,8 +209,8 @@ const Cutscene = {
       const mix = !prev ? smooth((q - 0.35) / 0.16) : prev.who === L.who && prev.mood === L.mood ? 1 : smooth((t - this.lt0) / 0.15);
       if (mix < 1 && prev?.who && TalkFaces.has(prev.who)) uiTalkBust(prev.who, prev.mood, false, top, { alpha: 1 - mix });
       else if (mix < 1 && prev?.who) p.guestPortrait?.(prev, top, 1 - mix);
-      if (face) uiTalkBust(L.who, L.mood, false, top, { alpha: mix });
-      else if (L.who) p.guestPortrait?.(L, top, mix);
+      if (face) uiTalkBust(L.who, L.mood, false, top, { alpha: mix, n: this.typed(), text: L.text });
+      else if (L.who) p.guestPortrait?.(L, top, mix, false, this.typed());
       uiListener(this, L, this.typed(), L.text.length, true, top, 24, AW - 24);
       uiSlab(24, top, AW - 48, h, { lean: 12 });
       if (L.who) uiNameTag(L.name || L.tag || CUTSCENE_NAMES[L.who] || L.who.toUpperCase(), x, top + 14);

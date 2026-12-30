@@ -210,7 +210,22 @@ if (ANIM63) {
 // ---- a move can be played by a fighter it wasn't pushed for (two kits listing the same move, an item or a move one of
 // them lends another): every drawing that has a pose but not its pushed copy gets the pose itself under the new name, so
 // no key ever names a pose a drawing lacks (it plays as it did for that one)
-if (ANIM63) for (const A of Object.values(ART)) {
-  if (!A || !A.poses) continue;
-  for (const [nn, base] of P63.names) if (!A.poses[nn] && A.poses[base]) A.poses[nn] = A.poses[base];
-}
+// (2026-12-30: asked the other way round, the pushed names of the poses a drawing has instead of every pushed name of every
+// drawing, in the same order as before: this was a tenth of a second of every loading. The names are listed without reading the
+// poses: the One Fell's (js/foes/onefell.js) are copied from Ash's the first time they're read, and must not be before their time)
+P63.lend = (arts, names) => {
+  const all = [...names], from = new Map(), has = (p, i) => { const L = from.get(p); if (L) L.push(i); else from.set(p, [i]); };
+  all.forEach(([nn, base], i) => { has(nn, i); has(base, i); });
+  for (const A of arts) {
+    if (!A || !A.poses) continue;
+    const P = A.poses, want = new Set();
+    for (let o = P; o && o !== Object.prototype; o = Object.getPrototypeOf(o)) for (const p of Reflect.ownKeys(o)) { const L = from.get(p); if (L) for (const i of L) want.add(i); }
+    const todo = [...want].sort((x, y) => x - y);
+    for (let j = 0; j < todo.length; j++) {
+      const i = todo[j], [nn, base] = all[i]; if (P[nn] || !P[base]) continue;
+      P[nn] = P[base];
+      const more = from.get(nn).filter(k => k > i && !want.has(k)); if (more.length) { for (const k of more) want.add(k); todo.push(...todo.splice(j + 1).concat(more).sort((x, y) => x - y)); }          // (one lent on in its turn)
+    }
+  }
+};
+if (ANIM63) P63.lend(Object.values(ART), P63.names);

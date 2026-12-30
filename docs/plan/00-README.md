@@ -67,9 +67,11 @@ Sorted 2026-12-11. Status is as of that day.
 | 91-every-move-again-celestia | The same for Celestia. Built and checked 2026-12-29, not seen by the user yet |
 | 92-campaign-balance | Codex's look at the whole road, area 1 to level 50: 2,440 fights before and after, XP for swapped and benched fighters, drops, three opening attacks. Built and online 2026-12-28 |
 | 93-endgame-tests | What came after it: the first Stranger's words, the final Stranger getting stuck, XP for beating area 6 again, the CRIT wheel. Built and online 2026-12-28 |
+| 104-scenes-that-breathe | Small reactions in every cutscene and road event: people listen, notice and answer; the speaker's portrait breathes; told lines happen to the people in them. Built 2026-12-30, not seen by the user yet |
+| 106-items-every-fight | Every fight starts with 2 of each item; boons and equipment for items; fourteen other new boons. Online since 2026-12-31, no verdict yet |
+| 105-study-moves-areas-3-to-6 | Eight new study moves for Tess, two from each of areas 3 to 6. Built, verdict pending (2026-12-30) |
 | 103-runaways | A rare runaway for each of areas 2 to 6 and the charms made from them, eleven more road events for area 6, and unlocked boons turning up in every area. Built 2026-12-29, not seen by the user yet |
 | 100-every-move-again-sophie | Sophie's attack, skills and ultimates again, and four new moves at levels 33, 38, 43 and 48. Built 2026-12-28, checked in full fights 2026-12-29, waiting for approval |
-| 106-items-every-fight | Every fight starts with 2 of each item; boons and equipment for items; fourteen other new boons. Online since 2026-12-31, no verdict yet |
 
 ## Done (in done/)
 | Plan | What it was |

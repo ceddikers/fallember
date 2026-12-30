@@ -810,14 +810,15 @@ const CampTalk = {
     b.mood = L.mood;
     const u = b.old ? smooth((App.wall - b.at) / 0.15) : 1;
     if (u < 1 && TalkFaces.has(b.old.who)) uiTalkBust(b.old.who, b.old.mood, b.old.right, top, { alpha: 1 - u });
-    if (TalkFaces.has(L.who)) uiTalkBust(L.who, L.mood, b.right, top, { alpha: u });
+    if (TalkFaces.has(L.who)) uiTalkBust(L.who, L.mood, b.right, top, { alpha: u, n, text: L.text });
     uiSlab(24, top, AW - 48, 66, { lean: 12 });
     const x = 56, w = AW - 56 - 64;
     uiNameTag(this.NAMES[L.who] || L.who.toUpperCase(), x, top + 14);
     const rows = uiWrapLines(L.text, w, { color: HY.cream });
     let left = n;
     rows.forEach((r, i) => { if (left <= 0) return; uiText(r.slice(0, left), x, top + 30 + i * 12, { color: HY.cream, edge: 'line' }); left -= r.length + 1; });
-    uiKeys([['SPACE', 'next'], ['SHIFT', 'skip']], AW - 10, AH - 8, 'right');
+    const prompts = L.ask && n >= L.text.length ? [['UP/DOWN', 'choose'], ['SPACE', 'answer']] : [['SPACE', 'next']];
+    uiKeys([...prompts, ['SHIFT', 'skip']], AW - 10, AH - 8, 'right');
     g.globalAlpha = 1;
   },
   // Look up to speak and keep listening briefly after handing off. A

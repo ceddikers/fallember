@@ -83,6 +83,13 @@ function figShip(a, t) {
   return { x, dy, ph, up: true };
 }
 const figOff = a => (a.blows[3] ? a.blows[3].L + 0.42 : a.t0 + a.sf.ends), figEnd = a => (a.done ? a.lastL : 1e9);
+// the sounds, shakes and spray that go with it, each at its own time (asked for every frame, not once from inside figScene: they never came)
+function figShipCues(a, X) {
+  const S = a.sf, T0 = a.t0, Y = S.shipY, u0 = T0 + S.ship[0], fill = T0 + S.ship[1] + 0.46, { play, shake, light, at } = X;
+  at('br', u0, () => { play('figHull', u0 - 0.1, { L: 1.2 }); play('figCrash', u0 + 0.1, { g: 0.7 }); shake(u0, 8, 0.9); }); at('sl', T0 + S.ship[1], () => { const s = T0 + S.ship[1]; play('figCrash', s, { g: 1.1 }); shake(s, 15, 0.6); const x = S.sx[0][1]; for (let i = 0; i < 6; i++) Fx.kind('a4Splash', { x: x + 10 + 48 * i, y: Y + 3, w: 60, h: 60 - 6 * i, n: 15, seed: i + 2, dir: i ? 0 : -0.8, T: ['#fcfff0', '#d4e0b0', '#8ca888', '#4c6858'], t0: s + 0.02 * i, life: 0.8 }); for (const d of [-1]) sfkStand(s, 0.9, Y + 6, (q, k, t) => { const o = 1 - k / 0.9; edgSurge(q, x + 10 + d * 240 * easeOut(k / 0.9), Y + 6, d, 26 * o + 3, 40, t, 0.4 + 0.6 * o, { C: FIG_WC, seed: 4 }); }); });
+  at('fi', fill, () => { play('figSail', fill); shake(fill, 5, 0.3); light(S.sx[0][1] + 150, Y - 190, 260, fill, 0.5, 1.2, [230, 255, 210]); });
+  at('bk', figOff(a), () => { const s = figOff(a), G = figShip(a, s); play('figCrash', s, { g: 1.2 }); play('figHull', s, { L: 1 }); shake(s, 12, 0.9); for (let i = 0; i < 5; i++) Fx.kind('gaSkirt', { x: G.x + 30 + 60 * i, y: Y + 3 + 2 * (i % 2), R: 78, dir: i < 2 ? -0.6 : 0.6, seed: 5 + i, T: ['#d4e0b0', '#b8b48c', '#8c8868', '#4c5040'], t0: s + 0.05 * i, life: 1.3 }); });
+}
 function figScene(V, a, X) {
   const S = a.sf, T0 = a.t0, Y = S.shipY, h = figHullPic(), r0 = figRig(0), r1 = figRig(1), u0 = T0 + S.ship[0], fill = T0 + S.ship[1] + 0.46, { play, shake, light, at } = X; let last = null;
   // a picture of it in strips, so its head can go up without a pixel out of place. fall(x): how far the strip at x has come down
@@ -105,9 +112,6 @@ function figScene(V, a, X) {
   for (const fr of [0, 1]) sfkStand(T0 + S.ends - 0.1, 9, fr ? Y + 70 : Y - 1, (q, s, t) => {
     const off = figOff(a), x0 = P.x0 ?? (t >= off ? (P.x0 = figShip(a, off).x) : null); if (x0 == null || t < off) return; const g = figEnd(a) + 1.1; P.forEach((p, i) => { if ((i & 1) !== fr) return; const w = t - off - p.d; if (w < 0) return; const fy = Y + (fr ? 14 + 44 * p.f : -2 + 10 * p.f), T = (-p.vy + Math.sqrt(p.vy * p.vy - 2 * 640 * (Y + p.y - fy))) / 640, k = Math.min(w, T), b = w > T ? 9 * Math.abs(Math.sin((w - T) * 13)) * Math.exp(-(w - T) * 6) : 0, x = x0 + p.x + p.vx * k + (w > T ? p.vx * 0.05 : 0), y = Y + p.y + p.vy * k + 320 * k * k - b, A = w > T ? (i % 2 ? 8 : -10) + 180 * (Math.round((p.a + p.va * T) / 180)) : p.a + p.va * w, sink = clamp((t - g - 0.3 * p.f) / 0.6, 0, 1); if (sink >= 1) return; if (w > T && !p.hit) { p.hit = true; if (i % 3 === 0) Sfx.play('figPeg', 0); } q.globalAlpha = 1 - sink; if (w > T) { q.fillStyle = '#0c1a1a'; q.fillRect(Math.round(x - 14), Math.round(fy + 2), 28, 2); } cptPut(q, figPlank(p.n, A), x, y + 5 * sink, {}); q.globalAlpha = 1; });
   });
-  at('br', u0, () => { play('figHull', u0 - 0.1, { L: 1.2 }); play('figCrash', u0 + 0.1, { g: 0.7 }); shake(u0, 8, 0.9); }); at('sl', T0 + S.ship[1], () => { const s = T0 + S.ship[1]; play('figCrash', s, { g: 1.1 }); shake(s, 15, 0.6); const x = S.sx[0][1]; for (let i = 0; i < 6; i++) Fx.kind('a4Splash', { x: x + 10 + 48 * i, y: Y + 3, w: 60, h: 60 - 6 * i, n: 15, seed: i + 2, dir: i ? 0 : -0.8, T: ['#fcfff0', '#d4e0b0', '#8ca888', '#4c6858'], t0: s + 0.02 * i, life: 0.8 }); for (const d of [-1]) sfkStand(s, 0.9, Y + 6, (q, k, t) => { const o = 1 - k / 0.9; edgSurge(q, x + 10 + d * 240 * easeOut(k / 0.9), Y + 6, d, 26 * o + 3, 40, t, 0.4 + 0.6 * o, { C: FIG_WC, seed: 4 }); }); });
-  at('fi', fill, () => { play('figSail', fill); shake(fill, 5, 0.3); light(S.sx[0][1] + 150, Y - 190, 260, fill, 0.5, 1.2, [230, 255, 210]); });
-  at('bk', T0 + S.ends, () => { const s = figOff(a), G = figShip(a, s); play('figCrash', s, { g: 1.2 }); play('figHull', s, { L: 1 }); shake(s, 12, 0.9); for (let i = 0; i < 5; i++) Fx.kind('cptSmoke', { x: G.x + 30 + 60 * i, y: Y - 10, a: -Math.PI / 2, n: 12, s: 1.5, seed: 5 + i, T: SFK_SAND, t0: s + 0.05 * i, life: 1.3 }); });
 }
 // the anchor: swung back, let go, straight out on the end of its chain into somebody, and hauled in again
 function figHeave(V, a, b, X) {
@@ -118,7 +122,7 @@ function figHeave(V, a, b, X) {
     if (t > -0.28 && t < 0) for (const j of [3, 2, 1]) { q.globalAlpha = 0.16 * (4 - j); cptPut(q, figAnchor(A - 8 * j), p.x + 13 * j, p.y - 5 * j, {}); q.globalAlpha = 1; } cptPut(q, figAnchor(A), p.x, p.y, {}); }); }); void shake; void V;
 }
 function figSailFx(V, a, t, due, X) {
-  const { av, u, T0, play, shake, light, at } = X, S = a.sf, B = a.blows, Y = S.shipY; at('sc', T0 + 0.02, () => { figScene(V, a, X); sfkDark(T0 + 0.1, 30, 0.44, { in: 1.1, y: -6e5 }); play('figCreak', T0 + 0.06, { L: 0.5 }); });
+  const { av, u, T0, play, shake, light, at } = X, S = a.sf, B = a.blows, Y = S.shipY; at('sc', T0 + 0.02, () => { figScene(V, a, X); sfkDark(T0 + 0.1, 30, 0.44, { in: 1.1, y: -6e5 }); play('figCreak', T0 + 0.06, { L: 0.5 }); }); figShipCues(a, X);
   at('ar', T0 + 0.44, () => { play('figPeg', T0 + 0.44); play('cptBell', T0 + 0.5, { k: 0.75, g: 0.8 }); light(av.x + 0, av.y - 120, 90, T0 + 0.44, 0.4, 0.5, [255, 236, 170]); }); at('rm', T0 + 0.8, () => { play('figHull', T0 + 0.7, { L: 0.9 }); shake(T0 + 0.8, 3, 0.7); });
   at('jp', T0 + 1.56, () => { play('sfkWhump', T0 + 1.56, { k: 1.2 }); sfkThud(av.x, av.y + 1, T0 + 1.56, 0.7); }); at('hu', T0 + 0.9, () => sfkHush(V.F, T0 + 1.0, T0 + 1.5, 0.12));
   B.forEach((b, i) => {

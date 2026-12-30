@@ -103,19 +103,21 @@ function shrWing(S, R, o, t, ox = 0, oy = 0) {
   // (the night in it is the dear part to draw: kept until something about it changes, for him and for whoever is drawn from his poses)
   const q8 = v => Math.round(v * 40), key = [q8(o.a0 / 20), q8(o.a1 / 20), q8(o.bend / 20), q8(o.R / 20), q8(o.lo * 2), Math.round(S.x + PR.ox), Math.round(S.y + PR.oy), Math.round(ox), Math.round(oy), Math.floor(t * 8)].join(), KP = shrWing.K || (shrWing.K = []); let kp = KP.find(k => k.key === key);
   if (kp) { const C = kp.c, N = C.length; for (let i = 0; i < N; i += 3) { const x = C[i] - PR.ox, y = C[i + 1] - PR.oy; if (x < 0 || y < 0 || x >= PR.w || y >= PR.h) continue; const j = y * SW + x; PR.col[j] = C[i + 2]; PR.id[j] = id; } }
-  if (!kp) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const dx = x + 0.5 + PR.ox - S.x, dy = y + 0.5 + PR.oy - S.y, r2 = dx * dx + dy * dy; if (r2 > Rm * Rm || r2 < 4) continue; const r = Math.sqrt(r2), b = r / o.R;
+  // (2026-12-30: each row only as far as the wing reaches, its grain asked for once a cell, and the plain sums before the dear ones)
+  const col = PR.col, pid = PR.id, OX = PR.ox, OY = PR.oy; let g8 = NaN, g4 = NaN, h8 = 0, h4 = 0;
+  if (!kp) for (let y = y0; y <= y1; y++) { const dy = y + 0.5 + OY - S.y, half = Math.sqrt(Math.max(0, Rm * Rm - dy * dy)) + 1, xa = Math.max(x0, Math.floor(S.x - half - OX - 0.5)), xb = Math.min(x1, Math.ceil(S.x + half - OX)), Y = y + OY + oy, Y3 = Y >> 3, Y2 = Y >> 2; g8 = NaN; g4 = NaN; for (let x = xa; x <= xb; x++) {
+    const dx = x + 0.5 + OX - S.x, r2 = dx * dx + dy * dy; if (r2 > Rm * Rm || r2 < 4) continue; const r = Math.sqrt(r2), b = r / o.R;
     let th = Math.atan2(dy, dx) / D2R - o.bend * b * Math.sqrt(b); while ((th - o.a0) * s < -180) th += 360 * s; while ((th - o.a0) * s > 270) th -= 360 * s;
-    const v = (th - o.a0) / span; if (v < 0 || v > 1) continue; const f = v * o.N, n = Math.min(o.N - 1, Math.floor(f)), u = f - n, e = u < 0.3 ? (0.3 - u) / 0.3 * 0.55 : (u - 0.3) / 0.7, L = nl[n], rest = L * (1 - o.point * Math.pow(clamp(e, 0, 1), 1.5)) - r; if (rest < 0) continue;
+    const v = (th - o.a0) / span; if (v < 0 || v > 1) continue; const f = v * o.N, n = Math.min(o.N - 1, Math.floor(f)), u = f - n, e = u < 0.3 ? (0.3 - u) / 0.3 * 0.55 : (u - 0.3) / 0.7, L = nl[n]; if (r > L) continue; const rest = L * (1 - o.point * Math.pow(clamp(e, 0, 1), 1.5)) - r; if (rest < 0) continue;
     const k = r / L; if (k > 0.55 && u > 1.03 - (k - 0.55) * 0.72 && n < o.N - 1) continue;          // (the feathers part toward their tips)
-    const X = x + PR.ox - ox, Y = y + PR.oy + oy, bd = Math.sin((X * 0.62 + Y * 0.9) * 0.052 + o.sky + t * 0.25) * 0.5 + 0.5, q = 0.5 + 2.5 * Math.pow(bd, 1.6) + hash2(X >> 3, Y >> 3, 5) * 0.38 + hash2(X >> 2, Y >> 2, 9) * 0.24 + 1.5 * Math.pow(k, 5) + ((x + y) % 2 ? 0.26 : -0.26);
+    const X = x + OX - ox, X3 = X >> 3, X2 = X >> 2; if (X3 !== g8) { g8 = X3; h8 = hash2(X3, Y3, 5) * 0.38; } if (X2 !== g4) { g4 = X2; h4 = hash2(X2, Y2, 9) * 0.24; } const bd = Math.sin((X * 0.62 + Y * 0.9) * 0.052 + o.sky + t * 0.25) * 0.5 + 0.5, q = 0.5 + 2.5 * Math.pow(bd, 1.6) + h8 + h4 + 1.5 * Math.pow(k, 5) + ((x + y) % 2 ? 0.26 : -0.26);
     let c = SHR_SKY[clamp(Math.floor(q), 0, 5)]; if (k > 0.2 && u > 0.9 - 0.04 * k) c = SHR_SKY[0]; else if (k > 0.34 && u < 0.09 && r > 12) c = SHR_SKY[clamp(Math.floor(q) + 2, 0, 5)];
     // the short feathers near the shoulder: a second row, its ends edged in violet
     const f2 = (n + u) * 0.8 + 0.3, u2 = f2 - Math.floor(f2), rr = n2[Math.floor(f2)] * (1 - 0.18 * Math.pow(Math.abs(u2 - 0.5) * 2, 2)); if (o.lo && r > L - 2) continue; if (r < rr) { c = SHR_SKY[clamp(Math.floor(q * 0.55) + 1, 0, 4)]; if (r > rr - 1.3) c = SHR_SKY[5]; else if (u2 > 0.9) c = SHR_SKY[0]; } else if (r < rr + 1.6) c = SHR_SKY[0];
     // dawn along the tips
     if (rest < 1.1) c = u > 0.08 && u < 0.6 ? SHG.w : SHG.r; else if (rest < 2.2) c = u < 0.66 ? SHG.r : SHG.d; else if (rest < 5 && (x + y) % 2 && u < 0.7) c = SHG.d;
-    PR.col[y * SW + x] = c; PR.id[y * SW + x] = id;
-  }
+    const j = y * SW + x; col[j] = c; pid[j] = id;
+  } }
   // the stars, held in place by the stage
   const X0 = PR.ox + x0 - ox, Y0 = PR.oy + y0 + oy, tw = Math.floor(t * 5);
   if (!kp) for (let Y = Math.floor(Y0 / 6); Y <= (Y0 + y1 - y0) / 6; Y++) for (let X = Math.floor(X0 / 6); X <= (X0 + x1 - x0) / 6; X++) {

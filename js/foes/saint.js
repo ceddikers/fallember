@@ -32,16 +32,20 @@ function saiOnHead(G, tip, x, y) { const a = Math.round(tip / 8) * 8 * D2R, dx =
 // tone, how wide]. o.pts: the bottom edge torn into that many points, o.deep deep
 function saiCloth(A, B, W, folds = [], o = {}) {
   const len = P => P.reduce((s, q, i) => i ? s + Math.hypot(q.x - P[i - 1].x, q.y - P[i - 1].y) : 0, 0), M = Math.ceil(Math.max(len(A), len(B)) * 2.4), SW = PR.SW; prPart();
+  // (2026-12-30: the same dots, found faster. Where a fold runs and how wide it is there is one sum for the whole row, and only the end of the cloth can be torn)
+  const col = PR.col, id = PR.id, cur = PR.cur, w = PR.w, h = PR.h, X0 = PR.ox, Y0 = PR.oy, D = o.deep || 0.2, ph = o.ph || 0, F = SAI_F; let nf = 0;
   for (let j = 0; j <= M; j++) {
-    const v = j / M, a = saiPt(A, v), b = saiPt(B, v), wd = Math.hypot(b.x - a.x, b.y - a.y), N = Math.ceil(wd * 2.4) + 1;
+    const v = j / M, a = saiPt(A, v), b = saiPt(B, v), wd = Math.hypot(b.x - a.x, b.y - a.y), N = Math.ceil(wd * 2.4) + 1, torn = o.pts && v > 1 - D; nf = 0;
+    for (const [u0, u1, v0, v1, tone, w1] of folds) { if (v < v0 || v > v1) continue; const q = (v - v0) / (v1 - v0); F[nf++] = lerp(u0, u1, v); F[nf++] = (w1 || 1) * Math.sin(Math.PI * Math.pow(q, 0.7)) * 0.5 + 0.25; F[nf++] = tone; }
     for (let i = 0; i <= N; i++) {
-      const u = i / N; if (o.pts) { const k = u * o.pts + (o.ph || 0), f = Math.abs(k - Math.floor(k) - 0.5) * 2; if (v > 1 - (o.deep || 0.2) * (0.6 + 0.4 * hash2(Math.floor(k), 5, o.pts)) * Math.pow(f, 0.8)) continue; }
-      const x = Math.floor(lerp(a.x, b.x, u) - PR.ox), y = Math.floor(lerp(a.y, b.y, u) - PR.oy); if (x < 0 || y < 0 || x >= PR.w || y >= PR.h) continue;
-      let t = u < 0.22 ? 0 : 1; for (const [u0, u1, v0, v1, tone, w] of folds) { if (v < v0 || v > v1) continue; const q = (v - v0) / (v1 - v0), c = lerp(u0, u1, v), h = (w || 1) * Math.sin(Math.PI * Math.pow(q, 0.7)) * 0.5 + 0.25; if (Math.abs(u - c) * wd < h) t = tone; }
-      prPut(y * SW + x, W, t);
+      const u = i / N; if (torn) { const k = u * o.pts + ph, f = Math.abs(k - Math.floor(k) - 0.5) * 2; if (v > 1 - D * (0.6 + 0.4 * hash2(Math.floor(k), 5, o.pts)) * Math.pow(f, 0.8)) continue; }
+      const x = Math.floor(lerp(a.x, b.x, u) - X0), y = Math.floor(lerp(a.y, b.y, u) - Y0); if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      let t = u < 0.22 ? 0 : 1; for (let z = 0; z < nf; z += 3) if (Math.abs(u - F[z]) * wd < F[z + 1]) t = F[z + 2];
+      const p = y * SW + x; col[p] = t === 3 ? W.h : t === 2 ? W.l : t === 1 ? W.m : W.d; id[p] = cur;
     }
   }
 }
+const SAI_F = [];
 // one lock of hair along P: dark on its under side, one long light on the other
 function saiLock(P, w, R, o = {}) {
   const n = 24, pt = t => saiPt(P, t), side = t => { const a = pt(Math.max(0, t - 0.03)), b = pt(Math.min(1, t + 0.03)), d = Math.atan2(b.y - a.y, b.x - a.x); return [-Math.sin(d), Math.cos(d)]; };

@@ -118,7 +118,7 @@ const hostSource=fs.readFileSync(require.resolve('../js/cards'),'utf8').split("w
 for (const [story,act,expected] of [[{},1,1],[{cleared1:true},1,2],[{reach4:2},null,4],
     [{cleared1:true},13,5],[{cleared5:true},1,6]]) {
   const host=vm.runInNewContext(hostSource+'\nCards;',{
-    URL,location:{href:'https://example.invalid/'},Bank:{story},Run:{s:act?{act}:null},
+    URL,location:{href:'https://example.invalid/'},Bank:{story},Run:{s:act?{act}:null,bonusGold:n=>n},
     areaOf:s=>Math.ceil(s.act/3),Settings:{},uiMotion:()=>true,
     document:{createElement(){return {style:{},focus(){}};}}
   });

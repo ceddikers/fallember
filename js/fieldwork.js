@@ -69,10 +69,11 @@ if (typeof document === 'undefined') {
       this.state = 'doors';
       if (!/^https?:/.test(this.me) || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return;
       try {
-        this.w = new Worker(this.me);
+        const own = [...document.scripts], near = s => (s.text ? URL.createObjectURL(new Blob([s.text], { type: 'text/javascript' })) : s.src);          // (2026-12-30: online the files come in packs, tools/pack.js, and what the worker needs is here already)
+        this.w = new Worker(near(own.find(s => s.src === this.me) || { src: this.me }));
         this.w.onmessage = e => this.take(e.data);
         this.w.onerror = () => { this.w = null; this.busy = null; this.state = 'doors'; };
-        this.w.postMessage({ src: [...document.scripts].map(s => s.src).filter(s => this.SRC.test(s)) });
+        this.w.postMessage({ src: own.filter(s => this.SRC.test(s.src)).map(near) });
         this.state = 'worker'; this.next();
       } catch (e) { this.w = null; this.state = 'doors'; }
     },

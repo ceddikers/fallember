@@ -272,6 +272,8 @@ const Bank = {
       for (const k in s.aff || {}) if (['weak', 'resist', 'normal'].includes(s.aff[k])) this.aff[k] = s.aff[k];
       // (v0.49.0) flags come back as true; counts (reach1, emberWoke) and lists (emberSaid) as they were
       for (const k in s.story || {}) { const v = s.story[k]; if (v) this.story[k] = typeof v === 'number' ? v : v && typeof v === 'object' ? Object.assign({}, v) : true; }
+      // (2026-12-30) who is in the group drawing is a list, and came back as something else: the camps of area 5 couldn't be painted after coming back to the game. Mends saves that have it already.
+      if (this.story.a5Draw && !Array.isArray(this.story.a5Draw)) this.story.a5Draw = Object.values(this.story.a5Draw).filter(k => typeof k === 'string');
       if (s.pouch && typeof s.pouch === 'object' && typeof POUCH !== 'undefined') { this.pouch = {}; for (const id of POUCH_ORDER) this.pouch[id] = clamp(Math.floor(s.pouch[id] || 0), 0, POUCH_BOAT_MAX); }          // (v0.48.0)
       for (const k in s.lore || {}) if (Array.isArray(s.lore[k])) this.lore[k] = s.lore[k].filter(id => typeof id === 'string' && (typeof MOVES === 'undefined' || MOVES[id]));
       if (s.arts && typeof s.arts === 'object') for (const k in s.arts) if (s.arts[k] && Array.isArray(s.arts[k].skills)) this.arts[k] = { skills: s.arts[k].skills.filter(x => typeof x === 'string'), left: Array.isArray(s.arts[k].left) ? s.arts[k].left.filter(x => typeof x === 'string') : [], ult: s.arts[k].ult, v: s.arts[k].v };

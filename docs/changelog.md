@@ -4,6 +4,25 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="loading-2026-12-30"></a>
+## One lost file no longer stops the game (2026-12-30, online)
+
+The user: "fix the loading issue". A first visit to the online game had ended on "Part of the game didn't load": GitHub answered "busy" (503) to 2 of its 1,791 scripts, and one missing script is enough to stop everything.
+
+- **A file that doesn't come is asked for again,** up to four times, on the spot, before the page goes on to the next one (`<script id="again">` in `index.html`). If it still doesn't come, the page starts over once by itself. Only then does the message show.
+- **Online, the scripts come in about 20 packs** instead of 1,791 files. The folder stays as it is, and `index.html` still opens by a double-click. GitHub makes the packs after every push (`tools/pack.js`, `.github/workflows/pages.yml`). Each script still runs by itself, in its old order.
+- **Nobody gets an old copy any more:** a pack's name changes with what is in it, whatever the `?v=` in `index.html` says.
+- **The packer stops, and the online version stays as it was,** when `index.html` wants a script that isn't in git, or one has a mistake in it.
+- **Music and the level-up clips** ask again too. One lost file used to end the music until the page was opened again.
+- **Three Pots online** comes in one pack, with the same second tries.
+- **The camps of area 5 work again after coming back to the game.** Once the group drawing existed (area 5, act 2), closing and opening the game turned the list of who is in it into something else, and the camp's picture could not be painted in any of the three acts. Saves that already have the mistake mend themselves (`js/items.js`).
+
+**How it gets online now:** the repository's Pages setting is "GitHub Actions" instead of "Deploy from a branch" (`gh api -X PUT repos/ceddikers/fallember/pages -f build_type=workflow`). Back again: `build_type=legacy`. The separate files work that way too, with the second tries. `gh run list` shows how a publish went, `gh workflow run pages.yml` starts another.
+
+**Measured** on a very busy computer, with GitHub's own waiting time copied (about half a second a file): a first visit went from 18 to 20 seconds to about 13. Coming back went from about 6.2 to 4.5. Memory is the same.
+
+**Checked:** files and packs made to fail once, twice, three times and for good; music and clips made to fail; both versions hold the same enemies, moves, places, songs and scenes; the worker that paints the battlefields; a practice fight; Three Pots; opening by a double-click; the camps of area 5 with a healthy save, a damaged one and one without the drawing.
+
 <a id="lighter-in-the-browser-2026-12-30"></a>
 ## Lighter and smoother in the browser (2026-12-30, online)
 

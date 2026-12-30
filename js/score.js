@@ -155,12 +155,13 @@ const Score = {
   // hyuugame is played from a double-click (file://), where fetch is refused, so the recordings come in scripts made
   // by tools/mkmusicpacks.py: music/packs/index.js, then one script per instrument, loaded the first time a song
   // needs it. A recording's text is dropped once it is decoded; if it is wanted again its script loads again.
-  script(src) {
+  // (2026-12-30) online, one that doesn't come is asked for again, up to four times: one lost file used to end the music for good
+  script(src, n = 0) {
     return new Promise((ok, no) => {
       const s = document.createElement('script'); s.src = src;
       s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); no(new Error('missing ' + src)); };
       document.head.appendChild(s);
-    });
+    }).catch(e => { if (n >= 4 || !/^http/.test(location.protocol)) throw e; return new Promise(r => setTimeout(r, 400 * 2 ** n)).then(() => this.script(src, n + 1)); });
   },
   pack: {},
   async loadIndex() {

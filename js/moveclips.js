@@ -4,8 +4,8 @@
 // (js/skillpreview.js). With reduced motion it's one still picture.
 const MoveClips = {
   HAVE: new Set(['furnace', 'runawayBlade', 'ashfall', 'splitSecond', 'everyEmber', 'tripleAxel', 'blackIce', 'partyOfOne', 'brilliant', 'joyride', 'timber', 'longShot', 'runWild', 'thinIce', 'cloudNine', 'closedBook', 'smallWorld', 'holdOnTight', 'openTheDoor', 'lighthouse', 'asLoud']),
-  V: '2', C: {}, asked: {},
-  need(id) { if (!this.HAVE.has(id) || this.asked[id] || typeof document === 'undefined') return; this.asked[id] = 1; const s = document.createElement('script'); s.src = 'js/clips/' + id + '.js?v=' + this.V; s.onload = () => s.remove(); s.onerror = () => s.remove(); document.head.appendChild(s); },
+  V: '2', C: {}, asked: {}, lost: {},
+  need(id) { if (!this.HAVE.has(id) || this.asked[id] || typeof document === 'undefined') return; this.asked[id] = 1; const s = document.createElement('script'); s.src = 'js/clips/' + id + '.js?v=' + this.V; s.onload = () => s.remove(); s.onerror = () => { s.remove(); if ((this.lost[id] = (this.lost[id] || 0) + 1) < 4) setTimeout(() => { this.asked[id] = 0; this.need(id); }, 800 * this.lost[id]); }; document.head.appendChild(s); },          // (2026-12-30: asked for again, up to three times)
   got(id, m, src) { const im = new Image(); im.onload = () => { this.C[id] = Object.assign({ im }, m); }; im.src = src; },
   // draws it at (x, y), w by h, leaning like the panel it's in. False: it isn't here yet
   draw(g, id, x, y, w, h, age) {

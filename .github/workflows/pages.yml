@@ -1,0 +1,21 @@
+# Puts the game online after every push to main (2026-12-30): tools/pack.js turns its 1,900 scripts into about 20 packs, and the result goes to GitHub Pages.
+# If it stops (a script missing from git, or one with a mistake in it), the version that is online stays there.
+# In the repository's settings, Pages has to build from "GitHub Actions", not from the branch.
+name: Put the game online
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  online:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - run: node tools/pack.js _site
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v5

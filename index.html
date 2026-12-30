@@ -22,6 +22,24 @@
 <body>
 <canvas id="game" tabindex="0" aria-label="Game"></canvas>
 <div id="load" data-kb="69926" role="progressbar" aria-label="Loading"><div class="fire"><canvas width="256" height="44"></canvas></div><div class="bar"><i></i></div><p></p></div>
+<script id="again">
+// (2026-12-30) A file that doesn't come is asked for again on the spot, before the page goes on to the next one: they build on each other, so a single one missing
+// stopped the whole game. (GitHub answered "busy", 503, to 2 of 1,791.) If it still doesn't come, the page starts over once by itself, for somebody whose page is a
+// little older than the files online; only then does the loading screen say so. Pages packed by tools/pack.js use the same lines.
+addEventListener('error', function (e) {
+  var s = e.target, WAIT = [150, 500, 1200, 2500], i, x, t, c;
+  if (!s || s.tagName !== 'SCRIPT' || !s.src || document.readyState !== 'loading' || !/^http/.test(s.src)) return;
+  for (i = 0; i < WAIT.length; i++) {
+    for (t = performance.now() + WAIT[i]; performance.now() < t;) { /* nothing else may run meanwhile */ }
+    try { x = new XMLHttpRequest(); x.open('GET', s.src + (s.src.indexOf('?') < 0 ? '?' : '&') + 'again=' + (i + 1), false); x.send(); } catch (err) { continue; }
+    if (x.status === 404) break;
+    if (x.status !== 200) continue;
+    c = document.createElement('script'); Object.defineProperty(c, 'src', { value: s.src }); c.text = x.responseText + '\n//# sourceURL=' + s.src;
+    s.after(c); c.remove(); e.stopImmediatePropagation(); return;
+  }
+  try { if (Date.now() - (+sessionStorage.getItem('hyuugame.again') || 0) > 60000) { sessionStorage.setItem('hyuugame.again', Date.now()); e.stopImmediatePropagation(); location.reload(); } } catch (err) { /* then the message */ }
+}, true);
+</script>
 <script>
 (function () {
   var L = document.getElementById('load'), g = L.querySelector('canvas').getContext('2d'), bar = L.querySelector('i'), P = Math.PI * 2, N = 8, C = [['#7a1c10', 1, 1], ['#b83a14', .84, .96], ['#f0781e', .64, .82], ['#ffc25a', .42, .6], ['#fff2cc', .2, .38]];
@@ -57,7 +75,7 @@
 <script src="js/title.js?v=0.88.2-chime-layout1"></script>
 <script src="js/cutscene.js?v=0.88.2-story1-layout1-on1230"></script>
 <script src="js/sfx.js?v=0.88.2-chime-firstfollow1"></script>
-<script src="js/score.js?v=0.88.2-fl"></script>
+<script src="js/score.js?v=0.88.2-fl-again1"></script>
 <script src="js/songs/title.js?v=0.88.2"></script>
 <script src="js/songs/street.js?v=0.88.2"></script>
 <script src="js/songs/road.js?v=0.88.2"></script>
@@ -133,7 +151,7 @@
 <script src="js/title-camp.js?v=0.88.2-firefiles"></script>
 <script src="js/engine.js?v=0.88.2-recovery-balance1-team1-arena-timing1-skills102-effects1-phases1-phases2-stunguard1-refund1-crewfloor1-gearfix1-fugear1"></script><script src="js/foerhythm.js"></script>
 <script src="js/moves.js?v=0.88.2-story1-abbey1-balance101-skills102-effects1"></script>
-<script src="js/items.js?v=0.88.2-story1-review1-balance2-balance101"></script>
+<script src="js/items.js?v=0.88.2-story1-review1-balance2-balance101-draw1"></script>
 <script src="js/slots.js?v=0.88.2"></script>
 <script src="js/lessons.js?v=0.88.2-story1-layout1-first1"></script>
 <script src="js/coach.js?v=0.88.2-layout1-balance1-first1-team1-firstfollow1-fugear1-on1230"></script>
@@ -774,7 +792,7 @@
 <script src="js/rival3-story.js?v=0.88.2-story1-on1230"></script>
 <script src="js/rival3-rest.js?v=0.88.2-story1"></script>
 <script src="js/scene-vault.js?v=0.88.2-story1"></script>
-<script src="js/fieldwork.js?v=1.0.0-keep1-on1230"></script>
+<script src="js/fieldwork.js?v=1.0.0-keep1-on1230-again1"></script>
 <script src="js/away.js"></script>
 <script src="js/main.js?v=0.88.2-upgrades-story1-layout1-turn1-review1-balance2-spoils1-first1-duel1-team1-firstfollow1-bossicons1-effects1-stunguard1-fugear1-on1230"></script>
 <script src="js/first-feedback.js?v=0.88.2-first1"></script>
@@ -907,7 +925,7 @@
 <script src="js/anim62-react.js"></script>
 <script src="js/hitway.js"></script>
 <script src="js/anim62-life.js"></script><script src="js/foes/coldswords.js?v=0.88.2"></script><script src="js/foes/stranger3-moves.js?v=0.88.2"></script><script src="js/foes/stranger3-stand-moves.js?v=0.88.2"></script><script src="js/foes/stranger3-fx.js?v=0.88.2"></script><script src="js/foes/stranger3-stand-fx.js?v=0.88.2"></script><script src="js/stranger3-story.js?v=0.88.2-story1"></script><script src="js/truth-home.js?v=0.88.2-story1"></script><script src="js/stopfx.js?v=review1"></script><script src="js/foresee.js?v=0.88.2-rules-story1-skills102-effects1-preview1-support1-crewfloor1"></script><script src="js/foehits.js"></script><script src="js/bondup.js"></script><script src="js/loreshow.js?v=0.88.2-story1"></script><script src="js/townready.js"></script><script src="js/boonfit.js"></script><script src="js/lasthit.js"></script><script src="js/partyfall.js"></script><script src="js/foehitsnd.js"></script><script src="js/foepulled.js"></script><script src="js/arrive.js?v=review1-on1230"></script><script src="js/winplaque.js"></script><script src="js/pairpower.js"></script><script src="js/goodloot.js"></script>
-<script src="js/weakhit.js"></script><script src="js/ultready.js?v=on1230"></script><script src="js/studymark.js"></script><script src="js/howclose.js?v=first1"></script><script src="js/shrineview.js"></script><script src="js/trainreel.js"></script><script src="js/padfeel.js"></script><script src="js/hugeone.js"></script><script src="js/yardboss.js"></script><script src="js/yarddrill.js"></script><script src="js/skillpreview.js?v=0.88.2-techniques-story1-clips1-skills102-effects1"></script><script src="js/moveclips.js?v=1"></script><script src="js/sfxlevels.js"></script>
+<script src="js/weakhit.js"></script><script src="js/ultready.js?v=on1230"></script><script src="js/studymark.js"></script><script src="js/howclose.js?v=first1"></script><script src="js/shrineview.js"></script><script src="js/trainreel.js"></script><script src="js/padfeel.js"></script><script src="js/hugeone.js"></script><script src="js/yardboss.js"></script><script src="js/yarddrill.js"></script><script src="js/skillpreview.js?v=0.88.2-techniques-story1-clips1-skills102-effects1"></script><script src="js/moveclips.js?v=1-again1"></script><script src="js/sfxlevels.js"></script>
 <script src="js/foes/sister.js"></script><script src="js/foes/sister-moves.js"></script><script src="js/foes/sister-fx.js"></script><script src="js/foes/sister-light.js"></script><script src="js/foes/sister-suns.js"></script><script src="js/foes/sister-dawn.js"></script><script src="js/foes/sister-day.js"></script><script src="js/foes/sister-nights.js"></script><script src="js/foes/sister-look.js"></script><script src="js/foes/sister-motion.js"></script><script src="js/foes/sister-redraw.js"></script><script src="js/foes/lastspar-moves.js"></script><script src="js/foes/lastspar.js"></script><script src="js/foes/lastspar-fx.js"></script><script src="js/sisterstep.js?v=0.88.2-story1"></script>
 <script src="js/camp4.js?v=0.88.2-story1-pace1"></script><script src="js/camp5.js?v=0.88.2-story1-pace1"></script><script src="js/camp6.js?v=0.88.2-story1"></script><script src="js/sisteralong.js"></script>
 <script src="js/bothofus.js?v=0.88.2-story1"></script><script src="js/weatherhouse.js?v=0.88.2-story1"></script><script src="js/modelshop.js?v=0.88.2-story1"></script><script src="js/cellar.js?v=0.88.2-story1"></script>

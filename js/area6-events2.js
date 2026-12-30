@@ -312,7 +312,7 @@
         ] },
       ],
     },
-    kite: {
+    kiteBackSoon: {
       title: 'BACK SOON', act: 18, when: s => RE.all5(s),
       talk: [
         { say: "There's a big red kite tied to a post, with a note pinned to the string." },

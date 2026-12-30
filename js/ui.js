@@ -19,6 +19,10 @@ function uiBegin() {
 // Puts the sheet on the page's canvas. When a pixel isn't a whole number of screen pixels it is
 // enlarged past its size first and then shrunk a little, so all pixels look the same size and stay crisp.
 function uiEnd(ctx) {
+  uiBlit(ctx);
+  if (ctx === App.ctx && !UIA.inScene) { uiSettleCover(ctx); uiWipeCover(ctx); }
+}
+function uiBlit(ctx) {
   const k = view.s * APX, n = Math.ceil(k - 0.001);
   let src = UI.c;
   if (Math.abs(k - Math.round(k)) > 0.001 && n > 1) {
@@ -35,7 +39,7 @@ function uiEnd(ctx) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.imageSmoothingEnabled = src === UI.big;
   ctx.drawImage(src, view.ox, view.oy, Math.round(VW * view.s), Math.round(VH * view.s));
-  ctx.restore();  if (ctx === App.ctx) { uiSettleCover(ctx); uiWipeCover(ctx); }          // (v0.34.0; v0.85.0 the settle)
+  ctx.restore();
 }
 
 // ---------------------------------------------------------------- fonts
@@ -120,28 +124,42 @@ function scaleMask(p, n) {
   return { w: w * n, h: h * n, m: out };
 }
 
-function lettersOf(s, F, track) {
-  const out = [];
-  let x = 0;
-  const gaps = [];          // (v0.83.0) where the spaces between words are, so a cut title's line can skip them
+// Layout and drawing use the same advances. Measuring a wrap candidate doesn't
+// need a glyph list, pixel mask, outline or canvas.
+function letterWidth(s, F, track, out, gaps) {
+  let x = 0, w = 0;
   for (let ch of s) {
-    if (ch === ' ') { if (out.length) gaps.push([x - track, x + F.space + track]); x += F.space + track; continue; }
+    if (ch === ' ') { if (out && out.length) gaps.push([x - track, x + F.space + track]); x += F.space + track; continue; }
     if (!F.g[ch]) ch = F.g[ch.toUpperCase()] ? ch.toUpperCase() : '?';
-    out.push([F.g[ch], x]);
+    if (out) out.push([F.g[ch], x]);
+    w = x + F.g[ch].w;
     x += F.g[ch].w + 1 + track;
   }
-  const last = out[out.length - 1];
-  return { out, gaps, w: last ? last[1] + last[0].w : 0 };
+  return w;          // the last ink, excluding trailing spaces
+}
+function lettersOf(s, F, track) {
+  const out = [], gaps = [];          // a cut title's line skips the spaces
+  return { out, gaps, w: letterWidth(s, F, track, out, gaps) };
 }
 
 // A text as a picture, kept for next time. edge: 'line' puts a dark line all the way round (large text
 // always has one), a colour adds a halo of that colour outside it.
 const textCache = new Map();
+// Evict one cold label at a time. A hit buys one more trip through the queue,
+// so scrolling through new names doesn't flush the whole HUD on one frame.
+function keepText(cache, key, T) {
+  while (cache.size >= 700) {
+    const first = cache.keys().next().value, old = cache.get(first);
+    cache.delete(first);
+    if (old.used) { old.used = false; cache.set(first, old); }
+  }
+  cache.set(key, T);
+  return T;
+}
 function textArt(s, F, n, track, color, edge, cut) {
   const key = [s, F.cap, n, track, color, edge, cut].join('|');
   let T = textCache.get(key);
-  if (T) return T;
-  if (textCache.size > 700) textCache.clear();
+  if (T) { T.used = true; return T; }
   const L = lettersOf(s, F, n > 1 ? Math.floor(track / n) : track), P0 = 1;
   let p = { w: L.w + P0 * 2, h: F.cap + 2 + P0 * 2 };
   p.m = new Uint8Array(p.w * p.h);
@@ -195,8 +213,7 @@ function textArt(s, F, n, track, color, edge, cut) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   cv.getContext('2d').putImageData(img, 0, 0);
   T = { c: cv, w: p.w - P0 * n * 2, x: -(padX + P0 * n), y: -(top + tall) };
-  textCache.set(key, T);
-  return T;
+  return keepText(textCache, key, T);
 }
 
 // The game's own title letters (v0.7.1): tall capitals with their corners cut off instead of curves,
@@ -231,7 +248,15 @@ function uiText(s, x, y, o = {}) {
   UI.g.drawImage(T.c, X + T.x, Math.round(y) + T.y);
   return T.w;
 }
-function uiTextW(s, o = {}) { return textArt(String(nameIn(s)), FONTS[o.font || 'S'], o.n || 1, o.track || 0, o.color || '#f4e6cc', o.edge, !!o.cut).w; }
+function uiTextW(s, o = {}) {
+  const n = o.n || 1, track = o.track || 0;
+  const w = letterWidth(String(nameIn(s)), FONTS[o.font || 'S'], n > 1 ? Math.floor(track / n) : track);
+  if (n === 1) return w + (o.cut ? 1 : 0);
+  // Match textArt's 2x/3x passes, including the one-pixel margins.
+  let width = w + 2;
+  for (let q = n; q > 1;) { const f = q % 3 === 0 ? 3 : 2; width *= f; q /= f; }
+  return width - 2 * n + (o.cut ? n : 0);
+}
 
 // ---------------------------------------------------------------- shapes
 
@@ -356,8 +381,20 @@ function uiRow(x, y, w, h, on, t = 0, o = {}) {
   }
 }
 // The sword trail: a thin arc that swells, then tapers to nothing.
+// (2026-12-30: kept as one picture, of which the part swept so far is shown; dot by dot only while it fades)
 function uiTrail(x, y, w, sweep = 1) {
   const n = Math.round(w * sweep);
+  if (x === Math.round(x) && w === Math.round(w) && UI.g.globalAlpha === 1) {
+    if (n <= 0) return;
+    const T = uiArt('trail' + w + HY.hot[0] + HY.hot[1] + HY.hot[2], w, 7, R => {
+      for (let i = 0; i < w; i++) {
+        const k = i / w, th = Math.sin(Math.PI * Math.pow(k, 0.6)) * 3.2, yy = 2 + Math.round(Math.sin(k * Math.PI) * -2);
+        for (let t = 0; t < th; t++) if (!(k > 0.7 && hash2(i, t, 11) < (k - 0.7) * 2.6)) R(i, yy + t, 1, 1, t < 1 ? HY.hot[0] : t < 2 ? HY.hot[1] : HY.hot[2]);
+      }
+    });
+    UI.g.drawImage(T, 0, 0, Math.min(n, w), 7, x, Math.round(y) - 2, Math.min(n, w), 7);
+    return;
+  }
   for (let i = 0; i < n; i++) {
     const k = i / w, th = Math.sin(Math.PI * Math.pow(k, 0.6)) * 3.2, yy = y + Math.round(Math.sin(k * Math.PI) * -2);
     for (let t = 0; t < th; t++) {
@@ -480,6 +517,11 @@ function uiNoticeSlot() {
 
 // the key button under the point (UI pixels), or null
 const uiKeyAt = (x, y) => (UI.keyHits || []).slice().reverse().find(h => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) || null;
+// A screen can change between two input events, or during the frame that drew these buttons.
+function uiClearTargets() {
+  UI.keyHits = [];
+  if (typeof Mouse !== 'undefined') { Mouse.last = []; Mouse.hits = []; Mouse.hoverId = null; }
+}
 
 // The cut between the run and a fight: the screen goes dark behind one hot slash, which then opens,
 // its halves sliding apart (about half a second; none with reduced motion).
@@ -487,7 +529,7 @@ const uiKeyAt = (x, y) => (UI.keyHits || []).slice().reverse().find(h => x >= h.
 // slide in from the sides and meet along the slanted seam (WIPE_CLOSE seconds). Then they part on the new one.
 const WIPE_CLOSE = 0.3;
 function uiWipeStart(hold = 0, card = null) {
-  UIA.wipeHold = 0; UIA.wipeCard = null;
+  UIA.wipeHold = 0; UIA.wipeCard = null; UIA.wipeCue = false;
   if (!uiMotion() || !App.live) return;
   let snap = null;
   const c = App.canvas;
@@ -496,7 +538,9 @@ function uiWipeStart(hold = 0, card = null) {
   UIA.wipeHold = hold; UIA.wipeCard = card;
   if (snap) Sfx.play('whoosh');
   if (card) Sfx.play('cardIn', UIA.wipeClose + 0.04);
-  Sfx.play('wipe', UIA.wipeClose + hold);
+  // A stop can be hurried. Play its opening sound when the doors actually move.
+  UIA.wipeCue = !!card;
+  if (!card) Sfx.play('wipe', UIA.wipeClose + hold);
 }
 // (v0.86.1) The user: going from the map to a stop that isn't a fight (an event, a rest, a shop) should have "a screen
 // transition", smoother than the quick fade. The doors close on the map, the stop's name is struck onto a slab in the
@@ -509,8 +553,13 @@ function uiStopCard(title, sub) {
 }
 // (polish) Space while the card is up: the doors open now, and what was timed to them comes forward with them
 function uiCardHurry() {
-  const e = UIA.now() - UIA.wipeT - (UIA.wipeClose || 0); if (!UIA.wipeCard || e < 0.12 || e > UIA.wipeHold - 0.05) return;
-  const d = UIA.wipeHold - e; UIA.wipeHold = e; for (const k of ['run.screen', 'run.side']) if (UIA.t[k] > UIA.now()) UIA.t[k] -= d; Sfx.play('wipe');
+  const e = Math.max(0.12, UIA.now() - UIA.wipeT - (UIA.wipeClose || 0));
+  if (!UIA.wipeCard || e >= UIA.wipeHold) return;
+  const d = UIA.wipeHold - e;
+  UIA.wipeHold = e;
+  for (const k of ['run.screen', 'run.side']) if (UIA.t[k] > UIA.now()) UIA.t[k] -= d;
+  if (typeof Chest !== 'undefined' && Chest.on && Chest.now() < 0) Chest.t0 -= d;
+  if (typeof BigFind !== 'undefined' && BigFind.on && BigFind.now() < 0) BigFind.t0 -= d;
 }
 // when a screen opened now should start its entrance (behind the doors, as they part)
 const uiWipeOpensAt = () => (UIA.wipeT || 0) + (UIA.wipeClose || 0) + (UIA.wipeHold || 0);
@@ -548,8 +597,9 @@ function uiWipeCover(ctx) {
 // entrance starts as it shows through. No black frame, no slam.
 // (v0.85.0) The user: "make sure everything has a transition when needed and doesnt just hop screens". A change of
 // screen inside a run or the town uses the same held frame, briefly: FADE (no push, little dark) while the new one deals in.
-const SETTLE = { dim: 0.42, fade: 0.45, push: 0.035, dark: 0.8 };
+const SETTLE = { dim: 0.2, fade: 0.32, push: 0.035, dark: 0.8 };
 const FADE = { dim: 0.06, fade: 0.26, push: 0.012, dark: 0.35 };
+const STORY_FADE = { ...FADE };          // guard the new controls while the scene still covers them
 const POP = { dim: 0.01, fade: 0.18, push: 0, dark: 0 };          // a window closing
 function uiSettleStart(o = SETTLE) {
   if (!uiMotion() || !App.live) return false;
@@ -578,7 +628,8 @@ function uiWipeDraw(at) {          // at: how far in, if the caller keeps its ow
   if (at === undefined && UIA.wipeT === undefined) return;
   const q = at !== undefined ? at : UIA.now() - UIA.wipeT - (UIA.wipeClose || 0) - (UIA.wipeHold || 0);
   if (q < 0) { uiBox(0, 0, AW, AH, '#0b0809'); if (at === undefined && UIA.wipeCard) uiCardDraw(UIA.wipeCard, UIA.now() - UIA.wipeT - (UIA.wipeClose || 0), UIA.wipeHold || 0); return; }
-  if (q > 0.45 || q < 0) return;
+  if (at === undefined && UIA.wipeCue) { UIA.wipeCue = false; if (q < 0.45) Sfx.play('wipe'); }
+  if (q > 0.45) return;
   // (v0.40.0) no hot line drawn down the seam first: the user saw it as "a rogue slash appearing at the very end"
   const d = Math.round(uiEase(q, 0.4) * AW * 0.75);
   const hot = d < 30 ? [HY.hot[0], HY.hot[1]] : d < 120 ? [HY.hot[1], HY.hot[2]] : [HY.hot[3], HY.hot[4]];
@@ -594,6 +645,13 @@ function uiWipeDraw(at) {          // at: how far in, if the caller keeps its ow
 // One ember of Focus: a small flame. col null: cold; otherwise lit in that colour.
 const EMBER = [[2, 0], [1, 1], [2, 1], [1, 2], [2, 2], [3, 2], [0, 3], [1, 3], [2, 3], [3, 3], [0, 4], [1, 4], [2, 4], [3, 4], [1, 5], [2, 5]];
 function uiEmber(x, y, col) {
+  if (UI.g.globalAlpha === 1) {          // (2026-12-30: kept as a picture)
+    UI.g.drawImage(uiArt('ember' + (col || ''), 6, 7, R => {
+      for (const [i, j] of EMBER) { R(i, j, 1, 1, '#0a0607'); R(i + 2, j, 1, 1, '#0a0607'); R(i + 1, j + 1, 1, 1, '#0a0607'); }
+      for (const [i, j] of EMBER) R(i + 1, j, 1, 1, !col ? (j < 3 ? '#2a1e20' : '#3a2a2a') : j < 2 ? '#fff6e2' : j < 4 ? toneOf(col, 0.7, 90) : col);
+    }), Math.round(x) - 1, Math.round(y));
+    return;
+  }
   for (const [i, j] of EMBER) { uiPx(x + i - 1, y + j, '#0a0607'); uiPx(x + i + 1, y + j, '#0a0607'); uiPx(x + i, y + j + 1, '#0a0607'); }
   for (const [i, j] of EMBER) uiPx(x + i, y + j, !col ? (j < 3 ? '#2a1e20' : '#3a2a2a') : j < 2 ? '#fff6e2' : j < 4 ? toneOf(col, 0.7, 90) : col);
 }

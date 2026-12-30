@@ -88,8 +88,10 @@ const ECHO_TWIST = { frostLance: "delays the target's next turn", stormLattice: 
 const echoName = el => el.charAt(0).toUpperCase() + el.slice(1) + ' Echo';
 // a spell's Echo lines for its card, one thing each. have: the Echoes she holds now (a fight's card), which light up
 // the line they would feed
+// (2026-12-30) a move's name, by the move: looked for once, not among all of them for every picture
+const MOVE_ID = new WeakMap(), moveIdOf = m => { let k = m && MOVE_ID.get(m); if (m && (k === undefined || MOVES[k] !== m)) { k = Object.keys(MOVES).find(q => MOVES[q] === m); if (k !== undefined) MOVE_ID.set(m, k); } return k; };
 function echoLines(m, have = null, any = false) {          // (any: plan 91, Any Echo Will Do)
-  const L = [], id = Object.keys(MOVES).find(k => MOVES[k] === m);
+  const L = [], id = moveIdOf(m);
   if (m.echo) L.push({ s: 'Leaves ' + echoName(m.echo), on: true });
   if (m.uses === 'all') L.push({ s: 'Consumes all Echoes: ' + ECHO_TWIST[id], on: !have || have.length > 0, tag: have && have.length ? 'YOU HAVE ' + have.length : '' });
   else if (m.uses) { const got = have && (have.includes(m.uses) || any && have.length > 0); L.push({ s: 'Consumes ' + (any ? 'any Echo' : echoName(m.uses)) + ': ' + (ECHO_TWIST[id] || 'stronger'), on: !have || got, tag: got ? 'READY' : '' }); }

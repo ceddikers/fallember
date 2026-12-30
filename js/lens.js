@@ -12,7 +12,7 @@ const Cam = { ox: 0, oy: 0, zoom: 1 };
 const Lens = {
   W: VW + LPAD * 2, H: VH + LPAD * 2, c: null, g: null, low: null, lg: null,
   cx: 0, cy: 0, qx: 0, qy: 0, f: 1,
-  focus: 520, gl: undefined, fx: null, plain: {},
+  LAYERS: 6, focus: 520, gl: undefined, fx: null, plain: {},
 
   // Clears the scene and returns its context, counting in art pixels.
   begin() {
@@ -35,13 +35,21 @@ const Lens = {
 
   // Draws fn at art resolution (chunky shapes: slashes, sparks, dust) and adds it to the scene.
   // fn gets a context that counts in art pixels.
+  // (2026-12-30) It is asked for about 16 times a frame, and most times nothing is on it (an effect not running). Copying an empty
+  // layer over the whole scene cost as much as a full one, 4 ms of every frame, so a layer nothing was drawn on isn't copied or cleared.
   chunky(fn, op = 'source-over', alpha = 1) {
-    const g = this.g, q = this.lg;
+    const g = this.g;
+    // a layer of its own for each: writing on one that was just copied makes the browser copy all of it first. (One asked for from inside
+    // another shares its layer, as it always did.)
+    if (!this.inside) { const R = this.layers || (this.layers = [this.low]), i = this.layerN = ((this.layerN || 0) + (this.lg.inked ? 1 : 0)) % this.LAYERS; if (!R[i]) { R[i] = document.createElement('canvas'); R[i].width = this.low.width; R[i].height = this.low.height; } if (R[i] !== this.low) { const q0 = this.lg; this.low = R[i]; this.lg = R[i].getContext('2d'); inkSame(q0, this.lg); } }
+    const q = this.lg, low = this.low;
+    if (q.inked === undefined) inkWatch(q);
     q.setTransform(1, 0, 0, 1, 0, 0);
     q.globalAlpha = 1; q.globalCompositeOperation = 'source-over';
-    q.clearRect(0, 0, this.low.width, this.low.height);
+    if (q.inked) { q.clearRect(0, 0, low.width, low.height); q.inked = false; }
     q.setTransform(1, 0, 0, 1, LPAD / APX, LPAD / APX);
-    fn(q);
+    this.inside = (this.inside || 0) + 1; try { fn(q); } finally { this.inside--; }
+    if (!q.inked && (op === 'source-over' || op === 'lighter' || op === 'screen' || op === 'multiply')) return;
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = op; g.globalAlpha = alpha; g.imageSmoothingEnabled = false;
@@ -75,6 +83,17 @@ const Lens = {
     ctx.restore();
   },
 };
+
+// (2026-12-30) the next layer goes on with the settings the last one was left with (its line width, its smoothing ...), as when there was only one
+const INK_SET = ['fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'miterLimit', 'lineDashOffset', 'imageSmoothingEnabled', 'imageSmoothingQuality', 'font', 'textAlign', 'textBaseline', 'shadowBlur', 'shadowColor', 'shadowOffsetX', 'shadowOffsetY', 'filter'];
+function inkSame(a, b) { for (const k of INK_SET) if (b[k] !== a[k]) b[k] = a[k]; const d = a.getLineDash(); if (d.length || b.getLineDash().length) b.setLineDash(d); }
+// (2026-12-30) q.inked: something has been drawn on this layer since it was last cleared
+function inkWatch(q) {
+  q.inked = true;
+  const { fillRect, fill, stroke, strokeRect, fillText, strokeText, drawImage, putImageData } = CanvasRenderingContext2D.prototype;
+  q.fillRect = function (x, y, w, h) { this.inked = true; fillRect.call(this, x, y, w, h); };          // (by far the most called: no list of arguments made)
+  for (const [k, f] of Object.entries({ fill, stroke, strokeRect, fillText, strokeText, drawImage, putImageData })) q[k] = function () { this.inked = true; return f.apply(this, arguments); };
+}
 
 // ---------------------------------------------------------------- the WebGL pass
 
@@ -231,7 +250,12 @@ function drawLensGL(L, S, tw, th, o) {
   blur(T.c, T.d, 1);
   pass('down', T.c.t, T.e, u => gl.uniform2f(u.px, 1 / T.c.w, 1 / T.c.h));
   blur(T.e, T.f, 1); blur(T.e, T.f, 1.6);
-  blur(T.a, T.b, 0.9); blur(T.a, T.b, 1.3);
+  // The two bloom levels are ready. Only tilt shift and the ice reflection
+  // sample the soft image. Ice still needs it when depth blur is switched off.
+  const X = o.fx || {}, sp = X.split, un = X.under;
+  const tilt = Settings.blur === false ? 0 : (o.tilt === undefined ? 0.85 : o.tilt) *
+    (1 - Math.max(typeof sixClearK === 'function' ? sixClearK() : 0, typeof fnClearK === 'function' ? fnClearK() : 0, typeof cqClearK === 'function' ? cqClearK() : 0));
+  if (tilt || (un && un.k > 0)) { blur(T.a, T.b, 0.9); blur(T.a, T.b, 1.3); }
   const bind = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); };
   bind(1, T.a.t); bind(2, T.c.t); bind(3, T.e.t);
   gl.activeTexture(gl.TEXTURE0);
@@ -241,12 +265,11 @@ function drawLensGL(L, S, tw, th, o) {
     gl.uniform2f(u.ctr, S.cx, S.cy); gl.uniform2f(u.q0, S.qx, S.qy);
     gl.uniform1f(u.f, S.f); gl.uniform1f(u.scale, tw / VW);
     gl.uniform1f(u.focus, S.focus);
-    gl.uniform1f(u.tilt, Settings.blur === false ? 0 : (o.tilt === undefined ? 0.85 : o.tilt) * (1 - Math.max(typeof sixClearK === 'function' ? sixClearK() : 0, typeof fnClearK === 'function' ? fnClearK() : 0, typeof cqClearK === 'function' ? cqClearK() : 0)));          // (plan 44) clear to the top while Six-Shot's coins or his sun are up there
+    gl.uniform1f(u.tilt, tilt);
     gl.uniform1f(u.knee, Lens.knee == null ? 1 : Lens.knee);
     gl.uniform1f(u.dim, o.dim === undefined ? 1 : o.dim);
     gl.uniform1f(u.sat, o.sat === undefined ? 1.12 : o.sat);
     // (v0.70.6) a scene's camera tricks (Lens.fx): the camera turned, a split screen, under the ice, strobe dark
-    const X = o.fx || {}, sp = X.split, un = X.under;
     gl.uniform1f(u.rot, X.rot || 0); gl.uniform1f(u.strobe, X.strobe || 0); gl.uniform1f(u.flash, X.flash || 0); gl.uniform1f(u.utime, X.t || 0);
     gl.uniform1f(u.vig, 0.8 * (typeof FIELDS !== 'undefined' && typeof Stage !== 'undefined' && FIELDS[Stage.field] && FIELDS[Stage.field].vig != null && typeof App !== 'undefined' && App.screen === 'fight' ? FIELDS[Stage.field].vig : 1) * (1 - 0.65 * Math.max(typeof ikPaperK === 'function' ? ikPaperK() : 0, typeof sixNoonK === 'function' ? sixNoonK() : 0)));          // (plan 44) the dark corners, lighter while the fight is on paper, or at High Noon
     gl.uniform1f(u.split, sp ? 1 : 0);

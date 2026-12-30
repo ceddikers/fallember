@@ -118,9 +118,9 @@ const CampGear = {
 };
 
 const G2 = {
-  R: [], Rp: [], drag: null, flashes: {},
+  R: [], drag: null, flashes: {},
   rect(x, y, w, h, o) { this.R.push(Object.assign({ x, y, w, h }, o)); },
-  at(x, y) { const L = this.R.length ? this.R : this.Rp; for (let i = L.length - 1; i >= 0; i--) { const q = L[i]; if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) return q; } return null; },
+  at(x, y) { for (let i = this.R.length - 1; i >= 0; i--) { const q = this.R[i]; if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) return q; } return null; },
 
   equipment() { return this.only === 'gear' ? CampGear : Bank; },
   current(who) { return this.only === 'gear' ? CampGear.worn(who) : wornNowOf(who); },
@@ -190,6 +190,7 @@ const G2 = {
     Bank.arts = Bank.arts || {};
     Bank.arts[who] = { skills: A.skills.filter(x => skills.includes(x)), left: artsLeft(who, skills), ult, v: A.v || 1 };
     applyArts(); Bank.save();
+    this.R = []; this.drag = null; // The same row can now hold a different skill.
     if (landed) { snd2('equip', 'brace'); this.flash('art:' + landed); }
     else snd2('unequip', 'uiBack');
     // the cursor stays in the same column, on a row that is still there
@@ -222,7 +223,11 @@ const G2 = {
   },
   actSkill(T, e) {
     if (e.col === 0) return this.equip(T, e.id);
-    if (T.hold) { const h = T.hold; T.hold = null; return this.place(T, h, e.slot); }
+    if (T.hold) {
+      if (e.ult) return T.no('Only an ultimate goes in that slot.');
+      const h = T.hold; T.hold = null; T.sel = e.slot;
+      return this.place(T, h, e.slot);
+    }
     if (e.id) return this.unequip(T, e.id);
     T.say('Empty slot. Choose a skill on the left, or drag one here.'); T.col = 0; T.sel = 0; Sfx.play('uiMove');
   },
@@ -231,7 +236,9 @@ const G2 = {
   // ---------------------------------------------------------------- keys and mouse
 
   enterTab(T) {
-    T.col = 0; T.hold = null; T.gfirst = 0; T.skillFirst = 0;
+    // A drag and its drop targets belong to one fighter on one tab.
+    uiClearTargets(); this.drag = null; this.R = [];
+    T.col = 0; T.hold = null; T.msg = null; T.gfirst = 0; T.skillFirst = 0;
     const tab = T.tab;
     if (this.slot(tab)) { const w = this.equipment().wornPiece(tab), i = T.rows().findIndex(r => r.piece && w && r.piece.uid === w.uid); T.sel = Math.max(0, i); }
     else if (tab === 'outfit') T.sel = Math.max(0, Fits.list(Bank.who).indexOf(Fits.now(Bank.who)));
@@ -252,11 +259,20 @@ const G2 = {
 
   key(T, code) {
     if (code === 'Escape') { Options.open = true; Sfx.play('ui'); return true; }
-    if (DODGE_KEYS.has(code) || code === 'Backspace') { if (T.hold) { T.hold = null; T.say('Swap cancelled.'); Sfx.play('uiBack'); return true; } T.back(); return true; }
+    if (DODGE_KEYS.has(code) || code === 'Backspace') {
+      if (this.drag) { this.drag = null; Sfx.play('uiBack'); return true; }
+      if (T.hold) {
+        // Return to the skill that opened the swap, even on a later page.
+        T.col = 0; T.sel = Math.max(0, this.cols(Bank.who)[0].findIndex(e => e.id === T.hold));
+        T.hold = null; T.say('Swap cancelled.'); Sfx.play('uiBack'); return true;
+      }
+      T.back(); return true;
+    }
     if (this.only === 'skills' && (code === 'KeyQ' || code === 'KeyE')) return this.party().length > 1 ? this.whoStep(T, code === 'KeyE' ? 1 : -1) : true;
     if (code === 'KeyQ' || code === 'KeyE') return this.tabStep(T, code === 'KeyE' ? 1 : -1);
     if (code === 'Tab') return this.whoStep(T, 1);
-    const rows = T.rows(), n = rows.length, sk = T.tab === 'skills';
+    const rows = T.rows(), sk = T.tab === 'skills';
+    const n = sk && T.hold ? rows.length - 1 : rows.length; // A regular skill cannot replace the ultimate.
     const up = code === 'ArrowUp' || code === 'KeyW', down = code === 'ArrowDown' || code === 'KeyS';
     const left = code === 'ArrowLeft' || code === 'KeyA', right = code === 'ArrowRight' || code === 'KeyD';
     if (up || down) { if (n) { T.sel = (T.sel + (down ? 1 : n - 1)) % n; if (T.tab === 'upgrades') this.upSide(T); Sfx.play('uiMove'); } return true; }
@@ -276,7 +292,7 @@ const G2 = {
     const r = this.at(x, y);
     if (!r || r.k !== 'row') return;
     if ((r.col || 0) !== (T.col || 0) || r.i !== T.sel) {
-      if (T.hold && r.col === 0) return;
+      if (T.hold && (r.col === 0 || r.ult)) return;
       T.col = r.col || 0; T.sel = r.i; Sfx.play('uiMove');
     }
   },
@@ -290,9 +306,11 @@ const G2 = {
       if (T.hold) return;
       T.col = 0; T.sel = T.skillFirst = r.first; Sfx.play('uiMove'); return;
     }
-    if (r.k === 'more') { T.sel = clamp(T.sel + r.d, 0, T.rows().length - 1); Sfx.play('uiMove'); return; }
+    if (r.k === 'more') { T.sel = r.i; Sfx.play('uiMove'); return; }
     if (r.k === 'upLv') { if (T.sel !== r.i) { T.sel = r.i; this.upSide(T); Sfx.play('uiMove'); } return; }
     if (r.k !== 'row') return;
+    if (T.hold && r.col === 1) return this.actSkill(T, this.cols(Bank.who)[1][r.i]);
+    if (r.col === 0) T.hold = null;
     T.col = r.col || 0; T.sel = r.i;
     // a skill can be dragged: the press waits to see whether it moves
     if (T.tab === 'skills' && r.id) { this.drag = { id: r.id, ult: !!r.ult, from: r.col, i: r.i, x0: x, y0: y, x, y, moved: false }; return; }
@@ -305,6 +323,7 @@ const G2 = {
   },
   up(T, x, y) {
     const D = this.drag; if (!D) return false;
+    this.move(x, y); // A quick drag can end outside the canvas before the first mousemove.
     this.drag = null;
     if (!D.moved) { const e = this.cols(Bank.who)[D.from][D.i]; if (e) this.actSkill(T, e); return true; }
     const r = this.at(x, y), right = this.cols(Bank.who)[1];
@@ -322,7 +341,7 @@ const G2 = {
   // ---------------------------------------------------------------- drawing
 
   draw(T, t) {
-    TK.start(); this.Rp = this.R; this.R = [];
+    TK.start(); this.R = [];
     const g = UI.g, who = Bank.who, TH = THEMES[who] || THEMES.hero, open = UIA.since('town.screen', T.n);
     const tabOpen = UIA.since('gear.tab', T.tab), name = KITS[who].name.toUpperCase();
     TK.back(name, open, { dark: 0.8, lean: 1 });
@@ -559,8 +578,8 @@ const G2 = {
       this.rect(rx, ry, W + 8, rh, { k: 'row', i, col: 0, key });
     }
     // more above or below: small arrows that scroll when pressed
-    if (first > 0) { uiText('more above', x + W, y - 3, { color: HY.dim, align: 'right' }); this.rect(x + W - 60, y - 11, 60, 10, { k: 'more', d: -1 }); }
-    if (first + fit < n) { uiText('more below', x + W, bot + 6, { color: HY.dim, align: 'right' }); this.rect(x + W - 60, bot - 2, 60, 10, { k: 'more', d: 1 }); }
+    if (first > 0) { uiText('more above', x + W, y - 3, { color: HY.dim, align: 'right' }); this.rect(x + W - 60, y - 11, 60, 10, { k: 'more', i: first - 1 }); }
+    if (first + fit < n) { uiText('more below', x + W, bot + 6, { color: HY.dim, align: 'right' }); this.rect(x + W - 60, bot - 2, 60, 10, { k: 'more', i: first + fit }); }
     if (n > fit) { const bh = Math.max(12, Math.round((bot - y) * fit / n)), by = y + Math.round((bot - y - bh) * first / Math.max(1, n - fit)); uiBox(x - 6, y, 1, bot - y, '#2a2022'); uiBox(x - 7, by, 3, bh, HOT[2]); }
     this.card(T, who, x + W + 16, y, 200, bot - y, rows[T.sel], open);
   },
@@ -721,7 +740,10 @@ const G2 = {
           g.restore();
         }
         // where a dragged skill would land: the slot under the cursor glows
-        if (D && D.moved && col === 1 && mouseIn(rx, ry, W + 8, rh) && D.from === 0 && (e.slot === 'ult') === D.ult) { g.save(); g.globalAlpha = 0.5; slab(g, rx - 2, ry - 1, W + 12, rh + 2, 6, HOT[1]); g.restore(); }
+        if (D && D.moved && col === 1 && D.from === 0 && (e.slot === 'ult') === D.ult &&
+            D.x >= rx && D.x < rx + W + 8 && D.y >= ry && D.y < ry + rh) {
+          g.save(); g.globalAlpha = 0.5; slab(g, rx - 2, ry - 1, W + 12, rh + 2, 6, HOT[1]); g.restore();
+        }
         this.rect(rx, ry, W + 8, rh, { k: 'row', i, col, id: e.id, ult: !!e.ult, key });
       });
       if (!C.length && col === 0) uiWrap('Every skill they know is equipped. New skills come with levels.', cx + 4, top + 12, W - 8, { color: HY.faint });
@@ -822,6 +844,7 @@ const CampSkills = {
     UIA.v['town.screen'] = undefined; Sfx.play('ui');
   },
   shut() {
+    uiClearTargets();
     if (G2.only === 'skills') for (const k of runKinds(Run.s)) for (const id of ARTS[k] ? ARTS[k].skills.concat(ARTS[k].ults) : []) if (Fresh.is('art.' + k + '.' + id) && artsKnown(k, id)) Fresh.look('art.' + k + '.' + id);
     Fresh.clear(); this.on = false; this.hold = null; G2.only = null; G2.drag = null; Bank.who = 'hero'; },
   back() { this.shut(); Sfx.play('uiBack'); UIA.v['run.screen'] = RunUI.n = (RunUI.n || 0) + 1; UIA.t['run.screen'] = UIA.now() - 0.1; return true; },
@@ -838,11 +861,6 @@ if (typeof RunUI !== 'undefined') (function () {
   RunUI.click = function (x, y, button) { return C.on ? G2.down(C, x, y, button) : b.click.call(this, x, y, button); };
   RunUI.draw = function (t) { return C.on ? withTheme(Bank.who, () => G2.draw(C, t)) : b.draw.call(this, t); };
   RunUI.open = function (mode) { if (C.on) C.shut(); return b.open.call(this, mode); };
-  window.addEventListener('mouseup', e => {
-    if (e.button !== 0 || !G2.drag || !C.on || App.screen !== 'run') return;
-    if (gameWindowOpen()) { G2.drag = null; return; }
-    G2.up(C, G2.drag.x, G2.drag.y);
-  });
 })();
 
 // (plan 41) a fighter's page in the run menu (PARTY) takes their colours too

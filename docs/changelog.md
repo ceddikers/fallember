@@ -4,6 +4,38 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="lighter-in-the-browser-2026-12-30"></a>
+## Lighter and smoother in the browser (2026-12-30, online)
+
+The user: "i noticed the game feels a little.. heavy? on browser - any way to fix that?", then "is there any way we could make the entier game load at the start so its smooth the entire time" and "Goal is 60fps if possible but if we need to cut some stuff let me know".
+The look, the sounds, the numbers and how presses are judged are meant to be exactly as before.
+
+- **Only what is near is painted ahead.** The game painted all 181 battlefields from the moment the page opened, for over a minute. Now it paints the ones that can come next: this act's, its pair moves', the next act's, then the secret fights'. In town: where the road leads, and the Yard. In the Arena: this round and the next (`js/ahead.js`, `js/fieldwork.js`).
+- **An act is ready before it starts.** If its places aren't done yet, a short screen says "Getting <act> ready", for 9 seconds at most. The song plays on meanwhile. Whatever is still missing after that is painted when it's needed, as before.
+- **Fighters who are only waiting give way when time is short.** If everybody fits in the time a picture has, everybody is painted for it, as before. If not, whoever has waited longest and moves most goes first, and a big movement is never held back. Whoever acts, is hit, blocks, runs, falls, arrives or changes stance is always painted (`js/still.js`).
+- **Even pictures on fast screens.** On 120 Hz and above, when a picture takes too long for every turn of the screen, the game draws every second one, evenly, never fewer than about 58 a second by choice (`js/pace.js`).
+- **Effect layers nothing was drawn on are skipped,** and each layer has its own canvas (`js/lens.js`). Cloth is painted faster, dot for dot the same (`prRibbon` in `js/hero.js`).
+- **The fight's interface** makes about a third of the drawing calls it did. A fighter's statuses are worked out once a picture (`js/hudonce.js`), status icons and small ornaments are kept as pictures.
+- **Codex made other parts faster the same afternoon** (the `perf1` versions: outlines, the beasts' bodies, text widths, the tilted menu, the blur). Where both had done the same thing, its version stayed.
+- **To compare:** `?still=old` and `?pace=old` in the address turn those two off.
+
+**Measured** (three Tuskers, old and new running at the same time on the same busy computer): the menu went from 42 to 67 pictures a second (a picture took 22 ms, now 13), the fight from 34 to 46 (27 ms, now 19). Running alone at a quieter moment, the fight went from 42 to 56. The computer was at least 1.4 times slower than at its best during all of this, so a quiet one should do better.
+
+**Nothing visible was cut.** What each cut would gain in a fight: attackers painted 30 times a second 6%, panels 30 times a second 6%, sparks and effects 2%, moving scenery 1%, cloth, light and blur nothing measurable. None is worth it.
+
+**Checked:** whole pictures old against new in seven fights and 74 screens of the menus, the road and the town (the same, apart from the browser's own rounding of 1 in 255 and sparks that vary by themselves; one fight again after joining it with Codex's work), 310 characters in 6,131 poses, key timing of all four fighters, the moment and place hits land, no flicker, and two independent reviews whose eight findings are fixed. **Not checked:** a whole playthrough by hand, and a slower computer than this one.
+
+**To check:** do fights feel smoother, above all long ones with many effects? Does anybody waiting ever look jerky? Does the "Getting ready" screen come up too often, or at a bad moment?
+
+**Went online with it, all by Codex** (word for word in docs/codex-notes-2026-12-30.md):
+
+- **Between fights:** entrances and exits take less time, intro sounds keep to the fight's clock, holding the mouse speeds up a pause, and a press never picks a choice you can't see yet.
+- **After a boss:** the scene, the fall, the experience and the rewards follow each other without gaps. Continue brings back a won act's scene, loot and boon choice, and an interrupted ending.
+- **Fight menu:** the row under the pointer stays the chosen one, clicking the move's name confirms it, and the Ultimate's fire moves with its button.
+- **Screens:** scrolling, dragging and going back in gear, boons, map and town follow what is on the screen.
+- **Open Sea:** a completely Clean attack resets The Eight at one Stroke too. Burning elites there have 20% more HP instead of 35%.
+- **Back Soon** no longer uses up The Kite on the Ridge.
+
 <a id="follow-up-equipment-2026-12-29"></a>
 ## Seven pieces of equipment for follow-ups (2026-12-30, online)
 

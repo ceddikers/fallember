@@ -77,7 +77,16 @@ const SceneB = Object.assign(Object.create(Crossroads), {
   rate() { return typeof Options !== 'undefined' && Options.open ? 0 : 1; },
   tick() {
     const dt = clamp(App.wall - this.w0, 0, 0.1); this.w0 = App.wall;
-    this.tc += this.readStep(this.tc, dt * this.rate());
+    const step = dt * this.rate();
+    // Only the closing fade follows out. Leave dialogue, prompts and
+    // authored pauses alone, even when a scene has several parts.
+    if (this.tc >= this.out && this.len > this.out && typeof Cutscene !== 'undefined' && Cutscene.anim === this) {
+      const span = this.len - this.out, left = this.len - this.tc;
+      this.tc += step * Math.max(1, span / (uiMotion() ? 0.42 : 0.1));
+      // At low frame rates the entire reduced-motion fade can fit in one
+      // tick. Paint its last frame before end() hands the canvas on.
+      if (left > span * 0.08 && this.tc >= this.len) { this.tc = this.len; return; }
+    } else this.tc += this.readStep(this.tc, step);
     if (this.phase && this.tc >= this.len) this.end();
   },
 
@@ -244,8 +253,13 @@ const SceneB = Object.assign(Object.create(Crossroads), {
     }
     r2Keys([['SPACE', 'next'], ['SHIFT', 'skip']], AW - 10, Math.max(6, Math.round(BAR / 2) + 4));
     // up out of black at the start, down into it at the end
-    const dark = Math.max(1 - smooth((t - 0.2) / 1.4), smooth((t - this.out) / (this.len - this.out)));
+    const dark = this.sceneShade(t);
     if (dark > 0.004) { g.save(); g.globalAlpha = dark; uiBox(0, 0, AW, AH, '#05040a'); g.restore(); }
+  },
+  sceneShade(t) {
+    const live = typeof Cutscene !== 'undefined' && Cutscene.anim === this;
+    const opening = live ? (uiMotion() ? 1 - smooth(t / 0.65) : 0) : 1 - smooth((t - 0.2) / 1.4);
+    return Math.max(opening, smooth((t - this.out) / (this.len - this.out)));
   },
 
   // ---------------------------------------------------------------- keys and the mouse

@@ -21,6 +21,15 @@ const FieldPics = (v, K, f, n = 0) => {
   if (Object.getPrototypeOf(v) === Object.prototype) for (const k in v) if (v[k] && typeof v[k] === 'object') v[k] = FieldPics(v[k], K, f, n + 1);
   return v;
 };
+// A field can reuse its background as an animation frame. Transferring a canvas
+// empties it, so the stage and all its moving parts must share one conversion.
+const fieldLayers = (stage, props, K, convert) => {
+  const seen = new Map();
+  const pic = src => { if (!seen.has(src)) seen.set(src, convert(src)); return seen.get(src); };
+  const bg = pic(stage.bg), front = pic(stage.front);
+  FieldPics(props, K, pic);
+  return { bg, front, seen };
+};
 if (typeof document === 'undefined') {
   // ---------------------------------------------------------------- the worker
   self.window = self;
@@ -43,11 +52,9 @@ if (typeof document === 'undefined') {
       Stage.field = null; Stage.use(id);
       const C = Stage.cache[id], props = {};
       for (const k in F) if (k !== 'keep' && typeof F[k] !== 'function' && text(F[k]) !== was[k]) props[k] = F[k];          // what painting wrote on the field: its lanterns, its lights, a sky mask
-      const pic = c => { c.getContext('2d'); return c.transferToImageBitmap(); }, bg = pic(C.bg), front = pic(C.front), own = [], seen = new Map();
-      // (a canvas can't be sent as it is: its picture can. The same one twice is sent once)
-      FieldPics(props, OffscreenCanvas, c => { if (!seen.has(c)) { const b = pic(c); seen.set(c, b); own.push(b); } return seen.get(c); });
+      const { bg, front, seen } = fieldLayers(C, props, OffscreenCanvas, c => { c.getContext('2d'); return c.transferToImageBitmap(); });
       delete Stage.cache[id];
-      self.postMessage({ id, bg, front, wounds: C.wounds, props, keep: F.keep || null }, [bg, front, ...own]);
+      self.postMessage({ id, bg, front, wounds: C.wounds, props, keep: F.keep || null }, [...seen.values()]);
     } catch (err) { self.postMessage({ id, fail: err.message }); }
   };
 } else {
@@ -70,7 +77,9 @@ if (typeof document === 'undefined') {
       } catch (e) { this.w = null; this.state = 'doors'; }
     },
     // the fields not painted yet, this act's first
+    // (2026-12-30) only those that can come up from where the player is now (js/ahead.js), not all 181
     left() {
+      if (typeof Ahead !== 'undefined') try { return Ahead.list().filter(id => !Stage.cache[id]); } catch (e) { if (!this.sad) { this.sad = true; console.error(e); } }          // (then all of them, as before)
       const A = typeof actOf === 'function' && typeof Run !== 'undefined' && Run.s ? actOf(Run.s) : null, L = A ? [A.field, A.elite, A.bossField] : [];
       return [...new Set(L.concat(Object.keys(FIELDS)))].filter(id => FIELDS[id] && !Stage.cache[id]);
     },
@@ -78,27 +87,36 @@ if (typeof document === 'undefined') {
       if (!this.w || this.busy) return;
       const id = this.left().find(k => !this.failed[k]);
       if (id) { this.busy = id; this.w.postMessage({ id }); }
-      else { this.w.terminate(); this.w = null; this.state = 'doors'; }          // all done: anything it couldn't paint waits for a door
+      else if (typeof Ahead === 'undefined') { this.w.terminate(); this.w = null; this.state = 'doors'; }          // all done: anything it couldn't paint waits for a door. (With js/ahead.js it stays for what comes next: frame() asks)
     },
     take(m) {
       this.busy = null;
       if (m.fail) { this.failed[m.id] = m.fail; console.warn('field ' + m.id + ' not painted aside: ' + m.fail); }
-      else if (!Stage.cache[m.id]) {          // (the game may have needed it first, and painted it itself)
-        const F = FIELDS[m.id], pic = b => { const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); return c; };
-        const same = new Map(); FieldPics(m.props, ImageBitmap, b => { if (!same.has(b)) { same.set(b, pic(b)); b.close(); } return same.get(b); });
-        Object.assign(F, m.props);
-        if (Array.isArray(m.keep) && F.keep) m.keep.forEach((v, i) => { F.keep[i].length = 0; for (const q of v) F.keep[i].push(q); });
-        Stage.cache[m.id] = { bg: pic(m.bg), front: pic(m.front), wounds: m.wounds };
+      else {
+        const cached = Stage.cache[m.id];          // the game may have painted it first
+        const { bg, front, seen } = fieldLayers(m, m.props, ImageBitmap, b => {
+          if (cached) return null;
+          const c = document.createElement('canvas'); c.width = b.width; c.height = b.height;
+          c.getContext('2d').drawImage(b, 0, 0);
+          return c;
+        });
+        for (const b of seen.keys()) b.close();
+        if (!cached) {
+          const F = FIELDS[m.id];
+          Object.assign(F, m.props);
+          if (Array.isArray(m.keep) && F.keep) m.keep.forEach((v, i) => { F.keep[i].length = 0; for (const q of v) F.keep[i].push(q); });
+          Stage.cache[m.id] = { bg, front, wounds: m.wounds };
+        }
       }
-      if (m.bg) { m.bg.close(); m.front.close(); }
       this.next();
     },
     // (2026-12-24) a boss's own pictures, small ones, painted one every third frame while the talk before the fight is on: all together at its first frame they were half a second of black
-    small: [], smallN: 0, ahead(L) { this.small.push(...L); },
+    idle: 0, small: [], smallN: 0, ahead(L) { this.small.push(...L); },
     // after each frame: without a worker, one field in the frame the doors have just met (nothing is moving to be stopped)
     doorWas: false,
     frame() {
       if (this.state === 'off' && Sfx.ac) this.start();
+      if (this.w && !this.busy && ++this.idle % 20 === 0) this.next();
       if (this.small.length && ++this.smallN % 3 === 0) this.small.shift()();
       const shut = !!UIA.wipeSnap, met = this.doorWas && !shut; this.doorWas = shut;
       if (met && this.state === 'doors' && this.left().length) Stage.warmOne(this.left()[0]);

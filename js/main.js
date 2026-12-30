@@ -32,14 +32,17 @@ function startRunFight(def, seed, mods, kind) {
   beginFight(def, seed, mods);
 }
 function beginFight(def, seed, mods) {
-  const snap = introSnap();          // (v0.34.0) the screen it came from, before the fight draws over it
+  const faded = typeof Cutscene !== 'undefined' && Cutscene.leaving?.faded;
+  const snap = faded ? null : introSnap();
+  uiClearTargets();
+  cancelMapDrag();
   if (typeof fieldFor === 'function') Stage.use(!App.runKind && App.fieldPick ? App.fieldPick : fieldFor(def, App.runKind));          // (v0.36.0) where it happens (v0.39.0: practice can pick one)
   if (def.bench && def.bench.length && App.runKind !== 'lesson') def = { ...def, swapHit: true };
   App.F = makeFight(def, { seed, windows: Settings.windows, hold: Math.max(0, Settings.offset) / 1000, mods, readT: readTime() });
   App.F.firstTry = (kind, id) => !App.auto && App.runKind !== 'lesson' && !(Bank.story.tried && Bank.story.tried[kind + ':' + id]);          // (v0.59.1) a move's first try is forgiving
   App.acc = 0; App.overAt = 0; App.screen = 'fight'; App.lvGiven = false; LevelShow.on = false;
   View.reset(App.F); Fx.clear(); Menu.reset();
-  introStart(App.F, snap);
+  introStart(App.F, snap, faded);
 }
 
 // (v0.34.0) Into a fight. All on the fight clock, so Options pauses it like the rest of the fight.
@@ -55,18 +58,23 @@ function introSnap() {
   if (!c || !App.live || !uiMotion() || !c.width) return null;
   try { const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; s.getContext('2d').drawImage(c, 0, 0); return s; } catch (e) { return null; }
 }
-function introStart(F, snap) {
+function introStart(F, snap, faded = false) {
+  App.fresh = 0; App.fieldHeld = false;
   if (!App.live) return;          // (the checking tools start their fights straight away)
   if (!uiMotion()) { F.intro = { reduced: true, end: 0.4 }; F.gapT = 0.4; return; }
   const boss = F.units.find(u => u.side === 'enemy' && (KITS[u.kind].boss || (ARRIVE[u.kind] && ARRIVE[u.kind].star)));          // (plan 30: or a star entrance, the Rival's)
-  if (boss) { bossIntroStart(F, snap, boss); return; }
-  F.intro = Object.assign({ snap, from: App.burnFrom || [0.5, 0.5] }, INTRO); F.gapT = INTRO.end + 0.35;          // (a breath once all is in place)
-  F.gapT = Math.max(F.gapT, arriveStart(F, INTRO.open + 0.1) + 0.35);          // (plan 30) each foe comes on its own way
-  introSounds(() => { if (snap) { Sfx.play('ignite', INTRO.burn); Sfx.play('introBurn', INTRO.burn + 0.05); } });
+  if (boss) { bossIntroStart(F, snap, boss, faded); return; }
+  F.intro = Object.assign({ snap, from: App.burnFrom || [0.5, 0.5] }, INTRO);
+  F.gapT = Math.max(INTRO.end, arriveStart(F, INTRO.open + 0.1)) + 0.15;
+  App.fresh = 2;
+  if (snap) F.intro.cues = [[INTRO.burn, 'ignite'], [INTRO.burn + 0.05, 'introBurn']];
 }
-// (2026-12-13) Making a fight and drawing it the first time can take a fifth of a second. The opening's clock doesn't count
-// those two frames (frameBody), so it never skips ahead, and its sounds start after them, so they stay with the picture.
-function introSounds(f) { App.fresh = 2; App.freshDo = f; }
+// Keep each sound on the fight clock through pauses and fast-forward.
+function introTick(I, t) {
+  if (!I) return;
+  while (I.cues?.length && t >= I.cues[0][0]) Sfx.play(I.cues.shift()[1]);
+  if (I.snap && t >= (I.boss ? I.fall : I.gone + 0.25)) I.snap = I.soft = I.B = null;
+}
 
 // (v0.35.0) A boss gets its own way in, after FFX (a boss fight comes on with a slow blur, not the shatter) and
 // Expedition 33 (the world turns dreamlike before the fight). The user: "i want the boss fight to have a special
@@ -81,19 +89,27 @@ const BOSS_INTRO = { slash: 1.1, fall: 2.1, open: 1.6, sweep: 2.1, pull: 3.1, hu
 const BOSS_ROAR = {
   shellbeast: { keys: [[1.95, 'Uroar1', 0.35], [2.55, 'Uroar', 0.45, 'out'], [3.4, 'UroarF', 0.5], [4.2, null, 0.5]], sfx: 'sbRoar', at: 2.6 },
 };
-function bossIntroStart(F, snap, boss) {
+function bossIntroStart(F, snap, boss, faded = false) {
   const I = F.intro = Object.assign({ snap, boss: true, foe: boss }, BOSS_INTRO);
+  // An animated scene already went to black. Open directly onto the boss
+  // instead of spending the heartbeat and vortex on an empty picture.
+  if (faded) {
+    I.lead = I.open - 0.14;
+    for (const k of ['open', 'fall', 'sweep', 'pull', 'hud', 'end']) I[k] -= I.lead;
+  }
   // (plan 30) a boss with its own entrance: it plays as the light opens, and the pull back waits for it
   const BA = ARRIVE[boss.kind];
   if (BA) { const late = Math.max(0, I.open + 0.05 + BA.len + 0.25 - I.pull); I.pull += late; I.hud += late; I.end += late; }
   const last = arriveStart(F, I.open + 0.05, boss);
-  F.gapT = Math.max(I.end, last) + 1.0;          // the banner has its moment before anyone moves
+  F.gapT = Math.max(I.end, last) + 0.65;
   const R = BA ? null : BOSS_ROAR[boss.kind];
-  introSounds(() => {
-  if (snap) { Sfx.play('thud', 0.05); Sfx.play('thud', 0.55); Sfx.play('whoosh', I.slash); Sfx.play('whoosh', I.slash + 0.25); Sfx.play('ultBoom', I.open - 0.03); }          // (v0.40.0: the swirl, and its flash)
-  if (R) Sfx.play(R.sfx, R.at); else if (!BA) Sfx.play('thud', I.open + 0.4);
-  });
-  if (!BA) View.shake = { t0: (R ? R.at : I.open + 0.4) + 0.1, amp: 2, len: 0.6 };          // the ground shakes as it roars
+  App.fresh = 2;
+  I.cues = snap ? [[0.05, 'thud'], [0.55, 'thud'], [I.slash, 'whoosh'], [I.slash + 0.25, 'whoosh'], [I.open - 0.03, 'ultBoom']] : [];
+  if (!BA) {
+    const at = R ? R.at - (I.lead || 0) : I.open + 0.4;
+    I.cues.push([at, R ? R.sfx : 'thud']);
+    View.shake = { t0: at + 0.1, amp: 2, len: 0.6 };
+  }
 }
 // (plan 30) When each foe comes on: the first at t0 (the boss, if there is one, first of all), the rest 0.24 s apart.
 // A foe with no entrance of its own is simply there. A foe that drops in later (the Hunter) keeps its own way in.
@@ -111,7 +127,7 @@ function bossIntroPose(F, v, t) {
   const I = F && F.intro, R = I && I.boss && v.u === I.foe && !ARRIVE[v.u.kind] && BOSS_ROAR[v.u.kind];
   if (!R || t >= I.end) return null;
   const A = v.art, K = R.keys.map(k => ({ t: k[0], pose: k[1] || A.rest, in: k[2], ease: k[3] }));
-  return Object.assign({}, poseAt(K, A.poses, A.rest, t));
+  return Object.assign({}, poseAt(K, A.poses, A.rest, t + (I.lead || 0)));
 }
 // The camera on the way in to a boss: close on it as the dark opens, drifting in as it roars, then all the way out.
 function bossIntroCam(F, t) {
@@ -198,7 +214,10 @@ function introCam(F, t) {
 function introDrawUI(F, t) {
   const I = F && F.intro;
   if (!I || t >= (I.reduced ? I.end : 0.9)) return;
-  if (I.boss) return;          // (v0.40.0) the boss's swirl covers the screen itself, and opens out of its flash
+  if (I.boss) {
+    if (I.lead && t < I.fall) uiBox(0, 0, AW, AH, 'rgba(5,4,10,' + (1 - smooth(t / I.fall)).toFixed(3) + ')');
+    return;
+  }
   if (I.reduced) { uiBox(0, 0, AW, AH, 'rgba(11,8,9,' + (1 - smooth(t / I.end)).toFixed(3) + ')'); return; }
   uiBox(0, 0, AW, AH, 'rgba(11,8,9,' + ((I.snap ? 0.6 : 1) * (1 - smooth(clamp((t - 0.2) / 0.7, 0, 1)))).toFixed(3) + ')');
 }
@@ -337,7 +356,7 @@ const FF_RATE = 3;
 const FF_TALK = 0.18;
 function talkTick() {
   const cut = App.screen === 'cutscene' && Cutscene.P, camp = App.screen === 'run' && RunUI.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on;
-  if (!cut && !camp || Options.open || Glossary.open) return;
+  if (!cut && !camp || gameWindowOpen() || Coach.on || screenInputCovered()) return;
   if (camp && CampTalk.beats?.advance) { CampTalk.gestureTick(); return; }
   // Auto text and a held advance button must leave bond answers to the player.
   if (camp && CampTalk.kind === 'talk' && CampTalk.lines[CampTalk.i]?.ask) return;
@@ -350,8 +369,17 @@ function talkTick() {
   if (App.wall > done + 1.1 + L.text.length * 0.03 && App.wall - (App.talkAt || 0) > 0.5) press();
 }
 function fastForward(F) {
-  if (!App.actHeld || !F || F.drill || Menu.mode || LevelShow.on || Options.open || Tutorial.on()) return false;
+  if (!(App.actHeld || App.fieldHeld) || !F || F.drill || F.phase === 'menu' || Menu.mode || LevelShow.on || gameWindowOpen() || Coach.on || Tutorial.on()) return false;
   return !pressesDue(F);
+}
+function advanceFightClock(F, dt) {
+  let boosted = fastForward(F);
+  App.acc += dt * View.rate(F.t + App.acc) * (boosted ? FF_RATE : 1);
+  while (App.acc >= STEP) {
+    F.step(); App.acc -= STEP;
+    // A long frame can span the end of a gap and the start of a timed block.
+    if (boosted && !fastForward(F)) { App.acc /= FF_RATE; boosted = false; }
+  }
 }
 // an attack is under way that still has a press (or a block) to come
 // an enemy's health as its bar shows it: a follow-up's damage is counted as it sets off, and shown as it lands (js/followfx.js)
@@ -390,17 +418,18 @@ function frameBody(now) {
     if (App.screen === 'run' && RunUI.travel && App.wall - RunUI.travel.t0 >= RunUI.travel.end) RunUI.arrive();          // (v0.84.0) the walk to a stop ends here too, drawn or not
     return;          // (2026-12-13: the fields painted ahead here stopped every cutscene for half a second, over and over: js/fieldwork.js now)
   }
-  if (App.fresh > 0) { dt = Math.min(dt, 1 / 60); if (--App.fresh === 0 && App.freshDo) { const f = App.freshDo; App.freshDo = null; f(); } }          // (introSounds)
+  if (App.fresh > 0 && dt > 0) { dt = Math.min(dt, 1 / 60); App.fresh--; }
   const F = App.F;
   // the fight clock runs at the view's rate: real time, except in a counter's slow motion
-  const ff = fastForward(F) ? FF_RATE : 1;          // (v0.56.0) Space held where nothing can be pressed
-  App.wall += dt; App.acc += dt * View.rate(F.t + App.acc) * ff;
-  while (App.acc >= STEP) { F.step(); App.acc -= STEP; }
+  App.wall += dt;
+  advanceFightClock(F, dt);
   App.sync.real = now; App.sync.fight = F.t + App.acc; App.sync.rate = View.rate(App.sync.fight) * (fastForward(F) ? FF_RATE : 1);
   const t = F.t + App.acc;
+  introTick(F.intro, t);
   if (F.drill) return YardDrill.update(F, t);
   if (F.over && !App.overAt) {
     App.overAt = App.wall;
+    F.overClock = { start: F.t };
     // (v0.62.0) what they did toward new ways to fill the ultimate; a way learned just now is said over their head
     for (const [kind, mode] of odLearn(F)) { const u = F.units.find(q => q.side === 'hero' && q.kind === kind); if (u && View.num) View.num(u, null, 0, 'NEW ULTIMATE CHARGE: ' + OD_MODES[mode].name.toUpperCase(), 'word', F.t + 0.6); }
     Bank.learn(F);
@@ -409,6 +438,7 @@ function frameBody(now) {
   Coach.update(F);          // (v0.59.0) a new member's lesson, in their first fight
   Menu.update();
   View.update(t);
+  if (F.over && !F.nobFake && F.overClock?.wait == null) overWait(F);
   if (typeof Away === 'undefined' || !Away.blind()) render(t);
   // End the celebration through the same handler as Space. Only the banner
   // advances itself. A level, a learned move or a reward still owns its input.
@@ -424,14 +454,28 @@ function frameBody(now) {
 function gameWindowOpen() {
   return Options.open || Glossary.open || Confirm.open || (typeof Naming !== 'undefined' && Naming.open);
 }
-function drawGameWindows() {
+function cancelMapDrag() {
+  if (!App.mapDrag) return;
+  if (App.mapDrag.axis) App.canvas.style.cursor = App.mapDrag.cursor;
+  App.mapDrag = null;
+}
+// The battle clock stops while a window is open. Composite it above even a
+// completely opaque, paused map burn or boss intro, without replaying the cover.
+function finishScene(ctx, F = null, t = 0) {
+  uiWipeDraw();
+  if (F) introDrawUI(F, t);
+  uiEnd(ctx);
+  if (F) introBurnDraw(ctx, F, t);
   if (!gameWindowOpen()) return;
-  if (App.mapDrag) { App.mapDrag = null; App.canvas.style.cursor = ''; }
+  uiBegin();
+  uiClearTargets();
+  cancelMapDrag();
   if (typeof G2 !== 'undefined') G2.drag = null;
   if (Glossary.open) Glossary.draw();
   else if (Options.open) Options.draw();
   if (Confirm.open) Confirm.draw();
   if (typeof Naming !== 'undefined' && Naming.open) Naming.draw();
+  uiBlit(ctx);
 }
 
 // Between a run's fights: the stage, dimmed, under the run's screens.
@@ -440,11 +484,16 @@ function renderRun() {
   if (App.screen === 'town') Street.render();          // in town the street is the scene, under its screens too
   else if (App.screen === 'title' || App.screen === 'cutscene') {
     const scene = App.screen === 'cutscene' && Cutscene.anim;
-    if (scene) scene.draw(App.ctx);
+    if (scene) {
+      // Scenes blit their own text. Apply the transition once, after the
+      // shared controls and before any open window.
+      UIA.inScene = true;
+      try { scene.draw(App.ctx); } finally { UIA.inScene = false; }
+    }
     uiBegin();
     if (App.screen === 'title') Title.draw(App.wall);
     else if (!scene) Cutscene.draw(App.wall);
-    drawGameWindows(); uiWipeDraw(); uiEnd(App.ctx); return;
+    finishScene(App.ctx); return;
   }
   else if (App.screen === 'run' && RunUI.mode === 'event' && typeof RoadEv !== 'undefined' && RoadEv.phase === 'scene') RoadEv.scene().draw(App.ctx);          // (v0.65.0) Sable's crossroads, played as a scene
   else if (App.screen === 'run' && RunUI.mode === 'rest') { if (typeof CampTalk !== 'undefined' && CampTalk.on && CampTalk.kind === 'scene') CampTalk.drawScene(App.ctx); else Camp.draw(App.ctx, App.wall); }      // (v0.24.1) the campfire (js/camp.js); (v0.45.0) its scenes (js/camptalk.js)
@@ -460,9 +509,7 @@ function renderRun() {
   if (App.screen === 'town') Town.draw(App.wall); else RunUI.draw(App.wall);
   if (typeof Coach !== 'undefined') { Coach.runUpdate(); Coach.draw(App.wall); }
   if (typeof GlossNote !== 'undefined' && !Glossary.open) GlossNote.draw(App.wall);          // (v0.86.0) "Burn added to the Glossary"          // (v0.86.0, plan 34) lessons on the run's screens and in town
-  drawGameWindows();
-  uiWipeDraw();
-  uiEnd(App.ctx);
+  finishScene(App.ctx);
 }
 
 function render(t) {
@@ -493,11 +540,7 @@ function render(t) {
   if (!App.noHud && !Options.open && !Glossary.open && !Confirm.open && !(typeof Coach !== 'undefined' && Coach.on) && !LevelShow.on && !App.F.over && !App.F.act) Tips.draw();
   // (2026-12-13) another window is in front and an attack wants a press: the fight waits, and says so
   if (!App.noHud && typeof Away !== 'undefined' && Away.holds()) uiText('Waiting for you. Click here to go on.', AW / 2, 190, { font: 'M', n: 1, color: HY.cream, edge: 'line', align: 'center' });
-  drawGameWindows();
-  uiWipeDraw();
-  introDrawUI(App.F, t);
-  uiEnd(App.ctx);
-  introBurnDraw(App.ctx, App.F, t);
+  finishScene(App.ctx, App.F, t);
 }
 
 // ---------------------------------------------------------------- HUD
@@ -529,6 +572,9 @@ function plateMark(x, y, n, on) {
   uiText(String(on ? n : 0), x + 8, y + 6, { color: on ? '#dfe6f4' : '#7a7480', edge: 'line' });
 }
 
+// A timed press owns the whole field except for the visible drill controls.
+function fightTakesPress(F) { return F.act && !Menu.mode && !F.drill && !F.over && !LevelShow.on; }
+
 function drawHud(t) {
   const F = App.F, G = UI.g;
   // While a counter or an ultimate has the camera the whole interface gets out of the way (v0.8.5 put
@@ -536,14 +582,15 @@ function drawHud(t) {
   // names and health over the enemies go.
   // (v0.61.0) the user: "when a fight is won, the bottom left menu goes away like character status, action bar, etc. like clear
   // the screen basically": a won fight puts it all away (VICTORY and the level-ups have the screen to themselves)
-  const endK = F.over === 'won' && App.overAt ? clamp((App.wall - App.overAt - 0.3 - fuWait(F)) / 0.35, 0, 1) : 0;
+  const afterHit = F.fuWon && F.overClock ? t - F.overClock.start - F.fuWon : App.wall - App.overAt;
+  const endK = F.over === 'won' && App.overAt ? clamp((afterHit - 0.3) / 0.35, 0, 1) : 0;
   const cam = View.camNow || View.camera(t), cutK = Math.max(HeroFx.cut(t), View.slowK(t), typeof finHide === 'function' ? finHide(F, t) : 0, introHide(F, t), endK, View.sceneHide ? View.sceneHide(F, t) : 0), hide = uiMotion() ? cutK : cutK > 0 ? 1 : 0;
   const offTop = -Math.round(hide * 54), offBot = Math.round(hide * 76);
   G.save(); G.translate(0, offBot);
   const timing = Settings.practice && !F.over && !LevelShow.on;
   // During a timed action a click is a press. Clear the dormant buttons until
   // they accept clicks again, keeping health and the optional readout in place.
-  const pressing = F.act && !Menu.mode && !F.drill && !F.over;
+  const pressing = fightTakesPress(F);
   if (!timing && !pressing) uiText(VERSION, AW - 7, AH - 7, { color: HY.body, edge: 'line', align: 'right' });
   const keysEnd = pressing ? 0 : uiKeys(F.drill ? [['ESC', 'options'], ['R', 'retry'], ['T', 'attacks'], ['P', 'timings']]
     : App.runKind === 'lesson' ? [['ESC', 'options'], ['P', 'timings'], ['M', 'sound']]
@@ -569,7 +616,13 @@ function drawHud(t) {
     const boss = F.units.find(u => u.side === 'enemy' && KITS[u.kind].boss), a = F.act;
     let text = null, k = 0, sub = null, hot = false;
     const bt = F.t - (F.intro ? F.intro.end - 0.2 : 0);          // (v0.34.0) after the opening
-    if (boss && !F.drill && !Menu.mode && !a && bt >= 0 && bt < 2.6) { const act = typeof ACTS !== 'undefined' && typeof Run !== 'undefined' && Run.s && ACTS[Run.s.act]; text = (KITS[boss.kind].title || boss.name).toUpperCase(); k = bt / 2.6; sub = typeof HRS !== 'undefined' && HRS[boss.kind] ? HRS_WORD[HRS[boss.kind].h] : Run.s && Run.s.label ? Run.s.label : act && act.name ? 'AREA ' + (act.area || 1) + ' · ' + act.name.toUpperCase() : null; }
+    if (boss && !F.drill && !Menu.mode && !a && bt >= 0 && bt < 2.6) {
+      const run = App.runKind && App.runKind !== 'lesson' && Run.s;
+      const act = run && typeof ACTS !== 'undefined' && ACTS[run.act];
+      text = (KITS[boss.kind].title || boss.name).toUpperCase(); k = bt / 2.6;
+      sub = typeof HRS !== 'undefined' && HRS[boss.kind] ? HRS_WORD[HRS[boss.kind].h] :
+        run && run.label ? run.label : act && act.name ? 'AREA ' + (act.area || 1) + ' · ' + act.name.toUpperCase() : null;
+    }
     else if (a && a.move.banner && a.actor.side !== 'enemy' && F.t - (a.up0 ?? a.t0) < 2.4 && F.t - (a.up0 ?? a.t0) > 0.5) {
       text = a.move.name.toUpperCase(); k = (F.t - (a.up0 ?? a.t0) - 0.5) / 1.9; hot = true;
       if (a.actor.side === 'enemy' && Settings.foeTells !== false && typeof foeTell === 'function') sub = foeTell(a);          // (2026-12-10) its line of words
@@ -1042,6 +1095,10 @@ function odRing(u, cx, cy, t) {
   }
 }
 function gaugeDiamond(cx, y, C, hot) {
+  if (UI.g.globalAlpha === 1) {          // (2026-12-30: kept as a picture, as are the status icons below)
+    UI.g.drawImage(uiArt('gem' + (!C ? '' : hot ? 'hot' : C.join()), 5, 5, R => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) <= 2) R(i + 2, j + 2, 1, 1, !C ? (Math.abs(i) + Math.abs(j) === 2 ? '#3a3040' : '#14101a') : hot ? '#ffffff' : i === 0 && j === 0 ? C[4] : Math.abs(i) + Math.abs(j) === 2 ? C[1] : j < 0 || i < 0 ? C[3] : C[2]); }), Math.round(cx) - 2, Math.round(y) - 2);
+    return;
+  }
   const D = [[0, -2], [-1, -1], [0, -1], [1, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]];
   for (const [i, j] of D) uiPx(cx + i, y + j, !C ? (Math.abs(i) + Math.abs(j) === 2 ? '#3a3040' : '#14101a') : hot ? '#ffffff' : i === 0 && j === 0 ? C[4] : Math.abs(i) + Math.abs(j) === 2 ? C[1] : j < 0 || i < 0 ? C[3] : C[2]);
 }
@@ -1150,9 +1207,17 @@ const STATUS_ART = {
   upLock: { pal: { a: '#ffffff', b: '#ffd860', c: '#f07818', d: '#a8b4c4' }, rows: ['...c...', '..cbc..', '.cbbbc.', '.cbabc.', '.cbabc.', 'ddddddd', '.ddddd.'] },
   upSun: { pal: { a: '#ffffff', b: '#ffe08a', c: '#f0a830' }, rows: ['...c...', '.c...c.', '..bbb..', 'cbbabbc', '.bbabb.', 'ccccccc', '.......'] },
 };
+const STATUS_PIC = new WeakMap();
 function statusIcon(id, cx, y) {
-  const A = STATUS_ART[id] || STATUS_ART.studied || Object.values(STATUS_ART)[0], R = A.rows,          // (2026-12-23: one with no picture never stops the frame)
-    at = (i, j) => j >= 0 && j < 7 && i >= 0 && i < 7 && R[j][i] !== '.';
+  const A = STATUS_ART[id] || STATUS_ART.studied || Object.values(STATUS_ART)[0], R = A.rows;          // (2026-12-23: one with no picture never stops the frame)
+  if (UI.g.globalAlpha === 1) {
+    let c = STATUS_PIC.get(A); if (!c) { const g = UI.g; c = document.createElement('canvas'); c.width = c.height = 9; UI.g = c.getContext('2d'); try { statusDots(A, R, 4, 4); } finally { UI.g = g; } STATUS_PIC.set(A, c); }
+    UI.g.drawImage(c, Math.round(cx) - 4, Math.round(y) - 4); return;
+  }
+  statusDots(A, R, cx, y);
+}
+function statusDots(A, R, cx, y) {
+  const at = (i, j) => j >= 0 && j < 7 && i >= 0 && i < 7 && R[j][i] !== '.';
   for (let j = -1; j <= 7; j++) for (let i = -1; i <= 7; i++) if (!at(i, j) && (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1))) uiPx(cx - 3 + i, y - 3 + j, '#0a0607');
   for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (at(i, j)) uiPx(cx - 3 + i, y - 3 + j, A.pal[R[j][i]]);
 }
@@ -1515,6 +1580,7 @@ function drawStrip(t) {
   // (your next turn is drawn last, over the cards it passes)
   list.forEach((u, i) => { if (i !== nextI) card(u, i); });
   if (nextI > 0) card(list[nextI], nextI);
+  if (typeof FuNext !== 'undefined') FuNext.draw(x0, y + 14);          // (js/followup-next.js) who will follow this attack
   if (!choosing) return;
   // the ghosts: each pushed enemy, small and faint, under the place it keeps if the press is missed
   const ay = y + 30, cx = i => xs[i] + (i ? S : B) / 2 + 2;
@@ -1550,7 +1616,7 @@ const Menu = {
   // (v0.32.0) each character's last command and skill (FF and DQ remember them per character): mem[unit id]
   mem: {}, memFor: null,
   nameHits: [],
-  reset() { this.nameHits.length = 0; this.mode = null; this.row = 0; this.skillRow = 0; this.pick = null; this.mem = this.mem || {}; this.memFor = null; },          // (v0.56.0: mem kept from fight to fight)
+  reset() { this.nameHits.length = 0; this.mode = null; this.row = 0; this.skillRow = 0; this.pick = null; this.ahead = null; this.mem = this.mem || {}; this.memFor = null; },          // (v0.56.0: mem kept from fight to fight)
   hero() { return App.F.turn; },
   skills() { return KITS[this.hero().kind].skills || []; },
   lore() { return KITS[this.hero().kind].lore || []; },          // (v0.44.0) the archer's lore, its own row
@@ -1609,7 +1675,7 @@ const Menu = {
     if (I.unstatic) return u.static ? '-' + u.static + ' Static, +' + Math.min(FOCUS_MAX - u.focus, u.static) + ' Focus' : 'no Static on them';
     return Object.keys(u.fx || {}).some(fxCurable) || u.slow || u.bleed ? 'cures their curable effects' : 'nothing to cure';
   },
-  sel() { return this.mode === 'more' ? this.moreRow : this.mode === 'items' ? this.itemRow : this.mode === 'lore' ? this.loreRow : this.mode === 'skills' ? this.skillRow : this.mode === 'swap' || this.mode === 'swapOut' ? this.subRow : this.row; },
+  sel(mode = this.mode) { return mode === 'more' ? this.moreRow : mode === 'items' ? this.itemRow : mode === 'lore' ? this.loreRow : mode === 'skills' ? this.skillRow : mode === 'swap' || mode === 'swapOut' ? this.subRow : this.row; },
   cur() { const r = this.rows(); return r[this.sel()]; },
   // what the highlighted choice would cost, for the Focus pips and the turn strip
   previewMove() { if (!this.mode || this.mode === 'analyze') return null; if (this.mode === 'target') return this.pick.move; const c = this.cur(); return c && c.move; },
@@ -1731,8 +1797,8 @@ const Menu = {
     if (c.id === 'whistle') return whistleOk(App.F);          // (plan 56) Her Whistle, once a fight
     const u = App.F.turn, m = c.move; if (!m) return true;
     if (u && upNoMarks(u, m)) return false;                            // (v0.27.0) unmasked: no Marks
-    if (u && c.cmd !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;          // (v0.31.0) Silence
-    if (u && c.cmd !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return false;          // (plan 18, stranger) Smother
+    if (u && c.id !== 'attack' && fxHas(u, 'silence') && fxSpell(m)) return false;          // (v0.31.0) Silence
+    if (u && c.id !== 'attack' && fxHas(u, 'smother') && m.el === 'fire') return false;          // (plan 18, stranger) Smother
     if (m.resCost && (!u || (u.chime < App.F.resOf(m, u) && !App.F.living('hero').some(h => u.chime >= App.F.resOf(m, u, h))))) return false;               // (v0.27.0) her heals spend Resonance
     if (m.ult && u) return fightUltReady(App.F, u);          // (v0.62.0) its own gauge
     return !m.cost || App.F.costOf(m) <= (u ? u.focus : 0);
@@ -1809,7 +1875,7 @@ const Menu = {
     if (c.id === 'brace') { if (F.choose({ cmd: 'brace' })) { Sfx.play('ui'); this.mode = null; } return; }
     if (c.id === 'auto') { App.auto = true; App.autoAt = null; Sfx.play('ui'); this.mode = null; return; }          // (v0.33.0)
     if (c.id === 'analyze') {
-      this.pick = { from: 'main', move: null }; this.mode = 'analyze'; Sfx.play('ui');
+      this.pick = { from: this.mode, move: null }; this.mode = 'analyze'; Sfx.play('ui');
       const f = this.foes(), i = f.findIndex(u => u.id === this.lastTarget); this.tIndex = i >= 0 ? i : 0;
       return;
     }
@@ -1910,8 +1976,16 @@ const Menu = {
   rowAt(x, y) { if (this.mode === 'main') return this.cells().findIndex(([cx, cy, cw, ch]) => x >= cx && x < cx + cw && y >= cy && y < cy + ch); const b = this.box(), i = Math.floor((y - b.y - 6) / 14); return x >= b.x && x <= b.x + b.w && i >= 0 && i < b.n ? i : -1; },
   setRow(i) { if (this.mode === 'more') this.moreRow = i; else if (this.mode === 'skills') this.skillRow = i; else if (this.mode === 'lore') this.loreRow = i; else if (this.mode === 'items') this.itemRow = i; else if (this.mode === 'swap' || this.mode === 'swapOut') this.subRow = i; else this.row = i; },
   curRow() { return this.mode === 'more' ? this.moreRow : this.mode === 'skills' ? this.skillRow : this.mode === 'lore' ? this.loreRow : this.mode === 'items' ? this.itemRow : this.mode === 'swap' || this.mode === 'swapOut' ? this.subRow : this.row; },
+  // The chosen move sits in front of the battlefield. Keep the current aim
+  // even when a fighter's name or selection radius reaches underneath it.
+  onMoveButton(x, y) {
+    if (this.mode !== 'target' || !this.pick?.button) return false;
+    const [left, top, w, h] = this.pick.button;
+    return x >= left && x < left + w && y >= top && y < top + h;
+  },
   // the cursor moving: it lights the row (or aims at the enemy) under it, as the arrows would
   hover(x, y) {
+    if (this.onMoveButton(x, y)) return;
     if (this.mode === 'target' || this.mode === 'analyze') { const i = this.foeAt(x, y); if (i >= 0 && i !== this.tIndex) { this.tIndex = i; Sfx.play('uiMove'); } return; }
     const i = this.rowAt(x, y);
     if (i >= 0 && i !== this.curRow()) { this.setRow(i); Sfx.play('uiMove'); }
@@ -1921,6 +1995,7 @@ const Menu = {
   click(x, y, button) {
     if (button === 2) { this.back(); return; }
     if (this.mode === 'analyze') { this.confirm(); return; }
+    if (!button && this.onMoveButton(x, y)) { this.confirm(); return; }
     if (this.mode === 'target') { const i = this.foeAt(x, y); if (i >= 0) { this.tIndex = i; this.confirm(); } return; }
     const i = this.rowAt(x, y);
     if (i >= 0) { this.setRow(i); this.confirm(); }
@@ -2273,7 +2348,7 @@ const Options = {
     else if (code === 'Tab') this.turn(App.shift ? -1 : 1);
     else if (code === 'ArrowUp' || code === 'KeyW') { this.row = (this.row + n - 1) % n; Sfx.play('uiMove'); }
     else if (code === 'ArrowDown' || code === 'KeyS') { this.row = (this.row + 1) % n; Sfx.play('uiMove'); }
-    else if (code === 'Enter' || code === 'Space') this.change(1);
+    else if (ACT_KEYS.has(code)) this.change(1);
     else if (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowRight' || code === 'KeyD') { if (!this.does()) this.change(code === 'ArrowLeft' || code === 'KeyA' ? -1 : 1); }
   },
   // (2026-12-23) a row that does something and has nothing to turn up or down (Back to title, Restart this fight) goes by Space, Enter or a click alone: left
@@ -2290,7 +2365,16 @@ const Options = {
   click(x, y, button) {
     if (Controls.open) { Controls.click(x, y, button); return; }
     const t = this.tabAt(x, y); if (t) { this.pick(t); return; }
-    const i = this.rowAt(x, y); if (i >= 0) { this.row = i; if (button !== 2 || !this.does()) this.change(button === 2 ? -1 : 1); return; }
+    const i = this.rowAt(x, y);
+    if (i >= 0) {
+      this.row = i;
+      const r = this.cur();
+      if (this.does(r)) { if (button === 0) this.change(1); return; }
+      // The arrows are right-aligned with the value. Keep a generous target around '<'.
+      const left = this.X + this.W - 20 - uiTextW('< ' + r.get() + ' >');
+      this.change(button === 2 || (x >= left - 6 && x < left + 10) ? -1 : 1);
+      return;
+    }
     // (2026-12-10) a click outside the panel, or a right click off the rows, closes it (as Esc does)
     if (button === 2 || x < this.X || x > this.X + this.W || y < this.Y || y > this.Y + this.H) { this.open = false; Sfx.play('ui'); }
   },
@@ -2432,7 +2516,8 @@ const Controls = {
   hover(x, y) { if (this.wait) return; const i = Math.floor((y - (this.Y + 36)) / this.RH); if (x >= this.X + 10 && x <= this.X + this.W - 10 && i >= 0 && i < this.rows().length && i !== this.row) { this.row = i; Sfx.play('uiMove'); } },
   click(x, y, button) {
     const i = Math.floor((y - (this.Y + 36)) / this.RH);
-    if (button === 2) { if (this.wait) this.wait = false; else this.open = false; return; }
+    // Cancel capture first. A click must never reassign a different row or reset all bindings.
+    if (this.wait || button === 2 || x < this.X || x > this.X + this.W || y < this.Y || y > this.Y + this.H) return this.key('Escape');
     if (x >= this.X + 10 && x <= this.X + this.W - 10 && i >= 0 && i < this.rows().length) { this.row = i; this.key('Enter'); }
   },
   draw() {
@@ -2625,9 +2710,23 @@ const DODGE_KEYS = new Set(['ShiftLeft', 'ShiftRight', 'KeyK', 'KeyX']);
 // not restart.
 const QWER_KEYS = { KeyQ: 'q', KeyW: 'w', KeyE: 'e', KeyR: 'r', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyF: 'f' };
 // (the ultimate's keys are Q W E R; a spell's reach down to A S D F)
-// (plan 18, stranger) how long the end of a fight waits before VICTORY: longer when a boss yields, so he can bow and go
-const fuWait = F => (F && F.fuWon ? F.fuWon + 0.6 : 0);          // (plan 73) a follow-up won it: it lands, and the picture stops on it, before the word
-const overWait = F => fuWait(F) + Math.max(F && F.units.some(u => u.yielded) ? (typeof VG_YIELD_LEN === 'number' ? VG_YIELD_LEN : 3.4) : 0.9, typeof View !== 'undefined' && View.fallsLeft ? View.fallsLeft() : 0);          // (plan 30: a foe's own fall plays out first)
+// The last blow, falls and yield play on the fight clock. It can slow down,
+// speed up or freeze on a follow-up. Once they finish, the banner, XP and
+// Continue share one fixed wall-clock start, independent of battle speed.
+function overWait(F) {
+  const clock = F && F.overClock;
+  if (clock && clock.wait != null) return clock.wait;
+  const bow = F && F.units.some(u => u.yielded) ? (typeof VG_YIELD_LEN === 'number' ? VG_YIELD_LEN : 3.4) : 0;
+  const fall = typeof View !== 'undefined' && View.fallsLeft ? View.fallsLeft(clock?.start) : 0;
+  // Nobody sets his own banner time after his staged ending. Standalone
+  // viewers can also set App.overAt directly without running the frame loop.
+  if (!clock || F.nobFake || F.nobDone) return Math.max(0.9, bow, fall) + (F?.fuWon ? F.fuWon + 0.6 : 0);
+  const elapsed = App.wall - App.overAt;
+  // The fall already starts at the delayed hit. FollowFx stops F.t itself.
+  const left = Math.max(bow, fall, F.fuWon ? F.fuWon + 0.9 : 0) - (F.t - clock.start);
+  if (left <= 0 && elapsed >= 0.9) clock.wait = elapsed;
+  return Math.max(0.9, elapsed + Math.max(0, left));
+}
 // (v0.86.1: qKeys too, the mage's Q Q Q basic attack: without it every Q press of hers was dropped) (2026-12-29: and a.pc, any move that opens on a row of keys)
 const keyedNow = () => { const F = App.F, a = F.act || F.lastAct; return !!a && (!!a.move.keyed || a.move.kind === 'cast' || !!a.move.qKeys || !!a.move.sweep || !!a.move.string || !!a.pc) && !F.over && (F.act === a || F.t < a.endT + 1); };
 
@@ -2635,8 +2734,33 @@ const keyedNow = () => { const F = App.F, a = F.act || F.lastAct; return !!a && 
 // (2026-12-13) No push any more: the walk to the stop ends and the map burns away from it (introBurnDraw). BURN_FROM is
 // how soon before the end of the walk the fight takes over.
 const BURN_FROM = 0.03;
-// (v0.86.1) while a stop's card (js/ui.js uiStopCard) still covers the screen, and a moment after it opens
-const stopCardBusy = () => !!UIA.wipeCard && UIA.now() < uiWipeOpensAt() + 0.2;
+// Test before dispatching to any buttons, including those drawn under the transition.
+function screenInputCovered(advance = false) {
+  if (App.screen !== 'run' && App.screen !== 'town') return false;
+  if (UIA.wipeT !== undefined && UIA.now() < uiWipeOpensAt() + 0.2) {
+    if (advance && UIA.wipeCard) uiCardHurry();
+    return true;
+  }
+  if (!UIA.setSnap) return false;
+  const age = UIA.now() - UIA.setT;
+  if (UIA.setO === STORY_FADE) return age < STORY_FADE.dim + STORY_FADE.fade * 0.55;
+  if (UIA.setO !== SETTLE) return false;
+  if (age >= SETTLE.dim + SETTLE.fade * 0.55) return false;
+  if (advance) {
+    // Bring the menu and the battle fade forward together. Require a fresh
+    // press once the choices show, even for two clicks in the same frame.
+    const skip = Math.max(0, SETTLE.dim + SETTLE.fade * 0.45 - age);
+    UIA.setT -= skip;
+    if (App.screen === 'town') {
+      UIA.t['town.screen'] -= skip;
+      Town.t0 -= skip;
+    } else {
+      UIA.t['run.screen'] -= skip; UIA.t['run.side'] -= skip;
+      RunUI.t0 -= skip;
+    }
+  }
+  return true;
+}
 if (typeof RunUI !== 'undefined') {
   const go0 = RunUI.go;
   RunUI.go = function (n) {
@@ -2745,7 +2869,7 @@ function boot() {
   // Shift held down (a spell chosen with it is cast blind)
   window.addEventListener('keydown', e => { if (e.key === 'Shift') App.shift = true; }, true);
   window.addEventListener('keyup', e => { if (e.key === 'Shift') App.shift = false; }, true);
-  window.addEventListener('blur', () => { actions.clear(); App.shift = false; App.actHeld = false; App.blurred = true; if (typeof Away !== 'undefined') Away.mark(); });
+  window.addEventListener('blur', () => { actions.clear(); App.shift = false; App.actHeld = App.fieldHeld = false; App.blurred = true; if (typeof Away !== 'undefined') Away.mark(); });
   window.addEventListener('focus', () => { App.blurred = false; if (typeof Away !== 'undefined') Away.mark(); });          // (2026-12-10: the fight waits while the window is away; 2026-12-13: js/away.js says when)
   window.addEventListener('keydown', e0 => {
     // (v0.33.0) the Controls screen hears the raw key; everywhere else a bound key is read as its action's usual one
@@ -2768,31 +2892,33 @@ function boot() {
     if (Confirm.open) { Confirm.key(e.code); return; }          // (v0.56.0)
     if (Glossary.open) { Glossary.key(e.code); return; }
     if (Options.open) { Options.key(e0.pad && DODGE_KEYS.has(e.code) ? 'Escape' : e.code); return; }
-    if (ACT_KEYS.has(e.code)) { App.actHeld = true; App.actDownAt = App.wall; }
+    if (ACT_KEYS.has(e.code)) {
+      if (screenInputCovered(true)) return;
+      App.actHeld = true; App.actDownAt = App.wall;
+    }
     if ((e.code === 'FullscreenKey' || (e.code === 'KeyF' && !(Settings.keys || {}).fullscreen)) && !(App.screen === 'fight' && keyedNow())) { toggleFullscreen(); return; }          // (v0.32.0)
     if (e.code === 'KeyG' && App.screen !== 'title' && App.screen !== 'cutscene' && !(App.screen === 'fight' && !Menu.mode && keyedNow())) { if (!Coach.takeTip()) Glossary.show(Tips.hovered); return; }          // (2026-12-10) G on a lesson's note opens that lesson
     if (App.screen !== 'fight') {
       if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { Coach.key(e.code); return; }          // (v0.86.0, plan 34) a lesson on a run screen or in town (2026-12-10: Escape skips it)
       if (e.code === 'Escape') { Options.open = true; Sfx.play('ui'); return; }          // (2026-12-10) Escape is always Options; Shift skips a scene or goes back
-      // between a run's fights, or in town (where Escape first steps back out of a place)
       if (e.code === 'KeyO') { Options.open = true; Sfx.play('ui'); }
       else if (e.code === 'KeyM') { Settings.sound = !Settings.sound; Store.save(); Sfx.play('ui'); }
       else if (e.code === 'KeyN') { Settings.music = !Settings.music; Store.save(); Sfx.play('ui'); }
       else if (App.screen === 'title') Title.key(e.code);
       else if (App.screen === 'cutscene') Cutscene.key(e.code);
       else if (App.screen === 'town') Town.key(e.code);
-      else if (e.code === 'Escape' && !(RunUI.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) ) {          // (2026-12-10: Escape is always Options; Shift goes back)
-        Options.open = true; Sfx.play('ui'); }          // (v0.45.0: at the fire, Escape skips the talk)
-      // (2026-12-19) 1 to 4 no longer start a practice fight from the map: practice is the Yard's (js/town.js)
-      else if (stopCardBusy()) { if (ACT_KEYS.has(e.code)) uiCardHurry(); return; }          // (v0.86.1) a stop's card still up: a press would choose on the screen behind it
-      else RunUI.key(e.code);
+      else if (!screenInputCovered()) RunUI.key(e.code);
       return;
     }
     if (App.F.drill && e.code === 'KeyR') return YardDrill.retry();
     if (App.F.drill && e.code === 'KeyT') return YardDrill.exit();
     if (Coach.key(e.code)) return;          // (v0.59.0) a lesson up: Space reads on
     if (Tutorial.key(e.code)) return;
-    if (LevelShow.on) { LevelShow.key(e.code); return; }          // (v0.41.0) a level being shown
+    if (LevelShow.on) {
+      if (e.code === 'Escape' || e.code === 'KeyO') { Options.open = true; Sfx.play('ui'); }
+      else LevelShow.key(e.code);
+      return;
+    }
     Menu.update();
     if (e.code === 'Tab' && App.screen === 'fight' && App.auto) { App.auto = false; App.autoAt = null; Sfx.play('uiBack'); return; }          // (v0.33.0)
     if (Menu.mode && Menu.key(e.code)) return;
@@ -2816,6 +2942,24 @@ function boot() {
     releaseAction(actionSource(e), e);
   });
   const artXY = e => { const dpr = window.devicePixelRatio || 1, r = App.canvas.getBoundingClientRect(); return [((e.clientX - r.left) * dpr - view.ox) / (view.s * APX), ((e.clientY - r.top) * dpr - view.oy) / (view.s * APX)]; };
+  // A sideways swipe and a vertical drag both scroll the road. Lock the axis
+  // once and use the last position even if no frame ran before mouseup.
+  const dragMapTo = (x, y) => {
+    const D = App.mapDrag;
+    if (App.screen !== 'run' || RunUI.mode !== 'map' || RunUI.n !== D.screen || !RunUI.canLook() ||
+        gameWindowOpen() || Coach.on || screenInputCovered()) return cancelMapDrag();
+    const dx = x - D.x, dy = y - D.y;
+    if (!D.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) <= 3) return;
+      D.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      App.canvas.style.cursor = 'grabbing';
+    }
+    RunUI.camY = RunUI.lookY = clamp(D.look0 - (D.axis === 'x' ? dx : dy), 0, mapScroll(Run.s.map));
+  };
+  window.addEventListener('blur', () => {
+    cancelMapDrag();
+    if (typeof G2 !== 'undefined') G2.drag = null;
+  });
   App.canvas.addEventListener('mousedown', e => {
     Sfx.start(); App.padUsed = false; App.keyAt = App.wall;
     e.preventDefault();
@@ -2823,43 +2967,54 @@ function boot() {
     if (Confirm.open) { Confirm.click(...artXY(e), e.button); return; }          // (v0.56.0)
     if (Glossary.open) { if (e.button === 2) Glossary.close(); else Glossary.click(...artXY(e)); return; }
     if (Options.open) { Options.click(...artXY(e), e.button); return; }
+    if (screenInputCovered(e.button === 0)) return;
+    if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') {
+      const h = uiKeyAt(...artXY(e));
+      if (e.button === 0) Coach.key(h && (h.code === 'Escape' || DODGE_KEYS.has(h.code)) ? h.code : 'Space');
+      return;
+    }
     if (uikitMouse(e.button === 2 ? 'right' : 'click', ...artXY(e))) return;          // (plan 40) the new interface's buttons
     // (v0.56.0) a key shown on screen is a button: the click presses that key (not mid-fight, where a click is a press)
-    if (e.button === 0 && !(App.screen === 'fight' && !Menu.mode && !App.F.over && !LevelShow.on)) {
+    if (e.button === 0 && !(App.screen === 'fight' && fightTakesPress(App.F))) {
       const h = uiKeyAt(...artXY(e));
       if (h) { padSend('keydown', h.code); padSend('keyup', h.code); return; }
     }
     if (App.screen === 'title') { Title.click(...artXY(e), e.button); return; }
     if (App.screen === 'cutscene') { if (Cutscene.anim && Cutscene.anim.click) Cutscene.anim.click(...artXY(e), e.button); else Cutscene.key('Space'); return; }          // (plan 41: an animated scene's choice can be clicked)
     if (App.screen === 'town') { Town.click(...artXY(e), e.button); return; }
-    // (v0.84.0) on a run's map taller than its window, a press on the map may be a drag that looks over it: the click
-    // waits for the button to come up, and is a click only if the mouse hardly moved
+    // On a scrollable map, wait for release to distinguish clicks from drags.
     if (App.screen === 'run' && e.button === 0 && RunUI.mode === 'map' && RunUI.canLook()) {
       const [x, y] = artXY(e);
       if (x >= MAPV.x && x <= MAPV.x + MAPV.w && y >= MAPV.y && y <= MAPV.y + MAPV.h) {
-        App.mapDrag = { x, y, y0: y, look0: RunUI.lookY != null ? RunUI.lookY : RunUI.camY, moved: false }; return;
+        App.mapDrag = { x, y, look0: RunUI.camY, screen: RunUI.n, cursor: App.canvas.style.cursor }; return;
       }
     }
-    if (App.screen !== 'fight') { if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') { if (e.button === 0) Coach.key('Space'); return; } if (App.screen === 'run' && stopCardBusy()) uiCardHurry(); if (App.screen === 'run' && stopCardBusy()) return; RunUI.click(...artXY(e), e.button); return; }
-    if (Coach.on) { if (e.button === 0) Coach.key('Space'); return; }
+    if (App.screen !== 'fight') { RunUI.click(...artXY(e), e.button); return; }
     if (e.button === 0 && Tutorial.key('Space')) return;
     if (LevelShow.on) { LevelShow.click(...artXY(e), e.button); return; }
     Menu.update();
     if (Menu.mode) { Menu.click(...artXY(e), e.button); return; }
     if (typeof Away !== 'undefined' && Away.justBack()) return;          // (2026-12-13) a click on the window only brought it back
-    if (e.button === 0) pressAction('mouse', e);
+    if (e.button === 0) {
+      if (!App.F.over && !App.F.drill && App.F.phase === 'gap' && !App.F.act) App.fieldHeld = true;
+      else pressAction('mouse', e);
+    }
     else if (e.button === 2) gamePress('dodge', e.timeStamp);
   });
   // (plan 41) a skill dragged on the fighter's page lands where the button comes up
   window.addEventListener('mouseup', e => {
     if (e.button !== 0) return;
-    if (typeof G2 !== 'undefined' && G2.drag && App.screen === 'town') {
-      if (gameWindowOpen()) G2.drag = null;
-      else G2.up(Town, ...artXY(e));
+    App.fieldHeld = false;
+    if (typeof G2 !== 'undefined' && G2.drag) {
+      const page = App.screen === 'town' ? Town : App.screen === 'run' && typeof CampSkills !== 'undefined' && CampSkills.on ? CampSkills : null;
+      if (!page || gameWindowOpen() || Coach.on || screenInputCovered()) G2.drag = null;
+      else G2.up(page, ...artXY(e));
     }
     if (App.mapDrag) {
-      const D = App.mapDrag; App.mapDrag = null; App.canvas.style.cursor = '';
-      if (!gameWindowOpen() && !D.moved && App.screen === 'run' && RunUI.mode === 'map') RunUI.click(D.x, D.y, 0);
+      dragMapTo(...artXY(e));
+      const D = App.mapDrag;
+      cancelMapDrag();
+      if (D && !D.axis) RunUI.click(D.x, D.y, 0);
     }
     releaseAction('mouse', e);
   });
@@ -2871,13 +3026,9 @@ function boot() {
     if (Confirm.open) { Confirm.hover(x, y); return; }
     if (Glossary.open) { Glossary.hover(x, y); return; }
     if (Options.open) { if (Controls.open) Controls.hover(x, y); else Options.hover(x, y); return; }
+    if (Coach.on || screenInputCovered()) return;
     if (typeof G2 !== 'undefined' && G2.drag) { G2.move(...App.mouse); return; }          // (plan 41) a skill being dragged
-    if (App.mapDrag) {
-      const D = App.mapDrag, y = App.mouse[1];
-      if (!D.moved && Math.abs(y - D.y0) > 3) { D.moved = true; App.canvas.style.cursor = 'grabbing'; }
-      if (D.moved && App.screen === 'run' && RunUI.mode === 'map' && RunUI.canLook()) RunUI.lookY = clamp(D.look0 - (y - D.y0), 0, mapH(Run.s.map) - MAPV.h);
-      return;
-    }
+    if (App.mapDrag) return dragMapTo(x, y);
     // (v0.56.0) the cursor lights what it is over, as the arrows would (only when it moves, so the arrows still lead)
     if (!(e.movementX || e.movementY)) return;
     if (uikitMouse('move', x, y)) return;
@@ -2895,10 +3046,13 @@ function boot() {
   App.canvas.addEventListener('wheel', e => {
     e.preventDefault();
     if (!gameWindowOpen()) {
+      if (Coach.on || screenInputCovered()) return;
       if (App.screen === 'town' && Town.mode === 'street') return;
       if (App.screen === 'fight' && !Menu.mode && !LevelShow.on) return;
       if (App.screen === 'run' && RunUI.mode === 'map' && RunUI.canLook()) {
-        RunUI.scrollBy((e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * 0.6); return;
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (!App.mapDrag && d) RunUI.scrollBy(d * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? MAPV.w : 1) * 0.6);
+        return;
       }
     } else if (Confirm.open || (typeof Naming !== 'undefined' && Naming.open) || Controls.wait) return;
     wheelAcc += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;

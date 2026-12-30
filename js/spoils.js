@@ -23,7 +23,7 @@ const Spoils = {
     this.start = null; this.big = big;
   },
   draw() {
-    const F = App.F; if (!F || F.over !== 'won' || !App.overAt || App.screen !== 'fight') { if (this.F) { this.F = null; this.L = []; } return; }
+    const F = App.F; if (!F || F.nobFake || F.over !== 'won' || !App.overAt || App.screen !== 'fight') { if (this.F) { this.F = null; this.L = []; } return; }
     if (this.F !== F) this.make(F); if (!this.L.length || LevelShow.on) return;
     const w = App.wall, g = UI.g;
     if (this.start === null) { const late = w < App.overAt + 4 && View.vis.some(v => v && v.u.side === 'enemy' && v.fallT == null); if (late || w < App.overAt + Math.max(0.35, overWait(F) - 0.35)) return; this.start = w; this.go = w + (this.big ? 1.5 : 1.05); }          // (as the last fall ends, just before the word)

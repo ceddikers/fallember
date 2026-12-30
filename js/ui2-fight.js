@@ -1064,7 +1064,10 @@ const MENU2 = {
     // One origin across commands, skills, items and swaps, including the last short page.
     const at = { x: 12, y: 189, step, stag: main ? 5 : 2, slope: main ? -0.08 : -0.06, side: 1, n: 1, n2: 2, minW: main ? 112 : 148 };
     Object.assign(at, { punch: 6, pad: 36, selTag: main || mode === 'items' || mode === 'swap' || mode === 'swapOut' });
-    at.extra = 30 - step + 6;
+    // A long name uses smaller type, but the selected row keeps the same
+    // height. It must cover the row the pointer just entered from either side.
+    at.selH = 30;
+    at.extra = at.selH - 14 - 3;
     return at;
   },
   // (2026-12-12) how far right a blade between y0 and y1 may reach before it covers one of the party, where the menu's
@@ -1130,14 +1133,12 @@ const MENU2 = {
     return rows.map((r, index) => {
       const i = index - first;
       if (i < 0 || i >= this.count) return null;
-      const m = this.row(r), x = at.x + i * at.stag, y = at.y + i * at.step + (index > sel ? this.gap(at, rows, sel) : 0) - (index < sel ? 3 : 0);
+      const m = this.row(r), x = at.x + i * at.stag, y = at.y + i * at.step + (index > sel ? at.extra : 0) - (index < sel ? 3 : 0);
       if (index !== sel) return [x, y, Math.max(at.minW, bigText(m.k, 1, CREAM, {}).tw + 34 + tagW(m)), 14];
       const n2 = this.size(at, m, i);
-      return [x + at.punch, y - 3, Math.max(at.minSel || at.minW, bigText(m.k, n2, INK, {}).tw + at.pad + (at.selTag ? tagW(m) : m.pip ? 12 : 0)) + 10, 12 * n2 + 6];
+      return [x + at.punch, y - 3, Math.max(at.minSel || at.minW, bigText(m.k, n2, INK, {}).tw + at.pad + (at.selTag ? tagW(m) : m.pip ? 12 : 0)) + 10, at.selH];
     });
   },
-  // how far the rows under the chosen one step down for its blade (as cmdList does)
-  gap(at, rows, sel) { return rows[sel] ? Math.max(0, 12 * this.size(at, this.row(rows[sel]), sel - this.first(sel)) + 6 - 14 - (at.step - 14) + 6) : at.extra; },
   lean(mode, rows, x) { return Math.round((x - 12) * this.at(mode, rows.length).slope); },
 };
 // a duelist move and Marks: BUILDS MARKS (it lays them), SPENDS MARKS (a finisher uses them up), or both. (plan 58, the
@@ -1165,12 +1166,6 @@ Menu.rowAt = function (x, y) {
 {
   const click0 = Menu.click;
   Menu.click = function (x, y, button) {
-    // A fixed-target command can also be confirmed on its own blade. In
-    // particular, Vigil may have no visible fighter to click on the field.
-    if (!button && this.mode === 'target' && this.pick?.button) {
-      const [l, top, w, h] = this.pick.button;
-      if (x >= l && x < l + w && y >= top && y < top + h) return this.confirm();
-    }
     if (!button && this.mode !== 'analyze' && this.mode !== 'target' && y >= 310 && y < 328 && x >= 10 && x < 174) {
       const n = this.rows().length;
       if (n > MENU2.count) {
@@ -1191,6 +1186,11 @@ Menu.rowAt = function (x, y) {
   };
   Menu.key = function (code) {
     const d = /^(?:Digit|Numpad)([1-9])$/.exec(code);
+    // Press the same shortcut again to commit the highlighted target.
+    if (this.mode === 'target' && (d || (App.padUsed && code === 'KeyR'))) {
+      if (d ? this.sel(this.pick.from) === +d[1] - 1 : this.pick.choice.cmd === 'ult') this.confirm();
+      return true;
+    }
     if (d) { pick(this, d[1] - 1); return true; }
     const pad = App.padUsed && this.mode === 'main' && { KeyQ: 'skills', KeyW: 'items', KeyE: 'more', KeyR: 'ult' }[code];
     if (pad) { const i = this.rows().findIndex(r => r.id === pad); if (i >= 0) pick(this, i); return true; }
@@ -1205,17 +1205,20 @@ Menu.rowAt = function (x, y) {
   const draw0 = Menu.draw;
   Menu.draw = function (t) {
     if (this.mode === 'analyze') return draw0.call(this, t);
-    const w = UIA.now(), open = UIA.since('menu.mode', this.mode, w), g = UI.g, F = App.F, u = this.hero();
+    const w = UIA.now(), open = uiMotion() ? UIA.since('menu.mode', this.mode, w) : 1, g = UI.g, F = App.F, u = this.hero();
     MENU2.sparks(w);
     if (F.phase === 'menu' && !F.over && u?.side === 'hero') turnPoint(u);
     if (this.mode === 'target') {
       // what is being aimed, on a blade where the list was; the enemy's card top left
       const m = this.pick.move, k = back(open, 0.24), word = m.name.toUpperCase(), ly = 208, n = 12 + bigText(word, 2, HOT[0], { outline: HOT[4] }).tw + 38 <= MENU2.clear(ly, ly + 30) ? 2 : 1, T = bigText(word, n, HOT[0], { outline: HOT[4] });
       const bx = 12 - Math.round((1 - k) * 120), bw = T.tw + 38;
-      slab(g, bx + 4, ly + 4, bw, 30, 10, '#05040a'); blade(g, bx, ly, bw, 30, 10, 10, steel);
-      popWord(g, word, bx + 18, ly + (n > 1 ? 5 : 10), n, open, HOT[0], null, { outline: HOT[4] });
+      // Every move can be confirmed on its name, including during the slide in.
+      this.pick.button = [bx, ly, bw + 5, 30];
+      const hot = App.mouse && this.onMoveButton(...App.mouse);
+      slab(g, bx + 4, ly + 4, bw, 30, 10, '#05040a');
+      blade(g, bx, ly, bw, 30, 10, 10, hot ? (j, h) => j === 0 || j === h - 1 ? HOT[0] : steel(j, h) : steel);
+      popWord(g, word, bx + 18, ly + (n > 1 ? 5 : 10), n, open, hot ? '#ffffff' : HOT[0], null, { outline: HOT[4] });
       const scope = this.targetScope(), targets = F.units.filter(q => this.aims(q));
-      if (scope !== 'one' && open >= 0.24) this.pick.button = [bx + 6, ly, bw - 6, 30];
       if (scope === 'fallen' && !targets.length) {
         // The engine still allows the song. Don't show a healthy party
         // member's stats as if they were about to be revived.
@@ -1252,7 +1255,7 @@ Menu.rowAt = function (x, y) {
     const rows = this.rows(), sel = this.sel(), K = rows.map((r, i) => Object.assign(MENU2.row(r), { num: MENU2.num(this.mode, r, i) })), at = MENU2.at(this.mode, rows.length);
     const first = MENU2.first(sel);
     if (K[sel]) at.n2 = MENU2.size(at, K[sel], sel - first);
-    const ps = UIA.since('menu.sel', this.mode + ':' + sel, w), deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
+    const ps = uiMotion() ? UIA.since('menu.sel', this.mode + ':' + sel, w) : 1, deny = uiDeny(w - (this.denyT === undefined ? -9 : this.denyT));
     const y = at.y - 29, pm = rows[sel]?.move;
     const edge = u ? turnBadge(u, 12 + deny, y) : 12;
     const fx = u ? menuFocus(F, u, edge, y + 1, t, pm?.cost ? F.costOf(pm) : 0, (pm?.resCost && F.resOf(pm)) || 0) : edge;
@@ -1296,7 +1299,7 @@ MENU2.corners = function (u, w) {
   // A flier's wing tips can reach above the anchor for its head.
   const top = Math.min(p.y - (friendly ? 47 : 32), hd.y + (v.art?.floats ? -12 : 2)), bot = p.y + 5;
   const half = group ? 22 : friendly ? 23 : Math.round(clamp((bot - top) * 0.46, 23, 56));
-  const off = group ? 0 : Math.round((1 - back(UIA.since('menu.aim', u.id, w), 0.2)) * 12);
+  const off = group || !uiMotion() ? 0 : Math.round((1 - back(UIA.since('menu.aim', u.id, w), 0.2)) * 12);
   const L = Math.max(3, p.x - half - off), R = Math.min(AW - 4, p.x + half + off);
   const T = Math.max(36, top - off), B = Math.min(AH - 34, bot + off);
   const n = group ? 7 : friendly ? 8 : 11;

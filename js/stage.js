@@ -207,12 +207,12 @@ const SW = 32, SD = 20;
     // (v0.40.0) the field's moving parts behind the fighters (js/fields-anim.js)
     const A = typeof FIELD_ANIM !== 'undefined' && FIELD_ANIM[this.field], t = App.wall || 0;
     if (A) { if (A.tick) A.tick(t); if (A.under) A.under(g, t); if (A.back) Lens.chunky(q => A.back(q, t)); }
-    if (typeof WoundLive !== 'undefined' && WoundLive.of()) Lens.chunky(q => WoundLive.back(q, t));          // (v0.89.1, plan 43) embers dripping off the wound
+    if (typeof WoundLive !== 'undefined' && WoundLive.of()?.length) Lens.chunky(q => WoundLive.back(q, t));          // (v0.89.1, plan 43) embers dripping off the wound
   },
   drawFront(g) {
     const A = typeof FIELD_ANIM !== 'undefined' && FIELD_ANIM[this.field], t = App.wall || 0;
     if (A && A.glow) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; A.glow(g, t); g.restore(); }
-    if (typeof WoundLive !== 'undefined' && WoundLive.of()) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; WoundLive.glow(g, t); g.restore(); }          // (v0.89.1, plan 43) the wound breathing
+    if (typeof WoundLive !== 'undefined' && WoundLive.of()?.length) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; WoundLive.glow(g, t); g.restore(); }          // (v0.89.1, plan 43) the wound breathing
     if (A && A.front) Lens.chunky(q => A.front(q, t));
     g.imageSmoothingEnabled = false; const ln = typeof Stir !== 'undefined' && App.screen === 'fight' ? Stir.lean(t) : 0;          // (plan 79: a blow leans the near grass, js/stir.js)
     if (Math.abs(ln) > 0.002) { g.save(); g.transform(1, 0, -ln, 1, ln * (AH + 4), 0); g.drawImage(this.frontCut(), -this.M, -this.M); g.restore(); } else g.drawImage(this.frontCut(), -this.M, -this.M);
@@ -222,15 +222,25 @@ const SW = 32, SD = 20;
   frontCut() {
     const src = this.front, V = typeof View !== 'undefined' ? View : null;
     if (!src || !V || !V.vis || !V.F) return src;
-    const near = V.vis.filter(v => v && v.u && !(v.fallT != null && v.u.side === 'enemy'));
-    const M = this.M, holes = [];
-    for (const v of near) {
+    const M = this.M, holes = this.frontHoles || (this.frontHoles = []);
+    let count = 0, changed = src !== this.frontSource;
+    for (const v of V.vis) {
+      if (!v || !v.u || (v.fallT != null && v.u.side === 'enemy')) continue;
       const x = v.x + M, top = v.y - (v.lift || 0) - 56 + M, bot = v.y + 8 + M;
       if (x < -30 || x > src.width + 30 || bot < src.height - 70) continue;          // (the front only rises 70 at most)
-      holes.push({ x, y: (top + bot) / 2, rx: 30, ry: (bot - top) / 2 + 8 });
+      const y = (top + bot) / 2, ry = (bot - top) / 2 + 8, old = holes[count];
+      if (!old || old.x !== x || old.y !== y || old.ry !== ry) {
+        holes[count] = { x, y, rx: 30, ry }; changed = true;
+      }
+      count++;
     }
-    if (!holes.length) return src;
+    if (!count) return src;
+    // Only the static foreground is masked here. Wind and animated scenery
+    // are still drawn every frame, even when the fighters haven't moved.
     let c = this.frontC;
+    if (!changed && count === holes.length && c && c.width === src.width && c.height === src.height) return c;
+    holes.length = count;
+    this.frontSource = src;
     if (!c || c.width !== src.width || c.height !== src.height) { c = this.frontC = document.createElement('canvas'); c.width = src.width; c.height = src.height; }
     const q = c.getContext('2d');
     q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'copy'; q.globalAlpha = 1; q.drawImage(src, 0, 0);
@@ -292,6 +302,13 @@ const Light = {
     q.globalAlpha = 1; q.globalCompositeOperation = 'source-over';
     q.fillStyle = `rgb(${this.amb.map(v => Math.round(v * 255)).join()})`;
     q.fillRect(0, 0, this.c.width, this.c.height);
+    // A fully lit field already has a solid white map. Keep it for effects
+    // that read Light.c, but multiplying the opaque scene by it changes nothing.
+    if (g === Lens.g && this.amb[0] === 1 && this.amb[1] === 1 && this.amb[2] === 1) {
+      // grad shares nearby colours, so preserve the first colour in each bucket.
+      for (const l of this.list) this.grad(l.col);
+      return;
+    }
     q.globalCompositeOperation = 'lighter';
     q.setTransform(k, 0, 0, k, LPAD / this.Q, LPAD / this.Q);
     for (const l of this.list) {

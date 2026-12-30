@@ -42,7 +42,7 @@ const ActArrive = Object.assign(Object.create(Crossroads), {
     for (const s of all) { const L = Light.at(s.at.x); sprDraw(g, s.st, s.at.x, s.at.y, { shade: L.shade, rimL: L.rimL, rimR: L.rimR }); }
     Stage.drawFront(g); Lens.end(ctx, { tilt: 0.7 }); Lens.focus = f0; Cam.ox = Cam.oy = 0; Cam.zoom = 1;
     for (const k of this.kinds) { const n = Math.floor((this.P[k].gone || 0) / 21); if (this.step[k] !== undefined && n > this.step[k] && (k === 'hero' || k === 'archer')) Sfx.play('step'); this.step[k] = n; }
-    uiBegin(); this.ui(t); drawGameWindows(); uiWipeDraw(); uiEnd(ctx);
+    uiBegin(); this.ui(t); finishScene(ctx);
     if (t >= ARR.LEN && !gameWindowOpen()) this.leave();
   },
   // the bars, and the act's name: struck on as the camera comes to rest
@@ -58,7 +58,7 @@ const ActArrive = Object.assign(Object.create(Crossroads), {
       popWord(g, this.word, x, y, n, q - 0.06, HY.cream, col, { outline: '#0a0709' });
       g.save(); g.globalAlpha *= clamp((q - 0.3) / 0.25, 0, 1); uiText(this.small, AW / 2, y - 15, { font: 'M', color: HY.cream, edge: 'line', align: 'center' }); g.restore();
     }
-    if (t > 0.8) { g.save(); g.globalAlpha *= clamp((t - 0.8) / 0.4, 0, 1) * 0.8; uiText('Space: go on', AW - 14, AH - B + 7, { font: 'S', color: HY.dim || '#9a98ae', align: 'right' }); g.restore(); }
+    if (t > 0.8) { g.save(); g.globalAlpha *= clamp((t - 0.8) / 0.4, 0, 1) * 0.8; uiText(keyWords('Space to go on'), AW - 14, AH - B + 7, { font: 'S', color: HY.dim || '#9a98ae', align: 'right' }); g.restore(); }
   },
   leave() { if (!this.on) return; this.on = false; this.s.arrived = this.s.act; if (RunUI.mode === 'map') RunSave.write({ kind: 'map' }); uiSettleStart(FADE); RunUI.t0 = App.wall; RunUI.n = (RunUI.n || 0) + 1; },
 });
@@ -66,7 +66,7 @@ popWord.w = (s, n) => lettersOf(s, FONT_E, 1).w * n;
 {
   const op0 = RunUI.open, k0 = RunUI.key, c0 = RunUI.click, h0 = RunUI.hover, r0 = renderRun, showing = () => ActArrive.on && App.screen === 'run' && Run.s === ActArrive.s;
   RunUI.open = function (mode) { const r = op0.apply(this, arguments), s = Run.s; if (ActArrive.on && ActArrive.s !== s) ActArrive.on = false; if (!ActArrive.on && ActArrive.due(s, this.mode)) ActArrive.begin(s); return r; };
-  RunUI.key = function (code) { if (!showing()) return k0.apply(this, arguments); if ((code === 'Space' || code === 'Enter' || code === 'KeyZ') && App.wall > ActArrive.t0 + 0.15) { Sfx.play('ui'); ActArrive.leave(); } };
+  RunUI.key = function (code) { if (!showing()) return k0.apply(this, arguments); if (ACT_KEYS.has(code) && App.wall > ActArrive.t0 + 0.15) { Sfx.play('ui'); ActArrive.leave(); } };
   RunUI.click = function (x, y, b) { if (!showing()) return c0.apply(this, arguments); if (App.wall > ActArrive.t0 + 0.15) { Sfx.play('ui'); ActArrive.leave(); } };
   RunUI.hover = function () { if (!showing()) return h0.apply(this, arguments); };
   renderRun = function () { if (showing()) return ActArrive.draw(App.ctx); return r0.apply(this, arguments); };

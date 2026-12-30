@@ -404,21 +404,26 @@ function runEnemy(e, enc, kind, s, sc, road = false) {
 }
 // The party page has 111px below the equipment header. Count actual lines
 // so a long upgraded effect never runs into the next piece or the footer.
-function runGearPages(gear) {
+// top: how much of the page their follow-up line takes (fuWhen)
+function runGearPages(gear, top = 0) {
   const pages = [[]];
   let height = 0;
   for (const p of gear) {
     const fx = gearText(GEAR[p.id], p.lv);
     const lines = uiWrapLines(fx || 'Stats only.', 314);
     const step = 17 + 10 * lines.length;
-    if (height && (height + step > 111 || pages[pages.length - 1].length === 3)) {
+    if (height && (height + step > 111 - top || pages[pages.length - 1].length === 3)) {
       pages.push([]); height = 0;
     }
-    pages[pages.length - 1].push({ p, lines, fx, y: 214 + height, step });
+    pages[pages.length - 1].push({ p, lines, fx, y: 214 + top + height, step });
     height += step;
   }
   return pages;
 }
+
+// when this fighter follows up, in lines for their page of the party menu (js/followup-next.js), and how far they push the rest down
+function runFollowLines(kind) { const L = typeof fuWhen === 'function' ? fuWhen(kind) : []; return L.length ? uiWrapLines('After ' + (L.length > 1 ? L.slice(0, -1).join('; ') + '; or ' + L[L.length - 1] : L[0]) + '.', 270) : []; }
+const runFollowTop = L => (L.length ? L.length * 10 + 2 : 0);
 
 const Run = {
   s: null,
@@ -779,7 +784,12 @@ const Run = {
     if (kind === 'boss' && (s.act || 1) % 3 === 0) {
       s.result = 'won'; this.endRun();
       const cut = s.bossAfterCut; s.bossAfterCut = null;
-      if (cut && typeof Cutscene !== 'undefined') { Bank.story['cut.' + cut] = true; Bank.save(); Cutscene.play(cut, () => { App.screen = 'run'; RunUI.open('over'); }); return; }
+      if (cut && typeof Cutscene !== 'undefined') {
+        Bank.story['cut.' + cut] = true; Bank.save();
+        if (typeof RunSave !== 'undefined') RunSave.playEnding(cut);
+        else Cutscene.play(cut, () => RunUI.open('over'));
+        return;
+      }
       RunUI.open('over'); return;
     }          // (v0.47.0) only act 3's boss clears the area
     this.healAfterWin();
@@ -807,8 +817,12 @@ const Run = {
     if (kind === 'boss') actCleared(s);          // (v0.47.0) on to the camp between acts, then the next act
     // (v0.19.0) a cutscene after the fight (the shrine: the two of them, after), then the reward
     if (typeof RoadEv !== 'undefined' && RoadEv.afterFight(s)) return;          // (v0.63.0) a road event's fight: its after-talk, then the spoils
-    if (s.afterCut) { const id = s.afterCut; s.afterCut = null; Cutscene.play(id, () => RunUI.open('reward')); } else RunUI.open('reward');
-    Sfx.play('coin');
+    const reward = () => { RunUI.open('reward'); Sfx.play('coin'); };
+    if (s.afterCut) {
+      const id = s.afterCut; s.afterCut = null;
+      if (kind === 'boss' && typeof RunSave !== 'undefined') RunSave.bossAfter(id, RunUI.reward);
+      Cutscene.play(id, reward);
+    } else reward();
   },
 };
 
@@ -862,11 +876,17 @@ const RunUI = {
   mode: null, sel: 0, reward: null, shop: null, msg: null, t0: 0,
 
   open(mode) {
+    uiClearTargets();
     // (v0.85.0) out of a fight (or its level-up) the fight settles into this screen, whose entrance waits for it to show
     // through; from anywhere else the doors close and open as before
-    if (App.screen !== 'run') {
+    if (App.screen === 'cutscene' || (typeof Cutscene !== 'undefined' && Cutscene.leaving)) {
+      // A scene has its own closing fade. Bring the loot or camp in with
+      // that fade instead of closing the doors on an already dark frame.
       this.visit = (this.visit || 0) + 1;
-      if (App.screen === 'fight' && uiSettleStart()) { const t = UIA.now() + SETTLE.dim + 0.08; UIA.v['run.screen'] = (this.n || 0) + 1; UIA.t['run.screen'] = t; UIA.v['run.side'] = this.visit; UIA.t['run.side'] = t; }
+      if (!UIA.wipeCard || UIA.now() >= uiWipeOpensAt()) uiSettleStart(STORY_FADE);
+    } else if (App.screen !== 'run') {
+      this.visit = (this.visit || 0) + 1;
+      if (App.screen === 'fight' && uiSettleStart()) { const t = UIA.now() + SETTLE.dim; UIA.v['run.screen'] = (this.n || 0) + 1; UIA.t['run.screen'] = t; UIA.v['run.side'] = this.visit; UIA.t['run.side'] = t; }
       else uiWipeStart();
     } else if (mode !== this.mode && !UIA.setSnap && !(UIA.wipeCard && UIA.now() < uiWipeOpensAt())) uiSettleStart(FADE);          // (v0.85.0) one run screen to another: a quick fade (v0.86.1: not behind a stop's card)
     // (v0.47.0) after an act's boss, the way on goes through the camp between acts
@@ -1029,7 +1049,7 @@ const RunUI = {
   key(code) {
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) return CampTalk.key(code);          // (v0.45.0) talk at the fire
     if (this.mode === 'event' && this.event.road && RoadEv.busy()) return RoadEv.key(code);          // (v0.63.0) a road event's talk
-    if (this.mode === 'pack' && this.page === 'pack') return this.menuKey(code);
+    if (this.mode === 'pack' && (this.page === 'pack' || this.page === 'boons')) return this.menuKey(code);
     if (this.mode === 'reward' && RewardLoot.available(this) && RewardLoot.key(this, code)) return true;
     if (code === 'KeyQ' || code === 'KeyE') { this.whoT = UIA.now(); return this.stepWho(code === 'KeyE' ? 1 : -1); }
     if (this.mode === 'reward' && (DODGE_KEYS.has(code) || code === 'Backspace')) { const b = this.rows().find(r => /^Back\b/.test(r.label || '')); if (b) { b.act(); return true; } }          // (polish) who gets it, which to remove: Shift steps back, as everywhere
@@ -1054,7 +1074,7 @@ const RunUI = {
     if (code === 'ArrowUp' || code === 'KeyW' || code === 'ArrowLeft' || code === 'KeyA') { this.sel = (this.sel + rows.length - 1) % rows.length; Sfx.play('uiMove'); }
     else if (code === 'ArrowDown' || code === 'KeyS' || code === 'ArrowRight' || code === 'KeyD') { this.sel = (this.sel + 1) % rows.length; Sfx.play('uiMove'); }
     else if (ACT_KEYS.has(code)) {
-      if (App.wall - this.t0 < (this.mode === 'reward' && uiMotion() ? 0.65 : 0.3)) return true;
+      if (App.wall - this.t0 < 0.3) return true;
       const row = rows[clamp(this.sel, 0, rows.length - 1)];
       if (!this.choiceIssue(row)) Sfx.play('ui');
       row.act();
@@ -1082,6 +1102,7 @@ const RunUI = {
     return best;
   },
   hover(x, y) {
+    if (this.mode === 'pack' && this.page === 'boons') return this.pointBoon(x, y);
     if (this.mode === 'rest' && typeof CampTalk !== 'undefined' && CampTalk.on) { if (CampTalk.hover) CampTalk.hover(x, y); return; }          // (v0.67.0: a bond talk's choice)
     if (this.mode === 'event' && this.event.road && RoadEv.phase === 'scene') { RoadEv.scene().hover(x, y); return; }          // (v0.65.0)
     const ic = (this.icons || []).find(q => x >= q.x && x < q.x + 22 && y >= q.y && y < q.y + 22); this.tipBoon = ic ? ic.id : null;          // (v0.58.0) a boon's note
@@ -1106,6 +1127,7 @@ const RunUI = {
     if (this.mode === 'event' && this.event.road && RoadEv.phase === 'scene') { RoadEv.scene().click(x, y, button); return; }          // (v0.65.0) the crossroads
     if (this.mode === 'event' && this.event.road && RoadEv.busy()) { RoadEv.key(button === 2 ? 'ShiftLeft' : 'Space'); return; }
     if (button === 2) { if (this.mode === 'pack' || this.mode === 'reward') this.key('ShiftLeft'); return; }          // (a right click goes back)
+    if (this.mode === 'pack' && this.page === 'boons') return this.pointBoon(x, y);
     if (this.mode === 'reward' && RewardLoot.available(this)) {
       const item = (this.itemHits0 || []).find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
       if (item && !this.fullLoot) { RewardLoot.toggle(this, item.id); return; }
@@ -1114,8 +1136,6 @@ const RunUI = {
     if (this.mode === 'pack') return;
     if (this.mode === 'map') {
       if (this.travel) { this.arrive(); return; }
-      // (a drag that ended: main.js asks for a click where it began; one that went sideways looked over the map instead)
-      if (App.mouse && Math.abs(App.mouse[0] - x) > 4) return;
       const i = this.nodeAt(x, y);
       if (i >= 0) { this.sel = i; this.lookY = null; this.go(Run.next()[i]); }
       return;
@@ -1141,19 +1161,22 @@ const RunUI = {
   camY: 0, camKey: null, lookY: null,
   // (v0.84.0) The user: "add scrolling to view the whole map if the player wants": the wheel, Page Up and Page Down
   // look over it, Home shows the start and End the boss; choosing (arrows, a stop) brings the view back
-  canLook() { return !!(Run.s && Run.s.map && mapScroll(Run.s.map) > 0 && !this.travel); },
+  canLook() { return !!(Run.s && Run.s.map && mapScroll(Run.s.map) > 0 && !this.travel && !(typeof ActArrive !== 'undefined' && ActArrive.on)); },
   scrollBy(d) { if (!this.canLook()) return; this.lookY = clamp((this.lookY != null ? this.lookY : this.camY) + d, 0, mapScroll(Run.s.map)); },
   // (v0.84.0) choosing a stop: the hero walks the road to it first (an Unknown turns over on the way), then in
   go(n) {
-    if (this.travel) return;
-    const flip = n.type === 'unknown';
+    // A double-tap on the last reward must not also commit to a route.
+    if (this.travel || (App.live && App.wall - this.t0 < 0.16)) return;
+    this.lookY = null; this.camHold = 0;
+    const flip = n.type === 'unknown', walk = uiMotion() ? 0.45 : 0;
     if (flip) Run.reveal(n);
-    this.travel = { n, from: Run.s.at, t0: App.wall, walk: 0.55, flip, end: 0.55 + (flip ? 0.75 : 0.12) };
+    this.travel = { n, from: Run.s.at, t0: App.wall, walk, flip: flip && !!walk,
+      end: walk ? walk + (flip ? 0.65 : 0.06) : flip ? 0.3 : 0 };
     Sfx.play(flip ? 'flare' : 'ui');
   },
   arrive() { const T = this.travel; if (!T) return; this.travel = null; Run.enter(T.n); },
   // (v0.84.0) how far along the road the walk is, eased (0 to 1)
-  walkK() { const T = this.travel; if (!T) return 0; const x = clamp((App.wall - T.t0) / T.walk, 0, 1); return x * x * (3 - 2 * x); },
+  walkK() { const T = this.travel; if (!T) return 0; if (!T.walk) return 1; const x = clamp((App.wall - T.t0) / T.walk, 0, 1); return x * x * (3 - 2 * x); },
   // what a stop shows itself as: an Unknown keeps its mark until it is turned over on the way to it
   shownType(n) { const s = Run.s, T = this.travel; return n.was && !n.shown && !s.path.includes(n.id) && !(T && T.n === n) ? n.was : (typeof secLook === 'function' ? secLook(n, n.type) : n.type); },          // (2026-12-15: an optional boss fought before has its own icon, js/secretbosses.js)
   // who may be met at a stop (the act's foes for its kind; an elite not met yet on this run; a set fight exactly)
@@ -1262,20 +1285,13 @@ const RunUI = {
     // new act's map it starts at the boss's end and pans back along the whole road to the start
     const key = s.seed + ':' + (s.act || 1) + ':' + Object.keys(M.nodes).length, dt = Math.min(0.05, Math.max(0, App.wall - (this.camT || App.wall))); this.camT = App.wall;
     if (this.camKey !== key) { this.camKey = key; this.camY = s.at ? null : maxCam; this.camHold = App.wall + 0.6; }
-    // a drag looks over it sideways (main.js starts and ends the drag; it moves the map with the hand here)
-    const D = App.mapDrag;
-    if (D && App.mouse && maxCam > 0) {
-      const dx = App.mouse[0] - D.x;
-      if (!D.side && Math.abs(dx) > 3 && Math.abs(dx) >= Math.abs(App.mouse[1] - D.y0)) { D.side = true; D.moved = true; App.canvas.style.cursor = 'grabbing'; }
-      if (D.side) this.lookY = clamp(D.look0 - dx, 0, maxCam);
-    }
     const wk = T ? this.walkK() : 0, fromX = T ? XY(T.from && M.nodes[T.from]).x : 0;
     const focus = T ? lerp(fromX, XY(T.n).x, wk) : cur ? XY(cur).x : s.at ? XY(M.nodes[s.at]).x : MAP_X0;
     const want = this.lookY != null ? clamp(this.lookY, 0, maxCam) : clamp(focus - MAPV.w * 0.45, 0, maxCam);
-    if (this.camY == null) this.camY = want;
+    if (this.camY == null || !uiMotion()) this.camY = want;
     if (this.lookY != null) this.camHold = 0;
-    if (D && D.moved && this.lookY != null) this.camY = want;
-    else if (App.wall > (this.camHold || 0)) this.camY += (want - this.camY) * (1 - Math.exp(-dt * (this.lookY != null ? 12 : s.at || this.camY < want + 2 ? 7 : 2.2)));
+    // Keep the pressed stop under the pointer until release. Drags pan in main.js.
+    if (!App.mapDrag && App.wall > (this.camHold || 0)) this.camY += (want - this.camY) * (1 - Math.exp(-dt * (this.lookY != null ? 12 : s.at || this.camY < want + 2 ? 7 : 2.2)));
     const cx = Math.round(this.camY), SX = p => MAPV.x + p.x - cx;
     r2Ground('', open, { band: false, veil: 'rgba(11,8,9,0.34)' });
     // the sheet the map is on: the field shows through it, darker, with a hairline along the top
@@ -1411,7 +1427,7 @@ const RunUI = {
     // moved off the stops; while walking it stays)
     if (cur && !stats && (!this.offNode || T)) {
       const type = selectedType, S = RUN_STOP[type] || RUN_STOP.fight;
-      const age = UIA.since('run.card', cur.id + type), kc = r2In(age, 0.26), x = 410 + (1 - kc) * 80, y = 46, cw = 218, ch = 160;
+      const age = uiMotion() ? UIA.since('run.card', cur.id + type) : 99, kc = r2In(age, 0.26), x = 410 + (1 - kc) * 80, y = 46, cw = 218, ch = 160;
       slab(g, x + 6, y + 6, cw, ch, 14, HOT[4]); slab(g, x, y, cw, ch, 14, '#120d0e');
       g.fillStyle = HOT[3]; g.fillRect(Math.round(x + 14), y, cw - 14, 1);
       const nN = clamp(Math.floor((cw - 34) / lettersOf(S.k, FONT_E, 1).w), 1, 3);
@@ -1448,7 +1464,11 @@ const RunUI = {
         if (L.length > 1 && uiTextW('THEN  ' + L[1]) > room) L = ['THEN  ' + after.length + ' TYPES OF STOP'];
         L.forEach((l, i) => uiText(l, x + 24 + (i ? uiTextW('THEN  ') : 0), y + (L.length > 1 ? 145 : 150) + i * 10, { color: HY.dim }));
       }
-      hit(x, y, cw, ch, () => {}, { id: 'mapcard', click: () => { if (!T && Run.next().includes(cur)) this.go(cur); } });
+      hit(x, y, cw, ch, () => {}, { id: 'mapcard', click: () => {
+        if (this.mode !== 'map') return;
+        if (this.travel?.n === cur) this.arrive();
+        else if (!this.travel && Run.next().includes(cur)) this.go(cur);
+      } });
     }
     // the legend: every kind of stop on this map, the chosen one's lit
     runLegend(g, 412, 226, kinds, selectedType);
@@ -1482,7 +1502,8 @@ const RunUI = {
   // (2026-12-12) a page's own title, and the way into it: the word chosen in the list slides up and becomes the title
   pageWord() { return { word: this.page === 'pack' ? 'PACK' : this.page === 'boons' ? 'BOONS' : 'PARTY', n: this.page === 'party' ? 3 : 4 }; },
   openPage(page) {
-    this.equipPage = 0; this.page = page; this.pageT = UIA.now(); this.bSel = 0; Sfx.play('ui');
+    uiClearTargets();
+    this.equipPage = 0; this.page = page; this.pageT = UIA.now(); this.bSel = this.bTop = 0; this.boonRows = null; Sfx.play('ui');
     if (page === 'pack') RunPack.open();
     this.flow = this.mBox ? Object.assign({ t: UIA.now(), dir: 1, box: this.mBox }, this.pageWord()) : null;
   },
@@ -1491,19 +1512,23 @@ const RunUI = {
     if (this.page) {
       if (back) {
         if (this.fromPortrait) { Sfx.play('uiBack'); this.open('map'); return true; }
+        uiClearTargets();
         const W = this.pageWord(), box = this.flow && this.flow.box;
         this.page = null; this.pageT = UIA.now(); Sfx.play('uiBack'); this.flow = box ? Object.assign({ t: UIA.now(), dir: -1, box }, W) : null;
         return true;
       }
       if (this.page === 'party' && (up || dn)) {
         const gear = (Run.s.party?.[this.who - 1] || Run.s).gear || [];
-        const n = runGearPages(gear).length;
+        const n = runGearPages(gear, runFollowTop(runFollowLines(this.whoKind()))).length;
         if (n > 1) { this.equipPage = ((this.equipPage || 0) + (up ? n - 1 : 1)) % n; Sfx.play('uiMove'); }
         return true;
       }
       if (this.page === 'party' && (code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowRight' || code === 'KeyD')) return this.stepWho(code === 'ArrowRight' || code === 'KeyD' ? 1 : -1);
       if (this.page === 'pack') return RunPack.key(code);
-      if (this.page === 'boons' && (up || dn)) { const n = this.boonList().length; if (n) { this.bSel = ((this.bSel || 0) + (dn ? 1 : n - 1)) % n; Sfx.play('uiMove'); } return true; }
+      if (this.page === 'boons' && (up || dn)) {
+        const n = this.boonList().length;
+        if (n > 1) { this.bSel = (this.bSel + (dn ? 1 : n - 1)) % n; Sfx.play('uiMove'); }
+      }
       return true;
     }
     const M = this.menuItems(), n = M.length;
@@ -1521,6 +1546,12 @@ const RunUI = {
     return false;
   },
   boonList() { const out = []; for (const id of Run.s.boons) if (!out.includes(id)) out.push(id); const fu = id => !!boonOf(id).follow; return out.filter(id => !fu(id)).concat(out.filter(fu)); },          // (plan 73: the follow-up boons last, under a heading of their own)
+  pointBoon(x, y) {
+    const L = this.boonRows;
+    if (!L) return;
+    const i = r2RowAt(L, x, y, UIA.since('run.page', this.page + this.n));
+    if (i >= 0 && this.bSel !== L.top + i) { this.bSel = L.top + i; Sfx.play('uiMove'); }
+  },
   drawMenu(t) {
     const s = Run.s, g = UI.g, open = UIA.since('run.screen', this.n);
     if (this.page) return this.drawPage(t);
@@ -1608,14 +1639,17 @@ const RunUI = {
       uiText('BOONS RAISE THE GOLD ONES', 620, 178, { color: HY.faint, align: 'right' });
       // what they have equipped
       const wp = wk === 'hero' ? null : (s.party || []).find(p => p.kind === wk), gear = wp ? wp.gear || [] : s.gear;
-      uiText('EQUIPPED', 290, 202, { color: HOT[2], track: 2 });
-      const pages = runGearPages(gear), page = clamp(this.equipPage || 0, 0, pages.length - 1);
+      // (js/followup-next.js) when they follow up, if they do: a quiet line or two above it
+      const when = runFollowLines(wk), low = runFollowTop(when);
+      if (when.length) { uiText('FOLLOW-UP', 290, 198, { color: FU_COL }); when.forEach((q, i) => uiText(q, 346, 198 + i * 10, { color: HY.body })); }
+      uiText('EQUIPPED', 290, 202 + low, { color: HOT[2], track: 2 });
+      const pages = runGearPages(gear, low), page = clamp(this.equipPage || 0, 0, pages.length - 1);
       if (pages.length > 1) {
-        uiText('Gear ' + (page + 1) + '/' + pages.length + ' >', 496, 202, { align: 'right', color: HY.gold });
-        hit(435, 188, 66, 18, () => {}, { id: 'equipPage', click: () => this.menuKey('ArrowDown') });
+        uiText('Gear ' + (page + 1) + '/' + pages.length + ' >', 496, 202 + low, { align: 'right', color: HY.gold });
+        hit(435, 188 + low, 66, 18, () => {}, { id: 'equipPage', click: () => this.menuKey('ArrowDown') });
       }
-      uiText(this.who > PARTY_MAX ? 'BENCH' : 'FRONT LINE', 618, 202, { align: 'right', color: HY.body, track: 1 });
-      if (!gear.length) uiWrap('Nothing. The Forge in town makes gear from what you bring home.', 290, 216, 330, { color: HY.faint });
+      uiText(this.who > PARTY_MAX ? 'BENCH' : 'FRONT LINE', 618, 202 + low, { align: 'right', color: HY.body, track: 1 });
+      if (!gear.length) uiWrap('Nothing. The Forge in town makes gear from what you bring home.', 290, 216 + low, 330, { color: HY.faint });
       for (const { p, lines, fx, y, step } of pages[page]) {
         const G = GEAR[p.id];
         r2Slab(g, 284, y - 4, 344, step - 3, { lean: 6 });
@@ -1626,13 +1660,16 @@ const RunUI = {
       if (typeof upMini === 'function') upMini(g, wk, 470, 142);          // (plan 70) their level upgrades
       r2Foot(F.length > PARTY_MAX + 1 ? 'Change gear and lineup at campfires.' : 'Change equipped gear at campfires.', (F.length > 1 ? [['Q E', 'fighter']] : []).concat(pages.length > 1 ? [['UP/DOWN', 'gear']] : [], [['SHIFT', 'back'], ['ESC', 'options']]));
     } else if (this.page === 'boons') {
-      const B = this.boonList(), sel = clamp(this.bSel || 0, 0, Math.max(0, B.length - 1));
+      const B = this.boonList(), sel = this.bSel = clamp(this.bSel || 0, 0, Math.max(0, B.length - 1));
       backdrop(1, 'BOONS', age, 250);
       r2Title('BOONS', age, { flow: true });
       uiText(B.length ? `${B.length} ON THIS RUN` : '', 620, 30, { color: HY.dim, align: 'right' });
       if (!B.length) uiWrap('No boons yet. After each won fight you choose one.', 40, 100, 400, { color: HY.body });
-      const fu = B.findIndex(id => boonOf(id).follow), HEAD = 17, per = fu < 0 ? 6 : 5, top = clamp(sel - 2, 0, Math.max(0, B.length - per)), rows = B.slice(top, top + per), cut = fu < 0 ? -1 : Math.max(0, fu - top);
-      const L = { X: 40, W: 560, ys: rows.map((_, i) => 82 + i * 40 + (cut >= 0 && i >= cut ? HEAD : 0)), h: rows.map(() => 37), slope: R2_LEVEL_TILT, level: true };
+      const fu = B.findIndex(id => boonOf(id).follow), HEAD = 17, per = fu < 0 ? 6 : 5;
+      // Only scroll when the selection leaves the visible rows. Hovering never moves the list.
+      const top = this.bTop = clamp(this.bTop || 0, Math.max(0, sel - per + 1), Math.min(sel, Math.max(0, B.length - per)));
+      const rows = B.slice(top, top + per), cut = fu < 0 ? -1 : Math.max(0, fu - top);
+      const L = this.boonRows = { top, X: 40, W: 560, ys: rows.map((_, i) => 82 + i * 40 + (cut >= 0 && i >= cut ? HEAD : 0)), h: rows.map(() => 37), slope: R2_LEVEL_TILT, level: true };
       r2List(L, rows, sel - top, age, UIA.since('run.bsel', sel), (id, i, x, y, w, h, on, p, at) => {
         const Bn = boonOf(id), who = boonWho(id), n = Run.owns(id), bt = boonTextOf(id, n), ty = y + at(x + 44 + boonWordsW(bt, w - 60) / 2);
         boonIconDraw(boonId(id), x + 14, y + at(x + 26) + 7, { on });
@@ -1641,7 +1678,6 @@ const RunUI = {
         boonWords(bt, x + 44, ty + 23, w - 60, on);
       });
       if (cut >= 0 && cut < rows.length) { const hy = L.ys[cut] - 5; uiText('FOLLOW-UPS', 44, hy, { color: FU_COL, track: 1 }); uiText('AN ALLY STEPS IN AND HITS TOO', 118, hy, { color: HY.dim }); uiBox(44, hy + 3, 552, 1, 'rgba(127,216,255,0.35)'); }
-      rows.forEach((_, i) => hit(40, L.ys[i] - 4, 560, 38, () => { if (this.bSel !== top + i) { this.bSel = top + i; Sfx.play('uiMove'); } }, { id: 'boonrow' + (top + i), click: () => {} }));
       if (B.length > per) uiText(`${top + 1}-${top + rows.length} OF ${B.length}`, 600, 330 - 8, { color: HY.faint, align: 'right' });
       r2Foot('What each boon does, at the level you hold.', [['ARROWS', 'look'], ['SHIFT', 'back'], ['ESC', 'options']]);
     } else {
@@ -1718,9 +1754,10 @@ const RunUI = {
     const first = pages[page], end = pages[page + 1] ?? h.length;
     for (let i = 0; i < h.length; i++) if (i < first || i >= end) ys[i] = null;
     const slope = R2_LEVEL_TILT;          // (the slabs lean a little; their words are drawn level)
-    return { X, W, ys, h, slope, drops, dropW, dropY, canExpand, grouped, groupLabel, groupW, common, compact, tileCols, whoLines, keepLines, eventLines, top, pages, page, first, level: true,
+    const L = { X, W, ys, h, slope, drops, dropW, dropY, canExpand, grouped, groupLabel, groupW, common, compact, tileCols, whoLines, keepLines, eventLines, top, pages, page, first, level: true,
       edge: (r, i, x, y, w, hh, on) => this.drawRowEdge(r, x, y, w, hh, UIA.since('run.screen', this.n) - 0.1 - (i - first) * 0.067),
-      rowAt: (x, yy) => ys.findIndex((y0, i) => { const sy = y0 + Math.round((x - X) * slope); return y0 != null && x >= X && x <= X + W + 10 && yy >= sy - 1 && yy < sy + h[i] + 1; }) };
+      rowAt: (x, y) => r2RowAt(L, x, y, UIA.since('run.screen', this.n)) };
+    return L;
   },
   choicePages(L) {
     if (L.pages.length < 2) return;

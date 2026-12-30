@@ -13,15 +13,16 @@ const RunLoot = {
     if (RunUI.mode !== 'over' || Run.s.home?.pick || !Run.s.home?.items.length) return;
     RunUI.fullLoot = !RunUI.fullLoot;
     RunUI.sel = RunUI.fullLoot ? index : 0;
-    RunEnd.reportN = null; RunEnd.skip = RunUI.n; RunEnd.tip = null; RunEnd.cells = [];
+    RunEnd.reportN = null; RunEnd.skip = RunUI.n; RunEnd.clearTargets();
     this.recipe = 0; Sfx.play(RunUI.fullLoot ? 'ui' : 'uiBack');
   },
   layout(rows) {
     const n = rows.length, pages = Array.from({ length: Math.ceil(n / this.per) }, (_, i) => i * this.per);
     const page = Math.floor(clamp(RunUI.sel, 0, n - 1) / this.per), first = pages[page];
     const ys = rows.map((_, i) => i >= first && i < first + this.per ? 105 + (i - first) * 24 : null);
-    return { X: 16, W: 280, pages, page, first, ys, h: rows.map(() => 21), slope: 0, level: true,
-      rowAt: (x, y) => x < 16 || x >= 311 ? -1 : ys.findIndex(top => top != null && y >= top - 1 && y < top + 22) };
+    const L = { X: 16, W: 280, pages, page, first, ys, h: rows.map(() => 21), slope: 0, level: true,
+      rowAt: (x, y) => r2RowAt(L, x, y, RunUI.fullLoot ? 99 : RunEnd.age()) };
+    return L;
   },
   page(d) {
     const L = RunUI.layout(), n = L.pages.length;
@@ -180,6 +181,15 @@ const RunEnd = {
   X: 14, Y: 72, W: 322,
   on() { return RunUI.mode === 'over' && !!Run.s && !RunLoot.active(); },
   age() { return this.skip === RunUI.n ? 99 : UIA.since('run.screen', RunUI.n); },
+  reporting() { return !!Run.s.battleReport && this.reportN === RunUI.n; },
+  revealing() {
+    // Let the area unlock banner arrive before the same key starts sending the party home.
+    return uiMotion() && this.age() < this.end() + (this.next(Run.s) ? 0.41 : 0);
+  },
+  clearTargets() {
+    this.tip = null; this.cells = [];
+    uiClearTargets();
+  },
   items() { const H = Run.s.home; return ((H && H.items) || []).slice().sort((a, b) => ITEMS[b[0]].rar - ITEMS[a[0]].rar); },
   // a name that fits its column: without its first word if need be (the picture shows it's a blueprint), then cut short
   fit(s, tail, w, bare) { if (bare || uiTextW(s + tail) > w) s = s.replace(/^(Blueprint|Relic): /, ''); if (uiTextW(s + tail) > w) { while (s.length > 4 && uiTextW(s + '..' + tail) > w) s = s.slice(0, -1); s = s.trimEnd() + '..'; } return s + tail; },
@@ -243,11 +253,11 @@ const RunEnd = {
   draw(t) {
     const s = Run.s, won = s.result === 'won', home = s.result === 'home', g = UI.g, open = uiMotion() ? this.age() : 99, w = uiMotion() ? UIA.now() : 0, title = won ? 'AREA CLEARED' : home ? 'HOME AGAIN' : 'THE RUN ENDS';
     r2Ground(won ? 'CLEARED' : home ? 'HOME' : 'RUN', open, { wordX: 230, wordY: 70 });
-    if (s.battleReport && this.reportN === RunUI.n) return this.report(g, s.battleReport);
+    if (this.reporting()) return this.report(g, s.battleReport);
     if (won) this.light(g, w, uiEase(open - 0.2, 0.9));
     this.party(g, open, won, home);
     r2Title(title, open); if (won) this.opened(g, open, s);
-    const k = r2In(open - 0.1, 0.3), X = this.X; g.save(); g.translate(-Math.round((1 - k) * 340), 0);
+    const k = r2In(open - 0.1, 0.3), X = this.X, dx = -Math.round((1 - k) * 340); g.save(); g.translate(dx, 0);
     r2Panel(g, X, this.Y, this.W, 216, { lean: 12 });
     let y = this.Y + 18;
     uiText(won ? `Area ${areaOf(s)} is cleared${s.firstClear ? ' for the first time!' : '.'}` : home ? 'They head home with everything they found.' : s.fellTo || ((s.party || []).length ? 'The party falls. The run is over.' : 'He falls. The run is over.'), X + 18, y, { color: won || home ? '#ffe08c' : '#ff8a7a' });
@@ -263,15 +273,16 @@ const RunEnd = {
     const common = fold ? L.filter(([id]) => fallKeepsAll(id)) : [];
     const named = fold ? L.filter(([id]) => !fallKeepsAll(id)) : L;
     const show = named.slice(0, 12), extra = named.length - show.length;
-    this.cells = [];
+    if (this.cellsN !== RunUI.n) this.tip = null;
+    this.cells = []; this.cellsN = RunUI.n;
     uiText('COMES HOME', X + 18, y, { color: HOT[2], track: 2 }); uiText(L.length ? `${L.length} kind${L.length > 1 ? 's' : ''}` : s.home?.embers ? 'Only the embers' : 'No items', X + this.W - 22, y, { color: HY.dim, align: 'right' });
     show.forEach(([id, n], i) => {
       const a = open - this.dealt(i); if (a <= 0) return; const x = X + 18 + (i % 2) * 146, yy = y + 6 + Math.floor(i / 2) * 17, R = ITEMS[id].rar || 1, dy = Math.round((1 - uiEase(a, 0.16)) * -10);
       if (i === 0 && R >= 4 && a < 0.15 && this.rareAt !== RunUI.n) { this.rareAt = RunUI.n; Sfx.play('flare'); }
-      if (R >= 4) { g.save(); g.globalAlpha *= 0.32; g.fillStyle = RARITY[R].col; g.fillRect(x - 2, yy - 2, 19, 19); g.restore(); }
+      if (R >= 4) { g.save(); g.globalAlpha *= 0.32; g.fillStyle = RARITY[R].col; g.fillRect(x - 2, yy + dy - 2, 19, 19); g.restore(); }
       g.drawImage(itemArt(id, true), x, yy + dy);
       uiText(this.fit(ITEMS[id].name, n > 1 ? '  x' + n : '', 122), x + 20, yy + dy + 11, { color: RARITY[R].col });
-      this.cells.push({ id, x, y: yy, index: L.indexOf(show[i]) });
+      this.cells.push({ id, x: x + dx, y: yy + dy, index: L.indexOf(show[i]) });
     });
     if (L.length) {
       const count = common.reduce((sum, [, n]) => sum + n, 0);
@@ -279,7 +290,7 @@ const RunEnd = {
       uiBox(X + 18, 261, 282, 1, HY.hot[4]);
       uiText(more, X + 18, 277, { color: HY.body });
       uiText('ALL LOOT  >', X + this.W - 22, 277, { color: HY.gold, track: 1, align: 'right' });
-      this.cells.push({ x: X + 16, y: 262, w: 290, index: 0 });
+      this.cells.push({ x: X + 16 + dx, y: 262, w: 290, index: 0 });
     }
     g.restore();
   },
@@ -312,17 +323,20 @@ const RunEnd = {
 };
 {
   const er = Run.endRun, dc = RunUI.drawChoices, lo = RunUI.layout, ky = RunUI.key, hv = RunUI.hover, cl = RunUI.click, dr = RunUI.draw;
-  const cell = (x, y) => (RunEnd.cells || []).find(q => x >= q.x - 1 && x < q.x + (q.w || 143) && y >= q.y - 1 && y < q.y + 16);
+  const cell = (x, y) => RunEnd.cellsN === RunUI.n && !RunEnd.reporting() &&
+    RunEnd.cells.find(q => x >= q.x - 1 && x < q.x + (q.w || 143) && y >= q.y - 1 && y < q.y + 16);
   Run.endRun = function () { const s = this.s; if (s && s.result === 'won') s.firstClear = !Bank.story['cleared' + areaOf(s)]; return er.apply(this, arguments); };
   RunUI.drawChoices = function (t) {
     if (RunLoot.active()) return RunLoot.draw();
     if (!RunEnd.on()) return dc.apply(this, arguments);
     RunEnd.draw(t); const L = this.layout(), rows = this.rows(), open = RunEnd.age(), ps = UIA.since('run.sel', this.n + ':' + this.sel);
-    r2List(L, rows, 0, open - 0.4, ps, (r, i, x, y, w, h, on, p, at) => this.drawRow(r, x, y, w, h, on, ps, at));
+    const revealing = RunEnd.revealing();
+    r2List(L, rows, 0, open - 0.4, ps, (r, i, x, y, w, h, on, p, at) =>
+      this.drawRow(revealing ? { ...r, label: 'Show results' } : r, x, y, w, h, on, ps, at));
     const keys = [];
     if (Run.s.home?.items.length) keys.push(['TAB', 'all loot']);
-    if (Run.s.battleReport) keys.push(['B', RunEnd.reportN === this.n ? 'results' : 'battle record']);
-    keys.push(['SPACE', 'to town']);
+    if (Run.s.battleReport) keys.push([App.padUsed ? 'Q E' : 'B', RunEnd.reporting() ? 'results' : 'battle record']);
+    keys.push(['SPACE', revealing ? 'show results' : 'to town']);
     const firstReturn = Bank.runs === 1 && Run.s.result !== 'won';
     let note = firstReturn || Run.s.result === 'lost' ? 'You keep your XP and embers.' : 'All of it is in the Storehouse.';
     if (firstReturn && typeof TownReady !== 'undefined') {
@@ -336,7 +350,9 @@ const RunEnd = {
     if (RunLoot.active()) return RunLoot.layout(this.rows());
     if (!RunEnd.on()) return lo.apply(this, arguments);
     const x = 24, w = 200;
-    return { X: x, W: w, ys: [294], h: [22], level: true, slope: 0, rowAt: (mx, my) => (mx >= x && mx <= x + w && my >= 292 && my < 318 ? 0 : -1) };
+    const L = { X: x, W: w, ys: [294], h: [22], level: true, slope: 0,
+      rowAt: (mx, my) => r2RowAt(L, mx, my, RunEnd.age() - 0.4) };
+    return L;
   };
   RunUI.key = function (code) {
     if (this.mode === 'over' && (code === 'Tab' || code === 'KeyI')) { RunLoot.toggle(); return true; }
@@ -349,11 +365,16 @@ const RunEnd = {
       if (this.fullLoot && (DODGE_KEYS.has(code) || code === 'Backspace' || ACT_KEYS.has(code))) { RunLoot.toggle(); return true; }
       return ky.apply(this, arguments);
     }
-    if (RunEnd.on() && Run.s.battleReport && code === 'KeyB') {
-      RunEnd.reportN = RunEnd.reportN === this.n ? null : this.n;
-      RunEnd.skip = this.n; Sfx.play('ui'); return true;
+    if (RunEnd.on()) {
+      const back = DODGE_KEYS.has(code) || code === 'Backspace';
+      if (Run.s.battleReport && (code === 'KeyB' || code === 'KeyQ' || code === 'KeyE' || (back && RunEnd.reporting()))) {
+        RunEnd.reportN = RunEnd.reporting() ? null : this.n;
+        RunEnd.skip = this.n; RunEnd.clearTargets(); Sfx.play(RunEnd.reporting() ? 'ui' : 'uiBack'); return true;
+      }
+      if (ACT_KEYS.has(code) && RunEnd.revealing()) {
+        RunEnd.skip = this.n; RunEnd.clearTargets(); Sfx.play('coin'); return true;
+      }
     }
-    if (RunEnd.on() && ACT_KEYS.has(code) && uiMotion() && RunEnd.age() < RunEnd.end() && App.wall - this.t0 >= 0.3) { RunEnd.skip = this.n; Sfx.play('coin'); return true; }
     return ky.apply(this, arguments);
   };
   RunUI.hover = function (x, y) {
@@ -371,8 +392,11 @@ const RunEnd = {
       else this.hover(x, y);
       return;
     }
-    const q = RunEnd.on() && button !== 2 && cell(x, y);
-    if (q) { RunLoot.toggle(q.index); return; }
+    if (RunEnd.on()) {
+      if (button === 2 && RunEnd.reporting()) return this.key('Backspace');
+      const q = button === 0 && cell(x, y);
+      if (q) { RunLoot.toggle(q.index); return; }
+    }
     return cl.apply(this, arguments);
   };
   RunUI.draw = function () { const r = dr.apply(this, arguments); if (RunEnd.on() && RunEnd.tip) r2ItemTip(RunEnd.tip.id, RunEnd.tip.x, RunEnd.tip.y + 19); return r; };

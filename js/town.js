@@ -107,8 +107,20 @@ const Town = {
   set sel(v) { this.sels[this.mode] = v; },
 
   open(mode, keep) {
-    if (App.screen !== 'town') { this.visit++; uiWipeStart(); }
+    uiClearTargets();
+    if (App.screen !== 'town') {
+      this.visit++;
+      if (App.screen === 'fight' && uiSettleStart()) {
+        UIA.v['town.screen'] = this.n + 1; UIA.t['town.screen'] = UIA.now() + SETTLE.dim;
+      } else uiWipeStart();
+    }
     else if (mode !== this.mode && !UIA.setSnap && (mode === 'street' || this.mode === 'street')) uiSettleStart(FADE);          // (v0.85.0) to and from the street: a quick fade
+    // A place opened from the Tab list returns there, including after a practice fight.
+    if (mode === 'street' || mode === 'town' || mode === 'home') this.listDoor = null;
+    else if (this.mode === 'town') this.listDoor = mode;
+    // A second click before the next frame must not reuse the old screen's rows.
+    if (typeof TK !== 'undefined') { TK.rects = []; TK.prev = []; }
+    this.figs = [];
     // (plan 40) one screen to another opens behind a hot cut (coverOpen): forward going deeper, the other way going back
     this.backDir = !!this.backing; this.backing = false;
     App.screen = 'town'; App.runKind = null;
@@ -289,7 +301,7 @@ const Town = {
     this.say('Broken down: ' + name);
   },
 
-  up() { return this.mode === 'craft' ? this.from : TOWN_UP[this.mode]; },
+  up() { return this.mode === this.listDoor ? 'town' : this.mode === 'craft' ? this.from : TOWN_UP[this.mode]; },
   back() {
     const up = this.up();
     if (!up) return false;
@@ -336,6 +348,7 @@ const Town = {
     if (this.mode === 'home' && this.news.pages > 1) return; // Page buttons and footer handle the click.
     const L = this.layout(), i = L.rowAt(x, y);
     if (i < 0) { if (!this.rows().length) this.back(); return; }
+    if (this.mode === 'gate') App.mouse = [x, y]; // A first click can land on a fighter without a preceding mousemove.
     // (v0.56.0) one click takes the row (the cursor has already lit it); Break down still asks twice
     if (i !== this.sel) { this.sel = i; this.arm = null; }
     this.key('Space');

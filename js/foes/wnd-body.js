@@ -87,21 +87,42 @@ function wndSculpt(G, T, o = {}) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const g of G) for (const [a, b, c, d, r, q] of g.m) { const R = Math.max(r, q) + 5; x0 = Math.min(x0, a - R, c - R); x1 = Math.max(x1, a + R, c + R); y0 = Math.min(y0, b - R, d - R); y1 = Math.max(y1, b + R, d + R); }
   const [bx0, by0, bx1, by1] = prBox(x0, y0, x1, y1), W = bx1 - bx0 + 3, Hh = by1 - by0 + 3, n = W * Hh; if (W < 4 || Hh < 4) return; const B = WND_SC; if (B.H.length < n) { B.H = new Float32Array(n); B.S = new Float32Array(n); B.I = new Int8Array(n); B.D = new Int8Array(n); }
-  const { H, S, I, D } = B; H.fill(-1e9, 0, n); I.fill(-1, 0, n); D.fill(0, 0, n);
-  G.forEach((g, gi) => {
-    const K = g.k || 0.5, base = (g.z || 0) + 40; S.fill(0, 0, n); let gx0 = W, gx1 = 0, gy0 = Hh, gy1 = 0;
+  const { H, S, I, D } = B; H.fill(-1e9, 0, n); I.fill(-1, 0, n); D.fill(0, 0, n); S.fill(0, 0, n);
+  for (let gi = 0; gi < G.length; gi++) {
+    const g = G[gi], K = g.k || 0.5, base = (g.z || 0) + 40; let gx0 = W, gx1 = 0, gy0 = Hh, gy1 = 0;
     for (const [a, b, c, d, r, q, z = 0] of g.m) {
       const ex = c - a, ey = d - b, L = ex * ex + ey * ey, xa = Math.max(0, Math.floor(Math.min(a - r, c - q) - bx0 + 1 - PR.ox)), xb = Math.min(W - 1, Math.ceil(Math.max(a + r, c + q) - bx0 + 1 - PR.ox)), ya = Math.max(0, Math.floor(Math.min(b - r, d - q) - by0 + 1 - PR.oy)), yb = Math.min(Hh - 1, Math.ceil(Math.max(b + r, d + q) - by0 + 1 - PR.oy)); gx0 = Math.min(gx0, xa); gx1 = Math.max(gx1, xb); gy0 = Math.min(gy0, ya); gy1 = Math.max(gy1, yb);
-      for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) { const X = x + bx0 - 1 + PR.ox + 0.5, Y = y + by0 - 1 + PR.oy + 0.5, t = L ? clamp(((X - a) * ex + (Y - b) * ey) / L, 0, 1) : 0, R = r + (q - r) * t, dd = (X - a - ex * t) ** 2 + (Y - b - ey * t) ** 2; if (dd < R * R) S[y * W + x] += Math.exp(K * (Math.sqrt(R * R - dd) * 0.85 + z)); }
+      for (let y = ya; y <= yb; y++) {
+        const dy = y + by0 - 1 + PR.oy + 0.5 - b, row = y * W;
+        for (let x = xa; x <= xb; x++) {
+          const dx = x + bx0 - 1 + PR.ox + 0.5 - a;
+          const t = L ? clamp((dx * ex + dy * ey) / L, 0, 1) : 0, R = r + (q - r) * t;
+          const dd = (dx - ex * t) ** 2 + (dy - ey * t) ** 2;
+          if (dd < R * R) S[row + x] += Math.exp(K * (Math.sqrt(R * R - dd) * 0.85 + z));
+        }
+      }
     }
-    for (let y = gy0; y <= gy1; y++) for (let x = gx0; x <= gx1; x++) { const i = y * W + x; if (S[i] > 0) { const h = Math.log(S[i]) / K + base; if (h > H[i]) { H[i] = h; I[i] = gi; } } }
-  });
+    // Clear a group's contributions as they are consumed. Most groups occupy
+    // only a small part of the shared buffer.
+    for (let y = gy0; y <= gy1; y++) for (let x = gx0; x <= gx1; x++) {
+      const i = y * W + x;
+      if (S[i] > 0) {
+        const h = Math.log(S[i]) / K + base;
+        S[i] = 0;
+        if (h > H[i]) { H[i] = h; I[i] = gi; }
+      }
+    }
+  }
   prPart(); const N = T.length;
+  const inFront = (j, id, h) => I[j] >= 0 && I[j] !== id && H[j] > h + 2.2;
   for (let y = 1; y < Hh - 1; y++) for (let x = 1; x < W - 1; x++) {
-    const i = y * W + x, id = I[i]; if (id < 0) { D[i] = -1; continue; } const h = H[i], q = j => I[j] >= 0 && Math.abs(H[j] - h) < 5, L = q(i - 1), R = q(i + 1), U = q(i - W), V = q(i + W), l = H[i - 1], r = H[i + 1], u = H[i - W], d = H[i + W];
+    const i = y * W + x, id = I[i]; if (id < 0) { D[i] = -1; continue; }
+    const h = H[i], l = H[i - 1], r = H[i + 1], u = H[i - W], d = H[i + W];
+    const L = I[i - 1] >= 0 && Math.abs(l - h) < 5, R = I[i + 1] >= 0 && Math.abs(r - h) < 5;
+    const U = I[i - W] >= 0 && Math.abs(u - h) < 5, V = I[i + W] >= 0 && Math.abs(d - h) < 5;
     const gx = L && R ? (r - l) / 2 : L ? Math.min(h - l, 0) - 0.8 * (I[i + 1] < 0) : R ? Math.max(r - h, 0) + 0.8 * (I[i - 1] < 0) : 0, gy = U && V ? (d - u) / 2 : U ? Math.min(h - u, 0) - 0.8 : V ? Math.max(d - h, 0) + 0.8 : 0, m = 1 / Math.hypot(gx, gy, 1), g = G[id], X = x + bx0 - 1 + PR.ox, Y = y + by0 - 1 + PR.oy;
     let t = 0.42 + 0.36 * (-gx * 0.26 + gy * 0.7) * m + 0.12 * m + (g.tone || 0) + (o.mark ? o.mark(X, Y, id, gy * m) : 0);
-    for (const j of [i - 1, i + 1, i - W, i + W]) if (I[j] >= 0 && I[j] !== id && H[j] > h + 2.2) { t -= 0.2; break; }          // a soft dark line where one group passes in front of another
+    if (inFront(i - 1, id, h) || inFront(i + 1, id, h) || inFront(i - W, id, h) || inFront(i + W, id, h)) t -= 0.2;          // a soft dark line where one group passes in front of another
     D[i] = clamp(Math.floor(t * N), 0, N - 1); const p = (y + by0 - 1) * PR.SW + x + bx0 - 1; PR.col[p] = T[D[i]]; PR.id[p] = PR.cur;
   }
   // hairs, one tone off the coat, lying as it lies. They're fixed to the body (o.ax, o.ay: a point that rides with it)
@@ -115,9 +136,21 @@ function wndSculpt(G, T, o = {}) {
 }
 // an ear: a leaf along P. w its half width, widest at o.at; inner a ramp for the hollow, tip a dark end
 function wndEar(P, w, T, o = {}) {
-  const C = clbSmooth(wndPt(P), 8), n = C.length - 1, M = o.at || 0.42, [x0, y0, x1, y1] = prBox(Math.min(...C.map(c => c.x)) - w - 1, Math.min(...C.map(c => c.y)) - w - 1, Math.max(...C.map(c => c.x)) + w + 1, Math.max(...C.map(c => c.y)) + w + 1); prPart();
+  const C = clbSmooth(wndPt(P), 8), n = C.length - 1, M = o.at || 0.42;
+  // Width and tangent length depend on the curve sample, not on the pixel.
+  if (!WND_SC.ear || WND_SC.ear.length < C.length * 2) WND_SC.ear = new Float64Array(C.length * 2);
+  const ear = WND_SC.ear;
+  let xmin = Infinity, ymin = Infinity, xmax = -Infinity, ymax = -Infinity;
+  for (let i = 0; i <= n; i++) {
+    const p = C[i], t = i / n, A = C[Math.max(0, i - 1)], B = C[Math.min(n, i + 1)];
+    xmin = Math.min(xmin, p.x); xmax = Math.max(xmax, p.x);
+    ymin = Math.min(ymin, p.y); ymax = Math.max(ymax, p.y);
+    ear[2 * i] = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+    ear[2 * i + 1] = Math.max(0.6, w * (t < M ? 0.5 + 0.5 * Math.sin(t / M * Math.PI / 2) : Math.cos((t - M) / (1 - M) * Math.PI / 2) ** 0.75));
+  }
+  const [x0, y0, x1, y1] = prBox(xmin - w - 1, ymin - w - 1, xmax + w + 1, ymax + w + 1); prPart();
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + PR.ox + 0.5, Y = y + PR.oy + 0.5; let b = 0, bd = 1e9; for (let i = 0; i <= n; i++) { const d = (C[i].x - X) ** 2 + (C[i].y - Y) ** 2; if (d < bd) { bd = d; b = i; } } if (bd > (w + 1) ** 2) continue;
-    const t = b / n, e = w * (t < M ? 0.5 + 0.5 * Math.sin(t / M * Math.PI / 2) : Math.cos((t - M) / (1 - M) * Math.PI / 2) ** 0.75), A = C[Math.max(0, b - 1)], B = C[Math.min(n, b + 1)], L = Math.hypot(B.x - A.x, B.y - A.y) || 1, s = ((X - C[b].x) * -(B.y - A.y) + (Y - C[b].y) * (B.x - A.x)) / L, k = s / Math.max(0.6, e); if (Math.abs(k) > 1) continue;
+    const t = b / n, A = C[Math.max(0, b - 1)], B = C[Math.min(n, b + 1)], s = ((X - C[b].x) * -(B.y - A.y) + (Y - C[b].y) * (B.x - A.x)) / ear[2 * b], k = s / ear[2 * b + 1]; if (Math.abs(k) > 1) continue;
     const inn = o.inner && Math.abs(k + 0.08) < 0.6 && t > 0.08 && t < 0.86, N = T.length; let v = (o.tone ?? 0.55) - k * 0.22 * (o.side || 1) - (Math.abs(k) > 0.8 ? 0.16 : 0) + (hash2(Math.floor(s * 1.2), Math.floor(b / 5), 3) - 0.5) * 0.1; if (o.tip && t > 1 - o.tip + (hash2(Math.floor(s), 2, 5) - 0.5) * 0.08) v = 0.06 + (k < -0.4 ? 0.12 : 0);
     const c = inn ? o.inner[clamp(Math.floor((0.5 - k * 0.5 - t * 0.2) * o.inner.length), 0, o.inner.length - 1)] : T[clamp(Math.floor(v * N), 0, N - 1)], i = y * PR.SW + x; PR.col[i] = c; PR.id[i] = PR.cur; }
 }

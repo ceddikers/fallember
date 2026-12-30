@@ -415,7 +415,7 @@ const LevelShow = {
   // the wheel at a fair moment and keeps the number. It still waits where there is something to choose for good (a new skill, an upgrade)
   hurry() {
     const P = this.phase, w = App.wall, d = clamp(w - (this.hurryW || w), 0, 0.05); this.hurryW = w; if (P === 'brake') { this.brakeT -= d * 2.5; return; } if (P === 'land') this.landT -= d * 1.5;
-    if (P === 'show') { if (w - this.t0 < 0.35) return; if (w - this.t0 < this.tierAt() + 0.6) { this.t0 = w - this.tierAt() - 0.6; this.settle(); } this.toPick(); }
+    if (P === 'show' && w - this.t0 >= 0.35) this.revealPick();
     else if (P === 'pick') { if (w - this.selT > 0.15) this.spin(); }
     else if (P === 'wheel') { if (!this.fastAt || this.fastAt < this.wheelT) this.fastAt = this.wheelT + 0.12 + Math.random() * 0.3; if (w > this.fastAt) this.brake(); }
     else if (P === 'risk') { this.riskSel = 0; this.riskTake(); }
@@ -552,11 +552,11 @@ const LevelShow = {
       }
     }
     if (DODGE_KEYS.has(code)) { if (this.q.length > 1 && !this.fast) { this.fast = true; Sfx.play('ui'); } return; }
-    const up = code === 'ArrowUp' || code === 'KeyW', dn = code === 'ArrowDown' || code === 'KeyS', go = ACT_KEYS.has(code), q = App.wall - this.t0;
-    if (this.phase === 'show') { if (go) { if (q < this.tierAt() + 0.6) { this.t0 = App.wall - this.tierAt() - 0.6; this.settle(); } else this.toPick(); } return; }
+    const up = code === 'ArrowUp' || code === 'KeyW', dn = code === 'ArrowDown' || code === 'KeyS', go = ACT_KEYS.has(code);
+    if (this.phase === 'show') { if (go) this.revealPick(); return; }
     if (this.phase === 'pick') {
       if (up || dn) { do this.sel = (this.sel + (dn ? 1 : this.S.length - 1)) % this.S.length; while (this.locked(this.sel)); this.selT = App.wall; Sfx.play('uiMove'); }
-      else if (go && App.wall - this.secT > 0.5) this.spin();
+      else if (go && App.wall - this.secT > 0.5 && App.wall - this.pickT > 0.15) this.spin();
       return;
     }
     if (this.phase === 'wheel') { if (go && App.wall - this.wheelT > 0.3) this.brake(); return; }
@@ -614,7 +614,13 @@ const LevelShow = {
     if (this.phase === 'pick') { const i = this.statAt(x, y); if (i < 0 || this.locked(i)) return; this.sel = i; }
     this.key('Space');
   },
-  toPick() { this.phase = 'pick'; this.selT = App.wall; Sfx.play('ui'); if (typeof Coach !== 'undefined') Coach.file('lvBonus'); },
+  revealPick() {
+    this.t0 = Math.min(this.t0, App.wall - this.tierAt() - 0.6);
+    this.tiered = true;
+    this.settle();
+    this.toPick();
+  },
+  toPick() { this.phase = 'pick'; this.pickT = this.selT = App.wall; Sfx.play('ui'); if (typeof Coach !== 'undefined') Coach.file('lvBonus'); },
   // (2026-12-13) PERFECT pays out: a second spin, on another stat (the user: "Yes, build it"). The first one's bonus is
   // put by in E.first
   owed() { return this.E.tier >= 3 && !this.second && this.skillI < 0; },
@@ -656,6 +662,7 @@ const LevelShow = {
     const held = typeof Coach !== 'undefined' && Coach.on;
     if (held && this.lastW) { const d = App.wall - this.lastW; for (const k of ['t0', 'wheelT', 'brakeT', 'landT', 'skillT', 'selT', 'outT', 'riskT', 'swapT', 'upT', 'upAt']) this[k] += d; }          // (v0.59.0) a lesson up: the show waits
     this.lastW = App.wall; if (held) { this.upLock = App.wall; return; }
+    if (this.phase === 'show' && !uiMotion()) { this.revealPick(); return; }
     this.stepParts(); if (this.fast && this.phase !== 'out') this.hurry();
     const E = this.E, q = App.wall - this.t0, L = LV_STONE, G = this.geo();
     if (this.phase === 'out') { if (App.wall - this.outT > 0.24) this.next(); return; }

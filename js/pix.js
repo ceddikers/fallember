@@ -56,7 +56,7 @@ const solid = c => { const v = packRGB(...hexRGB(c)); return { d: v, m: v, l: v,
 // One sprite at a time: colour and part-id buffers with a fixed stride, in art pixels from (ox, oy).
 const PR = {
   SW: 440, SH: 440, w: 0, h: 0, ox: 0, oy: 0, cur: 0,
-  col: null, id: null, edge: null, sheet: null, s32: null,
+  col: null, id: null, edge: null, lit: null, sheet: null, s32: null,
 };
 // light from the upper left and toward the viewer
 const PLX = -0.52, PLY = -0.6, PLZ = 0.61;
@@ -278,10 +278,14 @@ function prCrop() {
   const { w, h, SW, col } = PR;
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
   for (let y = 0; y < h; y++) {
-    for (let x = 0, i = y * SW; x < w; x++, i++) {
-      if (!col[i]) continue;
-      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y;
-    }
+    // Only the first and last painted pixels can extend the box.
+    const row = y * SW;
+    let left = 0, right = w - 1;
+    while (left < w && !col[row + left]) left++;
+    if (left === w) continue;
+    while (right > left && !col[row + right]) right--;
+    if (left < x0) x0 = left; if (right > x1) x1 = right;
+    if (y < y0) y0 = y; y1 = y;
   }
   PR.b = x1 < 0 ? [0, 0, 0, 0] : [Math.max(0, x0 - 1), Math.max(0, y0 - 1), Math.min(w - 1, x1 + 1), Math.min(h - 1, y1 + 1)];
   return PR.b;
@@ -290,14 +294,14 @@ function prCrop() {
 // A one-pixel line around the whole silhouette, coloured rather than black: each pixel takes the
 // colour of the part it borders, darkened, a little less on the side the light comes from.
 function prOutline() {
-  const { w, h, SW, col, edge } = PR, [bx0, by0, bx1, by1] = PR.b;
+  const { w, h, SW, col, edge, id } = PR, [bx0, by0, bx1, by1] = PR.b;
+  const cn = j => (id[j] === SMEAR ? 0 : col[j]);
   let n = 0;
   if (!PR.ecol) PR.ecol = new Uint32Array(PR.SW * PR.SH);
   for (let y = by0; y <= by1; y++) {
     for (let x = bx0; x <= bx1; x++) {
       const i = y * SW + x;
       if (col[i]) continue;
-      const id = PR.id, cn = j => (id[j] === SMEAR ? 0 : col[j]);
       const L = x > 0 ? cn(i - 1) : 0, Rt = x < w - 1 ? cn(i + 1) : 0, U = y > 0 ? cn(i - SW) : 0, D = y < h - 1 ? cn(i + SW) : 0;
       const c = D || Rt || L || U;
       if (!c) continue;
@@ -377,7 +381,9 @@ function sprKeep(st, outline, tint, rim = '#ffffff') {
     PR.s32 = new Uint32Array(PR.sheet.data.buffer);
   }
   const out = PR.s32, ST = PR.sheet.width, rc = packRGB(...hexRGB(rim));
-  const lit = new Uint8Array(w * h);
+  // The rim mask is scratch space, copied to the sheet before the next sprite.
+  const lit = PR.lit || (PR.lit = new Uint8Array(PR.SW * PR.SH));
+  lit.fill(0, 0, w * h);
   for (let y = 0; y < h; y++) {
     const o = (y + y0) * SW + x0;
     for (let x = 0; x < w; x++) {

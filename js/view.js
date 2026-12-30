@@ -1677,12 +1677,17 @@ const View = {
   // How long a fallen foe stays before it fades (its own fall's length and lie, or the old 1.2 s).
   fallLen(v) { const S = FALL[v.u.kind]; return S ? S.len + (S.lie == null ? 0.5 : S.lie) : 1.2; },
   // Seconds after the fight was won before the last fall is done (main.js overWait).
-  fallsLeft() {
+  fallsLeft(start) {
     const F = this.F;
     if (!F || !F.over) return 0;
-    if (this.overSeen == null || this.overSeenF !== F) { this.overSeen = F.t; this.overSeenF = F; }
+    if (this.overSeen == null || this.overSeenF !== F) { this.overSeen = start ?? F.t; this.overSeenF = F; }
     let end = 0;
-    for (const v of this.vis) if (v && v.u.side === 'enemy' && v.fallT !== null && FALL[v.u.kind]) end = Math.max(end, (v.fallFromT === v.fallT ? Math.max(v.fallT, v.fallShownT) : Math.max(v.fallT, this.F.t)) + FALL[v.u.kind].len + 0.3);
+    for (const v of this.vis) if (v && v.u.side === 'enemy' && v.fallT !== null && FALL[v.u.kind]) {
+      // A move may delay the fall. Missing a draw (e.g. in a background tab)
+      // mustn't push the end of that fall ahead on every frame.
+      const shown = v.fallFromT === v.fallT ? v.fallShownT : this.actOf(v, F.t) ? F.t : v.fallT;
+      end = Math.max(end, Math.max(v.fallT, shown) + FALL[v.u.kind].len + 0.3);
+    }
     return Math.max(0, end - this.overSeen);
   },
   // Their cues (sounds, effects), each once, as its moment passes.
@@ -2079,10 +2084,11 @@ const View = {
       const sk = smear ? `|${Math.round(smear.tail * 20)},${smear.seed},` + Object.values(smear.from).map(n => Math.round(n * 4)).join() : '';
       // (v0.52.0) kindled: lit in their colour, pulsing at 10 steps a second
       const kin = !flash && v.u.kindled && !v.u.down && KINDLE[v.u.kind] ? 0.1 + 0.08 * (0.5 + 0.5 * Math.sin(Math.floor(t * 10) / 10 * 7)) : 0;
-      const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + '|' + Looks.key(v.u.kind) + '|' + flash + (gflash ? '|g' + gflash : '') + (hurt ? '|h' + hurt.toFixed(2) : '') + (kin ? '|k' + kin.toFixed(2) : '') + sk + (cloth ? '|' + cloth.key : '') + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '') + (this.bladeOff && this.bladeOff(v.u, t) ? '|nb' : '');
+      const look = '|' + Looks.key(v.u.kind) + '|' + flash + (gflash ? '|g' + gflash : '') + (hurt ? '|h' + hurt.toFixed(2) : '') + (kin ? '|k' + kin.toFixed(2) : '') + sk + (duelBare(v.u, t) ? '|bare' : '') + (duelMaskHand(v.u, t) ? '|mh' : '') + (this.bladeOff && this.bladeOff(v.u, t) ? '|nb' : '');
+      const key = (live ? live.key : Object.values(p).map(n => Math.round(n * 4)).join()) + look + (cloth ? '|' + cloth.key : '');
       const hs = this.heldSword ? this.heldSword(v.u, t, p) : null;          // (v0.70.7) someone else's sword in the far hand (a pair move)
       const key2 = key + (hs ? '|hs' + Math.round(hs.ang == null ? 999 : hs.ang) : '');
-      if (key2 !== v.key) { v.key = key2; v.art.draw(p, v.st, { heroSword: hs, tint: flash ? { color: '#ffffff', a: flash } : gflash ? { color: '#ffe8a8', a: gflash } : hurt ? { color: '#e02a3c', a: hurt, in: true } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); }          // (u.bare: the duelist with his mask off, for the stance to come)
+      if (key2 !== v.key && !(typeof Still !== 'undefined' && Still.waits(this, v, p, t, look, !!(a || smear || flash || gflash || hurt || hs)))) { const pw0 = performance.now(); v.key = key2; v.art.draw(p, v.st, { heroSword: hs, tint: flash ? { color: '#ffffff', a: flash } : gflash ? { color: '#ffe8a8', a: gflash } : hurt ? { color: '#e02a3c', a: hurt, in: true } : kin ? { color: KINDLE[v.u.kind].tones[1], a: kin } : null, smear, cloth, live, bare: duelBare(v.u, t), maskHand: duelMaskHand(v.u, t), noBlade: !!(this.bladeOff && this.bladeOff(v.u, t)) }); if (typeof Still !== 'undefined') Still.drew(this, v, p, t, look, performance.now() - pw0); }          // (u.bare: the duelist with his mask off, for the stance to come)
       v.lit = Light.at(v.x);
       // afterimages, each kept like a sprite until its pose changes
       v.ghosts = this.ghostsOf(v, t);

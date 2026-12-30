@@ -389,6 +389,7 @@ const Coach = {
     this.play(id); return true;
   },
   play(id) {
+    uiClearTargets();
     const pages = COACH[id].pages.map(p => (typeof p === 'string' ? { say: p } : p)).filter(p => !p.need || p.need());
     this.on = { id, i: 0, t0: App.wall, f0: App.wall, pages }; Sfx.play('uiMove'); return true;
   },
@@ -601,7 +602,7 @@ const Coach = {
     else { this.finish(); Sfx.play('ui'); }
     return true;
   },
-  finish() { Bank.story['taught.' + this.on.id] = true; Bank.save(); this.on = null; },
+  finish() { Bank.story['taught.' + this.on.id] = true; Bank.save(); this.on = null; uiClearTargets(); },
   // the dark round the spotlight: four boxes, leaving the window clear
   sheet(x, y, w, h, a) {
     const g = UI.g, c = '#05040a';
@@ -676,6 +677,7 @@ const Coach = {
   // the slab: their face, the title, the page typing out, a picture, the page count and the keys
   draw(t) {
     if (!this.on) return this.drawTip();
+    uiClearTargets(); // Only the lesson's own shortcuts are clickable.
     const g = UI.g, C = COACH[this.on.id], P = this.page(), lv = typeof LevelShow !== 'undefined' && LevelShow.on;
     const R = coachRect(P.at), w = P.w || 320, fade = clamp((App.wall - this.on.f0) / 0.2, 0, 1);
     const rows = uiWrapLines(P.say, w - 96, { color: HY.cream });

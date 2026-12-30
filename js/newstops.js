@@ -64,7 +64,11 @@ const BURN = { hp: 1.35, str: 1.2, relic: true };
   const fight0 = Run.fight;
   Run.fight = function (enc, kind) {
     const n = this.s && this.s.at && this.node(this.s.at);
-    if (kind === 'elite' && n && n.burn && enc) { const c = this.s.newStops = this.s.newStops || {}; c.burn = (c.burn || 0) + 1; const sc = enc.scale || {}; enc = Object.assign({}, enc, { scale: { hp: (sc.hp || 1) * BURN.hp, str: (sc.str || 1) * BURN.str } }); }
+    if (kind === 'elite' && n && n.burn && enc) {
+      const c = this.s.newStops = this.s.newStops || {}; c.burn = (c.burn || 0) + 1;
+      const sc = enc.scale || {}, hp = this.s.act === 13 ? 1.20 : BURN.hp; // Area 5, Act 1 (Open Sea)
+      enc = Object.assign({}, enc, { scale: { hp: (sc.hp || 1) * hp, str: (sc.str || 1) * BURN.str } });
+    }
     return fight0.call(this, enc, kind);
   };
   const after0 = Run.afterFight;

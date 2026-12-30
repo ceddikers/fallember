@@ -7,12 +7,14 @@
 //   enter   stepping onto a stop, before anything there happens. Opened again on this, the same stop starts over: a fight
 //           from its first turn (the same foes: the run's dice are saved too), a shop with the same wares, an event from
 //           its start
-//   reward  the spoils of a fight won, so a fight already won is never fought twice
+//   reward  the spoils of a fight won, plus any unfinished act boss scene
+//   ending  the current chapter of a cleared area. The town has already been paid.
 // Each save keeps the town's save as it was at that moment beside it, and opening the game on a run puts that back first.
 // Whatever happened after the last save (a bottle drunk in the fight, a level gained) is undone with the rest, so a stop
 // can't be played twice for twice the spoils. A save in the middle of a fight's turns isn't kept: the fight engine holds far
 // too much at any instant, and starting the fight over is what the user asked for.
-// When the run ends (won, fallen or gone home) its save is removed. One run save per slot (js/slots.js).
+// A cleared area's last scene leaves only a replay checkpoint until the results open.
+// One run save per slot (js/slots.js).
 
 const RunSave = {
   keyOf: n => (typeof Slots !== 'undefined' ? Slots.keyOf(n) : 'hyuugame.bank') + '.run',
@@ -21,10 +23,47 @@ const RunSave = {
   has() { return !!this.read(); },
   clear(n) { if (!Store.canWrite) return; try { localStorage.removeItem(n != null ? this.keyOf(n) : this.key()); } catch (e) { /* none */ } },
 
-  // the run as it is now, with where it stands (at: { kind, node, reward })
+  // An act boss can lead into a long scene before the reward page saves.
+  // Let the other afterFight hooks finish adding gold and labelling the pact.
+  bossAfter(id, reward) {
+    const s = Run.s;
+    if (!Store.canWrite || !s || s.result || !id || !reward) return;
+    const slot = this.key();
+    Promise.resolve().then(() => {
+      if (Run.s !== s || RunUI.reward !== reward || App.screen !== 'cutscene' || this.key() !== slot) return;
+      // The Deck normally attaches its deal when the reward page opens.
+      const offer = Run.dlLast && Run.dlLast.out === reward.boons ? { ...reward, dlHow: Run.dlLast.how } : reward;
+      const rival = id === 'rivalBowl' ? CUTSCENES.rivalBowl[0].rv2 : undefined;
+      this.write({ kind: 'reward', reward: offer, after: id, rival, find: typeof BigFind !== 'undefined' && BigFind.next });
+    });
+  },
+
+  // endRun has already committed the win. Only replay the unfinished scenes,
+  // even when Continue starts partway through the last area's sequence.
+  playEnding(id) {
+    const s = this.endingRun = Run.s, slot = this.key();
+    Cutscene.play(id, () => {
+      if (this.endingRun !== s || Run.s !== s || this.key() !== slot) return;
+      this.endingRun = null;
+      this.clear();
+      RunUI.open('over');
+    });
+  },
+  chapter(id) {
+    const s = this.endingRun;
+    if (!Store.canWrite || !s || Run.s !== s || s.result !== 'won') return;
+    const slot = this.key();
+    Promise.resolve().then(() => {
+      if (this.endingRun !== s || Run.s !== s || this.key() !== slot || Cutscene.id !== id) return;
+      this.write({ kind: 'ending', after: id, find: typeof BigFind !== 'undefined' && BigFind.next });
+    });
+  },
+
+  // the run as it is now, with where it stands (at: { kind, node, reward, after, find })
   write(at) {
     const s = Run.s;
-    if (!Store.canWrite || !s || s.result || App.runKind === 'lesson') return;
+    if (!Store.canWrite || !s || App.runKind === 'lesson') return;
+    if (s.result && !(s.result === 'won' && at.kind === 'ending' && s === this.endingRun)) return;
     try {
       const run = Object.assign({}, s, { r: s.r && s.r.state ? s.r.state() : 0 });
       localStorage.setItem(this.key(), JSON.stringify({ v: VERSION, when: Date.now(), area: App.area || 1, seed: App.seed, at, s: run, bank: Bank.data() }));
@@ -59,7 +98,7 @@ const RunSave = {
   // before the town's save is read: the one kept with the run is the one that matches it
   bankBack() {
     const d = this.read();
-    if (!d || !Store.canWrite) return;
+    if (!d || !Store.canWrite || d.at?.kind === 'ending') return;
     try { localStorage.setItem(Bank.key, JSON.stringify(d.bank)); } catch (e) { /* none */ }
   },
 
@@ -69,7 +108,24 @@ const RunSave = {
     const s = d.s; s.r = makeRng(s.r >>> 0);
     Run.s = s; App.area = d.area || 1; App.seed = d.seed; App.runKind = null;
     const at = d.at || { kind: 'map' }, n = at.node && s.map.nodes[at.node];
-    if (at.kind === 'reward' && at.reward) { RunUI.reward = at.reward; RunUI.open('reward'); return true; }
+    if (at.kind === 'ending' && at.after && s.result === 'won') {
+      if (typeof BigFind !== 'undefined') BigFind.next = at.find || null;
+      this.playEnding(at.after);
+      return true;
+    }
+    if (at.kind === 'reward' && at.reward) {
+      RunUI.reward = at.reward;
+      if (at.after && typeof Cutscene !== 'undefined') {
+        // Replay just the scene. The win, drops and next camp are already in s.
+        if (typeof BigFind !== 'undefined') BigFind.next = at.find || null;
+        if (at.after === 'rivalBowl' && at.rival) {
+          CUTSCENES.rivalBowl = at.rival.scene === 'after' ? rv2AfterScene(true) : rv2BowlScene(s, true, at.rival.caught, at.rival.give);
+        }
+        if (at.after === 'rivalRest') CUTSCENES.rivalRest = rv3RestScene(s);
+        Cutscene.play(at.after, () => { RunUI.open('reward'); Sfx.play('coin'); });
+      } else RunUI.open('reward');
+      return true;
+    }
     RunUI.open('map');
     if (at.kind === 'enter' && n) Run.enter(n);
     return true;
@@ -107,7 +163,8 @@ const RunSave = {
     Slots.remove = function (n) { RunSave.clear(n); return rm0.apply(this, arguments); };
     Slots.info = function (n) {
       const I = info0.apply(this, arguments), d = I && RunSave.read(n);
-      if (d && typeof actLabel === 'function') I.where = 'On the road · ' + actLabel(d.s).replace('AREA', 'Area').replace('ACT', 'Act');
+      if (d?.at?.kind === 'ending') I.where = 'Area ' + d.area + ' cleared · Story';
+      else if (d && typeof actLabel === 'function') I.where = 'On the road · ' + actLabel(d.s).replace('AREA', 'Area').replace('ACT', 'Act');
       return I;
     };
   }

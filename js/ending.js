@@ -113,6 +113,7 @@ if (typeof A6S !== 'undefined' && A6S) {
     turn(k,t){
       if(k==='gateyew')return t>=this.sAt('keep',-0.7)?-1:1;
       if(k==='hero')return t>=this.sAt('key',-0.7) && t<this.sAt('keep',-0.6)?-1:1;
+      if(t>this.sAt('mine',0.5) && t<this.sAt('keep',-0.5) && k===this.LINES[this.li('mine')]?.who)return -1;          // (takes it out of Ash's hand and turns round to Yew with it)
       if(t>=this.sAt('keep'))return 1;
     },
     heroDo(p,S,t){
@@ -122,10 +123,12 @@ if (typeof A6S !== 'undefined' && A6S) {
     over(q,t){
       if(t<this.sAt('give'))return;
       const hand=this.heroHand(),take=this.up(t,this.sAt(this.any('mine','keyback'),0.45),0.65);
-      if(hand && t<this.eAt('core',0.15))apple(q,hand.x,hand.y-2,true);
+      if(hand && t<this.eAt('core',0.15))apple(q,hand.x+(this.heroLeft(t)?-5:5),hand.y-1,true);
       if(take>0 && t<this.sAt('keep',-0.7)){
-        const x=(this.li('keyback')>=0?235:225)-31*take;
-        px(q,x,260,5,5,'#ffe49c');px(q,x+2,264,2,6,'#cf8d33');px(q,x,268,3,2,'#ffe49c');
+        // the key: held out in front of whoever has it, then Yew takes it
+        const by=this.li('keyback')>=0?null:this.P[this.LINES[this.li('mine')]?.who],over=this.up(t,this.sAt(this.any('mine','keyback'),1.6),0.45);
+        const x=lerp(by?by.x-15:235-31*take,183,over),y=lerp(by?by.y-21:260,255,over);
+        if(over<0.97 && (!by || t>this.sAt('mine',0.62))){ px(q,x,y,5,5,'#7a4a1c');px(q,x+1,y+1,3,3,'#ffe49c');px(q,x+2,y+5,1,6,'#cf8d33');px(q,x+3,y+7,2,1,'#ffe49c');px(q,x+3,y+9,2,1,'#ffe49c'); }
       }
     }
   });
@@ -298,9 +301,10 @@ if (typeof A6S !== 'undefined' && A6S) {
   // Keep each illustrated entry in the comparison player independently selectable.
   const play=Cutscene.play;
   Cutscene.play=function(id,then){
-    if(id!=='a6Cuff' || this.pictures)return play.apply(this,arguments);
     const list=['a6Cuff','a6Apple','a6Path','a6Light','a6Jump','a6Home','a6Check'];
-    const next=()=>list.length?play.call(this,list.shift(),next):then?.();
+    let i=list.indexOf(id);
+    if(i<0 || this.pictures || (i>0 && !(typeof RunSave!=='undefined' && RunSave.endingRun)))return play.apply(this,arguments);
+    const next=()=>i<list.length?play.call(this,list[i++],next):then?.();
     return next();
   };
 }

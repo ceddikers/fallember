@@ -166,7 +166,7 @@ const upTouches = (U, id, m) => (U.on === 'builder' ? m.markBuild && m.cost > 0 
 const upSaid = U => (U.name.endsWith('!') ? U.name + ' ' + U.says[0].toUpperCase() + U.says.slice(1) : U.name + ': ' + U.says);
 // the lines a move's card gets from what they picked: 'Hot Wheel: Burns every enemy...' (kind: whose card it is)
 function upLines(kind, m) {
-  const L = typeof App !== 'undefined' && App.screen === 'fight' && App.F && App.F.turn && App.F.turn.kind === kind ? App.F.turn.mods : Ups.mods(kind), id = Object.keys(MOVES).find(k => MOVES[k] === m) || '';
+  const L = typeof App !== 'undefined' && App.screen === 'fight' && App.F && App.F.turn && App.F.turn.kind === kind ? App.F.turn.mods : Ups.mods(kind), id = moveIdOf(m) || '';
   return Object.keys(UPGRADES).filter(u => {
     const U = UPGRADES[u];
     if (U.kind !== kind || !U.says || !L || !Object.keys(U.mod).every(k => L[k])) return false;

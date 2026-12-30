@@ -127,7 +127,7 @@ const Rv2Base = Object.assign(Object.create(RivalBase), {
       g.restore();
     }
     r2Keys([['SPACE', 'next'], ['SHIFT', 'skip']], AW - 10, Math.max(6, Math.round(BAR / 2) + 4));
-    const dark = Math.max(1 - smooth((t - 0.2) / 1.4), smooth((t - this.out) / (this.len - this.out)), this.darkAt ? this.darkAt(t) : 0);
+    const dark = Math.max(this.sceneShade(t), this.darkAt ? this.darkAt(t) : 0);
     if (dark > 0.004) { g.save(); g.globalAlpha = Math.min(1, dark); uiBox(0, 0, AW, AH, '#05040a'); g.restore(); }
   },
   // every channel checked over the whole scene (and the camera)

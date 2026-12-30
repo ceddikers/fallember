@@ -88,7 +88,8 @@ const textCache2 = new Map();
 function bigText(s, n, fill, o = {}) {
   s = String(nameIn(s));
   const key = [s, n, fill, o.outline, o.shear, o.track, o.hollow, o.ow, o.font].join('|');
-  if (textCache2.has(key)) return textCache2.get(key);
+  const cached = textCache2.get(key);
+  if (cached) { cached.used = true; return cached; }
   const FT = o.font === 'S' ? FONT_S : FONT_E, L = lettersOf(s, FT, o.track || 0);
   let p = { w: L.w + 2, h: FT.cap + 2 }; p.m = new Uint8Array(p.w * p.h);
   for (const [g, gx] of L.out) g.rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') p.m[(1 + g.y + j) * p.w + 1 + gx + i] = 1; });
@@ -108,8 +109,7 @@ function bigText(s, n, fill, o = {}) {
   }
   g.putImageData(img, 0, 0);
   const T = { c, w, h, pad, tw: p.w, th: p.h, extra };
-  textCache2.set(key, T);
-  return T;
+  return keepText(textCache2, key, T);
 }
 const drawT = (g, T, x, y) => g.drawImage(T.c, Math.round(x - T.pad), Math.round(y - T.pad));
 // big words in one call: txt(g, s, x, y, n, fill, o) with o.align 'left' | 'center' | 'right'
@@ -124,10 +124,14 @@ function small(g, s, x, y, o = {}) { const save = UI.g; UI.g = g; const w = uiTe
 // a slab leaning by `lean` over its height, filled row by row so its edges stay crisp; tip: a blade point at the right end
 function slab(g, x, y, w, h, lean, color, tip = 0) {
   g.fillStyle = color;
-  for (let j = 0; j < h; j++) {
-    const xo = Math.round(lean * (1 - j / h)), t = tip ? Math.round(tip * Math.abs(j - (h - 1) / 2) / Math.max(1, (h - 1) / 2)) : 0;
-    g.fillRect(Math.round(x) + xo, Math.round(y) + j, Math.round(w) - t, 1);
+  // (2026-12-30: rows that are alike go down as one)
+  const X = Math.round(x), Y = Math.round(y), W = Math.round(w), m = (h - 1) / 2; let j0 = 0, a = 0, b = 0, j = 0;
+  for (; j < h; j++) {
+    const xo = Math.round(lean * (1 - j / h)), t = tip ? Math.round(tip * Math.abs(j - m) / Math.max(1, m)) : 0;
+    if (j && (!lean || xo !== a || t !== b)) { g.fillRect(X + a, Y + j0, W - b, j - j0); j0 = j; }
+    a = xo; b = t;
   }
+  if (j) g.fillRect(X + a, Y + j0, W - b, j - j0);
 }
 // a forged blade: a slab filled row by row in the colour fn(j, h) gives each row (steel bevel on top, a hot edge
 // along the bottom), with the same lean and point as slab()
@@ -141,7 +145,13 @@ function blade(g, x, y, w, h, lean, tip, fn) {
 const steel = (j, h) => (j === 0 ? '#7e6a66' : j === 1 ? '#45383a' : j >= h - 1 ? HOT[1] : j >= h - 2 ? HOT[2] : j >= h - 3 ? HOT[3] : j < h / 2 ? '#2b2124' : '#211a1c');
 // copies a layer onto the sheet with each column moved up or down: the whole layer tilts and stays pixel-sharp
 function shearBlit(src, slope, pivot, g = UI.g, x0 = 0, x1 = UW) {
-  for (let x = x0; x < x1; x++) { const d = Math.round((x - pivot) * slope); g.drawImage(src, x, 0, 1, UH, x, d, 1, UH); }
+  // Neighbouring columns often land on the same row. Copy that exact strip
+  // once, keeping the same pixel steps at either end of the slope.
+  for (let x = x0; x < x1;) {
+    const start = x, d = Math.round((x - pivot) * slope);
+    do { x++; } while (x < x1 && Math.round((x - pivot) * slope) === d);
+    g.drawImage(src, start, 0, x - start, UH, start, d, x - start, UH);
+  }
 }
 const ease = (q, d) => { const k = clamp(q / d, 0, 1); return 1 - Math.pow(1 - k, 3); };
 const back = (q, d, c = 1.45) => { const k = clamp(q / d, 0, 1); return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
@@ -239,7 +249,8 @@ function popWord(g, s, x, y, n, age, color, first, o = {}) {
 }
 
 // a list of tilted command slabs: the chosen one a cream blade that punches out. Drawn flat on the layer and then
-// tilted. rows: [{k, dim}], at: {x, y, step, stag, slope, side, n}, sel, selT, openAge. Returns where the chosen tip is.
+// tilted. A row's optional drawTop(g, x, y, width) receives its animated top edge before the tilt.
+// rows: [{k, dim}], at: {x, y, step, stag, slope, side, n}, sel, selT, openAge. Returns where the chosen tip is.
 function cmdList(rows, at, sel, selT, openAge) {
   if (!cmdList.glide) cmdList.glide = {};
   const t = UIK.t, side = at.side || 1, n = at.n || 2, rh = 14 * n, rowH = rh + 0;
@@ -249,7 +260,8 @@ function cmdList(rows, at, sel, selT, openAge) {
   // (2026-12-12) the chosen row's big word shrinks a step at a time until it fits at.maxW (it ran under the Forge's panel)
   let n2 = at.n2 || n + 1;
   if (at.maxW && sel >= 0 && rows[sel]) { const m = rows[sel], tw = k => lettersOf(m.k, FONT_E, 1).w * k; while (n2 > n && (sel * (at.stag || 0)) + 18 + tw(n2) + 56 + (m.tag ? uiTextW(m.tag) + 14 : 0) > at.maxW) n2--; }
-  const extra = Math.max(0, 12 * n2 + 6 - rowH - (at.step - rowH) + 6), push = extra * ease(t - selT, 0.18);
+  const h2 = at.selH || 12 * n2 + 6;
+  const push = at.selH ? at.extra : Math.max(0, h2 - at.step + 6) * ease(t - selT, 0.18);
   const place = i => {
     const inK = back(openAge - 0.08 - i * 0.035, 0.3);
     return [at.x + i * (at.stag || 0) - (1 - inK) * 240 * side, at.y + i * at.step + (sel >= 0 && i > sel ? push : 0) - (sel >= 0 && i < sel ? 3 : 0)];
@@ -267,6 +279,7 @@ function cmdList(rows, at, sel, selT, openAge) {
     if (at.get) hit(bx, y + Math.round((bx + w / 2 - at.x) * (at.slope || 0)) - 2, w, Math.max(rowH, at.step - 2), () => steer(at.get, i, at.key), { id: 'row' + i + UIK.name });
     slab(LG, bx, y, w, rowH, 8, '#191213');
     slab(LG, bx, y + rowH, w - 8, 2, 0, '#3a1a16');
+    if (m.drawTop) m.drawTop(LG, Math.round(bx) + 8, Math.round(y), w);
     if (m.num) small(LG, m.num, bx + (m.num.length > 1 ? 2 : 8), y + rowH - 4, { color: m.dim ? '#6a5a54' : HOT[1] });          // (2026-12-12) the key that picks it
     else { LG.fillStyle = m.dim ? '#3a2a26' : HOT[3]; LG.fillRect(Math.round(bx + 8), y + 6, 2, rowH - 12); }
     drawT(LG, T, bx + 18, y + Math.round((rowH - T.th) / 2));
@@ -279,11 +292,12 @@ function cmdList(rows, at, sel, selT, openAge) {
     const key = at.x + ',' + at.y, G = cmdList.glide[key] || (cmdList.glide[key] = { sel, selT, y: y0, from: y0 });
     if (G.selT !== selT) { G.from = G.y; G.sel = sel; G.selT = selT; }
     const gy = UIK.t - selT > 1e-6 && G.from !== undefined ? G.from + (y0 - G.from) * ease(age, 0.11) : y0; G.y = gy;
-    const x = x0 + (at.punch === undefined ? 18 : at.punch) * kk * side, y = Math.round(gy) - 3, T = bigText(m.k, n2, INK, {}), h2 = 12 * n2 + 6, w = Math.max(at.minSel || at.minW || 0, T.tw + (at.pad || 56) + tagW(m)), bx = side > 0 ? x : x + (at.w || 150) - w;
+    const x = x0 + (at.punch === undefined ? 18 : at.punch) * kk * side, y = Math.round(gy) - 3, T = bigText(m.k, n2, INK, {}), w = Math.max(at.minSel || at.minW || 0, T.tw + (at.pad || 56) + tagW(m)), bx = side > 0 ? x : x + (at.w || 150) - w;
     const bw = w * ease(age, 0.1) + 10;
     if (at.get) hit(bx, y + Math.round((bx + w / 2 - at.x) * (at.slope || 0)), w, h2, () => {}, { id: 'row' + sel + UIK.name });
     slab(LG, bx + 4 * side, y + 4, bw, h2, 12, '#05040a', 12);
     blade(LG, bx, y, bw, h2, 12, 12, steel);
+    if (m.drawTop && bw > 12) m.drawTop(LG, Math.round(bx) + 12, y, Math.round(bw) - 12);
     // a bright quench running along the hot edge, over and over
     const qx = bx + ((age * 220) % (bw + 60)) - 30;
     for (let j = 1; j <= 2; j++) { LG.fillStyle = j === 1 ? HOT[0] : HOT[1]; const xo = Math.round(12 * (1 - (h2 - j) / h2)); LG.fillRect(Math.round(Math.max(bx + xo, qx)), y + h2 - j, Math.max(0, Math.round(Math.min(16, bx + bw - 14 - qx))), 1); }
@@ -291,7 +305,9 @@ function cmdList(rows, at, sel, selT, openAge) {
     if (m.num) small(LG, m.num, bx + (m.num.length > 1 ? 6 : 10), y + Math.round(h2 / 2) + 3, { color: HOT[1] });
     else { const mx = Math.round(bx + 12), my = Math.round(y + h2 / 2 - 1), f = 0.6 + Math.sin(t * 6) * 0.4; LG.fillStyle = f > 0.5 ? HOT[1] : HOT[2]; LG.fillRect(mx - 1, my - 3, 3, 7); LG.fillRect(mx - 3, my - 1, 7, 3); LG.fillStyle = HOT[0]; LG.fillRect(mx, my, 1, 1); }
     popWord(LG, m.k, bx + 22, y + Math.round((h2 - 3 - 10 * n2) / 2), n2, age, m.col || HOT[0], null, { outline: HOT[4] });
-    const save = UI.g; UI.g = LG; uiTrail(bx - 6, y + h2 + 6, Math.round(w * 0.8), ease(age, 0.2)); UI.g = save;
+    // The compact combat list only has four pixels before the next label.
+    const trail = at.selH && sel < rows.length - 1 ? 2 : 6;
+    const save = UI.g; UI.g = LG; uiTrail(bx - 6, y + h2 + trail, Math.round(w * 0.8), ease(age, 0.2)); UI.g = save;
     if (m.tag) small(LG, m.tag, bx + w - 6, y + h2 - 6, { color: HOT[1], align: 'right' });
     pip(m, bx + w - 6, y + h2 - 9, m.dim);
     tip = { x: side > 0 ? bx + w + 6 : bx, y: y + h2 / 2, box: { x: bx, y: y + Math.round((bx + w / 2 - at.x) * (at.slope || 0)), w, h: h2, n: n2 } };

@@ -59,6 +59,34 @@ var ANIM_SCENES = globalThis.ANIM_SCENES || {};
 
 const Cutscene = {
   id: null, P: null, pi: 0, li: 0, pt0: 0, lt0: 0, then: null,
+  // A scene can finish from inside draw(), and the next one can start in
+  // that very callback. Retire the old controls before handing off.
+  enter(id) {
+    const from = App.screen;
+    this.id = id; this.nextTap = 0;
+    this.P = this.anim = this.then = null;
+    uiClearTargets();
+    App.actHeld = App.fieldHeld = false;
+    if (from !== 'cutscene' && !this.leaving) {
+      if (from === 'fight' || from === 'run') uiSettleStart(FADE);
+      else uiWipeStart();
+    }
+    App.screen = 'cutscene';
+    if (typeof RunSave !== 'undefined' && RunSave.endingRun) RunSave.chapter(id);
+  },
+  finish(then, i) {
+    const scene = this.anim;
+    this.P = this.anim = this.then = null;
+    this.skit = this.skitPage = null;
+    uiClearTargets();
+    App.actHeld = App.fieldHeld = false;
+    // Some story continuations briefly set App.screen to 'run' on their
+    // way to a fight, another scene, or the rewards.
+    const prev = this.leaving;
+    this.leaving = { faded: !!scene && scene.tc >= scene.out };
+    try { if (then) then(i); else Town.open('street'); }
+    finally { this.leaving = prev; }
+  },
   get CPS() { return 42 * textK(); },          // letters a second as a line types out (v0.56.0: times the Text speed option)
   play(id, then) {
     // (plan 41, 2026-12-11) an animated scene with the same id plays instead of the pictures (ANIM_SCENES: js/scene-*.js)
@@ -74,11 +102,10 @@ const Cutscene = {
       P = P.map(pn => Object.assign({}, pn, { lines: (pn.lines || []).map(say).filter(Boolean) }));
     }
     P = P.map(pn => (pn.lines ? Object.assign({}, pn, { lines: pn.lines.map(nameLine) }) : pn));          // (his name in them)
-    this.id = id; this.P = P; this.pi = 0; this.li = 0; this.revealed = false; this.then = then || null;
+    this.enter(id);
+    this.P = P; this.pi = 0; this.li = 0; this.revealed = false; this.then = then || null;
     this.skit = this.skitPage = null;
     this.pt0 = this.lt0 = App.wall;
-    if (App.screen !== 'cutscene') uiWipeStart();
-    App.screen = 'cutscene';
   },
   // (plan 41) an animated scene (ANIM_SCENES, e.g. js/scene-duelist.js) played on the cutscene screen: it draws the
   // field and the people itself, and may end with the choice of the event it plays (then(i): the choice taken)
@@ -86,19 +113,21 @@ const Cutscene = {
   playAnim(id, E, then) {
     const A = typeof ANIM_SCENES !== 'undefined' && ANIM_SCENES[id];
     if (!A) { if (then) then(null); return false; }
-    this.id = id; this.P = null; this.anim = A; this.then = null;
-    A.start(typeof Run !== 'undefined' ? Run.s : null, E, i => { this.anim = null; if (then) then(i); });
-    if (App.screen !== 'cutscene') uiWipeStart();
-    App.screen = 'cutscene';
+    this.enter(id);
+    this.anim = A;
+    const done = this.then = i => {
+      // A scene selector may substitute a cast-specific animation at start.
+      if (this.then === done) this.finish(then, i);
+    };
+    A.start(typeof Run !== 'undefined' ? Run.s : null, E, done);
     return true;
   },
   line() { const p = this.P && this.P[this.pi]; return p && p.lines[this.li]; },
   typed() { const L = this.line(); return L ? (this.revealed ? L.text.length : Math.min(L.text.length, Math.floor((App.wall - this.lt0) * this.CPS))) : 0; },
   end() {
-    const then = this.then;
-    this.P = null; this.then = null;
+    if (!this.P) return;
     Sfx.play('ui');
-    if (then) then(); else Town.open('street');
+    this.finish(this.then);
   },
   key(code) {
     if (this.anim) { this.anim.key(code); return; }
@@ -111,7 +140,7 @@ const Cutscene = {
     if (L && this.typed() < L.text.length) { this.revealed = true; this.revealAt = App.wall; this.nextTap = App.wall + 0.12; return; }
     // Let the painting settle briefly after the dissolve. In a run of
     // single-line panels, chaining two fades left no clear view between.
-    if (this.li === 0 && App.wall - this.pt0 < 0.84) return;
+    if (uiMotion() && this.li === 0 && App.wall - this.pt0 < 0.84) return;
     if (this.skit?.line === L && L && uiMotion() && App.wall - this.lt0 < 0.4) return;
     if (this.skit && Skit.holding(this.skit, L, this.li + 1 >= this.P[this.pi].lines.length, App.wall)) return;
     this.revealed = false;
@@ -124,7 +153,7 @@ const Cutscene = {
     const g = UI.g, p = this.P && this.P[this.pi];
     uiBox(0, 0, AW, AH, '#05040a');
     if (!p) return;
-    const q = t - this.pt0, fade = smooth(q / 0.6), name = 'scene.cs.' + p.pic, BAR = 22;
+    const q = uiMotion() ? t - this.pt0 : 1, fade = smooth(q / 0.6), name = 'scene.cs.' + p.pic, BAR = 22;
     // (v0.34.0) the panel before stays under the new one as it fades up, so panels melt into each other
     if (this.pi > 0 && fade < 1) uiPic('scene.cs.' + this.P[this.pi - 1].pic, 0, 0);
     // the picture, fading up; a slow breath of light over it
@@ -146,7 +175,7 @@ const Cutscene = {
     if (p.dim) { g.globalAlpha = p.dim * (0.92 + 0.08 * Math.sin(q * 1.3)); uiBox(0, 0, AW, AH, '#05040a'); }
     g.restore();
     // the bars, closing in
-    const bar = Math.round(BAR * clamp((t - (this.pi ? 0 : this.pt0)) / 0.4, 0, 1));
+    const bar = Math.round(BAR * (this.pi ? 1 : clamp(q / 0.4, 0, 1)));
     uiBox(0, 0, AW, bar, '#05040a'); uiBox(0, AH - bar, AW, bar, '#05040a');
     uiBox(0, bar, AW, 1, '#2a1416'); uiBox(0, AH - bar - 1, AW, 1, '#2a1416');
     // the line: a slab over the foot of the picture, the speaker's face at its left

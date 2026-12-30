@@ -8,31 +8,39 @@ const heroRamp = (d, m, l, h, sep = d) => ({ d: PK(d), m: PK(m), l: PK(l), h: PK
 // A ribbon of cloth along the points pts (a chain from the cloth simulation): half-width w0 at the root
 // growing to w1, folds along its length, lit on the side toward him, and a torn, forked end.
 function prRibbon(pts, w0, w1, R, o = {}) {
-  const n = pts.length, ph = o.phase || 0, segs = [];
-  let tot = 0;
-  for (let i = 0; i < n - 1; i++) { const a = pts[i], b = pts[i + 1], L = Math.hypot(b.x - a.x, b.y - a.y) || 1e-6; segs.push({ a, b, L, t0: tot }); tot += L; }
+  // (2026-12-30) the same dots as before, found faster: it is painted for every cape, coat and head of hair, thirty times a second.
+  // (A dot just as far from two pieces: measured the old way, or it can go to the other one.)
+  const n = pts.length, ph = o.phase || 0, N = n - 1, W = Math.max(w0, w1), W2 = W * W * 1.000001;
+  if (RIB.length < N * 9) RIB = new Float64Array(N * 9 + 90); if (RIBN.length < N) RIBN = new Int32Array(N);
+  const Q = RIB; let tot = 0, mx0 = Infinity, my0 = Infinity, mx1 = -Infinity, my1 = -Infinity;
+  for (let i = 0; i < N; i++) { const a = pts[i], b = pts[i + 1], L = Math.hypot(b.x - a.x, b.y - a.y) || 1e-6, q = i * 9; Q[q] = a.x; Q[q + 1] = a.y; Q[q + 2] = b.x - a.x; Q[q + 3] = b.y - a.y; Q[q + 4] = L * L; Q[q + 5] = L; Q[q + 6] = tot; Q[q + 7] = Math.min(a.y, b.y) - W; Q[q + 8] = Math.max(a.y, b.y) + W; tot += L; }
   const m = w1 + 2;
-  const xs = pts.map(q => q.x), ys = pts.map(q => q.y);
-  const [x0, y0, x1, y1] = prBox(Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m);
+  for (const q of pts) { if (q.x < mx0) mx0 = q.x; if (q.x > mx1) mx1 = q.x; if (q.y < my0) my0 = q.y; if (q.y > my1) my1 = q.y; }
+  const [x0, y0, x1, y1] = prBox(mx0 - m, my0 - m, mx1 + m, my1 + m), near = RIBN;
   for (let y = y0; y <= y1; y++) {
+    const py = y + 0.5 + PR.oy; let c = 0;
+    for (let i = 0; i < N; i++) if (py >= Q[i * 9 + 7] && py <= Q[i * 9 + 8]) near[c++] = i * 9;          // (the pieces that reach this row)
+    if (!c) continue;
     for (let x = x0; x <= x1; x++) {
-      const px = x + 0.5 + PR.ox, py = y + 0.5 + PR.oy;
-      let best = null;
-      for (const s of segs) {
-        const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, t = clamp(((px - s.a.x) * dx + (py - s.a.y) * dy) / (s.L * s.L), 0, 1);
-        const ex = px - (s.a.x + dx * t), ey = py - (s.a.y + dy * t), d = Math.hypot(ex, ey);
-        if (!best || d < best.d) best = { d, k: (s.t0 + t * s.L) / tot, v: (ex * -dy + ey * dx) / s.L };
+      const px = x + 0.5 + PR.ox;
+      let d2 = Infinity, bq = 0, bt = 0, bx = 0, by = 0;
+      for (let i = 0; i < c; i++) {
+        const q = near[i], dx = Q[q + 2], dy = Q[q + 3]; let t = ((px - Q[q]) * dx + (py - Q[q + 1]) * dy) / Q[q + 4]; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const ex = px - (Q[q] + dx * t), ey = py - (Q[q + 1] + dy * t), e = ex * ex + ey * ey;
+        if (e < d2 * 0.999999999 || e <= d2 * 1.000000001 && Math.hypot(ex, ey) < Math.hypot(bx, by) || d2 === Infinity) { d2 = e; bq = q; bt = t; bx = ex; by = ey; }
       }
-      const hw = w0 + (w1 - w0) * Math.pow(best.k, 0.7);
-      if (best.d > hw) continue;
-      const v = -best.v / hw;                  // + toward the side facing him, as the old drawn cape was lit
-      if (best.k > 0.72 + 0.28 * (0.5 + 0.5 * Math.cos(v * Math.PI * 2.3 + 0.7 + ph))) continue;      // the torn end
-      const s = v + 0.18 * Math.sin(best.k * 7 + ph);
+      if (d2 > W2) continue;
+      const k = (Q[bq + 6] + bt * Q[bq + 5]) / tot, hw = w0 + (w1 - w0) * Math.pow(k, 0.7);
+      if (Math.hypot(bx, by) > hw) continue;
+      const v = -((bx * -Q[bq + 3] + by * Q[bq + 2]) / Q[bq + 5]) / hw;                  // + toward the side facing him, as the old drawn cape was lit
+      if (k > 0.72 + 0.28 * (0.5 + 0.5 * Math.cos(v * Math.PI * 2.3 + 0.7 + ph))) continue;      // the torn end
+      const s = v + 0.18 * Math.sin(k * 7 + ph);
       const b = s > 0.62 ? 2 : s > 0.18 ? 1 : s > -0.08 ? 0 : s > -0.46 ? 1 : s > -0.66 ? 2 : s > -0.88 ? 1 : 0;
-      prPut(y * PR.SW + x, R, v > 0.72 && best.k > 0.1 && best.k < 0.6 ? 3 : b);
+      prPut(y * PR.SW + x, R, v > 0.72 && k > 0.1 && k < 0.6 ? 3 : b);
     }
   }
 }
+let RIB = new Float64Array(270), RIBN = new Int32Array(64);
 
 // the path his blade swept: white-hot at the front, ember, then crimson
 const HERO_SMEAR = ['#fff4e2', '#ffac6a', '#dc4a36', '#6e1424'];

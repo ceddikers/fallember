@@ -152,16 +152,14 @@ if (typeof Run !== 'undefined' && !Run.fight.rv3) {
     const rest = won && !B.rival3Rest && typeof rv3RestScene === 'function';
     if (rest) { B.rival3Rest = true; s.rv3Loan = true; }          // this climb's camp can remember who saw the catch
     Bank.save();
-    const spoils = () => {
+    // Use the boss aftermath path so Continue can restore the catch and its spoils together.
+    if (rest) { CUTSCENES.rivalRest = rv3RestScene(s); s.afterCut = 'rivalRest'; }
     af0.call(this, F, kind);
     if (sword && RunUI.reward) RunUI.reward.drops = [['relic_rivalSword', 1]].concat(RunUI.reward.drops || []);
     if (won && s.rv3Solo) {
       const extra = rv2SoloPrize(this, s);
       if (RunUI.reward) { RunUI.reward.drops = (RunUI.reward.drops || []).concat(extra); RunUI.reward.title = 'YOU BEAT HIM ALONE'; }
     }
-    };
-    if (!rest) return spoils();
-    CUTSCENES.rivalRest = rv3RestScene(s); Cutscene.play('rivalRest', spoils);
   };
   Object.assign(Run.afterFight, af0);
 }

@@ -43,8 +43,18 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
       this.plan();
       if (this.waited > 9) this.press();
     },
-    press() { if (this.pressed) return; this.pressed = true; this.pressAt = this.tc; if (this.HOLD.go) this.HOLD.go.call(this); },
+    press(skip = false) {
+      if (this.pressed) return;
+      this.pressed = true;
+      this.pressAt = skip ? this.holdAt() : this.tc;
+      // The sister's hand poses are timed from the actual turn of the wheel.
+      this.plan();
+      if (!skip && this.HOLD.go) this.HOLD.go.call(this);
+    },
     key(code) {
+      // Settle the prompt before jumping to the fade. Otherwise tick() treats
+      // all the skipped time as waiting at the prompt and pushes the end back.
+      if (DODGE_KEYS.has(code) && this.HOLD) this.press(true);
       const t = this.tc; if (DODGE_KEYS.has(code) || !ACT_KEYS.has(code)) return Up.key.call(this, code); if (this.waiting(t)) { this.press(); return true; } if (this.beat && this.beat(t)) return true; if (this.deaf && this.deaf(t)) return true;
       Up.key.call(this, code);
       if (!this.pressed && t < this.holdAt()) this.limitRead(this.holdAt());
@@ -456,6 +466,7 @@ if (typeof A4S !== 'undefined' && A4S.Base && typeof A5_LINES !== 'undefined' &&
       this.blendShot(t, this.cutAt(), 0.2);
       this.blendShot(t, this.eAt('look', 0.5), 0.27);
     },
+    stowRapier: true, noBlade: true,
     FIELD: 'raftcanal', OTHERS: ['sister', 'rival', 'admiralred', 'admiralblue', 'cabinboy', 'raft1', 'raft2'], FROM: 'stand', FIRST: 2.4, FOCUS: 320, Z: 1.6, TAIL: 4.6, AT: { hero: [236, 290], sister: [206, 276], mage: [176, 306], duelist: [152, 266], archer: [264, 272], healer: [128, 296], rival: [102, 272], admiralred: [320, 286], admiralblue: [470, 288], cabinboy: [404, 302], raft1: [540, 280], raft2: [580, 300] },
     HOLD: { id: 'look', before: 6.6, at() { const C = this.P[this.o()] || { x: 264, y: 272 }; return [C.x + 26, C.y - 26]; }, go() { Sfx.play('a5Snap'); } },
     o() { return this.LINES[this.li('one')].who; }, cutAt() { return this.pressAt == null ? Infinity : this.pressAt + 0.7; },

@@ -84,7 +84,7 @@ KITS.theeight = { name: 'The Eight', art: 'theeight', elite: true, hp: 3300, sta
   const en0 = fightEndAction; fightEndAction = function (F) {
     const a = F.act, r = en0.apply(this, arguments); if (!a) return r; const u = a.actor;
     if (egtIs(u) && !u.down) { const n = egtN(u) - 1, l = a.blows[a.blows.length - 1]; if (a.id === 'egtEasy' && a.sf && a.sf.easy && a.sf.easy.hill < 0 && l && l.def.egtE != null && l.grade === 'clean' && l.key !== 'dodge') lose(F, u, l.tgt); else if (n > 0 && u.next > F.now) u.next = Math.max(F.now + 0.001, u.next - (100 / u.spd) * EGT_SOON * n); }
-    else if (u.side === 'hero' && a.blows.length) { const E = F.units.find(q => egtIs(q) && !q.down && a.blows.some(b => (b.tgt || a.target) === q)); if (E && egtN(E) > 1 && octClean(a)) lose(F, E, u); }
+    else if (u.side === 'hero' && a.blows.length) { const E = F.units.find(q => egtIs(q) && !q.down && a.blows.some(b => (b.tgt || a.target) === q)); if (E && egtN(E) > 0 && octClean(a)) lose(F, E, u); }
     return r;
   };
   sfkFights('theeight', 'The Eight', { low: 0.29, x: 470 }); for (const k of ['theeight', 'theeightAct', 'theeightLow', 'theeightOne']) if (FIGHTS[k]) FIGHTS[k].field = 'opensea';

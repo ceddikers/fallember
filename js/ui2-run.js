@@ -49,13 +49,24 @@ function r2On(layer, fn) { const save = UI.g; UI.g = layer; try { fn(); } finall
 // (2026-12-12) the user: boon text "is a little hard to read like that". L.level: the slabs lean but the words are drawn
 // straight over them afterwards, so no letter is cut into steps. draw then gets at(x), how far the slab has leaned at x.
 // L.edge(r, i, x, y, w, h, on): what still leans with the slab (a signature boon's gold edges).
+const r2RowIn = (L, i, open) => r2In(open - 0.06 - (i - (L.first || 0)) * 0.035, 0.3);
+// Rows enter one at a time. Use the same slide and tilt as the drawing, with
+// room for the selection highlight so a hover cannot move the row out of reach.
+function r2RowAt(L, x, y, open) {
+  const yy = y - Math.round((x - L.X) * L.slope);
+  return L.ys.findIndex((y0, i) => {
+    if (y0 == null || yy < y0 - 1 || yy >= y0 + L.h[i] + 1) return false;
+    const k = r2RowIn(L, i, open), left = Math.round(L.X - (1 - k) * 260);
+    return k > 0.15 && x >= left && x <= left + L.W + 10;
+  });
+}
 function r2List(L, rows, sel, open, ps, draw, deny = 0) {
   LG.clearRect(0, 0, UW, UH);
   const order = rows.map((_, i) => i).filter(i => i !== sel).concat(rows[sel] ? [sel] : []), words = [];
   r2On(LG, () => {
     for (const i of order) {
       const y = L.ys[i]; if (y == null) continue;
-      const r = rows[i], on = i === sel, k = r2In(open - 0.06 - (i - (L.first || 0)) * 0.035, 0.3), h = L.h[i];
+      const r = rows[i], on = i === sel, k = r2RowIn(L, i, open), h = L.h[i];
       if (k <= 0) continue;
       const x = Math.round(L.X - (1 - k) * 260 + (on ? 8 * r2In(ps, 0.3, 1.4) + deny : 0)), w = L.W;
       LG.save(); LG.globalAlpha = clamp(k, 0, 1);
@@ -72,7 +83,7 @@ function r2List(L, rows, sel, open, ps, draw, deny = 0) {
 }
 // What a boon does: bright on every row, with the parts people compare by (numbers, statuses, shares) in gold.
 const R2_LEVEL_TILT = -0.015;          // how much a list leans when its words are level
-const BOON_MARKS = [[/[+-]?\d+(?:st|nd|rd|th)?(?:%(?: of (?:their |its )?max HP)?)?(?: (?:more |golden )?(?:Focus|Heat|HP|Steady|Resonance|Marks?|turns?)\b)?|\b(?:Haste|Burn|Chill|Static|Kindled?|Marks?|[Dd]oubl(?:e|es|ed)|twice|half|halfway|a third|a quarter|shield|critical hit)\b/g, () => HY.gold], [/\b(?:[Ff]ollow-ups?|follow(?:s|ed) up)\b/g, () => FU_COL]];          // (plan 73: a follow-up in its own colour)
+const BOON_MARKS = [[/[+-]?\d+(?:st|nd|rd|th)?(?:%(?: of (?:their |its )?max HP)?)?(?: (?:more |golden )?(?:Focus|Heat|HP|Steady|Resonance|Marks?|turns?)\b)?|\b(?:Haste|Burn|Chill|Static|Kindled?|Marks?|[Dd]oubl(?:e|es|ed)|twice|half|halfway|a third|a quarter|shield|critical hit)\b/g, () => HY.gold], [/\b(?:[Ff]ollow-ups?|follow(?:s|ed)? up)\b/g, () => FU_COL]];          // (plan 73: a follow-up in its own colour)
 // Only call out explicit costs and benefits in an event's existing text.
 const R2_EVENT_MARKS = [
   [/(?:-\d+|(?:[Ll]ose[s]?|[Pp]ay) \d+)(?:%| (?:gold|HP|embers?))?/g, '#ffac92'],

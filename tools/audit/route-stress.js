@@ -157,6 +157,7 @@ async (S, N, A) => {
         row.act();
         matrix.transactions++;
         if (Object.keys(s.pack || {}).some(k => !ITEMS[k])) fail('invalid drop');
+        if (key === 'kite.0' && !Run.owns('kKiteString')) fail('missing Kite String');
         if (id === 'watchtower' && i < 2) {
           const guard = i === 0 ? s : s.party.find(p => p.kind === 'duelist');
           const hp = Math.round(guard.hpMax * 0.6) - Math.round(guard.hpMax * 0.2);

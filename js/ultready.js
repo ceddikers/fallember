@@ -62,22 +62,31 @@ const UltReady = {
 };
 // the menu's own line, once it can be used: the word lit in their colour, a gleam running through it, and embers lifting off it
 {
-  const row0 = MENU2.row, md0 = Menu.draw;
-  MENU2.row = function (r) { const m = row0.apply(this, arguments), F = App.F, u = F && F.turn; if (r.ult && m.ok && u && F.odOn) { const T = UltReady.tones(u), k = App.wall * 1.1 % 1; m.col = uiMotion() && k < 0.07 ? T[0] : T[2]; m.hot = true; } return m; };
-  Menu.draw = function (t) {
-    const r = md0.apply(this, arguments), F = App.F, u = F && F.turn; if (this.mode !== 'main' || !u || !uiMotion() || !UltReady.ready(F, u)) return r;
-    const L = this.rows(), i = L.findIndex(q => q.ult); if (i < 0) return r; const [x0, y0, w, h] = MENU2.rects(this.mode, L, this.curRow())[i], g = UI.g, T = UltReady.tones(u), on = i === this.curRow(), at = x => MENU2.lean(this.mode, L, x), W = App.wall;
-    // its top edge burns: small tongues of flame standing up from it, no two the same height, with a gleam running along
-    if (!on) for (let x = 5; x < w; x++) {
-      const n = Math.sin(x * 0.55 + W * 7) + Math.sin(x * 0.23 - W * 4.3) + Math.sin(x * 1.3 + W * 11) * 0.6, z = Math.max(1, Math.round(1.6 + n * 1.1)), gx = Math.round(x0 + x), gy = Math.round(y0 + at(x0 + x)), gl = Math.abs(((W * 0.8) % 1.5) * w - x) < 5;
-      g.globalAlpha = 0.95; g.fillStyle = T[gl ? 0 : 3]; g.fillRect(gx, gy - z + 1, 1, z); g.fillStyle = T[gl ? 0 : 1]; g.fillRect(gx, gy, 1, 1);
+  const row0 = MENU2.row;
+  MENU2.row = function (r) {
+    const m = row0.apply(this, arguments), F = App.F, u = F && F.turn;
+    if (r.ult && m.ok && u && F.odOn) {
+      const T = UltReady.tones(u), motion = uiMotion();
+      m.col = motion && App.wall * 1.1 % 1 < 0.07 ? T[0] : T[2];
+      if (motion && UltReady.ready(F, u)) m.drawTop = (g, x, y, w) => fire(g, x, y, w, T);
     }
-    for (let j = 0; j < 14; j++) {
-      const S = 0.7 + 0.5 * hash2(j, 1, 71), q = W / S + hash2(j, 2, 71), k = q % 1, c = Math.floor(q) % 97, x = x0 + 8 + (w - 20) * hash2(j, c, 72) + Math.sin(k * 5 + j) * 2, y = y0 - 1 + at(x) - k * (12 + 12 * hash2(j, c, 73)), z = k < 0.5 && j % 2 ? 2 : 1;
+    return m;
+  };
+  // Draw on the same layer as the blade, so the fire follows its slide, expansion and tilt.
+  function fire(g, x0, y0, w, T) {
+    const W = App.wall, alpha = g.globalAlpha;
+    // its top edge burns: small tongues of flame standing up from it, no two the same height, with a gleam running along
+    g.globalAlpha = 0.95;
+    for (let x = 0; x < w; x++) {
+      const n = Math.sin(x * 0.55 + W * 7) + Math.sin(x * 0.23 - W * 4.3) + Math.sin(x * 1.3 + W * 11) * 0.6, z = Math.max(1, Math.round(1.6 + n * 1.1)), gl = Math.abs(((W * 0.8) % 1.5) * w - x) < 5;
+      g.fillStyle = T[gl ? 0 : 3]; g.fillRect(x0 + x, y0 - z + 1, 1, z); g.fillStyle = T[gl ? 0 : 1]; g.fillRect(x0 + x, y0, 1, 1);
+    }
+    for (let j = 0; j < 14 && w >= 20; j++) {
+      const S = 0.7 + 0.5 * hash2(j, 1, 71), q = W / S + hash2(j, 2, 71), k = q % 1, c = Math.floor(q) % 97, x = x0 + 8 + (w - 20) * hash2(j, c, 72) + Math.sin(k * 5 + j) * 2, y = y0 - 1 - k * (12 + 12 * hash2(j, c, 73)), z = k < 0.5 && j % 2 ? 2 : 1;
       g.globalAlpha = k < 0.1 ? k * 10 : 1 - k * k; g.fillStyle = T[k < 0.25 ? 1 : k < 0.6 ? 2 : 3]; g.fillRect(Math.round(x), Math.round(y), z, z);
     }
-    g.globalAlpha = 1; return r;
-  };
+    g.globalAlpha = alpha;
+  }
 }
 {
   const on0 = View.on, sb0 = View.drawSlowBack, im0 = View.drawImpact, dp0 = drawParty, sp0 = Nums.spec;

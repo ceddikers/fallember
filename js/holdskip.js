@@ -10,9 +10,10 @@
 const HoldSkip = {
   HOLD: 0.8,
   shownAt: -1e9, downAt: null, code: null, passing: false,
-  // is a skippable scene on screen (its hint drawn in the last few frames)?
+  // Only the current screen's hint may intercept Back or Dodge.
   now: () => performance.now() / 1000,          // (real time, so the hold is the same length however the frames run)
-  shown() { return this.now() - this.shownAt < 0.5; },
+  mark() { this.screen = App.screen; this.buttons = UI.keyHits; this.shownAt = this.now(); },
+  shown() { return this.screen === App.screen && this.buttons === UI.keyHits && this.now() - this.shownAt < 0.5; },
   k() { return this.downAt == null ? 0 : clamp((this.now() - this.downAt) / this.HOLD, 0, 1); },
   // called each frame the hint is drawn: once held long enough, the press goes through
   tick() {
@@ -20,7 +21,12 @@ const HoldSkip = {
     if (this.downAt == null || this.k() < 1) return;
     const code = this.code; this.downAt = null;
     // (after this frame is drawn: the scene ends between frames, as it would on a real press)
-    setTimeout(() => { this.passing = true; try { window.dispatchEvent(new KeyboardEvent('keydown', { code, key: 'Shift', bubbles: true })); } finally { this.passing = false; } }, 0);
+    setTimeout(() => {
+      if (!this.shown() || gameWindowOpen()) return;
+      this.passing = true;
+      try { window.dispatchEvent(new KeyboardEvent('keydown', { code, key: 'Shift', bubbles: true })); }
+      finally { this.passing = false; }
+    }, 0);
   },
   // the fill under the words "hold to skip", which end at x = right
   drawFill(right, y, w) {
@@ -39,7 +45,7 @@ const HoldSkip = {
   uiKeys = function (pairs, x, y, align = 'center') {
     const last = pairs[pairs.length - 1];
     if (!isSkip(last)) return uk0.apply(this, arguments);
-    HoldSkip.shownAt = HoldSkip.now();
+    HoldSkip.mark();
     const P = pairs.slice(0, -1).concat([[last[0], LABEL]]);
     uk0.call(this, P, x, y, align);
     // where the words end, as uiKeys lays them out
@@ -50,13 +56,15 @@ const HoldSkip = {
   };
   if (typeof r2Keys === 'function') {
     const rk0 = r2Keys;
-    r2Keys = function (keys, xr, y) {
+    r2Keys = function (keys, xr, y, measure = false) {
       const last = keys && keys[keys.length - 1];
       if (!isSkip(last)) return rk0.apply(this, arguments);
-      HoldSkip.shownAt = HoldSkip.now();
-      rk0.call(this, keys.slice(0, -1).concat([[last[0], LABEL]]), xr, y);
+      const start = rk0.call(this, keys.slice(0, -1).concat([[last[0], LABEL]]), xr, y, measure);
+      if (measure) return start;
+      HoldSkip.mark();
       HoldSkip.drawFill(xr, y, uiTextW(LABEL));          // (the last words end at xr)
       HoldSkip.tick();
+      return start;
     };
   }
 

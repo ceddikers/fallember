@@ -96,7 +96,9 @@ What it is: docs/changelog.md, moves-round-two-2026-12-29. To play them: `Try-Mo
 - **The tag-outs**: which one is the coolest, and which one is the weakest?
 - **One follow-up per attack** (online 2026-12-31): does a big follow-up build still feel strong? Do breaks feel like the big moment? Is it clear why someone didn't follow up? The small faces beside the turn order while you aim, and the FOLLOW-UP line in the party menu: quiet enough, and useful?
 - **The follow-ups** (made again 2026-12-29, video docs/look/follow-ups.mp4): does Tess stand out enough now? Which of her four shots is the weakest? Are they all still quick enough?
-- **The boon Pinned** (2026-12-31): it does nothing, because a Clean Pinning Shot already reaches the delay limit. Let its extra delay go past the limit (half as much on bosses), or something else?
+- **Two enemies that should speed up** (2026-12-31): The Hoard Keeper once its shell splits and the Frozen Bearer near the end were meant to take turns sooner, but nothing happens. Make them faster, or leave them as they are?
+- **The Glossary's Enemies tab** (built 2026-12-31, released 2027-01-01, plan 107, third version: areas, then cards by type with whole enemies in them, then one enemy's page): does it look good enough, and is an enemy quick to find?
+- **Spreading Roots** (built 2026-12-31, released 2027-01-01; it took the place of Pinned): is it worth picking? Is it clear that the other enemies are delayed too? Do the roots along the floor look right with three enemies?
 - **Tess's study moves**: which one is the best, and which one is the weakest? Do the shell, the lantern and the reeds look right standing there while the fight goes on, or are they in the way?
 - **Ash's sounds**: does the fire stop in time now, or is it too short?
 - **Everybody's sounds**: is anything too loud, or too much at once?

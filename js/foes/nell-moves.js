@@ -107,8 +107,8 @@ if (typeof BM_KINDS !== 'undefined') BM_KINDS.add('nell');
     FIGHTS.nellUp = Object.assign({}, FIGHTS.nellAct || FIGHTS.nell, { nllHalf: true }); FIGHTS.nellHalf = Object.assign({}, FIGHTS.nellAct || FIGHTS.nell, { sfkLow: 0.505 });          // (for looking at: the second half; and just before it)
     SFK_STAT.push((F, u, add) => { if (u.side === 'hero' && u.nllW) add(u.nllW > 0 ? 'nllDown' : 'nllUp'); });
     sfkGloss([
-      { id: 'nllUp', name: 'Light', icon: 'nllUp', short: 'Turns come 15% sooner. Hits are a fifth weaker.', full: "Nell's left hand makes a fighter light unless it is blocked CLEAN. Their turns come 15% sooner and their hits are a fifth weaker, until she makes them heavy." },
-      { id: 'nllDown', name: 'Heavy', icon: 'nllDown', short: 'Turns come 15% later. Hits are a third stronger.', full: "Nell's right hand makes a fighter heavy unless it is blocked CLEAN. Their turns come 15% later and their hits are a third stronger, until she makes them light." },
+      { id: 'nllUp', name: 'Light', icon: 'nllUp', short: 'Turns come 15% sooner. Hits are a fifth weaker.', full: "Nell's left hand makes a fighter light unless it is blocked CLEAN or dodged. Their turns come 15% sooner and their hits are a fifth weaker, until she makes them heavy." },
+      { id: 'nllDown', name: 'Heavy', icon: 'nllDown', short: 'Turns come 15% later. Hits are a third stronger.', full: "Nell's right hand makes a fighter heavy unless it is blocked CLEAN or dodged. Their turns come 15% later and their hits are a third stronger, until she makes them light." },
     ]);
   });
 }

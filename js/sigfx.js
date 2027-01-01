@@ -499,17 +499,16 @@ const SigFx = {
         this.struck(V, e, T, from, 'good', 1);
         break;
       }
-      case 'pin': {          // a clean Pinning Shot holds it down: a ring locks on its feet (it stays: drawFloor below)
-        const v = V.of(u), p = this.feet(V, u);
-        if (v) v.sgPin0 = t;
-        Fx.kind('sgLock', { x: p.x, y: p.y + 1, r0: 48, r1: SG_GROUND_W(v || { art: {} }) + 2, tones: SG_GREEN, life: 0.5, t0: t + 0.02, seed: sd });
-        Sfx.play('pcPin', d(0.02));
-        V.num(u, null, 0, 'PINNED', 'word', t + 0.1);
-        break;
-      }
-      case 'unpin': {          // its turn: the pin comes loose
-        const v = V.of(u), p = this.feet(V, u); if (v) v.sgPin0 = null;
-        Fx.kind('sgShards', { x: p.x - ((v && v.art.hitX) || 14) - 8, y: p.y - 6, floorY: p.y + 1, n: 6, speed: 60, tones: ['#2a1a10', '#5a3a20', '#8a6038', '#c09060', '#e8d0a8'], life: 0.6, t0: t, seed: sd });
+      case 'roots': {          // (Spreading Roots) what's seen of them is Tess's own move's: PINNING SHOT in js/plus/tess-again-a.js. Here: the words, and rings instead where the move is played the old way
+        const S = typeof PtK !== 'undefined' ? PtK.of(e.act) : null, own = !!(S && S.K.reach); if (own) S.K.reach(S, e.to.map(h => h.unit));
+        V.num(u, null, 0, 'SPREADING ROOTS', 'word', t + 0.1);
+        e.to.forEach((h, i) => {
+          const o = V.of(h.unit), T = t + 0.34 + 0.05 * i, p = this.feet(V, h.unit); if (!o) return;
+          if (!own) Fx.kind('sgLock', { x: p.x, y: p.y + 1, r0: 48, r1: SG_GROUND_W(o) + 2, tones: SG_GREEN, life: 0.5, t0: t + 0.1, seed: sd + i });
+          V.num(h.unit, null, h.unit.y - (o.art.hitY || 25) - 22, h.n <= 1e-9 ? 'PUSH LIMIT REACHED' : h.less ? 'PUSHED BACK A LITTLE' : 'TURN PUSHED BACK', 'slow', T);
+          if (h.broke) V.breaks(h.unit, T + 0.05);
+        });
+        if (e.to.length) Sfx.play('slowed', d(0.34));
         break;
       }
       case 'fireArrow': {          // her arrow catches the fire he left: Burn
@@ -647,13 +646,9 @@ const SigFx = {
         for (let i = 0; i < 56; i++) { const a = i / 56 * TAU, r = half + 2 + hash2(i, u.id, 8) * 3, x = v.x + Math.cos(a) * r, y = v.y + 1 + Math.sin(a) * r * 0.2; if (hash2(i, u.id, 9) < 0.75) sgPx(q, x, y, i % 3 ? '#4a0c10' : '#9a2018', 0.85); }
         for (let i = 0; i < 30; i++) { const x = v.x + (hash2(i, 1, u.id + 50) - 0.5) * 2 * half, y = v.y + (hash2(i, 2, u.id + 50) - 0.5) * 5; sgPx(q, x, y, Math.floor(t * 8 + i) % 5 ? '#e0481c' : '#ffc050', 0.9); }
       }
-      if (u.pinned && v.sgPin0 != null) {
-        const n = 44, r = SG_GROUND_W(v) + 2;
-        for (let i = 0; i < n; i++) { const a = i / n * TAU + t * 0.6, x = v.x + Math.cos(a) * r, y = v.y + 1 + Math.sin(a) * r * 0.3; if (i % 6 === 5) continue; sgPx(q, x, y, i % 6 === 0 ? SG_GREEN[4] : Math.sin(a) > 0 ? SG_GREEN[2] : SG_GREEN[1]); }
-      }
     }
   },
-  // what stays on a fighter between turns, over it: Chill's frost, the arrow pinning it
+  // what stays on a fighter between turns, over it: Chill's frost
   drawFx(V, q, t) {
     for (const v of V.vis) {
       if (!v || v.u.down || !v.p) continue;
@@ -676,12 +671,6 @@ const SigFx = {
         }
         // the cold coming off it, rising slowly
         for (let i = 0; i < 6; i++) { const ph = (t * 0.5 + hash2(i, 4, u.id)) % 1, x = v.x + (hash2(i, 5, u.id) - 0.5) * 22 + Math.sin(t * 2 + i) * 2, y = v.y - 4 - ph * 30; sgPx(q, x, y, SG_FROST[3], (1 - ph) * 0.6 * k); }
-      }
-      if (u.pinned && v.sgPin0 != null) {
-        // the arrow, driven into the floor in front of it, leaning back the way it came
-        const x = v.x - (v.art.hitX || 14) - 4, y = v.y + 1, k = clamp((t - v.sgPin0) / 0.06, 0, 1);
-        for (let d = 0; d < 13 * k; d++) sgPx(q, x - d * 0.55, y - d, d < 1 ? '#e8e8f0' : d > 10 ? SG_GREEN[3] : '#8a6038');
-        if (k >= 1) { sgPx(q, x - 7.5, y - 12, SG_GREEN[2]); sgPx(q, x - 5, y - 12, SG_GREEN[2]); if (Math.floor(t * 3) % 2) sgPx(q, x, y - 1, SG_GREEN[4]); }
       }
     }
   },
@@ -720,22 +709,19 @@ if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.ch
   add({ id: 'chill', name: 'Chill', icon: 'chill', short: 'The next physical hit shatters it and does more damage.',
     full: "Left by Sophie's frost spells when she has Brittle. The next physical hit on it (like a cut or an arrow) shatters the Chill and deals more damage: 80%, 120% or 160% more, by Brittle's level." });
   add({ id: 'fireBelow', name: 'Fire below', icon: 'fireBelow', unit: 'turn', short: 'Gets Burn at the start of each of its turns.',
-    full: "Left by {hero}'s Three cuts when he has Burning Ground. While it stands in the fire, it gets Burn when each of its turns starts. The fire lasts 1, 2 or 3 of its turns, by Burning Ground's level." });
-  add({ id: 'pinnedDown', name: 'Pinned down', icon: 'pinnedDown', short: 'Its next turn comes later.',
-    full: "Left by Tess's clean Pinning Shot when she has Pinned. Its next turn is pushed back even further. The arrow comes loose when that turn arrives." });
+    full: "Left by {hero}'s Three cuts when he has Burning Ground. While it stands in the fire, it gets Burn when each of its turns starts. The fire lasts 2, 3 or 4 of its turns, by Burning Ground's level." });
 }
 if (typeof document !== 'undefined') {
   const sgIcons = () => {
     if (typeof STATUS_ART !== 'undefined') Object.assign(STATUS_ART, {
       chill:      { pal: { a: '#ffffff', b: '#a8f4ee', c: '#3cb8c0', d: '#14606e' }, rows: ['...a...', '.a.b.a.', '..bcb..', 'abcdcba', '..bcb..', '.a.b.a.', '...a...'] },
       fireBelow:  { pal: { a: '#fff4cc', b: '#ffc050', c: '#e0481c', d: '#6a3a2a' }, rows: ['..a....', '..ba.a.', '.abb.b.', '.bcbbc.', 'bccbcc.', 'ddddddd', '.d.d.d.'] },
-      pinnedDown: { pal: { a: '#ffffff', b: '#7ac84a', c: '#8a6038', d: '#2e6a1c' }, rows: ['b......', '.c.....', '..c....', '...c...', '....a..', 'd.dbd.d', '.ddddd.'] },
     });
     if (typeof unitStatuses === 'function' && !unitStatuses.sg) {
       const base = unitStatuses;
       unitStatuses = function (F, u) {
         const L = base(F, u), add = (id, n) => { const G = GLOSS[id]; if (G) L.push({ id, icon: G.icon, n: n || 0, name: G.name, desc: G.short, unit: G.unit }); };
-        if (u.side === 'enemy' && !u.down) { if (u.chill) add('chill'); if (u.ground) add('fireBelow', u.ground.n); if (u.pinned) add('pinnedDown'); }
+        if (u.side === 'enemy' && !u.down) { if (u.chill) add('chill'); if (u.ground) add('fireBelow', u.ground.n); }
         return L;
       };
       unitStatuses.sg = true;

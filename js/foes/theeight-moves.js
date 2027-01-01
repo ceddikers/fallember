@@ -89,7 +89,7 @@ KITS.theeight = { name: 'The Eight', art: 'theeight', elite: true, hp: 3300, sta
   };
   sfkFights('theeight', 'The Eight', { low: 0.29, x: 470 }); for (const k of ['theeight', 'theeightAct', 'theeightLow', 'theeightOne']) if (FIGHTS[k]) FIGHTS[k].field = 'opensea';
   SFK_STAT.push((F, u, add) => { if (egtIs(u) && egtN(u) > 0) add('egtRate', egtN(u)); });
-  sfkGloss([{ id: 'egtRate', name: 'Stroke', icon: 'egtRate', short: 'How fast they are rowing. Every turn it goes up by one: they hit harder and go sooner. Land an attack with every press clean and it starts again.', full: 'The one with the megaphone calls the stroke, and it goes up by one every turn, up to 6. Each one is 12% more damage, and their next turn comes a little sooner. Land an attack on them with every press clean and she loses count. All eight fall over each other, their next turn is late, and the count starts again from the beginning.' }]);
+  sfkGloss([{ id: 'egtRate', name: 'Stroke', icon: 'egtRate', short: 'How fast they are rowing. Every turn it goes up by one: they hit harder and go sooner. Land an attack with every press clean and it starts again.', full: 'The one with the megaphone calls the stroke, and it goes up by one every turn, up to 6. Each one after the first is 12% more damage, and their next turn comes a little sooner. Land an attack on them with every press clean and she loses count. All eight fall over each other, their next turn is late, and the count starts again from the beginning.' }]);
 }
 
 // (2026-12-24) ONE MORE MILE gathers. EGT_UPS: the oars go up one after another, the back one first. EGT_POUND: the boat comes down on the deck, quicker and higher every time, and the last time's the big one

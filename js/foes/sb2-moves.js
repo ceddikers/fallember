@@ -244,10 +244,10 @@ function sb2Statuses(F, u, add) {
 }
 if (typeof GLOSSARY !== 'undefined') {
   const add = e => { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; };
-  add({ id: 'tideHigh', name: 'High tide', icon: 'tideHigh', short: 'A broken plate grows back each turn. Hit it with fire to lower the tide.',
-    full: 'The sea covers the court. At the start of each of its turns, one broken plate grows back. {hero}\'s fire skills, landing in time, lower the tide one step.' });
-  add({ id: 'tideMid', name: 'Mid tide', icon: 'tideMid', short: 'It can call the sea higher. Hit it with fire to lower the tide.',
-    full: 'The sea covers half the court. It can call the tide higher, and then its broken plates grow back. {hero}\'s fire skills, landing in time, lower the tide one step.' });
+  add({ id: 'tideHigh', name: 'High tide', icon: 'tideHigh', short: 'A broken plate grows back each turn. Some of {hero}\'s fire skills lower the tide.',
+    full: 'The sea covers the court. At the start of each of its turns, one broken plate grows back. Rising Ember, Heartfire, Cinder Wheel and Last Ember, landing in time, lower the tide one step.' });
+  add({ id: 'tideMid', name: 'Mid tide', icon: 'tideMid', short: 'It can call the sea higher. Some of {hero}\'s fire skills lower the tide.',
+    full: 'The sea covers half the court. It can call the tide higher, and then its broken plates grow back. Rising Ember, Heartfire, Cinder Wheel and Last Ember, landing in time, lower the tide one step.' });
   add({ id: 'tideLow', name: 'Low tide', icon: 'tideLow', short: 'Dry plates: each Sunder breaks 1 more. Cannot grow plates back.',
     full: 'The sea is out and its shell is dry. Each Sunder that breaks a plate breaks one more, and it cannot grow plates back. It will try to call the sea in again.' });
   add({ id: 'capsized', name: 'On its back', icon: 'capsized', short: 'No plates until it gets up on its next turn.',

@@ -159,7 +159,7 @@ function smgLoose(F, how) { const S = F.smg, id = S.own; if (id == null) return;
   SFK_AUTO.push((F, u, id, m, t) => { if (!F.smg || !smgIs(t) || !m) return 0; return (F.smg.lit ? 1.6 * (m.cost || 0) + (m.ult ? 8 : 0) : 0) + (F.smg.own != null ? 14 : 0); });
   sfkGloss([
     { id: 'smgLit', name: 'In the Light', icon: 'smgLit', short: 'She takes 33% more until her next turn.', full: "Blocking the last hit of one of her moves CLEAN puts a light on her. She takes 33% more damage until her next turn." },
-    { id: 'smgOwn', name: 'Two Aboard', icon: 'smgOwn', short: "A fighter is in her boat. Hit her to get them back.", full: "She has a fighter in her boat, and they lose their next turn. A hit on her before her next turn frees them. If nobody hits her, she throws them over the side." },
+    { id: 'smgOwn', name: 'Two Aboard', icon: 'smgOwn', short: "A fighter is in her boat. Hit her to get them back.", full: "She has a fighter in her boat, and they lose their next turn. Hits on her for 1.2% of her max HP in all, before her next turn, free them. Otherwise she throws them over the side." },
   ]);
 });
 

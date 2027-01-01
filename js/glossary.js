@@ -34,9 +34,9 @@ const GLOSSARY = [
     full: 'Skips its turns and cannot block. A physical hit breaks the ice and does extra damage. Spells do not break it.' },
   // (v0.87.3) the push rules, once a push has been seen; the icon shows on one that has taken all it can before its turn
   { id: 'pushFull', name: 'Pushed back all the way', icon: 'pushFull', short: 'No more pushes until this enemy acts.',
-    full: 'Delays add up until the enemy acts. Normal enemies can be pushed back by up to 75% of a turn, elites 50%, bosses 30%. Some resist more. A skipped turn does not reset the limit. Aiming a move previews the turn order.' },
+    full: 'Delays add up until the enemy acts. Normal enemies can be pushed back by up to 75% of a turn, elites 50%, bosses 30%. Elites also resist a quarter of each delay, and bosses half. Some resist more. A skipped turn does not reset the limit. Aiming a move previews the turn order.' },
   { id: 'encased', name: 'Ice Coffin', icon: 'encased', short: 'Frozen in a coffin. Takes no damage and cannot act.',
-    full: 'Frozen inside an ice coffin. Cannot act or block, and takes no damage. Any spell or fire attack melts the coffin at once. A weapon breaks it in four hits. After two of the boss\'s turns, the cold starts to deal damage.' },
+    full: 'Frozen inside an ice coffin. Cannot act or block, and takes no damage. Any spell or fire attack melts the coffin at once. A weapon breaks it in four hits. From the second phase of the fight on, the cold also takes 10% of max HP at the start of each of the boss\'s turns, beginning with the second turn after the freeze. It cannot knock the fighter out.' },
   { tab: 'Harmful', cat: 'Hindered' },
   { id: 'blind', name: 'Blind', icon: 'blind', unit: 'action', short: 'Its physical hits miss more.',
     full: 'If a party member is blind, their physical attacks only hit on a clean press. If an enemy is blind, a good or clean block stops its physical attacks. Spells still work.' },
@@ -46,29 +46,29 @@ const GLOSSARY = [
     full: 'On about half of its turns, it hits itself and loses the turn.' },
   // (plan 27 step 6) the Storm Ridge's rule
   { id: 'static', name: 'Static', icon: 'static', short: 'Storm hits do more damage. At 3, they can stun.',
-    full: "Storm hits that get through leave Static, up to 3. Each Static makes storm hits deal 15% more damage. At 3, a storm hit that is not blocked CLEAN stuns unless Stun Guard is active. Blocking a storm hit CLEAN sends all Static back at the attacker as a bolt. Swapping out clears it." },
+    full: "Storm hits that get through leave Static, up to 3. Each Static makes storm hits deal 15% more damage. At 3, a storm hit that is not blocked CLEAN or dodged stuns unless Stun Guard is active. Blocking a storm hit CLEAN sends all Static back at the attacker as a bolt. Swapping out clears it." },
   // (plan 25, the Brazier Bearer)
   { id: 'stoked', name: 'Stoked', icon: 'stoked', short: 'Its next fire move does 30% more damage.',
     full: 'Its next fire move does 30% more damage. Brazier Bearers feed hot coals to the whelps to Stoke them, and an Ember Whelp can Stoke itself with Wing Fan. If its fire backfires while it is Stoked, the backfire burns 30% more too.' },
   // (plan 44, the Ink Master)
   { id: 'ink', name: 'Wet ink', icon: 'ink', short: 'Goes off when the Ink Master stamps her seal. Water washes it away.',
-    full: "The Ink Master's painted hits leave a stroke of ink next to the fighter unless blocked CLEAN. A missed block leaves two. Each fighter can have up to 3. When she stamps her seal, every stroke goes off, one after another. Each stroke is blocked like a normal hit. A water spell with no misses washes ink off the whole party. Blocking one of her hits CLEAN cuts one of that fighter's strokes. Filling her stagger bar removes all ink. Ink stays on benched fighters, where it does half damage but cannot be blocked." },
+    full: "The Ink Master's painted hits leave a stroke of ink next to the fighter unless blocked CLEAN or dodged. A missed block leaves two. Each fighter can have up to 3. When she stamps her seal, every stroke goes off, one after another. Each stroke is blocked like a normal hit. A water spell with no misses washes ink off the whole party. Blocking one of her hits CLEAN cuts one of that fighter's strokes. Filling her stagger bar removes all ink. Ink stays on benched fighters, where it does half damage but cannot be blocked." },
   { id: 'inkRed', name: 'Red ink', icon: 'inkRed', short: "Deals more damage than black ink. Water cannot wash it away.",
     full: "Under half HP, the Ink Master paints some of her hits in red. A red stroke does 40% more damage than a black stroke when she stamps her seal, and water spells cannot wash it off. Second Coat paints over a black stroke: it turns red and does twice the damage. Blocking Second Coat CLEAN cuts that stroke. Dodging it keeps the stroke black. Blocking any of her hits CLEAN cuts one stroke, including red strokes." },
   { id: 'ikSeal', name: 'Seal ready', icon: 'ikSeal', short: 'On her next turn, all wet ink goes off.',
     full: "The Ink Master has taken out her seal. On her next turn she stamps it, and every stroke of wet ink on the party goes off. If no ink is left by then, she loses the turn. Filling her stagger bar makes her drop the seal." },
   // (plan 44, Six-Shot)
   { id: 'cylinder', name: 'Cylinder', icon: 'sxOpen', short: 'The rounds in Six-Shot\'s pistol, fired in order from the top.',
-    full: "Six-Shot's pistol holds six rounds, all visible. He fires them in order from the top, one to three each turn. Gray: one fast shot. Brass: he shoots a coin, and the shot drops from above a moment later. White: smoke. It does no damage, but his sabre comes out of it next. Red: one heavy shot. It causes Vulnerable unless blocked CLEAN or dodged. Empty ring: a blank. The pistol clicks, and then he attacks with the sabre. When the rounds run out, he has to reload. Up to four coins stay on the ground, and he can kick them up and shoot them again. Blocking a coin shot CLEAN removes its coin." },
+    full: "Six-Shot's pistol holds six rounds, all visible. He fires them in order from the top, one to three each turn. At a quarter of his HP or less he spins the cylinder first, so the first round is hidden. Gray: one fast shot. Brass: he shoots a coin, and the shot drops from above a moment later. White: smoke. It does no damage, but his sabre comes out of it next. Red: one heavy shot. It causes Vulnerable unless blocked CLEAN or dodged. Empty ring: a blank. The pistol clicks, and then he attacks with the sabre. When the rounds run out, he has to reload. Up to four coins stay on the ground, and he can kick them up and shoot them again. Blocking a coin shot CLEAN removes its coin." },
   { id: 'sxOpen', name: 'Reloading', icon: 'sxOpen', short: 'Takes 50% more damage. The stagger bar fills twice as fast.',
     full: "Six-Shot spends a whole turn reloading, and each round is shown as it goes in. Until his next turn he takes 50% more damage and his stagger bar fills twice as fast. The gold ring around the cylinder fills as he takes damage. If it is not full by his next turn, he gets a free sabre attack first. Filling his stagger bar makes him drop three of the rounds." },
   { id: 'paralyze', name: 'Paralyzed', icon: 'paralyze', unit: 'turn', short: "Sometimes loses its turn.",
     full: "About one turn in three, it cannot move and loses the turn. It can still block. Lost turns are spread out, so there are never many in a row. It lasts half as long on bosses." },
   // (plan 25, the Rod Bearer)
   { id: 'rbRod', name: 'Planted rod', icon: 'rbRod', short: "Lightning jumps from the rod to the closest fighter. Two hits knock the rod down.",
-    full: "A rod thrown into the ground by the Rod Bearer. When the Rod Bearer calls lightning down, lightning also jumps from each rod to the closest fighter. Any two hits knock a rod down. One arrow is enough." },
+    full: "A rod thrown into the ground by the Rod Bearer. When the Rod Bearer calls lightning down, lightning also jumps from each rod to the closest fighter, unless the main bolt is already aimed at that fighter. Any two hits knock a rod down. One arrow is enough." },
   { id: 'rbNear', name: 'Beside a rod', icon: 'rbNear', short: "Lightning will jump to this fighter from the rod beside them.",
-    full: "A planted rod stands next to this fighter. When the Rod Bearer calls lightning down, it also jumps from the rod to them. Knocking the rod down or swapping out prevents this." },
+    full: "A planted rod stands next to this fighter. When the Rod Bearer calls lightning down on someone else, it also jumps from the rod to them. Knocking the rod down or swapping out prevents this." },
   { id: 'rbHot', name: 'White-hot rod', icon: 'rbHot', short: "Swings the hot rod next turn. A water hit stops this.",
     full: "The Rod Bearer filled its rod with lightning. It swings the rod on its next turn, and that hit stuns. Filling its stagger bar or hitting it with water before then blows up the rod: the Rod Bearer takes 400 damage and is stunned." },
   // (plan 16, Frozen Bearer)
@@ -149,7 +149,7 @@ const GLOSSARY = [
   { id: 'inMist', name: 'In the mist', icon: 'inMist', short: 'Much harder to hit until it comes out.',
     full: 'It is hiding in the mist, so it dodges much more. It stays there until it attacks. Marks still make it worse at dodging, and spells always hit.' },
   { id: 'aloft', name: 'Out of reach', icon: 'aloft', short: 'Swords do less damage. Arrows and spells do full damage.',
-    full: 'It is too high to reach. Physical hits other than arrows do half damage or less. Arrows and magic do full damage. Breaking it makes it fall into reach. Some are also hard to break with swords, and some stay on the ground for a while before climbing back up.' },
+    full: 'It is too high to reach. Physical hits other than arrows do less damage, often half or less. Arrows and magic do full damage. Breaking it makes it fall into reach. Some are also hard to break with swords, and some stay on the ground for a while before climbing back up.' },
   { id: 'shock', name: 'Shock', icon: 'stun', short: 'A good block can still let Stun through.',
     full: "Against attacks like the Thunder Ram's Thunder Charge, a good block reduces damage but still lets Stun through. A clean block or Stun Guard stops the Stun." },
   // (plan 23, Bell Wardens)
@@ -159,7 +159,7 @@ const GLOSSARY = [
     full: 'The Tall Warden holds his bell over her. The next hit on her strikes the bell instead. She takes no damage, and the ringing hurts the attacker. It works once.' },
   // (plan 23, White Stag)
   { id: 'frostCrown', name: 'Frost crown', icon: 'frostCrown', short: 'Hits 8% harder for each ice point. At 5 it calls the herd.',
-    full: 'Its antlers grow a point of ice every turn. Each point makes its hits 8% stronger. At five, the crown shatters and the herd charges through the whole party. A finisher or a fire attack breaks one point off.' },
+    full: 'Its antlers grow a point of ice every turn, or two with Frost Breath. Each point makes its hits 8% stronger. At five, the crown shatters and the herd charges through the whole party. A finisher or a fire attack breaks one point off.' },
   // (v0.63.0, Road Ogre)
   { id: 'nailed', name: 'Nailed club', icon: 'nailed', short: 'Hits 20% harder for each nail in his club.',
     full: 'He hammered a nail into his club. Each nail makes his hits 20% stronger for the rest of the fight. He can do it twice.' },
@@ -246,9 +246,9 @@ const GLOSSARY = [
   { id: 'ultCharge', name: 'Ultimate charge', short: 'How the ultimate ring by their HP bar fills.',
     full: 'Each fighter fills their ultimate ring in their own way, like landing hits or dodging in time. Breaking or defeating an enemy fills the ring of everyone on the field a little. A clean block adds a little to the blocker\'s ring. The ring keeps its charge from fight to fight on a run. Each fighter starts with one way and learns more by fighting. The way is set at the Gate, under Ultimate charge.' },
   { id: 'block', name: 'Block and dodge', short: 'Space blocks. Shift dodges.',
-    full: 'When an enemy attacks, press Space as each hit lands to block. A clean block takes no damage. A good block takes half. Or press Shift to dodge: a dodge in time takes no damage, but it never earns a counter.' },
+    full: 'When an enemy attacks, press Space as each hit lands to block. A clean block takes no damage. A good block takes half. Or press Shift to dodge: a dodge in time takes no damage, but it does not earn a counter.' },
   { id: 'counter', name: 'Counter', short: 'Block every hit clean to strike back.',
-    full: 'Blocking every hit of an enemy\'s attack clean makes the fighter strike back right away. Counters fill the enemy\'s stagger bar. Dodging never leads to a counter.' },
+    full: 'Blocking every hit of an enemy\'s attack clean makes the fighter strike back right away. Counters fill the enemy\'s stagger bar. Dodging does not lead to a counter unless the party has the boon Mirror Step.' },
   { id: 'swap', name: 'Swap', short: 'Trade a fighter with one on the bench.',
     full: 'Use Lineup at camp to pick who starts with {hero}. In battle, use More, then Swap once per turn. The newcomer takes the outgoing fighter’s turn. The first swap gives a free attack that needs no timing. It recharges after three party turns. Swapping is still possible during the recharge.' },
   { id: 'items', name: 'Items', short: 'Every fight starts with 2 of each item.',
@@ -286,7 +286,7 @@ const GLOSSARY = [
   { id: 'focus', name: 'Focus', short: 'Skills cost Focus.',
     full: 'Skills cost Focus. Each party member gets their own Focus from clean presses in their basic attack, from clean blocks, and from Brace. Clean-hit and critical-hit refunds share the Focus spent. Spells keep a minimum cost of 1 after hit refunds. Free or fully refunded skills give no hit refund.' },
   { id: 'stagger', name: 'Stagger and Broken', short: 'A full bar breaks the enemy.',
-    full: 'Clean hits, clean blocks and counters fill Stagger. Good hits fill 40% as much. A Broken enemy skips its next turn, takes 50% more damage and cannot dodge. After the skipped turn, elites recover 15% sooner and most bosses recover 30% sooner. The Frozen Bearer and Brack recover 50% sooner.' },
+    full: 'Clean hits, clean blocks and counters fill Stagger. Good hits fill 40% as much, and spells with only GOOD presses 67%. A Broken enemy skips its next turn, takes 50% more damage and cannot dodge. After the skipped turn, elites recover 15% sooner and most bosses recover 30% sooner. The Frozen Bearer and Brack recover 50% sooner.' },
   { id: 'elements', name: 'Elements', short: 'Weak: takes more. Resists: takes less.',
     full: 'Many moves have an element: fire, frost, storm, water, earth, wind or light. An enemy weak to it takes 50% more damage, and WEAK! appears above it. An enemy that resists it takes half. Analyze shows the weaknesses and resistances found so far.' },
   // (plan 16, Bell Wardens)

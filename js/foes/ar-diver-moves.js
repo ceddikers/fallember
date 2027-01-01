@@ -87,7 +87,7 @@ function awdWound(F, u, M) { if (u.down || u.arHalf) return; if (M.bonk) { u.awW
       { id: 'awUp2', name: 'Two Turns', icon: 'awUp2', short: 'Two turns of hose on the mast. He arrives after 1.5 seconds.', full: round + 'The hose is winding up. The next time he goes round, he hits the mast and he is Open.' },
       { id: 'awOff1', name: 'One Turn, Coming Off', icon: 'awOff1', short: 'One turn of hose on the mast. He arrives after 1.95 seconds.', full: round + 'The hose is coming off again, so he is slower every time, and he comes from the other side.' },
       { id: 'awOff2', name: 'Two Turns, Coming Off', icon: 'awOff2', short: 'Two turns of hose on the mast. He arrives after 1.5 seconds.', full: round + 'The hose is coming off again, so he is slower every time, and he comes from the other side.' },
-      { id: 'awThree', name: 'Three Hoses', icon: 'awThree', short: 'The short hose takes 1.5 seconds, the middle one 1.95 and the long one 2.4.', full: 'One arm is on the short hose and arrives after 1.5 seconds. The other arm is on the middle hose and takes 1.95. The rest of the suit is on the long hose and takes 2.4. Blocking all of All Three clean tangles the hoses, and the suit is Open.' },
+      { id: 'awThree', name: 'Three Hoses', icon: 'awThree', short: 'The short hose takes 1.5 seconds, the middle one 1.95 and the long one 2.4.', full: 'One arm is on the short hose and arrives after 1.5 seconds. The other arm is on the middle hose and takes 1.95. The rest of the suit is on the long hose and takes 2.4. Blocking or dodging all of All Three clean tangles the hoses, and the suit is Open.' },
     ]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);

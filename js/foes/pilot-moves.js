@@ -132,6 +132,6 @@ KITS.pilot = { name: 'The Pilot', art: 'pilot', boss: true, hp: 30000, stats: { 
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
   { id: 'pltSafe', name: 'By the Lantern', icon: 'pltSafe', short: 'Cannot sink. High Water Mark cannot reach them.', full: 'The Pilot plants a lantern at one fighter\'s place. Whoever stands there cannot sink into the sand, and High Water Mark goes around them. If another fighter swaps in there, the lantern covers that fighter instead. The lantern goes out after High Water Mark, and she plants it somewhere else.' },
-  { id: 'pltTide', name: 'Tide Coming In', icon: 'pltTide', short: 'How many more moves before High Water Mark.', full: 'After this many more moves the Pilot uses High Water Mark. It hits everyone except whoever stands by her lantern.' },
+  { id: 'pltTide', name: 'Tide Coming In', icon: 'pltTide', short: 'High Water Mark is this many of her moves away.', full: 'High Water Mark is this many of the Pilot\'s moves away. At 1 it is the next one. It hits everyone except whoever stands by her lantern.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (u.down) return; if (pltSafe(F, u)) add('pltSafe'); if (pltIs(u) && F.plt && u.mem.pltW != null) add('pltTide', u.mem.pltW + 1); }; }

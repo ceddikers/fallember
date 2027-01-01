@@ -55,10 +55,11 @@ const SIG_BOONS = {
     "A CLEAN release ricochets to another enemy for 40% of the shot's damage. A lone enemy takes both hits.",
     "A CLEAN release ricochets to another enemy for 60% of the shot's damage. A lone enemy takes both hits.",
     "A CLEAN release ricochets to another enemy for 80% of the shot's damage. A lone enemy takes both hits."] },
-  pinned: { for: 'archer', move: 'Pinning Shot', kind: 'arrow', name: 'Pinned', mod: { sigPin: 1 }, lv: [
-    "A CLEAN Pinning Shot delays the enemy by an extra 30% of a turn.",
-    "A CLEAN Pinning Shot delays the enemy by an extra 50% of a turn.",
-    "A CLEAN Pinning Shot delays the enemy by an extra 70% of a turn."] },
+  // (2026-12-31: it was Pinned, "delays the enemy by an extra 30%", which did nothing: a CLEAN Pinning Shot is at the delay limit already. The id and the mod stay, for runs that own it)
+  pinned: { for: 'archer', move: 'Pinning Shot', kind: 'arrow', name: 'Spreading Roots', mod: { sigPin: 1 }, lv: [
+    "A CLEAN Pinning Shot delays all other enemies by 40% of a turn (elites 30%, bosses 20%) and fills their stagger bars by 10%. A lone enemy's own bar fills by 10%.",
+    "A CLEAN Pinning Shot delays all other enemies by 40% of a turn (elites 30%, bosses 20%) and fills their stagger bars by 20%. A lone enemy's own bar fills by 20%.",
+    "A CLEAN Pinning Shot delays all other enemies by 40% of a turn (elites 30%, bosses 20%) and fills their stagger bars by 30%. A lone enemy's own bar fills by 30%."] },
   fireArrows: { for: 'archer', move: 'Shots', kind: 'arrow', name: 'Fire Arrows', mod: { sigFireArrow: 1 }, lv: [
     'Tess\'s shots set Burn on an enemy {hero} hit on his last turn.',
     'Tess\'s shots set 2 Burn on an enemy {hero} hit on his last turn.',
@@ -165,10 +166,10 @@ Object.assign(BOON_ICONS, {
   ricochet: [
     'm..............', '.mb............', '..b............', '...b...........', '....b......ws..', '.....b....ws...', '......b..bs....',
     '.......ybb.....', '......yyy......', '.......y.......'],
-  // an arrow driven into the ground, a ring of light round it
+  // an arrow driven into the ground, its roots running out both ways and coming up
   pinned: [
-    '..m.m..........', '...mm..........', '....b..........', '.....b.........', '......b........', '.......b.......', '........b......',
-    '.....yy..s.yy..', '...yy....ws..yy', '...y......w...y', '....yyy.....yy.', 'ooooooyyyyyoooo', 'OOoOOOOoOOOOoOO'],
+    '..m.m..........', '...mm..........', '....b..........', '.....b.........', '......b........', 'g......b.....g.', '.bg.....b...gb.',
+    '..b.....s...b..', 'g.bb...bs..bb.g', '.bbbbbbbbbbbbb.', '...bb.bbb.bb...', 'ooooobbobbboooo', 'OOoOOOOoOOOOoOO'],
   // an arrow with fire along it
   fireArrows: [
     '...............', '.............w.', '............ws.', '...........bS..', '.......f..b....', '......fFfb.....', '.....fFybF.....',

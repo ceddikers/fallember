@@ -2586,6 +2586,7 @@ function fightResolve(F, a, b) {
   // (plan 37) Breaker: every fifth clean hit by them knocks a quarter off; Glass Shard: the fight's first crit fills it to half
   if (attacking && g === 'clean' && !evaded && M.breakEvery && foe.stagMax && !foe.broken && !foe.down && fightCount(F, a.actor, 'breakEvery', M.breakEvery)) { foe.stag = Math.min(foe.stagMax, foe.stag + foe.stagMax * 0.25); fightBoon(F, a.actor, 'breakEvery'); }
   if (attacking && a.id === 'fallingStar' && b.i === m.blows.length - 1 && inTime && !evaded && M.upCrater && foe.stagMax && !foe.broken && !foe.down) { foe.stag = Math.min(foe.stagMax, foe.stag + foe.stagMax * M.upCrater * (fightBossy(foe) ? UP_BOSS : 1)); fightBoon(F, a.actor, 'upCrater'); }          // (plan 70, Crater)
+  if (attacking && a.id === 'pinShot' && b.i === 0 && !b.fin && g === 'clean' && !evaded && M.sigPin && foe.stagMax && !foe.broken && !foe.down && !rootsTo(F, foe).length) { const s0 = foe.stag; foe.stag = Math.min(foe.stagMax, foe.stag + foe.stagMax * sigLv(SIG.rootStag, M.sigPin)); a.rootStag = foe.stag - s0; }          // (Spreading Roots, a lone enemy)
   if (attacking && crit && F.mods.glassCrit && !F.glassed && foe.stagMax && !foe.broken && !foe.down) { F.glassed = true; foe.stag = Math.max(foe.stag, foe.stagMax / 2); fightBoon(F, a.actor, 'glassCrit'); }
   let broke = false;
   const pts = attacking && noMiss && a.upPts && foe.stagMax && !foe.broken && !foe.down ? foe.stagMax * M.upPoints * a.upPts : 0; a.upPts = 0; if (pts) fightBoonOnce(F, a, a.actor, 'upPoints');          // (plan 91, Weak Points)
@@ -2840,7 +2841,7 @@ function fightPhaseCleanse(F, u) {
   }
   u.skip = u.agLose = false;
   u.slow = u.slowAt = u.exposed = u.static = 0;
-  u.bleed = u.chill = u.pinned = u.ground = null;
+  u.bleed = u.chill = u.ground = null;
   if (u.rodArrow) { u.rodArrow = 0; fightEmit(F, 'rodGone', { unit: u }); }
   u.glassMark = u.upOpen = u.upLit = null;
   // Delayed damage attached to this target. Hero-held counters stay intact.
@@ -3079,7 +3080,7 @@ const TURN_STEPS = [
       fightEmit(F, 'bleed', { unit: u, dmg: n, by });
       if (u.down) return;
     }
-    if (u.side === 'enemy') sigTurnStart(F, u);          // (plan 35) Burning Ground under it, a pin coming loose
+    if (u.side === 'enemy') sigTurnStart(F, u);          // (plan 35) Burning Ground under it
     S.fr = fxTurnStart(F, u);          // (v0.31.0) its statuses: the ticks, doom, the turns left, and whether it loses this turn
   },
   (F, u, S) => {
@@ -3215,7 +3216,7 @@ const SIG = {
   step: [1, 2, 3],            // Riposte Step: Marks for a dodge in time (once an enemy move)
   echo: [0.8, 1.1, 1.4],      // Afterimage: the copy's cut, a share of the last cut
   ricochet: [0.4, 0.6, 0.8],  // Ricochet: the bounce, a share of the shot
-  pin: [0.3, 0.5, 0.7],       // Pinned: how far the enemy's next turn is pushed back, a share of its wait
+  roots: 0.4, rootStag: [0.1, 0.2, 0.3], // Spreading Roots: how far every other enemy's next turn is pushed back (a share of its wait), and how much of its stagger bar they fill (a lone enemy's own). The levels raise only the bar: the delay limit would eat the rest
   fireArrow: [1, 2, 3],       // Fire Arrows: Burn stacks
   ring: [0.9, 1.35, 1.8],     // Ringing Note: the note's MAG scaling (once, one and a half times and twice her Lantern Song's hit)
   cup: [0.5, 0.75, 1],        // Overflowing Cup: the share of the overflow that becomes a shield
@@ -3259,6 +3260,8 @@ function sigHit(F, o, n) {
   fightHurt(F, o, n); F.stats.dealt += n; if (n > F.stats.best) { F.stats.best = n; F.stats.bestBy = null; }
   return { dmg: n, killed: !!o.down };
 }
+// Spreading Roots: who the roots run on to from t (nobody: it stands alone). Things that never take a turn (a planted rod, a lamp, a coffin) are nobody
+const rootsTo = (F, t) => F.living('enemy').filter(o => o !== t && !o.off && !o.passive);
 const sigOther = (F, t) => F.living('enemy').filter(q => q !== t && !q.off).sort((p, q) => Math.abs(p.x - t.x) - Math.abs(q.x - t.x) || p.id - q.id)[0] || null;
 // Only a voluntary swap can earn these. A timed press and its auto damage
 // are separate blows for Sophie and Celestia. Resolve once on the damage.
@@ -3357,7 +3360,17 @@ function sigAfter(F, a, b, c) {
         const o = sigOther(F, t) || (!t.down ? t : null);
         if (o) send(Object.assign({ id: 'ricochet', unit: o, from: u, at0: t }, sigHit(F, o, c.dmg * sigLv(SIG.ricochet, M.sigRicochet))));
       }
-      if (M.sigPin && a.id === 'pinShot' && c.g === 'clean' && !t.down) { const p = fightPush(F, t, sigLv(SIG.pin, M.sigPin)).n; t.pinned = { by: u.id }; send({ id: 'pin', unit: t, from: u, n: p }); }
+      // (Spreading Roots, 2026-12-31; it was Pinned, whose longer delay on the same enemy the delay limit always ate) the roots run on to every other enemy: later turns, fuller
+      // stagger bars. On a lone one they fill its own bar: that's in fightResolve, before the blow asks whether it breaks (a.rootStag)
+      if (M.sigPin && a.id === 'pinShot' && c.g === 'clean' && !c.evaded && !a.rooted) {
+        a.rooted = true; const to = rootsTo(F, t).map(o => {
+          const h = Object.assign({ unit: o }, fightPush(F, o, SIG.roots)); if (!o.stagMax || o.broken) return h;
+          const s0 = o.stag; o.stag = Math.min(o.stagMax, o.stag + o.stagMax * sigLv(SIG.rootStag, M.sigPin)); h.stag = o.stag - s0;
+          if (o.stag >= o.stagMax) { h.broke = o.broken = o.skip = true; o.stance = null; inkBroken(F, o); upBroke(F, o, u); if (F.mods.starFall) (F.nmBroke = F.nmBroke || []).push({ u: o, by: u }); fightOdBreak(F, o, u); }
+          return h;
+        });
+        if (to.length || a.rootStag) send({ id: 'roots', unit: t, from: u, act: a, to, stag: a.rootStag || 0 });
+      }
       if (M.sigFireArrow && hit && c.dmg > 0 && !t.down && F.heroAct && t.heroHit === F.heroAct && !(a.sigFired || []).includes(t)) {
         (a.sigFired = a.sigFired || []).push(t);
         for (let k = 0; k < sigLv(SIG.fireArrow, M.sigFireArrow); k++) fightAfflict(F, t, 'burn', { by: u });
@@ -3422,9 +3435,8 @@ function sigHurt(F, u, hp0) {
   for (const o of L) for (let k = 0; k < n; k++) fightAfflict(F, o, 'burn', { by: u });
   fightEmit(F, 'sig', { id: 'cinder', unit: u, hits: L.map(o => ({ unit: o })) });
 }
-// As an enemy's turn comes: (Burning Ground) the fire under it burns it; (Pinned) the arrow comes loose
+// As an enemy's turn comes: (Burning Ground) the fire under it burns it
 function sigTurnStart(F, u) {
-  if (u.pinned) { u.pinned = null; fightEmit(F, 'sig', { id: 'unpin', unit: u }); }
   const G = u.ground;
   if (!G) return;
   const by = F.units[G.by] || F.units.find(q => q.kind === 'hero');

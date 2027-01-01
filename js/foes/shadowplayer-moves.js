@@ -103,7 +103,7 @@ KITS.shadowplayer = { name: 'The Shadow Player', art: 'shadowplayer', elite: tru
   SFK_STAT.push((F, u, add) => { if (!shpIs(u)) return; if (u.mem.shpTiny) add('shpTiny'); if (u.hp <= u.hpMax * SHP_HALF) add('shpBoth'); });
   sfkGloss([
     { id: 'shpTiny', name: 'Tiny Animals', icon: 'shpTiny', short: 'Her next animals are tiny and do half the damage.', full: 'The Shadow Player\'s animals are twice the size in the light. If her turn was going to be in the light, and the party moves the light or her before it comes, the next animals she makes are tiny and do half the damage.' },
-    { id: 'shpBoth', name: 'Both Hands', icon: 'shpBoth', short: 'She can make two animals at once now.', full: 'From half HP the Shadow Player can make an animal with each hand. They take turns, and they do not attack the same fighter.' },
+    { id: 'shpBoth', name: 'Both Hands', icon: 'shpBoth', short: 'She can make two animals at once now.', full: 'From half HP the Shadow Player can make an animal with each hand. They take turns, and both can attack the same fighter.' },
   ]);
 }
 

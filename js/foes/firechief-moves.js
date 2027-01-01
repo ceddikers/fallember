@@ -132,7 +132,7 @@ KITS.firechief = { name: 'The Fire Chief', art: 'firechief', elite: true, hp: 36
   SFK_STAT.push((F, u, add) => { if (frcIs(u)) add('frcDuty'); if (u.frcWet > 0 && !u.down) add('frcWet', u.frcWet); });
   SFK_AUTO.push((F, u, id, m, t) => { if (!frcIs(t) || t.frcWet > 0 || frcHot(t)) return 0; return (m.blows || []).some(b => b.inflict && b.inflict.id === 'burn') ? 14 : 0; });
   sfkGloss([
-    { id: 'frcDuty', name: 'Fire Duty', icon: 'frcDuty', short: 'She attacks anything that burns. If she has Burn, she loses a turn putting it out.', full: 'The Fire Chief attacks fighters with Burn, or {hero} when he has high Heat. Her water puts out 1 more ember of his Heat unless he blocks it clean. If she has Burn herself, she uses her whole turn to put it out. Trade can also pass her a fire.' },
+    { id: 'frcDuty', name: 'Fire Duty', icon: 'frcDuty', short: 'She attacks anything that burns. If she has Burn, she loses a turn putting it out.', full: 'The Fire Chief attacks fighters with Burn, or {hero} when he has high Heat. Her water puts out 1 more ember of his Heat unless he blocks it clean or dodges it. If she has Burn herself, she uses her whole turn to put it out. Trade can also pass her a fire.' },
     { id: 'frcWet', name: 'Soaked', icon: 'frcWet', short: 'Dripping wet. Cannot be given Burn. The number is how many turns that lasts.', full: 'The Fire Chief just turned the hose on a fire. Whoever got wet cannot be given Burn until this runs out.' },
   ]);
   });

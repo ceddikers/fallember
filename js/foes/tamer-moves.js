@@ -360,7 +360,7 @@ if (typeof GLOSSARY !== 'undefined') {
     { id: 'tmChain', name: 'On the Chain', icon: 'tmChain', short: "The drake only attacks on the Brood Tamer's order. With no order, he loses his turn.",
       full: "While the chain holds, the drake only attacks on the Brood Tamer's order. The sound of the order shows which attack comes next. One crack of the whip: Snap. Two: Furnace Breath. Three: Tail Hammer. A long whistle: Wing Slam. Stun, Freeze, Silence or Break her and he loses his turn. The chain snaps when either of them is down to half HP." },
     { id: 'tmLoose', name: 'Off the Chain', icon: 'tmLoose', short: 'The chain has snapped. The drake attacks on his own, without warning.',
-      full: 'The chain has snapped. Nobody gives the drake orders now, so there are no whip cracks to listen for: watch his body. He has new attacks, and so does the Brood Tamer. When one of them is nearly beaten, they do one big attack together.' },
+      full: 'The chain has snapped. Nobody gives the drake orders now, so there are no whip cracks to listen for: watch his body. He has new attacks, and so does the Brood Tamer. When one of them is at 45% HP or less, or on the drake\'s third turn off the chain, they do one big attack together.' },
     { id: 'tmMark', name: 'Hooked', icon: 'tmMark', short: "The drake's next attack targets this fighter and does 25% more damage.",
       full: "The Brood Tamer's Goad Hook caught this fighter. The drake's next attack targets them and does 25% more damage to them. Blocking the hook stops it." },
   ];

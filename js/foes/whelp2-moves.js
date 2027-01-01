@@ -157,7 +157,7 @@ if (typeof GLOSSARY !== 'undefined') {
     { id: 'hotThroat', name: 'Hot Throat', icon: 'hotThroat', short: 'Its next move is fire. A clean hit now gives it a hiccup.',
       full: 'An Ember Whelp\'s throat glows when its next move is a fire move. A clean hit on it while it glows gives it a hiccup.' },
     { id: 'hiccups', name: 'Hiccups', icon: 'hiccups', unit: 'hiccup', short: 'At 3 hiccups its fire move backfires: it burns itself and any whelp beside it. Its fire going off clears them.',
-      full: 'Each clean hit on an Ember Whelp while its throat glows gives it a hiccup. At three, its fire comes out of its nose instead: it sneezes and burns itself and any whelp standing beside it, and the move is lost.' },
+      full: 'An attack with a clean hit on an Ember Whelp while its throat glows gives it a hiccup, one per attack. At three, its fire comes out of its nose instead: it sneezes and burns itself and any whelp standing beside it, and the move is lost.' },
   ];
   for (const e of es) { GLOSSARY.push(e); if (typeof GLOSS !== 'undefined') GLOSS[e.id] = e; }
 }

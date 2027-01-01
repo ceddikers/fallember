@@ -93,6 +93,7 @@ function foreseeBlows(F, me, u, m, crew, team, aim = u) {
     }
     if (M.breakEvery && ++breaker >= M.breakEvery) { breaker = 0; points += u.stagMax * 0.25; }          // (Breaker)
     if (M.upCrater && id === 'fallingStar' && b === blows[blows.length - 1]) points += u.stagMax * M.upCrater * (fightBossy(u) ? UP_BOSS : 1);          // (Crater)
+    if (M.sigPin && id === 'pinShot' && b === blows[0] && aim === u && !rootsTo(F, u).length) points += u.stagMax * sigLv(SIG.rootStag, M.sigPin);          // (Spreading Roots, a lone enemy)
     if (!broken && u.stagMax && (b.wt || points)) {
       stag += (b.wt || 0) * (fightElement(u, b, m) > 1 ? 2 : 1) * M.stagMul * STAG_TAKE + points;
       if (stag >= u.stagMax) {

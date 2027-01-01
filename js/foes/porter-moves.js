@@ -104,7 +104,7 @@ KITS.porter = { name: 'The Porter', art: 'porter', hp: 1250, stats: { str: 58, m
   };
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'ptrBags', name: 'Luggage', icon: 'ptrBags', short: 'How many bags the Porter still has on his back. The last hit of every attack knocks one off. At none, it all comes down on him.', full: 'The Porter carries five bags. The last hit of every attack on him knocks one off, and a critical hit knocks off two. When they are all gone the pile comes down on him: he takes damage, loses a turn, and gives back any charm he took. Then he stacks them up again.' },
+  { id: 'ptrBags', name: 'Luggage', icon: 'ptrBags', short: 'How many bags the Porter still has on his back. The last hit of every attack knocks one off. At none, it all comes down on him.', full: 'The Porter carries five bags. The last hit of every attack on him knocks one off, and a critical hit knocks off two. When they are all gone the pile comes down on him: he takes damage, loses a turn, and gives back any charm he took. Then he stacks four of them up again.' },
   { id: 'ptrHas', name: 'Charm Taken', icon: 'ptrHas', short: "The Porter has this fighter's charm. It does nothing until he gives it back.", full: "The Porter put this fighter's charm on top of his luggage. Its stats and its effect are gone until the pile comes down or he is beaten." },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 function ptrStatuses(F, u, add) { if (ptrIs(u) && !u.down) add('ptrBags', u.ptrBags); if (u.side === 'hero' && !u.down && u.ptrHas) add('ptrHas', 1); }

@@ -361,7 +361,7 @@ if (typeof GLOSSARY !== 'undefined') {
     { id: 'dcTail', name: 'Tailwind', icon: 'dcTail', short: 'Wind blows at the party. What she throws arrives sooner.',
       full: 'In a tailwind (blowing at the party) the Storm Dancer\'s fans, needles and the kite all arrive sooner than in a headwind. Moves that do not fly stay the same. Turn the Wind flips it, and so does any wind spell of Sophie\'s.' },
     { id: 'dcLeafFx', name: 'Leaf on the Wind', icon: 'dcLeafFx', short: 'Weapons miss her far more often until her next turn, and she slaps back at a miss. Spells and arrows hit as usual.',
-      full: 'Leaf on the Wind: until her next turn the Storm Dancer drifts with the wind. Swords miss her far more often (Evasion +40), and each miss is answered at once with a slap of her fan. Spells and arrows hit her as usual.' },
+      full: 'Leaf on the Wind: until her next turn the Storm Dancer drifts with the wind. Swords miss her far more often (Evasion +40), and a miss is answered at once with a slap of her fan, up to 2 per attack. Spells and arrows hit her as usual.' },
     { id: 'dcKiteFx', name: 'Kite Open', icon: 'dcKiteFx', short: 'Below half HP she flies on her kite and drops from above (Stoop).',
       full: 'Below half HP the Storm Dancer opens the kite on her back and stays in the air. Instead of Opening Step she now drops on a fighter from above (Stoop).' },
   ];

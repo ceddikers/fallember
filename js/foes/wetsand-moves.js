@@ -61,7 +61,7 @@ const wsRuns = m => !m.ranged && !m.ally && !m.self && (m.blows || []).some(b =>
 
 if (typeof GLOSSARY !== 'undefined') for (const g of [
   { id: 'wsDeep', name: 'Sinking', icon: 'wsDeep', short: 'Down in the wet sand. Each step makes the wait for the next turn 10% longer.', full: 'A hit that is not blocked CLEAN drives this fighter a step down into the wet sand, three at most. Each step makes the wait for their next turn 10% longer. Any attack that runs up to an enemy pulls them out, and so do Brace and being swapped.' },
-  { id: 'wsFoe', name: 'Sinking', icon: 'wsDeep', short: 'Sinking in wet sand. At three steps it is stuck and its turn comes much later.', full: 'Heavy hits drive an enemy a step down into the wet sand. At three steps it is stuck: its next turn is pushed back by a whole turn (half for a boss). It gets one step back out each time its turn comes.' },
+  { id: 'wsFoe', name: 'Sinking', icon: 'wsDeep', short: 'Sinking in wet sand. At three steps it is stuck and its turn comes much later.', full: 'Heavy hits drive an enemy a step down into the wet sand. At three steps it is stuck: its next turn is pushed back by up to 75% of a turn (elites 50%, bosses 30%), and then it is all the way out. Before that it gets one step back out each time its turn comes.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 {
   const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (wsOn(F) && !u.down && wsStep(u)) add(u.side === 'hero' ? 'wsDeep' : 'wsFoe', wsStep(u)); };

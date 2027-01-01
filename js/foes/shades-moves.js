@@ -3,7 +3,7 @@
 //
 // One each for whoever's on the stage, flat black with a thin gold edge, longer than they should be, and still joined to your heels. One health bar.
 //
-// THEIR RULE: THEY DO WHAT YOU DID. The shadow of whoever moved last does that move back at them, with the same hits and the same gaps.
+// THEIR RULE: THEY DO WHAT YOU DID. The shadow of whoever moved last does that move back at them, with the same gaps and up to 5 hits. Hits very close together become one.
 //  - the same move twice running comes back backward;
 //  - brace and it braces: half as much from everything till its next turn, and it's lost this one. Heal, and it heals (SHW_MEND);
 //  - what's too big to copy (an ultimate, a pair move) isn't: it does that fighter's last ordinary move, or their plain attack.
@@ -95,5 +95,5 @@ KITS.shades = { name: 'Your Own Shadows', plaque: 'Your Shadows', art: 'shades',
   RFE_KINDS.add('shades'); sfkFights('shades', 'Your Own Shadows', { low: 0.29, x: 492 }); for (const e of ['', 'Act', 'Low', 'One']) if (FIGHTS['shades' + e]) FIGHTS['shades' + e] = Object.assign({}, FIGHTS['shades' + e], { field: 'duneslate' });
   SFK_DMG.push((F, u) => (shwIs(u) && u.shwBr ? SHW_HALF : 1)); SFK_STAT.push((F, u, add) => { if (!shwIs(u)) return; add('shwCopy', 1); if (u.shwBr) add('shwBr', 1); });
   SFK_AUTO.push((F, u, id, m, t) => (shwIs(t) && t.shwBr ? -3 : 0));
-  sfkGloss([{ id: 'shwCopy', name: 'Your Own Shadows', icon: 'shwCopy', short: 'They copy the last move back at whoever made it.', full: 'The shadow of whoever moved last does that move back at them, with the same hits and the same gaps. The same move twice in a row comes back backward. If the fighter braces, it braces. If the fighter heals, it heals. It can copy a skill, but not an ultimate.' }, { id: 'shwBr', name: 'Bracing', icon: 'shwBr', short: 'They take half damage until their next turn.', full: 'They copied a Brace. They take half damage until their next turn.' }]);
+  sfkGloss([{ id: 'shwCopy', name: 'Your Own Shadows', icon: 'shwCopy', short: 'They copy the last move back at whoever made it.', full: 'The shadow of whoever moved last does that move back at them, with the same gaps and up to 5 hits. Hits very close together become one. The same move twice in a row comes back backward. If the fighter braces, it braces. If the fighter heals, it heals. It can copy a skill, but not an ultimate.' }, { id: 'shwBr', name: 'Bracing', icon: 'shwBr', short: 'They take half damage until their next turn.', full: 'They copied a Brace. They take half damage until their next turn.' }]);
 }; if (typeof sfkFights === 'function' && typeof RFE_KINDS !== 'undefined') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load); }

@@ -1739,10 +1739,10 @@ const Menu = {
       if (echo === 'water' && b.lance && b.input === 'auto') one += ECHO_FREEZE;
     }
     const t = F.units[this.targetId()], M = modsOf(F, u);
-    if (M.sigPin && m === MOVES.pinShot) one += sigLv(SIG.pin, M.sigPin);
+    const roots = M.sigPin && m === MOVES.pinShot ? SIG.roots : 0;          // (Spreading Roots) everybody but the one aimed at
     const tie = t && M.tieUp && (u.a5Tied?.[t.id] || 0) < M.tieUp && m.blows.some(b => !b.beat && (b.str || b.mag));
     if (!one && !all && !tie) return undefined;
-    return F.living('enemy').map(e => [e, all + (e === t ? one : 0), e === t && !!tie])
+    return F.living('enemy').map(e => [e, all + (e === t ? one : e.off ? 0 : roots), e === t && !!tie])
       .filter(r => r[1] > 0 || r[2]);
   },
   // what can be aimed at: the enemies, or the party for a move that aims at allies (a mend)
@@ -2630,11 +2630,13 @@ const GLOSS_WHO = { Mage: 'mage', Duelist: 'duelist', Archer: 'archer', Healer: 
 let glossCat = null;
 function glossShown(e) {
   if (!glossCat) { glossCat = new Map(); let c = null; for (const q of GLOSSARY) { if (!q.id) c = q.cat; glossCat.set(q, c); } }
+  if (e.menu) return Journal.any();          // (plan 107: the Enemies tab, js/journal.js)
   const who = GLOSS_WHO[glossCat.get(e)] || e.who;          // (v0.57.9: an entry can name its fighter, or wait to be unlocked)
   if (e.when && !e.when()) return false;
   // (v0.86.0, plan 34) only what has been met: a status once seen on someone in a fight, the rest once taught or first
   // seen (GLOSS_KNOW in js/glossary.js). Lessons keep their own rule.
   if (!e.lesson && e.id && !glossSeen(e.id)) return false;
+  if (e.foes && !Journal.shown(e)) return false;
   return !who || rosterOpen(who);
 }
 // (v0.86.0, plan 34) the statuses seen in fights so far (Bank.story.metFx; saved with the story)
@@ -2649,6 +2651,7 @@ function glossMet(id) {
 }
 // (v0.86.0) its NEW tag's key, while it is new since the glossary was last looked at
 const glossFreshKey = e => e.lesson ? 'lesson.' + e.lesson : 'gloss.' + e.id;
+const glossFresh = e => e.menu ? Journal.anyFresh() : Fresh.is(glossFreshKey(e));
 const Glossary = {
   open: false, sel: -1, X: 68, Y: 18, W: 504, H: 324, TY: 42, LY: 62,
   // (v0.30.4) three tabs (GLOSS_TABS): the list shows the chosen entry's tab only
@@ -2659,7 +2662,8 @@ const Glossary = {
   tabList() { return GLOSS_TABS.filter(t => this.first(t) >= 0); },
   show(id) {
     Fresh.clear();
-    const tabs = this.tabList(), i = id ? GLOSSARY.findIndex(e => e.id === id && glossShown(e)) : -1;
+    // (plan 107) an enemy's own effect: that enemy's page, at the effect
+    Journal.home(); if (id) Journal.open(id); const tabs = this.tabList(), i = Journal.level ? GLOSSARY.findIndex(e => e.menu) : id ? GLOSSARY.findIndex(e => e.id === id && e.tab && glossShown(e)) : -1;
     if (!tabs.length) this.sel = -1;
     else if (i >= 0) this.sel = i;
     else if (!GLOSSARY[this.sel]?.id || !glossShown(GLOSSARY[this.sel])) this.sel = this.first(tabs[0]);
@@ -2671,10 +2675,13 @@ const Glossary = {
   pick(t) { if (t === this.tab() || this.first(t) < 0) return; this.sel = this.first(t); Sfx.play('uiMove'); },
   // (v0.86.0) a lesson is read a page at a time: Space (or a click on it) turns the page, round to the first again
   pg: 0, pgOf: -1,
-  page() { const e = GLOSSARY[this.sel]; if (this.pgOf !== this.sel) { this.pgOf = this.sel; this.pg = 0; } return e && e.lesson ? this.pages(e) : null; },
+  page() { const e = GLOSSARY[this.sel]; if (this.pgOf !== this.sel) { this.pgOf = this.sel; this.pg = 0; } return !e ? null : e.lesson ? this.pages(e) : null; },
   pages(e) { return COACH[e.lesson].pages.map(coachPage); },
-  turnPage() { const P = this.page(); if (!P) return false; this.pg = (this.pg + 1) % P.length; Sfx.play('uiMove'); return true; },
+  turnPage() { const P = this.page(); if (!P || P.length < 2) return false; this.pg = (this.pg + 1) % P.length; Sfx.play('uiMove'); return true; },
+  // (plan 107) the Enemies tab is a menu of its own
+  foes() { const e = GLOSSARY[this.sel]; return !!e && !!e.menu; },
   key(code) {
+    if (this.foes() && Journal.key(code)) return;
     if (code === 'Escape' || code === 'KeyG' || code === 'Backspace' || DODGE_KEYS.has(code)) this.close();
     else if (this.sel < 0) { if (ACT_KEYS.has(code)) this.close(); }
     else if (code === 'ArrowUp' || code === 'KeyW') this.step(-1);
@@ -2708,11 +2715,13 @@ const Glossary = {
   tabAt(x, y) { return this.tabs().find(q => x >= q.x - 6 && x < q.x + q.w + 6 && y >= this.Y + this.TY - 10 && y < this.Y + this.TY + 4); },
   entryAt(x, y) { return this.layout().find(q => q.e.id && !q.hid && x >= this.X + 26 && x < this.X + 180 && y >= this.Y + q.y - 8 && y < this.Y + q.y + 3); },
   // (v0.57.6) the cursor shows the entry under it, as the arrows would
-  hover(x, y) { if (this.sel < 0) return; const r = this.entryAt(x, y); if (r && GLOSSARY.indexOf(r.e) !== this.sel) { this.sel = GLOSSARY.indexOf(r.e); Sfx.play('uiMove'); } },
+  hover(x, y) { if (this.sel < 0) return; if (this.foes()) { Journal.hover(x, y); return; } const r = this.entryAt(x, y); if (r && GLOSSARY.indexOf(r.e) !== this.sel) { this.sel = GLOSSARY.indexOf(r.e); Sfx.play('uiMove'); } },
   click(x, y) {
     if (this.sel < 0) { this.close(); return; }
+    if (this.foes() && Journal.level) { Journal.click(x, y); return; }
     const T = this.tabAt(x, y);
     if (T) { this.pick(T.t); return; }
+    if (this.foes() && Journal.click(x, y)) return;
     const r = this.entryAt(x, y);
     if (r) { this.sel = GLOSSARY.indexOf(r.e); Sfx.play('uiMove'); }
     else if (x < this.X || x > this.X + this.W || y < this.Y || y > this.Y + this.H) this.close();
@@ -2721,6 +2730,7 @@ const Glossary = {
   draw() {
     const { X, Y, W, H } = this, e = GLOSSARY[this.sel], w = UIA.now(), open = UIA.since('glossary', this.open, w), ps = UIA.since('glossary.sel', this.sel, w);
     uiBox(0, 0, AW, AH, 'rgba(10,5,5,' + (0.6 * Math.min(1, uiEase(open, 0.12) * 1.4)).toFixed(3) + ')');          // (v0.85.0)
+    if (e && e.menu && Journal.level) { Journal.draw(w); return; }          // (plan 107)
     uiPanel(X - Math.round((1 - uiEase(open, 0.12)) * 40), Y, W, H, 'GLOSSARY', { big: false });
     const back = shownKey('ESC') + (Options.open ? ' back to Help' : ' close');
     if (!e) {
@@ -2734,10 +2744,11 @@ const Glossary = {
     for (const T of this.tabs()) {
       const on = T.t === tab, M = App.mouse && this.tabAt(...App.mouse), over = !on && M && M.t === T.t;          // (v0.57.6)
       uiText(T.t.toUpperCase(), T.x, Y + this.TY, { color: on ? HY.gold : over ? '#ffffff' : HY.dim, track: 1 });
-      if (GLOSSARY.some(q => q.id && q.tab === T.t && glossShown(q) && Fresh.is(glossFreshKey(q)))) uiBox(T.x + T.w + 2, Y + this.TY + 1, 3, 3, '#ffb84a');          // (v0.86.0) something new not looked at yet
+      if (GLOSSARY.some(q => q.id && q.tab === T.t && glossShown(q) && glossFresh(q))) uiBox(T.x + T.w + 2, Y + this.TY + 1, 3, 3, '#ffb84a');          // (v0.86.0) something new not looked at yet
       if (on) { const k = uiEase(pt, 0.14), lw = Math.max(1, Math.round((T.w + 6) * k)); uiBox(T.x - 3, Y + this.TY + 3, lw, 1, HY.hot[2]); uiBox(T.x - 3, Y + this.TY + 4, lw, 1, HY.coal[3]); }
     }
     uiBox(X + 26, Y + this.TY + 8, W - 50, 1, HY.coal[3]);
+    if (e.menu) { Journal.drawAreas(w); return; }
     const LL = this.layout();
     for (const r of LL) {
       if (r.hid) continue;
@@ -2747,7 +2758,7 @@ const Glossary = {
       if (on) uiRow(X + 26 - Math.round(3 * uiBack(ps, 0.09)), ry - 9, 150, 12, true, w, { sweep: uiEase(ps, 0.12) });
       glossIcon(r.e.icon, X + 40, ry - 3);
       uiText(r.e.name, X + 50, ry, { color: on ? '#ffffff' : HY.body });
-      { const fk = glossFreshKey(r.e); if (Fresh.is(fk)) { if (uiTextW(r.e.name) > 96) uiBox(X + 171, ry - 5, 3, 3, '#ffb84a'); else Fresh.draw(X + 174, ry); } if (on) Fresh.look(fk); }          // (v0.86.0) new since the last look (2026-12-23: a long name gets the tabs' dot, the tag covered its end)
+      { const fk = glossFreshKey(r.e); if (glossFresh(r.e)) { if (uiTextW(r.e.name) > 96) uiBox(X + 171, ry - 5, 3, 3, '#ffb84a'); else Fresh.draw(X + 174, ry); } if (on) Fresh.look(fk); }          // (v0.86.0) new since the last look (2026-12-23: a long name gets the tabs' dot, the tag covered its end)
     }
     // (v0.83.0) small ember arrows where the list goes on past the panel
     const arrow = (ax, ay, d) => { for (let i = 0; i < 3; i++) uiBox(ax - i, ay + (d > 0 ? -i : i), 1 + 2 * i, 1, HY.hot[2]); };
@@ -2774,7 +2785,7 @@ const Glossary = {
       // the pages as pips, the one being read lit
       for (let i = 0; i < LP.length; i++) uiBox(PX + i * 7, Y + H - 34, 5, 2, i === this.pg ? HY.hot[1] : i < this.pg ? HY.hot[3] : HY.coal[3]);
     } else uiWrapLines(e.full, PW, { color: HY.cream }).forEach((l, i) => uiText(l, PX, PY + 18 + i * 11, { color: HY.cream }));
-    uiText((LP ? shownKey('SPACE') + ' next page  ·  ' : '') + shownKey('UP/DOWN') + ' choose  ·  ' + shownKey('Q') + '/' + shownKey('E') + ' tabs  ·  ' + back, X + W / 2, Y + H - 10, { color: HY.faint, align: 'center' });
+    uiText((LP && LP.length > 1 ? shownKey('SPACE') + ' next page  ·  ' : '') + shownKey('UP/DOWN') + ' choose  ·  ' + shownKey('Q') + '/' + shownKey('E') + ' tabs  ·  ' + back, X + W / 2, Y + H - 10, { color: HY.faint, align: 'center' });
   },
 };
 
@@ -3129,7 +3140,7 @@ function boot() {
     e.preventDefault();
     if (typeof Naming !== 'undefined' && Naming.open) { Naming.click(...artXY(e), e.button); return; }
     if (Confirm.open) { Confirm.click(...artXY(e), e.button); return; }          // (v0.56.0)
-    if (Glossary.open) { if (e.button === 2) Glossary.close(); else Glossary.click(...artXY(e)); return; }
+    if (Glossary.open) { if (e.button === 2) { if (!(Glossary.foes() && Journal.back())) Glossary.close(); } else Glossary.click(...artXY(e)); return; }
     if (Options.open) { Options.click(...artXY(e), e.button, e.timeStamp); return; }
     if (screenInputCovered(e.button === 0)) return;
     if (Coach.on && App.screen !== 'title' && App.screen !== 'cutscene') {

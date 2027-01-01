@@ -80,7 +80,7 @@ async S => {
     u.next = F.now + 0.1;    // already first
     u.broken = true; u.skip = 2; u.slow = 2; u.slowAt = 5; u.exposed = 2; u.static = 2;
     u.bleed = { n: 2, dmg: 450 }; u.agLose = true; u.pushed = 0.2;
-    u.rodArrow = 2; u.chill = { k: 0.4 }; u.pinned = { by: 0 }; u.ground = { n: 2, by: 0 };
+    u.rodArrow = 2; u.chill = { k: 0.4 }; u.ground = { n: 2, by: 0 };
     u.shock = { n: 1, sum: 100, k: 1 }; u.sticky = { dmg: 200 };
     u.hgCut = { dmg: 10, by: 0 }; u.agBolt = [F.units[0]];
     u.glassMark = { k: 1 }; u.upOpen = u.upLit = F.units[0];
@@ -91,7 +91,7 @@ async S => {
     fightPhasePriority(F);
     check(!Object.keys(u.fx).some(id => FX[id].bad), 'Missed harmful effect');
     check(!u.skip && !u.agLose && !u.slow && !u.bleed && !u.static && !u.exposed && !u.rodArrow &&
-      !u.ground && !u.pinned && !u.chill && !u.shock && !u.sticky, 'Missed secondary status');
+      !u.ground && !u.chill && !u.shock && !u.sticky, 'Missed secondary status');
     check(!u.hgCut && !u.agBolt && !u.glassMark && !u.upOpen && !u.upLit, 'Missed a delayed hit or vulnerability');
     check(u.fx.shell.n === 3 && u.marks === 3 && u.gold === 1 && u.studied && u.hgN === 2, 'Stripped buffs or resources');
     check(F.forecast(2).every(t => t === u), 'Phase forecast');

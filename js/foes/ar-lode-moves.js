@@ -95,7 +95,7 @@ function ldhNext(F, u) {
     arFights('arLode', 'ariron');
     sfkGloss([
       { id: 'ldhStuck', name: 'The Other Half', icon: 'ldhStuck', short: 'How many steps away it is. 1 step: comes back in 1.2 seconds. 2 steps: 1.6. 3 steps: 2.', full: 'The other half of his sword is stuck in the floor behind the party. The number is how many steps away it is. After his hand opens it takes 1.2 seconds from 1 step away, 1.6 from 2 and 2 from 3. Blocking it clean moves it one step farther away. Knocking it over the edge makes him Open. If it gets through, it ends up one step nearer.' },
-      { id: 'ldhOne', name: 'One Sword', icon: 'ldhOne', short: 'Both halves are one sword again. Its distance still shows when it hits.', full: 'Both halves are one sword again. Its distance still shows when it hits. When the sword comes apart, blocking the half that comes from behind clean makes him Open. Blocking all three passes clean when he rides it also makes him Open.' }]);
+      { id: 'ldhOne', name: 'One Sword', icon: 'ldhOne', short: 'Both halves are one sword again. Its distance still shows when it hits.', full: 'Both halves are one sword again. Its distance still shows when it hits. When the sword comes apart, blocking the half that comes from behind clean makes him Open. Blocking or dodging all three passes clean when he rides it also makes him Open.' }]);
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

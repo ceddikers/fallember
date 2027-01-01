@@ -110,4 +110,4 @@ if (typeof RunUI !== 'undefined') {
     return rl0.apply(this, arguments);
   };
 }
-if (typeof GLOSSARY !== 'undefined') { const G = (Array.isArray(GLOSSARY) ? GLOSSARY : Object.values(GLOSSARY)).find(q => q && q.id === 'boons'); if (G && G.full) G.full += ' After an area is reached, its boons can appear in every other area. A secret boss\'s boons can appear in every area after the boss is beaten, and most keepsakes after they are owned once.'; }
+if (typeof GLOSSARY !== 'undefined') { const G = (Array.isArray(GLOSSARY) ? GLOSSARY : Object.values(GLOSSARY)).find(q => q && q.id === 'boons'); if (G && G.full) G.full += ' After an area is reached, its boons can appear in every other area, except a few about Burn or Static, which only appear where enemies cause it. A secret boss\'s boons can appear in every area after the boss is beaten, and most keepsakes after they are owned once.'; }

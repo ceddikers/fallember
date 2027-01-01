@@ -4,6 +4,19 @@ One section per build, newest first: what changed, what to check, and the verdic
 These were 161 files in docs/playtest/ until 2026-12-11. What is still waiting on a verdict is in docs/open-verdicts.md.
 
 
+<a id="enemy-journal-2026-12-31"></a>
+## The Glossary has an Enemies tab (built 2026-12-31, released 2027-01-01)
+
+The user: "Can we separate the effects like those that are specific to bosses into a separate like boss journal cause having them all listed like that is weird?" Plan 107.
+
+Then: "I want to avoid the big lists so can we somehow make a new "enemy glossary" menu within it and then separate them based on area, type of enemy like normal elite road boss and act boss, etc. make it look more visually impressive"
+
+- **New tab, Enemies: an enemy glossary of its own.** First the areas and the Arena, as pictures of their places. Then one area's enemies, one type at a time (act bosses, road bosses, elites, rare enemies, normal enemies), each standing whole in a slanted card. Then one enemy, standing in its place, with its effects, its attacks, how often it has been beaten and the weaknesses found. G on a hover note opens the enemy's page at that effect.
+- **567 effects moved to their enemies' pages**, and all 250 enemies have a page. Most were in no tab at all before. Harmful and Helpful keep what many fighters can have.
+- **Effects of places** (falling embers, the leaning deck and others) and the rules all Arena bosses share are in Battle. Effects of boons and equipment are in Helpful.
+- An old save, which counts every effect as seen, shows only the enemies it has met.
+- Files: js/journal.js and js/journal-places.js (new), js/main.js, index.html, tools/journal-check.js (new: finds effects with no home), tools/journal-places.js (new: makes the pictures of places).
+
 <a id="flask-win-2026-12-31"></a>
 ## A fight that didn't end (online 2026-12-31)
 
@@ -45,9 +58,36 @@ The user: "Find as many ways to improve performance as possible". Two helpers se
 
 **Checked:** whole pictures of the old and the new version, on the same clock with the same chance: 14 stretches of fights in all six areas and 366 pictures of the menus, town and forge. Most fight pictures are the same to the last dot. In the others up to 132 of 1.9 million dots differ by 1 of 255, and the old version differs from itself in the same way. Then menu-flow, combat-menu, boss-flow, render-perf, save-reload, save-check, check and release-check, eight songs with the sound on (none misses a recording), a lost graphics card, a very quick walk into town, an Arena place painted twice, and a walk through areas 1, 3, 4, 5 and 6 by double-click, through a server and in the joined page, without an error. Not measured: a whole evening of play.
 
+**Frames per second, on a quiet computer** (`tools/quiet-combat.js`, 2026-12-31, the version that went online): eight heavy attacks, three Tuskers, The Three at the Gate, the Giant's Hands, the Whaler and the Stranger, ran at 58.2 to 60.1. The slowest is the Giant's Hands' Hammer. Single slow pictures are still there, the longest 100 ms, once. The play link with an empty browser: open after 2.7 s, later visits after 2.1 and 1.7 s.
+
 New files: `js/menuonce.js`, `js/letgo.js`, `tools/pack-check.js`. Changed scripts carry `fast1` in their version.
 
 **Not built, because it would change how something looks or plays. The user decides:** see docs/open-verdicts.md, "Speed-ups that would show".
+
+<a id="spreading-roots-2026-12-31"></a>
+## Spreading Roots takes the place of Pinned (built 2026-12-31, released 2027-01-01)
+
+The boon Pinned did nothing: a Clean Pinning Shot already delays as far as anything can. The user: "Replace the boon".
+
+- **What it does:** a Clean Pinning Shot delays all other enemies by 40% of a turn (elites 30%, bosses 20%) and fills their stagger bars by 10, 20 or 30% (levels 1 to 3). A lone enemy's own bar fills by that much on top of the shot's own. Good or a miss: nothing.
+- **Why only the stagger goes up with the levels:** more delay would run into the delay limit again, and the second level would have done nothing against most enemies.
+- **Things that never take a turn** (a planted rod, a lamp, a coffin) do not count as another enemy: the one real enemy still gets its stagger.
+- **How it looks:** the roots of the shot run along the floor to every other enemy and close round it. On a lone enemy more of them come up round it. New icon.
+- **Where else it counts:** the turn order while aiming shows everybody's delay, the preview shows a lone enemy's bar, and auto-battle uses the shot more when it has the boon.
+- **How strong:** in bot fights of area 5 with Pinning Shot on every turn she can pay for, groups of enemies got about a sixth (level 1) to a quarter (level 3) fewer turns than with the shot alone, and the fights were 4 to 8% shorter. The Whaler, alone, fell 5 to 10% sooner. Ricochet III shortens fights by 14 to 20%, so this is not too strong.
+- **For whoever edits it:** the id is still `pinned` and the mod `sigPin`, so runs that own the old one simply have the new one. Rule: `SIG.roots`, `SIG.rootStag` in js/engine.js. Picture: PINNING SHOT in js/plus/tess-again-a.js (`reach`). Script versions: `roots1`.
+- **Checks:** 23 cases by the rules (groups, a planted rod, elites, bosses, already delayed, already broken, the target falls, Good), the real game with groups, fliers, a lone enemy, a boss and reduced motion with sound on, the card at all three levels, release and save checks. Not played through by hand.
+
+<a id="glossary-again-2026-12-31"></a>
+## The glossary, every entry once more (built 2026-12-31, released 2027-01-01)
+
+The first check of the texts missed a wrong number in Fire below (it burns 2, 3 or 4 turns, the text said 1, 2 or 3). So all 684 entries were compared with the code again by a reader who did not know what had been checked. 77 did not match and are corrected. No rule changed.
+
+- **Wrong:** Wet sand (the delay is 75% of a turn, 50% on elites, 30% on bosses, not a whole turn), the Pilot's tide counter (one too high for its text), Empty Boat (lets go after two turns, not one), Wrapped (one turn longer), Both Hands (both animals can attack the same fighter), Hiccups (one per attack), Good Catch (one per enemy attack), Ring Back (one enemy, not all), High and Mid tide (only four of Ash's fire skills), Back Turned and Aloft.
+- **Left out:** that a dodge helps as well as a clean block (Static, ink, Threads, Salt, the Postman's letters and more), the Dealer's second card, Six-Shot's hidden first round, fewer sword pieces for The Shrouded Man, the last cut in the spar with Ash's sister, spells and stagger.
+- **Pair moves count as close attacks** (except Tide Hymn), so the Jellies sting them and a high or buried enemy takes half. The texts say so now.
+- **Two enemies are meant to get faster late in the fight and do not:** The Hoard Keeper once its shell splits (7 SPD) and the Frozen Bearer near the end (30%). The code raises a number that the turn order does not read. The shell's text no longer claims it. Fixing it would make both harder, so that is open.
+- Script versions: `facts2`. The new boon's version is `roots1`.
 
 <a id="text-matches-2026-12-31"></a>
 ## Every text says exactly what the move does (online 2026-12-31)
@@ -66,7 +106,7 @@ The user, after Copper Arrow's text said a higher number than the move has: "mak
 - **Boons:** Gilded Edge, Hour Lock, Glare, Kite String, Steady Draw, Burning Ground, Follow Through. **Equipment:** Moth-Glass Lantern, Steward's Jacket. **Upgrades:** Crater, Cut In. **Glossary:** Heat, Bonds, Stagger, Ultimate charge, Unmasked, Finishers, Bleeding, Blessed, Resonance and a few more.
 - **The Skills page** cut off the last lines of a move with four or five upgrades. The card gets tighter now and shows them all.
 - **No rule was changed,** only words (and that card).
-- **Open:** the boon Pinned does nothing. A Clean Pinning Shot already delays as far as anything can (75% of a turn, 50% elites, 30% bosses), so its extra 30, 50 or 70% is always cut to 0. Its text is unchanged until that is decided.
+- **The boon Pinned did nothing** and has been replaced since: see spreading-roots-2026-12-31, above.
 - **Checks:** both study-move tests, the save and release checks, the menu and combat menu audits, and pictures of about 25 cards in the real game.
 
 <a id="items-every-fight-2026-12-31"></a>

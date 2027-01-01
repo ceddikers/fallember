@@ -130,7 +130,10 @@ function sigAuto(F, u, id, m, t) {
     if (u.kind === 'duelist' && M.sigEncore && m.blows && m.blows.some(b => b.reap || b.rend || b.expose) && t.marks && others && t.hp < str(3)) v += 40 * t.marks;
     if (u.kind === 'archer') {
       if (M.sigFireArrow && F.heroAct && t.heroHit === F.heroAct && !m.ally) v += 60 * L(SIG.fireArrow, M.sigFireArrow) * inTime;
-      if (M.sigPin && id === 'pinShot') v += 90 * L(SIG.pin, M.sigPin) / 0.3 * clean;
+      if (M.sigPin && id === 'pinShot') {          // (Spreading Roots) the delay on everybody else, and the stagger bars (times 4, measured: with less she hardly ever pinned, and the party came out worse)
+        const R = rootsTo(F, t), bar = o => (o.stagMax && !o.broken ? (150 + autoThreat(F, o) * 1.5) * Math.min(1, o.stagMax * L(SIG.rootStag, M.sigPin) / Math.max(1, o.stagMax - o.stag)) : 0);
+        v += 4 * clean * (R.length ? R.reduce((n, o) => n + autoThreat(F, o) * pushShare(o, SIG.roots) + bar(o), 0) : bar(t));
+      }
       if (M.pairHunt && t.marks > 0 && hurt > 0) v += 30;
     }
   }

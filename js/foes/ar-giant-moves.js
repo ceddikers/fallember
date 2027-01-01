@@ -74,8 +74,8 @@ const giaM = (id, name, o) => Object.assign({ name, who: 'arGiant', ranged: true
     // one more finger, or one less: everybody waits until they've seen it
     TURN_STEPS.push(F => { const q = F.giaQ; if (!q) return; F.giaQ = null; const u = giaOf(F); if (!u || u.down) return; u.giaN = q.n; F.fxHold = GIA_SHOW; fightEmit(F, 'giaCount', { unit: u, n: q.n, was: q.was, why: q.why }); });
     arFights('arGiant', 'arpalm');
-    const full = "How many fingers it's using. It can use any attack up to that many. Block or dodge every hit of an attack clean and it adds one. If more than one hit gets through, it takes one away. At five it makes a fist, and if you block that clean it's open.";
-    sfkGloss([1, 2, 3, 4, 5].map(n => ({ id: 'giaF' + n, name: n > 1 ? n + ' Fingers' : 'One Finger', icon: 'giaF' + n, short: n > 4 ? "The next one is a fist. Block it clean and it's open." : 'Block or dodge a whole attack clean and it adds a finger.', full })));
+    const full = "How many fingers it's using. It can use any attack up to that many. Block or dodge every hit of an attack clean and it adds one. If more than one hit gets through, it takes one away. At five it makes a fist. If every fighter blocks or dodges that clean, it's open.";
+    sfkGloss([1, 2, 3, 4, 5].map(n => ({ id: 'giaF' + n, name: n > 1 ? n + ' Fingers' : 'One Finger', icon: 'giaF' + n, short: n > 4 ? "The next one is a fist. Block or dodge it clean and it's open." : 'Block or dodge a whole attack clean and it adds a finger.', full })));
   };
   if (typeof sfkFights === 'function') load(); else (globalThis.SFK_WAIT = globalThis.SFK_WAIT || []).push(load);
 }

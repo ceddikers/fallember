@@ -1331,7 +1331,7 @@ if (typeof NUM_STYLE !== 'undefined') NUM_STYLE.rival = {
 if (typeof GLOSSARY !== 'undefined' && typeof GLOSS !== 'undefined' && !GLOSS.onGuard) {
   const add = e => { const i = GLOSSARY.findIndex(q => q.id === 'darkBlade'); e.tab = GLOSS.darkBlade ? GLOSS.darkBlade.tab : undefined; GLOSSARY.splice(i < 0 ? GLOSSARY.length : i + 1, 0, e); GLOSS[e.id] = e; };
   add({ id: 'opening', name: 'Opening', icon: 'opening', short: 'Posing. Hits in time do more damage and stagger.',
-    full: 'After a string of cuts the rival strikes a pose. Until he moves again, cuts in time do more damage and fill his stagger bar faster. The first hit that lands ends the pose.' });
+    full: 'After a string of cuts the rival strikes a pose. Until he moves again, hits in time do more damage and fill his stagger bar faster. The pose ends after the first attack that hits him in time.' });
   add({ id: 'onGuard', name: 'On guard', icon: 'onGuard', short: 'Blocks cuts that are out of time.',
     full: 'He blocks any cut that is out of time: it does no damage, and the string stops there. After a sloppy string (a miss and no clean press, or two misses), he hits back at once. He does neither while he is broken.' });
 }

@@ -116,7 +116,7 @@ KITS.brack = { name: 'Brack', art: 'brack', boss: true, hp: 43000, stats: { str:
     SFK_STAT.push((F, u, add) => { if (brcIs(u) && u.brcOut) add('brcOpen'); if (u.side === 'hero' && u.brcSalt) add('brcSalt', u.brcSalt); });
     sfkGloss([
       { id: 'brcOpen', name: 'Nothing in His Hand', icon: 'brcOpen', short: 'His blade is broken. He takes a third more damage until his next turn.', full: "Blocking one of Brack's heavy hits clean breaks his blade. Until his next turn he takes a third more damage. Then he grows a new one." },
-      { id: 'brcSalt', name: 'Salt', icon: 'brcSalt', short: 'The next turn comes 6% later for each step. Block Brack clean to crack one off.', full: "Any hit from Brack that is not blocked clean leaves salt on the fighter, 1 step in the first half of the fight and 2 in the second, up to 3. Their next turn comes 6% later for each step. A clean block cracks 1 step off, and the pieces hurt him. Trade can pass 1 step to an ally." },
+      { id: 'brcSalt', name: 'Salt', icon: 'brcSalt', short: 'The next turn comes 6% later for each step. Block Brack clean to crack one off.', full: "Any hit from Brack that is not blocked clean or dodged leaves salt on the fighter, 1 step in the first half of the fight and 2 in the second, up to 3. Their next turn comes 6% later for each step. A clean block cracks 1 step off, and the pieces hurt him. Trade can pass 1 step to an ally." },
     ]);
   });
 }

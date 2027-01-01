@@ -14,7 +14,7 @@ Object.assign(FIGHT_MODS, {
 const GC_TOP = 3, KU_TOP = 0.4, LT_TOP = 5, LT_LOOSE = 3.1;          // (Loose: 3.1 STR, as js/weapons.js Thornstring counts it)
 const JUGGLER_BOONS = ['goodCatch', 'keepUp', 'handsFull'];
 if (typeof BOONS !== 'undefined') Object.assign(BOONS, {
-  goodCatch: { party: true, tier: 2, set: true, own: 'THE JUGGLER', name: 'Good Catch', text: "Each clean block or dodge makes that fighter's next attack deal 15% more damage, up to 45%.", mod: { goodCatch: 0.15 } },
+  goodCatch: { party: true, tier: 2, set: true, own: 'THE JUGGLER', name: 'Good Catch', text: "The first clean block or dodge in each enemy attack makes that fighter's next attack deal 15% more damage, up to 45%.", mod: { goodCatch: 0.15 } },
   keepUp:    { party: true, tier: 2, set: true, own: 'THE JUGGLER', name: 'Keep It Up', text: 'Each different skill the party uses makes the next one deal 5% more damage, up to 40%. Using one of them again starts the count over.', mod: { keepUp: 0.05 } },
   handsFull: { party: true, tier: 2, set: true, own: 'THE JUGGLER', name: 'Hands Full', text: "Once each fight, each fighter can use an item without using up their turn.", mod: { handsFull: 1 } },
   kRedBall:  { party: true, keep: true, set: true, tier: 2, name: 'The Red Ball', text: 'At any campfire, the party can throw it round the fire. Keep it up for 50 throws and you learn a boon, once each run.', mod: {} },
@@ -33,9 +33,9 @@ if (typeof BOON_ICONS !== 'undefined') {
   for (const id in I) { BOON_ICONS[id] = I[id].map(r => r.padEnd(15, '.').slice(0, 15)); if (typeof boonIconCache !== 'undefined') delete boonIconCache[id]; }
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'goodCatch', name: 'Good Catch', icon: 'goodCatch', short: 'The next attack deals 15% more damage for each one.', full: "Comes from the Good Catch boon. It counts this fighter's clean blocks and dodges since their last attack, up to 3. Each one makes their next attack deal 15% more damage." },
+  { id: 'goodCatch', name: 'Good Catch', icon: 'goodCatch', short: 'The next attack deals 15% more damage for each one.', full: "Comes from the Good Catch boon. It counts the enemy attacks this fighter has blocked or dodged clean since their last attack, up to 3. One clean press per attack is enough. Each one makes their next attack deal 15% more damage." },
   { id: 'keepUp', name: 'Keep It Up', icon: 'keepUp', short: 'The next skill deals 5% more damage for each one.', full: 'Comes from the Keep It Up boon. It counts the different skills the party has used in a row. Each one makes the next skill deal 5% more damage, up to 40%. Using one of them again starts the count over. Basic attacks and items change nothing.' },
-  { id: 'longThrow', name: 'Arrows in the Air', icon: 'keepUp', short: 'They come down on her next skill.', full: "Comes from the Long Throw. Each attack of hers with every press clean leaves an arrow in the air, up to 5. When she uses a skill on an enemy, they all come down on it." },
+  { id: 'longThrow', name: 'Arrows in the Air', icon: 'keepUp', short: 'They come down on her next skill.', full: "Comes from the Long Throw. Each attack of hers with every press clean, except an ultimate, leaves an arrow in the air, up to 5. When she uses a skill on an enemy, they all come down on it." },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 if (typeof STATUS_ART !== 'undefined') {
   STATUS_ART.goodCatch = { pal: { r: '#e8485c', w: '#f6f1e6', n: '#b89a86' }, rows: ['..rrr..', '..rwr..', '..rrr..', 'w.....w', 'ww.w.ww', '.wwwww.', '..nnn..'] };
@@ -100,8 +100,8 @@ if (typeof clbAuto === 'function') { const ca = clbAuto; clbAuto = function (F, 
 // ---------------------------------------------------------------- THE LONG THROW: a bow made to be thrown, a ball on each end of it
 if (typeof NEW_WEAPONS !== 'undefined') {
   GEAR.longThrow = NEW_WEAPONS.longThrow = { name: 'The Long Throw', slot: 'weapon', who: 'archer', rar: 4, relic: true, own: 'THE JUGGLER', stat: { str: 28, crit: 5 },
-    fx: { longThrow: 0.4 }, text: "Time every press CLEAN to leave 1 arrow in the air, up to 5. Each hits Tess's next skill target for 40% of Loose's damage.",
-    fx5: { longThrow: 0.6 }, text5: "Time every press CLEAN to leave 1 arrow in the air, up to 5. Each hits Tess's next skill target for 60% of Loose's damage.", embers: 200 };
+    fx: { longThrow: 0.4 }, text: "Time every press of an attack CLEAN (ultimates do not count) to leave 1 arrow in the air, up to 5. Each hits Tess's next skill target for 40% of Loose's damage.",
+    fx5: { longThrow: 0.6 }, text5: "Time every press of an attack CLEAN (ultimates do not count) to leave 1 arrow in the air, up to 5. Each hits Tess's next skill target for 60% of Loose's damage.", embers: 200 };
   if (typeof IT_ART !== 'undefined') { IT_ART.longthrow = '.ccc......./cwcc.CC..../.cc.w..CC../....w...CC./....w....C./.llllllllww/....w....C./....w...CC./.oo.w..CC../oyoo.CC..../.ooo.......'; IT_SPECIAL.longThrow = 'longthrow'; }
   ITEMS.relic_longThrow = { name: 'Relic: The Long Throw', rar: 4, kind: 'relic', gear: 'longThrow' };
 }

@@ -90,7 +90,7 @@ function ofrWant(F, u) {
   if (typeof autoChoose === 'function') { const ac0 = autoChoose; autoChoose = function (F) { const u = F.turn; if (ofrCan(F, u) && ofrWant(F, u)) { ofrTake(F); if (F.phase !== 'menu') return { cmd: 'thanks' }; } return ac0(F); }; }
 }
 if (typeof GLOSSARY !== 'undefined') for (const g of [
-  { id: 'ofrN', name: 'Making Themselves at Home', icon: 'ofrN', short: 'Has taken this many gifts. At 3 they go to bed for the rest of the fight.', full: 'The staff offer a fighter a gift once a round. Taking it helps and does not use the turn (a chair does). A fighter who takes a third gift goes to bed until the fight is over. If the party wins, they wake up with full HP. The last fighter standing never goes to bed.' },
+  { id: 'ofrN', name: 'Making Themselves at Home', icon: 'ofrN', short: 'Has taken this many gifts. At 3 they go to bed for the rest of the fight.', full: 'The staff offer a fighter a gift once a round. Taking it helps and does not use the turn (a chair does). A fighter who takes a third gift goes to bed until the fight is over or a Rising Ash gets them up. If the party wins, they wake up with full HP. The last fighter standing never goes to bed.' },
   { id: 'ofrHas', name: 'An Offer', icon: 'ofrHas', short: 'A gift is waiting for them. They can take it on their turn, or leave it.', full: 'One of the staff has put a gift beside this fighter. On their turn they can take it with a key. If they do not, it is cleared away.' },
 ]) { GLOSSARY.push(g); if (typeof GLOSS !== 'undefined') GLOSS[g.id] = g; }
 { const s0 = clbStatuses; clbStatuses = function (F, u, add) { s0(F, u, add); if (!ofrOn(F) || u.down) return; if (u.ofrN > 0) add('ofrN', u.ofrN); if (u.ofr) add('ofrHas'); }; }

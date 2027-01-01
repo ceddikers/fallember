@@ -149,6 +149,6 @@ function odlSnapAll(F, by, why) { for (const h of F.bench || []) h.odlTh = 0; co
     SFK_STAT.push((F, u, add) => { if (u.side === 'hero' && !u.down && u.odlTh > 0) add('odlTh', u.odlTh); });
     // two threads or more on somebody: it's time to hit her. And a sword is better off with the puppet
     SFK_AUTO.push((F, u, id, m, t) => { if (!odlIs(t) || t.odlHalf) return 0; const top = Math.max(0, ...F.living('hero').map(h => h.odlTh || 0)), n = odlCount(F); return top >= ODL_MAX ? 90 : top === 2 ? 46 : n ? 6 * n : -6; });
-    sfkGloss([{ id: 'odlTh', name: 'Threads', icon: 'odlTh', short: 'At 3, Odile makes this fighter attack an ally.', full: 'A hit that is not blocked CLEAN ties 1 thread to that fighter, or 2 if the block is missed. At 3 threads, Odile uses her next turn to make them attack an ally, who can block it. A clean block cuts 1. Hitting Odile while the Understudy stands cuts every thread. After that, an attack on her with every press clean cuts 1 of the attacker\'s own. A pair move cuts every thread.' }]);
+    sfkGloss([{ id: 'odlTh', name: 'Threads', icon: 'odlTh', short: 'At 3, Odile makes this fighter attack an ally.', full: 'A hit that is not blocked CLEAN or dodged ties 1 thread to that fighter, or 2 on a miss. At 3 threads, Odile uses her next turn to make them attack an ally, who can block it. A clean block or a dodge cuts 1. Hitting Odile while the Understudy stands cuts every thread. After that, an attack on her with every press clean cuts 1 of the attacker\'s own. A pair move cuts every thread.' }]);
   });
 }
